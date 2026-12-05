@@ -18,7 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="Voir la vidéo de présentation d'ArrMada (3 min)" width="780"></a>
+  <a href="https://youtu.be/hbnoI-gnlfA"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="Voir la vidéo de présentation d'ArrMada (3 min)" width="780"></a><br>
+  <sub>▶️ <a href="https://youtu.be/hbnoI-gnlfA">Voir la présentation sur YouTube</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest">la télécharger en pleine qualité</a></sub>
 </p>
 
 ---
@@ -118,6 +119,8 @@ wget https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz
 tar xzf ArrMada.tar.gz && cd ArrMada
 bash Projet_ArrMada_deploy-stack.sh
 ```
+
+Presentation video (French, 3 min): https://youtu.be/hbnoI-gnlfA
 
 Manuals in English: [crew manual](ArrMada_Manuel_Equipage-en.md) (family) and [captain's manual](ArrMada_Manuel_Capitaine-en.md) (admin). The project is French at heart: script messages and comments are in French, while the home page, the wizard and the manuals speak both languages. Issues and discussions in English are welcome.
 
