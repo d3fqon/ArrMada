@@ -45,9 +45,9 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 
 | | |
 |---|---|
-| 💻 Matériel | Un PC **x86-64** avec 4 Go de RAM minimum (8 conseillés), relié à la box, par câble de préférence (le Wi-Fi marche aussi). Testé sur un Intel de 7ᵉ génération (Pentium G4560T, 2017). Un processeur plus ancien (Intel 2ᵉ à 6ᵉ génération, vers 2011-2016) devrait aussi convenir : il peinera seulement à convertir les films récents (4K, HEVC) pour les appareils trop vieux pour les lire tels quels |
-| 🐧 Système | Testé sur **Debian 13** (Trixie) fraîchement installée, avec un nom de machine définitif (ex. `jollyroger01`). Devrait aussi fonctionner sur une distribution proche qui utilise apt et systemd (Ubuntu récente…), sans garantie ; les autres (Fedora, Arch…) demanderaient des adaptations |
-| 🏴‍☠️ VPN | Facultatif : seulement pour les téléchargements par torrents. Sans VPN, le navire tourne en mode libre uniquement (œuvres libres de droits) |
+| 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés), relié à la box. Testé sur un PC de 2017, mais un modèle plus ancien devrait aussi faire l'affaire |
+| 🐧 Système | Testé sur **Debian 13**. D'autres systèmes de la même famille (Ubuntu…) devraient aussi convenir |
+| 🏴‍☠️ VPN | Facultatif : sans VPN, le navire tourne en mode libre uniquement |
 
 Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel (un mini PC reconditionné à ~100 € fait merveille).
 
