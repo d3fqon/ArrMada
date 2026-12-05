@@ -304,9 +304,9 @@ Tableau : Où regarder quand quelque chose cloche
 
 ### 3.1 Prérequis
 
-- Un PC **x86-64** (voir *Choisir le matériel* ci-dessous), relié à la box **par un câble**.
+- Un PC **x86-64** (voir *Choisir le matériel* ci-dessous), relié à la box, **par un câble** de préférence : le Wi-Fi marche aussi, mais un film en haute qualité y passe moins bien.
 - **Debian 13** installée, avec un compte utilisateur (celui créé à l'installation : il fera tourner les services) et un nom de machine définitif, par exemple `jollyroger01` : toutes les adresses en dérivent.
-- Un abonnement **VPN** (PIA conseillé, 4.12).
+- Facultatif : un abonnement **VPN** (PIA conseillé, 4.12), seulement pour les téléchargements par torrents. Sans lui, le navire tourne avec les œuvres libres de droits et vos propres fichiers.
 - Facultatif : un compte **Tailscale** (accès à distance, 3.7).
 
 #### Choisir le matériel : la seconde vie d'un PC

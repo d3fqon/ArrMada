@@ -45,9 +45,9 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 
 | | |
 |---|---|
-| 💻 Matériel | Un PC **x86-64** (Intel 6ᵉ génération ou plus récent, 4 Go de RAM minimum, 8 conseillés), relié à la box **par un câble** |
+| 💻 Matériel | Un PC **x86-64** (Intel 6ᵉ génération ou plus récent, 4 Go de RAM minimum, 8 conseillés), relié à la box, par câble de préférence (le Wi-Fi marche aussi) |
 | 🐧 Système | **Debian 13** (Trixie) fraîchement installée, avec un nom de machine définitif (ex. `jollyroger01`) |
-| 🏴‍☠️ VPN | Un abonnement VPN (PIA conseillé ; Proton, NordVPN, Surfshark… aussi) |
+| 🏴‍☠️ Facultatif | Un abonnement VPN, seulement si vous activez les téléchargements par torrents (PIA conseillé ; Proton, NordVPN, Surfshark… aussi). Sans VPN, le navire tourne avec les œuvres libres de droits et vos propres fichiers |
 | 🌍 Facultatif | Un compte Tailscale pour l'accès depuis l'extérieur |
 
 Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel (un mini PC reconditionné à ~100 € fait merveille).
@@ -65,7 +65,7 @@ cd ArrMada
 bash Projet_ArrMada_deploy-stack.sh
 ```
 
-Le script affiche alors l'adresse d'un **assistant** à ouvrir depuis n'importe quel ordinateur de la maison : on y choisit le VPN, les comptes de la famille, la langue… puis le navire se construit tout seul (15 à 30 minutes la première fois). À la fin, l'accueil est sur `http://<nom-de-la-machine>.local`.
+Le script affiche alors l'adresse d'un **assistant** à ouvrir depuis n'importe quel ordinateur de la maison : on y choisit les sources (œuvres libres, téléchargements), le VPN s'il y a lieu, les comptes de la famille, la langue… puis le navire se construit tout seul (15 à 30 minutes la première fois). À la fin, l'accueil est sur `http://<nom-de-la-machine>.local`.
 
 > 💡 L'archive de la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest) contient tout : le script et les manuels déjà mis en page (web et PDF), que le script publie sur l'accueil. Télécharger seulement le script depuis le code marche aussi, mais sans les manuels sur l'accueil.
 
