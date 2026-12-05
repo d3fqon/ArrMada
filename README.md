@@ -49,7 +49,7 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 | 🐧 Système | Testé sur **Debian 13**. Devrait aussi fonctionner sur une distribution proche, comme Ubuntu et ses dérivées, sans garantie |
 | 🏴‍☠️ VPN | Facultatif : sans VPN, le navire tourne en mode libre uniquement |
 
-Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel (un mini PC reconditionné à ~100 € fait merveille).
+Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel.
 
 ## 🚀 Installation
 
@@ -95,7 +95,7 @@ ArrMada est un outil d'installation et d'organisation. Il ne fournit, n'héberge
 
 ## 🦜 Un bug, une idée, une question ?
 
-ArrMada est écrit par un sysadmin, pas par une équipe de développeurs : **tous les retours sont précieux**.
+ArrMada est écrit par un sysadmin avec l'aide de Claude ~~François~~, pas par une équipe de développeurs : **tous les retours sont précieux**.
 
 - 🐛 Quelque chose ne marche pas ? [Ouvrir un signalement](https://github.com/d3fqon/ArrMada/issues/new/choose) (joindre la sortie de la commande `arrmada-diagnostic` aide beaucoup ; vérifier qu'elle ne contient aucun mot de passe).
 - 💬 Une idée, une question, envie de raconter votre installation ? Les [discussions](https://github.com/d3fqon/ArrMada/discussions) sont faites pour ça.
