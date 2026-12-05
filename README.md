@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/accueil.png" alt="La page d'accueil d'ArrMada" width="780">
+  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="Voir la vidéo de présentation d'ArrMada (3 min)" width="780"></a>
 </p>
 
 ---
@@ -33,6 +33,10 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 - 📺 **Invidious** : YouTube sans pub ni pistage ; 🛡️ **Pi-hole** : moins de pubs sur tout le réseau ;
 - 🔑 **Un seul compte** (Authentik) pour tout, et un **VPN** obligatoire pour les téléchargements ;
 - 🔧 Une page **Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation.
+
+<p align="center">
+  <img src="ArrMada_Documentation_images/accueil.png" alt="La page d'accueil d'ArrMada" width="780">
+</p>
 
 Tout est installé et configuré par **un seul script Bash**, sans rien à modifier dedans : un assistant s'ouvre dans le navigateur au premier lancement.
 
