@@ -1,0 +1,26 @@
+Deux manuels, à régénérer après toute modification d'un des .md :
+
+    python3 ArrMada_Documentation_outils/generer_doc.py /home/user
+
+  - ArrMada_Manuel_Equipage.md  : la famille (utilisation, sans jargon), menus « Manuel en ligne / PDF » de l'accueil ;
+  - ArrMada_Manuel_Capitaine.md : l'administrateur (architecture, installation, réglages, entretien), menus
+    « Manuel du capitaine / PDF du capitaine » de la page Administration.
+Chacun a sa version anglaise (ArrMada_Manuel_Equipage-en.md, ArrMada_Manuel_Capitaine-en.md : toute modification d'un
+manuel français est à reporter dans sa version anglaise), que l'accueil en anglais ouvre à la place.
+Chacun produit son .html et son .pdf ; images (ArrMada_Documentation_images/) et polices (ArrMada_Documentation_fonts/)
+sont communes. Renvois d'un manuel à l'autre, cliquables : « manuel de l'équipage, 6 », « manuel du capitaine, 4.10 ».
+Le script cite les numéros du manuel du capitaine (« doc 3.7 », « doc 4.12 »…) : les garder en restructurant.
+Prérequis (Debian) : apt install weasyprint fonts-inter fonts-inconsolata python3-markdown
+Mise en page : doc_style.css (partie @media screen = page web, @media print = PDF).
+Publication dans Homer : relancer Projet_ArrMada_deploy-stack.sh (copie les manuels dans homer/doc et les menus).
+
+Logos animés de l'accueil (HOMER_LOGO : anime, fixe, anime-svg), intégrés tels quels dans le script (fonction ecrire_logos) :
+    python3 -I ArrMada_Documentation_outils/fabriquer_logo_webp.py ArrMada_Documentation_images/logo.svg logo-anime.webp   (numpy, Pillow, rsvg-convert)
+    python3 -I ArrMada_Documentation_outils/fabriquer_logo_svg.py  ArrMada_Documentation_images/logo.svg logo-anime.svg
+  Après une refabrication : remplacer le bloc base64 LOGOWEBP (base64 -w 1000) ou le bloc LOGOANIME du script.
+
+Captures d'écran des manuels (root, sur le serveur ; nom du navire, adresses IP et identifiants remplacés) :
+    python3 -I ArrMada_Documentation_outils/captures_pages.py ArrMada_Documentation_images      (accueil, Administration, Aide, Réglages, Réglages VPN)
+    python3 -I ArrMada_Documentation_outils/captures_services.py ArrMada_Documentation_images  (Navidrome, Invidious, Calibre-Web, Bindery)
+    python3 -I ArrMada_Documentation_outils/captures_jellyfin.py ArrMada_Documentation_images  et  captures_pavillon.py
+  Toujours relire les images avant de publier : aucune ne doit montrer un vrai identifiant, une vraie adresse ou un mot de passe.

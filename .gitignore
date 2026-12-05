@@ -1,0 +1,20 @@
+# Le dépôt ArrMada vit dans le dossier personnel : on ignore TOUT, sauf ce qui est listé avec « ! ».
+# Ainsi, rien d'autre (rapports, vidéos, réglages, fichiers cachés) ne peut partir sur GitHub par erreur.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/README.md
+!/LICENSE
+!/LICENSE-DOCS
+!/NOTICE
+!/Projet_ArrMada_deploy-stack.sh
+!/ArrMada_Manuel_Equipage.md
+!/ArrMada_Manuel_Equipage-en.md
+!/ArrMada_Manuel_Capitaine.md
+!/ArrMada_Manuel_Capitaine-en.md
+!/ArrMada_Documentation_images/
+!/ArrMada_Documentation_fonts/
+!/ArrMada_Documentation_outils/
+__pycache__/
+*.pyc

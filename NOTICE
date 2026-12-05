@@ -1,0 +1,34 @@
+ArrMada — serveur multimédia familial / family media server
+Copyright (C) 2026 les auteurs d'ArrMada (ArrMada authors)
+
+Le script (Projet_ArrMada_deploy-stack.sh) et les outils de documentation sont distribués sous la licence
+GNU GPL, version 3 (fichier LICENSE), avec les conditions additionnelles ci-dessous (article 7 de la GPL).
+Les manuels, les schémas et les images d'ArrMada sont distribués sous la licence Creative Commons
+Attribution - Partage dans les mêmes conditions 4.0 International (CC BY-SA 4.0, fichier LICENSE-DOCS).
+Les captures d'écran montrent des applications et des affiches de films qui restent à leurs auteurs.
+Les applications installées par ArrMada (Jellyfin, Radarr, Traefik…) gardent chacune leur propre licence.
+
+The script (Projet_ArrMada_deploy-stack.sh) and the documentation tools are licensed under the GNU GPL,
+version 3 (LICENSE file), with the additional terms below (GPL section 7). The manuals, diagrams and images
+are licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0, LICENSE-DOCS file).
+
+CONDITIONS ADDITIONNELLES (GPL-3.0, article 7) / ADDITIONAL TERMS (GPL-3.0, section 7)
+
+ b) Mention de l'auteur / Attribution. Toute copie ou version modifiée doit conserver, là où ArrMada les
+    affiche (pied de page de l'accueil, résumé de fin d'installation, page « Soutenir »), la mention
+    « ArrMada » et le lien vers le projet d'origine.
+    Any copy or modified version must keep, where ArrMada displays them (home page footer, end-of-install
+    summary, « Support » page), the « ArrMada » name and the link to the original project.
+
+ c) Versions modifiées / Modified versions. Une version modifiée doit être signalée comme telle et ne pas
+    se présenter comme la version d'origine.
+    A modified version must be marked as such and must not be presented as the original version.
+
+ e) Nom / Name. La licence ne donne aucun droit d'utiliser le nom « ArrMada » ni son logo pour désigner
+    une version modifiée ; un fork public prend un autre nom (en citant ArrMada comme origine, point b).
+    This licence grants no right to use the « ArrMada » name or logo for a modified version; a public
+    fork takes another name (while crediting ArrMada as its origin, term b).
+
+AUCUNE GARANTIE / NO WARRANTY
+ArrMada est fourni « tel quel », sans garantie d'aucune sorte (GPL-3.0, articles 15 et 16).
+ArrMada is provided "as is", without warranty of any kind (GPL-3.0, sections 15 and 16).

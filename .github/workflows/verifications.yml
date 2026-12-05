@@ -1,0 +1,36 @@
+# Vérifications automatiques à chaque envoi : le script doit rester propre pour ShellCheck,
+# et aucun secret (mot de passe, clé, jeton) ne doit se glisser dans le dépôt.
+name: Vérifications
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck du script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck (avertissements et erreurs)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck --version | head -2
+          shellcheck -S warning Projet_ArrMada_deploy-stack.sh
+      - name: Syntaxe Bash
+        run: bash -n Projet_ArrMada_deploy-stack.sh
+
+  secrets:
+    name: Recherche de secrets (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git --redact --verbose .

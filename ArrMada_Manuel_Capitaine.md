@@ -1,0 +1,1471 @@
+---
+titre: ArrMada
+sous-titre: Manuel du capitaine
+description: L'installation, les coulisses et l'entretien du navire
+version: 29 novembre 2026
+contexte: Recyclage d'un PC en media center autonome
+script: Projet_ArrMada_deploy-stack.sh
+systeme: Debian 13 (Trixie) · Podman rootless
+---
+
+# Introduction
+
+ArrMada est un serveur multimédia familial : films, séries, musique, livres et YouTube sans pub, avec un seul compte, sur une machine Debian 13 et un seul script d'installation (`Projet_ArrMada_deploy-stack.sh`).
+
+> ⚓ **Un manuel qui parle marin.** Comme celui de l'équipage, ce manuel file la métaphore de la mer : le serveur est un **navire** (chaque machine, un *Jolly Roger* de la flotte), l'administrateur son **capitaine**, la famille l'**équipage**, le disque la **cale**, le VPN un **pavillon**, les pannes des **avaries**.
+>
+> Ces images rendent les notions techniques plus faciles à imaginer, sans rien enlever à la précision : le terme exact est toujours donné à côté, et le glossaire (annexe C) les explique. L'origine du mot « pirate » est racontée juste après.
+
+Ce manuel est celui du **capitaine**, la personne qui installe et entretient le serveur : l'architecture, l'installation, les réglages, l'entretien, le dépannage et la sécurité. La famille, l'**équipage**, a son propre manuel, plus court et sans jargon : le *Manuel de l'équipage* (menu *Manuel en ligne* de l'accueil). Le chapitre 1 en fait le résumé. Un mot vous échappe ? Le **glossaire** (annexe C) l'explique. Et pour situer ArrMada parmi les autres projets du même genre, l'annexe D le compare à HolyArrs.
+
+> Les adresses de ce manuel sont écrites pour un navire type, `jollyrogerNN`, d'adresse IP `192.168.1.X`. Sur votre serveur, remplacer `jollyrogerNN` par son nom (commande `hostname`, par ex. `jollyroger01`) et `192.168.1.X` par son adresse IP (commande `hostname -I`, aussi rappelée par le message d'accueil à chaque connexion).
+
+## D'où vient le mot « pirate » ?
+
+**Un mot qui veut dire « essayer ».** « Pirate » vient du latin *pirata*, lui-même tiré du grec *peiratês*, formé sur *peira*, « l'essai, la tentative ». La même racine a donné **expérience**, **expert** et **empirique**. À l'origine, le *peiratês* porte une valeur presque noble, presque héroïque : c'est l'audacieux, le preux entrepreneur qui défie le destin, prend des risques immenses et affronte le danger pour forcer sa chance. Une figure de l'initiative face à l'ordre établi.
+
+**Un sens qui s'est retourné.** Vers 1700, le mot bascule. Les États ont besoin de sécuriser leurs empires coloniaux et leurs routes commerciales : ils font de ces aventuriers des criminels, et « pirate » devient synonyme de brigand des mers. Leur cousin en règle, le **corsaire**, faisait pourtant le même métier, mais avec une autorisation officielle.
+
+**Une trace du sens d'origine.** La culture populaire en a gardé quelque chose. Le pirate des romans et du cinéma, celui de *L'Île au trésor* ou de *Pirates des Caraïbes*, fascine justement parce qu'il incarne encore la liberté absolue, l'insoumission et le goût de l'aventure, loin du conformisme. Au XX<sup>e</sup> siècle, le mot retrouve même son sens d'audace : radios pirates, partis pirates, et informaticiens qui « piratent » une machine pour lui faire faire mieux.
+
+> L'ArrMada n'aborde aucun galion. Sa seule tentative, au sens grec du terme, c'est de faire beaucoup avec peu : un vieux PC, un seul script et une famille entière à bord.
+
+Le nom même d'ArrMada, ses clins d'œil et ses navires *Jolly Roger* sont racontés au début du *Manuel de l'équipage* (« Pourquoi « ArrMada » ? ») : toute la famille en profite.
+
+## Le journal de bord : d'où vient l'idée
+
+**Vers 2017-2018, une bouteille à la mer.** Le capitaine découvre Jellyfin. Le logiciel fait déjà presque tout : il range les films, les montre sur tous les écrans de la maison, retient qui a vu quoi et où chacun s'est arrêté. Il ne lui manque qu'un matelot : quelqu'un qui aille chercher tout seul les sorties cinéma du moment. L'idée est notée, puis oubliée au fond de la cale. Le capitaine ignore alors que ces matelots existent déjà : c'est la famille des \*Arr.
+
+**2026, la carte retrouvée.** L'idée remonte à la surface. Cette fois, le capitaine a un second à bord : une intelligence artificielle. Elle l'aide à affiner le plan, à découvrir les outils qui existent déjà, à écrire le script et à le mettre à l'épreuve sur un vrai navire, escale après escale. Chaque nouveauté passe par la même routine : idée, script, essai en mer, correction.
+
+**Ce qui a changé en route.** L'idée de départ tenait en une ligne : des films qui arrivent tout seuls dans Jellyfin. Le navire compte aujourd'hui une trentaine de matelots : la musique, les livres, YouTube sans pub, un bloqueur de pub pour toute la maison, un pare-feu, la connexion unique, les disques et le NAS, les mises à jour surveillées, et une page de réglages pour ne plus jamais ouvrir le script.
+
+**Fin 2026, un autre pavillon à l'horizon.** Des collègues du capitaine repèrent HolyArrs, un projet récent né du même rêve, mais construit tout autrement. La comparaison est en annexe D. Elle a déjà rapporté cinq idées à bord : le bilan de santé, les alertes sur d'autres canaux, la liste des contacts extérieurs, les mises à jour surveillées et le redémarrage de nuit.
+
+## Le code des pirates : la licence
+
+> « Le code, c'est plutôt des lignes de conduite qu'un véritable règlement. » — *Pirates des Caraïbes*
+
+Au départ, le capitaine avait un faible pour la **WTFPL** (*Do What The F\*ck You Want To Public License*), la licence la plus courte et la plus franche du monde : « faites-en ce que vous voulez ». Il en reste ce clin d'œil, qui n'a aucune valeur officielle :
+
+> **LICENCE DU PAVILLON NOIR — « Fais-en ce que tu veux, moussaillon »**
+>
+> **Article 0.** Tu fais ce que tu veux de ce script : le copier, le modifier, le partager, le hisser en haut du mât.
+>
+> **Article 1.** Le capitaine décline toute responsabilité si ton serveur coule, si ton disque prend l'eau ou si le perroquet répète ton mot de passe.
+>
+> **Article 2.** Si ça t'a servi, un « Arrr ! » sur le dépôt fait toujours plaisir.
+
+Mais un pavillon trop libre laisse n'importe qui repeindre le navire et partir avec. Le choix final est donc plus solide :
+
+- **le script : GNU GPL version 3** (fichier `LICENSE`). Chacun peut l'utiliser, le modifier et le partager, mais une version modifiée et redistribuée reste sous GPL, sources comprises : les améliorations ne disparaissent pas dans un coin, elles restent visibles et peuvent revenir à bord ;
+- **les manuels et les schémas : CC BY-SA 4.0** (fichier `LICENSE-DOCS`), avec la même logique : réutilisables, en citant leur origine et sous la même licence. Les captures d'écran montrent des applis et des affiches de films qui, elles, restent à leurs auteurs ;
+- **trois conditions de plus**, permises par l'article 7 de la GPL (fichier `NOTICE`) : garder la mention « ArrMada » et le lien du projet là où ils s'affichent (pied de page de l'accueil, résumé de fin, page Soutenir) ; signaler une version modifiée comme telle ; et ne pas reprendre le nom ArrMada ni son logo pour un fork, qui prend un autre nom en citant son origine.
+
+Pourquoi ce choix :
+
+1. **Pas de garantie, noir sur blanc** : la GPL dit clairement que le logiciel est fourni « tel quel » (articles 15 et 16), ce que la WTFPL ne dit pas. Article 1 du pavillon noir, version juridique ;
+2. **La mention de l'auteur** reste obligatoire ;
+3. **Pas de navire pirate déguisé** : aucune licence libre n'interdit de copier le projet, mais une copie publique doit rester ouverte, changer de nom et citer ArrMada. Le capitaine préfère de loin les retours, les idées et les corrections proposées sur le dépôt : c'est comme ça que le projet s'améliore.
+
+Les applis qu'ArrMada installe (Jellyfin, Radarr, Traefik…) gardent chacune leur propre licence.
+
+**Soutenir le projet** : voir le chapitre 8.
+
+**Avertissement.** ArrMada est un outil d'installation et d'organisation : il ne fournit, n'héberge ni ne référence aucune œuvre. Télécharger ou partager un film, une série, une musique ou un livre protégé sans l'accord de ses ayants droit est **illégal** en France (Code de la propriété intellectuelle, contrôles de l'Arcom) comme dans la plupart des pays, et la copie privée ne couvre pas une source illicite. Un VPN ne rend pas légal ce qui ne l'est pas. Vous seul choisissez ce que vous demandez au serveur, et en êtes responsable. Les usages prévus : vos propres disques et fichiers, les œuvres du domaine public ou sous licence libre (Creative Commons, Projet Gutenberg, Internet Archive…, que le catalogue libre ajoute tout seul, 4.7), les contenus que leurs auteurs diffusent librement. Le logiciel est fourni « tel quel », sans garantie.
+
+## L'équipage
+
+Chaque service a son poste à bord. Pas besoin de tous les connaître : la famille ne croise en général que la salle de projection, le tambour de bord et la bibliothèque.
+
+Tableau : L'équipage d'ArrMada
+
+| À bord | Service | Ce qu'il fait vraiment |
+|---|---|---|
+| La passerelle | Homer | La page d'accueil : tout le navire d'un coup d'œil |
+| Le maître d'armes | Authentik | Un seul compte pour tous les services |
+| La salle de projection | Jellyfin | Films et séries, sur la TV, le PC ou le téléphone |
+| Le registre des demandes | Seerr | On demande un film, l'équipage fait le reste |
+| La vigie | Prowlarr | Cherche films, séries, albums et livres sur les sites |
+| Les quartiers-maîtres | Radarr, Sonarr, Lidarr, Bindery | Commandent, vérifient la qualité et rangent |
+| La cale | qBittorrent | Charge les téléchargements |
+| Le pavillon de complaisance | Gluetun (VPN) | Votre adresse n'apparaît jamais |
+| Le tambour de bord | Navidrome | Donne la cadence : musique et radios |
+| La bibliothèque du bord | Calibre-Web | Les livres, en ligne ou sur liseuse |
+| Le quai de chargement | Samba (dossiers « Livres » et « Bibliothèque ») | On y dépose des livres depuis un ordinateur, et on y pioche ceux du bord |
+| L'interprète | Bazarr | Sous-titres français, sourds et malentendants d'abord |
+| Le subrécargue | cross-seed, autobrr | Soignent le ratio sur les trackers privés (4.13) |
+| La longue-vue | Invidious | YouTube sans pub ni pistage |
+| Le mousse | MeTube | Ramène à bord une vidéo ou sa musique |
+| Le chasseur de mouettes | Pi-hole | Fait taire les pubs sur tout le réseau |
+| Le médecin de bord | Uptime Kuma | Prend le pouls de chaque service |
+| Le charpentier | Portainer | Redémarre ou inspecte un service |
+| Le garde de la coupée | Appareils | Choisit les appareils admis à bord |
+
+## Le navire en coupe
+
+Un navire, c'est comme un iceberg : on n'en voit que le dessus. Sur **le pont**, l'équipage : l'accueil, les films, la musique, les livres. Dans **la cale**, une petite troupe travaille jour et nuit sans jamais réclamer de pause ni de rhum : elle cherche, télécharge, range, sous-titre, surveille et fait le ménage.
+
+![Le navire en coupe. En haut, ce que voit l'équipage ; en bas, les coulisses. En rouge, le voyage d'un film : (1) demandé dans Seerr, (2) commandé par Radarr, (3) cherché par Prowlarr, (4) téléchargé par qBittorrent sous pavillon neutre (VPN), (5) rangé sur le disque, (6) prêt à regarder dans Jellyfin. La musique et les livres suivent le même chemin vers Navidrome et Calibre-Web.](ArrMada_Documentation_images/navire-en-coupe.svg "Le navire en coupe : le pont et la cale")
+
+Pour regarder un film, l'équipage n'a besoin que du pont : on le demande, on va se faire un café, et il s'affiche dans Jellyfin. Pour qui veut descendre dans la cale, le chapitre 2 en fait la visite guidée (2.1).
+
+## Sous le pont : tout ce que le script fait pour vous
+
+Installer une trentaine de services, c'est facile. Les faire **travailler ensemble** coûte d'ordinaire des soirées entières : relier chaque appli aux autres, créer dix fois les mêmes comptes, régler chaque option. ArrMada fait tout cela seul. Tour d'horizon sans jargon ; les détails suivent, chapitre par chapitre.
+
+**Un équipage qui se connaît déjà.** Le script installe chaque service, le règle et le présente aux autres : recherche, téléchargement derrière le VPN, rangement, arrivée dans Jellyfin, Navidrome ou Calibre-Web. Films en français, musique de qualité, radios, chaînes YouTube : rien n'est à cliquer.
+
+**Un seul compte, une seule clé.** Un compte et une connexion pour **tous** les services, des profils famille sans mot de passe dans Jellyfin. Le mot de passe change partout d'une seule commande (5.4).
+
+**Tout reste synchronisé.** Relancé autant de fois qu'on veut, le script **vérifie, complète et corrige**, sans rien casser ni doublonner. Rebaptiser le serveur, ajouter un membre de la famille, passer en 1080p : on change le réglage, et **toute la flotte suit**.
+
+**Des réglages à portée de clic.** La page **Réglages** (4.10) rassemble les options en interrupteurs et menus, vérifie chaque demande et relance l'installation en affichant l'avancement. Le pare-feu se pilote de même, appareil par appareil (4.2).
+
+**Un navire qui s'entretient seul.** Il ajoute les films à l'affiche, fait le ménage en commençant par les nanars jamais regardés et ausculte ses disques chaque matin (4.4 à 4.6). Mises à jour : Debian chaque matin, les services chaque dimanche, après un passage **à la douane** ; au moindre doute, l'appli garde sa version et attend votre feu vert, et celle qui ne redémarre pas revient seule en arrière (5.2).
+
+**Un médecin de bord.** Chaque matin, un **bilan de santé** dit ce qui va et ce qui cloche, avec le remède. Si quelque chose ne va pas, une **alerte arrive** sur le téléphone, par e-mail, Telegram ou Discord (5.5).
+
+**Adapté à la machine.** Sur un vieux PC, le script choisit seul une **version légère** ; sur une machine récente, il active la conversion vidéo matérielle. Un mode **sourds et malentendants** ajoute les sous-titres français partout, et un **mode démo** remplit le serveur d'œuvres libres de droit pour le faire visiter.
+
+**Un chemin secret qui ne rouille pas.** Le capitaine, et lui seul, rejoint le navire depuis n'importe où (Tailscale). Pas une porte dérobée : la coursive privée du capitaine, d'où il inspecte la coque et prévient les avaries sans semer la panique sur le pont.
+
+**Un plan B pour chaque appareil.** Une box qui impose ses DNS, un téléphone mal réglé ? L'accueil s'en aperçoit, appareil par appareil, et passe par des adresses de secours, jusqu'à ce que l'appareil soit bien réglé.
+
+**Free, la box 1337.** En langage de hacker, « 1337 » se lit *leet* : l'élite. Derrière une Freebox, ArrMada donne tout : un seul réglage dans Freebox OS, et **la pub est bloquée sur tous les appareils**, **les adresses des services marchent partout** (3.6), et la **TV en direct** arrive dans Jellyfin, programme compris, sans antenne ni abonnement. Ailleurs, tout fonctionne aussi : la TV en moins, et un petit détour pour le DNS.
+
+**Une cale qui s'agrandit.** Disque plein ? Un disque USB marqué d'un dossier `ArrMada`, ou un dossier d'un NAS, rejoint la cale en quelques secondes ; les applis voient une seule grande bibliothèque. On éjecte d'un clic, et on éteint le serveur d'un bouton, sans écran ni clavier (4.11).
+
+**Et il se teste lui-même.** Chaque lancement finit par **une trentaine de tests** avec de vrais contenus libres de droit : un torrent passe par le VPN sans trahir la maison, un film arrive dans Jellyfin, un album dans Navidrome… puis tout est effacé (annexe B). Le code est relu par shellcheck. Si le capitaine dort tranquille, c'est que le navire a déjà fait ses essais en mer.
+
+# Le guide du capitaine
+
+Bonne nouvelle : **presque tout se fait tout seul**. Au quotidien, le capitaine n'a besoin que de deux choses :
+
+- la page **Réglages** (4.10), pour changer une option d'un clic, sans ouvrir le script ;
+- le **bandeau de l'accueil**, pour voir d'un coup d'œil si tout va bien.
+
+Le reste de ce manuel sert à installer le serveur une première fois, puis à comprendre ou réparer quand quelque chose cloche. Une règle à retenir avant tout : **en cas de doute, relancer le script**. Il vérifie et répare tout, sans jamais rien casser.
+
+## 1. Le pont : ce que voit l'équipage
+
+La famille a son manuel, le *Manuel de l'équipage*, ouvert par les menus **Manuel en ligne** et **Manuel PDF** de l'accueil (la page Administration, elle, propose celui-ci). Il tient en onze courts chapitres. Voici ce qu'ils racontent, et ce que le capitaine y règle. L'accueil existe aussi **en anglais** : affiché d'office si le navigateur est réglé en anglais, et basculé à la main par la liste des langues, à côté du bouton du thème (choix retenu un an sur l'appareil). Les deux manuels existent aussi en anglais : l'accueil anglais y renvoie.
+
+Tableau : Le manuel de l'équipage et ce qu'en règle le capitaine
+
+| Chapitre de l'équipage | Ce qu'on y apprend | Ce que règle le capitaine |
+|---|---|---|
+| 1. Ouvrir l'accueil | l'adresse unique, mode normal et mode de secours | le DNS de la box ou des appareils (3.6) |
+| 2. La page d'accueil | cartes, voyants, bandeau d'état, menus | la page Réglages (4.10) |
+| 3. Se connecter | le compte unique, changer son mot de passe | comptes et mots de passe (4.8, 5.4) |
+| 4. Jellyfin | profils, applis, sous-titres, TV en direct | comptes personnels (4.8), sous-titres (4.7), TV Freebox (3.6) |
+| 5. Seerr | demander un film, ce qui se passe ensuite | qualité et langue (4.3) |
+| 6. Navidrome | musique, radios, applis, découvertes | artistes suivis, qualité, analyse sonore (4.7) |
+| 7. Livres | lire, demander, déposer ses livres, auteurs suivis | auteurs suivis (4.7), synchro Kobo, livres d'un NAS (4.11) |
+| 8. Invidious | YouTube sans pub | chaînes préréglées, inscriptions (4.7) |
+| 9. MeTube | garder une vidéo ou sa musique | rien |
+| 10. Depuis l'extérieur | emporter ses films en vacances | Tailscale, pour lui seul (3.7) |
+| 11. Ça ne marche pas ? | les pannes courantes | le dépannage complet (6) |
+
+### 1.1 La page Administration et le compte du capitaine
+
+Le menu **Administration** de l'accueil range à part les outils du capitaine (Réglages, Appareils, Authentik, Pi-hole, bilan, disques, supervision, Prowlarr, qBittorrent, et Bazarr ou autobrr quand ils sont installés), avec les mêmes voyants que l'accueil : l'accueil reste celui de la famille. La carte **Bilan** donne d'un coup d'œil le résultat du dernier bilan de santé (voyant vert, orange ou rouge, points à voir) et ouvre la carte 🩺 Santé du navire de la page Réglages. Son menu propose ce manuel, en ligne et en PDF, à la place de celui de l'équipage.
+
+![Le menu Administration : les outils du capitaine, rangés par thème, avec les mêmes voyants que l'accueil.](ArrMada_Documentation_images/administration.png "La page Administration")
+
+La carte **Authentik** du menu **Administration** ouvre le tableau de bord ; son propre compte est à un clic (bouton *User interface*).
+
+### 1.2 Ce que l'équipage ne voit pas
+
+Le manuel de l'équipage reste volontairement simple. Les détails qu'il passe sous silence :
+
+- **Le rangement sur le disque.** Chaque film est rangé dans le dossier de son genre, sous son titre français : `films/Animation/Le Voyage de Chihiro (2001)/Le Voyage de Chihiro (2001) - Bluray-1080p.mkv`. Fini les `[ Torrent9.red ] Le.Brio.2017.FRENCH.720p…` qui traînaient dans la cale comme des tonneaux mal arrimés. Les séries suivent le même ordre : `Bref. (2011)/Saison 01/Bref. - S01E05 - …mkv`. Dans Jellyfin, rien ne change : une seule bibliothèque « Films », où l'on filtre par genre comme avant.
+- **Les plugins de Navidrome.** Leurs réglages sont dans Navidrome, menu **Plugins** (compte admin). Un plugin désactivé ou réglé à la main y reste comme on l'a laissé.
+- **L'analyse sonore (AudioMuse-AI).** Le script l'installe tout seul si la machine en a les moyens : processeur avec AVX2, 4 cœurs, 12 Go de mémoire (8 pour l'analyse, le reste pour les autres services). Sinon, il s'en passe et le dit dans son bilan. Réglage `AUDIOMUSE` (page Réglages, rubrique Musique, mode Expert) : `auto`, `true` (forcé, même sans AVX2 : expérimental et lent) ou `false`. Le plugin d'humeur n'est pas proposé : il faut construire soi-même son service d'analyse, et les playlists par ambiance d'AudioMuse-AI font le même travail.
+- **Les vidéos de MeTube** restent sur le serveur, dans `/srv/media/youtube`.
+
+## 2. Architecture
+
+### 2.1 Vue d'ensemble
+
+![Vue d'ensemble : les points d'entrée, Traefik qui répartit le trafic web, les trois familles de services (accès libre, derrière Authentik, derrière le VPN), le DNS Pi-hole et l'entretien automatique.](ArrMada_Documentation_images/architecture.svg "Architecture d'ArrMada")
+
+Quatre idées suffisent pour comprendre le navire :
+
+- **Chaque service vit dans sa boîte** (un *conteneur*). Toutes les boîtes appartiennent à l'utilisateur `user`, pas à root : les commandes qui les touchent se tapent donc en `user` (5.1).
+- **Un aiguilleur reçoit toutes les adresses web** (Traefik) et envoie chacune vers le bon service. Les services sensibles passent d'abord par le **contrôle d'identité** (Authentik) : on se connecte une fois, toutes les portes s'ouvrent.
+- **Les téléchargements sortent par le VPN.** qBittorrent, Prowlarr et Bindery n'ont pas d'autre accès à Internet : si le VPN tombe, ils s'arrêtent au lieu de sortir à découvert.
+- **Le serveur est l'annuaire de la maison** (Pi-hole) : il donne l'adresse des services et jette les publicités.
+
+### 2.2 Services
+
+Tableau : Liste des services et de leurs adresses
+
+| Service | Adresse | Rôle |
+|---|---|---|
+| Homer | http://jollyrogerNN.local | Page d'accueil, état des services |
+| Authentik | http://auth.jollyrogerNN.home | Comptes et connexion unique |
+| Jellyfin | http://jellyfin.jollyrogerNN.home | Films, séries, TV en direct (Freebox) |
+| Seerr | http://seerr.jollyrogerNN.home | Demandes de films et de séries |
+| Navidrome | http://navidrome.jollyrogerNN.home | Musique et radios |
+| Calibre-Web | http://calibreweb.jollyrogerNN.home | Livres |
+| Invidious | http://invidious.jollyrogerNN.home | YouTube sans pub |
+| MeTube | http://metube.jollyrogerNN.home | Télécharger une vidéo ou sa musique |
+| Radarr / Sonarr / Lidarr | http://radarr. / sonarr. / lidarr.jollyrogerNN.home | Films / séries / musique |
+| Bindery | http://bindery.jollyrogerNN.home | Livres (suivi d'auteurs) |
+| Prowlarr | http://prowlarr.jollyrogerNN.home | Sites de recherche (4.13) |
+| qBittorrent | http://qbittorrent.jollyrogerNN.home | Téléchargements, par le VPN |
+| autobrr | http://autobrr.jollyrogerNN.home | Torrents gratuits pour le ratio (4.13) |
+| Uptime Kuma | http://kuma.jollyrogerNN.home | Surveillance |
+| Portainer | http://portainer.jollyrogerNN.home | Redémarrer ou inspecter un service |
+| Pi-hole | http://pihole.jollyrogerNN.home/admin/ | Annuaire et blocage des pubs |
+| Appareils | http://appareils.jollyrogerNN.home | Qui a le droit d'entrer (4.2) |
+| Réglages | http://reglages.jollyrogerNN.home | Les options du serveur (4.10) |
+
+Jellyfin et Invidious s'ouvrent sans connexion depuis la maison. Les outils du capitaine (Réglages, Appareils, Radarr…) sont réservés aux administrateurs.
+
+**Adresses de secours.** Quand un appareil n'utilise pas le serveur comme annuaire (manuel de l'équipage, 1), l'accueil ouvre les services par une adresse de secours, de la forme `http://192.168.1.X:81xx`. Elles marchent sans aucun réglage, mais sans connexion unique : chaque service demande son mot de passe (`admin`). Le capitaine n'a pas à les retenir, l'accueil s'en charge.
+
+Tableau : Adresses de secours (sans DNS)
+
+| Port | Service |
+|---|---|
+| 8096 | Jellyfin |
+| 8102 / 8103 / 8104 / 8105 | Navidrome / Calibre-Web / Invidious / Seerr |
+| 8106 / 8107 / 8108 / 8109 | MeTube / Radarr / Sonarr / Lidarr |
+| 8110 / 8111 / 8117 | Bindery / Bazarr / Prowlarr |
+| 8112 / 8113 | Réglages / Appareils |
+| 8114 / 8115 / 8116 | Uptime Kuma / Portainer / Pi-hole |
+| 8080 | qBittorrent |
+
+### 2.3 Emplacements
+
+Trois dossiers suffisent à s'y retrouver :
+
+Tableau : Emplacements des fichiers sur le serveur
+
+| Dossier | Ce qu'il contient |
+|---|---|
+| `/srv/media/` | **Les médias** : `films` (par genre), `series`, `musique`, `livres` (rangé par Calibre, n'y touchez pas), `livres-par-genre` (le même, par genre puis auteur), `youtube`, et `downloads` pour les téléchargements en cours. Avec des disques d'appoint (4.11), ce dossier montre tous les disques réunis |
+| `/srv/containers/` | **La configuration** de chaque service, et `.env.generated`, qui contient les mots de passe et clés générés (à sauvegarder, à ne jamais publier) |
+| `/etc/arrmada/` | **Les réglages faits sur la page Réglages**, et les identifiants du NAS (root seul) |
+
+La liste complète des fichiers installés est en annexe A.
+
+### 2.4 La carte du script : le plan de construction du navire
+
+Le script fait plus de 13 000 lignes. Inutile de les garder en tête : il suffit de savoir **dans quel ordre il travaille** et **où chercher**. Il se lit de haut en bas, en 13 parties, chacune ouverte par un bandeau numéroté (`# 6. SERVICE SYSTEMD UTILISATEUR`…) ; `grep -n '^# [0-9]' Projet_ArrMada_deploy-stack.sh` les liste.
+
+![Le script en coupe. En bleu, il prépare la machine ; en vert, il écrit les fichiers et les tâches ; en rouge, il démarre et règle les applis ; en gris, il vérifie et rend compte. Les deux plus grosses parties sont les tâches automatiques (6) et le réglage des applis par leurs API (8).](ArrMada_Documentation_images/carte-script.svg "Le script en coupe")
+
+Tableau : Les 13 parties du script, dans l'ordre où elles s'exécutent
+
+| Partie | Ce qu'elle fait | Ce qu'elle laisse derrière elle |
+|---|---|---|
+| 0. Réglages | Le schéma de la page Réglages, puis la CONFIG : chaque option avec sa valeur par défaut et son explication. Les valeurs choisies sur la page (`/etc/arrmada/reglages.conf`) passent devant | Rien : tout est lu à chaque lancement |
+| 1. Système | Paquets Debian, mDNS (`.local`), pare-feu, mémoire compressée, réseau, disques, journaux | Le pare-feu et la commande `appareils` |
+| 2. Podman sans root | Prépare le compte `user`, qui fait tourner tous les conteneurs | — |
+| 3. Arborescence et secrets | Dossiers de `/srv/containers`, mots de passe et clés API (créés une fois, puis gardés), page Réglages et ses boutons, Tailscale | `.env.generated`, `arrmada-reglages`, `arrmada-alimentation` |
+| 3b. Stockage | Disques USB, NAS d'appoint, collection d'un NAS, cale réunie (mergerfs), partages « Livres » et « Bibliothèque » | `arrmada-stockage`, `arrmada-nas`, `/etc/samba/smb.conf` |
+| 4. Préconfiguration | Réglages de qBittorrent et de Pi-hole avant leur premier démarrage, message d'accueil du terminal, page d'accueil Homer | `/srv/containers/homer/`, `/etc/update-motd.d/20-arrmada` |
+| 5. Le plan des conteneurs | Écrit `docker-compose.yml` : chaque service, ses dossiers, ses ports, son réseau (VPN ou non) | `/srv/containers/docker-compose.yml` |
+| 6. Les tâches automatiques | Écrit les petits scripts qui travaillent ensuite seuls, avec leurs minuteries : mises à jour, ménage, rangements, découvertes, garde-fous du VPN, bandeau, alertes, santé des disques, bilan de santé | `/srv/containers/scripts/`, `/usr/local/sbin/`, minuteries (annexe A) |
+| 7. Lancement | Télécharge les images manquantes, démarre la stack | Les conteneurs en marche |
+| 8. Réglage des applis | Parle à chaque appli par son API : comptes, liaisons (Prowlarr vers les \*Arr, \*Arr vers Jellyfin…), bibliothèques, profils, TV, Seerr, Uptime Kuma, puis Authentik | Les applis prêtes à servir |
+| 8b. Tests de bout en bout | Une trentaine d'essais avec de vraies œuvres libres (annexe B) | Le verdict, dans le résumé |
+| 8z. Démo | Pose ou retire les œuvres de démonstration | — |
+| 9. Résumé final | Adresses, mot de passe, avertissements, relecture du code | Le résumé à l'écran et dans le journal |
+
+**Cinq règles qui valent partout :**
+
+- **Il vérifie avant d'agir** et ne fait que la différence : jamais de doublon. Quelques réglages ne sont posés qu'une fois, pour respecter les retouches faites à la main (noté dans `/etc/arrmada/*.fait`). Il ne redémarre la stack que si ce que lisent les conteneurs a changé.
+- **Il écrit d'autres scripts** (22 aujourd'hui), avec leurs minuteries : ce sont eux qui font le travail quotidien. On peut les lire et les corriger sur place, mais le prochain passage les réécrit.
+- **Un seul passage à la fois**, grâce au verrou `/run/arrmada-deploy.pid`.
+- **Il ne se tait jamais sur une erreur** : il s'arrête en donnant la ligne et la commande en cause. Les soucis sans gravité deviennent des avertissements (`[WARN]`), repris dans le résumé.
+- **Il montre où il en est** : `[23/50 ~46%]`, à l'écran comme sur la page Réglages.
+
+Tableau : Où regarder quand quelque chose cloche
+
+| Le souci | La partie | Le bon réflexe |
+|---|---|---|
+| Une option manque ou se comporte mal sur la page Réglages | 0, puis `arrmada-reglages` | `/var/log/arrmada-reglages.log` (root) |
+| Un appareil n'accède à rien | 1 | `appareils` (4.2) |
+| Un disque ou le NAS n'apparaît pas | 3b | `arrmada-stockage etat`, `arrmada-nas etat` |
+| L'accueil ou le message du terminal s'affichent mal | 4 | Relancer le script, puis Ctrl+F5 |
+| Un service ne démarre pas, un dossier manque dans un conteneur | 5 | `docker-compose.yml`, `podman logs <service>` |
+| Une tâche de nuit n'a pas tourné | 6 | `systemctl --user list-timers` (en `user`), annexe A |
+| Une appli est mal réglée ou mal reliée aux autres | 8 | Le résumé de fin, puis l'appli elle-même |
+| Un test de fin échoue | 8b | Le message du test dit quoi regarder (annexe B) |
+| Quelque chose cloche, sans savoir quoi | — | `arrmada-doctor-doctor` (5.5) |
+
+> Pour retrouver une fonction ou un réglage : `grep -n 'MOT' Projet_ArrMada_deploy-stack.sh`. Les noms des réglages (`MAJ_SURVEILLEES`…) et des scripts générés (`films-rangement.sh`…) sont les meilleurs points d'entrée ; chacun est précédé d'un commentaire qui explique quoi et pourquoi.
+
+## 3. Installation
+
+### 3.1 Prérequis
+
+- Un PC **x86-64** (voir *Choisir le matériel* ci-dessous), relié à la box **par un câble**.
+- **Debian 13** installée, avec un compte utilisateur (celui créé à l'installation : il fera tourner les services) et un nom de machine définitif, par exemple `jollyroger01` : toutes les adresses en dérivent.
+- Un abonnement **VPN** (PIA conseillé, 4.12).
+- Facultatif : un compte **Tailscale** (accès à distance, 3.7).
+
+#### Choisir le matériel : la seconde vie d'un PC
+
+ArrMada a été pensé pour un **PC de récupération** : la tour de bureau qui dort au grenier, ou mieux, un **mini PC** reconditionné, ces petits boîtiers que les entreprises renouvellent par palettes entières. Ils ne coûtent presque rien, ne font pas de bruit, et leur processeur Intel sait convertir plusieurs films à la fois (*Quick Sync*).
+
+> Le bon navire n'est pas le plus gros, c'est celui qui tient la mer sans réveiller tout l'équipage la nuit. Une ancienne tour de jeu avec trois ventilateurs à LED fait aussi l'affaire, mais elle vous le fera entendre (et payer).
+
+**Rassurant : regarder un film ne coûte presque rien au serveur.** Les TV, téléphones et tablettes récents lisent les films tels quels : le serveur se contente d'envoyer le fichier. Quatre films en même temps, c'est quelques pour cent de son processeur. Il ne travaille vraiment que pour un appareil trop ancien, qui ne sait pas lire le fichier : il doit alors le convertir à la volée.
+
+Tableau : Matériel conseillé
+
+| | Minimum | Recommandé (famille de 4) |
+|---|---|---|
+| Processeur | Intel de 6e génération ou plus récent (i3-6100, Celeron J4125…) | Intel de 8e à 10e génération (i5-8500T…) ou mini PC Intel N100 |
+| Mémoire | 4 Go (le script installe alors une version légère) | 8 Go |
+| Disques | SSD 120 Go + 1 To pour les médias | SSD 256 Go + 2 To ou plus pour les médias |
+| Films en même temps | 1 à 2 | 4 sans effort |
+| Exemples | n'importe quel PC de bureau de 2016-2018 | Dell OptiPlex Micro, HP ProDesk Mini, Lenovo ThinkCentre Tiny, ou un mini PC N100 neuf |
+| Budget | ce qui traîne au grenier | ~100 à 200 €, hors disques |
+
+Quelques repères :
+
+- **La place** : un film pèse 1 à 4 Go, une saison de série 5 à 10 Go. Avec 2 To, la famille a de quoi voir venir, d'autant que le ménage automatique (4.5) fait de la place tout seul. Plus tard, un disque USB agrandit la cale en deux minutes (4.11).
+- **Le SSD** pour le système est le meilleur investissement de la liste : les applis détestent les disques lents.
+- **La consommation** : un mini PC coûte ~15 à 35 € d'électricité par an, une vieille tour de jeu ~90 à 175 €. Le PC « gratuit » du grenier peut coûter un abonnement de streaming par an.
+- **À éviter** : les PC d'avant 2015 et les Raspberry Pi (le script n'est pas fait pour eux).
+
+### 3.2 Préparer le script
+
+Poser le script et les manuels (`ArrMada_Manuel_Equipage*` et `ArrMada_Manuel_Capitaine*`, en français et en anglais, avec les dossiers `ArrMada_Documentation_images` et `_fonts`) **dans un même dossier** du serveur : le script copie les manuels sur l'accueil. Celui de l'équipage s'ouvre par les menus **Manuel en ligne** et **Manuel PDF** des pages de la famille ; celui du capitaine par les menus **Manuel du capitaine** et **PDF du capitaine** de la page Administration. L'accueil anglais ouvre les manuels anglais (fichiers `-en`).
+
+Rien à modifier dans le script : les réglages se font dans un **assistant**, à l'étape suivante.
+
+### 3.3 Lancer
+
+```bash
+su -
+cd /home/<votre compte>      # le dossier où se trouve le script
+bash Projet_ArrMada_deploy-stack.sh
+```
+
+#### L'assistant de premier lancement
+
+Au tout premier lancement, le script s'arrête un instant et affiche une adresse, par exemple :
+
+```
+   Depuis un ordinateur ou un téléphone de la maison, ouvrez :
+      http://192.168.1.X/
+```
+
+Ouvrir cette adresse depuis n'importe quel appareil de la maison : une page en quelques étapes demande l'essentiel. Elle parle français ou anglais : elle suit la langue du navigateur, et une liste en haut à droite permet d'en changer à tout moment sans perdre les réponses déjà données.
+
+Tableau : Les questions de l'assistant
+
+| Étape | Ce qu'on y règle |
+|---|---|
+| 🧭 Cap | Les deux sources, cumulables : œuvres libres de droit et téléchargements d'œuvres protégées (torrents). Sans téléchargements, l'étape VPN est sautée |
+| 🔒 VPN | Avec les téléchargements seulement. Fournisseur (4 proposés, les autres sur la page Réglages), identifiant et mot de passe **OpenVPN** (pour PIA : `p1234567`, pas l'e-mail). Pays de sortie : page Réglages (4.12) |
+| 🏠 Équipage | Profil partagé « famille » et comptes personnels, chacun avec son intérêt et son impact (au moins l'un des deux, 4.8) ; mode sourds et malentendants ; météo ; logo de l'accueil (avec aperçu) ; sujet ntfy des alertes, tiré au sort d'avance (5.5) |
+| 🎬 Cargaison | Version de la stack (complète ou légère), mode démo, téléchargements automatiques (films à succès, artistes et auteurs suivis), Tailscale (3.7) |
+
+Le mot de passe `admin`, commun à tout le navire, n'est pas demandé : le navire l'invente (un jeu de mots solide et facile à retenir) et l'affiche à la fin de l'installation. Une fois la dernière étape validée, la page se ferme, le script reprend tout seul, et la page prévient quand l'accueil répond.
+
+Les réponses sont rangées dans `/etc/arrmada/reglages.conf`, le même fichier que la page Réglages (4.10), lisible par root seul. Tout se change ensuite sur cette page, sans relancer l'assistant.
+
+**♻️ Déjà un navire ? (facultatif).** La première page de l'assistant propose de reprendre un navire existant :
+
+- **Une sauvegarde sur un disque USB** (5.3) : branchée avant de lancer le script, elle est trouvée toute seule (machine et date affichées). Deux choix :
+  - **Reprendre les réglages** : un *nouveau* navire, sur la base de l'autre. Les réglages de sa page Réglages (VPN, comptes, trackers privés, choix de films…) préremplissent les étapes suivantes : on les vérifie, on change ce qu'on veut ;
+  - **Tout remettre (même serveur)** : le serveur *réinstallé* redevient celui de la sauvegarde : comptes, historique de visionnage, réglages des applis, livres. Proposé seulement sur une machine neuve ; le script et les manuels du jour sont gardés. Les films et la musique se retéléchargent, ou reviennent avec leur disque.
+- **Un fichier de réglages** : bouton *Exporter les réglages* de la carte 🩺 Santé du navire de l'autre navire (page Réglages). Le plus simple pour monter les serveurs de la famille. ⚠️ Ce fichier contient les mots de passe en clair : l'effacer après usage.
+
+Ce qui est propre à une machine n'est jamais repris : le dossier d'appoint d'un NAS (deux navires ne doivent pas le partager) et la copie hors de la maison.
+
+> Pas de navigateur sous la main, ou installation de toute une flotte ? `Ctrl+C`, écrire soi-même `/etc/arrmada/reglages.conf` (une ligne `NOM=valeur` par réglage, au minimum `VPN_USER=` et `VPN_PASSWORD=`), puis relancer : l'assistant ne se montre que s'il manque les identifiants du VPN. `ARRMADA_ASSISTANT=non` l'interdit, `ARRMADA_ASSISTANT=oui` le force (refaire les premiers réglages).
+
+Compter ensuite 20 à 40 minutes la première fois. Le script installe tout, relie les services entre eux, puis **se teste lui-même** avec de vrais contenus libres de droit (annexe B). À la fin, il affiche les adresses, l'identifiant `admin` et le mot de passe commun à tous les services.
+
+**Le script peut être relancé autant de fois qu'on veut** : il ne recrée rien qui existe déjà, il vérifie et corrige. Si rien de ce que lisent les services n'a changé (réglages, versions) et que tout tourne, il ne les redémarre même pas : la famille peut continuer son film. `ARRMADA_REDEMARRER=oui` force le redémarrage complet.
+
+### 3.4 Après l'installation (une seule fois)
+
+1. **Réserver l'adresse du serveur** dans la box (3.5).
+2. **Régler l'annuaire (DNS) dans la box**, si elle le permet (3.6) : toute la maison passe alors en mode normal (manuel de l'équipage, 1).
+3. **Créer les comptes de la famille** dans Authentik (http://auth.jollyrogerNN.home → *Annuaire → Utilisateurs*), et activer les profils Jellyfin (4.8).
+4. **Recevoir les alertes** sur son téléphone : installer l'appli ntfy et s'abonner au sujet tiré au sort par l'assistant (5.5), rappelé sur la page Réglages, rubrique 🔔 Alertes.
+5. **Tailscale** : avec la clé permanente (3.7), il reste juste à ajouter le serveur comme DNS dans la console Tailscale (*DNS → Nameservers → Custom* : l'adresse du serveur, limitée au domaine `jollyrogerNN.home`). Si le serveur a été réinstallé, supprimer l'ancienne machine du même nom dans la console.
+6. **Fermer les inscriptions d'Invidious**, une fois les comptes de la famille créés : page Réglages, rubrique *Famille*.
+
+### 3.5 Réserver l'adresse IP du serveur dans la box
+
+La box prête au serveur une adresse (par exemple `192.168.1.4`), mais elle peut lui en donner **une autre** après une coupure de courant. Les adresses des services ne marcheraient plus jusqu'à la relance du script. Pour l'éviter, on demande à la box de **toujours lui donner la même**.
+
+1. Se connecter au serveur (écran ou SSH) : le message d'accueil affiche son **adresse IP** et son **adresse MAC**, avec un avertissement jaune tant que l'adresse n'est pas réservée.
+2. Dans l'interface de la box, chercher « bail statique », « réservation d'adresse » ou « IP fixe » (tableau du 3.6), et y ajouter l'adresse MAC et l'adresse IP du serveur.
+3. Sur le serveur, taper en root `ip-reservee` : l'avertissement devient un ✓ vert.
+
+Si un jour l'adresse change malgré tout, le message d'accueil l'affiche en rouge : relancer le script, il remet tout à jour.
+
+### 3.6 Réglages selon votre box (Free, Orange, SFR, Bouygues)
+
+Deux réglages de la box comptent : **réserver l'adresse du serveur** (3.5) et **donner le serveur comme annuaire (DNS)** à tous les appareils, pour que toute la maison soit en mode normal (manuel de l'équipage, 1).
+
+Tableau : Box des principaux opérateurs et aide officielle
+
+| Box | Aide officielle (les menus changent souvent) | Mots à chercher | DNS modifiable ? *(novembre 2026)* | TV dans Jellyfin ? |
+|---|---|---|---|---|
+| **Freebox** (Free) | [assistance.free.fr](https://assistance.free.fr/) | « baux statiques », « DNS » | **Oui** | **Oui** |
+| **Livebox** (Orange) | [assistance.orange.fr](https://assistance.orange.fr/) | « adresse IP fixe », « bail DHCP statique » | Non | Non |
+| **Box SFR** | [assistance.sfr.fr](https://assistance.sfr.fr/) | « adresse IP fixe », « DHCP » | Non | Non |
+| **Bbox** (Bouygues) | [assistance.bouyguestelecom.fr](https://www.assistance.bouyguestelecom.fr/) | « adresse IP fixe », « DHCP » | Non | Non |
+
+**Avec une Freebox**, tout est prévu : ArrMada a été mis au point avec elle. Régler le DNS sur l'adresse du serveur, en IPv4 **et** en IPv6 (sinon certains appareils contournent le serveur et les pubs reviennent).
+
+**Avec une autre box**, le DNS ne peut pas être changé. Ce n'est pas grave : les appareils restent en **mode de secours** et tout fonctionne depuis l'accueil (manuel de l'équipage, 1). Pour aller plus loin, deux solutions, à réserver aux bricoleurs :
+
+- **régler le DNS appareil par appareil**, en lui donnant comme « DNS » l'adresse `192.168.1.X` :
+  - **Windows** : [aide de Microsoft](https://support.microsoft.com/fr-fr/windows/paramètres-et-tâches-réseau-essentiels-dans-windows-f21a9bbc-c582-55cd-35e0-73431160a1b9) ; **Mac** : [aide d'Apple](https://support.apple.com/fr-fr/guide/mac-help/mh14127/mac) ;
+  - **iPhone, iPad** : *Réglages → Wi-Fi →* (i) *→ Configurer le DNS → Manuel* ;
+  - **Android** : plus délicat : il faut aussi fixer l'adresse du téléphone (*Wi-Fi → réseau → Paramètres IP : Statique*), en choisissant une adresse que la box ne distribue pas.
+
+  > ⚠️ **Attention aux ordinateurs portables.** Réglé à la main, le DNS les suit partout : au travail, à l'hôtel ou chez des amis, plus aucun site ne s'ouvrirait. Il faut alors le remettre en « automatique ». Dans le doute, ne touchez à rien : le mode de secours marche très bien. Sur un téléphone, le réglage ne concerne que le Wi-Fi de la maison.
+- **ajouter son propre routeur Wi-Fi** derrière la box : la plupart laissent choisir le DNS qu'ils distribuent.
+
+Si la box ne sait même pas réserver une adresse, on peut fixer l'adresse sur le serveur lui-même : choisir une adresse que la box ne distribue jamais (par exemple `192.168.1.250`), la régler sur la carte réseau du serveur, puis relancer le script.
+
+### 3.7 Tailscale : la clé permanente
+
+Tailscale est le chemin secret du capitaine : il lui permet de rejoindre le serveur depuis n'importe où, sans rien ouvrir sur Internet. Pour faire entrer un serveur, il faut une **clé**. Les clés ordinaires expirent au bout de 90 jours ; la **clé permanente**, elle, n'expire jamais, sert pour tous les serveurs, et le serveur qu'elle fait entrer ne se déconnecte plus.
+
+**La créer (une fois, dix minutes, dans la console https://login.tailscale.com/admin)** :
+
+1. **Access controls** → **JSON editor** : ajouter ces lignes juste après la première accolade `{`, puis **Save** :
+
+```json
+"tagOwners":     { "tag:arrmada": ["autogroup:admin"] },
+"autoApprovers": { "routes": { "192.168.0.0/16": ["tag:arrmada"], "10.0.0.0/8": ["tag:arrmada"], "172.16.0.0/12": ["tag:arrmada"] } },
+```
+
+   puis, dans le bloc `"ssh": [ … ]` déjà présent, ajouter cette règle (suivie d'une virgule s'il y en a d'autres après) :
+
+```json
+{ "action": "accept", "src": ["autogroup:member"], "dst": ["tag:arrmada"], "users": ["root", "autogroup:nonroot"] }
+```
+
+2. **Settings** → **Trust credentials** → **Generate** : cocher **Auth Keys** en écriture, choisir l'étiquette `tag:arrmada`, générer.
+3. Copier le secret (`tskey-client-…`, affiché une seule fois) dans la page **Réglages**, rubrique 🛰️ **Accès à distance**, puis **Appliquer**.
+
+Dans la console, le serveur apparaît alors avec l'étiquette `tag:arrmada` et « Expiry disabled ». Si la clé est un jour perdue, les serveurs déjà connectés le restent : il suffit d'en créer une nouvelle pour les prochaines installations.
+
+## 4. Configuration et réglages supplémentaires
+
+**Le plus simple : la page Réglages** (4.10). Elle rassemble les options courantes avec des interrupteurs et des menus, et relance le script toute seule. Les tableaux de ce chapitre donnent, pour les curieux, le nom de chaque option dans la section **CONFIG** du script ; on peut aussi les y modifier, puis relancer le script.
+
+### 4.1 Réseau et accès
+
+Rien à régler d'ordinaire : le script détecte le réseau de la maison et choisit les adresses tout seul.
+
+Tableau : Réglages réseau et accès
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `SSO_DOMAIN` | `<nom de la machine>.home` | Fin des adresses des services |
+| `ADMIN_PASSWORD` | vide (généré) | Mot de passe du compte `admin` ; le renseigner le change partout (5.4) |
+| `TAILSCALE_ENABLED` | `true` | Accès à distance (3.7) |
+
+**Pourquoi deux sortes d'adresses ?** Le serveur s'annonce lui-même sur le réseau sous son nom, `jollyrogerNN.local` : ça marche partout sans réglage, mais ce mécanisme ne connaît qu'un nom par machine. Chaque service a donc en plus sa propre adresse en `.home` (`jellyfin.jollyrogerNN.home`…), que seul l'annuaire du serveur connaît.
+
+![Le DNS du serveur répond aux noms des services et laisse les publicités sans réponse.](ArrMada_Documentation_images/dns-annuaire.svg "Le DNS, l'annuaire du bord")
+
+Tableau : Adresses en .local et en .home
+
+| | `jollyrogerNN.local` | `<service>.jollyrogerNN.home` |
+|---|---|---|
+| Ce que c'est | le **serveur** lui-même | **un service** à bord |
+| Exemples | l'accueil, le dossier `\\jollyrogerNN.local\Livres`, `ssh root@jollyrogerNN.local` | `http://jellyfin.jollyrogerNN.home` |
+| Réglage nécessaire | **aucun** | l'appareil doit utiliser le serveur comme DNS (manuel de l'équipage, 1) |
+| Connexion unique | non | **oui** |
+
+![À gauche, le navire crie son nom sur le quai : aucun réglage, mais un seul nom. À droite, l'annuaire du port donne l'adresse de chaque service : il faut que l'appareil le consulte (DNS), et chaque service a alors sa propre adresse.](ArrMada_Documentation_images/local-home.svg ".local ou .home")
+
+En cas de doute, `http://jollyrogerNN.local` : l'accueil s'occupe du reste.
+
+### 4.2 Pare-feu par appareil — commande `appareils`
+
+Le serveur n'ouvre ses portes qu'aux appareils **autorisés** de la maison. Les nouveaux venus sont triés tout seuls, chaque minute, d'après leur fabricant : un téléphone ou un PC est autorisé, un objet connecté (TV, prise, caméra) n'a droit qu'à l'annuaire, un fabricant inconnu est marqué « À vérifier ».
+
+Pour corriger le tri : la page **Appareils** (http://appareils.jollyrogerNN.home), un bouton Autorisé / Bloqué par appareil.
+
+![La page Appareils : filtres en haut, un bouton Autorisé / Bloqué par appareil. « À vérifier » = fabricant inconnu, à trancher à la main.](ArrMada_Documentation_images/appareils.png "La page Appareils (pare-feu par appareil)")
+
+La même chose en ligne de commande (root) :
+
+```bash
+appareils                                   # la liste
+appareils autoriser 192.168.1.50 "PC salon"
+appareils bloquer   192.168.1.60
+```
+
+### 4.3 Qualité et langue des téléchargements
+
+**Films et séries** : en **français** et en **720p** par défaut, un bon compromis entre qualité et place. Jamais de 4K ni de version filmée au cinéma. Page Réglages, rubrique *Films et séries*.
+
+**Mieux vaut un gros fichier que pas de film du tout** : quand aucune version n'existe dans la qualité choisie (fréquent pour les documentaires et les films d'auteur), le 1080p est pris en **dernier recours**. Si la qualité choisie sort plus tard, le fichier est remplacé une fois par cette version plus légère : le disque récupère sa place, et personne n'a attendu pour voir le film. Les 1080p sont classés tout en bas du profil « ArrMada VF », sous les 720p.
+
+Tableau : Réglages de qualité et de langue des téléchargements
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `QUALITY_ALLOW_1080P` | `false` | `false` : 720p (~1,5 à 4 Go par film). `true` : jusqu'en 1080p (~4 à 10 Go). `sd` : qualité DVD (~1 Go). `auto` : 1080p si le disque fait au moins 1 To |
+| `QUALITE_SECOURS_1080P` | `true` | 1080p en dernier recours quand la qualité choisie (720p ou DVD) est introuvable, remplacé ensuite si elle sort. `false` : attendre la qualité choisie, quitte à ne jamais rien télécharger |
+| `PREFER_HEVC` | `true` | Préfère les fichiers HEVC : 40 % plus légers à qualité égale, lus par tous les appareils récents |
+| `VF_ONLY` | `true` | Uniquement les versions françaises (VFF de préférence) ; jamais de VOSTFR |
+| `SERIES_VO_SECOURS` | `true` | Une série sans aucun épisode en VF au bout de `SERIES_VO_JOURS` jours (21) passe en VO sous-titrée français (profil « ArrMada VO », sous-titres par Bazarr, affichés seulement quand l'audio n'est pas en français). La VF reste préférée : à sa sortie, elle remplace la VO d'elle-même |
+
+![Radarr, Paramètres → Profils : le profil « ArrMada VF » (720p ; 1080p en plus si activé, ou en dernier recours).](ArrMada_Documentation_images/radarr-profils.png "Radarr : profil de qualité « ArrMada VF »")
+
+**Musique** : les artistes suivis arrivent en **qualité CD** (FLAC), les autres en **MP3 de bonne qualité**, qui ménage le disque.
+
+Tableau : Réglages de qualité de la musique
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `MUSIQUE_QUALITE_SUIVIS` | `flac` | Artistes suivis : `flac` (qualité CD, ~350 Mo par album) ou `mp3` |
+| `MUSIQUE_QUALITE_AUTRES` | `mp3` | Les autres artistes : `mp3` (~100 Mo par album) ou `flac` |
+
+### 4.4 Films et séries automatiques
+
+Le serveur ajoute tout seul les **gros succès** du moment (liste « populaires » de TMDb, bien notés et très votés), dès leur sortie en VOD ou Blu-ray. Un film supprimé par le ménage ne revient jamais.
+
+Tableau : Réglages des films automatiques (blockbusters)
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `BLOCKBUSTERS_ENABLED` | `true` | Ajout automatique des gros succès |
+| `BLOCKBUSTERS_MIN_VOTES` | `3000` | Nombre de votes minimum (plus haut = seulement les très gros succès) |
+| `BLOCKBUSTERS_MIN_RATING` | `6.5` | Note minimale sur 10 |
+
+**Les séries à succès**, elles, sont **préparées mais pas activées** : une série pèse vite 10 à 40 Go, bien plus qu'un film. Une fois cochées (page Réglages, rubrique *Films et séries*), le serveur regarde chaque matin les séries diffusées ces deux dernières semaines (d'après TVmaze, un site public) et ne retient que les **nouvelles** séries (lancées il y a moins de 3 ans : pas les 37 saisons des Simpson), **très regardées et bien notées**. Seule la **première saison** est cherchée : si la famille accroche, elle demande la suite dans Seerr.
+
+Tableau : Réglages des séries automatiques
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `SERIES_POPULAIRES` | `false` | Ajout automatique des séries à succès |
+| `SERIES_POPULAIRES_NOTE` | `7.5` | Note minimale sur 10 |
+| `SERIES_POPULAIRES_POPULARITE` | `90` | Popularité minimale sur 100 (plus haut = seulement les séries dont tout le monde parle) |
+| `SERIES_POPULAIRES_PAR_SEMAINE` | `2` | Nouvelles séries par semaine, au plus |
+| `SERIES_POPULAIRES_PLACE` et `_UNITE` | `20` `%` | Place maximale des séries automatiques, en % du disque des médias (90 au plus) ou en Go |
+| `SERIES_POPULAIRES_MENAGE` | `true` | Ménage des séries automatiques (ci-dessous) |
+| `SERIES_POPULAIRES_JOURS` | `30` | Une série jamais commencée repart au bout de N jours |
+
+**Une place plafonnée, et son propre ménage.** Les séries automatiques ont droit à une part du disque, 20 % par défaut (ou un nombre de Go). Quand il reste moins de 20 Go sous ce plafond, plus aucune nouvelle série n'arrive. Toutes les deux heures, un ménage (`series-menage`) passe sur ces seules séries :
+
+1. une série que **personne n'a commencée** au bout de 30 jours repart ;
+2. si le plafond est dépassé (les épisodes continuent d'arriver), les **moins regardées** partent : jamais commencées d'abord, puis celles abandonnées depuis le plus longtemps, jusqu'à redescendre à 90 % du plafond, trois au plus par passage.
+
+Une série regardée ces 14 derniers jours, ou arrivée depuis moins d'une semaine, n'est jamais supprimée ; si toutes sont dans ce cas et que le plafond est largement dépassé, une alerte le dit. Les séries **demandées** (Seerr, ajout à la main) ne sont jamais touchées. Pour garder une série automatique, retirer son étiquette `serie-auto` dans Sonarr. Le **mode essai** du ménage des films (4.5) vaut aussi ici. État détaillé, en `user` : `python3 /srv/containers/scripts/series-menage.py etat`.
+
+Chaque série n'est proposée à Sonarr que deux semaines : supprimée ensuite, elle ne revient pas. Pour en supprimer une avant, cocher *Ajouter une exclusion de liste* dans la fenêtre de suppression de Sonarr.
+
+> Vous restez responsable de ce que vous téléchargez : selon le pays, télécharger des œuvres protégées sans autorisation est illégal.
+
+### 4.5 Ménage automatique du disque
+
+Toutes les deux heures, le serveur fait de la place, dans cet ordre :
+
+1. il supprime les **nanars** jamais regardés (films mal notés) ;
+2. puis les films **jamais regardés depuis longtemps** ;
+3. si le disque est encore trop plein, les films **les moins regardés**, jusqu'à retrouver de la marge. S'il est presque plein malgré tout, une alerte part sur les téléphones (5.5).
+
+Les séries automatiques ont leur propre ménage (4.4). Les films très bien notés reçoivent l'étiquette **classique** dans Radarr : ceux-là ne sont **jamais** supprimés. On peut la poser à la main sur un film qu'on veut garder. Seuils et délais : page Réglages, rubrique *Ménage du disque*, ou variables `CLEANUP_*` du script. La page **Aide** de l'accueil rappelle les règles en vigueur.
+
+**Chaque ménage est une option**, qu'on active ou non sur la page Réglages (rubrique *Ménage du disque*) : le ménage quand le disque se remplit, la suppression des films jamais regardés, celle des nanars. Le ménage ne passe que par Radarr, Sonarr et Lidarr : il ne supprime **que ce qu'ils gèrent**, jamais un fichier posé à côté, jamais la collection d'un NAS en lecture seule.
+
+**Tout sur le NAS** (4.11) : « plein » ne veut plus dire « NAS plein », car le NAS garde aussi les photos et les documents de la famille. Le ménage compare ce qu'occupent les médias d'ArrMada à la **place accordée** à ArrMada sur le NAS (réglage *Place accordée à ArrMada sur le NAS*). Sans place accordée (0), il ne supprime rien pour faire de la place ; les deux autres ménages suivent leurs propres réglages.
+
+> **Voir avant de supprimer** : page Réglages, onglet **🗄️ Disques**, rubrique **🧹 Ménage du disque** : en haut, bouton **🔍 Aperçu** ; les règles sont juste en dessous. Le ménage fait un passage à blanc et affiche la liste des films qui partiraient, la place gagnée pour chacun et au total, et le remplissage du disque face aux seuils. **Lancer le ménage** le fait pour de vrai, après confirmation (« Supprimer 12 films, environ 85 Go ? »), même en mode essai. Les ménages automatiques qui suppriment quelque chose s'y affichent aussi. Le **mode essai** (même rubrique) rend tous les passages automatiques « à blanc » : la liste s'affiche en haut de la rubrique, rien n'est supprimé.
+
+#### Partage de la place entre films, séries, musique et livres
+
+Chaque sorte de média a **sa part du disque**, réglée dans l'onglet **🗄️ Disques**, rubrique **🥧 Partage de la place**. Par défaut, en % du disque des médias, pour s'adapter seul à n'importe quelle taille de disque :
+
+Tableau : Parts du disque par défaut
+
+| Sorte | Part | Sur un disque de 500 Go | Sur un disque de 2 To |
+|---|---|---|---|
+| 🎬 Films | 35 % | 175 Go | 700 Go |
+| 📺 Séries | 35 % | 175 Go | 700 Go |
+| 🎵 Musique | 13 % | 65 Go | 260 Go |
+| 📖 Livres | 2 % | 10 Go | 40 Go |
+
+Les séries ont autant que les films, car une série complète pèse vite 40 à 60 Go ; la musique a de quoi garder ~200 albums en FLAC (300 à 400 Mo chacun) sur 500 Go. Le total fait 85 %, le seuil du ménage : le reste sert de marge aux téléchargements en cours et aux œuvres libres. On peut aussi régler les parts en Go (réglage avancé *unité des parts*).
+
+Les parts sont **souples** : rien n'est jamais bloqué. Une sorte peut dépasser sa part tant que le disque a de la place. Elles servent à deux moments :
+
+- **À l'approche de sa part (90 %)**, ce qui n'est pas encore téléchargé arrive **plus léger** : films et séries en qualité DVD (profil « ArrMada Économe » dans Radarr et Sonarr, 720p à défaut), musique en MP3. Rien de déjà téléchargé n'est remplacé. Sous 75 %, la qualité normale revient. Réglage *Qualité plus légère à l'approche de la part*.
+- **Quand le disque se remplit** (au-delà du seuil du ménage), le ménage retire d'abord dans les sortes qui **dépassent leur part**, et laisse tranquilles celles qui sont dedans :
+  - **séries** : celles que personne n'a commencées (après le délai des films jamais regardés), puis les saisons entièrement vues depuis plus d'un mois, les plus anciennes d'abord. Jamais la saison en cours de diffusion. La saison n'est plus surveillée dans Sonarr, elle ne revient donc pas toute seule ;
+  - **musique** : les albums que personne n'a jamais écoutés dans Navidrome, arrivés depuis plus de 90 jours. Jamais ceux des artistes suivis. L'album n'est plus surveillé dans Lidarr ;
+  - **films** : les règles habituelles (ci-dessus), mais seulement si les films dépassent leur part ;
+  - **livres** : jamais supprimés. Un millier de livres tient dans 1 à 3 Go, leur part ne sert que d'indication.
+
+Si le disque devient **critique** (95 %), les films repassent au ménage habituel, quelle que soit leur part. Chaque sorte a son interrupteur (*Ménage des séries au-delà de leur part*, etc.), dans la rubrique **🧹 Ménage du disque** : ils n'agissent que si le ménage automatique est activé. L'étiquette **classique** protège aussi une série dans Sonarr, ou un artiste dans Lidarr.
+
+En haut de la rubrique, un tableau montre la place de chaque sorte face à sa part, mise à jour toutes les deux heures. L'**🔍 Aperçu** du ménage liste aussi les séries et albums qui partiraient. En ligne de commande : `python3 scripts/quotas.py etat` (en `user`, dans le dossier de la pile).
+
+### 4.6 Torrents : partage et ménage
+
+Un torrent ne fait pas que télécharger : il **partage** aussi ce qu'il a reçu. ArrMada suit la règle de politesse la plus répandue, puis range tout seul :
+
+1. **Téléchargement**, toujours par le VPN. Le film est aussitôt rangé dans la bibliothèque, sans prendre deux fois la place.
+2. **Partage** jusqu'à avoir rendu autant que reçu (**ratio de 1**) **ou pendant 7 jours**.
+3. **Retrait** du torrent, fini de partager.
+
+**Combien à la fois ?** Ça dépend de la ligne, mesurée chaque semaine : 2 téléchargements à la fois sous 30 Mb/s, 3 jusqu'à 100 Mb/s, 5 jusqu'à 300 Mb/s, 8 au-delà (la fibre). Les torrents **au point mort** (moins de 2 Ko/s pendant une minute : sans source, ou finis que personne ne réclame) ne comptent pas, et le plafond global de torrents actifs est large (15 à 40 selon la ligne) : une poignée de torrents sans source ne bloque plus ceux qui en ont, ni les partages utiles au ratio. Une limite changée à la main dans qBittorrent est ensuite respectée.
+
+**Qui passe devant ?** Au-delà de cette limite, les torrents attendent leur tour dans une file :
+
+- les films et séries **demandés** (Seerr, ou ajoutés à la main dans Radarr/Sonarr) passent **en tête** et démarrent tout de suite ;
+- les téléchargements **automatiques** (blockbusters, séries à succès, découvertes musicales, livres de Bindery) se rangent **en fin de file**.
+
+Les blockbusters ont leur propre client dans Radarr, *qBittorrent (automatique)*, réservé aux films étiquetés `blockbuster-auto` (catégorie `radarr-auto` dans qBittorrent) ; les séries à succès, le leur dans Sonarr, réservé aux séries étiquetées `serie-auto`. Pour faire passer un torrent devant à la main : clic droit → *Priorité de file d'attente → Mettre en haut*.
+
+Les torrents ajoutés à la main dans qBittorrent ne sont jamais retirés automatiquement. Les torrents des **trackers privés** suivent des règles plus généreuses, pour le ratio : voir *Partage et ratio* (4.13).
+
+### 4.7 Musique, profils, divers
+
+Tableau : Réglages musique, profils et divers
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `LIDARR_ARTISTS` | *(vide)* | Artistes suivis, discographie complète. Séparés par `\|`, vide = aucun |
+| `BINDERY_AUTEURS` | 14 auteurs (manuel de l'équipage, 7) | Auteurs suivis par Bindery (`\|`, vide = aucun) : toute l'œuvre des contemporains ; pour les grands classiques, seules les œuvres d'au moins 40 éditions. Chaque auteur n'est ajouté qu'une fois : retiré dans Bindery, il n'est pas remis. Coupé par `AUTO_DOWNLOAD=false` |
+| `DECOUVERTES` | `true` | Découvertes musicales de la semaine (manuel de l'équipage, 6) |
+| `DECOUVERTES_PAR_SEMAINE` | `2` | Nombre d'artistes découverts par personne et par semaine |
+| `AUDIOMUSE` | `auto` | Analyse sonore de la musique (manuel de l'équipage, 6) : installée si la machine a AVX2, 4 cœurs et 12 Go de mémoire |
+| *(non réglable)* | — | Lidarr range un dossier par album (`Album (année)/Artiste - Album - 05 - Titre`) avec sa pochette `folder.jpg`, sans retoucher les fichiers (un morceau en partage abîmerait le torrent). Réglé une fois : un choix fait ensuite dans Lidarr est gardé |
+| `FILMS_PAR_GENRE` | `true` | Films rangés par genre, sous leur titre français (`films/Animation/Coco (2017)/`), toutes les 15 min. Animation, Documentaires, Horreur, Science-fiction, Western ou Guerre l'emportent ; sinon le premier genre de TMDb. Un film rangé ne bouge plus ; pour changer son genre, voir le dépannage (6). `false` = tous dans `films/` |
+| *(non réglable)* | — | Radarr nomme les films en français (`Titre (année) - Bluray-1080p.mkv`) ; Sonarr range `Série (année)/Saison 01/Série - S01E05 - Titre.mkv`. Réglé une fois : un choix fait ensuite est gardé |
+| `NAVIDROME_RADIOS` | 13 radios (manuel de l'équipage, 6) | Radios de Navidrome, au format `Nom\|flux\|site\|logo` |
+| `INVIDIOUS_CHANNELS` | 8 chaînes (manuel de l'équipage, 8) | Chaînes YouTube suivies sur Invidious |
+| `TV_FREEBOX` | `auto` | TV en direct dans Jellyfin si une Freebox est détectée |
+| `BOUTON_ACCUEIL` | `true` | Languette « retour à l'accueil » au bord des pages des applis (manuel de l'équipage, 2), posée par un petit module local de Traefik (`pavillon`), sans JavaScript, sur les seules pages HTML. Jellyfin reçoit aussi un lien « Accueil ArrMada » dans son menu (`jellyfin/lien-accueil.sh`). `false` = pages d'origine |
+| `HOMER_LOGO` | `anime` | Logo de l'accueil : `anime` (pavillon au vent, image animée légère), `fixe`, ou `anime-svg` (plus net en grand, mais gourmand : à éviter sur un vieux PC ou une télé) |
+| `JELLYFIN_PROFILES` | `famille` | Profils Jellyfin sans mot de passe. Les comptes de la famille reçoivent une fois le logo ArrMada en image de profil (une photo choisie ensuite est gardée) |
+| `FAMILLE_MEMBRES` | `Profil1:adulte … Profil4:enfant` | Comptes personnels (4.8). Vide = aucun |
+| `ALERTES_NTFY` | vide | Alertes sur les téléphones (5.5) |
+| `AUTO_DOWNLOAD` | `true` | Téléchargements automatiques (blockbusters, séries à succès, discographies, découvertes, auteurs suivis). `false` = seulement ce qui est demandé |
+| `CATALOGUE_LIBRE` | `true` | Œuvres libres de droit ajoutées chaque nuit (2 h 40) : films et courts métrages du domaine public, les plus connus d'abord (catalogue de WikiFlix : Wikidata, vidéos de Wikimedia Commons et Internet Archive) dans la bibliothèque Jellyfin « Films libres » ; albums Creative Commons (Internet Archive) dans `musique/Libre` ; classiques français du Projet Gutenberg dans Calibre-Web. Jamais au-delà de `CATALOGUE_LIBRE_GO` (100 Go) ni du seuil du ménage moins 10 points : il ne fait jamais supprimer un film de la famille. Chaque œuvre porte sa source et sa licence (`.arrmada-libre`). `false` : plus rien n'arrive ; tout retirer, en `user` : `catalogue-libre.py retirer` ; état : `catalogue-libre.py etat` |
+| `TELECHARGEMENTS` | `true` | Téléchargements d'œuvres protégées : VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false` : rien de tout cela, ni VPN (leurs données restent sur le disque) ; restent vos fichiers, le NAS et les œuvres libres. Cumulable avec `CATALOGUE_LIBRE` |
+| `DEMO_MODE` | `true` | Films, musique et livres libres de droit pour la démonstration (~1,7 Go). `false` les retire. Hors démo, ArrMada ne fournit aucune œuvre : vous choisissez ce qui entre à bord, et en êtes responsable (avertissement : « Le code des pirates ») |
+| `LIGHT_MODE` | `auto` | Version légère pour les PC à moins de ~5,5 Go de mémoire : sans Authentik, Invidious ni Uptime Kuma |
+| `DEBIT_PRIORITE` | `auto` | Sur une petite connexion, les torrents laissent la place à la maison aux heures où tout le monde est en ligne, et se rattrapent la nuit |
+| *(non réglable)* | — | Jellyfin joue la **piste audio française** quand elle existe, même si le fichier marque l'anglais par défaut ; sinon la VO. Réglé une fois par compte : un compte repassé en VO garde son choix |
+| `SOURDS_MALENTENDANTS` | `false` | Sous-titres français sur chaque film et épisode (Bazarr), adaptés aux sourds et malentendants quand ils existent |
+| `OPENSUBTITLES_USER` / `_PASSWORD` | compte préréglé | Compte gratuit opensubtitles.com, la meilleure source de ces sous-titres |
+
+### 4.8 Comptes de la famille
+
+Un seul compte pour toute la famille, c'est la guerre du « Reprendre la lecture ». Le script **prépare** donc un compte personnel par membre, dans Jellyfin (films) et Navidrome (musique). Ils restent **cachés** tant que les parents ne les ont pas activés : rien à décider avant l'installation.
+
+Tableau : Comptes préparés par le script
+
+| Compte | Pensé pour | Limite d'âge conseillée |
+|---|---|---|
+| Profil1 | un adulte | aucune |
+| Profil2 | un adulte | aucune |
+| Profil3 | un ado | « -12 ans » |
+| Profil4 | un enfant | « tous publics » à « 9+ » |
+
+**Activer un compte Jellyfin (5 minutes, une seule fois).** Se connecter à Jellyfin avec le compte `admin` (*Connexion manuelle*), puis *Tableau de bord → Utilisateurs →* le compte :
+
+1. **Le renommer** (onglet *Profil*) : « Hélène », c'est plus chaleureux que « Profil1 ».
+2. **Un mot de passe pour les adultes** (onglet *Mot de passe*) : un code à 4 chiffres suffit. Sans lui, n'importe qui peut cliquer sur la carte d'un adulte.
+3. **Une limite d'âge pour les enfants** (onglet *Contrôle parental*) : la classification maximale, et cocher *Bloquer les éléments sans classification* pour les films et les séries.
+4. **L'activer** (onglet *Profil*) : décocher *Désactiver cet utilisateur*, puis *Enregistrer*. Sa carte apparaît aussitôt.
+
+Le profil partagé **« famille »** reste toujours sans mot de passe ni limite : si les enfants s'en servent seuls, lui appliquer aussi une limite d'âge. Dans Navidrome, rien à faire : chacun se connecte avec le nom de son compte en minuscules, comme identifiant et comme mot de passe (`profil1`…).
+
+Le script ne touche plus jamais à un compte une fois créé : le renommer ou le régler ne casse rien. Pour plus ou moins de comptes, modifier `FAMILLE_MEMBRES`, puis relancer le script.
+
+### 4.9 Changer de pavillon : renommer la machine
+
+Toutes les adresses viennent du nom de la machine. Pour rebaptiser le navire :
+
+```
+hostnamectl set-hostname jollyroger02
+./Projet_ArrMada_deploy-stack.sh
+```
+
+Le script met tout à jour seul. Reste à faire côté équipage : mettre à jour les **favoris** des navigateurs et l'adresse du serveur dans les **applis musique**, et **se reconnecter** une fois. Dans la console Tailscale, supprimer l'ancienne machine si elle y est restée.
+
+### 4.10 Réglages en ligne : la passerelle du capitaine
+
+La page **Réglages** (http://reglages.jollyrogerNN.home, ou la carte *Réglages* du menu **Administration**) rassemble les options du serveur, sans ouvrir le script.
+
+**Deux modes, en haut de la page :**
+
+- **✨ Automatique** (par défaut) : seuls les choix de tous les jours sont affichés. Les **réglages avancés** (seuils du ménage, parts de la ligne, qualité de la musique, débit minimal du VPN, sites gardés…) sont choisis par le script, selon la machine et la connexion ;
+- **🛠️ Expert** : tout est affiché, avec une étiquette « avancé » sur ces réglages.
+
+En mode Automatique, rien n'est caché pour autant : la valeur que le script a choisie s'affiche **en gris sous l'option concernée** (« Réglé par le script : au bout de 90 jours »), et le titre de chaque rubrique annonce ce qu'il garde pour le mode Expert (« + 11 réglages avancés »).
+
+Un réglage avancé changé à la main reste appliqué en mode Automatique : la rubrique le signale, et **tout remettre en automatique** rend la main au script.
+
+**En anglais** : la petite liste en haut à droite (à côté de *← Accueil*) passe la page en anglais. Elle suit le choix fait sur l'accueil, ou à défaut la langue du navigateur. Les messages du serveur lui-même (étapes de l'installation, bilan de santé) restent en français.
+
+![La page Réglages en mode Automatique, rubrique « Films et séries » ouverte : sous les options, en gris, les valeurs que le script règle lui-même ; dans le titre, le nombre de réglages avancés réservés au mode Expert.](ArrMada_Documentation_images/reglages.png "La page Réglages")
+
+Tableau : Rubriques de la page Réglages
+
+| Rubrique | Ce qu'on y règle |
+|---|---|
+| 🧭 Modes | téléchargements (et téléchargements automatiques), œuvres libres de droit, version complète ou légère, petit échantillon de démo |
+| 🏠 Famille | comptes de chacun, profils partagés de Jellyfin, bouton « retour à l'accueil », inscriptions sur Invidious, dossiers réseau « Livres » et « Bibliothèque », météo, logo de l'accueil |
+| 🎬 Films et séries | téléchargements automatiques, qualité (et 1080p de secours), VF, séries en VO sous-titrée si la VF tarde, films à succès, TV en direct (Freebox) |
+| 🎵 Musique | artistes suivis, qualité, découvertes |
+| 📖 Livres | auteurs suivis dans Bindery (manuel de l'équipage, 7) |
+| 💬 Sous-titres | mode sourds et malentendants |
+| 🔔 Alertes | alertes sur les téléphones (ntfy), et en mode Expert : e-mail, Telegram, Discord… (5.5) |
+| 🧰 Entretien | vérifier chaque nouvelle version avant de l'installer, redémarrage de nuit (5.2), sauvegarde (5.3), tests complets à chaque installation |
+| 🥧 Partage de la place | part du disque de chaque sorte de média, qualité plus légère (4.5) |
+| 🧹 Ménage du disque | aperçu et lancement à la main, interrupteur de chaque sorte (films, séries, musique), seuils et délais du ménage, films mal notés, classiques protégés, alerte disque plein (4.5) |
+| 🗄️ Plus de place | disques USB d'appoint, ordre de rangement, marge gardée libre (4.11) |
+| 📚 NAS | collection déjà rangée (lecture seule), dossier d'appoint (écriture), tout sur le NAS et place accordée au ménage, compte du NAS ; un autre compte pour le dossier d'appoint en mode Expert (4.11) |
+| 🔒 VPN des téléchargements | fournisseur, identifiants, pays (4.12) |
+| 🔎 Sites de recherche | sites gardés dans Prowlarr, passe-Cloudflare (4.13) |
+| 🎟️ Trackers privés | comptes C411, The Old School, MyAnonamouse, RuTracker… : chacun avec sa note d'accès (4.13) |
+| 🔁 Partage et ratio | partage minimum et ratio visé sur les trackers privés, partage croisé, torrents gratuits (4.13) |
+| 📶 Connexion Internet | priorité à la maison sur une petite connexion |
+| 🛰️ Accès à distance | Tailscale oui ou non, et sa clé (3.7) |
+
+**Mode d'emploi.** On ouvre une rubrique, on change ce qu'on veut, puis **Appliquer** : la page relance le script et affiche l'avancement (quelques minutes). Les services ne sont coupés que si le changement les touche (VPN, comptes, applis ajoutées ou retirées) : évitez alors la séance de cinéma familiale. Un réglage des tâches de fond (ménage, alertes…) ne coupe rien. Les options sans objet restent cachées ; une valeur changée porte la mention **modifié ici**, que **remettre par défaut** efface.
+
+**Trois vues, trois onglets.** La page se partage en trois vues, chacune avec sa carte sur la page Administration de l'accueil, et des onglets en haut pour passer de l'une à l'autre :
+
+- **⚙️ Réglages** (carte *Réglages*) : les rubriques de tous les jours, de la famille aux modes ;
+- **🩺 Santé du navire** (carte *Bilan*) : le bilan, les gestes à la demande, l'arrêt du serveur, et les rubriques *Alertes* et *Entretien* ;
+- **🗄️ Disques** (carte *Disques*) : la place de chaque disque, et les rubriques *Partage de la place* (tableau de la place de chaque sorte), *Ménage du disque* (aperçu, lancement à la main et règles réunis), *Plus de place* et *NAS*.
+
+Les cartes pratiques de ces vues :
+
+- **🩺 Santé du navire** : le dernier bilan de santé, avec un remède pour chaque point à revoir ; les applis en mode dégradé et leur bouton **Installer** ; le redémarrage de nuit prévu ; le bouton **Refaire le bilan** (5.2, 5.5) ; et les **🧰 gestes à la demande** : *Sauvegarder maintenant* (5.3), *Changer de serveur VPN* (4.12), *Lancer les tests* (le script se relance avec ses tests de bout en bout), *Exporter les réglages*, pour monter un autre navire sur la même base (3.3). La carte **Bilan** de la page Administration y mène directement ;
+- **🗄️ Disques** : la place libre de chaque disque, et le bouton **⏏️ Éjecter** des disques USB (4.11) ;
+- **⏻ Serveur** (vue Santé) : **Éteindre** et **Redémarrer**. Pour rallumer : un appui bref sur le bouton marche ; tout revient en trois minutes. Astuce : l'option du BIOS « Restore on AC power loss » sur *Power On* le rallume seul après une coupure de courant.
+
+**Plus besoin d'ouvrir le script.** Seuls y restent les réglages dont une erreur couperait l'accès à la page (nom de la machine, dossiers, réseau, mot de passe admin) et les listes de radios et de chaînes préréglées (on en ajoute d'autres dans Navidrome et Invidious). La page ne fait que demander : un programme root revérifie chaque demande et refuse tout ce qui sort des clous.
+
+### 4.11 Stockage et partages : le quai de chargement et le port d'attache
+
+Trois façons d'ajouter de la place ou des médias, toutes réglables sur la page Réglages, rubriques **🗄️ Plus de place** et **📚 NAS** :
+
+- **un disque USB**, pour plus de place ;
+- **un NAS**, pour plus de place, ou pour y lire une collection déjà rangée ;
+- les **dossiers réseau « Livres »** et **« Bibliothèque »**, pour déposer des livres depuis un ordinateur et y piocher ceux du bord.
+
+#### Plus de place sans changer de disque : les cales d'appoint
+
+Le disque est plein ? Pas besoin de le changer : on lui ajoute un **disque d'appoint**. ArrMada le réunit au disque du serveur en une seule grande cale. Les applis ne voient qu'**un seul dossier**, plus grand : rien d'autre ne change.
+
+![Trois disques, une seule cale : les nouveaux fichiers remplissent d'abord le disque n° 1 jusqu'à sa marge, puis le n° 2, puis le n° 3. Les applis ne voient qu'un seul dossier.](ArrMada_Documentation_images/cale-reunie.svg "La cale réunie")
+
+**Ajouter un disque USB :**
+
+1. Sur n'importe quel ordinateur, créer un dossier nommé **`ArrMada`** à la racine du disque. C'est son laissez-passer : un disque sans ce dossier (la clé USB d'un invité, les photos de vacances) n'est **jamais** touché.
+2. Brancher le disque sur le serveur. En quelques secondes, il est adopté : la carte *Disques* de la page Réglages le montre.
+
+**Un disque, pas une clé.** Disque dur ou SSD externe seulement : les **clés USB sont refusées** (support « amovible » ou de moins de 120 Go). Ce n'est pas un usage pérenne : les écritures continues l'usent vite, et elle finit un jour dans la poche d'un invité, avec la moitié des films dessus.
+
+Formats : **ext4** (conseillé), **exFAT** ou **NTFS** ; pas de FAT32 (limité à 4 Go par fichier). Un disque déjà plein de films ? Les ranger avant le premier branchement dans `ArrMada/films`, `ArrMada/series` et `ArrMada/musique` : ils apparaissent dans les bibliothèques. Pour qu'ils soient aussi renommés et connus de Radarr, suivre les étapes 3 à 5 de « Faire entrer sa collection dans la cale », plus bas.
+
+> ⚠️ **Deux règles d'or pour un disque USB adopté :**
+> 1. **Toujours l'éjecter avant de le débrancher** : bouton **⏏️ Éjecter** de la page Réglages.
+> 2. **Ne jamais réorganiser son dossier `ArrMada` depuis un autre ordinateur.** Les applis savent où est rangé chaque film : un fichier déplacé ou renommé leur fait perdre sa trace.
+
+Débranché, le disque est simplement absent : ses films disparaissent des applis, sans être effacés ni retéléchargés, et reviennent quand on le rebranche.
+
+**Un dossier d'appoint sur un NAS** fonctionne de la même façon : indiquer un dossier **dédié et vide** du NAS (par exemple `//nas.local/partage/ArrMada`), avec un compte du NAS qui a le droit d'y écrire. Le serveur y range et y supprime des films comme sur ses propres disques : ne jamais lui donner le dossier de votre collection personnelle.
+
+**Le compte du dossier d'appoint.** Sur un NAS, un dossier partagé n'est pas forcément ouvert à tous : le plus sûr est de le **réserver à un compte**, le seul à pouvoir y écrire. Rubrique **📚 NAS**, indiquer l'identifiant et le mot de passe de ce compte : il sert à la collection comme au dossier d'appoint. Si le dossier d'appoint est réservé à un autre compte, le mode Expert propose *Dossier d'appoint : autre compte*. Sans compte, c'est l'accès invité, qui n'a presque jamais le droit d'écrire. Le compte change ? Le dossier est remonté avec le nouveau en deux minutes. Un compte qui peut lire mais pas écrire est signalé sur la carte *Disques* (« ⛔ écriture refusée ») et dans le journal, avec son nom. Inutile en NFS, où le NAS autorise le serveur par son adresse.
+
+**Qui se remplit en premier ?** Par défaut, le disque du serveur, puis les disques USB, puis le NAS. Chaque disque garde 30 Go de marge. Ordre et marge se changent sur la page Réglages.
+
+L'état des disques s'affiche sur la carte **Disques**, la page Réglages et le message d'accueil du serveur. En ligne de commande (root) :
+
+Tableau : Commandes des disques d'appoint (root)
+
+| Commande | Effet |
+|---|---|
+| `arrmada-stockage` | État de chaque disque |
+| `arrmada-stockage ejecter NOM` | Éjecter un disque USB (comme le bouton de la page Réglages) |
+| `arrmada-stockage adopter /dev/sdX1` | Créer le dossier `ArrMada` sur un disque et l'ajouter |
+| `arrmada-stockage oublier NOM` | Oublier un disque qui ne reviendra pas (ses fichiers restent dessus) |
+
+#### Les dossiers réseau « Livres » et « Bibliothèque »
+
+Dans le dossier réseau **Livres**, on glisse des livres depuis n'importe quel ordinateur : ils rejoignent la bibliothèque seuls (manuel de l'équipage, 7). **Bibliothèque** montre tous les livres du bord, par genre puis auteur, en lecture seule. Connexion : `admin` et le mot de passe commun. Rien d'autre du serveur n'est partagé ; `PARTAGE_LIVRES=false` (Réglages, Famille) les arrête tous les deux.
+
+#### La collection du NAS, en lecture seule
+
+Des années de films, de musique ou de livres sur un NAS ? ArrMada les **affiche dans ses applis sans jamais les modifier** (lecture seule).
+
+Tableau : Dossiers d'un NAS ajoutés aux applis
+
+| Réglage | Exemple | Où ça apparaît |
+|---|---|---|
+| `NAS_FILMS` | `//nas.local/video/Films` | Jellyfin, avec les autres films |
+| `NAS_SERIES` | `//nas.local/video/Series` | Jellyfin, avec les autres séries |
+| `NAS_MUSIQUE` | `//nas.local/music` | Navidrome |
+| `NAS_LIVRES` | `//nas.local/livres` | Calibre-Web (les livres y sont **copiés**) |
+| `NAS_UTILISATEUR`, `NAS_MOT_DE_PASSE` | `arrmada` | Compte du NAS qui peut lire ces dossiers |
+
+Adresses acceptées : partage Windows (**SMB**, proposé par tous les NAS : `\\NAS\partage` s'écrit `//NAS/partage`), **NFS** (`nas:/chemin`) ou **SFTP** (`sftp://nas/chemin`).
+
+**Garanti :** rien n'est écrit sur le NAS, et le ménage n'y touche pas. NAS éteint, ses médias disparaissent des applis sans rien effacer, et reviennent avec lui. Les nouveautés apparaissent dans la journée ; les livres sont copiés par petits lots (un millier en quatre heures environ).
+
+**Ne pas confondre les deux usages d'un NAS :**
+
+Tableau : Les deux usages d'un NAS
+
+| | Collection du NAS (le coffre) | NAS d'appoint (la soute) |
+|---|---|---|
+| Réglage | `NAS_FILMS`, `NAS_SERIES`… | `STOCKAGE_NAS` |
+| Le serveur peut | seulement lire | lire, ranger et supprimer |
+| Agrandit la place ? | non | **oui** |
+| Dossier à indiquer | celui de votre collection | un dossier **dédié** et vide |
+
+Commande utile (root) : `arrmada-nas etat` montre l'état de chaque dossier du NAS.
+
+#### Tout sur le NAS : le navire ne garde que la barre
+
+Un NAS spacieux, un serveur au petit disque ? Le serveur confie tout au NAS et ne garde que **la barre et les cartes** (configuration et applis) : rubrique **📚 NAS**, indiquer le dossier d'appoint, puis cocher **Tout sur le NAS**.
+
+Tableau : Ce qui va où, tout sur le NAS
+
+| Sur le NAS | Sur le serveur |
+|---|---|
+| Films, séries, musique, vidéos YouTube | La configuration et les applis |
+| | Les livres : la bibliothèque Calibre est une base de données, qu'un partage réseau peut abîmer. Quelques Go à peine |
+| | Les téléchargements en cours : qBittorrent écrit vite, par petits morceaux, et ne s'arrête pas si le NAS s'éteint. Le film fini est copié sur le NAS ; la copie du serveur part à la fin du partage (4.6). Comptez 100 à 200 Go libres |
+
+- **Ce qui est déjà sur le serveur part seul sur le NAS**, en arrière-plan, sans rien couper (une heure pour 300 à 400 Go en filaire). Suivi : message d'accueil, `arrmada-stockage`, ou `journalctl -fu arrmada-stockage-migration` (root). Interrompu, il reprend où il en était.
+- **NAS éteint** : les médias disparaissent des applis sans être effacés ; les téléchargements attendent son retour pour s'y ranger.
+- **Le ménage** se règle sur la place accordée à ArrMada sur le NAS (4.5).
+- **Revenir en arrière** : décocher *Tout sur le NAS* ; les médias restent sur le NAS, les nouveaux arrivent sur le serveur. Ne **jamais** vider l'adresse du NAS d'appoint tant que des médias y sont : ils disparaîtraient des applis (rapatriement : à la main).
+
+**Pas de bêtises dans les cales voisines.** Trois verrous empêchent les applis de toucher à ce qui ne les regarde pas :
+
+1. **Un dossier dédié, vérifié.** À sa première utilisation, le dossier d'appoint doit être vide (ou ne contenir que `films`, `series`, `musique`) ; sinon, il est refusé (carte *Disques* : « ⛔ pas un dossier dédié »). Accepté, il est marqué d'un fichier `.arrmada-stockage`.
+2. **Les applis ne voient que lui**, jamais le reste du NAS ; la collection est montée à part, en lecture seule.
+3. **Des comptes du NAS à droits limités** (conseillé) : un utilisateur `arrmada` qui écrit **uniquement** dans le dossier d'appoint et lit seulement la collection ; ou deux comptes, l'un pour lire la collection (rubrique *NAS*), l'autre pour écrire dans le dossier d'appoint (même rubrique, *autre compte*, en mode Expert). Synology : *Panneau de configuration → Utilisateur → Créer*, puis *Autorisations* du dossier partagé ; QNAP : *Utilisateurs → Créer*, puis *Droits sur les dossiers partagés*.
+
+En NFS, le serveur écrit au nom des applis : rien n'appartient à root, ce qui évite les fichiers « orphelins » sur un NAS qui transforme root en invité (*root squash*).
+
+**Lecture seule et rangement automatique font bon ménage.** Renommage, rangement par genre et ménage ne concernent que ce que le serveur gère (Radarr, Sonarr, Lidarr, Calibre-Web). La collection du NAS garde ses noms et son rangement, et Jellyfin et Navidrome la montrent avec le reste. Deux conséquences :
+
+- **les livres font exception** : copiés dans Calibre-Web, ils reçoivent leurs genres en français et rejoignent le dossier « Bibliothèque » comme les autres ;
+- **Radarr et Sonarr ignorent la collection** : un film du NAS qui passe dans les « films à succès » (4.4) peut être téléchargé une seconde fois. Jellyfin montre alors les deux exemplaires ; le ménage pourra retirer la copie du serveur, jamais celle du NAS.
+
+#### Faire entrer sa collection dans la cale (NAS en écriture)
+
+Une collection sur un NAS où le serveur peut écrire peut être **renommée, rangée par genre et confiée à Radarr et Sonarr**, une fois pour toutes. Elle change alors de statut : de coffre en lecture seule, elle devient une partie de la cale, que le serveur range comme il l'entend.
+
+> ⚠️ **Avant de larguer les amarres :**
+> - **Une sauvegarde d'abord.** Le renommage est définitif : les anciens noms de fichiers sont perdus.
+> - **La protéger du ménage** : sans l'étiquette « classique » (étape 3), le ménage automatique (4.5) peut supprimer les films jamais regardés de la collection, comme ceux du serveur.
+> - **Musique : à laisser en lecture seule.** Lidarr reconnaît mal une collection existante (albums rares, compilations, rééditions) et peut la ranger de travers. Navidrome se fie aux informations des fichiers et n'a pas besoin d'elle rangée. Les livres, eux, sont déjà copiés : rien à faire.
+
+1. **Ouvrir un dossier d'appoint sur le NAS** (rubrique **📚 NAS**) : un dossier `ArrMada` vide **sur le même dossier partagé que la collection** (par exemple `//nas.local/video/ArrMada` pour `//nas.local/video/Films`), avec un compte qui peut écrire. Attendre qu'il apparaisse sur la carte *Disques*.
+2. **Y déplacer la collection depuis le NAS lui-même** (instantané sur le même partage) : films dans `ArrMada/films`, séries dans `ArrMada/series`, **chaque film dans son dossier**, idéalement `Titre (année)`. Puis vider `NAS_FILMS` et `NAS_SERIES`, pour éviter les doublons dans Jellyfin.
+3. **Les présenter à Radarr** : *Films* → *Importer* → choisir `/data/films`. Radarr reconnaît chaque dossier et propose un film : vérifier les plus douteux (titres courts, remakes, même titre et autre année). Choisir le profil « ArrMada », et dans *Étiquettes*, mettre **classique**. **Ne pas importer** les dossiers de genre (Action, Animation…) s'ils sont proposés. Cliquer *Importer*.
+4. **Les séries à Sonarr** : *Série* → *Importer bibliothèque* → `/data/series`, même vérification.
+5. **Renommer** : dans Radarr, *Films* → *Éditeur de films* → *Tout sélectionner* → *Organiser* ; dans Sonarr, *Éditeur de la série* → *Tout sélectionner* → *Organiser*. Radarr et Sonarr montrent chaque nouveau nom avant de le donner.
+
+Dans le quart d'heure, `films-rangement` range les films par genre, sous leur titre français. Jellyfin les retrouve par leur identifiant TMDb : ce qui a été vu le reste, en principe (à vérifier sur quelques films). Ensuite, **ne plus rien réorganiser à la main** dans le dossier `ArrMada` du NAS.
+
+### 4.12 Le VPN : choisir son pavillon
+
+Avec les téléchargements (`TELECHARGEMENTS`, 4.7), tout sort par un VPN ; sans eux, pas de VPN du tout. Vu de l'extérieur, ils viennent d'un autre pays, jamais de la maison. Si le VPN tombe, rien ne sort : les téléchargements attendent. Fournisseur et identifiants : page Réglages, rubrique **🔒 VPN des téléchargements**.
+
+![Les téléchargements sortent de la maison par un tunnel chiffré et ressortent à l'étranger, sous le pavillon du VPN. Si le tunnel tombe, rien ne sort.](ArrMada_Documentation_images/vpn-pavillon.svg "Le VPN, pavillon de complaisance")
+
+**Le critère qui compte : la redirection de port.** Elle ouvre une porte d'entrée au bout du tunnel, pour que les autres puissent partager avec le serveur. Sans elle, les torrents vont plus lentement. Seuls trois fournisseurs l'offrent automatiquement :
+
+Tableau : Fournisseurs VPN compatibles (novembre 2026)
+
+| Fournisseur | Redirection de port | Appareils | Pour qui ? |
+|---|---|---|---|
+| **Private Internet Access** ⭐ | ✅ automatique | illimités | **le choix conseillé** (et par défaut) : tout ce qu'il faut, à petit prix |
+| **Proton VPN** ⭐ | ✅ (offre Plus) | 10 | le plus protecteur ; l'offre gratuite n'autorise pas les torrents |
+| PrivateVPN | ✅ automatique | 10 | petit budget avec redirection |
+| Surfshark, NordVPN, ExpressVPN | ❌ | 8 à illimités | fonctionnent, torrents moins efficaces |
+| Windscribe, FastestVPN | ❌ ou manuelle | 10 à illimités | non conseillés ici |
+| VPN Unlimited | ❌ | selon l'offre | demande des certificats posés à la main |
+
+![La rubrique VPN de la page Réglages : le fournisseur conseillé est marqué d'une étoile, chaque champ explique où trouver la bonne valeur ; en gris, les réglages avancés choisis par le script.](ArrMada_Documentation_images/reglages-vpn.png "Réglages : la rubrique VPN")
+
+**Quel identifiant ?** Rarement l'e-mail du compte : il faut les identifiants **OpenVPN** du fournisseur.
+
+- **PIA** : l'identifiant `p1234567` et le mot de passe du compte.
+- **Proton VPN** : *account.proton.me → VPN → OpenVPN / IKEv2 username*.
+- **NordVPN** : *Nord Account → Identifiants de service*. **Surfshark** : *Configuration manuelle → Identifiants*.
+
+**Pays** : en anglais (`Netherlands,Germany`) ; pour PIA, ce sont des régions (`Netherlands`, `DE Frankfurt`…). Un pays proche est plus rapide.
+
+**Un serveur saturé ?** Ça arrive : certains soirs, un serveur VPN se traîne alors que la ligne va très bien. ArrMada le surveille :
+
+- toutes les 30 minutes, il mesure le débit **dans le tunnel** (en comptant ce que reçoit qBittorrent au même moment) ;
+- s'il reste sous `VPN_DEBIT_MINI` (25 Mb/s par défaut, au plus 30 % de la ligne mesurée) deux fois de suite, à 90 secondes d'écart, le VPN redémarre sur un autre serveur des régions choisies, puis remesure. Chaque essai coupe les téléchargements une minute environ ;
+- au plus deux essais par passage, puis 2 heures de répit, et 6 essais par jour ;
+- si rien n'y fait, une alerte part sur les téléphones (5.5) : essayer alors d'autres régions.
+
+**La porte d'entrée claque ?** Au même passage, ArrMada vérifie la redirection de port. En panne depuis plus de 10 minutes, il redémarre le VPN, au plus une fois toutes les 2 heures. Cause la plus fréquente : la liste des serveurs du fournisseur a vieilli, car PIA rebaptise ses serveurs ; le journal de Gluetun dit alors « certificate is valid for… ». ArrMada la remet d'abord à jour. Il la rafraîchit aussi chaque semaine, par le tunnel.
+
+À la main, en `user` : `/srv/containers/scripts/vpn-debit.sh mesure` (mesurer) ou `… changer` (changer de serveur). Historique : `/srv/containers/debit/vpn-mesures.txt`.
+
+Tableau : Contrôle du débit du VPN
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `VPN_DEBIT_MINI` | `25` | Débit minimal attendu du VPN, en Mb/s. En dessous, changement de serveur. `0` = pas de contrôle |
+
+Après un changement, les téléchargements s'interrompent une minute. Si les identifiants sont refusés, le bandeau de l'accueil affiche « VPN coupé » et le bilan du script dit « AUTH_FAILED ».
+
+### 4.13 Les sites de recherche (Prowlarr) : la carte des comptoirs
+
+Prowlarr sait sur quels sites chercher un film, une série, un album ou un livre. Il tient sa liste à jour tout seul : chaque lundi, les nouveaux sites publics sont ajoutés, et ceux en panne depuis deux semaines retirés. Deux réglages complètent ce tri, rubrique **🔎 Sites de recherche** de la page Réglages :
+
+Tableau : Réglages des sites de recherche
+
+| Réglage | Défaut | Effet |
+|---|---|---|
+| `PROWLARR_SITES_VOULUS` | `EZTV,LimeTorrents,YTS,Torrent9` | Sites toujours gardés, même en panne passagère |
+
+Certains sites demandent de prouver qu'on est humain (« Vérifions que vous êtes humain »). Un petit navigateur automatique, le **passe-Cloudflare**, passe ce contrôle à la place de Prowlarr. Deux au choix (Réglages > Sites de recherche, `PASSE_CLOUDFLARE`) : **FlareSolverr** (par défaut : il passe partout) ou **Byparr**, 2 à 4 fois plus rapide et 4 fois plus léger en mémoire, mais qui bute sur quelques sites (TorrentByte, en novembre 2026). Ils se remplacent sans rien changer d'autre et tournent sous le même nom de conteneur, `flaresolverr` : si des recherches échouent souvent avec l'un, essayer l'autre. Quand ça ne suffit pas, le site est mis **en attente** (grisé dans Prowlarr), et retenté chaque lundi.
+
+Ce contrôle coûte cher : environ 90 secondes de navigateur à plein régime, à chaque fois. Or Radarr, Sonarr et Lidarr relisent les nouveautés de chaque site tous les quarts d'heure. Les sites qui passent par FlareSolverr perdent donc cette **veille** (profil Prowlarr « ArrMada recherches seulement »), mais restent interrogés à chaque recherche. Ils la retrouvent après 14 jours sans contrôle. Les sites voulus (`PROWLARR_SITES_VOULUS`) et showRSS gardent toujours la leur. Liste : `/srv/containers/scripts/prowlarr-cloudflare.txt`.
+
+#### Les trackers privés : les comptoirs sur invitation
+
+Un tracker **privé** n'accepte que ses membres : moins de faux fichiers, de meilleures versions (VF, HD, FLAC), des téléchargements rapides. En échange, il faut **partager** et garder un bon ratio. Rubrique **🎟️ Trackers privés** de la page Réglages : remplir le champ d'un tracker où l'on a un compte, et il rejoint Prowlarr tout seul (identifiants mis à jour s'ils changent). Tous les champs sont facultatifs et jamais réaffichés.
+
+**Partage minimum.** Les trackers privés sanctionnent le *hit and run* (télécharger puis disparaître). Chaque torrent d'un tracker privé reste donc en partage **14 jours** au moins, quel que soit son ratio, et il est **démarré de force** pendant ce temps : il ne reste jamais coincé dans la file d'attente, car seul le temps passé à partager compte. Cela ne prend pas de place en plus : le fichier partagé et celui de la bibliothèque n'en font qu'un.
+
+**Puis jusqu'au ratio visé.** Passé ce délai, il continue jusqu'au **ratio 2** (deux fois sa taille envoyée), **30 jours** au plus, puis s'arrête, et Radarr, Sonarr, Lidarr ou Bindery le retirent. Les trois valeurs se règlent dans la rubrique **🔁 Partage et ratio** de la page Réglages ; c'est vérifié toutes les 15 minutes (journal : `journalctl _SYSTEMD_USER_UNIT=partage-ratio.service`, en root).
+
+**Ou sans fin.** Avec **Partage au plus = 0**, un torrent privé reste en partage tant que son film (ou épisode, album, livre) est dans la bibliothèque : c'est le même fichier sur le disque (lien physique), le partage ne prend donc aucune place. C'est le meilleur choix pour le ratio et pour les points de partage que certains trackers accordent au temps passé à partager (les ZEN de C411 par exemple) : même un film que personne ne demande rapporte. Si le film quitte la bibliothèque (ménage, suppression), sa copie reprend la règle des 30 jours.
+
+**Les sites publics d'abord.** À qualité égale, Radarr et Sonarr prennent un site public plutôt qu'un tracker privé (priorité 40 au lieu de 25 dans Prowlarr) : un film trouvable ailleurs n'entame pas la marge. Une priorité changée à la main dans Prowlarr est respectée.
+
+**Partage croisé (cross-seed).** Le même film se trouve souvent sur plusieurs trackers. Chaque jour, cross-seed cherche sur vos trackers privés les fichiers que vous avez déjà, et les y partage aussi : de l'envoi en plus, sans rien retélécharger ni prendre de place (liens physiques dans `downloads/cross-seed`). Ces torrents (catégorie `cross-seed` dans qBittorrent) suivent les mêmes règles, puis partent avec leurs liens. Automatique dès qu'un tracker privé est renseigné.
+
+**Torrents gratuits (autobrr).** Les trackers privés offrent régulièrement des torrents *freeleech* : leur téléchargement ne compte pas dans le ratio, mais l'envoi, si. autobrr (carte du menu **Administration**) les prend dès leur sortie, quand il y a le plus de monde à qui envoyer : au plus 4 par jour, 15 Go chacun et 50 Go en tout, rangés à part (`downloads/freeleech`, catégorie `freeleech`), hors bibliothèque, et retirés après leur partage. Il se met en pause quand leur place est pleine ou que le disque approche du seuil du ménage. Identifiant : `admin` et le mot de passe d'administration.
+
+**Quand un tracker bloque.** Un tracker privé peut refuser les téléchargements (marge ou ratio épuisé) tout en laissant le partage continuer ; qBittorrent n'affiche alors qu'un trompeur « timed out » et les torrents restent à 0 %. ArrMada va lire le vrai motif (au plus toutes les 6 heures) et l'affiche dans le bilan de santé, par exemple « Marge epuisee : telechargement bloque ». Pendant ce temps, les téléchargements de ce tracker sont **mis en pause** (étiquette `tracker-bloque` dans qBittorrent) pour libérer la file, et repris tout seuls dès qu'il accepte à nouveau. Rien à réparer côté serveur : le partage en cours rétablit le compte, le site du tracker dit combien il manque.
+
+> ⚠️ **Jamais de faux envoi.** Les logiciels qui annoncent un envoi imaginaire (RatioMaster et consorts) sont interdits partout, et repérés quels que soient leurs réglages : le tracker recoupe ce que chacun dit avoir envoyé avec ce que les autres disent avoir reçu. Un ratio s'obtient en partageant pour de vrai : c'est tout ce que fait ArrMada.
+
+**Comment y entrer.** État vérifié le 30 novembre 2026 sur leurs pages d'inscription : **tous sont fermés**, sur invitation ou entretien. Les ouvertures ponctuelles s'annoncent sur leur page d'accueil et sur des calendriers comme [TrackerSignup](https://trackersignup.org/). Une invitation vient d'un membre qui se porte garant de vous : **ne jamais en acheter ni en échanger**. C'est interdit partout (toute la chaîne d'invitation est bannie) et c'est souvent une arnaque.
+
+Tableau : Trackers privés pris en charge
+
+| Tracker | Pour quoi | Entrée (30/11/2026) | À indiquer |
+|---|---|---|---|
+| 🇫🇷 C411 | généraliste français | invitation | clé API (*Intégrations API*) |
+| 🇫🇷 The Old School | généraliste français, ~270 000 torrents, gratuit | invitation, ou candidature lors d'un recrutement | clé API |
+| 🇫🇷 Generation-Free | généraliste français, repart de zéro depuis 2025 | invitation | clé API |
+| 🇫🇷 ABN (Abnormal) | films et séries HD/4K, VF et MULTi | invitation | clé API |
+| 🇫🇷 HD-Forever | HD et 4K seulement | invitation | clé API |
+| 🌍 TorrentLeech | généraliste, très rapide, peu de VF | code d'invitation ; ouvre parfois | `identifiant:mot de passe` |
+| 🌍 FileList | généraliste roumain, énorme | code d'invitation | `identifiant:passkey` |
+| 🌍 IPTorrents | énorme catalogue | invitation | cookie du navigateur |
+| 🌍 Blutopia | films et séries HD/4K, très exigeant | invitation ; ouvertures ponctuelles | clé API |
+| 🌍 Aither | généraliste HD | invitation ; ouvertures ponctuelles | clé API |
+| 🌍 BeyondHD | HD et 4K, remux | invitation | `clé API:clé RSS` |
+| 🌍 OnlyEncodes+ | encodages légers (x265), pour petits disques | invitation ; ouvertures ponctuelles | clé API |
+| 📚 MyAnonamouse | livres et livres audio, le meilleur pour Bindery | entretien d'admission (anglais, IRC), ouvert à tous | `mam_id` d'une session verrouillée par ASN |
+| 🎵 Orpheus | musique en FLAC, le meilleur pour Lidarr | entretien d'admission (anglais, IRC) ou invitation | clé API |
+| 🎵 Redacted | musique, la référence | invitation | clé API |
+| 🇷🇺 RuTracker | musique et vieux films, souvent sans VF | compte gratuit, ouvert | identifiant et mot de passe |
+
+Le plus accessible pour commencer : **MyAnonamouse** (l'entretien est ouvert à tous) et RuTracker. Un tracker refusé (identifiants faux, compte désactivé) est signalé à la fin du script et dans le bilan de Prowlarr.
+
+> Un site de la liste, c'est un comptoir, pas une permission : vous restez responsable de ce que vous téléchargez.
+
+## 5. Maintenance
+
+### 5.1 Commandes de base
+
+Le serveur s'entretient seul. Ces commandes servent seulement à regarder de plus près ou à dépanner. Les services appartiennent à l'utilisateur `user` : se connecter en `user` (`su - user`) pour les commandes `podman`.
+
+```bash
+podman ps -a                                  # état des services
+podman logs --tail 50 sonarr                  # journal d'un service
+podman restart jellyfin                       # redémarrer un service
+systemctl --user restart podman-compose-stack # redémarrer tous les services
+```
+
+Et en root :
+
+```bash
+arrmada-doctor-doctor  # bilan de santé : OK / ATTENTION / PANNE, et quoi faire (5.5)
+arrmada-maj         # mises à jour : en attente, vérifier, accepter (5.2)
+stack-diag          # diagnostic d'une lenteur (5.6)
+appareils           # qui a le droit d'entrer (4.2)
+arrmada-stockage    # état des disques (4.11)
+```
+
+À chaque connexion au serveur, un **message d'accueil** résume tout : adresses, état des services, place libre et adresse IP.
+
+### 5.2 Mises à jour
+
+Tout est automatique :
+
+- **Debian** : correctifs de sécurité installés chaque matin. Ceux du noyau demandent un redémarrage : le serveur **redémarre seul la nuit suivante, à 3 h 15**, et seulement dans ce cas (trois minutes de coupure). Il repousse d'une nuit si une installation, une mise à jour ou un déplacement vers le NAS est en cours, ou si quelqu'un regarde un film (un film en pause dans un onglet oublié ne compte pas), sept nuits au plus. Heure réglable, ou redémarrage à la main : page Réglages, rubrique 🔄 Mises à jour. Pas d'alerte pendant ce redémarrage.
+- **Les services** : en mode **dernière version automatique**, mis à jour chaque **dimanche vers 4 h** après un passage à la douane (ci-dessous).
+- **Les sites de recherche** : liste revue chaque **lundi** matin (4.13).
+- **Le script** : à relancer après une modification de la CONFIG, ou dès que quelque chose cloche.
+
+#### La douane du dimanche
+
+Les services suivent la dernière version publiée (`latest`) : c'est voulu, les correctifs de sécurité arrivent ainsi dans la semaine. Mais une nouvelle version peut aussi changer ses réglages, et casser une appli qui tournait très bien. Chaque dimanche, avant de laisser monter à bord une nouvelle version, le serveur la compare donc à celle en service. L'appli quitte le mode **dernière version automatique** pour le **mode dégradé** si :
+
+- sa **version majeure** change (Radarr 7 → 8, par exemple) : c'est là que les réglages changent ;
+- l'image change de **ports**, de **dossiers de données**, de **compte utilisateur** ou de **commande de démarrage** ;
+- ses **notes de version** (lues sur GitHub) parlent de *breaking change*, d'*action required* ou d'intervention manuelle.
+
+En mode dégradé, rien ne change : l'appli garde sa version et tout continue de tourner, seulement sans les nouveautés. Une alerte prévient (« radarr en mode dégradé »), la carte **🩺 Santé du navire** de la page Réglages l'affiche avec la raison, et le message d'accueil du terminal la rappelle. On lit les notes de version, puis on clique **Installer la 8.0.0** sur la page, ou on tape `arrmada-maj accepter radarr` : l'appli repasse en dernière version automatique. La même version n'est plus jamais re-signalée ; la suivante repasse à la douane.
+
+Les autres versions s'installent seules, avec un **filet** :
+
+1. les applis concernées ont leurs **réglages sauvegardés** juste avant, stack arrêtée (quelques Mo par appli : images et caches exclus) ;
+2. après le redémarrage, chacune doit tourner, et être « en bonne santé » quand elle sait le dire, après 90 secondes de marche ;
+3. une appli qui ne repart pas **revient seule à sa version d'avant, avec ses réglages d'avant**, et passe en mode dégradé (une base déjà convertie par la nouvelle version ne gênera donc pas l'ancienne). Une alerte le dit. Cette version n'est pas retentée seule : bouton **Réessayer** sur la page Réglages.
+
+Tableau : La commande arrmada-maj (root ou user)
+
+| Commande | Effet |
+|---|---|
+| `arrmada-maj` | Applis en mode dégradé, avec leurs raisons, et dernière mise à jour |
+| `arrmada-maj verifier` | Ce qui serait installé, ou passerait en mode dégradé, aujourd'hui, **sans rien installer** |
+| `arrmada-maj accepter radarr` | Installe la version qui attend et remet Radarr en dernière version automatique, en arrière-plan (`tout` : toutes) |
+| `arrmada-maj lancer` | Mise à jour complète tout de suite, comme le dimanche |
+| `arrmada-maj journal` | Les 40 dernières lignes du journal (`/srv/containers/scripts/maj/journal.txt`) |
+
+- **« Appliquer » sur la page Réglages ne met plus rien à jour en douce** : le script ne télécharge que les images qui manquent (nouvelle appli, première installation). Les nouvelles versions passent toutes par la douane.
+- **Les trois dernières sauvegardes de réglages** restent dans `/srv/containers/scripts/maj/sauvegardes/`.
+- **Pour tout laisser passer sans vérifier** : décocher la vérification (rubrique 🔄 Mises à jour). Le filet du retour en arrière reste tendu.
+- **Les limites de la douane** : elle juge sur des indices. Une version qui casse sans prévenir, avec le même numéro majeur et sans un mot dans ses notes, passera : c'est alors le filet qui la rattrape, si l'appli ne redémarre pas. Une appli qui redémarre mais fonctionne de travers, elle, se voit au bilan de santé du lendemain (5.5).
+
+### 5.3 Sauvegarde
+
+**Tout seul, chaque nuit à 2 h 30** (`arrmada-sauvegarde`, Réglages > Entretien ; bouton *Sauvegarder maintenant* sur la carte Santé du navire). Une copie (restic) de tout ce qui ne se retélécharge pas : comptes, historique de visionnage, réglages et bases des applis (`/srv/containers` sans journaux ni caches), `/etc/arrmada`, `/var/lib/arrmada`, la bibliothèque de livres, le script et les manuels. Les films et la musique n'y sont pas.
+
+- **Où ?** Sur le premier disque USB d'appoint branché, sinon sur le NAS d'appoint, sinon sur le disque du serveur. Ce dernier cas protège des erreurs et des mises à jour ratées, pas d'une panne du disque : le bilan le signale. Le dépôt s'appelle `.arrmada-sauvegarde` (dossier caché à la racine du disque USB ou du dossier du NAS), ou `/var/backups/arrmada/depot`.
+- **Combien de temps ?** 7 jours, 4 semaines et 6 mois. ~2 Go la première fois, puis quelques Mo par nuit.
+- **Sans rien arrêter.** Les applis sont figées une à deux minutes (`podman pause`), le temps d'une photo cohérente de leurs bases, puis reprennent où elles en étaient. Jellyfin n'est jamais figé pendant un film.
+- **Hors de la maison** (facultatif, contre l'incendie ou le cambriolage) : Réglages > Entretien > Seconde copie. Exemple avec une Storage Box Hetzner :
+  - indiquer `sftp://u123456@u123456.your-storagebox.de:23/arrmada` ;
+  - autoriser sur la Storage Box la clé donnée par `arrmada-sauvegarde cle-ssh`.
+
+  Les sauvegardes de la maison y sont recopiées chaque nuit, **chiffrées**, puisqu'elles sortent de chez soi.
+- **Contrôles.** Le bilan affiche la date de la dernière sauvegarde et alerte après un échec. Le 1er du mois, une partie des données est relue pour vérifier le dépôt.
+
+> **Pas de clé à retenir.** Les sauvegardes de la maison ne sont pas chiffrées : une clé rangée à côté ne protégerait rien, et on restaure sans avoir rien noté. En contrepartie, le disque d'appoint contient tous les mots de passe des applis : **il se garde comme un trousseau de clés**. Seule la copie hors de la maison est chiffrée. Sa clé (`arrmada-sauvegarde cle`, en root) est elle-même dans les sauvegardes de la maison ; on la note à part seulement si l'on veut pouvoir tout relire après un incendie.
+
+Tableau : Commandes de la sauvegarde (en root)
+
+| Commande | Rôle |
+|---|---|
+| `arrmada-sauvegarde` | sauvegarder maintenant |
+| `arrmada-sauvegarde etat` | dernière sauvegarde, destination, copie hors de la maison |
+| `arrmada-sauvegarde liste` | les sauvegardes gardées |
+| `arrmada-sauvegarde restaurer` | marche à suivre, avec les chemins de cette machine |
+
+**Récupérer un fichier ou un dossier** (rien n'est écrasé) :
+
+```bash
+restic -r /chemin/du/depot --insecure-no-password restore latest --target /var/tmp/restauration --include /srv/containers/radarr
+```
+
+puis recopier ce qu'il faut à sa place, applis arrêtées.
+
+**Restaurer sur une machine neuve** :
+
+1. Réinstaller Debian avec le **même nom de machine**, puis installer restic (`apt install restic`).
+2. Brancher le disque USB (ou monter le NAS) et restaurer :
+
+   ```bash
+   restic -r <dépôt> --insecure-no-password restore latest --target /
+   ```
+
+   Depuis la copie hors de la maison, remplacer `--insecure-no-password` par `--password-file <clé>`.
+
+3. Relancer le script.
+
+À la main, une archive complète reste possible, services arrêtés :
+
+```bash
+su - user -c 'systemctl --user stop podman-compose-stack'
+tar czf /chemin/sauvegarde/arrmada-$(date +%F).tgz /srv/containers /etc/arrmada /var/lib/arrmada /etc/stack-appareils.txt /home/user/Projet_ArrMada_deploy-stack.sh /home/user/ArrMada_Manuel_* /home/user/ArrMada_Documentation_*
+su - user -c 'systemctl --user start podman-compose-stack'
+```
+
+Ces sauvegardes contiennent toute la configuration et les mots de passe : **à ne jamais publier**.
+
+### 5.4 Comptes et mots de passe
+
+- **Un seul compte d'administration partout : `admin`**, avec le même mot de passe sur tous les services. Il est affiché sur le bandeau de l'accueil (un clic le copie).
+- **Changer ce mot de passe partout**, en root :
+
+```bash
+ADMIN_PASSWORD='MonNouveauMotDePasse' ./Projet_ArrMada_deploy-stack.sh
+```
+
+  12 caractères minimum, sans espace, guillemet, ni `` ` \ & < > { } ``. Le script le change dans chaque service.
+
+- Ne pas changer ce mot de passe **à la main dans une seule appli** : les tests du script échoueraient pour elle.
+
+### 5.5 Surveillance
+
+- **Le bandeau de l'accueil**, mis à jour chaque minute : VPN, disque, processeur, mémoire, et un voyant par service.
+- **Uptime Kuma** vérifie chaque service chaque minute.
+- **La santé du disque** est vérifiée chaque matin : le bandeau affiche **Disque à surveiller** ou **Disque en panne** si besoin. C'est souvent la pièce qui lâche en premier sur un vieux PC.
+
+**Recevoir les alertes sur son téléphone** (gratuit, sans compte) :
+
+1. installer l'appli **ntfy** (Android, iPhone) ;
+2. inventer un nom de sujet difficile à deviner, par exemple `arrmada-k7f2q9xw` ;
+3. dans l'appli, **s'abonner** à ce sujet ;
+4. le saisir sur la page **Réglages**, rubrique 🔔 Alertes, puis **Appliquer** : un message de test arrive aussitôt.
+
+Le téléphone sonne alors pour un service en panne (puis rétabli), un VPN coupé, un disque plein ou fatigué, une appli passée en mode dégradé, une mise à jour annulée. Pas de fausse alerte pendant les mises à jour du dimanche ni pendant un passage du script.
+
+**Par e-mail, Telegram, Discord…** En mode **Expert**, la rubrique 🔔 Alertes propose aussi **Autres canaux**. On y met jusqu'à cinq adresses au format [Apprise](https://github.com/caronc/apprise/wiki), séparées par des espaces. Les mêmes alertes y partent, en plus de ntfy ou à sa place :
+
+Tableau : Quelques adresses d'alerte (format Apprise)
+
+| Canal | Adresse à saisir |
+|---|---|
+| E-mail (Gmail) | `mailto://moi:mot-de-passe-d-application@gmail.com` |
+| Telegram | `tgram://JETON_DU_BOT/ID_DU_CHAT` |
+| Discord | `discord://ID_DU_WEBHOOK/JETON_DU_WEBHOOK` |
+| Gotify, Pushover | `gotify://serveur/JETON`, `pover://CLE_UTILISATEUR@JETON` |
+| Webhook (domotique…) | `json://serveur/chemin` |
+
+Ces adresses contiennent des jetons : elles ne sont jamais réaffichées et restent dans un fichier lisible par `user` seul.
+
+#### Le bilan de santé : la visite du médecin de bord
+
+Le bandeau et Uptime Kuma disent **si** un service tourne ; le **bilan de santé** dit **ce qui cloche et quoi faire**. Il passe chaque matin vers 7 h, au démarrage, et à la demande (bouton **Refaire le bilan** de la carte 🩺 Santé du navire, ou `arrmada-doctor-doctor` en root). Il ne change rien : il regarde.
+
+> 🎸 *Doctor Doctor*, la chanson d'UFO que la sono joue avant chaque concert d'Iron Maiden : quand elle retentit, l'équipage sait que le spectacle commence. Ici, c'est le médecin de bord qui passe dans les coursives.
+
+Tableau : Ce que vérifie le bilan de santé
+
+| Point vérifié | Signalé quand… |
+|---|---|
+| Applis | une appli est arrêtée ou « malade » |
+| Tâches de fond | une minuterie ou un montage a échoué |
+| VPN | il est coupé, qBittorrent sort avec l'adresse de la maison (fuite), ou il n'y a plus de port redirigé |
+| Sonarr, Radarr, Lidarr, Prowlarr | leur propre bilan contient une erreur |
+| Adresse, DNS, accueil | l'adresse du serveur a changé, Pi-hole ou la page d'accueil ne répondent plus |
+| Place et santé des disques, NAS | disque à 90 % (à 97 % : panne), SMART inquiet, NAS d'appoint absent ou refusé |
+| Mises à jour | une version attend votre accord, la dernière a échoué, rien depuis plus de 15 jours |
+| Mises à jour, suite | une appli est en mode dégradé (sinon : « dernière version automatique, pour toutes ») |
+| Système | un correctif attend un redémarrage qui n'est pas automatique, ou qui a été reporté trois nuits de suite ; l'horloge n'est pas à l'heure ; la mémoire est pleine |
+| Alertes | aucun canal n'est réglé : personne ne serait prévenu |
+
+Chaque ligne dit **OK**, **ATTENTION** ou **PANNE** ; chaque ATTENTION ou PANNE est suivie du remède (« → … »). Le message d'accueil du terminal rappelle le résumé quand tout n'est pas vert. `arrmada-doctor` en est le raccourci.
+
+![Uptime Kuma : le résumé (17 sondes en ligne) et, à gauche, la disponibilité de chaque service.](ArrMada_Documentation_images/kuma.png "Uptime Kuma : supervision des services")
+
+### 5.6 Performances
+
+Si le serveur rame, lancer `stack-diag` (root) **pendant** la lenteur : il mesure le processeur, le disque et la mémoire, et dit d'où vient le problème. Le remède le plus efficace est presque toujours le même : **un SSD pour le système** (`/srv/containers`), le disque dur gardant les médias.
+
+## 6. Avaries et voies d'eau (dépannage)
+
+Même le meilleur navire prend l'eau un jour. Deux réflexes : **regarder le bandeau de l'accueil** (une carte rouge, c'est un « homme à la mer »), puis **relancer le script**, qui répare la plupart des avaries. Sinon, les tableaux ci-dessous donnent la piste.
+
+Tableau : Avaries : services, réseau et accès (administrateur)
+
+| Problème | Que faire |
+|---|---|
+| « Homme à la mer » : un service en rouge | Attendre 3 minutes (démarrage lent). Sinon, relancer le script. Pour voir l'erreur : `podman logs --tail 50 <service>` (en `user`). |
+| Les adresses `.home` ne marchent plus, d'un coup | L'adresse du serveur a changé après une coupure : le message d'accueil l'affiche en rouge. Réserver l'adresse dans la box (3.5), puis relancer le script. |
+| Les adresses `.home` ne marchent pas sur un appareil | Il n'utilise pas le serveur comme DNS : normal, il passe en mode de secours (manuel de l'équipage, 1). |
+| « Le VPN hisse les voiles » (ou « Bad Gateway ») sur qBittorrent, Prowlarr ou Bindery ; bandeau « VPN (Gluetun), qBittorrent… en panne » | Le VPN a redémarré sans ses passagers, ou ils se sont arrêtés. Le garde-fou `vpn-voisins` les relance en une minute, puis relance les recherches. Sinon, en `user` : `podman start gluetun`, puis `podman restart qbittorrent prowlarr flaresolverr bindery`. |
+| Demandes Seerr « en cours » mais qBittorrent vide | Les recherches ont échoué pendant une coupure du VPN. Les relancer, en `user` : `/srv/containers/scripts/vpn-voisins.sh recherche` (ou Radarr/Sonarr → *Manquant → Tout rechercher*). |
+| « Pas de port redirigé » dans le bilan | Réparé seul en 30 min au plus (`vpn-debit`, 4.12). Sinon : `vpn-debit.sh changer`. |
+| Téléchargements très lents | Serveur VPN saturé : `vpn-debit` en change seul (4.12 ; journal : `journalctl _SYSTEMD_USER_UNIT=vpn-debit.service`). Sinon, essayer d'autres régions. |
+| qBittorrent : torrents « en file d'attente » alors que rien ne bouge | Limite changée à la main dans qBittorrent, donc plus ajustée (4.6) : *Options → BitTorrent → File d'attente*. |
+| Téléchargements bloqués, « VPN coupé » | Identifiants ou pays du VPN : page Réglages, rubrique VPN. Détail : `podman logs gluetun`. |
+| Un film ne se télécharge pas | Radarr → le film → *Recherche interactive* : la raison du refus s'affiche (souvent : pas de version française). |
+| Un film dans le « mauvais » genre | Le genre vient de TMDb. Radarr → le film → *Éditer* → *Chemin* : `/data/films/<Genre>/<Titre (année)>`, puis déplacer les fichiers ; `films-rangement` n'y touche plus (4.7). |
+| Radarr, *Films → Importer* : des dossiers « Action », « Animation »… proposés | Ce sont les dossiers de genre, pas des films : ne pas les importer (4.11, « Faire entrer sa collection dans la cale »). |
+| Carte *Disques* : NAS « ⛔ pas un dossier dédié » | Le dossier d'appoint n'est pas vide : en indiquer un créé pour l'occasion (4.11). |
+| Tout sur le NAS : « déplacement vers le NAS en cours » depuis longtemps | Normal pour une grosse bibliothèque (la vitesse du réseau). Suivi en root : `journalctl -fu arrmada-stockage-migration`. |
+| Un livre absent du dossier « Bibliothèque » | Il arrive dans la demi-heure ; à la main, en `user` : `systemctl --user start livres-rangement`. |
+| Un appareil n'a plus accès | Page **Appareils** : l'autoriser. |
+| Connexion qui tourne en boucle | Effacer les cookies du navigateur pour `jollyrogerNN.home`. |
+| Page Réglages : « Rien n'a été appliqué » ou « Échec » | Une valeur refusée (rien n'a changé), ou le script s'est arrêté : le détail est dans `/var/log/arrmada-reglages.log` (root). |
+| Aucune alerte sur le téléphone | Vérifier le sujet ntfy et les adresses des autres canaux. Test (root) : `/srv/containers/scripts/alerte.sh test "Bonjour"` ; erreur d'un autre canal : `apprise -vv -b essai --config /srv/containers/scripts/alertes-apprise.txt`. |
+| « … en mode dégradé » | La douane a arrêté une nouvelle version (5.2). Rien ne presse : lire ses notes, puis **Installer** (page Réglages) ou `arrmada-maj accepter NOM`. |
+| Le serveur a redémarré dans la nuit | Redémarrage de nuit pour un correctif du système (5.2) ; le bilan de santé en donne la date. |
+| « Mise à jour annulée » | La nouvelle version ne redémarrait pas : l'appli est revenue seule en arrière. Rien à faire ; détail : `arrmada-maj journal`. |
+| Quelque chose cloche, mais quoi ? | `arrmada-doctor-doctor` (root) : chaque point du navire, avec le remède (5.5). |
+| C'est lent | `stack-diag` pendant la lenteur (5.6). |
+| « Invalid Hostname » dans Radarr, Sonarr, Lidarr ou Prowlarr | Après un changement de nom de machine : relancer le script. |
+| Tailscale : `ssh root@jollyrogerNN` refusé ou vers une autre machine | Règle SSH absente (3.7, étape 1), ou ancienne machine du même nom à supprimer dans la console Tailscale. |
+| L'accueil s'affiche mal après une mise à jour | Relancer le script, puis recharger la page avec Ctrl+F5. |
+| Bouton « Éteindre » refusé | Une installation est en cours : attendre la fin. |
+
+Tableau : Avaries : disques, NAS, livres, TV et vidéo (administrateur)
+
+| Problème | Que faire |
+|---|---|
+| Bandeau : « Disque à surveiller » ou « en panne » | **Sauvegarder tout de suite** (5.3), puis remplacer le disque. Détail au survol, ou `disque-sante` (root). |
+| Disque USB branché mais pas adopté | Clé USB (refusée, 4.11), pas de dossier `ArrMada` à la racine, ou FAT32. NTFS refusé : le rebrancher sur Windows et l'éjecter proprement. État : `arrmada-stockage`. |
+| « Éjecter » répond « disque occupé » | Un film est en cours de lecture sur ce disque : l'arrêter, puis réessayer. |
+| Films d'un disque USB absents après son retour | Jellyfin → *Tableau de bord → Bibliothèques → Analyser*. |
+| NAS : médias absents, « injoignable » ou « écriture refusée » | NAS éteint, adresse ou identifiants faux ; « écriture refusée » : droit d'écrire à donner au compte, ou indiquer le compte qui peut écrire (Réglages, NAS ; l'accès invité est souvent en lecture seule). État : `arrmada-nas etat` (root). |
+| Applis figées quelques secondes | Souvent un NAS qui vient de disparaître : il est retiré en deux minutes. |
+| Dossier « Livres » : accès refusé | Identifiant `admin` (pas l'e-mail) et le mot de passe commun. Sous Windows, effacer l'ancien identifiant : `net use * /delete` dans une invite de commandes. |
+| Livre déposé mais absent de Calibre-Web | Format non reconnu, fichier abîmé, ou livre déjà présent. |
+| TV en direct absente (Freebox) | Option TV du forfait, ou « multiposte » désactivé dans Freebox OS. Puis relancer le script. |
+| Chaîne TV qui tourne dans le vide | Relancer le script. Trop de télés allumées : la box limite le nombre de chaînes en même temps. |
+| « Erreur de lecture » sur les films à convertir | Redémarrer le serveur. |
+
+## 7. Sécurité
+
+**Le code des pirates.** Contrairement à leur légende, les équipages de l'âge d'or signaient un règlement écrit en montant à bord, comme les **articles de Bartholomew Roberts** (vers 1720). ArrMada en suit encore quelques-uns, à sa façon :
+
+Tableau : Le code de Bartholomew Roberts, version ArrMada
+
+| Article du code (vers 1720) | À bord d'ArrMada |
+|---|---|
+| Chaque homme a une voix dans les décisions importantes. | Chacun son compte (4.8), mais un seul capitaine, `admin`. |
+| Garder pistolets et sabre propres et prêts à servir. | Mises à jour vérifiées, bilan de santé chaque matin, tests à chaque lancement. |
+| Pas de bagarre à bord : les querelles se règlent à terre. | Chaque service vit dans sa boîte étanche : une appli en panne ne coule pas les autres. |
+| Une part du butin pour qui est blessé au service de l'équipage. | Les sauvegardes (5.3) : si un disque tombe au combat, rien n'est perdu. |
+
+Pour le reste, la sécurité du navire tient en quelques règles simples :
+
+- **Rien n'est ouvert sur Internet.** Les services ne répondent qu'à la maison ; de l'extérieur, seul le capitaine passe, par Tailscale.
+- **Seuls les appareils autorisés entrent** (4.2) ; les objets connectés n'ont droit qu'à l'annuaire. Pour SSH, préférer une clé à un mot de passe.
+- **Les téléchargements ne sortent que par le VPN.** S'il tombe, ils s'arrêtent.
+- **Ne partagez pas le script tel quel** s'il contient vos identifiants en clair. Ceux saisis sur la page Réglages sont rangés à part, lisibles par root seul.
+- **Disques et NAS protégés** : un disque USB sans dossier `ArrMada` n'est jamais touché, la collection du NAS jamais modifiée.
+- **Seuls « Livres » et « Bibliothèque » sont partagés** sur le réseau, avec mot de passe.
+
+#### Qui le navire hèle au large
+
+Un serveur discret doit pouvoir dire à qui il parle. Liste complète (destinataire, raison, état, comment le couper) : `arrmada-doctor-doctor contacts` (root). En résumé :
+
+Tableau : Ce que le serveur contacte sur Internet
+
+| Destinataire | Pourquoi | Pour le couper |
+|---|---|---|
+| Debian | correctifs de sécurité chaque matin | déconseillé |
+| docker.io, ghcr.io, lscr.io, quay.io, api.github.com | nouvelles versions des applis et leurs notes (5.2) | déconseillé |
+| serveur du VPN, puis sites de recherche et torrents | téléchargements et recherches, **uniquement par le VPN** | décocher les téléchargements (Réglages, Modes) |
+| Google DNS (8.8.8.8), liste de blocage de Pi-hole | annuaire des appareils de la maison | Pi-hole > Settings > DNS (ex. Quad9) |
+| TMDb, Servarr, MusicBrainz, Open Library… | fiches, affiches et pochettes | aucun : indispensable |
+| Apple Music, Deezer, Last.fm, ListenBrainz | photos et biographies d'artistes (Navidrome) | vider `ND_AGENTS` |
+| YouTube | Invidious et MeTube | version légère |
+| Wikidata, Wikimedia Commons, Internet Archive, Gutenberg | œuvres libres de droit, la nuit | décocher les œuvres libres (Réglages, Modes) |
+| ntfy, Apprise, Open-Meteo, Tailscale, sous-titres ; ipinfo.io, ipify | seulement s'ils sont réglés ; vérification d'adresse pendant un test ou un bilan | la rubrique correspondante de la page Réglages |
+
+## 8. Soutenir le projet
+
+ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a des centaines d'heures d'essais, de nuits blanches et de rhum (avec modération). S'il rend service à votre équipage, le plus utile est un **petit don mensuel**, même de 1 ou 2 € : c'est ce qui le fait vivre dans la durée. Un don ponctuel fait aussi très plaisir :
+
+@@DONS@@
+
+Les mêmes liens sont sur la page **Soutenir ArrMada** de l'accueil (lien « Pour soutenir le projet ArrMada, c'est par ici », tout en bas de l'accueil), avec un QR code par cryptomonnaie. Rien n'est jamais payé ni envoyé par le serveur : ces liens ouvrent simplement la page du service choisi.
+
+Pas de monnaie sonnante ? Une étoile sur le dépôt, un bug signalé, une idée ou un mot à un ami aident tout autant.
+
+# Annexes
+
+## A. Fichiers et tâches programmées
+
+Pour les curieux : la liste de tout ce que le script installe. Inutile au quotidien, utile pour dépanner en profondeur.
+
+Tableau : Tâches programmées installées par le script
+
+| Tâche | Quand | Ce qu'elle fait |
+|---|---|---|
+| `podman-compose-stack` | au démarrage | Démarre tous les services |
+| `stack-status` | chaque minute | Bandeau de l'accueil |
+| `appareils-scan` (root) | chaque minute | Tri des nouveaux appareils (4.2) |
+| `vpn-voisins` | chaque minute | Rebranche qBittorrent, Prowlarr, FlareSolverr et Bindery sur le VPN s'il a redémarré sans eux, relance ceux (Gluetun compris) arrêtés sans raison, puis relance les recherches (6) |
+| `vpn-debit` | toutes les 30 min | Débit du VPN ; autre serveur s'il est anormalement lent ; redirection de port réparée, liste des serveurs rafraîchie chaque semaine (4.12) |
+| `prowlarr-rss` | toutes les heures | Veille retirée aux sites protégés par Cloudflare, pour ménager FlareSolverr (4.13) |
+| `arrmada-stockage-verif` (root) | toutes les 2 min et à chaque branchement USB | Disques d'appoint et NAS d'appoint (4.11) |
+| `arrmada-nas` (root) | toutes les 10 min | Collection du NAS : montage, copie des livres (4.11) |
+| `debit-auto` | toutes les 10 min | Part de la ligne laissée aux torrents ; nombre de téléchargements à la fois (4.6) |
+| `cleanup-by-space` | toutes les 2 h | Ménage du disque (4.5) |
+| `series-menage` | toutes les 2 h | Ménage des séries automatiques (4.4) |
+| `films-rangement` | toutes les 15 min | Films rangés par genre, sous leur titre français (4.7) |
+| `arrmada-stockage-migration` (root) | à la demande | Tout sur le NAS : déplacement des médias du serveur vers le NAS (4.11) |
+| `livres-rangement` | toutes les 30 min | Genres des livres en français ; dossier Bibliothèque par genre puis auteur (manuel de l'équipage, 7) |
+| `torrents-menage` | chaque jour, 6 h 15 | Retrait des torrents finis de partager (4.6) |
+| `partage-ratio` | toutes les 15 min | Partage minimum et ratio visé des trackers privés ; pause d'autobrr si la place manque (4.13) |
+| `decouvertes-musique` | chaque jour, 6 h 40 | Découvertes musicales (manuel de l'équipage, 6) |
+| `disque-sante` (root) | chaque jour, 7 h | Santé des disques (5.5) |
+| `stack-update` | dimanche, 4 h | Mise à jour des services, vérifiée, avec retour en arrière (5.2) |
+| `arrmada-sauvegarde` (root) | chaque nuit, 2 h 30 | Sauvegarde de la configuration (5.3) |
+| `arrmada-redemarrage-nuit` (root) | chaque nuit, 3 h 15 | Redémarre le serveur, seulement si un correctif du système l'exige (5.2) |
+| `arrmada-bilan` (root) | chaque jour, 7 h, et au démarrage | Bilan de santé pour la carte Santé du navire (5.5) |
+| `debit-auto-mesure` | lundi, 3 h 40 | Mesure du débit de la ligne |
+| `prowlarr-entretien` | lundi, 5 h 30 | Liste des sites de recherche (4.13) |
+| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-bilan` (root), `stack-maj-demande` | à la demande | Boutons de la page Réglages : appliquer, éteindre, éjecter, refaire le bilan, installer une mise à jour |
+| `tv-freebox` (root) | en permanence | TV en direct, avec une Freebox |
+
+Les tâches sans mention « root » appartiennent à `user` : `systemctl --user list-timers` (en `user`) les liste.
+
+Tableau : Commandes et fichiers installés par le script
+
+| Élément | Rôle |
+|---|---|
+| `appareils`, `arrmada-doctor-doctor` (raccourci `arrmada-doctor`), `arrmada-maj`, `arrmada-redemarrage-nuit`, `arrmada-sauvegarde`, `stack-diag`, `arrmada-stockage`, `arrmada-nas`, `disque-sante`, `ip-reservee` | Commandes du capitaine (root), dans `/usr/local/sbin/` |
+| `/srv/containers/scripts/alerte.sh` | Envoie une alerte sur tous les canaux réglés : `alerte.sh "Titre" "Message"` |
+| `/srv/containers/scripts/alertes-apprise.txt` | Adresses des autres canaux d'alerte (`user` seul) |
+| `/srv/containers/scripts/maj/` | Mises à jour : journal, applis en mode dégradé, trois dernières sauvegardes de réglages |
+| `/etc/arrmada/` | Réglages de la page Réglages, du stockage et du NAS (identifiants : root seul) |
+| `/var/lib/arrmada/` | Disques USB adoptés, livres déjà copiés du NAS |
+| `/var/log/arrmada-reglages.log` | Journal de la page Réglages (root seul) |
+| `/var/log/arrmada-shellcheck.log` | Relecture du code à chaque lancement (shellcheck) : le script et tous les scripts qu'il génère ; vide quand tout va bien |
+| `/srv/containers/homer/` | Pages de l'accueil, icônes, et copie des deux manuels (`doc/`) |
+| `/etc/samba/smb.conf` | Dossier réseau « Livres » (réécrit à chaque passage du script) |
+| `/etc/update-motd.d/20-arrmada`, `/etc/issue` | Message d'accueil du terminal et écran de connexion |
+
+## B. Tests de bout en bout
+
+Chaque test fait passer une **vraie œuvre libre** dans la chaîne complète et vérifie qu'elle en ressort avec ses métadonnées. Rien n'est simulé : une source injoignable donne un test « sauté ». Les œuvres sont ensuite supprimées, sauf celles déjà dans la bibliothèque.
+
+Tableau : Tests de bout en bout et œuvres libres utilisées
+
+| Chaîne testée | Œuvre | Licence | Vérifications |
+|---|---|---|---|
+| VPN et téléchargement | *Big Buck Bunny* (Blender Foundation, 2008), torrent | CC-BY | qBittorrent sort par l'IP du VPN (pas de fuite) ; données réellement reçues |
+| Jellyfin | *Elephants Dream* (Blender Foundation, 2006), 480p, 99 Mo | CC-BY 2.5 | scan, lecture du fichier, identification en ligne (fiche TMDb, année 2006, résumé) |
+| Navidrome | *Monkeys Spinning Monkeys* (Kevin MacLeod) | CC-BY 4.0 | scan et lecture via l'API Subsonic, tags (album, année, genre, durée), infos de l'artiste en ligne |
+| Calibre-Web | *Le tour du monde en quatre-vingts jours* (Jules Verne), Projet Gutenberg n° 800 | domaine public | dépôt par le dossier réseau « Livres », import automatique, auteur et langue lus dans l'EPUB, présence dans le catalogue OPDS |
+| Invidious | *Big Buck Bunny* sur la chaîne YouTube de Blender | CC-BY | flux 1080p proposé et téléchargé à bon débit |
+| MeTube | *Big Buck Bunny* sur la chaîne YouTube de Blender | CC-BY | téléchargement en MP3, titre, artiste et pochette dans le fichier, arrivée dans Navidrome |
+
+S'y ajoutent d'autres contrôles, sans œuvre à faire voyager :
+
+- **la collection du NAS**, s'il y en a une : chaque dossier est monté, en lecture seule, et visible dans Jellyfin ou Navidrome ;
+- **le stockage** : chaque disque d'appoint fait partie de la cale, un fichier écrit arrive sur le disque prioritaire ;
+- **FlareSolverr et la recherche Prowlarr**, la santé des \*Arr et les liens de Seerr ;
+- **la page Réglages** : options servies, demande forgée refusée, surveillance active (sans vraie demande, qui relancerait le script).
+
+Les adresses des œuvres se règlent en tête de la section 8b du script (`E2E_FILM_URL`, `E2E_MUSIC_URL`, `E2E_BOOK_URL`, `E2E_METUBE_URL`).
+
+## C. Glossaire
+
+Les termes techniques de ce manuel, en mots de tous les jours.
+
+**A – C**
+
+- **Adresse de secours** : une adresse de service qui marche sans DNS, de la forme `http://192.168.1.X:81xx`. L'accueil s'en sert tout seul quand un appareil n'utilise pas le serveur comme DNS.
+- **Adresse IP** : le « numéro de rue » d'un appareil sur le réseau (`192.168.1.4`), donné par la box.
+- **Adresse MAC** : le numéro de série de la carte réseau, gravé en usine. Le pare-feu s'en sert pour reconnaître un appareil dont l'adresse IP change.
+- **Apprise** : un facteur polyglotte : une adresse (`mailto://…`, `tgram://…`, `discord://…`), et il porte le message par e-mail, Telegram, Discord ou une centaine d'autres messageries.
+- **API** : la porte qu'un logiciel ouvre aux autres logiciels ; c'est par là que les services se parlent.
+- **\*Arr** (Radarr, Sonarr, Lidarr, Prowlarr, Bazarr) : les matelots de l'ombre qui cherchent, téléchargent, renomment et rangent films, séries, musique et sous-titres. Leur nom en « arr » est le cri du pirate, d'où le nom du navire.
+- **Authentik** : le gardien de la passerelle. Il vérifie qui vous êtes une seule fois, puis vous ouvre tous les services (voir *SSO*).
+- **Bilan de santé** : la visite quotidienne du médecin de bord (`arrmada-doctor-doctor`, clin d'œil à Iron Maiden) : chaque point du serveur, OK, à surveiller ou en panne, avec le remède.
+- **Cale réunie** (*pool*) : le disque du serveur et les **disques d'appoint** (disques USB, dossier d'un NAS), vus par les applis comme un seul grand dossier grâce à **mergerfs** (4.11). Chaque fichier vit sur un disque précis, sans qu'on ait à savoir lequel.
+- **Capitaine** : dans ce manuel, la personne qui installe et entretient le serveur. L'**équipage**, c'est le reste de la famille.
+- **Cloudflare** : un vigile devant de nombreux sites, qui filtre les robots (« Vérifions que vous êtes humain ») et bloque donc Prowlarr, sauf avec **FlareSolverr**, un navigateur sans écran qui passe le contrôle à sa place (4.13).
+- **Conteneur** : une boîte étanche où tourne un service avec tout ce dont il a besoin. Si un service fait naufrage, les autres naviguent.
+
+**D – I**
+
+- **Debian** : le système d'exploitation du serveur, gratuit et réputé pour sa solidité.
+- **DHCP** : le service de la box qui donne une adresse IP (et un DNS) à chaque appareil. Un **bail statique** (réservation) donne toujours la même au serveur.
+- **DNS** : l'annuaire du réseau, qui traduit un nom (`jellyfin.jollyrogerNN.home`) en adresse IP. Celui du serveur refuse en plus les adresses des publicités.
+- **Flux** (*stream*) : une vidéo ou une musique envoyée au fur et à mesure qu'on la regarde.
+- **Gluetun** : le portier du VPN : les téléchargements sortent par le tunnel, et s'arrêtent net s'il tombe.
+- **`.home`** : la fin d'adresse des **services** (`jellyfin.jollyrogerNN.home`…), répondue par le DNS du serveur : l'appareil doit l'utiliser (manuel de l'équipage, 1), et gagne un nom par service et la connexion unique.
+- **Homer** : la page d'accueil, avec ses cartes et leurs voyants vert, orange ou rouge.
+- **Hostname** : le nom de la machine (`jollyrogerNN`), dont dérivent toutes ses adresses.
+- **Indexeur** : un catalogue en ligne qui sait où trouver un film, une série ou un album ; Prowlarr les interroge pour les autres services.
+- **IPv4 / IPv6** : deux générations d'adresses IP (`192.168.1.4`, ou une longue suite de chiffres et de lettres). Elles cohabitent, et l'IPv6 fait parfois des siennes (3.6).
+
+**L – P**
+
+- **LAN** (réseau local) : les appareils branchés sur la box, en Wi-Fi ou par câble. Le contraire : Internet, le grand large.
+- **Lecture seule** : on regarde, sans jamais modifier ni supprimer. C'est ainsi qu'est montée la collection d'un NAS.
+- **Lien physique** : une deuxième étiquette sur le même fichier, sans copie. Un film rangé ainsi ne prend sa place qu'une fois, même pendant qu'il est partagé.
+- **Liseuse** : une tablette à encre électronique faite pour lire des livres (Kobo, Kindle…).
+- **`.local`** : le nom qu'une machine annonce elle-même sur le réseau de la maison (**mDNS**, ou *Bonjour* ; Avahi sur le serveur). `jollyrogerNN.local`, c'est le navire en personne (accueil, dossier Livres, SSH) : aucun réglage, mais un seul nom par machine.
+- **Métadonnées** : ce qui décrit une œuvre : titre, année, affiche, résumé, pochette, auteur.
+- **Mode dégradé** : une appli qui garde sa version, la nouvelle attendant votre accord (5.2).
+- **Monter / éjecter un disque** : le rattacher au serveur pour lire son contenu (ouvrir le tiroir) ; le détacher proprement avant de le débrancher. Débrancher sans éjecter, c'est sauter du bateau sans prévenir l'équipage.
+- **Multiposte** : le service de la Freebox qui partage les chaînes de télé sur le réseau : la TV en direct de Jellyfin.
+- **NAS** : un boîtier de stockage (ou un PC) qui partage ses disques sur le réseau (Synology, QNAP, la Freebox…).
+- **NFS** : le partage de fichiers des machines Linux et de la plupart des NAS, léger et rapide ; un « export NFS » est un dossier partagé ainsi.
+- **OPDS** : un catalogue de livres que liseuses et applis de lecture parcourent pour télécharger directement depuis le serveur.
+- **OpenVPN / WireGuard** : deux « langages » de tunnel VPN. ArrMada utilise OpenVPN, proposé partout avec un simple identifiant et mot de passe.
+- **Pair** (*peer*) : un autre ordinateur qui partage le même torrent ; on échange des morceaux avec lui.
+- **Pare-feu** : le garde de la passerelle, qui décide quels appareils entrent, et par quelle porte (voir *Port*).
+- **Pi-hole** : le DNS du serveur, qui jette les publicités par-dessus bord avant qu'elles n'arrivent sur vos écrans.
+- **Podman** : le logiciel qui fait tourner les conteneurs, ici *rootless* : sans droits d'administrateur, une précaution de plus.
+- **Port** : une porte numérotée d'une machine : une seule adresse IP, plein de portes (`8096` pour Jellyfin).
+
+**R – S**
+
+- **Ratio** : pour un torrent, ce qu'on a renvoyé divisé par ce qu'on a reçu ; 1 = « j'ai rendu autant que j'ai pris ».
+- **Redirection de port** : une porte ouverte au bout du tunnel VPN, par laquelle les autres pairs viennent partager. Sans elle, les torrents vont moins vite.
+- **Retour en arrière** (*rollback*) : remettre une appli à sa version et ses réglages d'avant, quand la nouvelle ne démarre pas.
+- **Root** : le compte administrateur de Linux, qui a tous les droits.
+- **Sans journaux** (*no-log*) : un VPN qui ne garde aucune trace de ses clients ; certains l'ont prouvé (tribunal, audit), d'autres le déclarent.
+- **Script** : une liste d'instructions exécutées à la suite. Ici, un seul script installe et met à jour tout le navire.
+- **SDH** : sous-titres « pour sourds et malentendants » : les dialogues, mais aussi les bruits, la musique et qui parle (« [porte qui claque] »).
+- **SFTP** : le partage de fichiers à travers SSH, chiffré ; l'un des trois langages qu'ArrMada parle avec un NAS, avec SMB et NFS.
+- **SMB / Samba** : le partage de fichiers de Windows, compris par les Mac et les NAS ; « Livres » et « Bibliothèque » sont des partages SMB, servis par Samba.
+- **SSD** : un disque rapide et silencieux, sans pièce mobile : idéal pour le système ; les films préfèrent un grand disque.
+- **SSH** : un moyen de piloter le serveur à distance en tapant des commandes, depuis un autre ordinateur.
+- **SSO** (*Single Sign-On*, connexion unique) : un identifiant et un mot de passe pour tous les services.
+- **Système de fichiers** : la façon dont un disque range ses fichiers : **ext4** (Linux, conseillé), **exFAT** et **NTFS** (lisibles sur Windows et Mac), **FAT32** (ancien, 4 Go par fichier au plus).
+
+**T – V**
+
+- **Tailscale** : le chemin secret du capitaine, un tunnel privé et chiffré pour entretenir le serveur à distance, sans rien ouvrir sur Internet.
+- **Timer** : un réveil qui lance une tâche à heure fixe (ménage, découvertes musicales…).
+- **Torrent** : un téléchargement en petits morceaux reçus de plein de gens à la fois, et repartagés à son tour ; le **tracker** les met en relation.
+- **Traefik** : l'aiguilleur du port : toutes les adresses `*.jollyrogerNN.home` arrivent chez lui, et il envoie chacune au bon service.
+- **Transcodage** : la conversion d'une vidéo, à la volée, dans un format que l'écran sait lire ; la carte graphique s'en charge.
+- **VPN** : un tunnel chiffré vers un serveur lointain ; les torrents passent par là, et ne semblent pas venir de chez vous.
+
+## D. ArrMada et HolyArrs : deux navires, deux façons de naviguer
+
+*État au 20 novembre 2026.* [HolyArrs](https://github.com/HolyArrs/HolyArrs) vise le même but qu'ArrMada (un serveur qui trouve, télécharge et range seul films, séries et musique), mais autrement :
+
+- **HolyArrs est une appli** : un seul programme, écrit en Go, remplace Sonarr, Radarr, Lidarr, Bazarr, Prowlarr et Seerr. Il se branche sur ce qu'on a déjà : téléchargeur, Jellyfin ou Plex, VPN.
+- **ArrMada est un navire complet** : un PC sous Debian, un script, et toute la maison numérique réglée d'avance, avec des applis éprouvées depuis des années.
+
+![À gauche, ArrMada : un seul PC, tout réglé par le script. À droite, HolyArrs : une appli qui se branche sur ce que vous avez déjà ; les cadres en pointillé sont à fournir soi-même.](ArrMada_Documentation_images/arrmada-holyarrs.svg "ArrMada et HolyArrs")
+
+Tableau : ArrMada et HolyArrs en bref
+
+| | ArrMada | HolyArrs |
+|---|---|---|
+| Installation | Un script sur un PC dédié (Debian 13), tout se règle seul | Un conteneur (Docker, Unraid, Synology…), puis un assistant |
+| Ressources | Une trentaine de conteneurs, 8 Go de RAM conseillés (version légère en dessous) | Environ 100 Mo de RAM annoncés |
+| En plus des *Arr | VPN sans fuite, bloqueur de pub, pare-feu, connexion unique, Jellyfin, Navidrome, livres, YouTube, disques d'appoint, ménage, accueil et page Réglages pour la famille | À fournir soi-même ; musique en chantier |
+| Entretien | Mises à jour vérifiées et retour arrière automatique, bilan de santé quotidien, tests à chaque lancement | Commande `doctor`, retour arrière en une commande |
+| Points forts | Tout est relié dès l'installation ; aucune dépendance à un serveur tiers | Essai en cinq minutes, versions signées, 44 langues, une vraie communauté |
+| Maturité | Projet personnel, un seul capitaine, en français | 2 400 étoiles, jeune et très actif (neuf versions en cinq jours) |
+
+Chiffres de HolyArrs : son dépôt GitHub. **Les limites d'ArrMada** : 13 000 lignes de Bash liées à leur capitaine, une machine entière, une trentaine de conteneurs, et la dépendance aux applis d'origine.
+
+**Lequel choisir ?** HolyArrs si vous avez déjà un NAS, Plex ou Jellyfin et un téléchargeur, ou pour essayer en cinq minutes. ArrMada si vous partez de zéro avec un vieux PC et voulez toute la maison numérique prête à l'emploi, VPN compris, que la famille utilise sans aide. Et si HolyArrs mûrit, il pourrait un jour remplacer les \*Arr à bord.

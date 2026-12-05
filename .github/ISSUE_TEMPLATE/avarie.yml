@@ -1,0 +1,33 @@
+name: 🐛 Une avarie (quelque chose ne marche pas)
+description: Signaler un bug d'ArrMada / Report a bug
+labels: ["avarie"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler le problème ! Les champs ci-dessous aident à le reproduire.
+        ⚠️ **Ne collez jamais de mot de passe, clé VPN ou adresse personnelle** : relisez avant d'envoyer.
+        English is welcome too.
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que vous avez fait, ce que vous attendiez, ce qui est arrivé à la place.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version d'ArrMada
+      description: Le nom de la version téléchargée (ex. v1.0.0), ou « code du dépôt » avec la date.
+  - type: input
+    id: materiel
+    attributes:
+      label: Matériel et système
+      description: Ex. mini PC Intel N100, 8 Go, Debian 13 à jour.
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Bilan de santé (facultatif mais très utile)
+      description: Sortie de la commande `arrmada-diagnostic` (en root), ou les dernières lignes affichées par le script (ou de /var/log/arrmada-reglages.log s'il a été lancé depuis la page Réglages). Relisez-la avant de la coller.
+      render: text
