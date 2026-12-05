@@ -338,17 +338,19 @@ Quelques repères :
 
 ### 3.2 Préparer le script
 
-Poser le script et les manuels (`ArrMada_Manuel_Equipage*` et `ArrMada_Manuel_Capitaine*`, en français et en anglais, avec les dossiers `ArrMada_Documentation_images` et `_fonts`) **dans un même dossier** du serveur : le script copie les manuels sur l'accueil. Celui de l'équipage s'ouvre par les menus **Manuel en ligne** et **Manuel PDF** des pages de la famille ; celui du capitaine par les menus **Manuel du capitaine** et **PDF du capitaine** de la page Administration. L'accueil anglais ouvre les manuels anglais (fichiers `-en`).
+Rien à préparer à la main : la commande de l'étape suivante télécharge la dernière version (le script, les manuels en français et en anglais, avec leurs images) dans `/opt/ArrMada`. Le script copie les manuels sur l'accueil : celui de l'équipage s'ouvre par les menus **Manuel en ligne** et **Manuel PDF** des pages de la famille ; celui du capitaine par les menus **Manuel du capitaine** et **PDF du capitaine** de la page Administration. L'accueil anglais ouvre les manuels anglais (fichiers `-en`).
 
-Rien à modifier dans le script : les réglages se font dans un **assistant**, à l'étape suivante.
+Rien à modifier dans le script non plus : les réglages se font dans un **assistant**, à l'étape suivante.
 
 ### 3.3 Lancer
 
+Sur le serveur, copier-coller **cette seule ligne** dans le terminal, puis taper le mot de passe de root :
+
 ```bash
-su -
-cd /home/<votre compte>      # le dossier où se trouve le script
-bash Projet_ArrMada_deploy-stack.sh
+su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
+
+Sur Ubuntu, où root n'a pas de mot de passe, remplacer `su - -c` par `sudo bash -c`. La même ligne sert plus tard à mettre ArrMada à jour. Pour installer à la main : décompresser l'archive `ArrMada.tar.gz` de la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest) et lancer `bash Projet_ArrMada_deploy-stack.sh` en root, depuis le dossier obtenu (le script et les manuels doivent rester ensemble, et à demeure : la page Réglages relance le script depuis ce dossier).
 
 #### L'assistant de premier lancement
 

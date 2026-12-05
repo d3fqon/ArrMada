@@ -53,20 +53,17 @@ Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choi
 
 ## 🚀 Installation
 
-Sur le serveur, en **root** :
+Sur le serveur, copier-coller **cette seule ligne** dans le terminal, puis taper le mot de passe de root :
 
 ```bash
-su -
-cd /home/<votre compte>
-wget https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz
-tar xzf ArrMada.tar.gz
-cd ArrMada
-bash Projet_ArrMada_deploy-stack.sh
+su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
+
+Elle télécharge la dernière version (le script et les manuels) dans `/opt/ArrMada` et lance l'installation. Sur Ubuntu, où root n'a pas de mot de passe, remplacer `su - -c` par `sudo bash -c`. La même ligne sert plus tard à mettre ArrMada à jour.
 
 Le script affiche alors l'adresse d'un **assistant** à ouvrir depuis n'importe quel ordinateur de la maison : on y choisit les sources (œuvres libres, téléchargements), le VPN s'il y a lieu, les comptes de la famille, la langue… puis le navire se construit tout seul (15 à 30 minutes la première fois). À la fin, l'accueil est sur `http://<nom-de-la-machine>.local`.
 
-> 💡 L'archive de la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest) contient tout : le script et les manuels déjà mis en page (web et PDF), que le script publie sur l'accueil. Télécharger seulement le script depuis le code marche aussi, mais sans les manuels sur l'accueil.
+> 💡 Pour installer à la main : télécharger `ArrMada.tar.gz` sur la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest), le décompresser sur le serveur et lancer `bash Projet_ArrMada_deploy-stack.sh` en root, depuis le dossier obtenu.
 
 ## 📖 Les manuels
 
@@ -78,8 +75,17 @@ Les deux existent aussi en anglais et en PDF (dans l'archive de chaque version).
 ## 🗺️ Comment c'est fait
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/architecture.svg" alt="Architecture d'ArrMada" width="780">
+  <img src=".github/readme/navire-en-coupe.svg" alt="Le navire en coupe : en haut ce que voit l'équipage, en bas les coulisses ; en rouge, le voyage d'un film de la demande au canapé" width="780">
 </p>
+
+Le navire en coupe : en haut, ce que voit l'équipage ; en bas, la cale, où tout se fait tout seul. En rouge, le voyage d'un film : (1) demandé dans Seerr, (2) commandé par Radarr, (3) cherché par Prowlarr, (4) téléchargé sous pavillon de complaisance (VPN), (5) rangé dans le trésor, (6) prêt à regarder dans Jellyfin.
+
+<details>
+<summary>🔧 Pour les curieux : le plan technique</summary>
+<p align="center">
+  <img src=".github/readme/architecture.svg" alt="Architecture d'ArrMada" width="780">
+</p>
+</details>
 
 Chaque service vit dans son conteneur (**Podman rootless** : rien ne tourne en root), derrière **Traefik** qui aiguille les adresses web. Les services sensibles passent par **Authentik** ; les téléchargements ne sortent **que par le VPN** (Gluetun) : si le VPN tombe, ils s'arrêtent au lieu de sortir à découvert.
 
@@ -97,9 +103,31 @@ ArrMada est écrit par un sysadmin, pas par une équipe de développeurs : **tou
 
 ## ☕ Soutenir le projet
 
-ArrMada est gratuit et le restera. S'il rend service à votre équipage, un petit geste aide à le faire vivre : [Buy Me a Coffee](https://buymeacoffee.com/defqon) · [PayPal](https://www.paypal.com/donate/?hosted_button_id=C5ERRN9JH3QXN) · crypto (adresses et QR codes au chapitre 8 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) et sur la page « Soutenir » de l'accueil).
+ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a des centaines d'heures d'essais, de nuits blanches et de rhum (avec modération). S'il rend service à votre équipage, un petit geste aide à le faire vivre, même 1 ou 2 € par mois :
+
+<p align="center">
+  <a href="https://buymeacoffee.com/defqon"><b>☕ Buy Me a Coffee</b></a> ·
+  <a href="https://www.paypal.com/donate/?hosted_button_id=C5ERRN9JH3QXN"><b>💳 PayPal</b></a>
+</p>
+
+| Bitcoin | Ethereum | Litecoin |
+|:---:|:---:|:---:|
+| <img src="ArrMada_Documentation_images/qr-bitcoin.svg" alt="QR code Bitcoin" width="150"> | <img src="ArrMada_Documentation_images/qr-ethereum.svg" alt="QR code Ethereum" width="150"> | <img src="ArrMada_Documentation_images/qr-litecoin.svg" alt="QR code Litecoin" width="150"> |
+| `bc1qx6p8rsvcfa3hp4z0y6qw6vfalyfz0lladenwvw` | `0x557c946aD0995565939f95C7087Ef885205F30a3` | `ltc1qgrkteme9v48c9fsgcrpqnhpcss94pfz4nr34te` |
+
+Pas de monnaie sonnante ? Une ⭐ sur le dépôt, un bug signalé ou un mot à un ami aident tout autant.
 
 ## 📜 Licence
+
+Au départ, le capitaine avait un faible pour la [WTFPL](https://www.wtfpl.net/), la licence la plus courte et la plus franche du monde. Il en reste un clin d'œil, sans aucune valeur officielle :
+
+> 🏴‍☠️ **LICENCE DU PAVILLON NOIR — « Fais-en ce que tu veux, moussaillon »**
+>
+> **Article 0.** Tu fais ce que tu veux de ce script : le copier, le modifier, le partager, le hisser en haut du mât.<br>
+> **Article 1.** Le capitaine décline toute responsabilité si ton serveur coule, si ton disque prend l'eau ou si le perroquet répète ton mot de passe.<br>
+> **Article 2.** Si ça t'a servi, un « Arrr ! » sur le dépôt fait toujours plaisir.
+
+Mais un pavillon trop libre laisse n'importe qui repeindre le navire et partir avec. La vraie licence, celle qui compte devant un juge (et devant un perroquet), est donc plus sérieuse :
 
 - Le script et les outils : **GNU GPL v3** ([LICENSE](LICENSE)), avec des [conditions additionnelles](NOTICE) : un fork garde la mention de l'auteur, affiche « Basé sur ArrMada, créé par d3fqon » avec le lien du projet, se signale comme version modifiée et prend un autre nom.
 - Les manuels, schémas et images : **CC BY-SA 4.0** ([LICENSE-DOCS](LICENSE-DOCS)).
@@ -111,15 +139,13 @@ ArrMada est gratuit et le restera. S'il rend service à votre équipage, un peti
 
 **ArrMada** turns an old PC into a self-contained **family media server**: Jellyfin, Seerr, the *Arr apps, Navidrome, Calibre-Web, Invidious, Pi-hole, with single sign-on (Authentik), a mandatory VPN for downloads (Gluetun) and a web settings page. Everything runs in **rootless Podman** on **Debian 13**, deployed by a **single Bash script** with a browser-based first-run wizard (available in English).
 
+Paste **this single line** into the server's terminal, then type the root password (on Ubuntu, replace `su - -c` with `sudo bash -c`):
+
 ```bash
-su -
-cd /home/<your account>
-wget https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz
-tar xzf ArrMada.tar.gz && cd ArrMada
-bash Projet_ArrMada_deploy-stack.sh
+su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-Presentation video (French, 3 min): https://youtu.be/hbnoI-gnlfA
+It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation. The same line updates ArrMada later.
 
 Manuals in English: [crew manual](ArrMada_Manuel_Equipage-en.md) (family) and [captain's manual](ArrMada_Manuel_Capitaine-en.md) (admin). The project is French at heart: script messages and comments are in French, while the home page, the wizard and the manuals speak both languages. Issues and discussions in English are welcome.
 

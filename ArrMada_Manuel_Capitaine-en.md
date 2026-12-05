@@ -340,17 +340,19 @@ A few benchmarks:
 
 ### 3.2 Preparing the script
 
-Put the script and the manuals (`ArrMada_Manuel_Equipage*` and `ArrMada_Manuel_Capitaine*`, French and English, with the `ArrMada_Documentation_images` and `_fonts` folders) **in the same folder** on the server: the script copies the manuals onto the home page. The crew's opens from the **Online manual** and **PDF manual** menus of the family pages; the captain's from the **Captain's manual** and **Captain's PDF** menus of the Administration page. The English home page opens the English manuals (the `-en` files).
+Nothing to prepare by hand: the command of the next step downloads the latest version (the script, the French and English manuals, with their images) into `/opt/ArrMada`. The script copies the manuals onto the home page: the crew manual opens from the **Online manual** and **PDF manual** menus of the family pages; the captain's manual from the **Captain's manual** and **Captain's PDF** menus of the Administration page. The English home page opens the English manuals (`-en` files).
 
-Nothing to change in the script: the settings are made in a **wizard**, at the next step.
+Nothing to change in the script either: the settings are made in a **wizard**, at the next step.
 
 ### 3.3 Running it
 
+On the server, paste **this single line** into the terminal, then type the root password:
+
 ```bash
-su -
-cd /home/<your account>      # the folder where the script is
-bash Projet_ArrMada_deploy-stack.sh
+su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
+
+On Ubuntu, where root has no password, replace `su - -c` with `sudo bash -c`. The same line updates ArrMada later. To install by hand: extract the `ArrMada.tar.gz` archive from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from the resulting folder (the script and the manuals must stay together, and stay put: the Settings page re-runs the script from that folder).
 
 #### The first-run wizard
 

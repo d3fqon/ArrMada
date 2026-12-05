@@ -198,6 +198,7 @@ figcaption { margin: .6em auto 0; max-width: 92%; font-size: .9em; color: var(--
   li { margin-bottom: .8mm; }
   code { font-size: 8.9pt; white-space: normal; }
   pre { font-size: 8.6pt; padding: 3mm 4mm; break-inside: avoid; white-space: pre-wrap; }
+  pre code { white-space: pre-wrap; overflow-wrap: anywhere; }   /* une longue commande passe à la ligne au lieu de sortir de la page */
   blockquote.note { break-inside: avoid; }
   .tw { overflow: visible; margin: 3.5mm 0 4.5mm; break-inside: avoid; }   /* un petit tableau n'est jamais coupé */
   .tw.long { break-inside: auto; }   /* un long tableau se coupe (en-tête répété) plutôt que laisser une page presque vide */
