@@ -306,9 +306,9 @@ Table: Where to look when something goes wrong
 
 ### 3.1 Requirements
 
-- An **x86-64** PC (see *Choosing the hardware* below), connected to the router **by a cable**.
+- An **x86-64** PC (see *Choosing the hardware* below), connected to the router, **by a cable** if possible: Wi-Fi works too, but a high-quality film flows less smoothly over it.
 - **Debian 13** installed, with a user account (the one created during installation: it will run the services) and a final machine name, for example `jollyroger01`: every address derives from it.
-- A **VPN** subscription (PIA recommended, 4.12).
+- Optional: a **VPN** subscription (PIA recommended, 4.12), only for torrent downloads. Without it, the ship runs with public-domain works and your own files.
 - Optional: a **Tailscale** account (remote access, 3.7).
 
 #### Choosing the hardware: a PC's second life
