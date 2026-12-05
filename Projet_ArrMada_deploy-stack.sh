@@ -11,9 +11,10 @@
 #
 # À exécuter en root : ./Projet_ArrMada_deploy-stack.sh
 #
-# Copyright (C) 2026 les auteurs d'ArrMada (ArrMada authors)
+# Copyright (C) 2026 d3fqon, créateur d'ArrMada (https://github.com/d3fqon/ArrMada), et les contributeurs d'ArrMada
 # LICENCE : GNU GPL version 3 (fichier LICENSE), avec conditions additionnelles (article 7, fichier NOTICE) : garder la
-# mention « ArrMada » et le lien du projet là où ils s'affichent, signaler une version modifiée, et ne pas réutiliser
+# mention de l'auteur, citer « Basé sur ArrMada, créé par d3fqon » dans un fork, garder « ArrMada » et le lien du
+# projet là où ils s'affichent, signaler une version modifiée, et ne pas réutiliser
 # le nom ArrMada pour un fork. Manuels et schémas : CC BY-SA 4.0 (fichier LICENSE-DOCS). Voir le manuel du capitaine,
 # « Le code des pirates ».
 # This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public

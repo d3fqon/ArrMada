@@ -1,5 +1,7 @@
 ArrMada — serveur multimédia familial / family media server
-Copyright (C) 2026 les auteurs d'ArrMada (ArrMada authors)
+Copyright (C) 2026 d3fqon, créateur d'ArrMada, et les contributeurs d'ArrMada
+Copyright (C) 2026 d3fqon, creator of ArrMada, and the ArrMada contributors
+Projet d'origine / Original project : https://github.com/d3fqon/ArrMada
 
 Le script (Projet_ArrMada_deploy-stack.sh) et les outils de documentation sont distribués sous la licence
 GNU GPL, version 3 (fichier LICENSE), avec les conditions additionnelles ci-dessous (article 7 de la GPL).
@@ -12,13 +14,27 @@ The script (Projet_ArrMada_deploy-stack.sh) and the documentation tools are lice
 version 3 (LICENSE file), with the additional terms below (GPL section 7). The manuals, diagrams and images
 are licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0, LICENSE-DOCS file).
 
+Attribution des manuels et images (CC BY-SA) / Attribution for the manuals and images (CC BY-SA) :
+« ArrMada, par d3fqon (https://github.com/d3fqon/ArrMada), CC BY-SA 4.0 », en signalant les modifications /
+« ArrMada, by d3fqon (https://github.com/d3fqon/ArrMada), CC BY-SA 4.0 », indicating any changes.
+
 CONDITIONS ADDITIONNELLES (GPL-3.0, article 7) / ADDITIONAL TERMS (GPL-3.0, section 7)
 
- b) Mention de l'auteur / Attribution. Toute copie ou version modifiée doit conserver, là où ArrMada les
-    affiche (pied de page de l'accueil, résumé de fin d'installation, page « Soutenir »), la mention
-    « ArrMada » et le lien vers le projet d'origine.
-    Any copy or modified version must keep, where ArrMada displays them (home page footer, end-of-install
-    summary, « Support » page), the « ArrMada » name and the link to the original project.
+ b) Mention de l'auteur et de l'origine / Author and origin attribution.
+    1. Toute copie ou version modifiée doit conserver les mentions de copyright qui nomment l'auteur
+       (en-tête du script, ce fichier NOTICE).
+    2. Toute version modifiée diffusée publiquement (fork) doit afficher, dans sa présentation (README ou
+       équivalent) et dans sa documentation, la mention : « Basé sur ArrMada, créé par d3fqon :
+       https://github.com/d3fqon/ArrMada ».
+    3. Là où ArrMada l'affiche (pied de page de l'accueil, résumé de fin d'installation, page « Soutenir »),
+       la mention « ArrMada » et le lien vers le projet d'origine doivent rester visibles.
+    1. Any copy or modified version must keep the copyright notices naming the author (script header,
+       this NOTICE file).
+    2. Any publicly distributed modified version (fork) must display, in its presentation (README or
+       equivalent) and in its documentation, the notice: « Based on ArrMada, created by d3fqon:
+       https://github.com/d3fqon/ArrMada ».
+    3. Where ArrMada displays them (home page footer, end-of-install summary, « Support » page), the
+       « ArrMada » name and the link to the original project must stay visible.
 
  c) Versions modifiées / Modified versions. Une version modifiée doit être signalée comme telle et ne pas
     se présenter comme la version d'origine.

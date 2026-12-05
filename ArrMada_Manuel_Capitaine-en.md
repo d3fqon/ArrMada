@@ -62,7 +62,7 @@ But a flag that is too free lets anyone repaint the ship and sail off with it. T
 
 - **the script: GNU GPL version 3** (`LICENSE` file). Anyone can use it, change it and share it, but a modified and redistributed version stays under the GPL, sources included: improvements do not vanish into a corner, they stay visible and can come back aboard;
 - **the manuals and diagrams: CC BY-SA 4.0** (`LICENSE-DOCS` file), with the same logic: reusable, crediting their origin and under the same licence. The screenshots show apps and movie posters which remain their authors' property;
-- **three extra conditions**, allowed by section 7 of the GPL (`NOTICE` file): keep the « ArrMada » mention and the project link where they are displayed (home page footer, end-of-install summary, Support page); mark a modified version as such; and do not reuse the ArrMada name or logo for a fork, which takes another name while crediting its origin.
+- **three extra conditions**, allowed by section 7 of the GPL (`NOTICE` file): keep the author's name (d3fqon), display « Based on ArrMada, created by d3fqon » with the project link in a fork, and keep the « ArrMada » mention where it is displayed (home page footer, end-of-install summary, Support page); mark a modified version as such; and do not reuse the ArrMada name or logo for a fork, which takes another name while crediting its origin.
 
 Why this choice:
 
@@ -306,9 +306,9 @@ Table: Where to look when something goes wrong
 
 ### 3.1 Requirements
 
-- An **x86-64** PC (see *Choosing the hardware* below), connected to the router, **by a cable** if possible: Wi-Fi works too, but a high-quality film flows less smoothly over it.
-- **Debian 13** installed, with a user account (the one created during installation: it will run the services) and a final machine name, for example `jollyroger01`: every address derives from it.
-- Optional: a **VPN** subscription (PIA recommended, 4.12), only for torrent downloads. Without it, the ship runs with public-domain works and your own files.
+- A PC with 4 GB of memory (8 recommended), connected to the Internet, **by a cable** if possible: Wi-Fi works too, but a high-quality film flows less smoothly over it. See *Choosing the hardware* below.
+- Tested on **Debian 13** (a close distribution, such as Ubuntu and its derivatives, should work too, without guarantee), installed with a user account (the one created during installation: it will run the services) and a final machine name, for example `jollyroger01`: every address derives from it.
+- Optional: a **VPN** subscription (PIA recommended, 4.12). Without a VPN, the ship runs in free mode only.
 - Optional: a **Tailscale** account (remote access, 3.7).
 
 #### Choosing the hardware: a PC's second life
@@ -323,11 +323,11 @@ Table: Recommended hardware
 
 | | Minimum | Recommended (family of 4) |
 |---|---|---|
-| Processor | Intel 6th generation or newer (i3-6100, Celeron J4125…) | Intel 8th to 10th generation (i5-8500T…) or Intel N100 mini PC |
+| Processor | Tested on a 2017 Intel (Pentium G4560T); older, see below | Intel 8th to 10th generation (i5-8500T…) or Intel N100 mini PC |
 | Memory | 4 GB (the script then installs a light version) | 8 GB |
 | Disks | 120 GB SSD + 1 TB for media | 256 GB SSD + 2 TB or more for media |
 | Movies at once | 1 to 2 | 4 effortlessly |
-| Examples | any desktop PC from 2016-2018 | Dell OptiPlex Micro, HP ProDesk Mini, Lenovo ThinkCentre Tiny, or a new N100 mini PC |
+| Examples | any desktop PC from around 2017 | Dell OptiPlex Micro, HP ProDesk Mini, Lenovo ThinkCentre Tiny, or a new N100 mini PC |
 | Budget | whatever is in the attic | ~100 to 200 €, disks not included |
 
 A few benchmarks:
@@ -335,7 +335,8 @@ A few benchmarks:
 - **Space**: a movie weighs 1 to 4 GB, a season of a show 5 to 10 GB. With 2 TB, the family is set for a while, all the more as the automatic clean-up (4.5) makes room on its own. Later, a USB disk enlarges the hold in two minutes (4.11).
 - **The SSD** for the system is the best investment on the list: apps hate slow disks.
 - **Power use**: a mini PC costs ~15 to 35 € of electricity a year, an old gaming tower ~90 to 175 €. The « free » PC from the attic can cost a streaming subscription a year.
-- **Avoid**: PCs from before 2015 and Raspberry Pis (the script is not made for them).
+- **An older PC** should do the job too. Its only limit, converting films for devices that cannot play them directly, is optional.
+- **Avoid**: Raspberry Pis (the script is not made for them).
 
 ### 3.2 Preparing the script
 
