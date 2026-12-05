@@ -49,7 +49,7 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 | 🐧 Système | Testé sur **Debian 13**. Devrait aussi fonctionner sur une distribution proche, comme Ubuntu et ses dérivées, sans garantie |
 | 🏴‍☠️ VPN | Facultatif : sans VPN, le navire tourne en mode libre uniquement |
 
-Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel (un mini PC reconditionné à ~100 € fait merveille).
+Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel.
 
 ## 🚀 Installation
 
