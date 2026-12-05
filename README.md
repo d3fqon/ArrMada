@@ -113,7 +113,10 @@ ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a d
 | Bitcoin | Ethereum | Litecoin |
 |:---:|:---:|:---:|
 | <img src="ArrMada_Documentation_images/qr-bitcoin.svg" alt="QR code Bitcoin" width="150"> | <img src="ArrMada_Documentation_images/qr-ethereum.svg" alt="QR code Ethereum" width="150"> | <img src="ArrMada_Documentation_images/qr-litecoin.svg" alt="QR code Litecoin" width="150"> |
-| `bc1qx6p8rsvcfa3hp4z0y6qw6vfalyfz0lladenwvw` | `0x557c946aD0995565939f95C7087Ef885205F30a3` | `ltc1qgrkteme9v48c9fsgcrpqnhpcss94pfz4nr34te` |
+
+- **Bitcoin** : `bc1qx6p8rsvcfa3hp4z0y6qw6vfalyfz0lladenwvw`
+- **Ethereum** : `0x557c946aD0995565939f95C7087Ef885205F30a3`
+- **Litecoin** : `ltc1qgrkteme9v48c9fsgcrpqnhpcss94pfz4nr34te`
 
 Pas de monnaie sonnante ? Une ⭐ sur le dépôt, un bug signalé ou un mot à un ami aident tout autant.
 
