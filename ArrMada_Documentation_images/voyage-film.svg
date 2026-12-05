@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" width="1000" height="330" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430">
+  <title>Le voyage d'un film, de la demande à la télé</title>
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6675"/>
+    </marker>
+    <marker id="fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#2e8b57"/>
+    </marker>
+  </defs>
+
+  <!-- Tunnel VPN autour de Prowlarr et qBittorrent -->
+  <rect x="337" y="38" width="330" height="200" rx="16" fill="#e6edf5" stroke="#2c56c8" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="502" y="60" text-anchor="middle" font-weight="700" font-size="13.5" fill="#2c56c8">🔒 Tunnel VPN (Gluetun)</text>
+  <text x="502" y="227" text-anchor="middle" font-size="12" fill="#2c56c8">vu de dehors, rien ne vient de la maison</text>
+
+  <!-- 1. Seerr -->
+  <rect x="15" y="80" width="140" height="122" rx="12" fill="#fbf6ec" stroke="#1b2430" stroke-width="2"/>
+  <circle cx="35" cy="98" r="12" fill="#1b2430"/><text x="35" y="103" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1</text>
+  <text x="85" y="125" text-anchor="middle" font-weight="700">Seerr</text>
+  <text x="85" y="148" text-anchor="middle" font-size="12.5" fill="#5b6675">la famille</text>
+  <text x="85" y="164" text-anchor="middle" font-size="12.5" fill="#5b6675">demande</text>
+  <text x="85" y="180" text-anchor="middle" font-size="12.5" fill="#5b6675">« Dune »</text>
+
+  <!-- 2. Radarr -->
+  <rect x="178" y="80" width="140" height="122" rx="12" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+  <circle cx="198" cy="98" r="12" fill="#1b2430"/><text x="198" y="103" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">2</text>
+  <text x="248" y="125" text-anchor="middle" font-weight="700">Radarr</text>
+  <text x="248" y="148" text-anchor="middle" font-size="12.5" fill="#5b6675">choisit la version :</text>
+  <text x="248" y="164" text-anchor="middle" font-size="12.5" fill="#5b6675">VF, bonne qualité,</text>
+  <text x="248" y="180" text-anchor="middle" font-size="12.5" fill="#5b6675">pas trop lourde</text>
+
+  <!-- 3. Prowlarr -->
+  <rect x="352" y="80" width="140" height="122" rx="12" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+  <circle cx="372" cy="98" r="12" fill="#1b2430"/><text x="372" y="103" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">3</text>
+  <text x="422" y="125" text-anchor="middle" font-weight="700">Prowlarr</text>
+  <text x="422" y="148" text-anchor="middle" font-size="12.5" fill="#5b6675">cherche dans les</text>
+  <text x="422" y="164" text-anchor="middle" font-size="12.5" fill="#5b6675">catalogues en ligne</text>
+  <text x="422" y="180" text-anchor="middle" font-size="12.5" fill="#5b6675">(indexeurs)</text>
+
+  <!-- 4. qBittorrent -->
+  <rect x="512" y="80" width="140" height="122" rx="12" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+  <circle cx="532" cy="98" r="12" fill="#1b2430"/><text x="532" y="103" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">4</text>
+  <text x="582" y="125" text-anchor="middle" font-weight="700">qBittorrent</text>
+  <text x="582" y="148" text-anchor="middle" font-size="12.5" fill="#5b6675">télécharge</text>
+  <text x="582" y="164" text-anchor="middle" font-size="12.5" fill="#5b6675">morceau par morceau,</text>
+  <text x="582" y="180" text-anchor="middle" font-size="12.5" fill="#5b6675">et partage à son tour</text>
+
+  <!-- 5. Rangement -->
+  <rect x="682" y="80" width="140" height="122" rx="12" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+  <circle cx="702" cy="98" r="12" fill="#1b2430"/><text x="702" y="103" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">5</text>
+  <text x="752" y="125" text-anchor="middle" font-weight="700">Radarr range</text>
+  <text x="752" y="148" text-anchor="middle" font-size="12.5" fill="#5b6675">renomme et pose</text>
+  <text x="752" y="164" text-anchor="middle" font-size="12.5" fill="#5b6675">le film dans la cale</text>
+  <text x="752" y="180" text-anchor="middle" font-size="12.5" fill="#5b6675" font-family="'DejaVu Sans Mono', monospace">films/</text>
+
+  <!-- 6. Jellyfin -->
+  <rect x="845" y="80" width="140" height="122" rx="12" fill="#e7f3ec" stroke="#2e8b57" stroke-width="2"/>
+  <circle cx="865" cy="98" r="12" fill="#2e8b57"/><text x="865" y="103" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">6</text>
+  <text x="915" y="125" text-anchor="middle" font-weight="700">Jellyfin</text>
+  <text x="915" y="148" text-anchor="middle" font-size="12.5" fill="#5b6675">affiche, résumé,</text>
+  <text x="915" y="164" text-anchor="middle" font-size="12.5" fill="#5b6675">et c'est parti</text>
+  <text x="915" y="180" text-anchor="middle" font-size="12.5" fill="#5b6675">sur la télé</text>
+
+  <!-- Flèches -->
+  <path d="M155 141H175" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
+  <path d="M318 141H349" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
+  <path d="M492 141H509" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
+  <path d="M652 141H679" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
+  <path d="M822 141H842" stroke="#2e8b57" stroke-width="2.5" marker-end="url(#fv)"/>
+
+  <!-- Légende -->
+  <text x="500" y="276" text-anchor="middle" font-size="13.5">Personne ne touche à rien entre ① et ⑥ : de quelques minutes à quelques heures selon le film.</text>
+  <text x="500" y="300" text-anchor="middle" font-size="12.5" fill="#5b6675">Musique : même voyage avec Lidarr puis Navidrome · Livres : Bindery puis Calibre-Web · Séries : Sonarr puis Jellyfin.</text>
+</svg>
