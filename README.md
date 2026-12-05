@@ -103,7 +103,10 @@ ArrMada est écrit par un sysadmin avec l'aide de Claude ~~François~~, pas par 
 
 ## ☕ Soutenir le projet
 
-ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a des centaines d'heures d'essais, de nuits blanches et de rhum (avec modération). S'il rend service à votre équipage, un petit geste aide à le faire vivre, même 1 ou 2 € par mois :
+ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a des centaines d'heures d'essais, de nuits blanches et de rhum (avec modération). S'il rend service à votre équipage, un petit geste aide à le faire vivre.
+
+> 🔧 Un impact dans la coque plus petit qu'une pièce de 2 € ? Pas de panique : c'est justement avec une pièce de 2 € qu'on le rebouche, même une fois par mois.<br>
+> 🎶 *Votre don répare, votre don remplace !* 🎶
 
 <p align="center">
   <a href="https://buymeacoffee.com/defqon"><b>☕ Buy Me a Coffee</b></a> ·
