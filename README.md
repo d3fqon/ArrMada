@@ -101,7 +101,7 @@ ArrMada est gratuit et le restera. S'il rend service à votre équipage, un peti
 
 ## 📜 Licence
 
-- Le script et les outils : **GNU GPL v3** ([LICENSE](LICENSE)), avec des [conditions additionnelles](NOTICE) : garder la mention « ArrMada » là où elle s'affiche, signaler une version modifiée, et donner un autre nom à un fork.
+- Le script et les outils : **GNU GPL v3** ([LICENSE](LICENSE)), avec des [conditions additionnelles](NOTICE) : un fork garde la mention de l'auteur, affiche « Basé sur ArrMada, créé par d3fqon » avec le lien du projet, se signale comme version modifiée et prend un autre nom.
 - Les manuels, schémas et images : **CC BY-SA 4.0** ([LICENSE-DOCS](LICENSE-DOCS)).
 - Les polices des manuels : SIL OFL 1.1 ([détails](ArrMada_Documentation_fonts/LICENSE-POLICES.txt)). Chaque application installée garde sa propre licence.
 

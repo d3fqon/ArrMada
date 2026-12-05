@@ -60,7 +60,7 @@ Mais un pavillon trop libre laisse n'importe qui repeindre le navire et partir a
 
 - **le script : GNU GPL version 3** (fichier `LICENSE`). Chacun peut l'utiliser, le modifier et le partager, mais une version modifiée et redistribuée reste sous GPL, sources comprises : les améliorations ne disparaissent pas dans un coin, elles restent visibles et peuvent revenir à bord ;
 - **les manuels et les schémas : CC BY-SA 4.0** (fichier `LICENSE-DOCS`), avec la même logique : réutilisables, en citant leur origine et sous la même licence. Les captures d'écran montrent des applis et des affiches de films qui, elles, restent à leurs auteurs ;
-- **trois conditions de plus**, permises par l'article 7 de la GPL (fichier `NOTICE`) : garder la mention « ArrMada » et le lien du projet là où ils s'affichent (pied de page de l'accueil, résumé de fin, page Soutenir) ; signaler une version modifiée comme telle ; et ne pas reprendre le nom ArrMada ni son logo pour un fork, qui prend un autre nom en citant son origine.
+- **trois conditions de plus**, permises par l'article 7 de la GPL (fichier `NOTICE`) : garder la mention de l'auteur (d3fqon), afficher « Basé sur ArrMada, créé par d3fqon » avec le lien du projet dans un fork, et garder la mention « ArrMada » là où elle s'affiche (pied de page de l'accueil, résumé de fin, page Soutenir) ; signaler une version modifiée comme telle ; et ne pas reprendre le nom ArrMada ni son logo pour un fork, qui prend un autre nom en citant son origine.
 
 Pourquoi ce choix :
 
@@ -304,9 +304,9 @@ Tableau : Où regarder quand quelque chose cloche
 
 ### 3.1 Prérequis
 
-- Un PC **x86-64** (voir *Choisir le matériel* ci-dessous), relié à la box, **par un câble** de préférence : le Wi-Fi marche aussi, mais un film en haute qualité y passe moins bien.
-- **Debian 13** installée, avec un compte utilisateur (celui créé à l'installation : il fera tourner les services) et un nom de machine définitif, par exemple `jollyroger01` : toutes les adresses en dérivent.
-- Facultatif : un abonnement **VPN** (PIA conseillé, 4.12), seulement pour les téléchargements par torrents. Sans lui, le navire tourne avec les œuvres libres de droits et vos propres fichiers.
+- Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet, **par un câble** de préférence : le Wi-Fi marche aussi, mais un film en haute qualité y passe moins bien. Voir *Choisir le matériel* ci-dessous.
+- Testé sur **Debian 13** (une distribution proche, comme Ubuntu et ses dérivées, devrait aussi convenir, sans garantie), installée avec un compte utilisateur (celui créé à l'installation : il fera tourner les services) et un nom de machine définitif, par exemple `jollyroger01` : toutes les adresses en dérivent.
+- Facultatif : un abonnement **VPN** (PIA conseillé, 4.12). Sans VPN, le navire tourne en mode libre uniquement.
 - Facultatif : un compte **Tailscale** (accès à distance, 3.7).
 
 #### Choisir le matériel : la seconde vie d'un PC
@@ -321,11 +321,11 @@ Tableau : Matériel conseillé
 
 | | Minimum | Recommandé (famille de 4) |
 |---|---|---|
-| Processeur | Intel de 6e génération ou plus récent (i3-6100, Celeron J4125…) | Intel de 8e à 10e génération (i5-8500T…) ou mini PC Intel N100 |
+| Processeur | Testé sur un Intel de 2017 (Pentium G4560T) ; plus ancien, voir ci-dessous | Intel de 8e à 10e génération (i5-8500T…) ou mini PC Intel N100 |
 | Mémoire | 4 Go (le script installe alors une version légère) | 8 Go |
 | Disques | SSD 120 Go + 1 To pour les médias | SSD 256 Go + 2 To ou plus pour les médias |
 | Films en même temps | 1 à 2 | 4 sans effort |
-| Exemples | n'importe quel PC de bureau de 2016-2018 | Dell OptiPlex Micro, HP ProDesk Mini, Lenovo ThinkCentre Tiny, ou un mini PC N100 neuf |
+| Exemples | n'importe quel PC de bureau de 2017 ou à peu près | Dell OptiPlex Micro, HP ProDesk Mini, Lenovo ThinkCentre Tiny, ou un mini PC N100 neuf |
 | Budget | ce qui traîne au grenier | ~100 à 200 €, hors disques |
 
 Quelques repères :
@@ -333,7 +333,8 @@ Quelques repères :
 - **La place** : un film pèse 1 à 4 Go, une saison de série 5 à 10 Go. Avec 2 To, la famille a de quoi voir venir, d'autant que le ménage automatique (4.5) fait de la place tout seul. Plus tard, un disque USB agrandit la cale en deux minutes (4.11).
 - **Le SSD** pour le système est le meilleur investissement de la liste : les applis détestent les disques lents.
 - **La consommation** : un mini PC coûte ~15 à 35 € d'électricité par an, une vieille tour de jeu ~90 à 175 €. Le PC « gratuit » du grenier peut coûter un abonnement de streaming par an.
-- **À éviter** : les PC d'avant 2015 et les Raspberry Pi (le script n'est pas fait pour eux).
+- **Un PC plus ancien** devrait aussi faire l'affaire. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative.
+- **À éviter** : les Raspberry Pi (le script n'est pas fait pour eux).
 
 ### 3.2 Préparer le script
 
