@@ -45,7 +45,7 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 
 | | |
 |---|---|
-| 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet. Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire, mais aura plus de mal à convertir les films récents (4K, HEVC) pour les appareils qui ne savent pas les lire |
+| 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet. Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative |
 | 🐧 Système | Testé sur **Debian 13**. Devrait aussi fonctionner sur une distribution proche, comme Ubuntu et ses dérivées, sans garantie |
 | 🏴‍☠️ VPN | Facultatif : sans VPN, le navire tourne en mode libre uniquement |
 
