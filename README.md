@@ -45,8 +45,8 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 
 | | |
 |---|---|
-| 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés), relié à la box. Testé sur un PC de 2017, mais un modèle plus ancien devrait aussi faire l'affaire |
-| 🐧 Système | Testé sur **Debian 13**. D'autres systèmes de la même famille (Ubuntu…) devraient aussi convenir |
+| 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet. Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire, mais aura plus de mal à convertir les films récents (4K, HEVC) pour les appareils qui ne savent pas les lire |
+| 🐧 Système | Testé sur **Debian 13**. Devrait aussi fonctionner sur une distribution proche, comme Ubuntu et ses dérivées, sans garantie |
 | 🏴‍☠️ VPN | Facultatif : sans VPN, le navire tourne en mode libre uniquement |
 
 Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel (un mini PC reconditionné à ~100 € fait merveille).
