@@ -1270,6 +1270,15 @@ For the rest, the ship's security comes down to a few simple rules:
 - **Disks and NAS protected**: a USB disk without an `ArrMada` folder is never touched, the NAS collection never changed.
 - **Only « Livres » and « Bibliothèque » are shared** on the network, with a password.
 
+#### Never expose it to the Internet
+
+ArrMada is a **harbour** ship: it was designed to stay sheltered behind the router, serving one family. This choice is **deliberate**, for technical and practical reasons. **Do not open any port** to it on your router, and do not install it as is on a rented online server (VPS).
+
+- **Technically**: at home, pages use plain HTTP, without a certificate; several doors are guarded only by a simple password or by the home device sorting (4.2), which means nothing against the Internet; Pi-hole answers the whole network. None of this would withstand the bots that sweep the Internet day and night.
+- **In practice**: one family, a few known devices, a single captain. Opening the ship to the high seas means welcoming strangers, and answering for what they would do aboard.
+
+To watch or manage from outside, the right gangway already exists: **Tailscale** (3.7), a private tunnel only your devices use. A version built for the high seas remains an idea for later: codename **ArrMageddon** ☄️.
+
 #### Whom the ship hails out at sea
 
 A discreet server must be able to say whom it talks to. Full list (recipient, reason, state, how to cut it): `arrmada-doctor-doctor contacts` (root). In short:
