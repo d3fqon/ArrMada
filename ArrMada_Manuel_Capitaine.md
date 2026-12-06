@@ -335,7 +335,7 @@ Quelques repères :
 - **Le SSD** pour le système est le meilleur investissement de la liste : les applis détestent les disques lents.
 - **La consommation** : un mini PC coûte ~15 à 35 € d'électricité par an, une vieille tour de jeu ~90 à 175 €. Le PC « gratuit » du grenier peut coûter un abonnement de streaming par an.
 - **Un PC plus ancien** devrait aussi faire l'affaire. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative.
-- **À éviter** : les Raspberry Pi (le script n'est pas fait pour eux).
+- **Processeur ARM** (Raspberry Pi 5, mini PC ARM) : non testé. En 64 bits, avec 8 Go de mémoire et un SSD (pas de carte SD, qui s'use vite), ça devrait fonctionner ; mais la conversion des films s'y fait par le processeur, donc lentement. Les systèmes ARM 32 bits (Raspberry Pi 3, ou Pi 4 en 32 bits) ne sont pas compatibles. Les machines virtuelles des Freebox Delta et Ultra (2 Go de mémoire au plus) sont trop justes.
 
 ### 3.2 Préparer le script
 

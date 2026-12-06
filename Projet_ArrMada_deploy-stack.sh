@@ -14894,7 +14894,16 @@ jellyfin_provision() {
     [[ "$va" == *VAProfileVP9* ]]    && codecs+=(vp9)
     [[ "$va" == *VAProfileAV1* ]]    && codecs+=(av1)
     (( ${#codecs[@]} )) || codecs=(h264 vc1)   # vainfo muet : défaut de Jellyfin
-    enc=$(curl -sf -H "$A" "${JF}/System/Configuration/encoding") || enc=""
+    # VAAPI n'existe que sur les puces Intel (0x8086) et AMD (0x1002). Une autre puce (Raspberry Pi et cartes ARM,
+    # NVIDIA) a aussi un renderD128, mais VAAPI y échouerait : chaque film à convertir refuserait de se lancer.
+    # vainfo muet sur Intel/AMD (pilote pas encore prêt) : on active quand même, avec les codecs par défaut.
+    local gpu_vendor; gpu_vendor=$(cat /sys/class/drm/renderD128/device/vendor 2>/dev/null) || gpu_vendor=""
+    enc=""
+    if [[ -n "$va" || "$gpu_vendor" == 0x8086 || "$gpu_vendor" == 0x1002 ]]; then
+      enc=$(curl -sf -H "$A" "${JF}/System/Configuration/encoding") || enc=""
+    else
+      log "Jellyfin : puce graphique sans VAAPI (${gpu_vendor:-inconnue}) : conversion des films par le processeur."
+    fi
     if [[ -n "$enc" ]]; then
       curl -sf -X POST -H "$A" -H "$CT" \
         -d "$(jq -c --argjson c "$(printf '%s\n' "${codecs[@]}" | jq -R . | jq -sc .)" \
