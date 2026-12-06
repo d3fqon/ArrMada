@@ -3,7 +3,7 @@ titre: ArrMada
 sous-titre: Manuel de l'équipage
 description: "Films, séries, musique, livres : le mode d'emploi de toute la famille"
 version: 6 décembre 2026 (v1.0.0)
-contexte: Recyclage d'un PC en media center autonome
+contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
 ---
@@ -32,7 +32,7 @@ Vu de la rive d'en face, ce « Arrr… » pourrait d'ailleurs être le dernier m
 
 **« Pirate », enfin, un mot qui veut dire « essayer ».** Du latin *pirata*, tiré du grec *peira* : « l'essai, la tentative », la racine d'**expérience** et d'**expert**. Le pirate est d'abord un audacieux qui tente sa chance ; vers 1700, les grandes puissances en font un bandit des mers, alors que son cousin le **corsaire** fait le même métier avec l'autorisation du roi.
 
-Le mot a gardé un parfum d'aventure, de *L'Île au trésor* aux radios pirates. ArrMada n'aborde aucun galion : sa seule tentative, au sens grec, c'est de faire beaucoup avec peu, un vieux PC et une famille entière à bord.
+Le mot a gardé un parfum d'aventure, de *L'Île au trésor* aux radios pirates. ArrMada n'aborde aucun galion : sa seule tentative, au sens grec, c'est de faire beaucoup avec peu, un simple PC et une famille entière à bord.
 
 **Le logo** reprend le pavillon pirate : une cassette audio sur deux os croisés, né dans les années 1980 avec la campagne anti-copie britannique « *Home Taping Is Killing Music* », puis repris sur la voile de *The Pirate Bay*.
 
@@ -321,7 +321,7 @@ Les mots un peu techniques croisés dans ce manuel, en mots de tous les jours.
 - **Métadonnées** : tout ce qui décrit une œuvre sans en faire partie : titre, année, affiche, résumé, pochette d'album, nom de l'auteur.
 - **OPDS** : un catalogue de livres que les liseuses et applis de lecture savent parcourir pour télécharger un livre directement depuis la bibliothèque du serveur.
 - **SDH** : sous-titres « pour sourds et malentendants » : les dialogues, mais aussi les bruits, la musique et qui parle (« [porte qui claque] »).
-- **Serveur** : un ordinateur qui reste allumé pour rendre des services aux autres appareils. Ici, le vieux PC recyclé.
+- **Serveur** : un ordinateur qui reste allumé pour rendre des services aux autres appareils. Ici, le PC qui fait tourner ArrMada (un ancien fait très bien l'affaire).
 - **SMB / Samba** : le langage de partage de fichiers de Windows, compris aussi par les Mac et les NAS. Les dossiers réseau « Livres » et « Bibliothèque » sont des partages SMB ; Samba est le logiciel qui le parle sur le serveur.
 - **Sous-titres** : le texte des dialogues affiché en bas de l'image. Bazarr va les chercher tout seul, en français.
 - **SSO** (*Single Sign-On*, connexion unique) : un seul identifiant et un seul mot de passe pour tous les services, au lieu d'un par logiciel.

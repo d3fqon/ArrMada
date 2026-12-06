@@ -3,7 +3,7 @@ titre: ArrMada
 sous-titre: Crew manual
 description: "Movies, shows, music, books: the user guide for the whole family"
 version: 6 December 2026 (v1.0.0)
-contexte: Recycling an old PC into a self-running media centre
+contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
 ---
@@ -34,7 +34,7 @@ Seen from the opposite shore, that « Arrr… » might also be the last word of 
 
 **« Pirate », finally, a word that means « to try ».** From the Latin *pirata*, taken from the Greek *peira*: « the attempt, the trial », the root of **experience** and **expert**. A pirate is first of all a daring soul trying their luck; around 1700, the great powers turned them into sea bandits, while their cousin the **privateer** did the same job with the king's permission.
 
-The word has kept a whiff of adventure, from *Treasure Island* to pirate radio stations. ArrMada boards no galleon: its only attempt, in the Greek sense, is to do a lot with little, an old PC and a whole family on board.
+The word has kept a whiff of adventure, from *Treasure Island* to pirate radio stations. ArrMada boards no galleon: its only attempt, in the Greek sense, is to do a lot with little, a simple PC and a whole family on board.
 
 **The logo** takes up the pirate flag: an audio cassette over two crossed bones, born in the 1980s with the British anti-copying campaign « *Home Taping Is Killing Music* », then taken up on the sail of *The Pirate Bay*.
 
@@ -323,7 +323,7 @@ The slightly technical words met in this manual, in everyday words.
 - **Metadata**: everything that describes a work without being part of it: title, year, poster, summary, album cover, author's name.
 - **OPDS**: a book catalogue that e-readers and reading apps can browse to download a book straight from the server's library.
 - **SDH**: subtitles « for the deaf and hard of hearing »: the dialogue, but also sounds, music and who is speaking (« [door slams] »).
-- **Server**: a computer that stays on to provide services to the other devices. Here, the old recycled PC.
+- **Server**: a computer that stays on to provide services to the other devices. Here, the PC that runs ArrMada (an old one does the job very well).
 - **SMB / Samba**: Windows' file-sharing language, also understood by Macs and NAS. The « Livres » and « Bibliothèque » network folders are SMB shares; Samba is the software that speaks it on the server.
 - **Subtitles**: the text of the dialogue shown at the bottom of the picture. Bazarr fetches them on its own, in French.
 - **SSO** (*Single Sign-On*): a single user name and a single password for every service, instead of one per program.
