@@ -45,6 +45,16 @@ CONDITIONS ADDITIONNELLES (GPL-3.0, article 7) / ADDITIONAL TERMS (GPL-3.0, sect
     This licence grants no right to use the « ArrMada » name or logo for a modified version; a public
     fork takes another name (while crediting ArrMada as its origin, term b).
 
+LOGICIELS TIERS / THIRD-PARTY SOFTWARE
+ArrMada ne contient pas le code des logiciels qu'il installe (Homer, Jellyfin, Seerr, Radarr, Sonarr, Lidarr,
+Prowlarr, Bazarr, qBittorrent, Gluetun, Navidrome, Calibre-Web Automated, Invidious, MeTube, Pi-hole, Authentik,
+Traefik, Uptime Kuma, Portainer, etc.) : il télécharge à l'installation les images officielles de chaque projet,
+ainsi que des icônes de Dashboard Icons (Apache-2.0). Chacun reste soumis à sa propre licence et appartient à
+ses auteurs ; la liste figure dans le README. Les conditions additionnelles ci-dessus ne s'appliquent qu'à ArrMada.
+ArrMada does not contain the code of the software it installs: it downloads each project's official image at
+install time, plus icons from Dashboard Icons (Apache-2.0). Each remains under its own licence and belongs to
+its authors; see the list in the README. The additional terms above apply to ArrMada only.
+
 AUCUNE GARANTIE / NO WARRANTY
 ArrMada est fourni « tel quel », sans garantie d'aucune sorte (GPL-3.0, articles 15 et 16).
 ArrMada is provided "as is", without warranty of any kind (GPL-3.0, sections 15 and 16).

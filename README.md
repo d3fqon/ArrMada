@@ -158,7 +158,42 @@ Mais un pavillon trop libre laisse n'importe qui repeindre le navire et partir a
 
 - Le script et les outils : **GNU GPL v3** ([LICENSE](LICENSE)), avec des [conditions additionnelles](NOTICE) : un fork garde la mention de l'auteur, affiche « Basé sur ArrMada, créé par d3fqon » avec le lien du projet, se signale comme version modifiée et prend un autre nom.
 - Les manuels, schémas et images : **CC BY-SA 4.0** ([LICENSE-DOCS](LICENSE-DOCS)).
-- Les polices des manuels : SIL OFL 1.1 ([détails](ArrMada_Documentation_fonts/LICENSE-POLICES.txt)). Chaque application installée garde sa propre licence.
+- Les polices des manuels : SIL OFL 1.1 ([détails](ArrMada_Documentation_fonts/LICENSE-POLICES.txt)).
+
+### 🙏 Les logiciels à bord
+
+ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : à l'installation, il télécharge les images officielles de chaque projet, qui gardent **leur propre licence**. Merci à leurs auteurs !
+
+<details>
+<summary>Voir la liste et les licences</summary>
+
+| Projet | À bord | Licence |
+|---|---|---|
+| [Homer](https://github.com/bastienwirtz/homer) | l'accueil | Apache-2.0 |
+| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | les icônes de l'accueil | Apache-2.0 |
+| [Jellyfin](https://github.com/jellyfin/jellyfin) | films, séries, TV | GPL-2.0 |
+| [Seerr](https://github.com/seerr-team/seerr) | demandes de films et séries | MIT |
+| [Radarr · Sonarr · Lidarr · Prowlarr](https://github.com/Radarr/Radarr) | la cale | GPL-3.0 |
+| [Bazarr](https://github.com/morpheus65535/bazarr) | sous-titres | GPL-3.0 |
+| [Bindery](https://github.com/vavallee/bindery) | livres | MIT |
+| [qBittorrent](https://github.com/qbittorrent/qBittorrent) | téléchargements | GPL-2.0+ / GPL-3.0+ |
+| [Gluetun](https://github.com/qdm12/gluetun) | VPN | MIT |
+| [Navidrome](https://github.com/navidrome/navidrome) | musique | GPL-3.0 |
+| [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI) | playlists automatiques | AGPL-3.0 |
+| [Calibre-Web Automated](https://github.com/crocodilestick/Calibre-Web-Automated) | bibliothèque de livres | GPL-3.0 |
+| [Invidious](https://github.com/iv-org/invidious) | YouTube sans pub | AGPL-3.0 |
+| [MeTube](https://github.com/alexta69/metube) | téléchargement de vidéos | AGPL-3.0 |
+| [Pi-hole](https://github.com/pi-hole/pi-hole) | blocage de la pub | EUPL-1.2 |
+| [Authentik](https://github.com/goauthentik/authentik) | un seul compte | MIT (en partie) |
+| [Traefik](https://github.com/traefik/traefik) | aiguillage des adresses | MIT |
+| [Uptime Kuma](https://github.com/louislam/uptime-kuma) | surveillance | MIT |
+| [Portainer CE](https://github.com/portainer/portainer) | conteneurs | Zlib |
+| [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | passe-partout des indexeurs | MIT · GPL-3.0 |
+| [autobrr · cross-seed](https://github.com/autobrr/autobrr) | partage | GPL-2.0 · Apache-2.0 |
+
+Plus Podman, Debian, PostgreSQL et Redis, et les icônes de l'accueil tirées de Dashboard Icons au moment de l'installation.
+
+</details>
 
 ---
 
@@ -178,4 +213,4 @@ It downloads the latest version (script and manuals) into `/opt/ArrMada` and sta
 
 Manuals in English: [crew manual](ArrMada_Manuel_Equipage-en.md) (family) and [captain's manual](ArrMada_Manuel_Capitaine-en.md) (admin). The project is French at heart: script messages and comments are in French, while the home page, the wizard and the manuals speak both languages. Issues and discussions in English are welcome.
 
-Licence: GPL-3.0 with additional terms ([NOTICE](NOTICE)) for the code, CC BY-SA 4.0 for the docs. ArrMada provides, hosts and indexes **no content**; you alone are responsible for what you ask your server to fetch.
+Licence: GPL-3.0 with additional terms ([NOTICE](NOTICE)) for the code, CC BY-SA 4.0 for the docs. ArrMada contains none of the third-party code it installs (Homer, Jellyfin, the *Arr apps…): it downloads each project's official image, which keeps its own licence (see the list above). Many thanks to their authors! ArrMada provides, hosts and indexes **no content**; you alone are responsible for what you ask your server to fetch.
