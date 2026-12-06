@@ -56,14 +56,14 @@ Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choi
 ArrMada est né comme un projet perso : il a été pensé, développé et testé pour un **usage personnel**, sur un seul serveur, à la maison. Beaucoup d'adaptations ont été faites pour qu'il puisse servir à d'autres (assistant de premier lancement, anglais, détection automatique du réseau…), mais il garde l'accent de son port d'attache :
 
 - il s'adresse d'abord aux **utilisateurs français** : messages du script en français, réglages pensés pour les films et séries en VF ;
-- il a été mis au point **derrière une Freebox**, dont la box permet des réglages et des options nettement plus avancés que celles des autres fournisseurs.
+- il a été mis au point **derrière une Freebox**, qui permet des réglages et des options nettement plus avancés que les box des autres fournisseurs.
 
 Avec une autre box, l'essentiel fonctionne, mais **certaines fonctions ne sont pas garanties** :
 
 - la **TV en direct** dans Jellyfin, qui passe par le multiposte de la Freebox ;
 - le **blocage de la pub sur tous les appareils** et les **adresses des services** (`jellyfin.jollyroger01.home`…) partout dans la maison : il faut pouvoir régler le DNS de la box, et toutes ne le permettent pas.
 
-Si votre box est trop bridée, un **routeur du commerce** branché derrière elle devrait permettre de contourner ses limites : il laisse régler le DNS, ce qui rend le blocage de la pub et les adresses des services. Seule la TV en direct reste réservée à la Freebox.
+Si votre box est trop bridée, un **routeur du commerce** branché derrière elle devrait permettre de contourner ses limites : il laisse régler le DNS, et le blocage de la pub comme les adresses des services fonctionnent alors. Seule la TV en direct reste réservée à la Freebox.
 
 ## 🚀 Installation
 
