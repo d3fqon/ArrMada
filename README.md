@@ -113,9 +113,16 @@ ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a d
   <a href="https://www.paypal.com/donate/?hosted_button_id=C5ERRN9JH3QXN"><b>💳 PayPal</b></a>
 </p>
 
-| Bitcoin | Ethereum | Litecoin |
-|:---:|:---:|:---:|
-| <img src="ArrMada_Documentation_images/qr-bitcoin.svg" alt="QR code Bitcoin" width="150"> | <img src="ArrMada_Documentation_images/qr-ethereum.svg" alt="QR code Ethereum" width="150"> | <img src="ArrMada_Documentation_images/qr-litecoin.svg" alt="QR code Litecoin" width="150"> |
+<div align="center">
+<table>
+  <tr><th>Bitcoin</th><th>Ethereum</th><th>Litecoin</th></tr>
+  <tr>
+    <td><img src="ArrMada_Documentation_images/qr-bitcoin.svg" alt="QR code Bitcoin" width="150"></td>
+    <td><img src="ArrMada_Documentation_images/qr-ethereum.svg" alt="QR code Ethereum" width="150"></td>
+    <td><img src="ArrMada_Documentation_images/qr-litecoin.svg" alt="QR code Litecoin" width="150"></td>
+  </tr>
+</table>
+</div>
 
 - **Bitcoin** : `bc1qx6p8rsvcfa3hp4z0y6qw6vfalyfz0lladenwvw`
 - **Ethereum** : `0x557c946aD0995565939f95C7087Ef885205F30a3`
