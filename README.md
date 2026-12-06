@@ -87,7 +87,7 @@ Le navire en coupe : en haut, ce que voit l'équipage ; en bas, la cale, où tou
 </p>
 </details>
 
-Chaque service vit dans son conteneur (**Podman rootless** : rien ne tourne en root), derrière **Traefik** qui aiguille les adresses web. Les services sensibles passent par **Authentik** ; les téléchargements ne sortent **que par le VPN** (Gluetun) : si le VPN tombe, ils s'arrêtent au lieu de sortir à découvert.
+Chaque service vit dans son conteneur (**Podman rootless** : aucune application ne tourne en root), derrière **Traefik** qui aiguille les adresses web. Les services sensibles passent par **Authentik** ; les téléchargements ne sortent **que par le VPN** (Gluetun) : si le VPN tombe, ils s'arrêtent au lieu de sortir à découvert.
 
 ## ⚠️ Avertissement
 
@@ -97,7 +97,7 @@ ArrMada est un outil d'installation et d'organisation. Il ne fournit, n'héberge
 
 ArrMada est écrit par un sysadmin avec l'aide de Claude ~~François~~, pas par une équipe de développeurs : **tous les retours sont précieux**.
 
-- 🐛 Quelque chose ne marche pas ? [Ouvrir un signalement](https://github.com/d3fqon/ArrMada/issues/new/choose) (joindre la sortie de la commande `arrmada-diagnostic` aide beaucoup ; vérifier qu'elle ne contient aucun mot de passe).
+- 🐛 Quelque chose ne marche pas ? [Ouvrir un signalement](https://github.com/d3fqon/ArrMada/issues/new/choose) (joindre la sortie de la commande `arrmada-doctor` (en root) aide beaucoup ; vérifier qu'elle ne contient aucun mot de passe).
 - 💬 Une idée, une question, envie de raconter votre installation ? Les [discussions](https://github.com/d3fqon/ArrMada/discussions) sont faites pour ça.
 - ⭐ Le projet vous plaît ? Une étoile en haut de la page, ça fait toujours plaisir au capitaine.
 

@@ -24,12 +24,12 @@ L = {
     "fr": {"figure": "Figure", "tableau": "Tableau", "marque_tab": "Tableau : ", "toc": "Table des matières", "sommaire": "Sommaire",
            "lof": "Liste des figures", "lot": "Liste des tableaux", "pdf": "Version PDF", "projet": "Projet", "version": "Version",
            "le_projet": "Le projet", "script": "Script d'installation", "plateforme": "Plateforme", "version_du": "Version du ",
-           "pied": "Document interne — usage familial · Ne pas diffuser : décrit l'accès aux services du réseau",
+           "pied": "Logiciel libre, créé par d3fqon · github.com/d3fqon/ArrMada · Manuel sous licence CC BY-SA 4.0",
            "ref": r"\b(voir (?:la )?|chapitre )", "annexe": "annexe", "liaisons": "(?:, | à | et )", "et": "et", "chapitre": "chapitre"},
     "en": {"figure": "Figure", "tableau": "Table", "marque_tab": "Table: ", "toc": "Table of contents", "sommaire": "Contents",
            "lof": "List of figures", "lot": "List of tables", "pdf": "PDF version", "projet": "Project", "version": "Version",
            "le_projet": "The project", "script": "Install script", "plateforme": "Platform", "version_du": "Version of ",
-           "pied": "Internal document — family use · Do not share: it describes access to the network's services",
+           "pied": "Free software, created by d3fqon · github.com/d3fqon/ArrMada · Manual licensed under CC BY-SA 4.0",
            "ref": r"\b([Ss]ee (?:section )?|[Cc]hapter |[Ss]ection )", "annexe": "appendix", "liaisons": "(?:, | to | and )", "et": "and", "chapitre": "chapter"},
 }
 FONTS = os.path.join(D, "ArrMada_Documentation_fonts")
@@ -94,12 +94,12 @@ def dons_md(langue="fr"):
             "*Les liens de dons arrivent bientôt : en attendant, un « merci capitaine ! » fait aussi plaisir.*")
 
 def lire(nom):
-    src = open(os.path.join(D, nom + ".md"), encoding="utf-8").read().replace("@@DONS@@", dons_md(MANUELS[nom][2]))
+    src = open(os.path.join(D, nom + ".md"), encoding="utf-8").read().replace("<!-- @@DONS@@ -->", "@@DONS@@").replace("@@DONS@@", dons_md(MANUELS[nom][2]))
     meta = {}
     m = re.match(r"---\n(.*?)\n---\n", src, re.S)
     if m:
         for line in m.group(1).splitlines():
-            k, _, v = line.partition(":"); meta[k.strip()] = v.strip()
+            k, _, v = line.partition(":"); meta[k.strip()] = v.strip().strip('"')   # guillemets YAML facultatifs (GitHub lit aussi cet en-tête)
         src = src[m.end():]
     conv = markdown.Markdown(extensions=["tables", "fenced_code", "toc"], extension_configs={"toc": {"slugify": slug}})
     body = conv.convert(src)

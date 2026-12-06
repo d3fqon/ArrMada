@@ -9,7 +9,7 @@
 # doit être propre à chaque machine (domaine SSO, noms des appareils, etc.) —
 # rien n'est codé en dur pour une machine en particulier.
 #
-# À exécuter en root : ./Projet_ArrMada_deploy-stack.sh
+# À exécuter en root : bash Projet_ArrMada_deploy-stack.sh (installation en une ligne : voir README.md)
 #
 # Copyright (C) 2026 d3fqon, créateur d'ArrMada (https://github.com/d3fqon/ArrMada), et les contributeurs d'ArrMada
 # LICENCE : GNU GPL version 3 (fichier LICENSE), avec conditions additionnelles (article 7, fichier NOTICE) : garder la
