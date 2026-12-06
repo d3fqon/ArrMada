@@ -699,7 +699,7 @@ Toutes les adresses viennent du nom de la machine. Pour rebaptiser le navire :
 
 ```
 hostnamectl set-hostname jollyroger02
-./Projet_ArrMada_deploy-stack.sh
+bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
 ```
 
 Le script met tout à jour seul. Reste à faire côté équipage : mettre à jour les **favoris** des navigateurs et l'adresse du serveur dans les **applis musique**, et **se reconnecter** une fois. Dans la console Tailscale, supprimer l'ancienne machine si elle y est restée.
@@ -1112,7 +1112,7 @@ puis recopier ce qu'il faut à sa place, applis arrêtées.
 
 ```bash
 su - user -c 'systemctl --user stop podman-compose-stack'
-tar czf /chemin/sauvegarde/arrmada-$(date +%F).tgz /srv/containers /etc/arrmada /var/lib/arrmada /etc/stack-appareils.txt /home/user/Projet_ArrMada_deploy-stack.sh /home/user/ArrMada_Manuel_* /home/user/ArrMada_Documentation_*
+tar czf /chemin/sauvegarde/arrmada-$(date +%F).tgz /srv/containers /etc/arrmada /var/lib/arrmada /etc/stack-appareils.txt /opt/ArrMada
 su - user -c 'systemctl --user start podman-compose-stack'
 ```
 
@@ -1124,7 +1124,7 @@ Ces sauvegardes contiennent toute la configuration et les mots de passe : **à n
 - **Changer ce mot de passe partout**, en root :
 
 ```bash
-ADMIN_PASSWORD='MonNouveauMotDePasse' ./Projet_ArrMada_deploy-stack.sh
+ADMIN_PASSWORD='MonNouveauMotDePasse' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
 ```
 
   12 caractères minimum, sans espace, guillemet, ni `` ` \ & < > { } ``. Le script le change dans chaque service.
