@@ -63,7 +63,7 @@ Avec une autre box, l'essentiel fonctionne, mais **certaines fonctions ne sont p
 - la **TV en direct** dans Jellyfin, qui passe par le multiposte de la Freebox ;
 - le **blocage de la pub sur tous les appareils** et les **adresses des services** (`jellyfin.jollyroger01.home`…) partout dans la maison : il faut pouvoir régler le DNS de la box, et toutes ne le permettent pas.
 
-Bref, c'est un outil de passionné, partagé tel quel. Les retours venus d'autres box sont les bienvenus pour allonger la liste des ports où le navire peut accoster.
+Si votre box est trop bridée, un **routeur du commerce** branché derrière elle devrait permettre de contourner ses limites : il laisse régler le DNS, ce qui rend le blocage de la pub et les adresses des services. Seule la TV en direct reste réservée à la Freebox.
 
 ## 🚀 Installation
 
@@ -201,7 +201,7 @@ Plus Podman, Debian, PostgreSQL et Redis, et les icônes de l'accueil tirées de
 
 **ArrMada** turns an old PC into a self-contained **family media server**: Jellyfin, Seerr, the *Arr apps, Navidrome, Calibre-Web, Invidious, Pi-hole, with single sign-on (Authentik), a mandatory VPN for downloads (Gluetun) and a web settings page. Everything runs in **rootless Podman** on **Debian 13**, deployed by a **single Bash script** with a browser-based first-run wizard (available in English).
 
-**🏠 Home-made, with a French accent.** ArrMada started as a personal project: designed, built and tested for **personal use**, on a single home server. A lot of work went into making it usable by others (first-run wizard, English, automatic network detection…), but it keeps the accent of its home port: it is mainly aimed at **French users**, and it was tuned **behind a Freebox** (a French ISP whose box offers far more advanced settings than others). With another router the essentials work, but some features are **not guaranteed**: **live TV** in Jellyfin (Freebox multiposte only), and **network-wide ad blocking** and **service addresses** across the house, which require setting the router's DNS (not every router allows it). Feedback from other setups is welcome.
+**🏠 Home-made, with a French accent.** ArrMada started as a personal project: designed, built and tested for **personal use**, on a single home server. A lot of work went into making it usable by others (first-run wizard, English, automatic network detection…), but it keeps the accent of its home port: it is mainly aimed at **French users**, and it was tuned **behind a Freebox** (a French ISP whose box offers far more advanced settings than others). With another router the essentials work, but some features are **not guaranteed**: **live TV** in Jellyfin (Freebox multiposte only), and **network-wide ad blocking** and **service addresses** across the house, which require setting the router's DNS (not every router allows it). If your ISP's router is too locked down, a standard **retail router** plugged in behind it should get around its limits by letting you set the DNS; only live TV stays Freebox-only.
 
 Paste **this single line** into the server's terminal, then type the root password (on Ubuntu, replace `su - -c` with `sudo bash -c`):
 
