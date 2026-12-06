@@ -107,6 +107,8 @@ Chaque service vit dans son conteneur (**Podman rootless** : aucune application 
 
 ArrMada est un outil d'installation et d'organisation. Il ne fournit, n'héberge ni ne référence **aucune œuvre**. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France et dans la plupart des pays, VPN ou non : chacun choisit ce qu'il demande à son serveur et en porte seul la responsabilité. Le logiciel est fourni « tel quel », sans garantie.
 
+**Exportation et chiffrement.** ArrMada est publié en source ouverte et n'invente aucun chiffrement : il installe des logiciels publics (VPN, authentification) qui utilisent des algorithmes standard. Il relève donc, à notre connaissance, des exemptions prévues pour les logiciels accessibles au public, en Europe comme aux États-Unis ([détails dans NOTICE](NOTICE)). Certains pays restreignent les VPN ou le chiffrement : à chacun de respecter les lois de son pays.
+
 ## 🦜 Un bug, une idée, une question ?
 
 ArrMada est écrit par un sysadmin avec l'aide de Claude ~~François~~, pas par une équipe de développeurs : **tous les retours sont précieux**.
@@ -213,4 +215,4 @@ It downloads the latest version (script and manuals) into `/opt/ArrMada` and sta
 
 Manuals in English: [crew manual](ArrMada_Manuel_Equipage-en.md) (family) and [captain's manual](ArrMada_Manuel_Capitaine-en.md) (admin). The project is French at heart: script messages and comments are in French, while the home page, the wizard and the manuals speak both languages. Issues and discussions in English are welcome.
 
-Licence: GPL-3.0 with additional terms ([NOTICE](NOTICE)) for the code, CC BY-SA 4.0 for the docs. ArrMada contains none of the third-party code it installs (Homer, Jellyfin, the *Arr apps…): it downloads each project's official image, which keeps its own licence (see the list above). Many thanks to their authors! ArrMada provides, hosts and indexes **no content**; you alone are responsible for what you ask your server to fetch.
+Licence: GPL-3.0 with additional terms ([NOTICE](NOTICE)) for the code, CC BY-SA 4.0 for the docs. ArrMada contains none of the third-party code it installs (Homer, Jellyfin, the *Arr apps…): it downloads each project's official image, which keeps its own licence (see the list above). Many thanks to their authors! ArrMada provides, hosts and indexes **no content**; you alone are responsible for what you ask your server to fetch. Export control: open source, publicly available, no cryptography of its own (it configures standard third-party VPN and authentication software); see [NOTICE](NOTICE). Some countries restrict VPNs or encryption: comply with your local laws.

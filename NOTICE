@@ -55,6 +55,28 @@ ArrMada does not contain the code of the software it installs: it downloads each
 install time, plus icons from Dashboard Icons (Apache-2.0). Each remains under its own licence and belongs to
 its authors; see the list in the README. The additional terms above apply to ArrMada only.
 
+CONTRÔLE DES EXPORTATIONS / EXPORT CONTROL
+ArrMada est un script d'installation publié en source ouverte et librement accessible au public. Il ne contient
+aucune implémentation de cryptographie qui lui soit propre : il installe et configure des logiciels tiers, eux
+aussi publiés publiquement (VPN WireGuard/OpenVPN via Gluetun, authentification Authentik, etc.), qui utilisent
+des algorithmes standard ; il se contente de générer des mots de passe aléatoires avec l'outil openssl du système.
+À la connaissance de l'auteur, il relève donc des exemptions prévues pour les logiciels accessibles au public :
+« Note générale sur le logiciel » de l'annexe I du règlement (UE) 2021/821 (biens à double usage) et, aux
+États-Unis, articles 734.3(b)(3) et 742.15(b) des Export Administration Regulations (EAR). Aucune classification
+officielle n'a été demandée. Chaque utilisateur est seul responsable du respect des lois de son pays et de celui
+où il utilise ArrMada (importation, exportation et usage du chiffrement ou des VPN, que certains pays restreignent),
+ainsi que des sanctions et embargos en vigueur. Cette mention est informative et ne constitue pas un avis juridique.
+ArrMada is an installation script published as open source and freely available to the public. It contains no
+cryptographic implementation of its own: it installs and configures third-party software, itself publicly
+available (WireGuard/OpenVPN VPN through Gluetun, Authentik authentication, etc.), which uses standard algorithms;
+it only generates random passwords with the system's openssl tool. To the author's knowledge, it therefore falls
+under the exemptions for publicly available software: the "General Software Note" of Annex I to Regulation (EU)
+2021/821 (dual-use items) and, in the United States, sections 734.3(b)(3) and 742.15(b) of the Export
+Administration Regulations (EAR). No official classification has been requested. Each user alone is responsible
+for complying with the laws of their country and of the country where they use ArrMada (import, export and use of
+encryption or VPNs, which some countries restrict), and with applicable sanctions and embargoes. This notice is
+informational and is not legal advice.
+
 AUCUNE GARANTIE / NO WARRANTY
 ArrMada est fourni « tel quel », sans garantie d'aucune sorte (GPL-3.0, articles 15 et 16).
 ArrMada is provided "as is", without warranty of any kind (GPL-3.0, sections 15 and 16).
