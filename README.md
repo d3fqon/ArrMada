@@ -5,7 +5,7 @@
 <h1 align="center">ArrMada</h1>
 
 <p align="center">
-  <b>Le serveur multimédia de toute la famille, sur un vieux PC, en un seul script.</b><br>
+  <b>Le serveur multimédia de toute la famille, sur un simple PC (même ancien), en un seul script.</b><br>
   Films, séries, musique, livres et YouTube sans pub, avec un seul compte.<br>
   <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i>
 </p>
@@ -207,7 +207,7 @@ Plus Podman, Debian, PostgreSQL et Redis, et les icônes de l'accueil tirées de
 
 ## 🇬🇧 English
 
-**ArrMada** turns an old PC into a self-contained **family media server**: Jellyfin, Seerr, the *Arr apps, Navidrome, Calibre-Web, Invidious, Pi-hole, with single sign-on (Authentik), a mandatory VPN for downloads (Gluetun) and a web settings page. Everything runs in **rootless Podman** on **Debian 13**, deployed by a **single Bash script** with a browser-based first-run wizard (available in English).
+**ArrMada** turns any PC (even an old one) into a self-contained **family media server**: Jellyfin, Seerr, the *Arr apps, Navidrome, Calibre-Web, Invidious, Pi-hole, with single sign-on (Authentik), a mandatory VPN for downloads (Gluetun) and a web settings page. Everything runs in **rootless Podman** on **Debian 13**, deployed by a **single Bash script** with a browser-based first-run wizard (available in English).
 
 **🏠 Home-made, with a French accent.** ArrMada started as a personal project: designed, built and tested for **personal use**, on a single home server. A lot of work went into making it usable by others (first-run wizard, English, automatic network detection…), but it keeps the accent of its home port: it is mainly aimed at **French users**, and it was tuned **behind a Freebox** (a French ISP whose box offers far more advanced settings than others). With another router the essentials work, but some features are **not guaranteed**: **live TV** in Jellyfin (Freebox multiposte only), and **network-wide ad blocking** and **service addresses** across the house, which require setting the router's DNS (not every router allows it). If your ISP's router is too locked down, a standard **retail router** plugged in behind it should get around its limits by letting you set the DNS; only live TV stays Freebox-only.
 

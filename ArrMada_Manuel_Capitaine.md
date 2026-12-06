@@ -3,7 +3,7 @@ titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
 version: 6 décembre 2026 (v1.0.0)
-contexte: Recyclage d'un PC en media center autonome
+contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
 ---
@@ -28,7 +28,7 @@ Ce manuel est celui du **capitaine**, la personne qui installe et entretient le 
 
 **Une trace du sens d'origine.** La culture populaire en a gardé quelque chose. Le pirate des romans et du cinéma, celui de *L'Île au trésor* ou de *Pirates des Caraïbes*, fascine justement parce qu'il incarne encore la liberté absolue, l'insoumission et le goût de l'aventure, loin du conformisme. Au XX<sup>e</sup> siècle, le mot retrouve même son sens d'audace : radios pirates, partis pirates, et informaticiens qui « piratent » une machine pour lui faire faire mieux.
 
-> L'ArrMada n'aborde aucun galion. Sa seule tentative, au sens grec du terme, c'est de faire beaucoup avec peu : un vieux PC, un seul script et une famille entière à bord.
+> L'ArrMada n'aborde aucun galion. Sa seule tentative, au sens grec du terme, c'est de faire beaucoup avec peu : un simple PC, un seul script et une famille entière à bord.
 
 Le nom même d'ArrMada, ses clins d'œil et ses navires *Jolly Roger* sont racontés au début du *Manuel de l'équipage* (« Pourquoi « ArrMada » ? ») : toute la famille en profite.
 
@@ -1481,4 +1481,4 @@ Tableau : ArrMada et HolyArrs en bref
 
 Chiffres de HolyArrs : son dépôt GitHub. **Les limites d'ArrMada** : 13 000 lignes de Bash liées à leur capitaine, une machine entière, une trentaine de conteneurs, et la dépendance aux applis d'origine.
 
-**Lequel choisir ?** HolyArrs si vous avez déjà un NAS, Plex ou Jellyfin et un téléchargeur, ou pour essayer en cinq minutes. ArrMada si vous partez de zéro avec un vieux PC et voulez toute la maison numérique prête à l'emploi, VPN compris, que la famille utilise sans aide. Et si HolyArrs mûrit, il pourrait un jour remplacer les \*Arr à bord.
+**Lequel choisir ?** HolyArrs si vous avez déjà un NAS, Plex ou Jellyfin et un téléchargeur, ou pour essayer en cinq minutes. ArrMada si vous partez de zéro avec un PC et voulez toute la maison numérique prête à l'emploi, VPN compris, que la famille utilise sans aide. Et si HolyArrs mûrit, il pourrait un jour remplacer les \*Arr à bord.

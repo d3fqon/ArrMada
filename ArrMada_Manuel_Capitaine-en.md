@@ -3,7 +3,7 @@ titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
 version: 6 December 2026 (v1.0.0)
-contexte: Recycling an old PC into a self-running media centre
+contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
 ---
@@ -30,7 +30,7 @@ This is the **captain's** manual, for the person who installs and maintains the 
 
 **A trace of the original meaning.** Popular culture has kept something of it. The pirate of novels and films, the one from *Treasure Island* or *Pirates of the Caribbean*, fascinates precisely because they still embody absolute freedom, defiance and a taste for adventure, far from conformity. In the 20<sup>th</sup> century, the word even finds its daring sense again: pirate radio stations, pirate parties, and computer people who « hack » a machine to make it do better.
 
-> The ArrMada boards no galleon. Its only attempt, in the Greek sense of the word, is to do a lot with little: an old PC, a single script and a whole family on board.
+> The ArrMada boards no galleon. Its only attempt, in the Greek sense of the word, is to do a lot with little: a simple PC, a single script and a whole family on board.
 
 The very name ArrMada, its winks and its *Jolly Roger* ships are told at the start of the *Crew manual* (« Why « ArrMada »? »): the whole family gets to enjoy them.
 
@@ -1486,4 +1486,4 @@ Table: ArrMada and HolyArrs in short
 
 HolyArrs figures: its GitHub repository. **ArrMada's limits**: 13,000 lines of Bash tied to their captain, a whole machine, some thirty containers, and dependency on the original apps.
 
-**Which to choose?** HolyArrs if you already have a NAS, Plex or Jellyfin and a downloader, or to try in five minutes. ArrMada if you start from scratch with an old PC and want the whole digital home ready to use, VPN included, that the family uses without help. And if HolyArrs matures, it could one day replace the \*Arr on board.
+**Which to choose?** HolyArrs if you already have a NAS, Plex or Jellyfin and a downloader, or to try in five minutes. ArrMada if you start from scratch with a PC and want the whole digital home ready to use, VPN included, that the family uses without help. And if HolyArrs matures, it could one day replace the \*Arr on board.
