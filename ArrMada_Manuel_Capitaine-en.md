@@ -1277,7 +1277,7 @@ ArrMada is a **harbour** ship: it was designed to stay sheltered behind the rout
 - **Technically**: at home, pages use plain HTTP, without a certificate; several doors are guarded only by a simple password or by the home device sorting (4.2), which means nothing against the Internet; Pi-hole answers the whole network. None of this would withstand the bots that sweep the Internet day and night.
 - **In practice**: one family, a few known devices, a single captain. Opening the ship to the high seas means welcoming strangers, and answering for what they would do aboard.
 
-To watch or manage from outside, the right gangway already exists: **Tailscale** (3.7), a private tunnel only your devices use. A version built for the high seas remains an idea for later: codename **ArrMageddon** ☄️.
+To watch or manage from outside, the right gangway already exists: **Tailscale** (3.7), a private tunnel only your devices use. A version built for the high seas remains an idea for later: codename **ArrMageddOn** ☄️.
 
 #### Whom the ship hails out at sea
 
