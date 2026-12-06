@@ -2475,6 +2475,10 @@ if [[ "$TV_FREEBOX" != false ]]; then
 fi
 mkdir -p /etc/arrmada
 if [[ "$TV_BOX" == freebox ]]; then echo "port=${TV_PORT}" > /etc/arrmada/tv-freebox; else rm -f /etc/arrmada/tv-freebox; fi
+# ArrMada a été mis au point derrière une Freebox : sans elle, prévenir des fonctions non garanties (rappel dans le bilan final).
+if [[ "$TV_FREEBOX" != false && "$TV_BOX" != freebox ]]; then
+  warn "Pas de Freebox détectée. ArrMada a été pensé et testé derrière une Freebox : l'essentiel fonctionne ailleurs, mais la TV en direct n'est pas disponible, et le blocage de la pub et les adresses des services demandent de régler le DNS de la box (manuel du capitaine, 3.6). Box trop bridée : un routeur du commerce branché derrière elle devrait contourner ses limites."
+fi
 
 step "Pare-feu nftables : rien depuis Internet, et seuls les appareils de confiance du LAN accèdent aux services..."
 # Les box (Freebox notamment) donnent à chaque appareil une adresse IPv6 PUBLIQUE et laissent souvent passer l'IPv6
@@ -16638,7 +16642,15 @@ ${XL}       page d'accueil « Populaire ». Chacun peut créer son compte (en ha
 ${XL}       droite) et importer ses abonnements YouTube (Préférences > Importer,
 ${XL}       Google Takeout). Une fois les comptes de la famille créés,
 ${XL}       fermer les inscriptions : page Réglages, Famille.
-
+$( [[ "$TV_FREEBOX" != false && "$TV_BOX" != freebox ]] && printf '%s\n' "" \
+"  PAS DE FREEBOX DÉTECTÉE : ArrMada a été pensé, développé et testé derrière" \
+"  une Freebox. L'essentiel fonctionne, mais rien n'est garanti pour :" \
+"    - la TV en direct (propre à la Freebox : indisponible ici) ;" \
+"    - le blocage de la pub et les adresses *.${SSO_DOMAIN} sur tous les" \
+"      appareils : régler le DNS de la box sur ${NODE_IP} (doc 3.6)." \
+"  Box trop bridée ? Un routeur du commerce branché derrière elle devrait" \
+"  contourner ses limites." \
+" " )
   Déjà fait pour toi, rien à vérifier sauf curiosité :
 ${DX}    - Indexeurs publics FR/EN activés dans Prowlarr et poussés vers
 ${DX}      Sonarr/Radarr/Lidarr et Bindery (trackers privés : un champ chacun dans
