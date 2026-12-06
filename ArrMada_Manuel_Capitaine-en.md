@@ -749,7 +749,7 @@ Every address comes from the machine's name. To rename the ship:
 
 ```
 hostnamectl set-hostname jollyroger02
-./Projet_ArrMada_deploy-stack.sh
+bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
 ```
 
 The script updates everything on its own. Left to do on the crew's side: update the browsers' **bookmarks** and the server's address in the **music apps**, and **sign in again** once. In the Tailscale console, delete the old machine if it is still there.
@@ -1117,7 +1117,7 @@ A full archive by hand is still possible, with the services stopped:
 
 ```bash
 su - user -c 'systemctl --user stop podman-compose-stack'
-tar czf /path/backup/arrmada-$(date +%F).tgz /srv/containers /etc/arrmada /var/lib/arrmada /etc/stack-appareils.txt /home/user/Projet_ArrMada_deploy-stack.sh /home/user/ArrMada_Manuel_* /home/user/ArrMada_Documentation_*
+tar czf /path/backup/arrmada-$(date +%F).tgz /srv/containers /etc/arrmada /var/lib/arrmada /etc/stack-appareils.txt /opt/ArrMada
 su - user -c 'systemctl --user start podman-compose-stack'
 ```
 
@@ -1129,7 +1129,7 @@ These backups hold the whole configuration and the passwords: **never publish th
 - **Changing this password everywhere**, as root:
 
 ```bash
-ADMIN_PASSWORD='MyNewPassword' ./Projet_ArrMada_deploy-stack.sh
+ADMIN_PASSWORD='MyNewPassword' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
 ```
 
   12 characters minimum, no space, quote, nor `` ` \ & < > { } ``. The script changes it in each service.
