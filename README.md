@@ -109,6 +109,10 @@ ArrMada est un outil d'installation et d'organisation. Il ne fournit, n'héberge
 
 **Exportation et chiffrement.** ArrMada est publié en source ouverte et n'invente aucun chiffrement : il installe des logiciels publics (VPN, authentification) qui utilisent des algorithmes standard. Il relève donc, à notre connaissance, des exemptions prévues pour les logiciels accessibles au public, en Europe comme aux États-Unis ([détails dans NOTICE](NOTICE)). Certains pays restreignent les VPN ou le chiffrement : à chacun de respecter les lois de son pays.
 
+## 🔭 À l'horizon
+
+Rien de promis, juste une idée qui trotte dans la tête du capitaine : une **version pour un serveur en ligne** (un VPS loué chez un hébergeur), pour ceux qui n'ont pas de PC à laisser allumé à la maison. Si ça vous intéresse, dites-le dans les [discussions](https://github.com/d3fqon/ArrMada/discussions) : ça aidera à fixer le cap.
+
 ## 🦜 Un bug, une idée, une question ?
 
 ArrMada est écrit par un sysadmin avec l'aide de Claude ~~François~~, pas par une équipe de développeurs : **tous les retours sont précieux**.
@@ -213,6 +217,6 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 
 It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation. The same line updates ArrMada later.
 
-Manuals in English: [crew manual](ArrMada_Manuel_Equipage-en.md) (family) and [captain's manual](ArrMada_Manuel_Capitaine-en.md) (admin). The project is French at heart: script messages and comments are in French, while the home page, the wizard and the manuals speak both languages. Issues and discussions in English are welcome.
+Manuals in English: [crew manual](ArrMada_Manuel_Equipage-en.md) (family) and [captain's manual](ArrMada_Manuel_Capitaine-en.md) (admin). The project is French at heart: script messages and comments are in French, while the home page, the wizard and the manuals speak both languages. Issues and discussions in English are welcome. On the horizon (just an idea for now): a version for an online server (VPS) — tell us in the discussions if you would use it.
 
 Licence: GPL-3.0 with additional terms ([NOTICE](NOTICE)) for the code, CC BY-SA 4.0 for the docs. ArrMada contains none of the third-party code it installs (Homer, Jellyfin, the *Arr apps…): it downloads each project's official image, which keeps its own licence (see the list above). Many thanks to their authors! ArrMada provides, hosts and indexes **no content**; you alone are responsible for what you ask your server to fetch. Export control: open source, publicly available, no cryptography of its own (it configures standard third-party VPN and authentication software); see [NOTICE](NOTICE). Some countries restrict VPNs or encryption: comply with your local laws.
