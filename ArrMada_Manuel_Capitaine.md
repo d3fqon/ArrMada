@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 29 novembre 2026
+version: 6 décembre 2026 (v1.0.0)
 contexte: Recyclage d'un PC en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -1286,11 +1286,11 @@ Tableau : Ce que le serveur contacte sur Internet
 
 ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a des centaines d'heures d'essais, de nuits blanches et de rhum (avec modération). S'il rend service à votre équipage, le plus utile est un **petit don mensuel**, même de 1 ou 2 € : c'est ce qui le fait vivre dans la durée. Un don ponctuel fait aussi très plaisir :
 
-@@DONS@@
+<!-- @@DONS@@ -->
 
 Les mêmes liens sont sur la page **Soutenir ArrMada** de l'accueil (lien « Pour soutenir le projet ArrMada, c'est par ici », tout en bas de l'accueil), avec un QR code par cryptomonnaie. Rien n'est jamais payé ni envoyé par le serveur : ces liens ouvrent simplement la page du service choisi.
 
-Pas de monnaie sonnante ? Une étoile sur le dépôt, un bug signalé, une idée ou un mot à un ami aident tout autant.
+Pas de monnaie sonnante ? Une étoile sur [le dépôt du projet](https://github.com/d3fqon/ArrMada), un bug signalé, une idée ou un mot à un ami aident tout autant.
 
 # Annexes
 

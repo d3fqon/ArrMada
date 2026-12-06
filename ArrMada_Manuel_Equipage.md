@@ -1,8 +1,8 @@
 ---
 titre: ArrMada
 sous-titre: Manuel de l'équipage
-description: Films, séries, musique, livres : le mode d'emploi de toute la famille
-version: 29 novembre 2026
+description: "Films, séries, musique, livres : le mode d'emploi de toute la famille"
+version: 6 décembre 2026 (v1.0.0)
 contexte: Recyclage d'un PC en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -299,7 +299,7 @@ Tableau : Problèmes courants et solutions (utilisateurs)
 
 ArrMada, le logiciel qui fait tourner le navire, est gratuit et libre. S'il vous rend service, un **petit don mensuel**, même de 1 ou 2 €, aide son auteur à le faire vivre dans la durée (un don ponctuel aussi) :
 
-@@DONS@@
+<!-- @@DONS@@ -->
 
 Les mêmes liens sont sur l'accueil, tout en bas : « Pour soutenir le projet ArrMada, c'est par ici ». Rien n'est payé tout seul : le lien ouvre simplement le site choisi.
 

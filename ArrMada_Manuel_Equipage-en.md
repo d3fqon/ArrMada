@@ -1,8 +1,8 @@
 ---
 titre: ArrMada
 sous-titre: Crew manual
-description: Movies, shows, music, books: the user guide for the whole family
-version: 29 November 2026
+description: "Movies, shows, music, books: the user guide for the whole family"
+version: 6 December 2026 (v1.0.0)
 contexte: Recycling an old PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -301,7 +301,7 @@ Table: Common problems and fixes (users)
 
 ArrMada, the software that runs the ship, is free and open source. If it helps you, a **small monthly donation**, even 1 or 2 €, helps its author keep it alive in the long run (a one-off donation too):
 
-@@DONS@@
+<!-- @@DONS@@ -->
 
 The same links are at the very bottom of the home page: « To support the ArrMada project, click here ». Nothing is ever paid automatically: the link simply opens the chosen website.
 
