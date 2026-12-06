@@ -51,6 +51,8 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 
 Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel.
 
+> 🏠 **Fait maison.** ArrMada a d'abord été pensé, développé et testé pour un usage personnel ; beaucoup d'adaptations ont été faites pour le rendre public. Il reste surtout destiné aux utilisateurs **français**, en particulier aux abonnés **Freebox**, dont la box offre des réglages et des options nettement plus avancés que celles des autres fournisseurs. Ailleurs, l'essentiel fonctionne, mais certaines fonctions (TV en direct, blocage de la pub sur tout le réseau, adresses des services) ne sont pas garanties.
+
 ## 🚀 Installation
 
 Sur le serveur, copier-coller **cette seule ligne** dans le terminal, puis taper le mot de passe de root :
@@ -151,6 +153,8 @@ Mais un pavillon trop libre laisse n'importe qui repeindre le navire et partir a
 ## 🇬🇧 English
 
 **ArrMada** turns an old PC into a self-contained **family media server**: Jellyfin, Seerr, the *Arr apps, Navidrome, Calibre-Web, Invidious, Pi-hole, with single sign-on (Authentik), a mandatory VPN for downloads (Gluetun) and a web settings page. Everything runs in **rootless Podman** on **Debian 13**, deployed by a **single Bash script** with a browser-based first-run wizard (available in English).
+
+> 🏠 **Home-made.** ArrMada was first designed, built and tested for personal use; a lot of work went into making it public. It is still mainly aimed at **French** users, especially **Freebox** subscribers (a French ISP whose box offers far more advanced settings than others). Elsewhere the essentials work, but some features (live TV, network-wide ad blocking, service addresses) are not guaranteed.
 
 Paste **this single line** into the server's terminal, then type the root password (on Ubuntu, replace `su - -c` with `sudo bash -c`):
 

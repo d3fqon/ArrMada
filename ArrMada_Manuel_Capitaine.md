@@ -306,6 +306,7 @@ Tableau : Où regarder quand quelque chose cloche
 
 - Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet, **par un câble** de préférence : le Wi-Fi marche aussi, mais un film en haute qualité y passe moins bien. Voir *Choisir le matériel* ci-dessous.
 - Testé sur **Debian 13** (une distribution proche, comme Ubuntu et ses dérivées, devrait aussi convenir, sans garantie), installée avec un compte utilisateur (celui créé à l'installation : il fera tourner les services) et un nom de machine définitif, par exemple `jollyroger01` : toutes les adresses en dérivent.
+- **Une Freebox, idéalement.** ArrMada a d'abord été pensé, développé et testé pour un usage personnel, en France, derrière une Freebox, dont la box offre des réglages nettement plus avancés que celles des autres fournisseurs. Beaucoup d'adaptations ont été faites pour le rendre public, mais avec une autre box, certaines fonctions (TV en direct, blocage de la pub sur tout le réseau, adresses des services) ne sont pas garanties (voir 3.6).
 - Facultatif : un abonnement **VPN** (PIA conseillé, 4.12). Sans VPN, le navire tourne en mode libre uniquement.
 - Facultatif : un compte **Tailscale** (accès à distance, 3.7).
 
