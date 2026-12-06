@@ -51,7 +51,19 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 
 Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel.
 
-> 🏠 **Fait maison.** ArrMada a d'abord été pensé, développé et testé pour un usage personnel ; beaucoup d'adaptations ont été faites pour le rendre public. Il reste surtout destiné aux utilisateurs **français**, en particulier aux abonnés **Freebox**, dont la box offre des réglages et des options nettement plus avancés que celles des autres fournisseurs. Ailleurs, l'essentiel fonctionne, mais certaines fonctions (TV en direct, blocage de la pub sur tout le réseau, adresses des services) ne sont pas garanties.
+### 🏠 Fait maison, à la française
+
+ArrMada est né comme un projet perso : il a été pensé, développé et testé pour un **usage personnel**, sur un seul serveur, à la maison. Beaucoup d'adaptations ont été faites pour qu'il puisse servir à d'autres (assistant de premier lancement, anglais, détection automatique du réseau…), mais il garde l'accent de son port d'attache :
+
+- il s'adresse d'abord aux **utilisateurs français** : messages du script en français, réglages pensés pour les films et séries en VF ;
+- il a été mis au point **derrière une Freebox**, dont la box permet des réglages et des options nettement plus avancés que celles des autres fournisseurs.
+
+Avec une autre box, l'essentiel fonctionne, mais **certaines fonctions ne sont pas garanties** :
+
+- la **TV en direct** dans Jellyfin, qui passe par le multiposte de la Freebox ;
+- le **blocage de la pub sur tous les appareils** et les **adresses des services** (`jellyfin.jollyroger01.home`…) partout dans la maison : il faut pouvoir régler le DNS de la box, et toutes ne le permettent pas.
+
+Bref, c'est un outil de passionné, partagé tel quel. Les retours venus d'autres box sont les bienvenus pour allonger la liste des ports où le navire peut accoster.
 
 ## 🚀 Installation
 
@@ -154,7 +166,7 @@ Mais un pavillon trop libre laisse n'importe qui repeindre le navire et partir a
 
 **ArrMada** turns an old PC into a self-contained **family media server**: Jellyfin, Seerr, the *Arr apps, Navidrome, Calibre-Web, Invidious, Pi-hole, with single sign-on (Authentik), a mandatory VPN for downloads (Gluetun) and a web settings page. Everything runs in **rootless Podman** on **Debian 13**, deployed by a **single Bash script** with a browser-based first-run wizard (available in English).
 
-> 🏠 **Home-made.** ArrMada was first designed, built and tested for personal use; a lot of work went into making it public. It is still mainly aimed at **French** users, especially **Freebox** subscribers (a French ISP whose box offers far more advanced settings than others). Elsewhere the essentials work, but some features (live TV, network-wide ad blocking, service addresses) are not guaranteed.
+**🏠 Home-made, with a French accent.** ArrMada started as a personal project: designed, built and tested for **personal use**, on a single home server. A lot of work went into making it usable by others (first-run wizard, English, automatic network detection…), but it keeps the accent of its home port: it is mainly aimed at **French users**, and it was tuned **behind a Freebox** (a French ISP whose box offers far more advanced settings than others). With another router the essentials work, but some features are **not guaranteed**: **live TV** in Jellyfin (Freebox multiposte only), and **network-wide ad blocking** and **service addresses** across the house, which require setting the router's DNS (not every router allows it). Feedback from other setups is welcome.
 
 Paste **this single line** into the server's terminal, then type the root password (on Ubuntu, replace `su - -c` with `sudo bash -c`):
 
