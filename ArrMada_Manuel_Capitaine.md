@@ -1272,7 +1272,7 @@ ArrMada est un navire **de port** : il a été pensé pour rester à l'abri, der
 - **Côté technique** : à la maison, les pages passent en simple HTTP, sans certificat ; plusieurs portes ne sont gardées que par un mot de passe simple ou par le tri des appareils de la maison (4.2), qui n'a aucun sens face à Internet ; Pi-hole répond à tout le réseau. Rien de tout cela ne résisterait aux robots qui balaient Internet jour et nuit.
 - **Côté usage** : une famille, quelques appareils connus, un seul capitaine. Ouvrir le navire au grand large, c'est accueillir des inconnus, et répondre de ce qu'ils y feraient.
 
-Pour regarder ou administrer depuis l'extérieur, la bonne passerelle existe déjà : **Tailscale** (3.7), un tunnel privé que seuls vos appareils empruntent. Une version faite pour le grand large reste une idée pour plus tard : nom de code **ArrMageddon** ☄️.
+Pour regarder ou administrer depuis l'extérieur, la bonne passerelle existe déjà : **Tailscale** (3.7), un tunnel privé que seuls vos appareils empruntent. Une version faite pour le grand large reste une idée pour plus tard : nom de code **ArrMageddOn** ☄️.
 
 #### Qui le navire hèle au large
 
