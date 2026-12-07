@@ -22,6 +22,11 @@ jobs:
           shellcheck -S warning Projet_ArrMada_deploy-stack.sh
       - name: Syntaxe Bash
         run: bash -n Projet_ArrMada_deploy-stack.sh
+      - name: Version du script = étiquette (pour arrmada-navire)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          grep -qx "ARRMADA_VERSION=\"${GITHUB_REF_NAME#v}\"" Projet_ArrMada_deploy-stack.sh \
+            || { echo "ARRMADA_VERSION ne correspond pas à l'étiquette ${GITHUB_REF_NAME}"; exit 1; }
 
   secrets:
     name: Recherche de secrets (gitleaks)

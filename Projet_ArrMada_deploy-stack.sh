@@ -67,6 +67,8 @@ export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf
 # et dossier où il se trouve (les manuels ArrMada_Manuel_Equipage* et ArrMada_Manuel_Capitaine*, français et -en, posés à côté sont publiés dans Homer).
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
+ARRMADA_VERSION="1.1.0"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -138,7 +140,9 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "SOURDS_MALENTENDANTS", "type": "bool", "label": "Mode sourds et malentendants", "aide": "Sous-titres français cherchés pour chaque film et épisode, affichés d'office dans Jellyfin.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "SOURDS_PROFILS_JELLYFIN", "type": "texte", "label": "Profils Jellyfin avec sous-titres permanents", "motif": "^[A-Za-z0-9_. -]{0,200}$", "exemple": "famille Profil1", "aide": "Noms séparés par des espaces. Vide = tous les profils.", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "OPENSUBTITLES_USER", "type": "texte", "label": "Compte OpenSubtitles (facultatif)", "motif": "^[A-Za-z0-9_.@+-]{0,64}$", "aide": "Compte gratuit sur opensubtitles.com : beaucoup plus de sous-titres SDH français.", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "OPENSUBTITLES_PASSWORD", "type": "secret", "label": "Mot de passe OpenSubtitles", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
+  {"cle": "OPENSUBTITLES_PASSWORD", "type": "secret", "label": "Mot de passe OpenSubtitles", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "WHISPER", "type": "choix", "label": "Sous-titres écrits par le serveur (Whisper)", "choix": [["auto", "Automatique : si la machine en a les moyens (AVX2, 4 cœurs, 12 Go)"], ["true", "Toujours (très lent sur une petite machine)"], ["false", "Jamais"]], "aide": "En dernier recours, quand aucun site n'a de sous-titre : le serveur l'écrit lui-même en écoutant le film, dans la langue de ses dialogues. Long (de l'ordre de la durée du film), bridé pour ne pas gêner la lecture.", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}]},
+  {"cle": "WHISPER_MODELE", "type": "choix", "label": "Modèle de Whisper", "choix": [["auto", "Automatique : selon la machine"], ["base", "base : rapide, approximatif"], ["small", "small : bon compromis"], ["medium", "medium : précis, 3 fois plus lent"]], "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
  {"groupe": "Alertes", "icone": "🔔", "resume": "prévenir les téléphones en cas de souci", "options": [
   {"cle": "ALERTES_NTFY", "type": "texte", "label": "Alertes sur les téléphones (sujet ntfy)", "motif": "^(?:(?:https?://[A-Za-z0-9.:-]+/)?[A-Za-z0-9_-]{1,64}/?)?$", "exemple": "arrmada-k7f2q9xw", "aide": "Installer l'appli ntfy (Android, iPhone) et s'abonner à ce sujet. Choisir un nom difficile à deviner : c'est la seule clé. Vide = pas d'alerte."},
@@ -335,6 +339,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "SOURDS_PROFILS_JELLYFIN": {"label": "Jellyfin profiles with permanent subtitles", "aide": "Names separated by spaces. Empty = every profile."},
   "OPENSUBTITLES_USER": {"label": "OpenSubtitles account (optional)", "aide": "Free account on opensubtitles.com: many more French SDH subtitles."},
   "OPENSUBTITLES_PASSWORD": {"label": "OpenSubtitles password"},
+  "WHISPER": {"label": "Subtitles written by the server (Whisper)", "aide": "As a last resort, when no website has a subtitle: the server writes it itself by listening to the movie, in the language of its dialogue. Slow (about as long as the movie), throttled so playback is not disturbed.", "choix": {"auto": "Automatic: if the machine can handle it (AVX2, 4 cores, 12 GB)", "true": "Always (very slow on a small machine)", "false": "Never"}},
+  "WHISPER_MODELE": {"label": "Whisper model", "choix": {"auto": "Automatic: depending on the machine", "base": "base: fast, rough", "small": "small: good balance", "medium": "medium: accurate, 3 times slower"}},
   "ALERTES_NTFY": {"label": "Alerts on phones (ntfy topic)", "aide": "Install the ntfy app (Android, iPhone) and subscribe to this topic. Pick a name that is hard to guess: it is the only key. Empty = no alerts."},
   "ALERTES_AUTRES": {"label": "Other channels: e-mail, Telegram, Discord…", "aide": "Apprise addresses separated by spaces, e.g. mailto://me:app-password@gmail.com or discord://ID/TOKEN (list: github.com/caronc/apprise/wiki). Same alerts as ntfy. Never shown again; « reset to default » removes them all."},
   "MAJ_SURVEILLEES": {"label": "Check every new version before installing it", "aide": "Normal mode: latest version, automatically. Major version, changed ports or folders, « breaking change » in the notes: the app goes into degraded mode (it keeps its version) and you decide in one click (Ship's health, at the top of this page). Unticked: everything installs. An app that does not restart is always rolled back to its previous version."},
@@ -587,6 +593,17 @@ SOURDS_PROFILS_JELLYFIN="${SOURDS_PROFILS_JELLYFIN-}" # profils Jellyfin concern
 # logiciel (Bazarr a la sienne), pas le compte. Mot de passe entre guillemets simples : $ ; # ) pris tels quels.
 OPENSUBTITLES_USER="${OPENSUBTITLES_USER-}"
 OPENSUBTITLES_PASSWORD="${OPENSUBTITLES_PASSWORD-}"
+# WHISPER : sous-titres écrits par le serveur lui-même (Whisper, reconnaissance de la parole), en DERNIER recours du
+#   mode sourds et malentendants : quand aucun site n'a de sous-titre pour un film ou un épisode, Bazarr fait « écouter »
+#   ses dialogues à Whisper, qui en écrit le texte dans leur langue (un film en VF : sous-titre français ; Whisper ne
+#   traduit que vers l'anglais). Calcul long sur processeur : de l'ordre de la durée du film avec « small » sur 4 cœurs
+#   récents, plusieurs fois plus sur une vieille machine. Bridé (cœurs limités, priorité basse) : Jellyfin passe avant.
+#   auto (défaut) = seulement en mode sourds et malentendants, et si la machine en a les moyens : AVX2, 4 cœurs ou
+#   plus, 12 Go de mémoire (16 avec l'analyse sonore AudioMuse), version complète. true = toujours (avec Bazarr) ;
+#   false = jamais. Modèle (WHISPER_MODELE) : auto = medium avec 8 cœurs et 16 Go, sinon small ; téléchargé une fois
+#   (0,5 à 1,5 Go, huggingface.co), puis tout se fait sur la machine : aucun son ne sort de la maison.
+WHISPER="${WHISPER:-auto}"
+WHISPER_MODELE="${WHISPER_MODELE:-auto}"
 
 # Nom de la machine = hostname de Debian (convention de la flotte : jollyroger + numéro, ex. jollyroger01, pour le
 # Jolly Roger, le pavillon pirate… et le navire du capitaine Crochet). Sert de base à tout ce qui est propre à cette
@@ -1257,6 +1274,29 @@ fi
 # Bazarr (sous-titres) : mode sourds et malentendants, ou séries passées en VO sous-titrée (SERIES_VO_SECOURS)
 BAZARR_ACTIF=false
 [[ "$SOURDS_MALENTENDANTS" == true || "$SERIES_VO_SECOURS" == true ]] && BAZARR_ACTIF=true
+# Whisper (WHISPER) : dernier recours de Bazarr, selon la machine (mêmes mesures que pour AudioMuse)
+WHISPER_ACTIF=false WHISPER_RAISON=""
+if [[ "$BAZARR_ACTIF" != true ]]; then WHISPER_RAISON="sans objet (ni mode sourds et malentendants, ni Bazarr)"
+else
+  case "${WHISPER,,}" in
+    true)  WHISPER_ACTIF=true; WHISPER_RAISON="forcé (WHISPER=true)" ;;
+    false) WHISPER_RAISON="désactivé (WHISPER=false)" ;;
+    *)     _wh_manque=()
+           [[ "$SOURDS_MALENTENDANTS" == true ]] || _wh_manque+=("mode sourds et malentendants éteint")
+           [[ "$_am_avx2" == true ]] || _wh_manque+=("processeur sans AVX2")
+           _wh_mem=11500000; [[ "$AUDIOMUSE_ACTIF" == true ]] && _wh_mem=15500000
+           (( ${_am_mem_kb:-0} >= _wh_mem )) || _wh_manque+=("$(( ${_am_mem_kb:-0} / 1000000 )) Go de mémoire sur $(( (_wh_mem + 500000) / 1000000 ))")
+           (( _am_coeurs >= 4 )) || _wh_manque+=("${_am_coeurs} cœurs sur 4")
+           [[ "$LIGHT" != true ]] || _wh_manque+=("version légère")
+           if (( ${#_wh_manque[@]} == 0 )); then WHISPER_ACTIF=true; WHISPER_RAISON="machine assez puissante"
+           else WHISPER_RAISON="$( [[ "$SOURDS_MALENTENDANTS" == true ]] && echo "machine trop juste : " || echo "non installé : " )$(IFS=,; echo "${_wh_manque[*]}" | sed 's/,/, /g')"; fi ;;
+  esac
+fi
+case "$WHISPER_MODELE" in
+  base|small|medium) ;;
+  *) if (( _am_coeurs >= 8 && ${_am_mem_kb:-0} >= 15500000 )); then WHISPER_MODELE=medium; else WHISPER_MODELE=small; fi ;;
+esac
+WHISPER_CPUS=$(( _am_coeurs > 4 ? _am_coeurs - 2 : (_am_coeurs > 2 ? _am_coeurs - 1 : 1) ))   # des cœurs restent libres pour la lecture
 [[ "$PLEX" != non && "$PLEX_ACTIF" != true ]] && warn "Plex non installé : la version légère n'a pas assez de mémoire (Jellyfin reste là)."
 [[ "$AIRSONIC" != non && "$AIRSONIC_ACTIF" != true ]] && warn "Airsonic-Advanced non installé : la version légère n'a pas assez de mémoire (Navidrome reste là)."
 # Partage et ratio : valeurs hors bornes ramenées aux valeurs par défaut ; cross-seed et autobrr (auto) seulement avec
@@ -3079,7 +3119,7 @@ fi
 # 3. ARBORESCENCE & SECRETS
 ###############################################################################
 step "Création de l'arborescence ${BASE_DIR}..."
-mkdir -p "$BASE_DIR"/{plex,airsonic,bazarr,portainer,pihole/etc-pihole,pihole/etc-dnsmasq,homer,jellyfin/config,jellyfin/cache,navidrome,cwa,gluetun,qbittorrent/qBittorrent,sonarr,radarr,bindery/config,bindery/books,crossseed,autobrr,lidarr,prowlarr,uptimekuma,seerr,scripts,authentik/postgresql,authentik/redis,authentik/media,authentik/certs,invidious/db,audiomuse/db,appareils/app,appareils/demandes,reglages/demandes}
+mkdir -p "$BASE_DIR"/{plex,airsonic,whisper,bazarr,portainer,pihole/etc-pihole,pihole/etc-dnsmasq,homer,jellyfin/config,jellyfin/cache,navidrome,cwa,gluetun,qbittorrent/qBittorrent,sonarr,radarr,bindery/config,bindery/books,crossseed,autobrr,lidarr,prowlarr,uptimekuma,seerr,scripts,authentik/postgresql,authentik/redis,authentik/media,authentik/certs,invidious/db,audiomuse/db,appareils/app,appareils/demandes,reglages/demandes}
 # Interface web du pare-feu des appareils (service appareils-web, voir la commande « appareils » en section 1).
 cat > "${BASE_DIR}/appareils/app/app.py" <<'APPWEB_EOF'
 # Interface web de la commande « appareils » (Projet_ArrMada_deploy-stack.sh). Aucun droit sur la machine : elle lit etat.json et
@@ -3175,6 +3215,7 @@ class H(BaseHTTPRequestHandler):
                 d["menage"] = lire(os.path.join(REGL, "menage.json"), {})
                 d["quotas"] = lire(os.path.join(REGL, "quotas.json"), {})
                 d["sauvegarde"] = lire(os.path.join(REGL, "sauvegarde.json"), {})
+                d["navire"] = lire(os.path.join(REGL, "navire.json"), {})
                 d["export"] = os.path.exists(os.path.join(REGL, "export", "arrmada-reglages.conf"))
                 return self.send(200, d)
             return self.send(404, {"erreur": "introuvable"})
@@ -3254,6 +3295,13 @@ class H(BaseHTTPRequestHandler):
                 json.dump({"tests": True}, f)
             os.replace(tmp + ".tmp", tmp + ".json")
             return self.send(202, {"ok": True})
+        elif d.get("action") in ("navire-maj", "navire-retour"):
+            # Mise à jour d'ArrMada lui-même, ou retour à la version d'avant (arrmada-navire.path, root, qui revérifie)
+            n = lire(os.path.join(REGL, "navire.json"), {})
+            if n.get("dev") or n.get("etat") in ("en_cours", "attente") \
+                    or (d["action"] == "navire-maj" and not n.get("disponible")) or (d["action"] == "navire-retour" and not n.get("precedente")):
+                return self.send(400, {"erreur": "rien à faire"})
+            dossier, ligne = "navire", ("mettre-a-jour" if d["action"] == "navire-maj" else "retour") + "\n"
         elif d.get("action") in ("sauvegarde", "vpn", "menage-apercu", "menage", "export"):
             # Gestes à la demande (arrmada-entretien.path, root) : sauvegarder, changer de serveur VPN, ménage
             dossier, ligne = "entretien", d["action"] + "\n"
@@ -3752,7 +3800,7 @@ const LANGUE = (() => {
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
   return /^en/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "en" : "fr";
 })();
-const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "⏻ Demande d'extinction envoyée…": "⏻ Shutdown request sent…", "⏻ Serveur": "⏻ Server", "⏻ Éteindre": "⏻ Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques USB d'abord": "USB disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
+const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "⏻ Demande d'extinction envoyée…": "⏻ Shutdown request sent…", "⏻ Serveur": "⏻ Server", "⏻ Éteindre": "⏻ Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques USB d'abord": "USB disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
 const t = s => (UI[LANGUE] && UI[LANGUE][s]) || s;
 const nb = (n, un, plusieurs) => `${n} ${t(n > 1 ? plusieurs : un)}`;
 let modifs = {}, retraits = new Set();
@@ -4061,11 +4109,46 @@ function rendreSante(b, m) {
       kids.push(el("div", {class: "dsq"}, el("div", {class: "det"}, t("⏳ Mise à jour en cours : ") + (majDemande && !m.en_cours ? t("démarrage…") : m.derniere.message)), el("span")));
     else kids.push(tableauMaj(m.derniere));
   }
+  kids.push(...rendreNavire(data.navire || {}));
   kids.push(...rendreGestes());
-  kids.push(el("div", {class: "srv"}, el("p", {}, t("Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj.")),
+  kids.push(el("div", {class: "srv"}, el("p", {}, t("Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.")),
     el("button", {class: "btn", disabled: !!bilanDemande, onclick: refaireBilan}, bilanDemande ? t("Bilan en cours…") : t("🩺 Refaire le bilan"))));
   box.replaceChildren(...kids);
-  return !!(bilanDemande || majDemande || m.en_cours || gesteEnCours());
+  return !!(bilanDemande || majDemande || m.en_cours || gesteEnCours() || navireEnCours());
+}
+// ArrMada lui-même : version installée, nouvelle version publiée (bouton), retour à la version d'avant
+let navireDemande = 0;
+function navireEnCours() {
+  const n = data.navire || {};
+  if (navireDemande && ((n.maj || 0) > navireDemande || Date.now() / 1000 - navireDemande > 600)) navireDemande = 0;
+  return !!(navireDemande || n.etat === "en_cours" || n.etat === "attente");
+}
+function rendreNavire(n) {
+  if (!n.installee) return [];
+  const occupe = navireEnCours(), out = [];
+  const notes = n.url ? el("a", {href: n.url, target: "_blank", rel: "noopener"}, L("notes de version", "release notes")) : null;
+  let tete = `⛵ ArrMada ${n.installee}`;
+  if (n.dev) tete += L(" · copie de développement : mise à jour par git", " · development copy: update with git");
+  else if (n.disponible) tete += L(` · la ${n.derniere} est sortie`, ` · ${n.derniere} is out`);
+  else if (n.derniere) tete += L(" · dernière version", " · latest version");
+  const boutons = [];
+  if (n.disponible && !n.dev) boutons.push(el("button", {class: "btn", disabled: occupe, onclick: () => navire("navire-maj", n)}, L(`Mettre à jour en ${n.derniere}`, `Update to ${n.derniere}`)));
+  if (n.precedente && n.precedente !== n.installee && !n.dev) boutons.push(" ", el("button", {class: "btn", disabled: occupe, onclick: () => navire("navire-retour", n)}, L(`↩️ Revenir à la ${n.precedente}`, `↩️ Back to ${n.precedente}`)));
+  out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, tete), notes ? el("div", {class: "det"}, notes) : null), el("div", {}, ...boutons)));
+  if (n.message && n.etat) out.push(el("div", {class: "resume"},
+    ({en_cours: "⏳ ", attente: "⏳ ", echec: "❌ ", retour: "↩️ ", ok: "✅ "}[n.etat] || "") + n.message + (n.fin && !occupe ? ` · ${quand(n.fin)}` : "")));
+  else if (navireDemande) out.push(el("div", {class: "resume"}, "⏳ " + t("démarrage…")));
+  return out;
+}
+async function navire(action, n) {
+  if (!confirm(action === "navire-maj"
+    ? L(`Mettre ArrMada à jour, de la ${n.installee} à la ${n.derniere} ?\n\nUne sauvegarde est faite d'abord, le téléchargement est vérifié, puis le script tourne (10 à 30 min ; applis coupées quelques minutes si besoin). Si la nouvelle version échoue, l'ancienne revient toute seule.`,
+        `Update ArrMada from ${n.installee} to ${n.derniere}?\n\nA backup is made first, the download is checked, then the script runs (10 to 30 min; apps down for a few minutes if needed). If the new version fails, the old one comes back on its own.`)
+    : L(`Revenir à la version ${n.precedente} (fichiers et réglages d'avant la dernière mise à jour), puis relancer le script ?`,
+        `Go back to version ${n.precedente} (files and settings from before the last update), then run the script again?`))) return;
+  try { await entretien({action}); navireDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
+  catch (err) { alert(t("Non envoyé : ") + err.message); }
+  setTimeout(charger, 3000);
 }
 // Dernière mise à jour des applis : « Installées : appli v1 → v2 ; … » en tableau (Appli, Avant, Après) ; sinon le texte
 function tableauMaj(d) {
@@ -4945,6 +5028,8 @@ AUDIOMUSE_PG_PASSWORD=${AUDIOMUSE_PG_PASSWORD}
 AUDIOMUSE_API_TOKEN=${AUDIOMUSE_API_TOKEN}
 AUDIOMUSE_IMAGE=${AUDIOMUSE_IMAGE}
 ND_AGENTS=${ND_AGENTS}
+WHISPER_MODELE=${WHISPER_MODELE}
+WHISPER_CPUS=${WHISPER_CPUS}
 EOF
 chmod 600 "$ENV_FILE"
 chown "${TARGET_USER}:${TARGET_USER}" "$ENV_FILE"
@@ -8587,6 +8672,24 @@ __PLEX_DRI__
       - ${MEDIA_ROOT}:/data   # mêmes chemins que Radarr/Sonarr (/data/films, /data/series) : rien à faire correspondre
     networks: [media_net]
 
+  # [Whisper] Sous-titres écrits par le serveur (WHISPER) : retiré du compose quand il n'est pas installé.
+  whisper:
+    image: docker.io/onerahmet/openai-whisper-asr-webservice:latest
+    container_name: whisper
+    restart: unless-stopped
+    cpu_shares: 64      # dernier servi : la lecture des films passe toujours avant
+    cpus: ${WHISPER_CPUS}
+    environment:
+      ASR_ENGINE: faster_whisper
+      ASR_MODEL: ${WHISPER_MODELE}
+      ASR_MODEL_PATH: /cache/modeles
+      ASR_QUANTIZATION: int8
+      MODEL_IDLE_TIMEOUT: "600"   # modèle retiré de la mémoire après 10 min sans travail
+      TZ: ${TZ}
+    volumes:
+      - ./whisper:/cache
+    networks: [media_net]
+
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
     container_name: lidarr
@@ -8982,6 +9085,12 @@ if [[ "$BAZARR_ACTIF" != true ]]; then
   awk '/^[a-z]/{skip=0} /^  [a-z0-9-]+:[ ]*$/{n=$1; sub(/:$/,"",n); skip=(n=="bazarr")} /^  # Mode sourds et malentendants/{next} !skip' \
     "${BASE_DIR}/docker-compose.yml" > "${BASE_DIR}/docker-compose.yml.tmp" && mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
 fi
+# Whisper : retiré du compose s'il n'est pas installé
+if [[ "$WHISPER_ACTIF" != true ]]; then
+  awk '/^[a-z]/{skip=0} /^  [a-z0-9-]+:[ ]*$/{n=$1; sub(/:$/,"",n); skip=(n=="whisper")} /^  # \[Whisper\]/{next} !skip' \
+    "${BASE_DIR}/docker-compose.yml" > "${BASE_DIR}/docker-compose.yml.tmp" && mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
+fi
+[[ "$BAZARR_ACTIF" == true ]] && log "Sous-titres écrits par le serveur (Whisper) : $( [[ "$WHISPER_ACTIF" == true ]] && echo "installés, modèle ${WHISPER_MODELE}, ${WHISPER_CPUS} cœur(s) au plus" || echo "non installés" ) — ${WHISPER_RAISON}."
 # Analyse sonore (AUDIOMUSE) : services retirés du compose si la machine n'en a pas les moyens
 if [[ "$AUDIOMUSE_ACTIF" != true ]]; then
   awk '/^[a-z]/{skip=0} /^  [a-z0-9-]+:[ ]*$/{n=$1; sub(/:$/,"",n); skip=(n ~ /^audiomuse(-db|-worker)?$/)} /^  # \[AudioMuse\]/{next} !skip' \
@@ -9505,6 +9614,212 @@ ARRMAJ
 sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@USER@|${TARGET_USER}|g; s|@BASE_DIR@|${BASE_DIR}|" /usr/local/sbin/arrmada-maj
 chmod 755 /usr/local/sbin/arrmada-maj
 
+# Mise à jour d'ArrMada lui-même (script, manuels) : arrmada-navire. Vérifie chaque jour la dernière version publiée
+# sur GitHub (jamais une pré-version), ne l'installe que sur demande (page Réglages ou commande), après une sauvegarde,
+# avec un téléchargement vérifié (empreinte SHA-256) ; si le script de la nouvelle version échoue, l'ancienne revient
+# toute seule (fichiers et réglages) et est relancée. Copie de développement (dossier git) : seulement l'avis.
+cat > /usr/local/sbin/arrmada-navire <<'NAVIRE_EOF'
+#!/usr/bin/env bash
+# arrmada-navire — mise à jour d'ArrMada lui-même (généré par @SCRIPT_NAME@). En root.
+#   arrmada-navire [etat]          version installée, dernière version publiée, dernière mise à jour
+#   arrmada-navire verifier        demande à GitHub la dernière version publiée (fait tout seul chaque jour)
+#   arrmada-navire mettre-a-jour   installe la dernière version : sauvegarde, téléchargement vérifié (SHA-256), relance
+#                                  du script ; s'il échoue, retour tout seul à la version d'avant (10 à 30 min en tout)
+#   arrmada-navire retour          revient à la version d'avant la dernière mise à jour (fichiers et réglages)
+#   arrmada-navire journal         les 40 dernières lignes du journal
+# Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter (le script le réécrit en tournant).
+{
+set -uo pipefail
+SCRIPT="@SCRIPT@" DEPOT="@DEPOT@" B="@BASE_DIR@" U="@USER@"
+DIR=$(dirname -- "$SCRIPT") NOM=$(basename -- "$SCRIPT")
+V=/var/lib/arrmada/navire ETAT=/var/lib/arrmada/navire/etat.json LOG=/var/log/arrmada-navire.log VERROU=/run/arrmada-deploy.pid
+API="${DEPOT/https:\/\/github.com\//https://api.github.com/repos/}"
+umask 022; mkdir -p "$V"
+
+version_de() { sed -n 's/^ARRMADA_VERSION="\([0-9][0-9.]*\)".*/\1/p' "$1" 2>/dev/null | head -n1; }
+plus_recente() { [[ -n "$1" && "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" == "$1" ]]; }   # $1 > $2 ?
+dev() { [[ -e "$DIR/.git" || "$(basename -- "$DIR")" != ArrMada ]]; }   # pas une version publiée (git, ou dossier à part)
+# État pour la page Réglages (carte Santé du navire) et le bilan : filtre jq appliqué à l'état précédent
+etat() {
+  local f=$1; shift
+  jq "$@" "$f | . + {maj: (now | floor)}" <<<"$(cat "$ETAT" 2>/dev/null || echo '{}')" > "$ETAT.tmp" && mv -f "$ETAT.tmp" "$ETAT"
+  install -m 644 -o "$U" -g "$U" "$ETAT" "$B/reglages/navire.json" 2>/dev/null || true
+}
+dire() { echo "$*"; logger -t arrmada-navire -- "$*" 2>/dev/null || true; }
+script_en_cours() { local p; p=$(cat "$VERROU" 2>/dev/null) && [[ -n "$p" ]] && grep -qaF "$NOM" "/proc/${p}/cmdline" 2>/dev/null; }
+etape() { sed 's/\x1b\[[0-9;]*m//g' "$LOG" 2>/dev/null | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-160; }
+lancer_script() {   # $1 = message affiché pendant que le script tourne
+  env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" \
+    bash "$SCRIPT" >> "$LOG" 2>&1 < /dev/null &
+  local pid=$!
+  while kill -0 "$pid" 2>/dev/null; do etat '. + {etat: "en_cours", message: ($m + " " + $e)}' --arg m "$1" --arg e "$(etape)"; sleep 5; done
+  wait "$pid"
+}
+
+verifier() {
+  local inst j tag url prec=""
+  inst=$(version_de "$SCRIPT")
+  [[ -f "$V/precedente/$NOM" ]] && prec=$(version_de "$V/precedente/$NOM")
+  [[ "$prec" == "$inst" ]] && prec=""
+  etat '. + {installee: $i, precedente: $p, dev: $d}' --arg i "${inst:-?}" --arg p "$prec" --argjson d "$(dev && echo true || echo false)"
+  [[ "$DEPOT" == https://github.com/*/* ]] || { etat '. + {erreur: "dépôt inconnu (ARRMADA_DEPOT)"}'; return 1; }
+  j=$(curl -fsSL -m 30 -H 'Accept: application/vnd.github+json' "$API/releases/latest" 2>/dev/null) \
+    || { etat '. + {erreur: "GitHub injoignable", verifie: (now | floor)}'; return 1; }
+  tag=$(jq -r '.tag_name // empty' <<<"$j"); tag=${tag#v}; url=$(jq -r '.html_url // empty' <<<"$j")
+  [[ "$tag" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { etat '. + {erreur: "réponse de GitHub illisible"}'; return 1; }
+  etat '. + {derniere: $t, url: $u, verifie: (now | floor), disponible: $n} | del(.erreur)' --arg t "$tag" --arg u "$url" \
+    --argjson n "$(plus_recente "$tag" "${inst:-0}" && echo true || echo false)"
+}
+
+# Remet la version d'avant (fichiers du dossier, puis /etc/arrmada) depuis la copie faite avant la mise à jour
+remettre() {
+  [[ -f "$V/precedente/$NOM" ]] || return 1
+  rm -rf "${DIR}.ratee"; mv "$DIR" "${DIR}.ratee" && cp -a "$V/precedente" "$DIR" || { [[ -d "$DIR" ]] || mv "${DIR}.ratee" "$DIR"; return 1; }
+  rm -f "$DIR/.etc-arrmada.tar.gz"; rm -rf "${DIR}.ratee"
+  [[ -s "$V/precedente/.etc-arrmada.tar.gz" ]] && tar xzf "$V/precedente/.etc-arrmada.tar.gz" -C /
+  return 0
+}
+
+mettre_a_jour() {
+  local inst cible N rc rc2 avant
+  dev && { echo "Copie de développement ou dossier à part (${DIR}) : mise à jour par git pull, ou par la ligne d'installation du README."; exit 2; }
+  exec 8>/run/arrmada-navire.lock; flock -n 8 || { echo "Une mise à jour d'ArrMada tourne déjà (arrmada-navire journal)."; exit 0; }
+  : > "$LOG"; chmod 600 "$LOG"
+  while script_en_cours; do etat '. + {etat: "attente", message: "Une installation tourne déjà : mise à jour juste après elle."}'; sleep 10; done
+  verifier || { etat '. + {etat: "echec", message: ("Vérification impossible : " + (.erreur // "?"))}'; exit 1; }
+  inst=$(jq -r .installee "$ETAT"); cible=$(jq -r .derniere "$ETAT")
+  [[ "$(jq -r .disponible "$ETAT")" == true || "${FORCER:-}" == 1 ]] || { echo "ArrMada ${inst} est déjà la dernière version."; exit 0; }
+  echec() { etat '. + {etat: "echec", message: $m, fin: (now | floor)}' --arg m "$1"; dire "Mise à jour vers ${cible} : $1"; exit 1; }
+  etat '. + {etat: "en_cours", message: "Téléchargement et vérification…", debut: (now | floor), vers: $c, de: $i}' --arg c "$cible" --arg i "$inst"
+  T=$(mktemp -d /var/tmp/arrmada-navire.XXXXXX); trap 'rm -rf "$T"' EXIT
+  curl -fsSL -m 900 -o "$T/ArrMada.tar.gz" "$DEPOT/releases/download/v${cible}/ArrMada.tar.gz" \
+    && curl -fsSL -m 60 -o "$T/ArrMada.tar.gz.sha256" "$DEPOT/releases/download/v${cible}/ArrMada.tar.gz.sha256" \
+    || echec "téléchargement impossible (GitHub injoignable ?) : rien n'a changé."
+  ( cd "$T" && sha256sum -c --status ArrMada.tar.gz.sha256 2>/dev/null ) \
+    || echec "empreinte SHA-256 fausse (fichier abîmé ou modifié en route) : rien n'a été installé."
+  mkdir "$T/x" && tar xzf "$T/ArrMada.tar.gz" -C "$T/x" --no-same-owner || echec "archive illisible : rien n'a changé."
+  N="$T/x/ArrMada"
+  bash -n "$N/Projet_ArrMada_deploy-stack.sh" 2>/dev/null || echec "archive incomplète : rien n'a changé."
+  [[ "$(version_de "$N/Projet_ArrMada_deploy-stack.sh")" == "$cible" ]] || echec "l'archive ne contient pas la version ${cible} : rien n'a changé."
+  # Copie de la version en place (dossier + /etc/arrmada) : de quoi revenir en arrière sans rien télécharger
+  etat '. + {message: "Copie de la version en place…"}'
+  rm -rf "$V/precedente.tmp" && cp -a "$DIR" "$V/precedente.tmp" && tar czf "$V/precedente.tmp/.etc-arrmada.tar.gz" -C / etc/arrmada \
+    && rm -rf "$V/precedente" && mv "$V/precedente.tmp" "$V/precedente" || echec "copie de la version en place impossible (place sur le disque ?) : rien n'a changé."
+  chmod 700 "$V/precedente"
+  # Sauvegarde complète (réglages et bases des applis), si elle est en service
+  if systemctl is-enabled -q arrmada-sauvegarde.timer 2>/dev/null; then
+    etat '. + {message: "Sauvegarde avant mise à jour (quelques minutes, applis figées)…"}'
+    avant=$(jq -r '.date // 0' /var/lib/arrmada/sauvegarde.json 2>/dev/null)
+    /usr/local/sbin/arrmada-sauvegarde >> "$LOG" 2>&1
+    [[ "$(jq -r '.date // 0' /var/lib/arrmada/sauvegarde.json 2>/dev/null)" != "${avant:-0}" && "$(jq -r .etat /var/lib/arrmada/sauvegarde.json 2>/dev/null)" == ok ]] \
+      || echec "sauvegarde ratée ou remise à plus tard : mise à jour annulée, rien n'a changé (arrmada-sauvegarde etat)."
+  fi
+  # Nouvelle version en place (les fichiers en plus dans le dossier sont gardés, comme avec la ligne d'installation)
+  cp -a "$N/." "$DIR/" || { remettre; echec "copie des nouveaux fichiers impossible : version ${inst} remise."; }
+  [[ "$NOM" == Projet_ArrMada_deploy-stack.sh ]] || cp -f "$N/Projet_ArrMada_deploy-stack.sh" "$SCRIPT"
+  chmod 755 "$SCRIPT"
+  dire "Mise à jour d'ArrMada : ${inst} → ${cible}."
+  lancer_script "Installation de la version ${cible} (10 à 15 min ; applis coupées quelques minutes si besoin) :"; rc=$?
+  if (( rc == 0 )); then
+    etat '. + {etat: "ok", message: $m, fin: (now | floor)}' --arg m "Version ${cible} installée (avant : ${inst}). Retour possible : bouton « Revenir », ou arrmada-navire retour."
+    verifier >/dev/null 2>&1; dire "ArrMada ${cible} installé."; exit 0
+  fi
+  # Échec : version d'avant remise et relancée
+  dire "La version ${cible} a échoué (code ${rc}) : retour à la version ${inst}."
+  remettre || echec "la version ${cible} a échoué (code ${rc}) et la copie de la ${inst} manque : ${LOG}"
+  rm -rf "$V/precedente"   # c'est elle qui est en place
+  echo "===== Retour à la version ${inst} =====" >> "$LOG"
+  lancer_script "La version ${cible} a échoué : retour à la version ${inst} :"; rc2=$?
+  etat '. + {etat: "retour", message: $m, fin: (now | floor)}' --arg m "La version ${cible} a échoué (code ${rc}) : la version ${inst} a été remise toute seule$( (( rc2 == 0 )) && echo ", et tout tourne" || echo ", mais son script échoue aussi (code ${rc2})"). Détails : ${LOG} ; réglages et bases des applis d'avant la mise à jour : arrmada-sauvegarde liste."
+  verifier >/dev/null 2>&1; exit 1
+}
+
+retour() {
+  local prec inst rc
+  [[ -f "$V/precedente/$NOM" ]] || { echo "Aucune version précédente gardée (elle l'est à chaque mise à jour par arrmada-navire)."; exit 1; }
+  prec=$(version_de "$V/precedente/$NOM"); inst=$(version_de "$SCRIPT")
+  if [[ -t 0 && "${1:-}" != --oui ]]; then
+    read -r -p "Revenir de la version ${inst} à la ${prec} (fichiers et réglages d'avant la mise à jour), puis relancer le script ? (oui/non) " r
+    [[ "$r" == oui ]] || { echo "Rien n'a changé."; exit 0; }
+  fi
+  exec 8>/run/arrmada-navire.lock; flock -n 8 || { echo "Une mise à jour d'ArrMada tourne déjà."; exit 0; }
+  : > "$LOG"; chmod 600 "$LOG"
+  while script_en_cours; do sleep 10; done
+  etat '. + {etat: "en_cours", message: "Retour à la version précédente…", debut: (now | floor), vers: $p, de: $i}' --arg p "$prec" --arg i "$inst"
+  remettre || { etat '. + {etat: "echec", message: "Retour impossible : copie de la version précédente illisible."}'; exit 1; }
+  rm -rf "$V/precedente"   # une seule marche en arrière : la version remise devient la version en place
+  lancer_script "Retour à la version ${prec} :"; rc=$?
+  etat '. + {etat: (if $rc == 0 then "ok" else "echec" end), message: $m, fin: (now | floor)}' --argjson rc "$rc" \
+    --arg m "$( (( rc == 0 )) && echo "Retour à la version ${prec} fait." || echo "Version ${prec} remise, mais son script échoue (code ${rc}) : ${LOG}")"
+  dire "Retour à la version ${prec} (code ${rc})."; verifier >/dev/null 2>&1; exit "$rc"
+}
+
+case "${1:-etat}" in
+  etat)
+    [[ -s "$ETAT" ]] || verifier >/dev/null 2>&1
+    jq -r '"ArrMada installé : " + (.installee // "?") + (if .dev then " (copie de développement : mise à jour par git)" else "" end),
+      "Dernière version publiée : " + (.derniere // "inconnue") + (if .disponible then "  ← NOUVELLE : arrmada-navire mettre-a-jour" else "" end)
+        + (if .erreur then " (" + .erreur + ")" else "" end),
+      (if .url then "Notes de version : " + .url else empty end),
+      (if (.precedente // "") != "" then "Version précédente gardée : " + .precedente + " (arrmada-navire retour)" else empty end),
+      (if .etat then "Dernière opération : " + .etat + " — " + (.message // "") else empty end)' "$ETAT" ;;
+  verifier) verifier && jq -r '"Installé : \(.installee) ; dernière version : \(.derniere)\(if .disponible then " (nouvelle !)" else "" end)"' "$ETAT" ;;
+  mettre-a-jour|maj) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }; mettre_a_jour ;;
+  retour) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }; retour "${2:-}" ;;
+  demandes)   # boutons de la page Réglages (arrmada-navire.path) : une demande à la fois, revérifiée ici
+    shopt -s nullglob; a=""
+    for f in "$B"/reglages/navire/*.req; do a=$(head -c 20 "$f" | tr -cd 'a-z-'); rm -f "$f"; done
+    case "$a" in
+      mettre-a-jour) mettre_a_jour ;;
+      retour) retour --oui ;;
+    esac ;;
+  journal) tail -n 40 "$LOG" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' || echo "Journal vide." ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+exit 0
+}
+NAVIRE_EOF
+sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@DEPOT@|${ARRMADA_DEPOT%/}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|" /usr/local/sbin/arrmada-navire
+chmod 755 /usr/local/sbin/arrmada-navire
+install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/navire"
+cat > /etc/systemd/system/arrmada-navire.path <<EOF
+[Unit]
+Description=Mise à jour d'ArrMada demandée depuis la page Réglages
+[Path]
+PathExistsGlob=${BASE_DIR}/reglages/navire/*.req
+[Install]
+WantedBy=paths.target
+EOF
+cat > /etc/systemd/system/arrmada-navire.service <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : mise à jour d'ArrMada demandée depuis la page Réglages
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-navire demandes
+TimeoutStartSec=4h
+EOF
+cat > /etc/systemd/system/arrmada-navire-verifier.service <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : nouvelle version d'ArrMada ?
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-navire verifier
+EOF
+cat > /etc/systemd/system/arrmada-navire-verifier.timer <<EOF
+[Unit]
+Description=Nouvelle version d'ArrMada ? (chaque jour ; rien n'est installé sans accord)
+[Timer]
+OnCalendar=*-*-* 06:40:00
+RandomizedDelaySec=1h
+Persistent=true
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now arrmada-navire.path arrmada-navire-verifier.timer >/dev/null 2>&1 || warn "Mise à jour d'ArrMada : vérification quotidienne non activée."
+systemctl start --no-block arrmada-navire-verifier.service >/dev/null 2>&1 || true
+
 # Redémarrage de nuit pour les correctifs du système (REDEMARRAGE_AUTO)
 cat > /usr/local/sbin/arrmada-redemarrage-nuit <<'REBOOTNUIT'
 #!/usr/bin/env bash
@@ -9584,6 +9899,8 @@ cat > /usr/local/sbin/arrmada-sauvegarde <<'ARRSAUV'
 #   arrmada-sauvegarde liste        les sauvegardes gardées (7 jours, 4 semaines, 6 mois)
 #   arrmada-sauvegarde cle-ssh      clé publique à autoriser sur le serveur de la copie hors de la maison (SFTP)
 #   arrmada-sauvegarde restaurer    marche à suivre pour tout remettre en place (rien n'est écrasé sans le demander)
+#   arrmada-sauvegarde restaurer tout [ID]  remet toute la configuration d'une sauvegarde (la dernière par défaut), en
+#                                   une fois : applis arrêtées, configuration actuelle mise de côté, puis script relancé
 # Contenu : réglages et bases des applis (/srv/containers sans journaux ni caches), /etc/arrmada, /var/lib/arrmada,
 # la bibliothèque de livres, ce script et les manuels. Pas les films ni la musique : ils se retéléchargent.
 # NON CHIFFRÉE (choix du capitaine) : elle contient tous les mots de passe et clés des applis et du VPN. Le disque
@@ -9657,19 +9974,52 @@ case ${1:-lancer} in
     IFS='|' read -r R _ < <(destination); rd "$R" snapshots --compact; exit $? ;;
   restaurer)
     IFS='|' read -r R _ < <(destination)
+    if [[ "${2:-}" == tout ]]; then
+      snap=${3:-latest}
+      [[ "$snap" =~ ^([0-9a-f]{8,64}|latest)$ ]] || { echo "Usage : arrmada-sauvegarde restaurer tout [ID] (ID : arrmada-sauvegarde liste)"; exit 2; }
+      quand=$(rd "$R" snapshots --json --tag arrmada "$snap" 2>/dev/null | jq -r 'last | .time // empty' | cut -c1-16 | tr T ' ')
+      [[ -n "$quand" ]] || { echo "Sauvegarde « $snap » introuvable dans $R (arrmada-sauvegarde liste)."; exit 1; }
+      [[ -t 0 ]] || { echo "À lancer dans un terminal (une confirmation est demandée)."; exit 2; }
+      echo "Remettre TOUTE la configuration telle qu'elle était le ${quand} (sauvegarde « ${snap} », dépôt ${R}) :"
+      echo "réglages et bases des applis (${BASE}), /etc/arrmada, /var/lib/arrmada. Ce qui a changé depuis (demandes,"
+      echo "comptes, lectures en cours) est perdu. Films, séries, musique et livres ne sont pas touchés. Applis coupées ~20 min."
+      read -r -p "Taper oui pour continuer : " r; [[ "$r" == oui ]] || { echo "Rien n'a changé."; exit 0; }
+      exec 9>/run/arrmada-sauvegarde.lock; flock -n 9 || { echo "Une sauvegarde tourne : réessayer dans quelques minutes."; exit 1; }
+      d=$(date +%Y%m%d-%H%M); cotes=()
+      log "Restauration de la sauvegarde du ${quand} : arrêt des applis."
+      uenv systemctl --user stop podman-compose-stack.service >/dev/null 2>&1
+      up stop -a -t 30 >/dev/null 2>&1
+      # Configuration actuelle mise de côté (pas écrasée : des bases plus récentes mêlées aux anciennes s'abîmeraient)
+      for c in "$BASE" /etc/arrmada /var/lib/arrmada; do
+        [[ -e "$c" ]] && mv "$c" "${c}.avant-restauration-${d}" && cotes+=("$c")
+      done
+      if ! rd "$R" restore "$snap" --target / --include "$BASE" --include /etc/arrmada --include /var/lib/arrmada; then
+        for c in "${cotes[@]}"; do rm -rf "$c"; mv "${c}.avant-restauration-${d}" "$c"; done
+        echo "Restauration ratée : configuration d'avant remise telle quelle. Relancer le script pour redémarrer les applis."; exit 1
+      fi
+      mkdir -p /var/lib/arrmada
+      log "Sauvegarde du ${quand} remise ; relance du script."
+      env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" bash "$SCRIPTS_DIR/@SCRIPT_NAME@" < /dev/null; rc=$?
+      echo
+      echo "Restauration faite (script : code ${rc}). Configuration d'avant gardée à côté, à effacer quand tout va bien :"
+      for c in "${cotes[@]}"; do echo "  rm -rf ${c}.avant-restauration-${d}"; done
+      exit "$rc"
+    fi
     cat <<EOF
 Restaurer (manuel du capitaine, 5.3) — dépôt local : $R
   1. Voir les sauvegardes :  restic -r $R --insecure-no-password snapshots
   2. Remettre un seul fichier ou dossier (sans rien écraser) :
        restic -r $R --insecure-no-password restore latest --target /var/tmp/restauration --include /srv/containers/radarr
      puis copier ce qu'il faut à sa place, applis arrêtées.
-  3. Machine neuve : Debian avec le MÊME nom de machine, restic installé, le disque USB branché (ou le NAS monté),
+  3. Tout remettre d'un coup (configuration actuelle mise de côté, script relancé) :
+       arrmada-sauvegarde restaurer tout          (la dernière ; ou : restaurer tout ID)
+  4. Machine neuve : Debian avec le MÊME nom de machine, restic installé, le disque USB branché (ou le NAS monté),
        restic -r <dépôt> --insecure-no-password restore latest --target /
      puis relancer le script ($SCRIPTS_DIR). Les films et la musique se retéléchargent. Aucune clé à fournir.
 EOF
     exit 0 ;;
   lancer) ;;
-  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 
 command -v restic >/dev/null || { etat_ecrit echec "restic absent : relancer le script d'installation"; exit 1; }
@@ -9705,7 +10055,7 @@ exclus=(--exclude-caches --exclude '*.log' --exclude '*.log.[0-9]*' --exclude "$
   --exclude "$BASE/plex/transcode" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Cache"
   --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Metadata" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Media"
   --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Codecs" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Crash Reports"
-  --exclude "$BASE/airsonic/transcode" --exclude "$BASE/airsonic/lucene*")   # Plex, Airsonic : caches et images, refaits seuls
+  --exclude "$BASE/airsonic/transcode" --exclude "$BASE/airsonic/lucene*" --exclude "$BASE/whisper")   # Plex, Airsonic : caches et images, refaits seuls
 
 # Applis figées pendant la copie (podman pause : comme une photo, elles reprennent où elles en étaient) : bases de
 # données cohérentes sans rien arrêter. Jellyfin n'est pas figé si quelqu'un regarde quelque chose.
@@ -12841,6 +13191,8 @@ if [[ "${1:-}" == contacts ]]; then
   c "$( [[ -n "$METEO" ]] && echo oui || echo non )" "api.open-meteo.com" "météo de la page d'accueil (toutes les 30 min, sans compte)" "Réglages > Famille : vider la ville"
   c "$( [[ "$TAILSCALE" != true ]] && echo non || echo oui )" "controlplane.tailscale.com, relais DERP" "accès depuis l'extérieur de la maison" "Réglages > Accès à distance"
   c "$( [[ "$SOURDS" == true ]] && echo oui || echo non )" "opensubtitles.com et autres sites de sous-titres (Bazarr)" "sous-titres français" "Réglages > Sous-titres"
+  c "$( [[ -n "$(ls -A "$BASE/whisper" 2>/dev/null)" ]] && echo oui || echo non )" "huggingface.co" "modèle de Whisper, une seule fois (le son des films ne sort jamais de la maison)" "Réglages > Sous-titres > Whisper : Jamais"
+  c oui "api.github.com, github.com" "nouvelle version d'ArrMada ? (une fois par jour ; rien n'est installé sans votre accord)" "aucun réglage (requête sans donnée personnelle)"
   c selon "ipinfo.io, api.ipify.org, ifconfig.co, icanhazip.com" "vérifier que le VPN cache bien l'adresse (tests, bilan, contrôle du débit)" "aucun réglage ; requêtes sans donnée personnelle"
   c selon "speed.cloudflare.com" "mesure du débit de la ligne (priorité à la maison)" "Réglages > Connexion Internet"
   c selon "webtorrent.io, archive.org, gutenberg.org, freepd/incompetech, download.blender.org" "œuvres libres des tests de bout en bout et de la démo" "E2E_TESTS=false, Réglages > Modes > démo"
@@ -12972,6 +13324,17 @@ if [[ -r "$mj" ]]; then
   esac
   vieux=$(( ( $(date +%s) - $(jq -r '.derniere.debut // 0' "$mj") ) / 86400 ))
   (( vieux > 15 )) && att "Mises à jour" "aucune depuis ${vieux} jours" "su - $U -c 'systemctl --user status stack-update.timer'"
+fi
+# 7a. ArrMada lui-même (arrmada-navire) : une nouvelle version n'est qu'une information (bouton sur la page Réglages)
+nj=/var/lib/arrmada/navire/etat.json
+if [[ -s "$nj" ]]; then
+  ni=$(jq -r '.installee // "?"' "$nj"); nd=$(jq -r '.derniere // ""' "$nj"); nf=$(jq -r '.fin // 0' "$nj")
+  if [[ "$(jq -r '.etat // ""' "$nj")" =~ ^(echec|retour)$ ]] && (( $(date +%s) - nf < 7 * 86400 )); then
+    att "Mise à jour d'ArrMada" "$(jq -r .message "$nj")" "arrmada-navire journal"
+  elif [[ "$(jq -r '.dev // false' "$nj")" == true ]]; then ok "Version d'ArrMada" "${ni} (copie de développement)"
+  elif [[ "$(jq -r '.disponible // false' "$nj")" == true ]]; then
+    ok "Version d'ArrMada" "${ni} ; la ${nd} est sortie : page Réglages (Santé du navire) > Mettre à jour, ou arrmada-navire mettre-a-jour"
+  elif [[ -n "$nd" ]]; then ok "Version d'ArrMada" "${ni}, la dernière"; fi
 fi
 # 7b. Sauvegarde de la configuration (arrmada-sauvegarde)
 sj=/var/lib/arrmada/sauvegarde.json
@@ -13180,6 +13543,9 @@ for _c in $RATIO_SANS; do
   user_podman container exists "$_c" 2>/dev/null && user_podman rm -f "$_c" >/dev/null 2>&1 \
     && log "Partage et ratio : ${_c} retiré (réglage désactivé ou aucun tracker privé ; données gardées dans ${BASE_DIR}/${_c})." || true
 done
+if [[ "$WHISPER_ACTIF" != true ]] && user_podman container exists whisper 2>/dev/null; then
+  user_podman rm -f whisper >/dev/null 2>&1 && log "Whisper retiré (modèle gardé dans ${BASE_DIR}/whisper)." || true
+fi
 if [[ "$BAZARR_ACTIF" != true ]] && user_podman container exists bazarr 2>/dev/null; then
   user_podman rm -f bazarr >/dev/null 2>&1 && log "Mode sourds et malentendants désactivé : Bazarr retiré (sous-titres déjà téléchargés gardés)." || true
 fi
@@ -14596,8 +14962,9 @@ kuma_provision() {
   # supprimés s'ils restent d'une installation précédente (sinon, alertes « en panne » pour des services retirés exprès).
   retires=$(jq -nc --argjson dl "$( [[ "$DL" == true ]] && echo true || echo false )" --argjson sourds "$( [[ "$BAZARR_ACTIF" == true ]] && echo true || echo false )" \
     --argjson plex "$( [[ "$PLEX_ACTIF" == true ]] && echo true || echo false )" --argjson airsonic "$( [[ "$AIRSONIC_ACTIF" == true ]] && echo true || echo false )" \
+    --argjson whisper "$( [[ "$WHISPER_ACTIF" == true ]] && echo true || echo false )" \
     '(if $dl then [] else ["Seerr","qBittorrent","Sonarr","Radarr","Lidarr","Bindery","Prowlarr"] end) + (if $sourds then [] else ["Bazarr"] end)
-     + (if $plex then [] else ["Plex"] end) + (if $airsonic then [] else ["Airsonic"] end)')
+     + (if $plex then [] else ["Plex"] end) + (if $airsonic then [] else ["Airsonic"] end) + (if $whisper then [] else ["Whisper"] end)')
   mons=$(jq -nc --arg ph "pihole.${SSO_DOMAIN}" --argjson retires "$retires" --argjson sourds "$( [[ "$BAZARR_ACTIF" == true ]] && echo true || echo false )" '[
     ["Jellyfin","http://jellyfin:8096/health"], ["Seerr","http://seerr:5055/api/v1/status"],
     ["Navidrome","http://navidrome:4533/ping"], ["Calibre-Web","http://calibreweb:8083/login"],
@@ -14607,7 +14974,7 @@ kuma_provision() {
     ["Bindery","http://gluetun:8787/api/v1/health"], ["Prowlarr","http://gluetun:9696/ping"],
     ["Authentik","http://authentik-server:9000/-/health/live/"], ["Portainer","http://portainer:9000/"],
     ["Pi-hole","http://pihole:80/admin/",{Host:$ph}], ["Homer","http://homer:8080/"], ["Appareils","http://appareils-web:8080/sante"]
-  ] + (if $sourds then [["Bazarr","http://bazarr:6767/"]] else [] end) + [["Plex","http://plex:32400/identity"], ["Airsonic","http://airsonic:4040/login"]]
+  ] + (if $sourds then [["Bazarr","http://bazarr:6767/"]] else [] end) + [["Plex","http://plex:32400/identity"], ["Airsonic","http://airsonic:4040/login"], ["Whisper","http://whisper:9000/health"]]
     | map(select(.[0] as $n | $retires | index($n) | not))
     | map({name:.[0], url:.[1], headers:(if .[2] then (.[2]|tojson) else null end)})')   # Pi-hole n'accepte que son nom
   local out try
@@ -15857,6 +16224,14 @@ bazarr_provision() {
     --data-urlencode "settings-general-movie_default_enabled=${sourds}" --data-urlencode "settings-general-movie_default_profile=${pid}"
     --data-urlencode "settings-general-upgrade_subs=true" --data-urlencode "settings-general-days_to_upgrade_subs=14")
   local p; for p in soustitreseu yifysubtitles gestdown tvsubtitles embeddedsubtitles; do args+=(--data-urlencode "settings-general-enabled_providers=${p}"); done
+  # Whisper : seulement en dernier recours (aucun site n'a rien), pour les recherches automatiques ; 6 h au plus par fichier
+  if [[ "$WHISPER_ACTIF" == true ]]; then
+    args+=(--data-urlencode "settings-general-enabled_providers=whisperai" --data-urlencode "settings-whisperai-endpoint=http://whisper:9000"
+      --data-urlencode "settings-whisperai-response=10" --data-urlencode "settings-whisperai-timeout=21600"
+      --data-urlencode "settings-general-use_whisper_fallback=true" --data-urlencode "settings-general-use_whisper_fallback_series=true")
+  else
+    args+=(--data-urlencode "settings-general-use_whisper_fallback=false" --data-urlencode "settings-general-use_whisper_fallback_series=false")
+  fi
   if [[ -n "$OPENSUBTITLES_USER" && -n "$OPENSUBTITLES_PASSWORD" ]]; then
     args+=(--data-urlencode "settings-general-enabled_providers=opensubtitlescom"
       --data-urlencode "settings-opensubtitlescom-username=${OPENSUBTITLES_USER}" --data-urlencode "settings-opensubtitlescom-password=${OPENSUBTITLES_PASSWORD}")
@@ -16975,7 +17350,7 @@ if [[ "$DL" == true ]]; then DX="" DO="@@-@@"; else DX="@@-@@" DO=""; fi
 cat <<EOF | sed '/^@@-@@/d'
 
 ================================================================
-  Déploiement terminé — ${DISPLAY_NAME}
+  Déploiement terminé — ${DISPLAY_NAME} (ArrMada ${ARRMADA_VERSION})
 ================================================================
   Dashboard (accès direct, sans login) : http://${NODE_NAME}.local
     (outils d'administration et page Réglages : menu « Administration » de l'accueil)
@@ -17038,13 +17413,15 @@ ${DX}  Téléchargement auto : $( [[ "$AUTO_DOWNLOAD" == true ]] && echo "activ�
 ${DX}  Débit Internet : $( case "${DEBIT_PRIORITE,,}" in false) echo "aucune limite automatique (DEBIT_PRIORITE=false)" ;; true) echo "torrents limités aux heures chargées (${DEBIT_PART_CHARGEES} %), vannes ouvertes ${DEBIT_HEURES_CREUSES} h (DEBIT_PRIORITE=true)" ;; *) echo "mesuré chaque lundi ; si moins de ${DEBIT_SEUIL_DESCENTE}/${DEBIT_SEUIL_MONTEE} Mb/s, torrents à ${DEBIT_PART_CHARGEES} % aux heures chargées, illimités ${DEBIT_HEURES_CREUSES} h" ;; esac )
 ${DX}    (état : ${BASE_DIR}/debit/etat.json ; journal : journalctl _SYSTEMD_USER_UNIT=debit-auto.service)
 ${OL}  Jellyfin (version légère) : transcodage vidéo coupé, les vidéos sont lues telles quelles (réseau local).
-${DX}  Sous-titres : $( [[ "$SOURDS_MALENTENDANTS" == true ]] && echo "mode sourds et malentendants actif (Bazarr : http://bazarr.${SSO_DOMAIN}, français SDH en priorité$( [[ -z "$OPENSUBTITLES_USER" ]] && echo " ; OPENSUBTITLES_USER pour plus de SDH" ))" || echo "ceux des fichiers seulement (SOURDS_MALENTENDANTS=true pour des sous-titres français automatiques)" )
+${DX}  Sous-titres : $( [[ "$SOURDS_MALENTENDANTS" == true ]] && echo "mode sourds et malentendants actif (Bazarr : http://bazarr.${SSO_DOMAIN}, français SDH en priorité$( [[ -z "$OPENSUBTITLES_USER" ]] && echo " ; OPENSUBTITLES_USER pour plus de SDH" )$( [[ "$WHISPER_ACTIF" == true ]] && echo " ; Whisper ${WHISPER_MODELE} en dernier recours" ))" || echo "ceux des fichiers seulement (SOURDS_MALENTENDANTS=true pour des sous-titres français automatiques)" )
   Lenteurs : lancer « stack-diag » (root) AU MOMENT où c'est lent : il dit si
     c'est le disque, le processeur, la RAM, le DNS, la connexion ou une appli.
   Bilan de santé : « arrmada-doctor-doctor » (root) — chaque point OK / ATTENTION / PANNE et quoi faire ;
     aussi sur la page Réglages (Santé du navire), refait chaque matin. Contacts extérieurs : arrmada-doctor-doctor contacts
   Mises à jour : dimanche 4 h$( [[ "$MAJ_SURVEILLEES" == true ]] && echo ", chaque nouvelle version vérifiée avant installation" ) ; une appli qui ne repart pas
     revient seule à sa version d'avant. Au moindre doute : mode dégradé, à valider. « arrmada-maj » : état, vérifier, accepter NOM, journal.
+  ArrMada lui-même : nouvelle version vérifiée chaque jour, installée seulement sur demande (Santé du navire, ou
+    « arrmada-navire mettre-a-jour ») : sauvegarde d'abord, retour tout seul à l'ancienne si la nouvelle échoue.
   Correctifs du système : chaque matin ; $( [[ "$REDEMARRAGE_AUTO" == true ]] && echo "redémarrage automatique la nuit suivante à ${REDEMARRAGE_HEURE} s'ils l'exigent" || echo "redémarrage à faire soi-même (REDEMARRAGE_AUTO=false)" ).
 
 ${XL}  IMPORTANT — à savoir sur le SSO, pas un bug, une vraie limite technique :

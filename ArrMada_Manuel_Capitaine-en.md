@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 6 December 2026 (v1.0.0)
+version: 7 December 2026 (v1.1.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -355,7 +355,7 @@ On the server, paste **this single line** into the terminal, then type the root 
 su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-On Ubuntu, where root has no password, replace `su - -c` with `sudo bash -c`. The same line updates ArrMada later. To install by hand: extract the `ArrMada.tar.gz` archive from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from the resulting folder (the script and the manuals must stay together, and stay put: the Settings page re-runs the script from that folder).
+On Ubuntu, where root has no password, replace `su - -c` with `sudo bash -c`. For later updates, the **Update** button of the Settings page does better: backup first, automatic rollback on failure (5.2). To install by hand: extract the `ArrMada.tar.gz` archive from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from the resulting folder (the script and the manuals must stay together, and stay put: the Settings page re-runs the script from that folder).
 
 #### The first-run wizard
 
@@ -724,6 +724,16 @@ Table: Music, profile and miscellaneous settings
 | *(not settable)* | — | Jellyfin plays the **French audio track** when there is one, even if the file marks English as default; otherwise the original. Set once per account: an account switched back to the original keeps its choice |
 | `SOURDS_MALENTENDANTS` | `false` | French subtitles on every movie and episode (Bazarr), suited to the deaf and hard of hearing when they exist |
 | `OPENSUBTITLES_USER` / `_PASSWORD` | preset account | Free opensubtitles.com account, the best source of these subtitles |
+| `WHISPER` | `auto` | Subtitles written by the server as a last resort (below): installed in deaf and hard-of-hearing mode, if the machine has AVX2, 4 cores and 12 GB of memory |
+
+#### Whisper: the server that lends an ear
+
+Some movies and episodes have **no subtitle at all**, anywhere: an old local film, a little-known show. In deaf and hard-of-hearing mode, the server can then write it **itself**: Bazarr lets **Whisper** (speech recognition) listen to the dialogue, and it turns it into a subtitle. Everything happens on the machine: the movies' sound never leaves the house, only the model is downloaded once (0.5 to 1.5 GB, from huggingface.co).
+
+- **Last resort only**: Whisper is called only if no website found anything, during Bazarr's automatic searches.
+- **In the language of the dialogue**: an English movie gets an English subtitle, a French one a French subtitle; Whisper can only translate into English. No sounds or music described, as in a real SDH subtitle: only the words.
+- **Slow**: about as long as the movie with the `small` model on 4 recent cores, several times longer on an old machine. Whisper is throttled (part of the cores, lowest priority): a movie watched meanwhile does not stutter. The model leaves memory after 10 minutes without work.
+- **Depending on the machine** (`WHISPER=auto`): installed in deaf and hard-of-hearing mode, on a full version with an AVX2 processor, 4 cores and 12 GB of memory (16 with the AudioMuse sound analysis). Otherwise the script does without and says why in its summary. `true` forces it, `false` rules it out. Model (`WHISPER_MODELE`, Expert mode): `medium` with 8 cores and 16 GB, otherwise `small`; `base` is faster but rough.
 
 #### Language of the presets: the crew's flag
 
@@ -1094,6 +1104,7 @@ Everything is automatic:
 - **Debian**: security fixes installed every morning. Kernel ones need a restart: the server **restarts on its own the following night, at 3:15 am**, and only in that case (three minutes of downtime). It postpones by a night if an installation, an update or a move to the NAS is running, or if someone is watching a movie (a movie paused in a forgotten tab does not count), seven nights at most. Time settable, or restart by hand: Settings page, 🔄 Updates section. No alert during this restart.
 - **The services**: in **latest version automatically** mode, updated every **Sunday around 4 am** after going through customs (below).
 - **The search sites**: list reviewed every **Monday** morning (4.13).
+- **ArrMada itself** (the script and the manuals): a new version is looked for every day, installed **when you ask** (below, « Changing ships without leaving port »).
 - **The script**: run it again after changing the CONFIG, or as soon as something goes wrong.
 
 #### Sunday customs
@@ -1127,6 +1138,32 @@ Table: The arrmada-maj command (root or user)
 - **To let everything through without checking**: untick the check (🔄 Updates section). The rollback safety net stays in place.
 - **The limits of customs**: it judges on clues. A version that breaks without warning, with the same major number and not a word in its notes, will get through: the safety net then catches it, if the app does not restart. An app that restarts but works badly shows up in the next day's health check (5.5).
 
+#### Changing ships without leaving port: updating ArrMada
+
+ArrMada itself moves on too: new apps, fixes, revised manuals. Every morning, the server asks GitHub for the **latest published version** (never a trial pre-release). It does not install it on its own: you choose the moment. When a version comes out, the **🩺 Ship's health** card of the Settings page announces it, with a link to its release notes and an **Update to 1.2.0** button (or `arrmada-navire mettre-a-jour`, as root). The rest happens on its own, in 10 to 30 minutes:
+
+1. **checked download**: the version's archive and its SHA-256 fingerprint come from GitHub; if the fingerprint does not match (file damaged or tampered with on the way), nothing is installed;
+2. **copy of the current version** (the `/opt/ArrMada` folder and the settings in `/etc/arrmada`), to be able to go back without downloading anything;
+3. **full backup** (5.3), if it is enabled; if it fails or is postponed, the update is cancelled;
+4. the new version takes the place of the old one, then **the script runs** (apps down for a few minutes only if needed);
+5. if the script **fails**, the old version comes back **on its own**, with its settings, and the script runs again: the ship sails on as before, and the Ship's health card says what happened.
+
+After a successful update, the **↩️ Back to 1.1.0** button (or `arrmada-navire retour`) puts back the previous version and its settings, if the new one does not suit you. Only one step back is kept. If an app lost its settings along the way, the backup made just before brings them back (5.3).
+
+Table: The arrmada-navire command (root)
+
+| Command | Effect |
+|---|---|
+| `arrmada-navire` | Installed version, latest published version, last operation |
+| `arrmada-navire verifier` | Asks GitHub for the latest version right now (done on its own every morning) |
+| `arrmada-navire mettre-a-jour` | Installs the latest version, with a backup and automatic rollback on failure |
+| `arrmada-navire retour` | Goes back to the version from before the last update |
+| `arrmada-navire journal` | The last 40 lines of the log (`/var/log/arrmada-navire.log`) |
+
+- **The installation line of the README** still works to update, but without this safety net: no backup first, no automatic rollback.
+- **A development copy** (git folder) is never updated by `arrmada-navire`: `git pull`, then run the script again.
+- **Checking a download yourself**: every release publishes a `SHA256SUMS` file with its fingerprints. In the download folder: `sha256sum -c SHA256SUMS --ignore-missing`.
+
 ### 5.3 Backup
 
 **On its own, every night at 2:30 am** (`arrmada-sauvegarde`, Settings > Maintenance; *Back up now* button on the Ship's health card). A copy (restic) of everything that cannot be downloaded again: accounts, watch history, app settings and databases (`/srv/containers` without logs or caches), `/etc/arrmada`, `/var/lib/arrmada`, the book library, the script and the manuals. Movies and music are not in it.
@@ -1151,6 +1188,7 @@ Table: Backup commands (as root)
 | `arrmada-sauvegarde etat` | last backup, destination, copy away from home |
 | `arrmada-sauvegarde liste` | the backups kept |
 | `arrmada-sauvegarde restaurer` | step-by-step guide, with this machine's paths |
+| `arrmada-sauvegarde restaurer tout` | puts back the whole configuration of the latest backup, in one go (`restaurer tout ID`: another one) |
 
 **Getting back a file or folder** (nothing is overwritten):
 
@@ -1159,6 +1197,15 @@ restic -r /path/to/repository --insecure-no-password restore latest --target /va
 ```
 
 then copy what you need back in place, with the apps stopped.
+
+**Putting everything back in one go**, on the same server (an update that turned everything upside down, a wrong move):
+
+```bash
+arrmada-sauvegarde liste              # the backups kept, with their number (ID)
+arrmada-sauvegarde restaurer tout     # the latest; or: arrmada-sauvegarde restaurer tout 4f2a9c1e
+```
+
+After confirmation (« oui »), the apps stop, the current configuration is **set aside** (`/srv/containers.avant-restauration-<date>`, and the same for `/etc/arrmada` and `/var/lib/arrmada`), the backup's is put back, then the script runs again. Movies, shows, music and books are not touched. When everything runs, delete the configuration set aside (the command gives the lines to type).
 
 **Restoring on a new machine**:
 
@@ -1355,6 +1402,8 @@ Table: What the server contacts on the Internet
 | YouTube | Invidious and MeTube | light version |
 | Wikidata, Wikimedia Commons, Internet Archive, Gutenberg | copyright-free works, at night | untick free works (Settings, Modes) |
 | plex.tv | Plex accounts, apps and metadata, if chosen | `PLEX=non` |
+| api.github.com, github.com | new version of ArrMada? (every morning; nothing is installed without your go-ahead) | no setting |
+| huggingface.co | Whisper's model, only once, if it is installed | `WHISPER=false` |
 | ntfy, Apprise, Open-Meteo, Tailscale, subtitles; ipinfo.io, ipify | only if they are set; address check during a test or a health check | the matching section of the Settings page |
 
 ## 8. Supporting the project
@@ -1398,11 +1447,12 @@ Table: Scheduled tasks installed by the script
 | `disque-sante` (root) | every day, 7 am | Disk health (5.5) |
 | `stack-update` | Sunday, 4 am | Service updates, checked, with rollback (5.2) |
 | `arrmada-sauvegarde` (root) | every night, 2:30 am | Backup of the configuration (5.3) |
+| `arrmada-navire-verifier` (root) | every morning, around 7 am | New version of ArrMada? Nothing is installed without your go-ahead (5.2) |
 | `arrmada-redemarrage-nuit` (root) | every night, 3:15 am | Restarts the server, only if a system fix requires it (5.2) |
 | `arrmada-bilan` (root) | every day, 7 am, and at start-up | Health check for the Ship's health card (5.5) |
 | `debit-auto-mesure` | Monday, 3:40 am | Measures the line's speed |
 | `prowlarr-entretien` | Monday, 5:30 am | List of search sites (4.13) |
-| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-bilan` (root), `stack-maj-demande` | on demand | Settings page buttons: apply, shut down, eject, run the check-up again, install an update |
+| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-bilan`, `arrmada-navire` (root), `stack-maj-demande` | on demand | Settings page buttons: apply, shut down, eject, run the check-up again, install an update, update ArrMada or go back |
 | `tv-freebox` (root) | all the time | Live TV, with a Freebox |
 
 Tasks without a « root » mention belong to `user`: `systemctl --user list-timers` (as `user`) lists them.
@@ -1411,7 +1461,7 @@ Table: Commands and files installed by the script
 
 | Item | Role |
 |---|---|
-| `appareils`, `arrmada-doctor-doctor` (shortcut `arrmada-doctor`), `arrmada-maj`, `arrmada-redemarrage-nuit`, `arrmada-sauvegarde`, `stack-diag`, `arrmada-stockage`, `arrmada-nas`, `disque-sante`, `ip-reservee` | The captain's commands (root), in `/usr/local/sbin/` |
+| `appareils`, `arrmada-doctor-doctor` (shortcut `arrmada-doctor`), `arrmada-maj`, `arrmada-navire`, `arrmada-redemarrage-nuit`, `arrmada-sauvegarde`, `stack-diag`, `arrmada-stockage`, `arrmada-nas`, `disque-sante`, `ip-reservee` | The captain's commands (root), in `/usr/local/sbin/` |
 | `/srv/containers/scripts/alerte.sh` | Sends an alert on every channel set: `alerte.sh "Title" "Message"` |
 | `/srv/containers/scripts/alertes-apprise.txt` | Addresses of the other alert channels (`user` only) |
 | `/srv/containers/scripts/maj/` | Updates: log, apps in degraded mode, last three settings backups |
