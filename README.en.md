@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d3fqon/ArrMada/releases/tag/v1.1.0"><img src="ArrMada_Documentation_images/video-presentation-en.jpg" alt="Watch the ArrMada presentation video (3 min)" width="780"></a><br>
-  <sub>▶️ <a href="https://github.com/d3fqon/ArrMada/releases/tag/v1.1.0">Watch the presentation (English version, attached to v1.1.0)</a> · <a href="https://youtu.be/8WuzMhPoxvo">French version on YouTube</a></sub>
+  <a href="https://youtu.be/Ac8xPj0bcf0"><img src="ArrMada_Documentation_images/video-presentation-en.jpg" alt="Watch the ArrMada presentation video (3 min)" width="780"></a><br>
+  <sub>▶️ <a href="https://youtu.be/Ac8xPj0bcf0">Watch the presentation on YouTube</a> · <a href="https://youtu.be/8WuzMhPoxvo">French version</a> · <a href="https://github.com/d3fqon/ArrMada/releases/tag/v1.1.0">download it</a></sub>
 </p>
 
 ---
