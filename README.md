@@ -152,9 +152,9 @@ ArrMada est un outil d'installation et d'organisation. Il ne fournit, n'héberge
 
 ## 🔭 À l'horizon
 
-Rien de promis, juste une idée qui trotte dans la tête du capitaine : une **version pour un serveur en ligne** (un VPS loué chez un hébergeur), pour ceux qui n'ont pas de PC à laisser allumé à la maison. Nom de code : **ArrMageddOn** ☄️ (*On* comme *Online*), la flotte qui quitte le port pour s'attaquer au grand large.
+Rien de promis, juste une idée qui trotte dans la tête du capitaine : une **version faite pour être exposée sur Internet**, accessible de partout sans tunnel privé. Qu'elle tourne à la maison, box ouverte vers l'extérieur, ou sur un serveur loué chez un hébergeur (VPS), pour ceux qui n'ont pas de PC à laisser allumé. Nom de code : **ArrMageddOn** ☄️ (*On* comme *Online*), la flotte qui quitte le port pour s'attaquer au grand large.
 
-⚠️ En attendant, la version actuelle **ne doit pas être exposée sur Internet** (aucun port ouvert dans la box, pas d'installation telle quelle sur un VPS) : son architecture et sa sécurité ont volontairement été pensées pour la maison, pour des raisons techniques et d'usage. Pour y accéder de l'extérieur, le capitaine passe par Tailscale (manuel du capitaine, chapitre 7). Si ça vous intéresse, dites-le dans les [discussions](https://github.com/d3fqon/ArrMada/discussions) : ça aidera à fixer le cap.
+⚠️ En attendant, la version actuelle **ne doit pas être exposée sur Internet** (aucun port ouvert vers lui dans la box, pas d'installation telle quelle sur un serveur loué) : son architecture et sa sécurité ont volontairement été pensées pour la maison, pour des raisons techniques et d'usage. Pour y accéder de l'extérieur, le capitaine passe par Tailscale (manuel du capitaine, chapitre 7). Si ça vous intéresse, dites-le dans les [discussions](https://github.com/d3fqon/ArrMada/discussions) : ça aidera à fixer le cap.
 
 ## 🦜 Un bug, une idée, une question ?
 
