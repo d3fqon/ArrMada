@@ -159,9 +159,9 @@ ArrMada is an installation and organisation tool. It provides, hosts and indexes
 
 ## 🔭 On the horizon
 
-Nothing promised, just an idea on the captain's mind: a **version for an online server** (a rented VPS), for those who have no PC to leave running at home. Codename: **ArrMageddOn** ☄️ (*On* as in *Online*), the fleet leaving port for the open sea.
+Nothing promised, just an idea on the captain's mind: a **version built to be exposed to the Internet**, reachable from anywhere without a private tunnel. Whether it runs at home, with the router open to the outside, or on a server rented from a host (VPS), for those who have no PC to leave running. Codename: **ArrMageddOn** ☄️ (*On* as in *Online*), the fleet leaving port for the open sea.
 
-⚠️ Meanwhile, the current version **must not be exposed to the Internet** (no port opened on the router, no as-is install on a VPS): its architecture and security were deliberately designed for the home, for technical and practical reasons. For remote access, the captain uses Tailscale (captain's manual, chapter 7). If you're interested, say so in the [discussions](https://github.com/d3fqon/ArrMada/discussions): it will help set the course.
+⚠️ Meanwhile, the current version **must not be exposed to the Internet** (no port opened to it on the router, no as-is install on a rented server): its architecture and security were deliberately designed for the home, for technical and practical reasons. For remote access, the captain uses Tailscale (captain's manual, chapter 7). If you're interested, say so in the [discussions](https://github.com/d3fqon/ArrMada/discussions): it will help set the course.
 
 ## 🦜 A bug, an idea, a question?
 
