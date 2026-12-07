@@ -155,7 +155,7 @@ Each service lives in its own container (**rootless Podman**: no application run
 
 ArrMada is an installation and organisation tool. It provides, hosts and indexes **no content**. Downloading or sharing a copyrighted work without its rights holders' permission is illegal in France and in most countries, VPN or not: everyone chooses what they ask their server for and bears sole responsibility for it. The software is provided « as is », without warranty.
 
-**Export and encryption.** ArrMada is published as open source and invents no cryptography: it installs public software (VPN, authentication) that uses standard algorithms. To our knowledge it therefore falls under the exemptions for publicly available software, in Europe as in the United States ([details in NOTICE](NOTICE)). Some countries restrict VPNs or encryption: comply with your local laws.
+**Export control and encryption.** ArrMada is published as open source and invents no cryptography: it installs public software (VPN, authentication) that uses standard algorithms. To our knowledge it therefore falls under the exemptions for publicly available software, in Europe as in the United States ([details in NOTICE](NOTICE)). Some countries restrict VPNs or encryption: comply with your local laws.
 
 ## 🔭 On the horizon
 
