@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430"><rect x="0" y="0" width="1000" height="640" rx="14" fill="#ffffff"/>
+  <title>ArrMada's architecture</title>
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6675"/>
+    </marker>
+  </defs>
+
+  <!-- Points d'entrée -->
+  <rect x="90" y="8" width="330" height="50" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+  <text x="255" y="31" text-anchor="middle" font-weight="600">The home's devices</text>
+  <text x="255" y="49" text-anchor="middle" font-size="12.5" fill="#5b6675">phones, TVs, computers, tablets</text>
+  <rect x="580" y="8" width="330" height="50" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+  <text x="745" y="31" text-anchor="middle" font-weight="600">Tailscale</text>
+  <text x="745" y="49" text-anchor="middle" font-size="12.5" fill="#5b6675">the captain, from afar (3.7)</text>
+  <path d="M255 58V88" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/><path d="M745 58V88" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
+
+  <!-- Hôte -->
+  <rect x="10" y="92" width="980" height="540" rx="14" fill="#f3f5f8" stroke="#9aa3ae" stroke-width="1.5"/>
+  <text x="32" y="120" font-weight="700" font-size="17">The server (Debian 13) — jollyrogerNN</text>
+  <text x="32" y="142" font-size="13" fill="#5b6675">Firewall: only allowed devices get in (4.2) · announces itself as jollyrogerNN.local</text>
+
+  <!-- Podman -->
+  <rect x="28" y="156" width="944" height="458" rx="12" fill="#fff" stroke="#2c56c8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="48" y="182" font-weight="600" fill="#2c56c8">The services, each in its own box (user « user »)</text>
+
+  <!-- Traefik -->
+  <rect x="300" y="196" width="400" height="52" rx="10" fill="#2c56c8"/>
+  <text x="500" y="219" text-anchor="middle" font-weight="700" fill="#fff">Traefik, the signalman</text>
+  <text x="500" y="238" text-anchor="middle" font-size="12.5" fill="#e4ebfb">sends each *.jollyrogerNN.home address to the right service</text>
+  <g stroke="#5b6675" stroke-width="2" fill="none"><path d="M400 248L188 286" marker-end="url(#fl)"/><path d="M500 248V286" marker-end="url(#fl)"/><path d="M600 248L812 286" marker-end="url(#fl)"/></g>
+
+  <!-- Accès libre -->
+  <rect x="48" y="290" width="275" height="200" rx="10" fill="#eef7f2" stroke="#247551" stroke-width="1.5"/>
+  <rect x="48" y="290" width="275" height="34" rx="10" fill="#247551"/><rect x="48" y="310" width="275" height="14" fill="#247551"/>
+  <text x="185" y="312" text-anchor="middle" font-weight="700" fill="#fff">Open access</text>
+  <text x="66" y="352" font-weight="600">Homer</text><text x="66" y="370" font-size="12.5" fill="#5b6675">home page, service status</text>
+  <text x="66" y="402" font-weight="600">Jellyfin</text><text x="66" y="420" font-size="12.5" fill="#5b6675">movies, shows, live TV</text>
+  <text x="66" y="452" font-weight="600">Invidious</text><text x="66" y="470" font-size="12.5" fill="#5b6675">YouTube without ads</text>
+
+  <!-- SSO -->
+  <rect x="340" y="290" width="320" height="200" rx="10" fill="#eef2fc" stroke="#2c56c8" stroke-width="1.5"/>
+  <rect x="340" y="290" width="320" height="34" rx="10" fill="#2c56c8"/><rect x="340" y="310" width="320" height="14" fill="#2c56c8"/>
+  <text x="500" y="312" text-anchor="middle" font-weight="700" fill="#fff">After sign-in (Authentik)</text>
+  <text x="358" y="352" font-weight="600">Seerr · Navidrome · Calibre-Web</text>
+  <text x="358" y="380" font-weight="600">Sonarr · Radarr · Lidarr</text>
+  <text x="358" y="408" font-weight="600">MeTube · Uptime Kuma · Portainer</text>
+  <text x="358" y="436" font-weight="600">Pi-hole (admin) · Devices</text>
+  <text x="358" y="470" font-size="12.5" fill="#5b6675">Authentik: one account for all these services</text>
+
+  <!-- VPN -->
+  <rect x="677" y="290" width="275" height="200" rx="10" fill="#fbf1e8" stroke="#994c00" stroke-width="1.5"/>
+  <rect x="677" y="290" width="275" height="34" rx="10" fill="#994c00"/><rect x="677" y="310" width="275" height="14" fill="#994c00"/>
+  <text x="814" y="312" text-anchor="middle" font-weight="700" fill="#fff">VPN network (Gluetun)</text>
+  <text x="695" y="352" font-weight="600">qBittorrent</text><text x="695" y="370" font-size="12.5" fill="#5b6675">downloads (torrents)</text>
+  <text x="695" y="402" font-weight="600">Prowlarr · Bindery</text><text x="695" y="420" font-size="12.5" fill="#5b6675">search sites, books</text>
+  <text x="695" y="446" font-size="12.5" fill="#5b6675">Web pages after sign-in.</text>
+  <text x="695" y="464" font-size="12.5" fill="#5b6675">Internet through the VPN only:</text>
+  <text x="695" y="482" font-size="12.5" fill="#5b6675">VPN down = downloads down.</text>
+
+  <!-- Ligne du bas -->
+  <rect x="48" y="512" width="440" height="82" rx="10" fill="#fff" stroke="#9aa3ae" stroke-width="1.5"/>
+  <text x="66" y="542" font-weight="600">Pi-hole, the home's directory (DNS)</text>
+  <text x="66" y="562" font-size="12.5" fill="#5b6675">blocks ads, knows the services' addresses</text>
+  <text x="66" y="580" font-size="12.5" fill="#5b6675">(normal mode: devices set up to use it, 1.1)</text>
+  <rect x="512" y="512" width="440" height="82" rx="10" fill="#fff" stroke="#9aa3ae" stroke-width="1.5"/>
+  <text x="530" y="542" font-weight="600">Automatic maintenance — night jobs</text>
+  <text x="530" y="562" font-size="12.5" fill="#5b6675">updates, sorting, disk clean-up, health check</text>
+</svg>

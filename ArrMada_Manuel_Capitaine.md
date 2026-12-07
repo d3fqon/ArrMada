@@ -208,6 +208,8 @@ Tableau : Liste des services et de leurs adresses
 | Jellyfin | http://jellyfin.jollyrogerNN.home | Films, séries, TV en direct (Freebox) |
 | Seerr | http://seerr.jollyrogerNN.home | Demandes de films et de séries |
 | Navidrome | http://navidrome.jollyrogerNN.home | Musique et radios |
+| Plex *(facultatif)* | http://plex.jollyrogerNN.home | Films et séries, avec un compte plex.tv (4.7) |
+| Airsonic *(facultatif)* | http://airsonic.jollyrogerNN.home | Musique, interface classique (4.7) |
 | Calibre-Web | http://calibreweb.jollyrogerNN.home | Livres |
 | Invidious | http://invidious.jollyrogerNN.home | YouTube sans pub |
 | MeTube | http://metube.jollyrogerNN.home | Télécharger une vidéo ou sa musique |
@@ -230,10 +232,10 @@ Tableau : Adresses de secours (sans DNS)
 
 | Port | Service |
 |---|---|
-| 8096 | Jellyfin |
+| 8096 / 32400 | Jellyfin / Plex *(facultatif)* |
 | 8102 / 8103 / 8104 / 8105 | Navidrome / Calibre-Web / Invidious / Seerr |
 | 8106 / 8107 / 8108 / 8109 | MeTube / Radarr / Sonarr / Lidarr |
-| 8110 / 8111 / 8117 | Bindery / Bazarr / Prowlarr |
+| 8110 / 8111 / 8117 / 8118 | Bindery / Bazarr / Prowlarr / Airsonic *(facultatif)* |
 | 8112 / 8113 | Réglages / Appareils |
 | 8114 / 8115 / 8116 | Uptime Kuma / Portainer / Pi-hole |
 | 8080 | qBittorrent |
@@ -654,6 +656,9 @@ Tableau : Réglages musique, profils et divers
 | *(non réglable)* | — | Radarr nomme les films en français (`Titre (année) - Bluray-1080p.mkv`) ; Sonarr range `Série (année)/Saison 01/Série - S01E05 - Titre.mkv`. Réglé une fois : un choix fait ensuite est gardé |
 | `NAVIDROME_RADIOS` | 13 radios (manuel de l'équipage, 6) | Radios de Navidrome, au format `Nom\|flux\|site\|logo` |
 | `INVIDIOUS_CHANNELS` | 8 chaînes (manuel de l'équipage, 8) | Chaînes YouTube suivies sur Invidious |
+| `LANGUE` | `fr` | Langue des préréglages : `fr` (foyer francophone) ou `en` (foyer anglophone). Voir ci-dessous |
+| `PLEX` | `non` | Plex en plus de Jellyfin (`complement`) ou à sa place sur l'accueil (`remplace`). Voir ci-dessous |
+| `AIRSONIC` | `non` | Airsonic-Advanced en plus de Navidrome (`complement`) ou à sa place sur l'accueil (`remplace`). Voir ci-dessous |
 | `TV_FREEBOX` | `auto` | TV en direct dans Jellyfin si une Freebox est détectée |
 | `BOUTON_ACCUEIL` | `true` | Languette « retour à l'accueil » au bord des pages des applis (manuel de l'équipage, 2), posée par un petit module local de Traefik (`pavillon`), sans JavaScript, sur les seules pages HTML. Jellyfin reçoit aussi un lien « Accueil ArrMada » dans son menu (`jellyfin/lien-accueil.sh`). `false` = pages d'origine |
 | `HOMER_LOGO` | `anime` | Logo de l'accueil : `anime` (pavillon au vent, image animée légère), `fixe`, ou `anime-svg` (plus net en grand, mais gourmand : à éviter sur un vieux PC ou une télé) |
@@ -669,6 +674,60 @@ Tableau : Réglages musique, profils et divers
 | *(non réglable)* | — | Jellyfin joue la **piste audio française** quand elle existe, même si le fichier marque l'anglais par défaut ; sinon la VO. Réglé une fois par compte : un compte repassé en VO garde son choix |
 | `SOURDS_MALENTENDANTS` | `false` | Sous-titres français sur chaque film et épisode (Bazarr), adaptés aux sourds et malentendants quand ils existent |
 | `OPENSUBTITLES_USER` / `_PASSWORD` | compte préréglé | Compte gratuit opensubtitles.com, la meilleure source de ces sous-titres |
+
+#### Langue des préréglages : le pavillon de l'équipage
+
+ArrMada est né en France et vise d'abord les foyers francophones : par défaut, tout est réglé pour la VF. Pour un équipage anglophone, le réglage `LANGUE` (page Réglages, rubrique Modes, ou première question de l'assistant, qui propose d'office l'anglais quand le navigateur est en anglais) bascule les préréglages :
+
+Tableau : Ce que change LANGUE=en
+
+| Domaine | `fr` *(défaut)* | `en` |
+|---|---|---|
+| Films et séries | profil « ArrMada VF » : VF préférée (ou obligatoire), VO sous-titrée en secours pour les séries | profil « ArrMada » : qualité seule, toute langue (VF obligatoire et secours VO masqués) |
+| Lecture (Jellyfin) | piste française d'abord, sous-titres français | piste anglaise d'abord, sous-titres anglais |
+| Sous-titres (Bazarr, mode sourds) | français | anglais |
+| Fiches et interfaces | Jellyfin, Seerr, Radarr, Calibre-Web, Navidrome, qBittorrent, Invidious, Plex en français | en anglais |
+| Sélection de départ | 13 radios françaises, chaînes YouTube et auteurs francophones, classiques français (Gutenberg) | 11 radios britanniques et américaines (BBC, NPR, KEXP…), chaînes et auteurs anglophones, classiques anglais |
+| Sites de recherche | publics français et anglais | publics anglais |
+| Comptes et météo | profil « famille », `Profil1`…, météo de Paris | profil « family », `Profile1`…, météo masquée tant qu'aucune ville n'est choisie |
+
+Le **pays** (régions de Seerr et d'Invidious, fiches de Jellyfin) se déduit du fuseau horaire de la machine : Royaume-Uni, Irlande, Canada, Australie… en anglais, Belgique, Suisse ou Québec en français. Les pages d'ArrMada (accueil, Réglages, assistant) suivent toujours la langue du navigateur ; le journal du script et ses commandes restent en français.
+
+**À choisir à l'installation.** Changer de langue plus tard vaut pour les films demandés ensuite et pour les réglages que le script pose encore ; ce qui est déjà là (films, comptes, réglages faits à la main) garde sa langue.
+
+#### Plex et Airsonic : les corsaires en renfort
+
+Jellyfin et Navidrome sont les lecteurs **conseillés**, et ceux par défaut : libres, sans compte en ligne, et réglés dans les moindres détails par le script (profils, contrôle parental, TV de la Freebox, découvertes, paroles, radios). Pour une famille déjà habituée à d'autres applis, deux renforts peuvent monter à bord (page Réglages, rubrique Famille, ou l'assistant de premier lancement) :
+
+- **Plex** à côté de Jellyfin, pour les films et séries ;
+- **Airsonic-Advanced** à côté de Navidrome, pour la musique.
+
+Chacun a trois positions :
+
+Tableau : Les trois positions de PLEX et d'AIRSONIC
+
+| Valeur | Ce qui change |
+|---|---|
+| `non` *(défaut, conseillé)* | Rien : Jellyfin et Navidrome seuls |
+| `complement` | Une carte de plus sur l'accueil : chacun choisit son lecteur |
+| `remplace` | Sa carte prend la place de Jellyfin (ou de Navidrome) sur l'accueil, qui passe dans la page Administration |
+
+**Remplacer ne veut pas dire débarquer.** Même en `remplace`, Jellyfin et Navidrome restent installés : Seerr, le ménage du disque, la TV de la Freebox, les découvertes musicales, les paroles et les tests s'appuient sur eux. Ils deviennent la salle des machines ; l'équipage, lui, ne voit plus que le renfort. Les deux lecteurs lisent **les mêmes fichiers**, en lecture seule : rien n'est copié, rien n'est déplacé.
+
+**Plex, le corsaire à lettre de marque.** Plex Media Server est gratuit mais propriétaire, et il ne navigue que sous la bannière de plex.tv :
+
+- un **compte plex.tv** est obligatoire, pour le capitaine comme pour chaque membre de la famille (Plex > Paramètres > Utilisateurs > Gérer la maison) ;
+- l'accélération matérielle, le téléchargement dans les applis et la lecture hors de la maison demandent un abonnement (**Plex Pass**) ; le serveur fonctionne sans, en calculant avec le processeur ;
+- l'accès depuis Internet par plex.tv reste **coupé**, comme pour tout ArrMada (7) ; Tailscale (3.7) reste la seule passerelle ;
+- Plex n'est pas derrière la connexion unique : ses applis de télé et de téléphone ne sauraient pas passer la page de connexion.
+
+Première visite, à faire **depuis la maison** : ouvrir **http://plex.jollyrogerNN.home/web** (ou `http://192.168.1.X:32400/web`), se connecter à son compte plex.tv, puis accepter de « revendiquer » le serveur. Sans navigateur sous la main : prendre un code sur https://plex.tv/claim (valable 4 minutes) et taper `arrmada-plex lier claim-XXXX` (root). Dans les 10 minutes qui suivent, `arrmada-plex` referme l'accès sans compte ouvert pour cette première visite, puis crée les bibliothèques **Films**, **Séries** (et **Films libres**) en français. Les dossiers du NAS (4.11) y sont ajoutés s'ils sont montés à ce moment-là ; un NAS branché plus tard s'ajoute à la main (bibliothèque > *Modifier* > *Ajouter des dossiers*, sous `/media/nas`). Une bibliothèque supprimée dans Plex n'est jamais recréée. Où on en est : `arrmada-plex etat`.
+
+Plex ne connaît pas Seerr, mais peu importe : un film demandé arrive dans Plex comme dans Jellyfin, dès que Plex voit le fichier (il surveille ses dossiers en direct, et refait le tour toutes les heures).
+
+**Airsonic, le vieux loup de mer.** Airsonic-Advanced est libre, comme Navidrome, avec une interface plus classique, des podcasts et les mêmes applis « Subsonic » sur téléphone. Il est plus lourd (Java, environ 400 Mo de mémoire) et avance plus lentement. Le script lui pose le compte `admin` au mot de passe commun et supprime le `admin`/`admin` d'origine, qu'Airsonic gardait valable en douce. Chaque membre de la famille reçoit son compte, comme dans Navidrome : identifiant = mot de passe = nom en minuscules (`profil1`). La musique est analysée au démarrage puis à intervalle régulier par Airsonic lui-même. Les découvertes, paroles, radios et mix d'AudioMuse restent l'apanage de Navidrome.
+
+**Ni l'un ni l'autre en version légère** : il n'y a pas assez de mémoire (Jellyfin et Navidrome restent). Repasser à `non` retire le conteneur et sa carte ; ses données restent sur le disque (`/srv/containers/plex`, `/srv/containers/airsonic`) pour un éventuel retour. Les sauvegardes gardent leurs réglages et comptes, mais pas leurs caches ni leurs images, qu'ils refont seuls.
 
 ### 4.8 Comptes de la famille
 
@@ -1290,6 +1349,7 @@ Tableau : Ce que le serveur contacte sur Internet
 | Apple Music, Deezer, Last.fm, ListenBrainz | photos et biographies d'artistes (Navidrome) | vider `ND_AGENTS` |
 | YouTube | Invidious et MeTube | version légère |
 | Wikidata, Wikimedia Commons, Internet Archive, Gutenberg | œuvres libres de droit, la nuit | décocher les œuvres libres (Réglages, Modes) |
+| plex.tv | comptes, applis et métadonnées de Plex, s'il est choisi | `PLEX=non` |
 | ntfy, Apprise, Open-Meteo, Tailscale, sous-titres ; ipinfo.io, ipify | seulement s'ils sont réglés ; vérification d'adresse pendant un test ou un bilan | la rubrique correspondante de la page Réglages |
 
 ## 8. Soutenir le projet
@@ -1316,6 +1376,7 @@ Tableau : Tâches programmées installées par le script
 | `stack-status` | chaque minute | Bandeau de l'accueil |
 | `appareils-scan` (root) | chaque minute | Tri des nouveaux appareils (4.2) |
 | `vpn-voisins` | chaque minute | Rebranche qBittorrent, Prowlarr, FlareSolverr et Bindery sur le VPN s'il a redémarré sans eux, relance ceux (Gluetun compris) arrêtés sans raison, puis relance les recherches (6) |
+| `arrmada-plex` (root) | toutes les 10 min, si Plex est choisi | Finit de régler Plex une fois le serveur relié à un compte plex.tv : accès sans compte refermé, bibliothèques créées (4.7) |
 | `vpn-debit` | toutes les 30 min | Débit du VPN ; autre serveur s'il est anormalement lent ; redirection de port réparée, liste des serveurs rafraîchie chaque semaine (4.12) |
 | `prowlarr-rss` | toutes les heures | Veille retirée aux sites protégés par Cloudflare, pour ménager FlareSolverr (4.13) |
 | `arrmada-stockage-verif` (root) | toutes les 2 min et à chaque branchement USB | Disques d'appoint et NAS d'appoint (4.11) |

@@ -14,7 +14,7 @@
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Télécharger la dernière version</b></a> ·
   <a href="ArrMada_Manuel_Equipage.md">Manuel de l'équipage</a> ·
   <a href="ArrMada_Manuel_Capitaine.md">Manuel du capitaine</a> ·
-  <a href="#-english">English</a>
+  <a href="README.en.md">🇬🇧 English</a>
 </p>
 
 <p align="center">
@@ -28,9 +28,9 @@
 
 Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome** pour la maison :
 
-- 🎬 **Jellyfin** : films et séries sur la TV, le PC, la tablette ou le téléphone, chacun avec son profil ;
+- 🎬 **Jellyfin** : films et séries sur la TV, le PC, la tablette ou le téléphone, chacun avec son profil (Plex en option) ;
 - 🙋 **Seerr** : on demande un film, le navire va le chercher, le range et prévient quand il est prêt ;
-- 🎵 **Navidrome** : musique et radios ; 📚 **Calibre-Web** : livres, en ligne ou sur liseuse ;
+- 🎵 **Navidrome** : musique et radios (Airsonic-Advanced en option) ; 📚 **Calibre-Web** : livres, en ligne ou sur liseuse ;
 - 📺 **Invidious** : YouTube sans pub ni pistage ; 🛡️ **Pi-hole** : moins de pubs sur tout le réseau ;
 - 🔑 **Un seul compte** (Authentik) pour tout, et un **VPN** obligatoire pour les téléchargements ;
 - 🔧 Une page **Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation.
@@ -55,7 +55,7 @@ Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choi
 
 ArrMada est né comme un projet perso : il a été pensé, développé et testé pour un **usage personnel**, sur un seul serveur, à la maison. Beaucoup d'adaptations ont été faites pour qu'il puisse servir à d'autres (assistant de premier lancement, anglais, détection automatique du réseau…), mais il garde l'accent de son port d'attache :
 
-- il s'adresse d'abord aux **utilisateurs français** : messages du script en français, réglages pensés pour les films et séries en VF ;
+- il s'adresse d'abord aux **utilisateurs français** : messages du script en français, réglages pensés pour les films et séries en VF. Un **préréglage anglais** existe pour les foyers anglophones (première question de l'assistant) : audio et sous-titres anglais, radios, chaînes, auteurs et sites anglophones ;
 - il a été mis au point **derrière une Freebox**, qui permet des réglages et des options nettement plus avancés que les box des autres fournisseurs.
 
 Avec une autre box, l'essentiel fonctionne, mais **certaines fonctions ne sont pas garanties** :
@@ -180,6 +180,7 @@ ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : 
 | [Homer](https://github.com/bastienwirtz/homer) | l'accueil | Apache-2.0 |
 | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | les icônes de l'accueil | Apache-2.0 |
 | [Jellyfin](https://github.com/jellyfin/jellyfin) | films, séries, TV | GPL-2.0 |
+| [Plex Media Server](https://www.plex.tv/media-server-downloads/) *(facultatif)* | films et séries, autre lecteur | propriétaire (gratuit) |
 | [Seerr](https://github.com/seerr-team/seerr) | demandes de films et séries | MIT |
 | [Radarr · Sonarr · Lidarr · Prowlarr](https://github.com/Radarr/Radarr) | la cale | GPL-3.0 |
 | [Bazarr](https://github.com/morpheus65535/bazarr) | sous-titres | GPL-3.0 |
@@ -187,6 +188,7 @@ ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : 
 | [qBittorrent](https://github.com/qbittorrent/qBittorrent) | téléchargements | GPL-2.0+ / GPL-3.0+ |
 | [Gluetun](https://github.com/qdm12/gluetun) | VPN | MIT |
 | [Navidrome](https://github.com/navidrome/navidrome) | musique | GPL-3.0 |
+| [Airsonic-Advanced](https://github.com/airsonic-advanced/airsonic-advanced) *(facultatif)* | musique, autre lecteur | GPL-3.0 |
 | [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI) | playlists automatiques | AGPL-3.0 |
 | [Calibre-Web Automated](https://github.com/crocodilestick/Calibre-Web-Automated) | bibliothèque de livres | GPL-3.0 |
 | [Invidious](https://github.com/iv-org/invidious) | YouTube sans pub | AGPL-3.0 |
@@ -207,18 +209,4 @@ Plus Podman, Debian, PostgreSQL et Redis, et les icônes de l'accueil tirées de
 
 ## 🇬🇧 English
 
-**ArrMada** turns any PC (even an old one) into a self-contained **family media server**: Jellyfin, Seerr, the *Arr apps, Navidrome, Calibre-Web, Invidious, Pi-hole, with single sign-on (Authentik), a mandatory VPN for downloads (Gluetun) and a web settings page. Everything runs in **rootless Podman** on **Debian 13**, deployed by a **single Bash script** with a browser-based first-run wizard (available in English).
-
-**🏠 Home-made, with a French accent.** ArrMada started as a personal project: designed, built and tested for **personal use**, on a single home server. A lot of work went into making it usable by others (first-run wizard, English, automatic network detection…), but it keeps the accent of its home port: it is mainly aimed at **French users**, and it was tuned **behind a Freebox** (a French ISP whose box offers far more advanced settings than others). With another router the essentials work, but some features are **not guaranteed**: **live TV** in Jellyfin (Freebox multiposte only), and **network-wide ad blocking** and **service addresses** across the house, which require setting the router's DNS (not every router allows it). If your ISP's router is too locked down, a standard **retail router** plugged in behind it should get around its limits by letting you set the DNS; only live TV stays Freebox-only.
-
-Paste **this single line** into the server's terminal, then type the root password (on Ubuntu, replace `su - -c` with `sudo bash -c`):
-
-```bash
-su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
-```
-
-It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation. The same line updates ArrMada later.
-
-Manuals in English: [crew manual](ArrMada_Manuel_Equipage-en.md) (family) and [captain's manual](ArrMada_Manuel_Capitaine-en.md) (admin). The project is French at heart: script messages and comments are in French, while the home page, the wizard and the manuals speak both languages. Issues and discussions in English are welcome. On the horizon (just an idea for now): a version for an online server (VPS), codenamed **ArrMageddOn** ☄️ (*On* as in *Online*) — tell us in the discussions if you would use it. Meanwhile, the current version **must not be exposed to the Internet** (no open port, no as-is VPS install): its architecture and security were deliberately designed for home use; for remote access, use Tailscale (captain's manual, chapter 7).
-
-Licence: GPL-3.0 with additional terms ([NOTICE](NOTICE)) for the code, CC BY-SA 4.0 for the docs. ArrMada contains none of the third-party code it installs (Homer, Jellyfin, the *Arr apps…): it downloads each project's official image, which keeps its own licence (see the list above). Many thanks to their authors! ArrMada provides, hosts and indexes **no content**; you alone are responsible for what you ask your server to fetch. Export control: open source, publicly available, no cryptography of its own (it configures standard third-party VPN and authentication software); see [NOTICE](NOTICE). Some countries restrict VPNs or encryption: comply with your local laws.
+**ArrMada** turns any PC (even an old one) into a self-contained **family media server**, deployed by a single Bash script with a browser-based wizard. French by default, with an **English preset** for English-speaking households. 👉 **[Read the full English page](README.en.md)** · [crew manual](ArrMada_Manuel_Equipage-en.md) · [captain's manual](ArrMada_Manuel_Capitaine-en.md)

@@ -79,7 +79,7 @@ Normally, setting up such a server takes an enthusiast weeks: installing each ap
 
 **The ship in cross-section.** A ship is like an iceberg: you only see the top. On **the deck**, the family: the home page, the movies, the music, the books. In **the hold**, a small troop works day and night without ever asking for a break or for rum.
 
-![The ship in cross-section. At the top, the deck: what the family sees. At the bottom, the hold, where everything happens on its own. In red, a movie's voyage: (1) requested in Seerr, (2) noted by the quartermasters, (3) searched for by the lookout, (4) downloaded through the discreet tunnel, (5) stored in the treasure, (6) ready to watch in Jellyfin. Music and books follow the same path.](ArrMada_Documentation_images/navire-en-coupe-equipage.svg "The ship in cross-section, crew version")
+![The ship in cross-section. At the top, the deck: what the family sees. At the bottom, the hold, where everything happens on its own. In red, a movie's voyage: (1) requested in Seerr, (2) noted by the quartermasters, (3) searched for by the lookout, (4) downloaded through the discreet tunnel, (5) stored in the treasure, (6) ready to watch in Jellyfin. Music and books follow the same path.](ArrMada_Documentation_images/navire-en-coupe-equipage-en.svg "The ship in cross-section, crew version")
 
 # The user guide
 
@@ -102,7 +102,7 @@ Table: Normal mode and fallback mode
 
 **The secret of normal mode: the ship's directory (DNS).** To open an address like `jellyfin.jollyrogerNN.home`, each device asks a **directory**, the *DNS*, which machine it belongs to. Usually the router answers, and it has never heard of the ship. When the device asks **the server's** directory instead, two bonuses arrive at once: each service has its own address, with a single password for all of them, and ad addresses get no answer: the ads go overboard, on every device, even inside apps.
 
-![The server's directory gives the address of the services and leaves ads unanswered.](ArrMada_Documentation_images/dns-annuaire.svg "DNS, the ship's directory")
+![The server's directory gives the address of the services and leaves ads unanswered.](ArrMada_Documentation_images/dns-annuaire-en.svg "DNS, the ship's directory")
 
 **To go further (optional).** Normal mode is a bit more comfortable. Best of all: ask the captain, who sets it up **once for the whole house**, on the router. If the router does not allow it, a device can be set up by hand, by giving it the address `192.168.1.X` as its « DNS »:
 
@@ -169,6 +169,8 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 
 **Live TV (server behind a Freebox).** Jellyfin also offers the free French DTT channels broadcast by the Freebox, with the programme guide: **Live TV** section, **Channels** and **Guide** tabs. TF1, M6 and their sister channels are not there: Free does not share them.
 
+**What if the home page shows Plex?** The captain can add **Plex**, another app for the same movies and TV shows, next to Jellyfin or in its place on the home page. You then need a free plex.tv account: the captain invites you into the « Plex home », then you sign in with that account, on the Plex card of the home page or in the **Plex** app on the TV or phone. The movies are the same: only the way you watch them changes.
+
 
 ## 5. Asking for a movie or a show — Seerr
 
@@ -182,7 +184,7 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 
 **And then what happens?** Nothing to do: the whole crew gets busy behind the scenes, in the order below. The captain does not even need to be woken up.
 
-![A movie's voyage: from the request in Seerr to the bill in Jellyfin, in six ports of call. The search and the download go through the VPN tunnel.](ArrMada_Documentation_images/voyage-film.svg "A movie's voyage")
+![A movie's voyage: from the request in Seerr to the bill in Jellyfin, in six ports of call. The search and the download go through the VPN tunnel.](ArrMada_Documentation_images/voyage-film-en.svg "A movie's voyage")
 
 Good to know:
 
@@ -211,6 +213,8 @@ Good to know:
   - on **http://audiomuse.jollyrogerNN.home** (admin account): free-text search (« calm piano »), a map of the music, settings.
 
   Only on a powerful enough server: otherwise, these features do not show up.
+
+**What if the home page shows Airsonic?** The captain can add **Airsonic**, another app for the same music, with a more classic look and podcasts. Username and password: the same as for Navidrome (your profile in lower case), and the same « Subsonic » apps on the phone, with the address `http://airsonic.jollyrogerNN.home`. Discoveries, lyrics and radios stay in Navidrome.
 
 ## 7. Books — Calibre-Web and Bindery
 

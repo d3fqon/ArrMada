@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 686" width="1000" height="686" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430">
+  <title>The script in cross-section: 13 parts, read top to bottom</title>
+  <text x="30" y="36" font-size="19" font-weight="700">The script in cross-section: 13 parts, read top to bottom</text>
+  <text x="30" y="60" font-size="13" fill="#5b6675">Each bar's length follows the part's number of lines (11,700 in all).</text>
+  <line x1="30" y1="82" x2="970" y2="82" stroke="#d9dde3"/>
+  <rect x="22" y="84" width="956" height="40" fill="#f6f7f9"/>
+  <text x="44" y="104" text-anchor="middle" font-weight="700" fill="#2c56c8">0</text>
+  <text x="76" y="100" font-weight="700" font-size="14">Settings and defaults</text>
+  <text x="76" y="117" font-size="12" fill="#5b6675">Réglages page schema, CONFIG section</text>
+  <rect x="510" y="94" width="105" height="16" rx="4" fill="#2c56c8" fill-opacity="0.85"/>
+  <text x="623" y="107" font-size="12" fill="#5b6675">742 lines</text>
+  <text x="44" y="144" text-anchor="middle" font-weight="700" fill="#2c56c8">1</text>
+  <text x="76" y="140" font-weight="700" font-size="14">The system</text>
+  <text x="76" y="157" font-size="12" fill="#5b6675">packages, firewall, memory, network, logs</text>
+  <rect x="510" y="134" width="75" height="16" rx="4" fill="#2c56c8" fill-opacity="0.85"/>
+  <text x="593" y="147" font-size="12" fill="#5b6675">534 lines</text>
+  <rect x="22" y="164" width="956" height="40" fill="#f6f7f9"/>
+  <text x="44" y="184" text-anchor="middle" font-weight="700" fill="#2c56c8">2</text>
+  <text x="76" y="180" font-weight="700" font-size="14">Rootless Podman</text>
+  <text x="76" y="197" font-size="12" fill="#5b6675">the user account and its persistent containers</text>
+  <rect x="510" y="174" width="6" height="16" rx="4" fill="#2c56c8" fill-opacity="0.85"/>
+  <text x="524" y="187" font-size="12" fill="#5b6675">44 lines</text>
+  <text x="44" y="224" text-anchor="middle" font-weight="700" fill="#2c56c8">3</text>
+  <text x="76" y="220" font-weight="700" font-size="14">Folders and secrets</text>
+  <text x="76" y="237" font-size="12" fill="#5b6675">folders, passwords, Réglages page, Tailscale</text>
+  <rect x="510" y="214" width="205" height="16" rx="4" fill="#2c56c8" fill-opacity="0.85"/>
+  <text x="723" y="227" font-size="12" fill="#5b6675">1,454 lines</text>
+  <rect x="22" y="244" width="956" height="40" fill="#f6f7f9"/>
+  <text x="44" y="264" text-anchor="middle" font-weight="700" fill="#2c56c8">3b</text>
+  <text x="76" y="260" font-weight="700" font-size="14">Stockage</text>
+  <text x="76" y="277" font-size="12" fill="#5b6675">USB disks, NAS, merged hold, network shares</text>
+  <rect x="510" y="254" width="145" height="16" rx="4" fill="#2c56c8" fill-opacity="0.85"/>
+  <text x="663" y="267" font-size="12" fill="#5b6675">1,031 lines</text>
+  <text x="44" y="304" text-anchor="middle" font-weight="700" fill="#2e8b57">4</text>
+  <text x="76" y="300" font-weight="700" font-size="14">Préconfiguration</text>
+  <text x="76" y="317" font-size="12" fill="#5b6675">qBittorrent, DNS, terminal, home page</text>
+  <rect x="510" y="294" width="167" height="16" rx="4" fill="#2e8b57" fill-opacity="0.85"/>
+  <text x="685" y="307" font-size="12" fill="#5b6675">1,187 lines</text>
+  <rect x="22" y="324" width="956" height="40" fill="#f6f7f9"/>
+  <text x="44" y="344" text-anchor="middle" font-weight="700" fill="#2e8b57">5</text>
+  <text x="76" y="340" font-weight="700" font-size="14">The container plan</text>
+  <text x="76" y="357" font-size="12" fill="#5b6675">docker-compose.yml: the thirty or so services</text>
+  <rect x="510" y="334" width="136" height="16" rx="4" fill="#2e8b57" fill-opacity="0.85"/>
+  <text x="654" y="347" font-size="12" fill="#5b6675">961 lines</text>
+  <text x="44" y="384" text-anchor="middle" font-weight="700" fill="#2e8b57">6</text>
+  <text x="76" y="380" font-weight="700" font-size="14">Automatic jobs</text>
+  <text x="76" y="397" font-size="12" fill="#5b6675">updates, clean-up, sorting, VPN, alerts, health check</text>
+  <rect x="510" y="374" width="322" height="16" rx="4" fill="#2e8b57" fill-opacity="0.85"/>
+  <text x="840" y="387" font-size="12" fill="#5b6675">2,282 lines</text>
+  <rect x="22" y="404" width="956" height="40" fill="#f6f7f9"/>
+  <text x="44" y="424" text-anchor="middle" font-weight="700" fill="#c0392b">7</text>
+  <text x="76" y="420" font-weight="700" font-size="14">Lancement</text>
+  <text x="76" y="437" font-size="12" fill="#5b6675">missing images, starting the stack</text>
+  <rect x="510" y="414" width="33" height="16" rx="4" fill="#c0392b" fill-opacity="0.85"/>
+  <text x="551" y="427" font-size="12" fill="#5b6675">237 lines</text>
+  <text x="44" y="464" text-anchor="middle" font-weight="700" fill="#c0392b">8</text>
+  <text x="76" y="460" font-weight="700" font-size="14">Setting up the apps</text>
+  <text x="76" y="477" font-size="12" fill="#5b6675">through their APIs: *Arr, Jellyfin, Seerr, Kuma, Authentik</text>
+  <rect x="510" y="454" width="330" height="16" rx="4" fill="#c0392b" fill-opacity="0.85"/>
+  <text x="848" y="467" font-size="12" fill="#5b6675">2,340 lines</text>
+  <rect x="22" y="484" width="956" height="40" fill="#f6f7f9"/>
+  <text x="44" y="504" text-anchor="middle" font-weight="700" fill="#5b6675">8b</text>
+  <text x="76" y="500" font-weight="700" font-size="14">End-to-end tests</text>
+  <text x="76" y="517" font-size="12" fill="#5b6675">thirty or so tests with real works</text>
+  <rect x="510" y="494" width="82" height="16" rx="4" fill="#5b6675" fill-opacity="0.85"/>
+  <text x="600" y="507" font-size="12" fill="#5b6675">583 lines</text>
+  <text x="44" y="544" text-anchor="middle" font-weight="700" fill="#5b6675">8z</text>
+  <text x="76" y="540" font-weight="700" font-size="14">Démo</text>
+  <text x="76" y="557" font-size="12" fill="#5b6675">free works kept on board (demo mode)</text>
+  <rect x="510" y="534" width="20" height="16" rx="4" fill="#5b6675" fill-opacity="0.85"/>
+  <text x="538" y="547" font-size="12" fill="#5b6675">140 lines</text>
+  <rect x="22" y="564" width="956" height="40" fill="#f6f7f9"/>
+  <text x="44" y="584" text-anchor="middle" font-weight="700" fill="#5b6675">9</text>
+  <text x="76" y="580" font-weight="700" font-size="14">Final summary</text>
+  <text x="76" y="597" font-size="12" fill="#5b6675">addresses, warnings, code review</text>
+  <rect x="510" y="574" width="28" height="16" rx="4" fill="#5b6675" fill-opacity="0.85"/>
+  <text x="546" y="587" font-size="12" fill="#5b6675">198 lines</text>
+  <rect x="30" y="634" width="14" height="14" rx="3" fill="#2c56c8"/>
+  <text x="50" y="646" font-size="13">prepare the machine</text>
+  <rect x="224.6" y="634" width="14" height="14" rx="3" fill="#2e8b57"/>
+  <text x="244.6" y="646" font-size="13">write the files and jobs</text>
+  <rect x="522.8000000000001" y="634" width="14" height="14" rx="3" fill="#c0392b"/>
+  <text x="542.8000000000001" y="646" font-size="13">start and set up the apps</text>
+  <rect x="791.4000000000001" y="634" width="14" height="14" rx="3" fill="#5b6675"/>
+  <text x="811.4000000000001" y="646" font-size="13">check and report</text>
+</svg>

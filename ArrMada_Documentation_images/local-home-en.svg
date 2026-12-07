@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" width="1000" height="330" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430">
+  <title>.local or .home: two ways to find the ship</title>
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6675"/>
+    </marker>
+    <marker id="fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#2e8b57"/>
+    </marker>
+  </defs>
+
+  <!-- ========== Gauche : .local ========== -->
+  <rect x="10" y="10" width="480" height="270" rx="16" fill="#f3f1ec" stroke="#9aa3ae"/>
+  <text x="250" y="40" text-anchor="middle" font-weight="700" font-size="17" font-family="'DejaVu Sans Mono', monospace">jollyrogerNN.local</text>
+  <text x="250" y="62" text-anchor="middle" font-size="13" fill="#5b6675">the ship shouts its own name on the quay</text>
+
+  <rect x="30" y="92" width="130" height="92" rx="12" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+  <rect x="78" y="104" width="34" height="48" rx="5" fill="none" stroke="#1b2430" stroke-width="2"/>
+  <circle cx="95" cy="146" r="2.2" fill="#1b2430"/>
+  <text x="95" y="174" text-anchor="middle" font-weight="600" font-size="13.5">A device</text>
+
+  <path d="M160 116 H330" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
+  <text x="245" y="106" text-anchor="middle" font-size="12.5">« Who is jollyrogerNN? »</text>
+  <path d="M334 162 H164" stroke="#2e8b57" stroke-width="2.5" marker-end="url(#fv)"/>
+  <text x="249" y="152" text-anchor="middle" font-size="12.5" fill="#2e8b57">« It's me! 192.168.1.X »</text>
+
+  <rect x="336" y="92" width="134" height="92" rx="12" fill="#fbf6ec" stroke="#1b2430" stroke-width="2"/>
+  <text x="403" y="128" text-anchor="middle" font-weight="700" font-size="14">The server</text>
+  <text x="403" y="148" text-anchor="middle" font-size="12" fill="#5b6675">answers on its own</text>
+  <text x="403" y="164" text-anchor="middle" font-size="12" fill="#5b6675">(mDNS / Bonjour)</text>
+
+  <text x="250" y="214" text-anchor="middle" font-size="13"><tspan fill="#2e8b57" font-weight="700">✓</tspan> Aucun réglage sur l'appareil</text>
+  <text x="250" y="236" text-anchor="middle" font-size="13"><tspan fill="#9aa3ae" font-weight="700">–</tspan> Un seul nom : la machine (l'accueil, SSH, Livres)</text>
+  <text x="250" y="258" text-anchor="middle" font-size="13"><tspan fill="#9aa3ae" font-weight="700">–</tspan> Pas de connexion unique</text>
+
+  <!-- ========== Droite : .home ========== -->
+  <rect x="510" y="10" width="480" height="270" rx="16" fill="#e6edf5" stroke="#9aa3ae"/>
+  <text x="750" y="40" text-anchor="middle" font-weight="700" font-size="17" font-family="'DejaVu Sans Mono', monospace">jellyfin.jollyrogerNN.home</text>
+  <text x="750" y="62" text-anchor="middle" font-size="13" fill="#5b6675">the harbour's directory gives each service's address</text>
+
+  <rect x="528" y="92" width="120" height="92" rx="12" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+  <rect x="571" y="104" width="34" height="48" rx="5" fill="none" stroke="#1b2430" stroke-width="2"/>
+  <circle cx="588" cy="146" r="2.2" fill="#1b2430"/>
+  <text x="588" y="174" text-anchor="middle" font-weight="600" font-size="13.5">A device</text>
+
+  <path d="M648 116 H728" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
+  <text x="688" y="106" text-anchor="middle" font-size="12">jellyfin…?</text>
+  <path d="M732 162 H652" stroke="#2e8b57" stroke-width="2.5" marker-end="url(#fv)"/>
+  <text x="692" y="152" text-anchor="middle" font-size="12" fill="#2e8b57">192.168.1.X</text>
+
+  <rect x="734" y="92" width="110" height="92" rx="12" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+  <text x="789" y="126" text-anchor="middle" font-weight="700" font-size="14">Pi-hole</text>
+  <text x="789" y="146" text-anchor="middle" font-size="12" fill="#5b6675">the directory</text>
+  <text x="789" y="162" text-anchor="middle" font-size="12" fill="#5b6675">(DNS)</text>
+
+  <path d="M844 138 H868" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
+  <rect x="872" y="92" width="104" height="92" rx="12" fill="#e7f3ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="924" y="126" text-anchor="middle" font-weight="700" font-size="14">Traefik</text>
+  <text x="924" y="146" text-anchor="middle" font-size="12" fill="#5b6675">points to</text>
+  <text x="924" y="162" text-anchor="middle" font-size="12" fill="#5b6675">Jellyfin</text>
+
+  <text x="750" y="214" text-anchor="middle" font-size="13"><tspan fill="#2e8b57" font-weight="700">✓</tspan> Une adresse facile pour chaque service</text>
+  <text x="750" y="236" text-anchor="middle" font-size="13"><tspan fill="#2e8b57" font-weight="700">✓</tspan> Connexion unique : un seul mot de passe</text>
+  <text x="750" y="258" text-anchor="middle" font-size="13"><tspan fill="#9aa3ae" font-weight="700">–</tspan> L'appareil doit utiliser le serveur comme DNS</text>
+
+  <text x="500" y="314" text-anchor="middle" font-size="12.5" fill="#5b6675">When in doubt: http://jollyrogerNN.local — the home page picks the right path for each device on its own.</text>
+</svg>
