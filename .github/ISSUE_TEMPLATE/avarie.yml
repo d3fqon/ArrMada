@@ -1,4 +1,4 @@
-name: 🐛 Une avarie (quelque chose ne marche pas)
+name: 🐛 Une avarie (quelque chose ne marche pas) / Damage (something doesn't work)
 description: Signaler un bug d'ArrMada / Report a bug
 labels: ["avarie"]
 body:
@@ -7,27 +7,27 @@ body:
       value: |
         Merci de prendre le temps de signaler le problème ! Les champs ci-dessous aident à le reproduire.
         ⚠️ **Ne collez jamais de mot de passe, clé VPN ou adresse personnelle** : relisez avant d'envoyer.
-        English is welcome too.
+        English is welcome too: thanks for taking the time! ⚠️ **Never paste a password, VPN key or personal address**: read it again before sending.
   - type: textarea
     id: quoi
     attributes:
-      label: Que se passe-t-il ?
-      description: Ce que vous avez fait, ce que vous attendiez, ce qui est arrivé à la place.
+      label: Que se passe-t-il ? / What happens?
+      description: Ce que vous avez fait, ce que vous attendiez, ce qui est arrivé à la place. / What you did, what you expected, what happened instead.
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Version d'ArrMada
-      description: Le nom de la version téléchargée (ex. v1.0.0), ou « code du dépôt » avec la date.
+      label: Version d'ArrMada / ArrMada version
+      description: Le nom de la version téléchargée (ex. v1.0.0), ou « code du dépôt » avec la date. / The downloaded version (e.g. v1.0.0), or « repository code » with the date.
   - type: input
     id: materiel
     attributes:
-      label: Matériel et système
-      description: Ex. mini PC Intel N100, 8 Go, Debian 13 à jour.
+      label: Matériel et système / Hardware and system
+      description: Ex. mini PC Intel N100, 8 Go, Debian 13 à jour. / E.g. Intel N100 mini PC, 8 GB, up-to-date Debian 13.
   - type: textarea
     id: diagnostic
     attributes:
-      label: Bilan de santé (facultatif mais très utile)
-      description: Sortie de la commande `arrmada-doctor` (en root), ou les dernières lignes affichées par le script (ou de /var/log/arrmada-reglages.log s'il a été lancé depuis la page Réglages). Relisez-la avant de la coller.
+      label: Bilan de santé (facultatif mais très utile) / Health check (optional but very useful)
+      description: Sortie de la commande `arrmada-doctor` (en root), ou les dernières lignes affichées par le script (ou de /var/log/arrmada-reglages.log s'il a été lancé depuis la page Réglages). Relisez-la avant de la coller. / Output of `arrmada-doctor` (as root), or the script's last lines; read it before pasting.
       render: text

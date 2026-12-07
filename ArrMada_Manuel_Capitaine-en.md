@@ -108,7 +108,7 @@ Table: ArrMada's crew
 
 A ship is like an iceberg: you only see the top. On **the deck**, the crew: the home page, the movies, the music, the books. In **the hold**, a small troop works day and night without ever asking for a break or for rum: it searches, downloads, sorts, subtitles, keeps watch and cleans up.
 
-![The ship in cross-section. At the top, what the crew sees; at the bottom, behind the scenes. In red, a movie's voyage: (1) requested in Seerr, (2) ordered by Radarr, (3) searched for by Prowlarr, (4) downloaded by qBittorrent under a neutral flag (VPN), (5) stored on the disk, (6) ready to watch in Jellyfin. Music and books follow the same path to Navidrome and Calibre-Web.](ArrMada_Documentation_images/navire-en-coupe.svg "The ship in cross-section: deck and hold")
+![The ship in cross-section. At the top, what the crew sees; at the bottom, behind the scenes. In red, a movie's voyage: (1) requested in Seerr, (2) ordered by Radarr, (3) searched for by Prowlarr, (4) downloaded by qBittorrent under a neutral flag (VPN), (5) stored on the disk, (6) ready to watch in Jellyfin. Music and books follow the same path to Navidrome and Calibre-Web.](ArrMada_Documentation_images/navire-en-coupe-en.svg "The ship in cross-section: deck and hold")
 
 To watch a movie, the crew only needs the deck: ask for it, go and make a coffee, and it shows up in Jellyfin. For anyone who wants to go down into the hold, chapter 2 gives the guided tour (2.1).
 
@@ -190,7 +190,7 @@ The crew manual deliberately stays simple. The details it leaves out:
 
 ### 2.1 Overview
 
-![Overview: the entry points, Traefik dispatching the web traffic, the three families of services (open access, behind Authentik, behind the VPN), the Pi-hole DNS and automatic maintenance.](ArrMada_Documentation_images/architecture.svg "ArrMada's architecture")
+![Overview: the entry points, Traefik dispatching the web traffic, the three families of services (open access, behind Authentik, behind the VPN), the Pi-hole DNS and automatic maintenance.](ArrMada_Documentation_images/architecture-en.svg "ArrMada's architecture")
 
 Four ideas are enough to understand the ship:
 
@@ -210,6 +210,8 @@ Table: List of services and their addresses
 | Jellyfin | http://jellyfin.jollyrogerNN.home | Movies, shows, live TV (Freebox) |
 | Seerr | http://seerr.jollyrogerNN.home | Movie and show requests |
 | Navidrome | http://navidrome.jollyrogerNN.home | Music and radio |
+| Plex *(optional)* | http://plex.jollyrogerNN.home | Movies and TV shows, with a plex.tv account (4.7) |
+| Airsonic *(optional)* | http://airsonic.jollyrogerNN.home | Music, classic interface (4.7) |
 | Calibre-Web | http://calibreweb.jollyrogerNN.home | Books |
 | Invidious | http://invidious.jollyrogerNN.home | YouTube without ads |
 | MeTube | http://metube.jollyrogerNN.home | Downloading a video or its music |
@@ -232,10 +234,10 @@ Table: Fallback addresses (without DNS)
 
 | Port | Service |
 |---|---|
-| 8096 | Jellyfin |
+| 8096 / 32400 | Jellyfin / Plex *(optional)* |
 | 8102 / 8103 / 8104 / 8105 | Navidrome / Calibre-Web / Invidious / Seerr |
 | 8106 / 8107 / 8108 / 8109 | MeTube / Radarr / Sonarr / Lidarr |
-| 8110 / 8111 / 8117 | Bindery / Bazarr / Prowlarr |
+| 8110 / 8111 / 8117 / 8118 | Bindery / Bazarr / Prowlarr / Airsonic *(optional)* |
 | 8112 / 8113 | Settings / Devices |
 | 8114 / 8115 / 8116 | Uptime Kuma / Portainer / Pi-hole |
 | 8080 | qBittorrent |
@@ -258,7 +260,7 @@ The full list of installed files is in appendix A.
 
 The script has more than 13,000 lines. No need to keep them in mind: you just need to know **in what order it works** and **where to look**. It reads from top to bottom, in 13 parts, each opened by a numbered banner (`# 6. SERVICE SYSTEMD UTILISATEUR`…); `grep -n '^# [0-9]' Projet_ArrMada_deploy-stack.sh` lists them.
 
-![The script in cross-section. In blue, it prepares the machine; in green, it writes the files and tasks; in red, it starts and sets up the apps; in grey, it checks and reports. The two biggest parts are the automatic tasks (6) and setting up the apps through their APIs (8).](ArrMada_Documentation_images/carte-script.svg "The script in cross-section")
+![The script in cross-section. In blue, it prepares the machine; in green, it writes the files and tasks; in red, it starts and sets up the apps; in grey, it checks and reports. The two biggest parts are the automatic tasks (6) and setting up the apps through their APIs (8).](ArrMada_Documentation_images/carte-script-en.svg "The script in cross-section")
 
 Table: The script's 13 parts, in the order they run
 
@@ -485,7 +487,7 @@ Table: Network and access settings
 
 **Why two kinds of addresses?** The server announces itself on the network under its name, `jollyrogerNN.local`: it works everywhere without any setting, but this mechanism only knows one name per machine. So each service also has its own `.home` address (`jellyfin.jollyrogerNN.home`…), which only the server's directory knows.
 
-![The server's DNS answers the services' names and leaves ads unanswered.](ArrMada_Documentation_images/dns-annuaire.svg "DNS, the ship's directory")
+![The server's DNS answers the services' names and leaves ads unanswered.](ArrMada_Documentation_images/dns-annuaire-en.svg "DNS, the ship's directory")
 
 Table: .local and .home addresses
 
@@ -496,7 +498,7 @@ Table: .local and .home addresses
 | Setting needed | **none** | the device must use the server as DNS (crew manual, 1) |
 | Single sign-on | no | **yes** |
 
-![On the left, the ship shouts its name on the quay: no setting, but only one name. On the right, the harbour directory gives each service's address: the device must consult it (DNS), and each service then has its own address.](ArrMada_Documentation_images/local-home.svg ".local or .home")
+![On the left, the ship shouts its name on the quay: no setting, but only one name. On the right, the harbour directory gives each service's address: the device must consult it (DNS), and each service then has its own address.](ArrMada_Documentation_images/local-home-en.svg ".local or .home")
 
 When in doubt, `http://jollyrogerNN.local`: the home page takes care of the rest.
 
@@ -704,6 +706,9 @@ Table: Music, profile and miscellaneous settings
 | *(not settable)* | — | Radarr names movies in French (`Title (year) - Bluray-1080p.mkv`); Sonarr files `Show (year)/Saison 01/Show - S01E05 - Title.mkv`. Set once: a choice made later is kept |
 | `NAVIDROME_RADIOS` | 13 stations (crew manual, 6) | Navidrome's radio stations, in the format `Name\|stream\|site\|logo` |
 | `INVIDIOUS_CHANNELS` | 8 channels (crew manual, 8) | YouTube channels followed on Invidious |
+| `LANGUE` | `fr` | Language of the presets: `fr` (French-speaking household) or `en` (English-speaking household). See below |
+| `PLEX` | `non` | Plex next to Jellyfin (`complement`) or in its place on the home page (`remplace`). See below |
+| `AIRSONIC` | `non` | Airsonic-Advanced next to Navidrome (`complement`) or in its place on the home page (`remplace`). See below |
 | `TV_FREEBOX` | `auto` | Live TV in Jellyfin if a Freebox is detected |
 | `BOUTON_ACCUEIL` | `true` | « Back to home » tab on the edge of the apps' pages (crew manual, 2), added by a small local Traefik module (`pavillon`), without JavaScript, on HTML pages only. Jellyfin also gets an « Accueil ArrMada » link in its menu (`jellyfin/lien-accueil.sh`). `false` = original pages |
 | `HOMER_LOGO` | `anime` | Home page logo: `anime` (flag in the wind, light animated image), `fixe` (still), or `anime-svg` (sharper when large, but CPU-hungry: avoid on an old PC or a TV) |
@@ -719,6 +724,60 @@ Table: Music, profile and miscellaneous settings
 | *(not settable)* | — | Jellyfin plays the **French audio track** when there is one, even if the file marks English as default; otherwise the original. Set once per account: an account switched back to the original keeps its choice |
 | `SOURDS_MALENTENDANTS` | `false` | French subtitles on every movie and episode (Bazarr), suited to the deaf and hard of hearing when they exist |
 | `OPENSUBTITLES_USER` / `_PASSWORD` | preset account | Free opensubtitles.com account, the best source of these subtitles |
+
+#### Language of the presets: the crew's flag
+
+ArrMada was born in France and is aimed first at French-speaking households: by default, everything is tuned for French audio. For an English-speaking crew, the `LANGUE` setting (Réglages page, Modes section, or the wizard's first question, which suggests English on its own when the browser is in English) switches the presets:
+
+Table: What LANGUE=en changes
+
+| Area | `fr` *(default)* | `en` |
+|---|---|---|
+| Movies and shows | « ArrMada VF » profile: French audio preferred (or required), subtitled original as a fallback for shows | « ArrMada » profile: quality only, any language (French-only and fallback options hidden) |
+| Playback (Jellyfin) | French track first, French subtitles | English track first, English subtitles |
+| Subtitles (Bazarr, deaf mode) | French | English |
+| Metadata and interfaces | Jellyfin, Seerr, Radarr, Calibre-Web, Navidrome, qBittorrent, Invidious, Plex in French | in English |
+| Starting selection | 13 French radios, French-speaking YouTube channels and authors, French classics (Gutenberg) | 11 British and American radios (BBC, NPR, KEXP…), English-speaking channels and authors, English classics |
+| Search sites | public French and English | public English |
+| Accounts and weather | « famille » profile, `Profil1`…, weather in Paris | « family » profile, `Profile1`…, weather hidden until a city is chosen |
+
+The **country** (Seerr and Invidious regions, Jellyfin metadata) is worked out from the machine's time zone: United Kingdom, Ireland, Canada, Australia… in English; Belgium, Switzerland or Quebec in French. ArrMada's own pages (home page, Réglages, wizard) always follow the browser's language; the script's log and commands stay in French.
+
+**Best chosen at installation.** Changing the language later applies to movies requested afterwards and to settings the script still manages; what is already there (movies, accounts, settings changed by hand) keeps its language.
+
+#### Plex and Airsonic: privateers as reinforcements
+
+Jellyfin and Navidrome are the **recommended** players, and the default ones: free software, no online account, and tuned down to the last detail by the script (profiles, parental control, Freebox TV, discoveries, lyrics, radios). For a family already used to other apps, two reinforcements can come aboard (Réglages page, Famille section, or the first-run wizard):
+
+- **Plex** next to Jellyfin, for movies and TV shows;
+- **Airsonic-Advanced** next to Navidrome, for music.
+
+Each has three positions:
+
+Table: The three positions of PLEX and AIRSONIC
+
+| Value | What changes |
+|---|---|
+| `non` *(default, recommended)* | Nothing: Jellyfin and Navidrome alone |
+| `complement` | One more card on the home page: everyone picks their player |
+| `remplace` | Its card takes the place of Jellyfin (or Navidrome) on the home page, which moves to the Administration page |
+
+**Replacing does not mean marooning.** Even with `remplace`, Jellyfin and Navidrome stay installed: Seerr, disk clean-up, Freebox TV, music discoveries, lyrics and tests rely on them. They become the engine room; the crew only sees the reinforcement. Both players read **the same files**, read-only: nothing is copied, nothing is moved.
+
+**Plex, the privateer with a letter of marque.** Plex Media Server is free but proprietary, and it only sails under the plex.tv flag:
+
+- a **plex.tv account** is required, for the captain and for each family member (Plex > Settings > Users > Manage Home);
+- hardware acceleration, downloads in the apps and playback away from home need a subscription (**Plex Pass**); the server works without it, using the processor;
+- access from the Internet through plex.tv stays **off**, as for all of ArrMada (7); Tailscale (3.7) remains the only gangway;
+- Plex is not behind single sign-on: its TV and phone apps could not get past the login page.
+
+First visit, to do **from home**: open **http://plex.jollyrogerNN.home/web** (or `http://192.168.1.X:32400/web`), sign in to your plex.tv account, then accept to « claim » the server. No browser at hand: get a code at https://plex.tv/claim (valid 4 minutes) and type `arrmada-plex lier claim-XXXX` (root). Within the next 10 minutes, `arrmada-plex` closes the account-free access opened for that first visit, then creates the **Films**, **Séries** (and **Films libres**) libraries in French. NAS folders (4.11) are added if they are mounted at that moment; a NAS plugged in later is added by hand (library > *Edit* > *Add folders*, under `/media/nas`). A library deleted in Plex is never re-created. Status: `arrmada-plex etat`.
+
+Plex does not know Seerr, but it does not matter: a requested movie shows up in Plex as in Jellyfin, as soon as Plex sees the file (it watches its folders live, and goes round again every hour).
+
+**Airsonic, the old sea dog.** Airsonic-Advanced is free software, like Navidrome, with a more classic interface, podcasts and the same « Subsonic » phone apps. It is heavier (Java, about 400 MB of memory) and moves more slowly. The script gives it the `admin` account with the common password and removes the original `admin`/`admin`, which Airsonic quietly kept valid. Each family member gets an account, as in Navidrome: username = password = name in lower case (`profil1`). Airsonic scans the music at start-up, then on its own schedule. Discoveries, lyrics, radios and AudioMuse mixes remain Navidrome's privilege.
+
+**Neither in the light version**: there is not enough memory (Jellyfin and Navidrome stay). Going back to `non` removes the container and its card; its data stays on disk (`/srv/containers/plex`, `/srv/containers/airsonic`) for a possible return. Backups keep their settings and accounts, but not their caches or pictures, which they rebuild on their own.
 
 ### 4.8 Family accounts
 
@@ -823,7 +882,7 @@ Three ways to add space or media, all settable on the Settings page, **🗄️ M
 
 Is the disk full? No need to replace it: add an **extra disk** to it. ArrMada merges it with the server's disk into one big hold. The apps only see **a single folder**, bigger: nothing else changes.
 
-![Three disks, one hold: new files first fill disk no. 1 up to its margin, then no. 2, then no. 3. The apps only see a single folder.](ArrMada_Documentation_images/cale-reunie.svg "The merged hold")
+![Three disks, one hold: new files first fill disk no. 1 up to its margin, then no. 2, then no. 3. The apps only see a single folder.](ArrMada_Documentation_images/cale-reunie-en.svg "The merged hold")
 
 **Adding a USB disk:**
 
@@ -943,7 +1002,7 @@ Within a quarter of an hour, `films-rangement` files the movies by genre, under 
 
 With downloads (`TELECHARGEMENTS`, 4.7), everything goes out through a VPN; without them, no VPN at all. Seen from outside, downloads come from another country, never from the house. If the VPN drops, nothing goes out: downloads wait. Provider and credentials: Settings page, **🔒 Downloads VPN** section.
 
-![Downloads leave the house through an encrypted tunnel and come out abroad, under the VPN's flag. If the tunnel drops, nothing goes out.](ArrMada_Documentation_images/vpn-pavillon.svg "The VPN, a flag of convenience")
+![Downloads leave the house through an encrypted tunnel and come out abroad, under the VPN's flag. If the tunnel drops, nothing goes out.](ArrMada_Documentation_images/vpn-pavillon-en.svg "The VPN, a flag of convenience")
 
 **The criterion that matters: port forwarding.** It opens an entrance door at the end of the tunnel, so that others can share with the server. Without it, torrents are slower. Only three providers offer it automatically:
 
@@ -1295,6 +1354,7 @@ Table: What the server contacts on the Internet
 | Apple Music, Deezer, Last.fm, ListenBrainz | artist photos and biographies (Navidrome) | empty `ND_AGENTS` |
 | YouTube | Invidious and MeTube | light version |
 | Wikidata, Wikimedia Commons, Internet Archive, Gutenberg | copyright-free works, at night | untick free works (Settings, Modes) |
+| plex.tv | Plex accounts, apps and metadata, if chosen | `PLEX=non` |
 | ntfy, Apprise, Open-Meteo, Tailscale, subtitles; ipinfo.io, ipify | only if they are set; address check during a test or a health check | the matching section of the Settings page |
 
 ## 8. Supporting the project
@@ -1321,6 +1381,7 @@ Table: Scheduled tasks installed by the script
 | `stack-status` | every minute | Home page status bar |
 | `appareils-scan` (root) | every minute | Sorting new devices (4.2) |
 | `vpn-voisins` | every minute | Plugs qBittorrent, Prowlarr, FlareSolverr and Bindery back onto the VPN if it restarted without them, restarts those (Gluetun included) stopped for no reason, then restarts the searches (6) |
+| `arrmada-plex` (root) | every 10 min, if Plex is chosen | Finishes setting up Plex once the server is linked to a plex.tv account: account-free access closed, libraries created (4.7) |
 | `vpn-debit` | every 30 min | VPN speed; another server if it is abnormally slow; port forwarding repaired, server list refreshed weekly (4.12) |
 | `prowlarr-rss` | every hour | Watch removed from Cloudflare-protected sites, to spare FlareSolverr (4.13) |
 | `arrmada-stockage-verif` (root) | every 2 min and at each USB connection | Extra disks and extra NAS (4.11) |
@@ -1471,7 +1532,7 @@ This manual's technical terms, in everyday words.
 - **HolyArrs is an app**: a single program, written in Go, replaces Sonarr, Radarr, Lidarr, Bazarr, Prowlarr and Seerr. It plugs into what you already have: downloader, Jellyfin or Plex, VPN.
 - **ArrMada is a complete ship**: a PC running Debian, a script, and the whole digital home set up in advance, with apps proven for years.
 
-![On the left, ArrMada: a single PC, everything set up by the script. On the right, HolyArrs: an app that plugs into what you already have; the dotted frames are yours to provide.](ArrMada_Documentation_images/arrmada-holyarrs.svg "ArrMada and HolyArrs")
+![On the left, ArrMada: a single PC, everything set up by the script. On the right, HolyArrs: an app that plugs into what you already have; the dotted frames are yours to provide.](ArrMada_Documentation_images/arrmada-holyarrs-en.svg "ArrMada and HolyArrs")
 
 Table: ArrMada and HolyArrs in short
 

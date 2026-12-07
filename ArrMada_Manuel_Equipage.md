@@ -167,6 +167,8 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 
 **La TV en direct (serveur derrière une Freebox).** Jellyfin propose aussi les chaînes gratuites de la TNT que diffuse la Freebox, avec le guide des programmes : rubrique **TV en direct**, onglets **Chaînes** et **Guide**. TF1, M6 et leurs chaînes sœurs n'y sont pas : Free ne les partage pas.
 
+**Et si l'accueil affiche Plex ?** Le capitaine peut ajouter **Plex**, une autre appli pour les mêmes films et séries, à côté de Jellyfin ou à sa place sur l'accueil. Il faut alors un compte gratuit sur plex.tv : le capitaine vous invite dans la « maison Plex », puis on se connecte avec ce compte, sur la carte Plex de l'accueil ou dans l'appli **Plex** de la télé ou du téléphone. Les films sont les mêmes : seule la façon de les regarder change.
+
 
 ## 5. Demander un film ou une série — Seerr
 
@@ -209,6 +211,8 @@ Bon à savoir :
   - sur **http://audiomuse.jollyrogerNN.home** (compte admin) : recherche en texte libre (« piano calme »), carte de la musique, réglages.
 
   Seulement sur un serveur assez puissant : sinon, ces fonctions n'apparaissent pas.
+
+**Et si l'accueil affiche Airsonic ?** Le capitaine peut ajouter **Airsonic**, une autre appli pour la même musique, à l'allure plus classique, avec des podcasts. Identifiant et mot de passe : les mêmes que pour Navidrome (votre profil en minuscules), et les mêmes applis « Subsonic » sur téléphone, avec l'adresse `http://airsonic.jollyrogerNN.home`. Découvertes, paroles et radios restent dans Navidrome.
 
 ## 7. Livres — Calibre-Web et Bindery
 

@@ -1,0 +1,212 @@
+<p align="center">
+  <img src="ArrMada_Documentation_images/logo.svg" alt="ArrMada logo" width="140">
+</p>
+
+<h1 align="center">ArrMada</h1>
+
+<p align="center">
+  <b>The whole family's media server, on a simple PC (even an old one), in a single script.</b><br>
+  Movies, shows, music, books and ad-free YouTube, with a single account.<br>
+  <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
+</p>
+
+<p align="center">
+  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
+  <a href="ArrMada_Manuel_Equipage-en.md">Crew manual</a> ·
+  <a href="ArrMada_Manuel_Capitaine-en.md">Captain's manual</a> ·
+  <a href="README.md">Français</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/d3fqon/ArrMada/releases/tag/v1.1.0"><img src="ArrMada_Documentation_images/video-presentation-en.jpg" alt="Watch the ArrMada presentation video (3 min)" width="780"></a><br>
+  <sub>▶️ <a href="https://github.com/d3fqon/ArrMada/releases/tag/v1.1.0">Watch the presentation (English version, attached to v1.1.0)</a> · <a href="https://youtu.be/8WuzMhPoxvo">French version on YouTube</a></sub>
+</p>
+
+---
+
+## ⚓ In a nutshell
+
+Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained media centre** for the home:
+
+- 🎬 **Jellyfin**: movies and shows on the TV, PC, tablet or phone, everyone with their own profile (Plex as an option);
+- 🙋 **Seerr**: ask for a movie, the ship fetches it, stores it and lets you know when it's ready;
+- 🎵 **Navidrome**: music and radio (Airsonic-Advanced as an option); 📚 **Calibre-Web**: books, online or on an e-reader;
+- 📺 **Invidious**: YouTube without ads or tracking; 🛡️ **Pi-hole**: fewer ads across the whole network;
+- 🔑 **One account** (Authentik) for everything, and a **mandatory VPN** for downloads;
+- 🔧 A **settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation.
+
+<p align="center">
+  <img src="ArrMada_Documentation_images/accueil.png" alt="The ArrMada home page" width="780">
+</p>
+
+Everything is installed and configured by **a single Bash script**, with nothing to edit inside it: a wizard opens in the browser on first run.
+
+## 🧭 What you need
+
+| | |
+|---|---|
+| 💻 Hardware | A PC with 4 GB of memory (8 recommended), connected to the Internet. Tested on a 2017 PC; an older one should do too. 64-bit ARM (Raspberry Pi 5…): untested. Its only limit, converting movies for devices that can't play them directly, is optional |
+| 🐧 System | Tested on **Debian 13**. Should also work on a close distribution such as Ubuntu and its derivatives, without guarantee |
+| 🏴‍☠️ VPN | Optional: without a VPN, the ship sails in free mode only |
+
+Chapter 3 of the [captain's manual](ArrMada_Manuel_Capitaine-en.md) helps you choose the hardware.
+
+### 🌍 French by default, English on request
+
+ArrMada was born in France and is aimed first at French-speaking households. For an English-speaking crew, the **first question of the wizard** switches the presets to English (it suggests it on its own when your browser is in English; you can also change it later on the settings page):
+
+- movies and shows in English or original audio (no French-audio profile), English subtitles, English metadata in Jellyfin, Seerr and Radarr, apps in English;
+- English-speaking radios (BBC, NPR, KEXP…), YouTube channels, followed authors, free classics (Project Gutenberg) and search sites;
+- the country (Seerr and Invidious regions, Jellyfin metadata) is worked out from the machine's time zone.
+
+The home page, the settings page, the wizard and the manuals speak both languages. The script's own messages, comments and commands stay in French.
+
+### 🏠 Home-made, with a French accent
+
+ArrMada started as a personal project: designed, built and tested for **personal use**, on a single server, at home. A lot of work went into making it useful to others (first-run wizard, English, automatic network detection…), but it keeps the accent of its home port: it was tuned **behind a Freebox**, a French ISP router that allows far more advanced settings than most.
+
+With another router the essentials work, but **some features are not guaranteed**:
+
+- **live TV** in Jellyfin, which uses the Freebox's multicast TV;
+- **network-wide ad blocking** and the **service addresses** (`jellyfin.jollyroger01.home`…) everywhere in the house: you need to be able to set the router's DNS, and not every router allows it.
+
+If your router is too locked down, a standard **retail router** plugged in behind it should get around its limits: it lets you set the DNS, and ad blocking and service addresses then work. Only live TV stays Freebox-only.
+
+## 🚀 Installation
+
+On the server, paste **this single line** into the terminal, then type the root password:
+
+```bash
+su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation. On Ubuntu, where root has no password, replace `su - -c` with `sudo bash -c`. The same line updates ArrMada later.
+
+The script then shows the address of a **wizard** to open from any computer in the house: choose the language, the sources (free works, downloads), the VPN if any, the family accounts… then the ship builds itself (15 to 30 minutes the first time). At the end, the home page is at `http://<machine-name>.local`.
+
+> 💡 To install by hand: download `ArrMada.tar.gz` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest), unpack it on the server and run `bash Projet_ArrMada_deploy-stack.sh` as root, from the unpacked folder.
+
+## 📖 The manuals
+
+- **[Crew manual](ArrMada_Manuel_Equipage-en.md)**: for the family, jargon-free. Watching a movie, requesting a show, listening to music…
+- **[Captain's manual](ArrMada_Manuel_Capitaine-en.md)**: for whoever installs and looks after the server. Architecture, settings, troubleshooting, security.
+
+Both also exist in French and as PDFs (in each release's archive).
+
+## 🗺️ How it's built
+
+<p align="center">
+  <img src=".github/readme/navire-en-coupe-en.svg" alt="The ship in cross-section: at the top what the crew sees, at the bottom behind the scenes; in red, a movie's voyage from the request to the sofa" width="780">
+</p>
+
+The ship in cross-section: at the top, what the crew sees; at the bottom, the hold, where everything happens on its own. In red, a movie's voyage: (1) requested in Seerr, (2) ordered by Radarr, (3) searched for by Prowlarr, (4) downloaded under a flag of convenience (VPN), (5) stored in the treasure, (6) ready to watch in Jellyfin.
+
+<details>
+<summary>🔧 For the curious: the technical plan</summary>
+<p align="center">
+  <img src=".github/readme/architecture-en.svg" alt="ArrMada architecture" width="780">
+</p>
+</details>
+
+Each service lives in its own container (**rootless Podman**: no application runs as root), behind **Traefik**, which routes the web addresses. Sensitive services go through **Authentik**; downloads only leave **through the VPN** (Gluetun): if the VPN drops, they stop instead of going out in the open.
+
+## ⚠️ Disclaimer
+
+ArrMada is an installation and organisation tool. It provides, hosts and indexes **no content**. Downloading or sharing a copyrighted work without its rights holders' permission is illegal in France and in most countries, VPN or not: everyone chooses what they ask their server for and bears sole responsibility for it. The software is provided « as is », without warranty.
+
+**Export and encryption.** ArrMada is published as open source and invents no cryptography: it installs public software (VPN, authentication) that uses standard algorithms. To our knowledge it therefore falls under the exemptions for publicly available software, in Europe as in the United States ([details in NOTICE](NOTICE)). Some countries restrict VPNs or encryption: comply with your local laws.
+
+## 🔭 On the horizon
+
+Nothing promised, just an idea on the captain's mind: a **version for an online server** (a rented VPS), for those who have no PC to leave running at home. Codename: **ArrMageddOn** ☄️ (*On* as in *Online*), the fleet leaving port for the open sea.
+
+⚠️ Meanwhile, the current version **must not be exposed to the Internet** (no port opened on the router, no as-is install on a VPS): its architecture and security were deliberately designed for the home, for technical and practical reasons. For remote access, the captain uses Tailscale (captain's manual, chapter 7). If you're interested, say so in the [discussions](https://github.com/d3fqon/ArrMada/discussions): it will help set the course.
+
+## 🦜 A bug, an idea, a question?
+
+ArrMada is written by a sysadmin with the help of Claude, not by a team of developers: **all feedback is precious**. English is welcome.
+
+- 🐛 Something doesn't work? [Open an issue](https://github.com/d3fqon/ArrMada/issues/new/choose) (attaching the output of `arrmada-doctor` (as root) helps a lot; check it contains no password).
+- 💬 An idea, a question, want to tell us about your setup? The [discussions](https://github.com/d3fqon/ArrMada/discussions) are there for that.
+- ⭐ Like the project? A star at the top of the page always pleases the captain.
+
+## ☕ Support the project
+
+ArrMada is free and will stay free. Behind every card on the home page are hundreds of hours of testing, sleepless nights and rum (in moderation). If it serves your crew well, a small gesture helps keep it alive.
+
+> 🔧 A hole in the hull smaller than a 2 € coin? Don't panic: a 2 € coin is exactly what plugs it, even once a month.
+
+<p align="center">
+  <a href="https://buymeacoffee.com/defqon"><b>☕ Buy Me a Coffee</b></a> ·
+  <a href="https://www.paypal.com/donate/?hosted_button_id=C5ERRN9JH3QXN"><b>💳 PayPal</b></a>
+</p>
+
+<div align="center">
+<table>
+  <tr><th>Bitcoin</th><th>Ethereum</th><th>Litecoin</th></tr>
+  <tr>
+    <td><img src="ArrMada_Documentation_images/qr-bitcoin.svg" alt="QR code Bitcoin" width="150"></td>
+    <td><img src="ArrMada_Documentation_images/qr-ethereum.svg" alt="QR code Ethereum" width="150"></td>
+    <td><img src="ArrMada_Documentation_images/qr-litecoin.svg" alt="QR code Litecoin" width="150"></td>
+  </tr>
+</table>
+</div>
+
+- **Bitcoin**: `bc1qx6p8rsvcfa3hp4z0y6qw6vfalyfz0lladenwvw`
+- **Ethereum**: `0x557c946aD0995565939f95C7087Ef885205F30a3`
+- **Litecoin**: `ltc1qgrkteme9v48c9fsgcrpqnhpcss94pfz4nr34te`
+
+No coins in your chest? A ⭐ on the repository, a reported bug or a word to a friend help just as much.
+
+## 📜 Licence
+
+At first, the captain had a soft spot for the [WTFPL](https://www.wtfpl.net/), the shortest and most candid licence in the world. A wink remains, with no official value whatsoever:
+
+> 🏴‍☠️ **BLACK FLAG LICENCE — « Do what you want with it, shipmate »**
+>
+> **Article 0.** Do what you want with this script: copy it, change it, share it, hoist it to the top of the mast.<br>
+> **Article 1.** The captain accepts no liability if your server sinks, your disk takes on water or the parrot repeats your password.<br>
+> **Article 2.** If it helped you, an « Arrr! » on the repository is always appreciated.
+
+But a flag that's too free lets anyone repaint the ship and sail off with it. The real licence, the one that counts before a judge (and a parrot), is therefore more serious:
+
+- The script and tools: **GNU GPL v3** ([LICENSE](LICENSE)), with [additional terms](NOTICE): a fork keeps the author's notice, shows « Based on ArrMada, created by d3fqon » with the project link, marks itself as a modified version and takes another name.
+- The manuals, diagrams and images: **CC BY-SA 4.0** ([LICENSE-DOCS](LICENSE-DOCS)).
+- The manuals' fonts: SIL OFL 1.1 ([details](ArrMada_Documentation_fonts/LICENSE-POLICES.txt)).
+
+### 🙏 The software on board
+
+ArrMada would be nothing without them. It contains **not a single line of their code**: at installation, it downloads each project's official image, which keeps **its own licence**. Thanks to their authors!
+
+<details>
+<summary>See the list and licences</summary>
+
+| Project | On board | Licence |
+|---|---|---|
+| [Homer](https://github.com/bastienwirtz/homer) | the home page | Apache-2.0 |
+| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | les icônes de the home page | Apache-2.0 |
+| [Jellyfin](https://github.com/jellyfin/jellyfin) | movies, shows, TV | GPL-2.0 |
+| [Plex Media Server](https://www.plex.tv/media-server-downloads/) *(optional)* | movies and shows, alternative player | proprietary (free) |
+| [Seerr](https://github.com/seerr-team/seerr) | movie and show requests | MIT |
+| [Radarr · Sonarr · Lidarr · Prowlarr](https://github.com/Radarr/Radarr) | the hold | GPL-3.0 |
+| [Bazarr](https://github.com/morpheus65535/bazarr) | subtitles | GPL-3.0 |
+| [Bindery](https://github.com/vavallee/bindery) | books | MIT |
+| [qBittorrent](https://github.com/qbittorrent/qBittorrent) | downloads | GPL-2.0+ / GPL-3.0+ |
+| [Gluetun](https://github.com/qdm12/gluetun) | VPN | MIT |
+| [Navidrome](https://github.com/navidrome/navidrome) | music | GPL-3.0 |
+| [Airsonic-Advanced](https://github.com/airsonic-advanced/airsonic-advanced) *(optional)* | music, alternative player | GPL-3.0 |
+| [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI) | automatic playlists | AGPL-3.0 |
+| [Calibre-Web Automated](https://github.com/crocodilestick/Calibre-Web-Automated) | book library | GPL-3.0 |
+| [Invidious](https://github.com/iv-org/invidious) | YouTube without ads | AGPL-3.0 |
+| [MeTube](https://github.com/alexta69/metube) | video downloads | AGPL-3.0 |
+| [Pi-hole](https://github.com/pi-hole/pi-hole) | ad blocking | EUPL-1.2 |
+| [Authentik](https://github.com/goauthentik/authentik) | single sign-on | MIT (partly) |
+| [Traefik](https://github.com/traefik/traefik) | address routing | MIT |
+| [Uptime Kuma](https://github.com/louislam/uptime-kuma) | monitoring | MIT |
+| [Portainer CE](https://github.com/portainer/portainer) | containers | Zlib |
+| [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | indexer skeleton key | MIT · GPL-3.0 |
+| [autobrr · cross-seed](https://github.com/autobrr/autobrr) | seeding | GPL-2.0 · Apache-2.0 |
+
+Plus Podman, Debian, PostgreSQL and Redis, and the home page icons taken from Dashboard Icons at installation time.
+
+</details>

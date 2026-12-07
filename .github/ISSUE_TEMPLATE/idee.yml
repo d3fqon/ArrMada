@@ -1,11 +1,11 @@
-name: 💡 Une idée pour le navire
+name: 💡 Une idée pour le navire / An idea for the ship
 description: Proposer une amélioration / Suggest an improvement
 labels: ["idée"]
 body:
   - type: textarea
     id: idee
     attributes:
-      label: Votre idée
-      description: Ce qui manque, ce qui serait plus simple, à qui ça servirait (la famille, le capitaine…).
+      label: Votre idée / Your idea
+      description: Ce qui manque, ce qui serait plus simple, à qui ça servirait (la famille, le capitaine…). / What is missing, what would be simpler, who it would help.
     validations:
       required: true

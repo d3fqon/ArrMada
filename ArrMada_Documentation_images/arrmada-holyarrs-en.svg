@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430">
+  <title>ArrMada delivers the whole ship, HolyArrs one app</title>
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6675"/>
+    </marker>
+  </defs>
+  <text x="30" y="36" font-size="19" font-weight="700">ArrMada delivers the whole ship, HolyArrs one app</text>
+
+  <!-- ArrMada -->
+  <text x="30" y="78" font-weight="700">ArrMada: the whole server, on a dedicated PC</text>
+  <rect x="30" y="92" width="450" height="520" rx="16" fill="#fbf6ec" stroke="#1b2430" stroke-width="2"/>
+  <g font-size="14">
+    <rect x="50" y="110" width="410" height="52" rx="10" fill="#fff" stroke="#5b6675"/>
+    <text x="66" y="132" font-weight="700">Access and firewall</text>
+    <text x="66" y="151" font-size="12.5" fill="#5b6675">single sign-on (Authentik), Tailscale, allowed devices</text>
+    <rect x="50" y="172" width="410" height="52" rx="10" fill="#fff" stroke="#5b6675"/>
+    <text x="66" y="194" font-weight="700">Ad blocker</text>
+    <text x="66" y="213" font-size="12.5" fill="#5b6675">Pi-hole, for every device in the house</text>
+    <rect x="50" y="234" width="410" height="52" rx="10" fill="#fff" stroke="#5b6675"/>
+    <text x="66" y="256" font-weight="700">Search and sorting</text>
+    <text x="66" y="275" font-size="12.5" fill="#5b6675">Sonarr, Radarr, Lidarr, Prowlarr, Seerr, Bindery</text>
+    <rect x="50" y="296" width="410" height="52" rx="10" fill="#e6edf5" stroke="#2c56c8"/>
+    <text x="66" y="318" font-weight="700" fill="#2c56c8">Downloads under a neutral flag</text>
+    <text x="66" y="337" font-size="12.5" fill="#5b6675">qBittorrent locked inside the VPN (Gluetun)</text>
+    <rect x="50" y="358" width="410" height="52" rx="10" fill="#fff" stroke="#5b6675"/>
+    <text x="66" y="380" font-weight="700">Playback</text>
+    <text x="66" y="399" font-size="12.5" fill="#5b6675">Jellyfin (and live TV), Navidrome, Calibre-Web</text>
+    <rect x="50" y="420" width="410" height="52" rx="10" fill="#fff" stroke="#5b6675"/>
+    <text x="66" y="442" font-weight="700">YouTube</text>
+    <text x="66" y="461" font-size="12.5" fill="#5b6675">Invidious without ads, MeTube to keep a video</text>
+    <rect x="50" y="482" width="410" height="52" rx="10" fill="#fff" stroke="#5b6675"/>
+    <text x="66" y="504" font-weight="700">Storage and clean-up</text>
+    <text x="66" y="523" font-size="12.5" fill="#5b6675">disk, USB and NAS merged; turkeys go first</text>
+    <rect x="50" y="544" width="410" height="52" rx="10" fill="#fff" stroke="#5b6675"/>
+    <text x="66" y="566" font-weight="700">Maintenance</text>
+    <text x="66" y="585" font-size="12.5" fill="#5b6675">watched updates, health check, alerts</text>
+  </g>
+
+  <!-- HolyArrs -->
+  <text x="530" y="78" font-weight="700">HolyArrs: one app, at your place</text>
+  <rect x="530" y="92" width="440" height="108" rx="16" fill="#e5f4e4" stroke="#2e8b57" stroke-width="2"/>
+  <text x="550" y="122" font-weight="700" fill="#2e8b57">HolyArrs</text>
+  <text x="550" y="146" font-size="13.5">A Go program that replaces Sonarr, Radarr,</text>
+  <text x="550" y="166" font-size="13.5">Lidarr, Bazarr, Prowlarr and Seerr</text>
+  <text x="550" y="187" font-size="12.5" fill="#5b6675">(music still under construction)</text>
+
+  <text x="572" y="232" font-size="13" fill="#5b6675">plugs into what you already have:</text>
+  <g fill="none" stroke="#5b6675" stroke-width="1.5">
+    <path d="M550 200V570"/>
+    <path d="M550 274H570" marker-end="url(#fl)"/>
+    <path d="M550 348H570" marker-end="url(#fl)"/>
+    <path d="M550 422H570" marker-end="url(#fl)"/>
+    <path d="M550 496H570" marker-end="url(#fl)"/>
+    <path d="M550 570H570" marker-end="url(#fl)"/>
+  </g>
+  <g font-size="14">
+    <rect x="574" y="248" width="396" height="52" rx="10" fill="#fff" stroke="#5b6675" stroke-dasharray="6 5"/>
+    <text x="590" y="270" font-weight="700">Downloader</text>
+    <text x="590" y="289" font-size="12.5" fill="#5b6675">qBittorrent, SABnzbd, Transmission…</text>
+    <rect x="574" y="322" width="396" height="52" rx="10" fill="#fff" stroke="#5b6675" stroke-dasharray="6 5"/>
+    <text x="590" y="344" font-weight="700">Player</text>
+    <text x="590" y="363" font-size="12.5" fill="#5b6675">Plex, Jellyfin or Emby</text>
+    <rect x="574" y="396" width="396" height="52" rx="10" fill="#fff" stroke="#5b6675" stroke-dasharray="6 5"/>
+    <text x="590" y="418" font-weight="700">Disks or NAS</text>
+    <text x="590" y="437" font-size="12.5" fill="#5b6675">a folder mounted in the container</text>
+    <rect x="574" y="470" width="396" height="52" rx="10" fill="#fff" stroke="#5b6675" stroke-dasharray="6 5"/>
+    <text x="590" y="492" font-weight="700">VPN, HTTPS, remote access</text>
+    <text x="590" y="511" font-size="12.5" fill="#5b6675">to install and set up yourself</text>
+    <rect x="574" y="544" width="396" height="52" rx="10" fill="#fff" stroke="#5b6675" stroke-dasharray="6 5"/>
+    <text x="590" y="566" font-weight="700">Movie metadata</text>
+    <text x="590" y="585" font-size="12.5" fill="#5b6675">server paid for by the author, by default</text>
+  </g>
+  <text x="750" y="626" text-anchor="middle" font-size="12" fill="#5b6675">dotted: bring your own</text>
+</svg>

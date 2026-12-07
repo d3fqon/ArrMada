@@ -81,7 +81,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # (seules la clé Tailscale et les adresses d'un NAS y sont, pour les régler sans ouvrir le script).
 REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
 [
- {"groupe": "Modes", "icone": "🧭", "resume": "téléchargements, œuvres libres, version complète ou légère", "options": [
+ {"groupe": "Modes", "icone": "🧭", "resume": "langue, téléchargements, œuvres libres, version complète ou légère", "options": [
+  {"cle": "LANGUE", "type": "choix", "label": "Langue des préréglages", "choix": [["fr", "Français : VF, radios, auteurs et chaînes francophones"], ["en", "English : audio anglais ou VO, radios, auteurs et chaînes anglophones"]], "aide": "Choisie à l'installation, elle règle d'office la langue des films et séries cherchés, des sous-titres, des fiches (Jellyfin, Seerr, Radarr), des applis et la sélection de départ (radios, chaînes YouTube, auteurs, livres libres, sites de recherche). Les pages d'ArrMada suivent, elles, la langue du navigateur. La changer plus tard vaut pour les prochains films et réglages : ceux déjà là gardent les leurs."},
   {"cle": "TELECHARGEMENTS", "type": "bool", "label": "Téléchargements d'œuvres protégées (torrents, VPN obligatoire)", "aide": "Films, séries, musique et livres demandés ou suivis, téléchargés par torrents, toujours à travers un VPN payant. Cumulable avec les œuvres libres. Décoché : ni VPN ni torrents (Radarr, Sonarr, Lidarr, Bindery, Seerr, qBittorrent… retirés, leurs données gardées) ; restent vos propres fichiers, le NAS et les œuvres libres. ⚖️ Télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal : vous seul êtes responsable de ce que vous demandez."},
   {"cle": "AUTO_DOWNLOAD", "type": "bool", "label": "Téléchargements automatiques", "aide": "Films à succès du moment, discographies des artistes suivis et livres des auteurs suivis. Désactivé : seul ce qui est demandé dans Seerr arrive.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "LIGHT_MODE", "type": "choix", "label": "Version de la stack", "choix": [["auto", "Automatique (selon la mémoire)"], ["false", "Complète"], ["true", "Légère (vieux PC, 4 Go)"]], "aide": "La version légère retire Authentik, Invidious et Uptime Kuma (~940 Mo de mémoire en moins).", "expert": true},
@@ -93,6 +94,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Comptes personnels (Jellyfin et Navidrome)", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "« Nom:type » séparés par des espaces (adulte, ado ou enfant). Ajouter un nom crée un compte ; en retirer un ne supprime rien."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
+  {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte en ligne, profils, contrôle parental et TV de la Freebox réglés d'office. Plex est propriétaire et demande un compte plex.tv ; l'accélération matérielle et la lecture hors de la maison sont payantes (Plex Pass). Jellyfin reste installé en coulisses (demandes, ménage du disque). À la première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
+  {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Non : Navidrome seul (conseillé)"], ["complement", "Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic-Advanced à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : plus léger, plus moderne, paroles, découvertes et radios réglées d'office. Airsonic-Advanced (interface classique, podcasts) est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste installé en coulisses (découvertes, ménage du disque)."},
   {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis."},
   {"cle": "INVIDIOUS_INSCRIPTIONS", "type": "bool", "label": "Inscriptions ouvertes sur Invidious (YouTube sans pub)", "aide": "Chacun peut s'y créer un compte pour ses abonnements. À décocher une fois les comptes de la famille créés."},
   {"cle": "PARTAGE_LIVRES", "type": "bool", "label": "Dossiers réseau « Livres » (déposer des livres) et « Bibliothèque » (les lire)", "aide": "Depuis un ordinateur : \\\\machine.local\\Livres (Windows) ou smb://machine.local/Livres (Mac, Linux), identifiant admin et le même mot de passe. Tout livre glissé dedans arrive seul dans la Bibliothèque de bord. « Bibliothèque », à la même adresse : tous les livres par genre puis auteur, en lecture seule."},
@@ -101,9 +104,9 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  ]},
  {"groupe": "Films et séries", "icone": "🎬", "resume": "téléchargements automatiques, qualité, VF", "options": [
   {"cle": "QUALITY_ALLOW_1080P", "type": "choix", "label": "Qualité des téléchargements", "choix": [["sd", "Qualité DVD, 480p-576p (~0,7-1,5 Go par film ; 720p à défaut)"], ["false", "720p (~1,5-4 Go par film ; 1080p à défaut)"], ["true", "Jusqu'à 1080p (~4-10 Go par film)"], ["auto", "1080p si le disque fait 1 To ou plus"]], "aide": "Jamais de 4K ni de copie filmée au cinéma. La qualité DVD suffit sur une télé moyenne, une tablette ou un téléphone.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "VF_ONLY", "type": "bool", "label": "Versions françaises uniquement", "aide": "VFF, TRUEFRENCH, MULTi… ; la VOSTFR est refusée.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "VF_ONLY", "type": "bool", "label": "Versions françaises uniquement", "aide": "VFF, TRUEFRENCH, MULTi… ; la VOSTFR est refusée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}]},
   {"cle": "QUALITE_SECOURS_1080P", "type": "bool", "label": "1080p si introuvable dans la qualité choisie", "aide": "Dernier recours (~4-10 Go par film), remplacé ensuite par la qualité choisie si elle sort. Désactivé : on attend, quitte à ne jamais rien télécharger.", "si": [{"QUALITY_ALLOW_1080P": ["sd", "false"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "Une série demandée qui n'a toujours aucun épisode en VF passe en VO avec sous-titres français (Bazarr), au lieu d'attendre des mois ou des années. Dès que la VF sort, elle remplace la VO d'elle-même.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "Une série demandée qui n'a toujours aucun épisode en VF passe en VO avec sous-titres français (Bazarr), au lieu d'attendre des mois ou des années. Dès que la VF sort, elle remplace la VO d'elle-même.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}]},
   {"cle": "SERIES_VO_JOURS", "type": "entier", "label": "… au bout de", "min": 1, "max": 365, "unite": "jours", "si": [{"TELECHARGEMENTS": ["true"], "SERIES_VO_SECOURS": ["true"]}], "expert": true},
   {"cle": "PREFER_HEVC", "lie": "QUALITY_ALLOW_1080P", "type": "bool", "label": "Préférer le HEVC (x265)", "aide": "~40 % de place en moins à qualité égale ; lu par tous les appareils récents.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "BLOCKBUSTERS_ENABLED", "type": "bool", "label": "Films à succès du moment", "aide": "Films populaires et très bien notés, ajoutés tout seuls. Désactivé : seulement les discographies et découvertes musicales.", "si": [{"AUTO_DOWNLOAD": ["true"], "TELECHARGEMENTS": ["true"]}]},
@@ -277,12 +280,15 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "Partage et ratio": {"groupe": "Sharing and ratio", "resume": "seeding on private trackers, cross-seeding, free torrents", "note": "A good ratio without cheating: everything counted was really sent. ⚠️ Never fake uploads (RatioMaster and the like): trackers spot it by cross-checking everyone's stats, and ban."},
   "Connexion Internet": {"groupe": "Internet connection", "resume": "give the house priority"},
   "Accès à distance": {"groupe": "Remote access", "resume": "Tailscale, away from home"},
-  "Modes": {"groupe": "Modes", "resume": "downloads, free works, full or light version"}
+  "Modes": {"groupe": "Modes", "resume": "language, downloads, free works, full or light version"}
  },
  "options": {
   "FAMILLE_MEMBRES": {"label": "Personal accounts (Jellyfin and Navidrome)", "aide": "« Name:type » separated by spaces (adulte = adult, ado = teen, enfant = child). Adding a name creates an account; removing one deletes nothing."},
   "JELLYFIN_PROFILES": {"label": "Shared Jellyfin profiles, no password", "aide": "Clickable cards on the Jellyfin home screen, no password. Separated by spaces. Empty = none."},
   "JELLYFIN_MUSIC": {"label": "Music in Jellyfin too", "aide": "By default, music has its own app (Navidrome)."},
+  "LANGUE": {"label": "Language of the presets", "aide": "Chosen at installation, it sets the language of the movies and shows searched for, of subtitles, of metadata (Jellyfin, Seerr, Radarr), of the apps, and the starting selection (radios, YouTube channels, authors, free books, search sites). ArrMada's own pages follow the browser's language. Changing it later applies to the next movies and settings: those already there keep theirs.", "choix": {"fr": "Français: French audio, radios, authors and channels", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
+  "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free software, no online account, profiles, parental control and Freebox TV set up for you. Plex is proprietary and needs a plex.tv account; hardware acceleration and playback away from home are paid (Plex Pass). Jellyfin stays installed behind the scenes (requests, disk clean-up). On the first visit to Plex: sign in to your plex.tv account and claim the server.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
+  "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: lighter, more modern, lyrics, discoveries and radios set up for you. Airsonic-Advanced (classic interface, podcasts) is heavier (~400 MB) and evolves slowly. Navidrome stays installed behind the scenes (discoveries, disk clean-up).", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
   "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too."},
   "INVIDIOUS_INSCRIPTIONS": {"label": "Open sign-ups on Invidious (YouTube without ads)", "aide": "Anyone can create an account there for their subscriptions. Untick once the family accounts exist."},
   "PARTAGE_LIVRES": {"label": "Network folders « Livres » (drop books in) and « Bibliothèque » (read them)", "aide": "From a computer: \\\\machine.local\\Livres (Windows) or smb://machine.local/Livres (Mac, Linux), user admin and the same password. Any book dropped in arrives in the ship's library on its own. « Bibliothèque », at the same address: every book by genre then author, read-only."},
@@ -435,6 +441,33 @@ fi
 ###############################################################################
 # 0. CONFIG — à vérifier/adapter avant exécution
 ###############################################################################
+# ── Langue des préréglages (page Réglages, Modes ; assistant de premier lancement). ArrMada vise d'abord les foyers
+# francophones : fr par défaut. en = foyer anglophone : films et séries en audio anglais ou en VO (plus de profil
+# « VF »), sous-titres anglais, fiches en anglais (Jellyfin, Seerr, Radarr), applis en anglais, radios, chaînes
+# YouTube, auteurs suivis, livres libres (Projet Gutenberg) et sites de recherche anglophones. Les pages d'ArrMada
+# (accueil, Réglages, assistant) suivent la langue du navigateur dans les deux cas ; le journal du script reste en
+# français. Pays (Seerr, Invidious, fiches Jellyfin) : déduit du fuseau horaire de la machine.
+LANGUE="${LANGUE:-fr}"; [[ "$LANGUE" =~ ^(fr|en)$ ]] || LANGUE=fr
+# Fuseau horaire : celui de la machine (réglé à l'installation de Debian), Europe/Paris à défaut.
+HOTE_TZ=$(timedatectl show -p Timezone --value 2>/dev/null) || HOTE_TZ=""
+[[ "$HOTE_TZ" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ ]] || HOTE_TZ=$(cat /etc/timezone 2>/dev/null) || HOTE_TZ=""
+[[ "$HOTE_TZ" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ && "$HOTE_TZ" != Etc/UTC ]] || HOTE_TZ=$([[ "$LANGUE" == en ]] && echo Europe/London || echo Europe/Paris)
+if [[ "$LANGUE" == en ]]; then
+  L_ISO2=en L_ISO3=eng L_ARR=1 L_RADARR_NOM=English   # codes de langue : ISO 639-1, 639-2 (Jellyfin), id *Arr
+  case "$HOTE_TZ" in
+    Europe/London|Europe/Belfast) L_PAYS=GB ;; Europe/Dublin) L_PAYS=IE ;; Australia/*) L_PAYS=AU ;;
+    Pacific/Auckland) L_PAYS=NZ ;; America/Toronto|America/Vancouver|America/Edmonton|America/Winnipeg|America/Halifax|America/St_Johns|America/Regina) L_PAYS=CA ;;
+    *) L_PAYS=US ;;
+  esac
+else
+  L_ISO2=fr L_ISO3=fre L_ARR=2 L_RADARR_NOM=French
+  case "$HOTE_TZ" in
+    Europe/Brussels) L_PAYS=BE ;; Europe/Zurich) L_PAYS=CH ;; Europe/Luxembourg) L_PAYS=LU ;;
+    America/Montreal|America/Toronto) L_PAYS=CA ;; *) L_PAYS=FR ;;
+  esac
+fi
+L_LOCALE="${L_ISO2}-${L_PAYS}"
+case "$L_LOCALE" in fr-CA) J_CULTURE="fr-CA" ;; fr-*) J_CULTURE="fr" ;; en-US|en-CA) J_CULTURE="en-US" ;; *) J_CULTURE="en-GB" ;; esac   # langues de Jellyfin
 # ── Interrupteurs principaux (surchargeables au lancement, ex. AUTO_DOWNLOAD=false DEMO_MODE=true ./Projet_ArrMada_deploy-stack.sh)
 # AUTO_DOWNLOAD : téléchargements automatiques, sans rien demander.
 #   true  = blockbusters du moment ajoutés seuls dans Radarr (réglages BLOCKBUSTERS_*) + discographies des artistes
@@ -792,7 +825,7 @@ ARR_PROFILE_ECONOME="ArrMada Économe"   # profil Radarr/Sonarr de QUOTA_ECONOME
 # Profils Jellyfin SANS mot de passe (cartes cliquables sur l'écran d'accueil,
 # zéro login). Plusieurs profils : séparés par des espaces. Le compte admin
 # (mot de passe = celui d'Authentik) est masqué de cet écran.
-JELLYFIN_PROFILES="${JELLYFIN_PROFILES-famille}"
+JELLYFIN_PROFILES="${JELLYFIN_PROFILES-$([[ "$LANGUE" == en ]] && echo family || echo famille)}"
 # Comptes PERSONNELS de la famille (en plus du profil partagé ci-dessus) : chacun retrouve dans Jellyfin SON « Reprendre »,
 # ses favoris et ce qu'il a déjà vu, et dans Navidrome SA musique, ses playlists et ses favoris (sinon tout le monde
 # écoute sous le même compte). « Nom:type », séparés par des espaces ; type = adulte, ado ou enfant. Défaut : la famille
@@ -805,15 +838,35 @@ JELLYFIN_PROFILES="${JELLYFIN_PROFILES-famille}"
 #   Le type ne sert qu'à leur conseiller la limite (ado : -12 ans ; enfant : tous publics à 9+).
 #   Navidrome : identifiant = mot de passe = nom en minuscules (profil1…) ; simple, c'est de la musique ; chacun peut le changer.
 #   Ces comptes n'apparaissent pas sur l'accueil Homer (seul le profil partagé y est rappelé) : voir la documentation.
-FAMILLE_MEMBRES="${FAMILLE_MEMBRES-Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant}"
+FAMILLE_MEMBRES="${FAMILLE_MEMBRES-$([[ "$LANGUE" == en ]] && echo "Profile1:adulte Profile2:adulte Profile3:ado Profile4:enfant" || echo "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant")}"
 # Bibliothèque « Musique » dans Jellyfin : désactivée par défaut, la musique a son appli dédiée (Navidrome, plus
 # pratique et compatible avec les applis Subsonic). true = Jellyfin montre aussi la musique (et Lidarr le prévient).
 JELLYFIN_MUSIC="${JELLYFIN_MUSIC:-false}"
+# Autres lecteurs, au choix (Réglages > Famille). Jellyfin et Navidrome restent CONSEILLÉS et installés dans tous les cas :
+# le reste du navire s'appuie sur eux (Seerr, ménage du disque, TV de la Freebox, découvertes, paroles, AudioMuse, tests).
+#   non (défaut) | complement = une carte de plus sur l'accueil | remplace = sa carte prend la place de Jellyfin (ou
+#   Navidrome) sur l'accueil, celui-ci passant dans l'Administration (« moteur » en coulisses). Mêmes fichiers, en
+#   lecture seule. Pas en version légère (mémoire). Revenir à « non » retire le conteneur ; ses données restent.
+# PLEX : Plex Media Server (logiciel propriétaire, gratuit). Un compte plex.tv est obligatoire ; l'accélération
+#   matérielle, le téléchargement hors ligne dans les applis et la lecture hors de la maison demandent un abonnement
+#   (Plex Pass ou « Remote Watch Pass »). Accès hors de la maison coupé (comme tout ArrMada : jamais exposé). Premier
+#   passage : ouvrir http://plex.<domaine> depuis la maison, se connecter à son compte plex.tv et « revendiquer » le
+#   serveur (ou : arrmada-plex lier CODE, code de https://plex.tv/claim) ; arrmada-plex crée ensuite seul les
+#   bibliothèques Films, Séries (et Films libres) en français et referme l'accès sans compte.
+PLEX="${PLEX:-non}"
+# AIRSONIC : Airsonic-Advanced, lecteur de musique libre (interface classique, podcasts, compatible avec les applis
+#   Subsonic). Plus lourd (Java, ~400 Mo) et développé plus lentement que Navidrome. Compte « admin » (mot de passe
+#   commun) et un compte par membre de la famille (identifiant = mot de passe = nom en minuscules, comme Navidrome).
+AIRSONIC="${AIRSONIC:-non}"
+[[ "$PLEX" =~ ^(non|complement|remplace)$ ]] || PLEX=non
+[[ "$AIRSONIC" =~ ^(non|complement|remplace)$ ]] || AIRSONIC=non
+PLEX_ACTIF=false; [[ "$PLEX" != non && "$LIGHT" != true ]] && PLEX_ACTIF=true
+AIRSONIC_ACTIF=false; [[ "$AIRSONIC" != non && "$LIGHT" != true ]] && AIRSONIC_ACTIF=true
 
 # Page Homer : ville de la météo (Open-Meteo, sans compte ; vide = pas de météo).
 # Le logo (cassette et os croisés, blanc sur noir façon Jolly Roger) est dessiné dans le script (SVG, section 4) :
 # aucun téléchargement. Il sert aussi de favicon et d'icône d'appli (téléphone, appli installée).
-WEATHER_CITY="${WEATHER_CITY-Paris}"
+WEATHER_CITY="${WEATHER_CITY-$([[ "$LANGUE" == en ]] || echo Paris)}"   # en : vide (météo masquée) tant qu'aucune ville n'est choisie
 
 # Qualité des téléchargements Radarr/Sonarr (profil "${ARR_PROFILE_NAME}", utilisé aussi par Seerr et les listes auto).
 # Jamais de 4K, Remux, image disque (DVD-R, BR-DISK) ni copie cinéma (CAM/TS).
@@ -832,6 +885,9 @@ QUALITE_SECOURS_1080P="${QUALITE_SECOURS_1080P:-true}"
 # refusé. VFF/TRUEFRENCH préférées à la VFQ (doublage québécois), qui reste acceptée faute de mieux.
 VF_ONLY="${VF_ONLY:-true}"
 ARR_PROFILE_NAME="ArrMada VF"
+# LANGUE=en : pas de VF à chercher. Profil « ArrMada » (qualité seule, toute langue), ni VF obligatoire, ni séries
+# repassées en VO (elles y sont déjà).
+[[ "$LANGUE" == en ]] && { VF_ONLY=false; SERIES_VO_SECOURS=false; ARR_PROFILE_NAME="ArrMada"; }
 # HEVC (x265) préféré quand une version existe : ~40 % de place (et de temps de téléchargement) en moins qu'en H.264 à
 # qualité égale. Tous les téléphones, TV, applis Jellyfin et navigateurs (Chrome/Edge sous Windows, macOS, Android ;
 # Safari) de moins de ~8 ans le lisent directement. Exception : Chrome/Firefox sous Linux, où Jellyfin convertit (version
@@ -886,6 +942,8 @@ LIDARR_ARTISTS="${LIDARR_ARTISTS-}"
 #   contemporains : toute l'œuvre cherchée, puis chaque nouveau livre à sa sortie ;
 #   grands classiques (plus de 300 œuvres chez OpenLibrary, rééditions et recueils compris : Hugo, Verne, Zola, Camus) :
 #   seulement les œuvres connues (profil Bindery « Classiques », beaucoup d'éditions), sinon des milliers de recherches.
+# LANGUE=en : les plus lus en anglais (contemporains, puis grands classiques).
+[[ "$LANGUE" == en ]] && BINDERY_AUTEURS="${BINDERY_AUTEURS-Stephen King|Agatha Christie|Colleen Hoover|Brandon Sanderson|Lee Child|John Grisham|James Patterson|Freida McFadden|Sally Rooney|Kazuo Ishiguro|Jane Austen|Charles Dickens|Mark Twain|Arthur Conan Doyle}"
 BINDERY_AUTEURS="${BINDERY_AUTEURS-Guillaume Musso|Mélissa Da Costa|Michel Bussi|Virginie Grimaldi|Franck Thilliez|Joël Dicker|Marc Levy|Morgane Moncomble|Pierre Lemaitre|Victor Hugo|Jules Verne|Émile Zola|Albert Camus|Annie Ernaux}"
 # Qualité de la musique (Lidarr, profils « ArrMada FLAC » et « ArrMada MP3 ») :
 #   flac : sans perte, qualité CD (FLAC/ALAC 16 bits, ~300-400 Mo par album) ; un MP3 320 est pris en attendant, puis
@@ -930,6 +988,20 @@ NAVIDROME_RADIOS=(
   "Rire et Chansons|https://streaming.nrjaudio.fm/ou8o8xgk7oiu|https://www.rireetchansons.fr/|https://www.rireetchansons.fr/uploads/assets/rire/icons/android-icon-192x192-20240319.png"
   "Rire et Chansons – Sketches|https://streaming.nrjaudio.fm/ou8oqegk7oiu|https://www.rireetchansons.fr/webradios/mur-des-radios/rire-et-chansons-sketches|https://players.nrjaudio.fm/live-metadata/player/img/player-files/rire/logos/173x173/RIRE-WR-Sketches.jpg"
 )
+# LANGUE=en : radios anglophones (Royaume-Uni et États-Unis), flux MP3 officiels vérifiés.
+[[ "$LANGUE" == en ]] && NAVIDROME_RADIOS=(
+  "BBC World Service|https://stream.live.vc.bbcmedia.co.uk/bbc_world_service|https://www.bbc.co.uk/worldserviceradio"
+  "NPR News|https://npr-ice.streamguys1.com/live.mp3|https://www.npr.org/"
+  "WNYC 93.9 FM|https://fm939.wnyc.org/wnycfm|https://www.wnyc.org/"
+  "KEXP 90.3 Seattle|https://kexp-mp3-128.streamguys1.com/kexp128.mp3|https://www.kexp.org/"
+  "Radio Paradise|https://stream.radioparadise.com/mp3-192|https://radioparadise.com/"
+  "Classic FM|https://media-ice.musicradio.com/ClassicFMMP3|https://www.classicfm.com/"
+  "Capital|https://media-ice.musicradio.com/CapitalMP3|https://www.capitalfm.com/"
+  "Heart London|https://media-ice.musicradio.com/HeartLondonMP3|https://www.heart.co.uk/"
+  "Smooth Radio|https://media-ice.musicradio.com/SmoothUKMP3|https://www.smoothradio.com/"
+  "Radio X|https://media-ice.musicradio.com/RadioXUKMP3|https://www.radiox.co.uk/"
+  "LBC|https://media-ice.musicradio.com/LBCUKMP3|https://www.lbc.co.uk/"
+)
 # Chaînes YouTube suivies par le compte « admin » d'Invidious (créé par le script, même mot de passe qu'Authentik) :
 # leur dernière vidéo s'affiche sur la page d'accueil d'Invidious (« Populaire ») pour tout le monde, connecté ou non.
 # Identifiant de chaîne (UC…, visible dans l'adresse de la chaîne sur Invidious) ; vide = aucune. Les abonnements
@@ -943,6 +1015,17 @@ INVIDIOUS_CHANNELS=(
   UCcziTK2NKeWtWQ6kB5tmQ8Q   # e-penser 2.0
   UCv88958LRDfndKV_Y7XmAnA   # Les Kassos - CANAL+
   UC1-myiFo9wGsPCcuEjNds_A   # Les Guignols - CANAL+
+)
+# LANGUE=en : chaînes anglophones (sciences, découvertes), et les mêmes groupes de metal, qui chantent en anglais.
+[[ "$LANGUE" == en ]] && INVIDIOUS_CHANNELS=(
+  UCaisXKBdNOYqGr2qOXCLchQ   # Iron Maiden
+  UCL25rDdQtKGs2r7a9rbuNYg   # Powerwolf
+  UCT9amsV69EwvjpTDLVqyewg   # Alestorm
+  UCsXVk37bltHxD1rDPwtNM8Q   # Kurzgesagt – In a Nutshell
+  UCHnyfMqiRRG1u-2MsSQLbXA   # Veritasium
+  UCY1kMZp36IQSyNx_9h4mpCg   # Mark Rober
+  UCBa659QWEk1AI4Tg--mrJ2A   # Tom Scott
+  UCsooa4yRKGN_zEE8iknghZA   # TED-Ed
 )
 # Inscriptions sur Invidious : ouvertes pour que chacun crée son compte (abonnements), à fermer ensuite (page Réglages,
 # Famille). Le compte « admin » existe toujours.
@@ -980,7 +1063,7 @@ PROWLARR_MAX_JOURS_ECHEC=14
 # automatique (prowlarr-filtre.jq) les écarte ou s'ils échouent au test d'ajout, et jamais retirés par l'entretien.
 # Les sites derrière Cloudflare (EZTV…) passent par FlareSolverr (conteneur flaresolverr, réseau du VPN). 1337x n'y
 # est pas : il refuse les adresses des VPN (403), même avec FlareSolverr. ext.to et OxTorrent n'ont plus de définition dans Prowlarr (ni dans Jackett) : impossible de les ajouter.
-PROWLARR_SITES_VOULUS="${PROWLARR_SITES_VOULUS-EZTV,LimeTorrents,YTS,Torrent9}"
+PROWLARR_SITES_VOULUS="${PROWLARR_SITES_VOULUS-EZTV,LimeTorrents,YTS,$([[ "$LANGUE" == en ]] && echo "The Pirate Bay" || echo Torrent9)}"
 # Trackers à compte, ajoutés seulement si remplis : C411 (privé, français, sur invitation : clé API sur
 # c411.org > Intégrations API) et RuTracker.org (compte gratuit, site russe).
 C411_API_KEY="${C411_API_KEY-}"
@@ -1174,6 +1257,8 @@ fi
 # Bazarr (sous-titres) : mode sourds et malentendants, ou séries passées en VO sous-titrée (SERIES_VO_SECOURS)
 BAZARR_ACTIF=false
 [[ "$SOURDS_MALENTENDANTS" == true || "$SERIES_VO_SECOURS" == true ]] && BAZARR_ACTIF=true
+[[ "$PLEX" != non && "$PLEX_ACTIF" != true ]] && warn "Plex non installé : la version légère n'a pas assez de mémoire (Jellyfin reste là)."
+[[ "$AIRSONIC" != non && "$AIRSONIC_ACTIF" != true ]] && warn "Airsonic-Advanced non installé : la version légère n'a pas assez de mémoire (Navidrome reste là)."
 # Partage et ratio : valeurs hors bornes ramenées aux valeurs par défaut ; cross-seed et autobrr (auto) seulement avec
 # au moins un tracker privé renseigné.
 [[ "$PARTAGE_PRIVE_JOURS" =~ ^[1-9][0-9]{0,2}$ ]] || PARTAGE_PRIVE_JOURS=14
@@ -1557,8 +1642,8 @@ try: EN = json.load(open(os.path.join(DOSSIER, "en.json"), encoding="utf-8"))   
 except (OSError, ValueError): EN = {}
 OPTS = {o["cle"]: o for g in SCHEMA for o in g["options"]}
 # Réglages que l'assistant peut écrire (les autres restent à la page Réglages) ; obligatoires : sans eux, pas de VPN
-CLES = ["VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD", "JELLYFIN_PROFILES", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN",
-        "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO",
+CLES = ["LANGUE", "VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD", "JELLYFIN_PROFILES", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN",
+        "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "PLEX", "AIRSONIC",
         "ALERTES_NTFY", "AUTO_DOWNLOAD", "BLOCKBUSTERS_ENABLED", "BLOCKBUSTERS_MIN_VOTES", "BLOCKBUSTERS_MIN_RATING",
         "LIDARR_ARTISTS", "BINDERY_AUTEURS", "DEMO_MODE", "CATALOGUE_LIBRE", "TELECHARGEMENTS", "LIGHT_MODE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]
 REQUIS = ["VPN_USER", "VPN_PASSWORD"]
@@ -1916,9 +2001,9 @@ const t = s => (en() && UI_EN[s]) || s;
 const couper = l => l.split(en() ? /:\s/ : " : ");   // « Nom : détail » (anglais : « Name: detail »)
 const ETAPES = [
   {id: "bienvenue"},
-  {id: "cap", icone: "🧭", titre: "Le cap : d'où vient la cargaison ?",
-   sous: "Deux sources, à cocher ensemble ou séparément. Dans tous les cas, vos propres fichiers (disques, NAS) sont aussi de la partie.",
-   cles: ["CATALOGUE_LIBRE", "TELECHARGEMENTS"]},
+  {id: "cap", icone: "🧭", titre: "Le cap : quelle langue, et d'où vient la cargaison ?",
+   sous: "D'abord la langue de l'équipage. Puis deux sources, à cocher ensemble ou séparément. Dans tous les cas, vos propres fichiers (disques, NAS) sont aussi de la partie.",
+   cles: ["LANGUE", "CATALOGUE_LIBRE", "TELECHARGEMENTS"]},
   {id: "vpn", icone: "🔒", titre: "Le VPN des téléchargements", si: () => vals.TELECHARGEMENTS === "true",
    sous: "Les téléchargements sortent uniquement par ce VPN, jamais par la connexion de la maison. Il faut un abonnement chez l'un de ces fournisseurs.",
    cles: ["VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD"]},
@@ -1931,7 +2016,7 @@ const ETAPES = [
      <ul class="liste"><li>🎬 <b>Jellyfin</b> : regarder les films et les séries ;</li>
      <li>🎵 <b>Navidrome</b> : écouter la musique${vals.TELECHARGEMENTS === "true" ? " ;</li>\n     <li>🙋 <b>Seerr</b> : demander un film ou une série qui manque, il arrive tout seul.</li>" : ".</li>"}</ul>
      Deux façons d'y entrer, à garder ensemble ou séparément :</div>`,
-   cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY"]},
+   cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY", "PLEX", "AIRSONIC"]},
   {id: "cargaison", icone: "🎬", titre: "La cargaison",
    sous: "Ce qui arrive tout seul dans les cales, et l'accès depuis l'extérieur.",
    cles: ["LIGHT_MODE", "DEMO_MODE", "AUTO_DOWNLOAD", "@FILMS", "LIDARR_ARTISTS", "BINDERY_AUTEURS", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]},
@@ -1939,8 +2024,8 @@ const ETAPES = [
   {id: "fin"}
 ];
 const ETAPES_EN = {
-  cap: {titre: "The course: where does the cargo come from?",
-    sous: "Two sources, to tick together or separately. Either way, your own files (disks, NAS) are part of the voyage too."},
+  cap: {titre: "The course: which language, and where does the cargo come from?",
+    sous: "First the crew's language. Then two sources, to tick together or separately. Either way, your own files (disks, NAS) are part of the voyage too."},
   vpn: {titre: "The downloads VPN",
     sous: "Downloads only go out through this VPN, never through the home connection. You need a subscription with one of these providers."},
   equipage: {titre: "The crew", sous: "The family accounts, the home-page weather and the alerts. Everything is optional and can be changed later."},
@@ -2001,9 +2086,9 @@ const AIDE_VPN = {
   VPN_PASSWORD: "Le mot de passe qui va avec cet identifiant. Il reste sur le serveur, lisible par l'administrateur seul."
 };
 const AIDE_VPN_EN = {
-  SOURDS_MALENTENDANTS: "For a deaf or hard-of-hearing family member: a French subtitle is fetched on its own for every movie and episode, preferably « SDH » (the dialogue, but also sounds, music and who is speaking), and it shows by default in Jellyfin, even with French audio. Adds one more app (Bazarr, ~200 MB of memory).",
+  SOURDS_MALENTENDANTS: "For a deaf or hard-of-hearing family member: a subtitle in the crew's language (French or English, see the first step) is fetched on its own for every movie and episode, preferably « SDH » (the dialogue, but also sounds, music and who is speaking), and it shows by default in Jellyfin, even with French audio. Adds one more app (Bazarr, ~200 MB of memory).",
   SOURDS_PROFILS_JELLYFIN: "The accounts that always see subtitles, separated by spaces (e.g. famille Profil3). Empty = everyone.",
-  OPENSUBTITLES_USER: "Optional: a free account on opensubtitles.com (not .org) gives many more French SDH subtitles (20 a day). Without an account, other free sources are used.",
+  OPENSUBTITLES_USER: "Optional: a free account on opensubtitles.com (not .org) gives many more SDH subtitles (20 a day). Without an account, other free sources are used.",
   FAMILLE_MEMBRES: "« Name:type » separated by spaces; type = adulte (adult), ado (teen) or enfant (child), to suggest the right parental control. Names can be changed later in the apps.",
   ALERTES_NTFY: "A secret name has been drawn at random for you. To get the server's alerts on your phone (failure, disk almost full…): install the free ntfy app (Android, iPhone), tap « + » and subscribe to this name. Empty = no alerts.",
   VPN_PROVIDER: "The account is bought on the provider's website: you just need the user name and password for the next step.",
@@ -2322,6 +2407,8 @@ function attendre() {
   } catch (_) { $("#carte").innerHTML = `<p>${t("Serveur injoignable : l'assistant est peut-être déjà terminé.")}</p>`; return; }
   traduireSchema();
   S.cles.forEach(k => vals[k] = (S.valeurs[k] || {}).v ?? "");
+  // Langue des préréglages jamais choisie : celle du navigateur (anglais -> préréglages anglais)
+  if ((S.valeurs.LANGUE || {}).defaut) vals.LANGUE = en() ? "en" : "fr";
   // Comptes : valeurs du script gardées pour le retour en arrière d'un interrupteur
   DEFAUT = {JELLYFIN_PROFILES: vals.JELLYFIN_PROFILES, FAMILLE_MEMBRES: vals.FAMILLE_MEMBRES};
   vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
@@ -2339,11 +2426,12 @@ function attendre() {
 </html>
 ASSISTANT_HTML_EOF
   # Valeurs proposées : celles du script (ou déjà enregistrées) ; un secret n'est jamais renvoyé, seulement « déjà là »
-  for k in VPN_PROVIDER VPN_USER VPN_PASSWORD JELLYFIN_PROFILES FAMILLE_MEMBRES SOURDS_MALENTENDANTS SOURDS_PROFILS_JELLYFIN \
-           OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY \
+  for k in LANGUE VPN_PROVIDER VPN_USER VPN_PASSWORD JELLYFIN_PROFILES FAMILLE_MEMBRES SOURDS_MALENTENDANTS SOURDS_PROFILS_JELLYFIN \
+           OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY PLEX AIRSONIC \
            AUTO_DOWNLOAD BLOCKBUSTERS_ENABLED BLOCKBUSTERS_MIN_VOTES BLOCKBUSTERS_MIN_RATING LIDARR_ARTISTS BINDERY_AUTEURS \
            DEMO_MODE CATALOGUE_LIBRE TELECHARGEMENTS LIGHT_MODE TAILSCALE_ENABLED TAILSCALE_AUTHKEY; do
     v=${!k-}; [[ "$v" == CHANGEME ]] && v=""
+    [[ "$k" == LANGUE && -z "${REGLAGES_SOURCE[LANGUE]:-}" ]] && v="?${v}"   # jamais choisie : suivre le navigateur
     printf '%s\t%s\n' "$k" "$v"
   done | python3 -I -c '
 import json, sys
@@ -2351,6 +2439,7 @@ schema = {o["cle"]: o for g in json.load(open(sys.argv[1], encoding="utf-8")) fo
 out = {}
 for l in sys.stdin.read().splitlines():
     k, _, v = l.partition("\t")
+    if k == "LANGUE" and v.startswith("?"): out[k] = {"v": v[1:], "defaut": True}; continue
     out[k] = {"v": "", "deja": v != ""} if schema.get(k, {}).get("type") == "secret" else {"v": v}
 json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "${dir}/schema.json" "${dir}/valeurs.json"
   ss -Hltn 'sport = :80' 2>/dev/null | grep -q . && port=8099   # port 80 déjà pris : un autre port
@@ -2990,7 +3079,7 @@ fi
 # 3. ARBORESCENCE & SECRETS
 ###############################################################################
 step "Création de l'arborescence ${BASE_DIR}..."
-mkdir -p "$BASE_DIR"/{bazarr,portainer,pihole/etc-pihole,pihole/etc-dnsmasq,homer,jellyfin/config,jellyfin/cache,navidrome,cwa,gluetun,qbittorrent/qBittorrent,sonarr,radarr,bindery/config,bindery/books,crossseed,autobrr,lidarr,prowlarr,uptimekuma,seerr,scripts,authentik/postgresql,authentik/redis,authentik/media,authentik/certs,invidious/db,audiomuse/db,appareils/app,appareils/demandes,reglages/demandes}
+mkdir -p "$BASE_DIR"/{plex,airsonic,bazarr,portainer,pihole/etc-pihole,pihole/etc-dnsmasq,homer,jellyfin/config,jellyfin/cache,navidrome,cwa,gluetun,qbittorrent/qBittorrent,sonarr,radarr,bindery/config,bindery/books,crossseed,autobrr,lidarr,prowlarr,uptimekuma,seerr,scripts,authentik/postgresql,authentik/redis,authentik/media,authentik/certs,invidious/db,audiomuse/db,appareils/app,appareils/demandes,reglages/demandes}
 # Interface web du pare-feu des appareils (service appareils-web, voir la commande « appareils » en section 1).
 cat > "${BASE_DIR}/appareils/app/app.py" <<'APPWEB_EOF'
 # Interface web de la commande « appareils » (Projet_ArrMada_deploy-stack.sh). Aucun droit sur la machine : elle lit etat.json et
@@ -4789,7 +4878,7 @@ ANCIEN_NOM=$(awk -F= '$1=="NODE_NAME"{print $2; exit}' "$ENV_FILE" 2>/dev/null) 
 [[ -n "$ANCIEN_NOM" ]] && log "Changement de pavillon : ${ANCIEN_NOM} devient ${NODE_NAME} (adresses *.${SSO_DOMAIN}, ${NODE_NAME}.local) : tout est mis à jour."
 cat > "$ENV_FILE" <<EOF
 NODE_NAME=${NODE_NAME}
-TZ=Europe/Paris
+TZ=${HOTE_TZ}
 PUID=${TARGET_UID}
 PGID=${TARGET_UID}
 MEDIA_ROOT=${MEDIA_ROOT}
@@ -5935,7 +6024,7 @@ WebUI\AuthSubnetWhitelistEnabled=true
 WebUI\AuthSubnetWhitelist=${LAN_SUBNET}, ${COMPOSE_SUBNET}, 127.0.0.1/32
 WebUI\LocalHostAuth=false
 Downloads\SavePath=/data/downloads
-General\Locale=fr
+General\Locale=${L_ISO2}
 
 [BitTorrent]
 Session\GlobalMaxRatio=1
@@ -6177,7 +6266,7 @@ ICOEOF
 fi
 cat > "${BASE_DIR}/homer/manifest.json" <<EOF
 {"name":"${DISPLAY_NAME}","short_name":"${PROJECT_NAME}","description":"Serveur multimédia","start_url":"../","scope":"../",
- "display":"standalone","background_color":"#000000","theme_color":"#000000","lang":"fr",
+ "display":"standalone","background_color":"#000000","theme_color":"#000000","lang":"${L_ISO2}",
  "icons":[{"src":"./icons/pwa-192x192.png","sizes":"192x192","type":"image/png"},
           {"src":"./icons/pwa-512x512.png","sizes":"512x512","type":"image/png"},
           {"src":"./icons/logo.svg","sizes":"any","type":"image/svg+xml"}]}
@@ -6209,7 +6298,9 @@ STICON
 PW="${AUTHENTIK_BOOTSTRAP_PASSWORD}"
 HOMER_ITEMS=$(cat <<EOF
 Multimédia|jellyfin|Jellyfin|jellyfin|fas fa-play-circle|http://jellyfin.${SSO_DOMAIN}|Films et séries|Films et séries (et TV si Freebox), comme un Netflix maison.
+Multimédia|plex|Plex|plex|fas fa-play-circle|http://plex.${SSO_DOMAIN}/web|Films et séries|Films et séries avec Plex (compte plex.tv).
 Multimédia|navidrome|Navidrome|navidrome|fas fa-music|http://navidrome.${SSO_DOMAIN}|Musique|Écouter de la musique, comme sur Spotify, et les radios en direct.
+Multimédia|airsonic|Airsonic|airsonic|fas fa-music|http://airsonic.${SSO_DOMAIN}|Musique|Écouter la musique avec Airsonic-Advanced.
 Multimédia|calibreweb|Calibre-Web|calibre-web|fas fa-book|http://calibreweb.${SSO_DOMAIN}|Livres|Lire des livres dans le navigateur ou sur une liseuse.
 Multimédia|invidious invidious-companion invidious-db|Invidious|invidious|fab fa-youtube|http://invidious.${SSO_DOMAIN}|YouTube|YouTube sans publicité ni compte Google.
 Multimédia|metube|MeTube|metube|fab fa-youtube|http://metube.${SSO_DOMAIN}|Télécharger|Télécharger une vidéo, ou seulement sa musique.
@@ -6238,6 +6329,18 @@ if [[ "$LIGHT" == true ]]; then
   HOMER_ITEMS=$(grep -vE '^[^|]*\|(authentik-server|invidious|uptimekuma)[ |]' <<<"$HOMER_ITEMS")
 fi
 [[ "$BAZARR_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|bazarr\|' <<<"$HOMER_ITEMS")
+# Autres lecteurs (PLEX, AIRSONIC) : carte seulement s'ils sont installés. « remplace » : leur carte prend la place de
+# Jellyfin (ou Navidrome) sur l'accueil ; celui-ci, toujours là en coulisses, passe dans l'Administration.
+[[ "$PLEX_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|plex\|' <<<"$HOMER_ITEMS")
+[[ "$AIRSONIC_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|airsonic\|' <<<"$HOMER_ITEMS")
+if [[ "$PLEX_ACTIF" == true && "$PLEX" == remplace ]]; then
+  HOMER_ITEMS=$(sed -E -e 's/^Multimédia\|jellyfin\|([^|]*\|[^|]*\|[^|]*\|[^|]*)\|Films et séries\|.*/Admin:Pilotage|jellyfin|\1|Moteur|Le moteur des films : demandes, ménage, TV en direct/' \
+    -e 's/(Pour demander un film ou une série : il arrive dans )Jellyfin\./\1Plex./' <<<"$HOMER_ITEMS")
+fi
+if [[ "$AIRSONIC_ACTIF" == true && "$AIRSONIC" == remplace ]]; then
+  HOMER_ITEMS=$(sed -E -e 's/^Multimédia\|navidrome\|([^|]*\|[^|]*\|[^|]*\|[^|]*)\|Musique\|.*/Admin:Pilotage|navidrome|\1|Moteur|Le moteur de la musique : découvertes, paroles, radios/' \
+    -e 's/(Ajouter un artiste : ses albums arrivent dans )Navidrome\./\1Airsonic./' <<<"$HOMER_ITEMS")
+fi
 [[ "$FREELEECH_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|autobrr\|' <<<"$HOMER_ITEMS")   # carte Bazarr : seulement s'il est installé
 # Sans téléchargements : pas de carte pour la chaîne torrent (ni de port de secours, dérivé de cette liste)
 [[ "$DL" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|(seerr|lidarr|bindery|radarr|sonarr|bazarr|prowlarr|qbittorrent)[ |]' <<<"$HOMER_ITEMS")
@@ -6249,7 +6352,7 @@ fi
 # connexion s'ouvrent directement (libre), les autres demandent la fenêtre du navigateur (admin + mot de passe commun).
 # Les en-têtes X-authentik-* envoyés par le navigateur sont effacés sur ces ports (personne ne peut s'en faire passer).
 # Le pare-feu les réserve, comme le reste, aux appareils de confiance (et à Tailscale).
-declare -A SECOURS_PORT=([jellyfin]=8096 [navidrome]=8102 [calibreweb]=8103 [invidious]=8104 [seerr]=8105 [metube]=8106
+declare -A SECOURS_PORT=([jellyfin]=8096 [plex]=32400 [airsonic]=8118 [navidrome]=8102 [calibreweb]=8103 [invidious]=8104 [seerr]=8105 [metube]=8106
   [radarr]=8107 [sonarr]=8108 [lidarr]=8109 [bindery]=8110 [bazarr]=8111 [reglages]=8112 [appareils]=8113 [kuma]=8114
   [portainer]=8115 [pihole]=8116 [prowlarr]=8117 [qbittorrent]=8080)
 # qBittorrent sur 8080 : il refuse une adresse dont le port n'est pas le sien (8080), et sa protection contre les
@@ -6257,7 +6360,7 @@ declare -A SECOURS_PORT=([jellyfin]=8096 [navidrome]=8102 [calibreweb]=8103 [inv
 # point d'entrée écoute sur 8119 (8080 y est déjà pris).
 declare -A SECOURS_INTERNE=([qbittorrent]=8119)
 # hote : l'appli n'accepte que son nom habituel (*Arr : « Invalid Hostname » ; Pi-hole : 403) -> Traefik le lui présente.
-declare -A SECOURS_MODE=([navidrome]=libre [calibreweb]=libre [invidious]=libre [seerr]=libre [portainer]=libre
+declare -A SECOURS_MODE=([navidrome]=libre [airsonic]=libre [calibreweb]=libre [invidious]=libre [seerr]=libre [portainer]=libre
   [reglages]=page [appareils]=page [pihole]=hote [radarr]=hote [sonarr]=hote [lidarr]=hote [prowlarr]=hote
   [bazarr]=hote)   # les autres : admin (fenêtre du navigateur)
 declare -A SECOURS_SVC=([kuma]=uptimekuma [reglages]=appareils [appareils]=appareils)   # service Traefik, si autre nom
@@ -6267,7 +6370,7 @@ while IFS='|' read -r _ _ _ _ _ _url _; do
   [[ "$_url" =~ ^http://([a-z0-9-]+)\.${SSO_DOMAIN//./\\.}(/.*)?$ ]] || continue
   _n=${BASH_REMATCH[1]}; _p=${SECOURS_PORT[$_n]:-}; [[ -n "$_p" ]] || continue
   SECOURS_URL[$_n]="http://${NODE_IP}:${_p}${BASH_REMATCH[2]}"; SECOURS_NORMAL[$_n]=$_url
-  [[ "$_n" == jellyfin ]] && continue   # Jellyfin : déjà joignable directement sur son port 8096
+  [[ "$_n" == jellyfin || "$_n" == plex ]] && continue   # Jellyfin, Plex : déjà joignables directement (ports 8096, 32400)
   case "${SECOURS_MODE[$_n]:-admin}" in
     libre) _mw="secours-propre@docker" ;;
     admin) _mw="secours-auth@docker,secours-propre@docker" ;;
@@ -6742,6 +6845,13 @@ T = {
  '"Premiers pas"': '"First steps"', '"Applis mobiles et liseuses"': '"Mobile apps and e-readers"', '"Bon à savoir"': '"Good to know"',
  # Cartes
  'Jellyfin – Films et séries': 'Jellyfin – Movies & TV', 'Navidrome – Musique': 'Navidrome – Music', 'Calibre-Web – Livres': 'Calibre-Web – Books',
+ 'Plex – Films et séries': 'Plex – Movies & TV', 'Airsonic – Musique': 'Airsonic – Music', 'Jellyfin – Moteur': 'Jellyfin – Engine', 'Navidrome – Moteur': 'Navidrome – Engine',
+ 'Films et séries avec Plex (compte plex.tv).': 'Movies and TV shows with Plex (plex.tv account).',
+ 'Écouter la musique avec Airsonic-Advanced.': 'Listen to music with Airsonic-Advanced.',
+ 'Le moteur des films : demandes, ménage, TV en direct': 'The movie engine: requests, clean-up, live TV',
+ 'Le moteur de la musique : découvertes, paroles, radios': 'The music engine: discoveries, lyrics, radios',
+ 'Pour demander un film ou une série : il arrive dans Plex.': 'Request a movie or a TV show: it arrives in Plex.',
+ 'Ajouter un artiste : ses albums arrivent dans Airsonic.': 'Add an artist: their albums arrive in Airsonic.',
  'MeTube – Télécharger': 'MeTube – Download', 'Seerr – Demandes': 'Seerr – Requests', 'Lidarr – Musique': 'Lidarr – Music',
  'Bindery – Livres': 'Bindery – Books', 'Radarr – Films': 'Radarr – Movies', 'Sonarr – Séries': 'Sonarr – TV shows',
  'Bazarr – Sous-titres': 'Bazarr – Subtitles', 'autobrr – Ratio': 'autobrr – Ratio', 'Réglages – Options': 'Settings – Options', 'Appareils – Réseau': 'Devices – Network',
@@ -7936,7 +8046,7 @@ __JELLYFIN_DRI__
       # Analyse de la bibliothèque toutes les 3 h en plus de la surveillance en direct, qui ne voit pas ce qui arrive
       # sur un partage réseau (musique d'un NAS : NAS_MUSIQUE). Rapide : seuls les fichiers changés sont relus.
       ND_SCANNER_SCHEDULE: "@every 3h"
-      ND_DEFAULTLANGUAGE: fr   # interface en français (navigateurs qui n'ont pas déjà choisi une langue)
+      ND_DEFAULTLANGUAGE: ${L_ISO2}   # langue de l'interface (LANGUE), pour les navigateurs qui n'en ont pas déjà choisi une
       # Thème par défaut : « AMusic », façon Apple Music (sombre, pochettes en grand, touches roses). Seulement pour les
       # navigateurs qui n'ont encore choisi aucun thème : un choix fait dans Navidrome (profil > Personnel) est gardé.
       ND_DEFAULTTHEME: "AMusic"
@@ -7948,6 +8058,61 @@ __JELLYFIN_DRI__
       ND_LYRICSPRIORITY: ".lrc,.txt,embedded,nd-lyrics"
     volumes:
       - ./navidrome:/data
+      - ${MEDIA_ROOT}/musique:/music:ro
+    networks: [media_net]
+
+  # [Plex] Lecteur Plex (PLEX, voir CONFIG) : retiré du compose s'il n'est pas choisi. Image officielle ; tourne comme
+  # [Plex] Jellyfin en root du conteneur (= ton utilisateur), mêmes dossiers en lecture seule. PAS derrière Authentik :
+  # [Plex] Plex a ses propres comptes (plex.tv) et ses applis TV/mobile ne savent pas passer une page de connexion web.
+  plex:
+    image: docker.io/plexinc/pms-docker:latest
+    container_name: plex
+    restart: unless-stopped
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.plex.rule: Host(`plex.${SSO_DOMAIN}`)
+      traefik.http.routers.plex.entrypoints: web
+      traefik.http.services.plex.loadbalancer.server.port: "32400"
+    environment:
+      TZ: ${TZ}
+      PLEX_UID: "0"
+      PLEX_GID: "0"
+      # Adresse donnée aux applis Plex (télé, téléphone) pour joindre le serveur à la maison, sans passer par Internet
+      ADVERTISE_IP: http://${NODE_IP}:32400/
+    ports:
+      - "32400:32400"   # applis Plex du réseau local
+__PLEX_DRI__
+    volumes:
+      - ./plex:/config
+      - ./plex/transcode:/transcode
+      - ${MEDIA_ROOT}:/media:ro
+    networks: [media_net]
+
+  # [Airsonic] Lecteur de musique Airsonic-Advanced (AIRSONIC, voir CONFIG) : retiré du compose s'il n'est pas choisi.
+  airsonic:
+    image: lscr.io/linuxserver/airsonic-advanced:latest
+    container_name: airsonic
+    restart: unless-stopped
+    cpu_shares: 512
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.airsonic.rule: Host(`airsonic.${SSO_DOMAIN}`)
+      traefik.http.routers.airsonic.entrypoints: web
+      traefik.http.routers.airsonic.middlewares: authentik@docker
+      # API Subsonic (/rest) hors SSO, comme Navidrome : les applis mobiles ne savent pas passer Authentik.
+      traefik.http.routers.airsonic-api.rule: Host(`airsonic.${SSO_DOMAIN}`) && PathPrefix(`/rest`)
+      traefik.http.routers.airsonic-api.entrypoints: web
+      traefik.http.routers.airsonic-api.priority: "100"
+      traefik.http.routers.airsonic-api.service: airsonic
+      traefik.http.services.airsonic.loadbalancer.server.port: "4040"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      # Dossier de musique créé d'office au 1er démarrage ; podcasts et playlists dans sa configuration
+      JAVA_OPTS: "-Dairsonic.defaultMusicFolder=/music -Dairsonic.defaultPodcastFolder=/config/podcasts -Dairsonic.defaultPlaylistFolder=/config/playlists -Dserver.forward-headers-strategy=native"
+    volumes:
+      - ./airsonic:/config
       - ${MEDIA_ROOT}/musique:/music:ro
     networks: [media_net]
 
@@ -8014,8 +8179,8 @@ __JELLYFIN_DRI__
         statistics_enabled: false
         registration_enabled: ${INVIDIOUS_INSCRIPTIONS}
         default_user_preferences:
-          locale: fr
-          region: FR
+          locale: ${L_ISO2}
+          region: ${L_PAYS}
           quality: dash
           quality_dash: auto
           dark_mode: auto
@@ -8137,7 +8302,7 @@ __JELLYFIN_DRI__
       traefik.http.services.audiomuse.loadbalancer.server.port: "8000"
     environment:
       SERVICE_TYPE: flask
-      TZ: Europe/Paris
+      TZ: ${TZ}
       POSTGRES_HOST: audiomuse-db
       POSTGRES_PORT: "5432"
       POSTGRES_DB: audiomusedb
@@ -8162,7 +8327,7 @@ __JELLYFIN_DRI__
     cpu_shares: 256   # analyse en tâche de fond : cède le processeur à Jellyfin et Navidrome
     environment:
       SERVICE_TYPE: worker
-      TZ: Europe/Paris
+      TZ: ${TZ}
       POSTGRES_HOST: audiomuse-db
       POSTGRES_PORT: "5432"
       POSTGRES_DB: audiomusedb
@@ -8641,7 +8806,7 @@ sed -i "s|__TARGET_UID__|${TARGET_UID}|g" "${BASE_DIR}/docker-compose.yml"
 # les applis qui ont une adresse de secours, sauf les pages Réglages et Appareils, qui ont déjà le leur ; plus
 # AudioMuse) et lien du menu Jellyfin (.local : marche dans les deux modes, et dans les applis Jellyfin).
 if [[ "$BOUTON_ACCUEIL" == true ]]; then
-  PAVILLON_SITES=$( { printf '%s\n' "${!SECOURS_PORT[@]}" audiomuse; } | grep -vxE 'reglages|appareils' | sort -u | paste -sd, -)
+  PAVILLON_SITES=$( { printf '%s\n' "${!SECOURS_PORT[@]}" audiomuse; } | grep -vxE 'reglages|appareils|plex' | sort -u | paste -sd, -)
   sed -i -e "s|__PAVILLON_WEB__|,pavillon@docker|" -e "s|__PAVILLON_SITES__|${PAVILLON_SITES}|" \
     -e "s|__LIEN_ACCUEIL__|{\"name\": \"Accueil ArrMada\", \"icon\": \"sailing\", \"url\": \"http://${NODE_NAME}.local/\"}|" \
     "${BASE_DIR}/docker-compose.yml"
@@ -8653,8 +8818,164 @@ fi
 [[ "$PASSE_CLOUDFLARE" == byparr ]] && sed -i 's|image: ghcr.io/flaresolverr/flaresolverr:latest|image: ghcr.io/thephaseless/byparr:latest|' "${BASE_DIR}/docker-compose.yml"
 if [[ -d /dev/dri ]]; then
   sed -i '/^__JELLYFIN_DRI__$/c\    devices:\n      - /dev/dri:/dev/dri\n    group_add:\n      - keep-groups' "${BASE_DIR}/docker-compose.yml"
+  sed -i '/^__PLEX_DRI__$/c\    devices:\n      - /dev/dri:/dev/dri\n    group_add:\n      - keep-groups' "${BASE_DIR}/docker-compose.yml"
 else
-  sed -i '/^__JELLYFIN_DRI__$/d' "${BASE_DIR}/docker-compose.yml"
+  sed -i '/^__JELLYFIN_DRI__$/d; /^__PLEX_DRI__$/d' "${BASE_DIR}/docker-compose.yml"
+fi
+# Autres lecteurs (PLEX, AIRSONIC) : blocs retirés du compose s'ils ne sont pas choisis (données gardées sur le disque)
+for _lecteur in plex:PLEX_ACTIF airsonic:AIRSONIC_ACTIF; do
+  _n=${_lecteur%%:*}; _v=${_lecteur#*:}
+  [[ "${!_v}" == true ]] && continue
+  awk -v svc="$_n" -v tag="[${_n^}]" '/^[a-z]/{skip=0} /^  [a-z0-9-]+:[ ]*$/{n=$1; sub(/:$/,"",n); skip=(n==svc)} index($0, "  # " tag)==1{next} !skip' \
+    "${BASE_DIR}/docker-compose.yml" > "${BASE_DIR}/docker-compose.yml.tmp" && mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
+done
+# Plex : réglages de départ, posés une seule fois (ensuite, ceux de Plex font foi ; il complète lui-même le fichier).
+#   - accès sans compte depuis la maison et le réseau des conteneurs, le temps de « revendiquer » le serveur à la
+#     première visite : arrmada-plex le referme dès que le serveur est relié à un compte plex.tv ;
+#   - accès hors de la maison coupé (ArrMada n'est jamais exposé sur Internet) ; nom du navire ;
+#   - analyse des dossiers en direct et toutes les heures (rien ne prévient Plex quand un film arrive).
+if [[ "$PLEX_ACTIF" == true ]]; then
+  _pp="${BASE_DIR}/plex/Library/Application Support/Plex Media Server"
+  mkdir -p "$_pp" "${BASE_DIR}/plex/transcode"
+  if [[ ! -s "${_pp}/Preferences.xml" ]]; then
+    _nets=$(for _c in "$LAN_SUBNET" "$COMPOSE_SUBNET"; do
+      python3 -I -c 'import ipaddress, sys; n = ipaddress.ip_network(sys.argv[1], strict=False); print(f"{n.network_address}/{n.netmask}")' "$_c"
+    done | paste -sd, -)
+    printf '<?xml version="1.0" encoding="utf-8"?>\n<Preferences allowedNetworks="%s" PublishServerOnPlexOnlineKey="0" FriendlyName="%s" ScheduledLibraryUpdatesEnabled="1" ScheduledLibraryUpdateInterval="3600" FSEventLibraryUpdatesEnabled="1" FSEventLibraryPartialScanEnabled="1" TranscoderTempDirectory="/transcode"/>\n' \
+      "$_nets" "$(html_esc "$DISPLAY_NAME")" > "${_pp}/Preferences.xml"
+    log "Plex : réglages de départ posés (à la première visite de http://plex.${SSO_DOMAIN} : se connecter à son compte plex.tv et revendiquer le serveur)."
+  fi
+fi
+# arrmada-plex : finit de régler Plex une fois le serveur relié à un compte plex.tv (voir l'en-tête du fichier généré).
+if [[ "$PLEX_ACTIF" == true ]]; then
+cat > /usr/local/sbin/arrmada-plex <<'PLEX_EOF'
+#!/usr/bin/env bash
+# arrmada-plex — finit de régler Plex (généré par @SCRIPT_NAME@ quand PLEX est choisi). À chaque passage du script et
+# toutes les 10 min (arrmada-plex.timer), tant qu'il reste quelque chose à faire :
+#   1. attend que le serveur soit relié à un compte plex.tv (première visite de http://plex.<domaine>, ou « lier ») ;
+#   2. referme l'accès sans compte, ouvert depuis la maison pour cette première visite (allowedNetworks) ;
+#   3. crée une seule fois les bibliothèques Films, Séries (et Films libres), en français, avec les dossiers du NAS
+#      s'ils sont montés à ce moment-là : une bibliothèque supprimée ensuite dans Plex n'est jamais recréée.
+#   arrmada-plex             règle ce qui reste à régler
+#   arrmada-plex lier CODE   relie le serveur au compte plex.tv du code (https://plex.tv/claim, valable 4 minutes)
+#   arrmada-plex etat        où on en est
+# Tout le corps est entre accolades : le script peut réécrire ce fichier pendant qu'il tourne.
+{
+set -uo pipefail
+PREFS="@BASE@/plex/Library/Application Support/Plex Media Server/Preferences.xml"
+FAIT=/var/lib/arrmada/plex-fait   # étapes déjà faites, une par ligne
+PMS=http://127.0.0.1:32400 U=@USER@ MEDIA=@MEDIA@ LIBRES=@LIBRES@ LANG_PLEX=@LANGPLEX@
+log() { echo "[arrmada-plex] $*"; }
+pref() { grep -o " $1=\"[^\"]*\"" "$PREFS" 2>/dev/null | head -n1 | cut -d'"' -f2; }
+fait() { grep -qxF "$1" "$FAIT" 2>/dev/null; }
+noter() { mkdir -p "${FAIT%/*}"; echo "$1" >> "$FAIT"; }
+up() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman "$@"; }
+uri() { jq -rn --arg v "$1" '$v|@uri'; }
+
+regler() {
+  local tok sections
+  curl -sf -m 5 -o /dev/null "${PMS}/identity" || { log "Plex ne répond pas encore (démarrage ?) : nouvel essai plus tard."; return 0; }
+  tok=$(pref PlexOnlineToken)
+  if [[ -z "$tok" ]]; then
+    log "En attente : ouvrir Plex depuis la maison, se connecter à son compte plex.tv et revendiquer le serveur (ou : arrmada-plex lier CODE)."
+    return 0
+  fi
+  P() { curl -sf -m 60 -X "$1" -H "X-Plex-Token: ${tok}" -H "Accept: application/json" "${PMS}$2"; }
+  if [[ -n "$(pref allowedNetworks)" ]]; then
+    P PUT "/:/prefs?allowedNetworks=" >/dev/null && log "Accès sans compte refermé : chacun entre avec son compte plex.tv." \
+      || log "Accès sans compte pas encore refermé (nouvel essai dans 10 min)."
+  fi
+  sections=$(P GET /library/sections) || { log "Bibliothèques illisibles : nouvel essai dans 10 min."; return 0; }
+  biblio() {   # $1 = repère, $2 = nom, $3 = type, $4 = agent, $5 = scanner, $6… = dossiers (dans le conteneur)
+    local d lieux="" vus=()
+    fait "biblio:$1" && return 0
+    [[ -d "${MEDIA}${6#/media}" ]] || return 0
+    for d in "${@:6}"; do   # dossier du NAS (lecture seule, arrmada-nas) : seulement s'il est monté à la création
+      [[ "$d" == "$6" ]] || findmnt -rn --mountpoint "${MEDIA}${d#/media}" >/dev/null 2>&1 || continue
+      lieux+="&location=$(uri "$d")"; vus+=("$d")
+    done
+    if ! jq -e --arg n "$2" '.MediaContainer.Directory[]? | select(.title == $n)' <<<"$sections" >/dev/null 2>&1; then
+      P POST "/library/sections?name=$(uri "$2")&type=$3&agent=$4&scanner=$(uri "$5")&language=${LANG_PLEX}${lieux}" >/dev/null \
+        || { log "Bibliothèque « $2 » non créée : nouvel essai dans 10 min."; return 0; }
+      log "Bibliothèque « $2 » créée (${vus[*]}), en français."
+    fi
+    noter "biblio:$1"
+  }
+  biblio films "Films" movie tv.plex.agents.movie "Plex Movie" /media/films /media/nas/films
+  biblio series "Séries" show tv.plex.agents.series "Plex TV Series" /media/series /media/nas/series
+  [[ "$LIBRES" == true ]] && biblio libres "Films libres" movie tv.plex.agents.movie "Plex Movie" /media/libres/films
+  return 0
+}
+
+lier() {
+  local code=${1:-} id tok
+  [[ "$code" =~ ^claim-[A-Za-z0-9_-]{8,}$ ]] || { log "Code attendu : claim-… (à prendre sur https://plex.tv/claim, valable 4 minutes)."; return 2; }
+  [[ -z "$(pref PlexOnlineToken)" ]] || { log "Le serveur est déjà relié à un compte plex.tv."; return 0; }
+  id=$(pref ProcessedMachineIdentifier)
+  [[ -n "$id" ]] || { log "Plex n'a pas encore fini son premier démarrage : réessayer dans une minute."; return 1; }
+  tok=$(curl -sf -m 30 -X POST -H "X-Plex-Client-Identifier: ${id}" -H "X-Plex-Product: Plex Media Server" -H "X-Plex-Version: 1.1" \
+    -H "X-Plex-Provides: server" -H "X-Plex-Platform: Linux" -H "X-Plex-Platform-Version: 1.0" -H "X-Plex-Device-Name: PlexMediaServer" \
+    -H "X-Plex-Device: Linux" "https://plex.tv/api/claim/exchange?token=${code}" | grep -o 'authToken="[^"]*"' | head -n1 | cut -d'"' -f2) || tok=""
+  [[ -n "$tok" ]] || { log "Code refusé par plex.tv (il ne vaut que 4 minutes : en reprendre un)."; return 1; }
+  up stop -t 30 plex >/dev/null 2>&1
+  if ! python3 -I - "$PREFS" "$tok" <<'PY'
+import sys, xml.etree.ElementTree as ET
+f, tok = sys.argv[1:3]
+t = ET.parse(f); t.getroot().set("PlexOnlineToken", tok)
+t.write(f, encoding="utf-8", xml_declaration=True)   # même fichier (propriétaire gardé)
+PY
+  then
+    log "Réglages de Plex illisibles : serveur non relié."; up start plex >/dev/null 2>&1; return 1
+  fi
+  up start plex >/dev/null 2>&1
+  log "Serveur relié au compte plex.tv."
+  for _ in $(seq 1 30); do curl -sf -m 5 -o /dev/null "${PMS}/identity" && break; sleep 3; done
+  regler
+}
+
+etat() {
+  local tok
+  curl -sf -m 5 -o /dev/null "${PMS}/identity" && log "Plex répond." || log "Plex ne répond pas."
+  tok=$(pref PlexOnlineToken)
+  if [[ -n "$tok" ]]; then log "Relié à un compte plex.tv."; else log "Pas encore relié à un compte plex.tv."; fi
+  if [[ -n "$(pref allowedNetworks)" ]]; then log "Accès sans compte depuis la maison : ouvert (se referme une fois le serveur relié)."
+  else log "Accès sans compte : fermé."; fi
+  [[ -n "$tok" ]] && curl -sf -m 20 -H "X-Plex-Token: ${tok}" -H "Accept: application/json" "${PMS}/library/sections" \
+    | jq -r '.MediaContainer.Directory[]? | "[arrmada-plex] Bibliothèque « \(.title) » : \([.Location[]?.path] | join(", "))"' 2>/dev/null
+  return 0
+}
+
+case "${1:-}" in
+  lier) lier "${2:-}"; exit $? ;;
+  etat) etat ;;
+  *)    regler ;;
+esac
+exit 0
+}
+PLEX_EOF
+sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@BASE@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@MEDIA@|${MEDIA_ROOT}|; s|@LIBRES@|${CATALOGUE_LIBRE}|; s|@LANGPLEX@|${L_LOCALE}|" /usr/local/sbin/arrmada-plex
+chmod 755 /usr/local/sbin/arrmada-plex
+cat > /etc/systemd/system/arrmada-plex.service <<PLEXSVC_EOF
+[Unit]
+Description=${DISPLAY_NAME} : fin des réglages de Plex
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-plex
+Nice=10
+PLEXSVC_EOF
+cat > /etc/systemd/system/arrmada-plex.timer <<'PLEXTIMER_EOF'
+[Unit]
+Description=Plex : fin des réglages une fois le serveur relié à un compte plex.tv (toutes les 10 min)
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+[Install]
+WantedBy=timers.target
+PLEXTIMER_EOF
+systemctl daemon-reload
+systemctl enable --now arrmada-plex.timer >/dev/null 2>&1 || warn "Plex : fin des réglages toutes les 10 min non activée (arrmada-plex.timer)."
+else
+  systemctl disable --now arrmada-plex.timer >/dev/null 2>&1 || true
 fi
 # Ni mode sourds et malentendants, ni séries en VO sous-titrée : pas de Bazarr (bloc de service retiré du compose)
 if [[ "$BAZARR_ACTIF" != true ]]; then
@@ -9380,7 +9701,11 @@ for c in /etc/stack-appareils.txt "$MEDIA/livres" "$SCRIPTS_DIR"/Projet_ArrMada_
 exclus=(--exclude-caches --exclude '*.log' --exclude '*.log.[0-9]*' --exclude "$BASE/*/logs" --exclude "$BASE/*/log"
   --exclude "$BASE/*/Backups" --exclude "$BASE/*/backups" --exclude "$BASE/jellyfin/cache" --exclude "$BASE/jellyfin/config/transcodes"
   --exclude "$BASE/navidrome/cache" --exclude "$BASE/navidrome/artwork" --exclude "$BASE/scripts/maj/sauvegardes"
-  --exclude "$BASE/*/MediaCover" --exclude /var/lib/arrmada/sauvegarde.json)
+  --exclude "$BASE/*/MediaCover" --exclude /var/lib/arrmada/sauvegarde.json
+  --exclude "$BASE/plex/transcode" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Cache"
+  --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Metadata" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Media"
+  --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Codecs" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Crash Reports"
+  --exclude "$BASE/airsonic/transcode" --exclude "$BASE/airsonic/lucene*")   # Plex, Airsonic : caches et images, refaits seuls
 
 # Applis figées pendant la copie (podman pause : comme une photo, elles reprennent où elles en étaient) : bases de
 # données cohérentes sans rien arrêter. Jellyfin n'est pas figé si quelqu'un regarde quelque chose.
@@ -10081,11 +10406,14 @@ step "Entretien hebdomadaire des indexeurs Prowlarr (nouveaux sites ajoutés, si
 # une catégorie films/séries/musique/livres, sans sites adultes/anime/étrangers (qui noient les résultats).
 cat > "${BASE_DIR}/scripts/prowlarr-filtre.jq" <<'JQ'
 .[] | select(.privacy == "public")
-    | select((.language // "") | test("^(en|fr)"))
+    | select((.language // "") | test("^(__LANGUES__)"))
     | select(any(.capabilities.categories[]?.id; (. >= 2000 and . < 4000) or (. >= 5000 and . < 6000) or (. >= 7000 and . < 8000)))
     | select(((.name // "") + " " + (.description // "")) | test("porn|xxx|adult|hentai|jav|sex|erotic|anime|manga|chinese|russian|japan|horriblesubs|nyaa"; "i") | not)
     | select(any(.capabilities.categories[]?.name; test("anime"; "i")) | not)
 JQ
+# Langue des sites retenus : français et anglais (LANGUE=fr : beaucoup de VF sur les sites anglais aussi, en MULTi),
+# ou anglais seul (LANGUE=en)
+sed -i "s/__LANGUES__/$([[ "$LANGUE" == en ]] && echo en || echo 'en|fr')/" "${BASE_DIR}/scripts/prowlarr-filtre.jq"
 cat > "${BASE_DIR}/scripts/prowlarr-entretien.sh" <<'PROWLARRSCRIPT'
 #!/usr/bin/env bash
 # Généré par __SCRIPT__ : entretien hebdomadaire de la liste d'indexeurs Prowlarr. Lancé par prowlarr-entretien.timer ;
@@ -10781,7 +11109,7 @@ def catalogue_films():
     for b in jlire(url, 180)["results"]["bindings"]:
         q = b["f"]["value"].rsplit("/", 1)[1]
         v = lambda k: b.get(k, {}).get("value", "")
-        f = films.setdefault(q, {"q": q, "titre": v("fr") or v("en"), "annee": v("annee"), "tmdb": v("tmdb"), "commons": "", "ia": []})
+        f = films.setdefault(q, {"q": q, "titre": (v("fr") or v("en")) if "__L__" == "fr" else (v("en") or v("fr")), "annee": v("annee"), "tmdb": v("tmdb"), "commons": "", "ia": []})
         if v("video") and not f["commons"]: f["commons"] = urllib.parse.unquote(v("video").rsplit("/", 1)[1])
         if v("ia") and v("ia") not in f["ia"]: f["ia"].append(v("ia"))
     return [f for f in films.values() if f["titre"] and not re.fullmatch(r"Q\d+", f["titre"])]
@@ -10902,7 +11230,7 @@ def ajouter_albums(e):
 
 # --- Livres (Projet Gutenberg, en français) ---------------------------------------------------------------------
 def ajouter_livres(e):
-    n, url = 0, "https://gutendex.com/books/?languages=fr&sort=popular&mime_type=application%2Fepub"
+    n, url = 0, "https://gutendex.com/books/?languages=__L__&sort=popular&mime_type=application%2Fepub"
     while url and n < PAR_PASSAGE["livres"]:
         try: r = jlire(url, 120)
         except Exception as x: log(f"Livres : Gutendex injoignable ({x})."); return
@@ -10974,7 +11302,7 @@ if __name__ == "__main__":
     main()
 CATLIB_EOF
 _cl_seuil=$(( CLEANUP_THRESHOLD_PERCENT - 10 )); (( _cl_seuil < 50 )) && _cl_seuil=50
-sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__MEDIA__|${MEDIA_ROOT}|; s|__BASE__|${BASE_DIR}|; s|__GO__|${CATALOGUE_LIBRE_GO}|; s|__SEUIL__|${_cl_seuil}|" "${BASE_DIR}/scripts/catalogue-libre.py"
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__MEDIA__|${MEDIA_ROOT}|; s|__BASE__|${BASE_DIR}|; s|__GO__|${CATALOGUE_LIBRE_GO}|; s|__SEUIL__|${_cl_seuil}|; s|__L__|${L_ISO2}|g" "${BASE_DIR}/scripts/catalogue-libre.py"
 chmod +x "${BASE_DIR}/scripts/catalogue-libre.py"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/catalogue-libre.py"
 cat > "${USER_SYSTEMD_DIR}/catalogue-libre.service" <<EOF
@@ -12234,7 +12562,7 @@ STATUSSCRIPT
 WEATHER_LAT="" WEATHER_LON="" WEATHER_NAME="$WEATHER_CITY"
 if [[ -n "$WEATHER_CITY" ]]; then
   read -r WEATHER_LAT WEATHER_LON < <(curl -sf -m 10 -G "https://geocoding-api.open-meteo.com/v1/search" \
-    --data-urlencode "name=${WEATHER_CITY}" --data-urlencode "count=1" --data-urlencode "language=fr" \
+    --data-urlencode "name=${WEATHER_CITY}" --data-urlencode "count=1" --data-urlencode "language=${L_ISO2}" \
     | jq -r '.results[0] | "\(.latitude) \(.longitude)"' 2>/dev/null) || true
   [[ "$WEATHER_LAT" =~ ^-?[0-9.]+$ ]] || { WEATHER_LAT="" WEATHER_LON=""; warn "Météo : ville « ${WEATHER_CITY} » introuvable (Open-Meteo) — météo masquée dans Homer."; }
 fi
@@ -12787,7 +13115,7 @@ free_orphaned_port() {
   return 0
 }
 log "Vérification des ports (nettoyage des process orphelins d'un éventuel arrêt forcé précédent)..."
-for p in 53 80 443 8096 9000 9100 9696 8787 8989 7878 8686; do free_orphaned_port "$p"; done   # ports publiés sur l'hôte par le compose
+for p in 53 80 443 8096 32400 9000 9100 9696 8787 8989 7878 8686; do free_orphaned_port "$p"; done   # ports publiés sur l'hôte par le compose
 
 step "Pré-téléchargement des images (pour que le 'up -d' qui suit soit quasi instantané et ne grignote pas la fenêtre de 5 min du bootstrap Portainer)..."
 pull_cmd="cd ${BASE_DIR} && XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER") podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml pull"
@@ -13566,10 +13894,10 @@ arr_rangement() {
   [[ -e "$fait" ]] && return 0
   wait_for_port 7878 "Radarr" || return 0
   wait_for_port 8989 "Sonarr" || return 0
-  fr=$(curl -sf -m 15 -H "X-Api-Key: ${RADARR_API_KEY}" "${R}/language" | jq -r '[.[] | select(.name == "French")][0].id // empty') || fr=""
+  fr=$(curl -sf -m 15 -H "X-Api-Key: ${RADARR_API_KEY}" "${R}/language" | jq -r '[.[] | select(.name == $n)][0].id // empty' --arg n "$L_RADARR_NOM") || fr=""
   j=$(curl -sf -m 15 -H "X-Api-Key: ${RADARR_API_KEY}" "${R}/config/ui") && [[ -n "$fr" ]] \
     && api_call PUT "${R}/config/ui/$(jq -r '.id' <<<"$j")" "$RADARR_API_KEY" "$(jq -c --argjson l "$fr" '.movieInfoLanguage = $l' <<<"$j")" \
-    || warn "Radarr : infos des films non passées en français (${API_ERR:-langue introuvable})."
+    || warn "Radarr : infos des films non passées en ${L_RADARR_NOM} (${API_ERR:-langue introuvable})."
   j=$(curl -sf -m 15 -H "X-Api-Key: ${RADARR_API_KEY}" "${R}/config/naming") || { warn "Radarr : nommage illisible — fichiers non renommés."; return 0; }
   api_call PUT "${R}/config/naming/$(jq -r '.id' <<<"$j")" "$RADARR_API_KEY" "$(jq -c '.renameMovies = true
       | .movieFolderFormat = "{Movie Title:FR} ({Release Year})"
@@ -13690,6 +14018,124 @@ ct_ip() { user_podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddres
 netns_curl() {
   # curl lancé DANS le réseau rootless des conteneurs : joint les services sans port publié (Seerr, Navidrome...)
   user_podman unshare --rootless-netns curl "$@"
+}
+
+airsonic_provision() {
+  # Airsonic-Advanced (AIRSONIC) : compte « admin » au mot de passe commun, puis un compte par membre de la famille
+  # (identifiant = mot de passe = nom en minuscules, comme Navidrome ; un compte renommé n'est jamais recréé).
+  # Airsonic crée admin/admin au 1er démarrage et GARDE chaque ancien mot de passe valable quand on en pose un nouveau :
+  # le petit programme ci-dessous passe par sa page « Identifiants » pour poser le nouveau et supprimer tous les autres.
+  [[ "$AIRSONIC_ACTIF" == true ]] || return 0
+  local ip A Q r m n=0 users deja="${BASE_DIR}/airsonic/.comptes-famille" hexpw py
+  py=$(cat <<'AIRSONIC_PY'
+# Airsonic-Advanced : pose le nouveau mot de passe du compte argv[2] et supprime tous ses autres identifiants.
+# Airsonic garde chaque ancien mot de passe valable (admin/admin compris) et ne propose aucune API pour les retirer :
+# on passe donc par sa page « Identifiants », comme à la main. Le nouveau est chiffré de façon réversible
+# (encrypted-AES-GCM), seule façon d'accepter la connexion par jeton des applis Subsonic.
+# Entrée standard : le nouveau mot de passe, puis les anciens possibles (un par ligne ; jamais sur la ligne de commande).
+# Affiche : deja (rien à faire), ok, ou refus (aucun mot de passe connu n'est accepté).
+import re, sys, http.cookiejar, urllib.error, urllib.parse, urllib.request
+from html.parser import HTMLParser
+BASE, USER = sys.argv[1], sys.argv[2]
+NOUVEAU, *ANCIENS = [l.rstrip("\n") for l in sys.stdin if l.rstrip("\n")]
+REVERSIBLE = "encrypted-AES-GCM"
+
+
+class SansRedirection(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k): return None
+
+
+op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()), SansRedirection)
+def get(chemin): return op.open(BASE + chemin, timeout=30).read().decode("utf-8", "replace")
+def post(chemin, donnees):
+    try: return op.open(urllib.request.Request(BASE + chemin, data=urllib.parse.urlencode(donnees).encode()), timeout=30).headers.get("Location", "")
+    except urllib.error.HTTPError as e: return e.headers.get("Location", "") or str(e.code)
+def jeton(page): return re.search(r'name="_csrf" value="([^"]+)"', page).group(1)
+def connexion(mdp):
+    return "error" not in post("/login", {"_csrf": jeton(get("/login")), "j_username": USER, "j_password": mdp})
+
+
+class Formulaire(HTMLParser):
+    """Champs du formulaire /credentialsSettings/update et lignes des identifiants Airsonic."""
+    def __init__(s):
+        super().__init__(); s.dedans = False; s.champs = []; s.liste = None; s.lignes = []; s.ligne = None
+    def handle_starttag(s, t, a):
+        a = dict(a)
+        if t == "form": s.dedans = a.get("action") == "/credentialsSettings/update"
+        if not s.dedans: return
+        if t == "tr" and a.get("class") == "airsonic-cred": s.ligne = []; s.lignes.append(s.ligne)
+        if t == "input" and a.get("name") and a.get("type") not in ("submit", "button", "reset", "checkbox"):
+            s.champs.append((a["name"], a.get("value") or ""))
+        if t == "select": s.liste = a.get("name"); s.premier = s.choisi = None
+        if t == "option" and s.liste:
+            if s.premier is None: s.premier = a.get("value")
+            if "selected" in a: s.choisi = a.get("value")
+    def handle_endtag(s, t):
+        if t == "select" and s.liste: s.champs.append((s.liste, s.choisi or s.premier)); s.liste = None
+        if t == "form": s.dedans = False
+        if t == "tr": s.ligne = None
+    def handle_data(s, d):
+        if s.ligne is not None and d.strip(): s.ligne.append(d.strip())
+
+
+def lire():
+    f = Formulaire(); f.feed(get("/credentialsSettings.view")); return f
+
+
+def encodeur(f, i): return dict(f.champs).get(f"credentials[{i}].encoder")
+
+
+if connexion(NOUVEAU):
+    f = lire()
+    if len(f.lignes) == 1 and encodeur(f, f.lignes[0][0]) == REVERSIBLE:
+        print("deja"); sys.exit(0)
+elif not any(connexion(p) for p in ANCIENS):
+    print("refus"); sys.exit(2)
+page = get("/credentialsSettings.view")
+post("/credentialsSettings.view", {"_csrf": jeton(page), "app": "AIRSONIC", "username": USER, "credential": NOUVEAU,
+                                   "confirmCredential": NOUVEAU, "encoder": REVERSIBLE, "expiration": "", "comment": "ArrMada"})
+f = lire()
+numeros = [int(l[0]) for l in f.lignes if l and l[0].isdigit()]
+if not numeros: print("refus"); sys.exit(2)
+garde = max(numeros)   # le plus récent : celui qu'on vient d'ajouter
+if encodeur(f, garde) != REVERSIBLE: print("refus"); sys.exit(2)
+post("/credentialsSettings/update", f.champs + [(f"credentials[{i}].markedForDeletion", "true") for i in numeros if i != garde])
+print("ok" if len(lire().lignes) == 1 else "refus")
+AIRSONIC_PY
+)
+  ip=$(ct_ip airsonic) || ip=""
+  [[ -n "$ip" ]] || { warn "Airsonic : conteneur introuvable — comptes à créer à la main."; return 0; }
+  A="http://${ip}:4040"
+  for _ in $(seq 1 60); do netns_curl -sf -m 5 -o /dev/null "${A}/login" && break; sleep 3; done   # Java : ~1 min au 1er démarrage
+  as_ident() {   # $1 = compte, $2 = nouveau mot de passe, suite = anciens possibles
+    printf '%s\n' "${@:2}" | user_podman unshare --rootless-netns python3 -I -c "$py" "$A" "$1" 2>/dev/null | tail -n1
+  }
+  r=$(as_ident admin "$AUTHENTIK_BOOTSTRAP_PASSWORD" "${ADMIN_PW_OLDS[@]}" admin) || r=""
+  case "$r" in
+    deja) log "Airsonic : compte admin déjà en place." ;;
+    ok)   log "Airsonic : compte admin au mot de passe commun (admin/admin d'origine supprimé)." ;;
+    *)    warn "Airsonic : mot de passe admin non posé (ni l'ancien ni le nouveau acceptés) — Airsonic > Réglages > Identifiants."
+          (( ${#ADMIN_PW_OLDS[@]} )) && pw_rotate_fail "Airsonic"
+          return 0 ;;
+  esac
+  hexpw=$(printf '%s' "$AUTHENTIK_BOOTSTRAP_PASSWORD" | od -An -tx1 | tr -d ' \n')
+  Q="u=admin&p=enc:${hexpw}&v=1.15.0&c=arrmada&f=json"
+  netns_curl -sf -m 30 -o /dev/null "${A}/rest/startScan.view?${Q}" || true   # 1re analyse de la musique tout de suite
+  (( ${#MEMBRES[@]} )) || return 0
+  users=$(netns_curl -sf -m 15 "${A}/rest/getUsers.view?${Q}" | jq -r '[."subsonic-response".users.user[]?.username | ascii_downcase]' 2>/dev/null) || users="[]"
+  for m in "${MEMBRES[@]}"; do
+    grep -qx "${m}" "$deja" 2>/dev/null && continue
+    if ! jq -e --arg u "${m,,}" 'index($u)' <<<"$users" >/dev/null 2>&1; then
+      netns_curl -sf -m 15 "${A}/rest/createUser.view?${Q}&username=${m,,}&password=enc:$(printf '%s' "${m,,}" | od -An -tx1 | tr -d ' \n')&email=${m,,}@arrmada.invalid&streamRole=true&playlistRole=true&downloadRole=true&coverArtRole=true&commentRole=true&podcastRole=true&settingsRole=true" \
+        | jq -e '."subsonic-response".status == "ok"' >/dev/null 2>&1 || { warn "Airsonic : compte ${m,,} non créé."; continue; }
+      # mot de passe chiffré de façon réversible (connexion par jeton des applis), comme pour admin
+      [[ "$(as_ident "${m,,}" "${m,,}" "${m,,}")" =~ ^(ok|deja)$ ]] || warn "Airsonic : compte ${m,,} créé, mais les applis par jeton pourraient le refuser."
+      n=$((n+1))
+    fi
+    echo "${m}" >> "$deja"
+  done
+  (( n )) && log "Airsonic : ${n} compte(s) de la famille créé(s) (identifiant = mot de passe = nom en minuscules, ex. profil1)."
+  return 0
 }
 
 navidrome_plugins() {
@@ -14133,8 +14579,8 @@ calibreweb_provision() {
     "$AUTHENTIK_BOOTSTRAP_PASSWORD" 2>/dev/null) || hash=""
   [[ -n "$hash" ]] || { warn "Calibre-Web Automated : mot de passe admin non changé (admin123)."; return 0; }
   user_podman stop -t 30 calibreweb >/dev/null 2>&1 || true
-  sqlite3 "$db" "update user set password='${hash}', locale='fr' where name='admin'; update user set locale='fr' where name='Guest';
-                 update settings set config_default_locale='fr', config_uploading=1;" \
+  sqlite3 "$db" "update user set password='${hash}', locale='${L_ISO2}' where name='admin'; update user set locale='${L_ISO2}' where name='Guest';
+                 update settings set config_default_locale='${L_ISO2}', config_uploading=1;" \
     || warn "Calibre-Web Automated : réglages non écrits."
   user_podman start calibreweb >/dev/null 2>&1 || warn "Calibre-Web Automated : redémarrage impossible."
   log "Calibre-Web Automated : bibliothèque prête, admin = mot de passe Authentik, interface en français."
@@ -14149,7 +14595,9 @@ kuma_provision() {
   # Moniteurs des services absents (sans téléchargements : la chaîne torrent ; sans mode sourds : Bazarr) : pas créés, et
   # supprimés s'ils restent d'une installation précédente (sinon, alertes « en panne » pour des services retirés exprès).
   retires=$(jq -nc --argjson dl "$( [[ "$DL" == true ]] && echo true || echo false )" --argjson sourds "$( [[ "$BAZARR_ACTIF" == true ]] && echo true || echo false )" \
-    '(if $dl then [] else ["Seerr","qBittorrent","Sonarr","Radarr","Lidarr","Bindery","Prowlarr"] end) + (if $sourds then [] else ["Bazarr"] end)')
+    --argjson plex "$( [[ "$PLEX_ACTIF" == true ]] && echo true || echo false )" --argjson airsonic "$( [[ "$AIRSONIC_ACTIF" == true ]] && echo true || echo false )" \
+    '(if $dl then [] else ["Seerr","qBittorrent","Sonarr","Radarr","Lidarr","Bindery","Prowlarr"] end) + (if $sourds then [] else ["Bazarr"] end)
+     + (if $plex then [] else ["Plex"] end) + (if $airsonic then [] else ["Airsonic"] end)')
   mons=$(jq -nc --arg ph "pihole.${SSO_DOMAIN}" --argjson retires "$retires" --argjson sourds "$( [[ "$BAZARR_ACTIF" == true ]] && echo true || echo false )" '[
     ["Jellyfin","http://jellyfin:8096/health"], ["Seerr","http://seerr:5055/api/v1/status"],
     ["Navidrome","http://navidrome:4533/ping"], ["Calibre-Web","http://calibreweb:8083/login"],
@@ -14159,7 +14607,8 @@ kuma_provision() {
     ["Bindery","http://gluetun:8787/api/v1/health"], ["Prowlarr","http://gluetun:9696/ping"],
     ["Authentik","http://authentik-server:9000/-/health/live/"], ["Portainer","http://portainer:9000/"],
     ["Pi-hole","http://pihole:80/admin/",{Host:$ph}], ["Homer","http://homer:8080/"], ["Appareils","http://appareils-web:8080/sante"]
-  ] + (if $sourds then [["Bazarr","http://bazarr:6767/"]] else [] end) | map(select(.[0] as $n | $retires | index($n) | not))
+  ] + (if $sourds then [["Bazarr","http://bazarr:6767/"]] else [] end) + [["Plex","http://plex:32400/identity"], ["Airsonic","http://airsonic:4040/login"]]
+    | map(select(.[0] as $n | $retires | index($n) | not))
     | map({name:.[0], url:.[1], headers:(if .[2] then (.[2]|tojson) else null end)})')   # Pi-hole n'accepte que son nom
   local out try
   for try in 1 2 3 4 5 6; do   # au 1er démarrage Kuma migre sa base pendant ~1 min : on réessaie tant qu'il ne répond pas
@@ -14329,7 +14778,8 @@ arr_set_french_ui() {
   ui=$(curl -sf -H "X-Api-Key: ${key}" "${base}/config/ui") || return 0
   # Sonarr/Radarr/Lidarr : langue = id numérique (1 anglais, 2 français) ; Prowlarr : code texte ("en", "fr")
   case $(jq -r '.uiLanguage // 1' <<<"$ui") in 1|en) ;; *) return 0 ;; esac
-  api_call PUT "${base}/config/ui/$(jq -r '.id // 1' <<<"$ui")" "$key" "$(jq -c '.uiLanguage=(if (.uiLanguage|type)=="string" then "fr" else 2 end) | .firstDayOfWeek=1
+  [[ "$LANGUE" == en ]] && return 0   # LANGUE=en : interface d'usine (anglais), dates comprises
+  api_call PUT "${base}/config/ui/$(jq -r '.id // 1' <<<"$ui")" "$key" "$(jq -c --arg l "$L_ISO2" --argjson n "$L_ARR" '.uiLanguage=(if (.uiLanguage|type)=="string" then $l else $n end) | .firstDayOfWeek=1
       | .shortDateFormat="DD/MM/YYYY" | .longDateFormat="dddd D MMMM YYYY" | .timeFormat="HH:mm"' <<<"$ui")" \
     || warn "${name}: interface non passée en français (${API_ERR})."
   return 0
@@ -14513,14 +14963,14 @@ arr_quality_vf_profile() {
     || { warn "${name}: modèle de profil illisible — profil ${ARR_PROFILE_NAME} non configuré."; return 0; }
   [[ -n "$prof" ]] || prof="$modele"
   newp=$(jq -c --arg n "$ARR_PROFILE_NAME" --argjson hd "$ARR_ALLOW_1080P" --argjson sd "$ARR_SD" --argjson secours "$ARR_SECOURS" --argjson modele "$modele" --argjson vfonly "$( [[ "$VF_ONLY" == true ]] && echo true || echo false )" \
-      --argjson vf "$vf" --argjson vost "$vost" --argjson vfq "$vfq" --argjson vo "${PROFIL_VO:-false}" '
+      --argjson vf "$vf" --argjson vost "$vost" --argjson vfq "$vfq" --argjson vo "${PROFIL_VO:-false}" --argjson en "$( [[ "$LANGUE" == en ]] && echo true || echo false )" '
     def cle: if .quality then "q\(.quality.id)" else "g\(.name)" end;
     def dvd(q): $sd and ((q.name // "") | test("^(DVD|WEBDL-480p|WEBRip-480p|Bluray-480p|Bluray-576p)$"));
     def ok(q): (dvd(q) or q.resolution == 720 or (($hd or $secours) and q.resolution == 1080)) and ((q.name // "") | test("remux|raw|br-disk"; "i") | not);
     def est_dvd: if .quality then dvd(.quality) else any(.items[]; dvd(.quality)) end;
     def est_720: (if .quality then .quality.resolution else .items[0].quality.resolution end) == 720;
     def est_1080: (if .quality then .quality.resolution else .items[0].quality.resolution end) == 1080;
-    def score(f): if f == $vf then 1000 elif f == $vfq then -300 elif f == $vost then (if $vo then 300 elif $vfonly then -10000 else 0 end) else null end;
+    def score(f): if $en then 0 elif f == $vf then 1000 elif f == $vfq then -300 elif f == $vost then (if $vo then 300 elif $vfonly then -10000 else 0 end) else null end;
     ($modele.items | to_entries | map({key: (.value | cle), value: .key}) | from_entries) as $rang |
     .name = $n | .upgradeAllowed = true
     | .items |= (sort_by($rang[cle] // 9999)
@@ -14534,7 +14984,7 @@ arr_quality_vf_profile() {
                       + [{format: $vf, name: "VF", score: score($vf)}, {format: $vost, name: "VOSTFR", score: score($vost)},
                          {format: $vfq, name: "VFQ seule", score: score($vfq)}])
     | .minFormatScore = (if $vfonly and ($vo | not) then 500 else 0 end)
-    | .cutoffFormatScore = 1000
+    | .cutoffFormatScore = (if $en then 0 else 1000 end)   # LANGUE=en : formats VF neutres, pas de mise à niveau pour la langue
     | if has("language") then .language = {id: -1, name: "Any"} else . end   # Radarr : langue jugée par le format VF
     ' <<<"$prof") \
     || { warn "${name}: construction du profil impossible (réponse inattendue)."; return 0; }
@@ -14697,7 +15147,7 @@ jellyfin_provision() {
   pub=$(curl -sf "${JF}/System/Info/Public") || { warn "Jellyfin: infos publiques inaccessibles — provisioning sauté."; return 0; }
   wiz=$(jq -r '.StartupWizardCompleted' <<<"$pub" 2>/dev/null) || wiz=""
   if [[ "$wiz" != "true" ]]; then
-    curl -sf -X POST -H "$CT" -d '{"UICulture":"fr","MetadataCountryCode":"FR","PreferredMetadataLanguage":"fr"}' "${JF}/Startup/Configuration" >/dev/null \
+    curl -sf -X POST -H "$CT" -d "{\"UICulture\":\"${J_CULTURE}\",\"MetadataCountryCode\":\"${L_PAYS}\",\"PreferredMetadataLanguage\":\"${L_ISO2}\"}" "${JF}/Startup/Configuration" >/dev/null \
       || warn "Jellyfin: langue non appliquée."
     curl -sf "${JF}/Startup/User" >/dev/null || true
     curl -sf -X POST -H "$CT" -d "$(jq -n --arg p "$AUTHENTIK_BOOTSTRAP_PASSWORD" '{Name:"admin",Password:$p}')" "${JF}/Startup/User" >/dev/null \
@@ -14793,7 +15243,7 @@ jellyfin_provision() {
   while IFS= read -r v; do
     [[ -n "$v" ]] || continue
     curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c '{Id:.ItemId, LibraryOptions:(.LibraryOptions | .EnableRealtimeMonitor=true
-        | .PreferredMetadataLanguage=(.PreferredMetadataLanguage // "fr") | .MetadataCountryCode=(.MetadataCountryCode // "FR"))}' <<<"$v")" \
+        | .PreferredMetadataLanguage=(.PreferredMetadataLanguage // $l) | .MetadataCountryCode=(.MetadataCountryCode // $p))}' --arg l "$L_ISO2" --arg p "$L_PAYS" <<<"$v")" \
       "${JF}/Library/VirtualFolders/LibraryOptions" >/dev/null \
       || { warn "Jellyfin: surveillance temps réel non activée sur $(jq -r .Name <<<"$v")."; jf_ok=0; }
   done < <(jq -c '.[]? | select(.LibraryOptions.EnableRealtimeMonitor != true or .LibraryOptions.PreferredMetadataLanguage == null)' <<<"$vf")
@@ -14932,8 +15382,8 @@ jellyfin_provision() {
     for name in $noms; do
       uid=$(jq -r --arg n "$name" '.[]? | select(.Name==$n) | .Id' <<<"$users"); [[ -n "$uid" ]] || continue
       cfg_u=$(jq -c --arg u "$uid" '.[] | select(.Id==$u) | .Configuration' <<<"$users")
-      [[ "$(jq -r '.SubtitleMode + "|" + (.SubtitleLanguagePreference // "")' <<<"$cfg_u")" == "Always|fre" ]] && continue
-      curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c '.SubtitleMode="Always" | .SubtitleLanguagePreference="fre"' <<<"$cfg_u")" \
+      [[ "$(jq -r '.SubtitleMode + "|" + (.SubtitleLanguagePreference // "")' <<<"$cfg_u")" == "Always|${L_ISO3}" ]] && continue
+      curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c --arg l "$L_ISO3" '.SubtitleMode="Always" | .SubtitleLanguagePreference=$l' <<<"$cfg_u")" \
         "${JF}/Users/${uid}/Configuration" >/dev/null && echo "$uid" >> "$marque_st" \
         || warn "Jellyfin: sous-titres non activés pour ${name}."
     done
@@ -14954,7 +15404,7 @@ jellyfin_provision() {
   if [[ "$SERIES_VO_SECOURS" == true ]]; then
     for uid in $(jq -r '.[]? | select(.Configuration.SubtitleMode == "Default") | .Id' <<<"$users"); do
       cfg_u=$(jq -c --arg u "$uid" '.[] | select(.Id==$u) | .Configuration' <<<"$users")
-      curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c '.SubtitleMode="Smart" | .SubtitleLanguagePreference="fre"' <<<"$cfg_u")" \
+      curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c --arg l "$L_ISO3" '.SubtitleMode="Smart" | .SubtitleLanguagePreference=$l' <<<"$cfg_u")" \
         "${JF}/Users/${uid}/Configuration" >/dev/null && echo "$uid" >> "$marque_vo" || true
     done
   elif [[ -s "$marque_vo" ]]; then
@@ -14977,7 +15427,7 @@ jellyfin_provision() {
     if [[ -n "$(jq -r '.AudioLanguagePreference // ""' <<<"$cfg_u")" ]]; then
       echo "$uid" >> "$marque_audio"; continue   # langue déjà choisie à la main : on n'y touche pas
     fi
-    curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c '.AudioLanguagePreference="fre" | .PlayDefaultAudioTrack=false' <<<"$cfg_u")" \
+    curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c --arg l "$L_ISO3" '.AudioLanguagePreference=$l | .PlayDefaultAudioTrack=false' <<<"$cfg_u")" \
       "${JF}/Users/${uid}/Configuration" >/dev/null && { echo "$uid" >> "$marque_audio"; na=$((na+1)); } \
       || warn "Jellyfin: piste audio française non réglée pour un compte."
   done
@@ -15365,7 +15815,7 @@ seerr_provision() {
   fi
 
   # 4. Langue FR, demandes approuvées d'office (REQUEST 32 + AUTO_APPROVE 128), puis fin de l'assistant
-  sapi POST /settings/main '{"locale":"fr","discoverRegion":"FR","streamingRegion":"FR","defaultPermissions":160}' >/dev/null || ok=0
+  sapi POST /settings/main "{\"locale\":\"${L_ISO2}\",\"discoverRegion\":\"${L_PAYS}\",\"streamingRegion\":\"${L_PAYS}\",\"defaultPermissions\":160}" >/dev/null || ok=0
   sapi POST /settings/initialize >/dev/null || { warn "Seerr: fin de l'assistant non confirmée."; ok=0; }
   (( ok == 1 )) && log "Seerr : relié à Jellyfin, Radarr et Sonarr ; demandes approuvées automatiquement." \
     || warn "Seerr : configuration incomplète (voir ci-dessus) — relancer le script est sans risque."
@@ -15393,12 +15843,12 @@ bazarr_provision() {
   pid=$(jq -r --arg n "$nom_profil" '[.[]? | select(.name == $n)][0].profileId // empty' <<<"$cur")
   [[ -n "$pid" ]] || pid=$(jq -r '([.[]?.profileId] | max // 0) + 1' <<<"$cur")
   # Deux souhaits pour la même langue : SDH (prioritaire, « cutoff » : Bazarr s'arrête quand il l'a) et normal.
-  prof=$(jq -c --argjson id "$pid" --arg n "$nom_profil" --argjson cur "$cur" --argjson sourds "$sourds" -n '
-    def item(i; hi; ex): {id: i, language: "fr", hi: hi, forced: "False", audio_exclude: ex, audio_only_include: "False"};
+  prof=$(jq -c --argjson id "$pid" --arg n "$nom_profil" --argjson cur "$cur" --argjson sourds "$sourds" --arg lang "$L_ISO2" -n '
+    def item(i; hi; ex): {id: i, language: $lang, hi: hi, forced: "False", audio_exclude: ex, audio_only_include: "False"};
     ($cur | map(select(.profileId != $id))) + [{profileId: $id, name: $n, cutoff: 1,
       items: (if $sourds then [item(1; "True"; "False"), item(2; "False"; "False")] else [item(1; "False"; "True")] end),
       mustContain: [], mustNotContain: [], originalFormat: false, tag: null}]')
-  local args=(--data-urlencode "languages-enabled=fr" --data-urlencode "languages-profiles=${prof}"
+  local args=(--data-urlencode "languages-enabled=${L_ISO2}" --data-urlencode "languages-profiles=${prof}"
     --data-urlencode "settings-general-use_sonarr=true" --data-urlencode "settings-sonarr-ip=sonarr" --data-urlencode "settings-sonarr-port=8989"
     --data-urlencode "settings-sonarr-apikey=${SONARR_API_KEY}" --data-urlencode "settings-sonarr-base_url=/"
     --data-urlencode "settings-general-use_radarr=true" --data-urlencode "settings-radarr-ip=radarr" --data-urlencode "settings-radarr-port=7878"
@@ -15448,6 +15898,8 @@ navidrome_membres
 navidrome_radios
 audiomuse_provision
 navidrome_plugins
+airsonic_provision
+[[ "$PLEX_ACTIF" == true && -x /usr/local/sbin/arrmada-plex ]] && while IFS= read -r _l; do [[ -n "$_l" ]] && log "Plex : ${_l#\[arrmada-plex\] }"; done < <(/usr/local/sbin/arrmada-plex 2>&1)
 calibreweb_provision
 [[ "$LIGHT" == true ]] || invidious_provision   # version légère : pas d'Invidious
 [[ "$DL" != true ]] || { check_gluetun_once && bindery_provision; } || PW_ROTATE_FAIL=$(( ${#ADMIN_PW_OLDS[@]} ? 1 : PW_ROTATE_FAIL ))   # sauté : mot de passe à poser à la relance
@@ -16390,6 +16842,13 @@ DEMO_LIVRES=(
   4650    # Voltaire — Candide, ou l'optimisme
   17489   # Victor Hugo — Les Misérables, tome I : Fantine
 )
+[[ "$LANGUE" == en ]] && DEMO_LIVRES=(   # LANGUE=en : éditions anglaises du Projet Gutenberg
+  103     # Jules Verne — Around the World in Eighty Days
+  1342    # Jane Austen — Pride and Prejudice
+  84      # Mary Shelley — Frankenstein
+  11      # Lewis Carroll — Alice's Adventures in Wonderland
+  120     # Robert Louis Stevenson — Treasure Island
+)
 DEMO_MARK=".arrmada-demo"
 DEMO_STATE="${BASE_DIR}/.demo-livres"   # identifiants Calibre des livres de démo importés
 
@@ -16551,6 +17010,9 @@ $( (( ${#MEMBRES[@]} )) && echo "                  comptes de la famille (prépa
 ${DX}  Seerr         : http://seerr.${SSO_DOMAIN}
   Navidrome     : http://navidrome.${SSO_DOMAIN}
 $( (( ${#MEMBRES[@]} )) && echo "                  comptes de la famille (identifiant = mot de passe, à changer dans Navidrome) : $(for m in "${MEMBRES[@]}"; do printf '%s  ' "${m,,}"; done)" || echo "@@-@@" )
+$( [[ "$PLEX_ACTIF" == true ]] && echo "  Plex          : http://plex.${SSO_DOMAIN}/web   (hors SSO ; 1re visite depuis la maison : compte plex.tv, puis revendiquer le serveur)
+                  ou http://${NODE_IP}:32400/web ; état : arrmada-plex etat ; code de https://plex.tv/claim : arrmada-plex lier CODE" || echo "@@-@@" )
+$( [[ "$AIRSONIC_ACTIF" == true ]] && echo "  Airsonic      : http://airsonic.${SSO_DOMAIN}   (compte admin + mot de passe commun ; famille : identifiant = mot de passe)" || echo "@@-@@" )
   Calibre-Web   : http://calibreweb.${SSO_DOMAIN}
 $( [[ "$PARTAGE_LIVRES" == true ]] && echo "                  livres à déposer : \\\\${NODE_NAME}.local\\Livres (Windows) ou smb://${NODE_NAME}.local/Livres, login admin" || echo "@@-@@" )
 $( [[ -n "$NAS_FILMS$NAS_SERIES$NAS_MUSIQUE$NAS_LIVRES" ]] && echo "  NAS           : dossiers en lecture seule, état : arrmada-nas etat" || echo "@@-@@" )
