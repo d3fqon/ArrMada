@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="ArrMada_Documentation_images/logo.svg" alt="Logo ArrMada" width="140">
+  <img src="ArrMada_Documentation_images/logo-anime.webp" alt="Logo ArrMada : le pavillon qui flotte au vent" width="180">
 </p>
 
 <h1 align="center">ArrMada</h1>
@@ -41,6 +41,25 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 </p>
 
 Tout est installé et configuré par **un seul script Bash**, sans rien à modifier dedans : un assistant s'ouvre dans le navigateur au premier lancement.
+
+## ✨ Bien plus que des préréglages
+
+Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets le font. ArrMada, lui, **fait vivre le navire tout seul**, jour après jour, avec ce qu'un capitaine ferait à la main s'il avait le temps :
+
+- 🛃 **La douane du dimanche** : avant d'installer une nouvelle version d'une appli, le serveur lit ses notes de version et compare ses ports, ses dossiers, sa version majeure. Au moindre doute, il la met de côté et attend votre accord. Une appli qui ne redémarre pas revient **toute seule** à sa version d'avant, réglages compris.
+- 🩺 **Un bilan de santé chaque matin** (`arrmada-doctor-doctor`, clin d'œil à Iron Maiden) : VPN, disques, sauvegardes, mises à jour, chaque point avec quoi faire ; alertes sur le téléphone (ntfy, e-mail, Telegram, Discord…).
+- 💾 **Une sauvegarde chaque nuit**, applis figées une minute pour une copie cohérente, jamais pendant un film ; copie hors de la maison en option ; tout remettre d'une seule commande.
+- 🧹 **Un ménage intelligent** : quand le disque se remplit, les films **les moins regardés** partent en premier (Jellyfin sait qui a vu quoi), avec une part du disque pour chaque type de média.
+- 🚦 **La maison d'abord** : sur une petite connexion, les téléchargements se font discrets aux heures où la famille est en ligne et se rattrapent la nuit. Le VPN est surveillé : serveur lent remplacé, redirection de port réparée.
+- 💽 **Plus de place sans rien changer** : disques USB et NAS rejoignent la bibliothèque comme un seul grand disque ; bouton « Éjecter » sur la page Réglages.
+- 🎬 **Une cale bien rangée** : films classés par genre sous leur titre français, séries passées en VO sous-titrée si la VF tarde, films du moment qui montent à bord tout seuls, découvertes musicales, paroles qui défilent en rythme.
+- 🦻 **Pour les sourds et malentendants** : sous-titres adaptés cherchés pour chaque film, et sur une machine puissante, écrits par le serveur lui-même s'il n'en existe aucun (Whisper).
+- 🧠 **Il s'adapte à la machine** : version légère sous 5,5 Go de mémoire, analyse sonore de la musique et Whisper seulement si le processeur suit, redémarrage de nuit seulement si un correctif l'exige et si personne ne regarde un film.
+- ✅ **28 tests de bout en bout** à chaque installation, et la liste de tout ce que le serveur contacte sur Internet (`arrmada-doctor-doctor contacts`).
+
+### 🏴‍☠️ Pourquoi « Jolly Roger » ?
+
+Le **Jolly Roger** est le pavillon des pirates, et le nom du navire du capitaine Crochet. Dans ArrMada, chaque serveur est un navire de la flotte et **bat son propre pavillon** : il s'appelle `jollyroger01`, `jollyroger02`… (le nom donné à l'installation de Debian). Tout ce qui lui est propre en découle tout seul : ses adresses (`jellyfin.jollyroger01.home`, `jollyroger01.local`), le nom affiché sur l'accueil, celui des appareils. Un deuxième serveur chez les grands-parents ? `jollyroger02`, et les deux navires ne se marchent jamais dessus. Le logo suit la même idée : une cassette et deux tibias, le pavillon pirate de la musique et des films de la maison.
 
 ## 🧭 Ce qu'il faut
 
