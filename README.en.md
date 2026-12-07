@@ -28,12 +28,22 @@
 
 Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained media centre** for the home:
 
-- 🎬 **Jellyfin**: movies and shows on the TV, PC, tablet or phone, everyone with their own profile (Plex as an option);
+**For the whole family**
+
+- 🎬 **Jellyfin**: movies and shows on the TV, PC, tablet or phone, everyone with their own profile;
+- 🍿 **Plex**, as an option: next to Jellyfin or instead of it, for those used to it;
 - 🙋 **Seerr**: ask for a movie, the ship fetches it, stores it and lets you know when it's ready;
-- 🎵 **Navidrome**: music and radio (Airsonic-Advanced as an option); 📚 **Calibre-Web**: books, online or on an e-reader;
-- 📺 **Invidious**: YouTube without ads or tracking; 🛡️ **Pi-hole**: fewer ads across the whole network;
-- 🔑 **One account** (Authentik) for everything, and a **mandatory VPN** for downloads;
-- 🔧 A **settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
+- 🎵 **Navidrome**: music and radio, with lyrics and covers;
+- 🎧 **Airsonic-Advanced**, as an option: next to Navidrome or instead of it;
+- 📚 **Calibre-Web**: books, online or on an e-reader;
+- 📺 **Invidious**: YouTube without ads or tracking.
+
+**Under the hood**
+
+- 🔑 **One account (SSO)**: one login and one password for every app;
+- 🛡️ **Fewer ads** on every device in the house (Pi-hole);
+- 🏴‍☠️ **A VPN**, mandatory for downloads, which are themselves optional;
+- 🔧 **A settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
 - ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
 
 <p align="center">
@@ -130,7 +140,7 @@ The ship in cross-section: at the top, what the crew sees; at the bottom, the ho
 </p>
 </details>
 
-Each service lives in its own container (**rootless Podman**: no application runs as root), behind **Traefik**, which routes the web addresses. Sensitive services go through **Authentik**; downloads only leave **through the VPN** (Gluetun): if the VPN drops, they stop instead of going out in the open.
+Each service lives in its own container (**rootless Podman**: no application runs as root), behind **Traefik**, which routes the web addresses. Sensitive services go through the **SSO** (Authentik); downloads only leave **through the VPN** (Gluetun): if the VPN drops, they stop instead of going out in the open.
 
 ## ⚠️ Disclaimer
 
@@ -223,7 +233,7 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | [Invidious](https://github.com/iv-org/invidious) | YouTube without ads | AGPL-3.0 |
 | [MeTube](https://github.com/alexta69/metube) | video downloads | AGPL-3.0 |
 | [Pi-hole](https://github.com/pi-hole/pi-hole) | ad blocking | EUPL-1.2 |
-| [Authentik](https://github.com/goauthentik/authentik) | single sign-on | MIT (partly) |
+| [Authentik](https://github.com/goauthentik/authentik) | single sign-on (SSO) | MIT (partly) |
 | [Traefik](https://github.com/traefik/traefik) | address routing | MIT |
 | [Uptime Kuma](https://github.com/louislam/uptime-kuma) | monitoring | MIT |
 | [Portainer CE](https://github.com/portainer/portainer) | containers | Zlib |

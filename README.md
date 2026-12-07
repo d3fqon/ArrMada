@@ -28,12 +28,22 @@
 
 Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome** pour la maison :
 
-- 🎬 **Jellyfin** : films et séries sur la TV, le PC, la tablette ou le téléphone, chacun avec son profil (Plex en option) ;
+**Pour toute la famille**
+
+- 🎬 **Jellyfin** : films et séries sur la TV, le PC, la tablette ou le téléphone, chacun avec son profil ;
+- 🍿 **Plex**, en option : en plus de Jellyfin ou à sa place, pour ceux qui y ont leurs habitudes ;
 - 🙋 **Seerr** : on demande un film, le navire va le chercher, le range et prévient quand il est prêt ;
-- 🎵 **Navidrome** : musique et radios (Airsonic-Advanced en option) ; 📚 **Calibre-Web** : livres, en ligne ou sur liseuse ;
-- 📺 **Invidious** : YouTube sans pub ni pistage ; 🛡️ **Pi-hole** : moins de pubs sur tout le réseau ;
-- 🔑 **Un seul compte** (Authentik) pour tout, et un **VPN** obligatoire pour les téléchargements ;
-- 🔧 Une page **Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
+- 🎵 **Navidrome** : musique et radios, avec paroles et pochettes ;
+- 🎧 **Airsonic-Advanced**, en option : en plus de Navidrome ou à sa place ;
+- 📚 **Calibre-Web** : livres, en ligne ou sur liseuse ;
+- 📺 **Invidious** : YouTube sans pub ni pistage.
+
+**Sous le capot**
+
+- 🔑 **Un seul compte (SSO)** : un identifiant et un mot de passe pour toutes les applis ;
+- 🛡️ **Moins de pubs** sur tous les appareils de la maison (Pi-hole) ;
+- 🏴‍☠️ **Un VPN**, obligatoire pour les téléchargements, eux-mêmes facultatifs ;
+- 🔧 **Une page Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
 - ⛵ **ArrMada se met à jour en un clic** : sauvegarde d'abord, téléchargement vérifié, et retour tout seul à la version d'avant si la nouvelle échoue.
 
 <p align="center">
@@ -123,7 +133,7 @@ Le navire en coupe : en haut, ce que voit l'équipage ; en bas, la cale, où tou
 </p>
 </details>
 
-Chaque service vit dans son conteneur (**Podman rootless** : aucune application ne tourne en root), derrière **Traefik** qui aiguille les adresses web. Les services sensibles passent par **Authentik** ; les téléchargements ne sortent **que par le VPN** (Gluetun) : si le VPN tombe, ils s'arrêtent au lieu de sortir à découvert.
+Chaque service vit dans son conteneur (**Podman rootless** : aucune application ne tourne en root), derrière **Traefik** qui aiguille les adresses web. Les services sensibles passent par le **SSO** (Authentik) ; les téléchargements ne sortent **que par le VPN** (Gluetun) : si le VPN tombe, ils s'arrêtent au lieu de sortir à découvert.
 
 ## ⚠️ Avertissement
 
@@ -217,7 +227,7 @@ ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : 
 | [Invidious](https://github.com/iv-org/invidious) | YouTube sans pub | AGPL-3.0 |
 | [MeTube](https://github.com/alexta69/metube) | téléchargement de vidéos | AGPL-3.0 |
 | [Pi-hole](https://github.com/pi-hole/pi-hole) | blocage de la pub | EUPL-1.2 |
-| [Authentik](https://github.com/goauthentik/authentik) | un seul compte | MIT (en partie) |
+| [Authentik](https://github.com/goauthentik/authentik) | un seul compte (SSO) | MIT (en partie) |
 | [Traefik](https://github.com/traefik/traefik) | aiguillage des adresses | MIT |
 | [Uptime Kuma](https://github.com/louislam/uptime-kuma) | surveillance | MIT |
 | [Portainer CE](https://github.com/portainer/portainer) | conteneurs | Zlib |
