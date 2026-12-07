@@ -55,7 +55,7 @@ Plugging Radarr into qBittorrent and copying API keys around, many projects do t
 - 🎬 **A tidy hold**: movies sorted by genre, shows switched to subtitled original audio if the dub is late, this week's hits coming aboard on their own, music discoveries, lyrics scrolling in time.
 - 🦻 **For the deaf and hard of hearing**: suitable subtitles fetched for every movie and, on a powerful machine, written by the server itself when none exists (Whisper).
 - 🧠 **It adapts to the machine**: light version under 5.5 GB of memory, sound analysis of the music and Whisper only if the processor can keep up, night reboot only when a patch needs it and nobody is watching a movie.
-- ✅ **28 end-to-end tests** at every installation, and the list of everything the server contacts on the Internet (`arrmada-doctor-doctor contacts`).
+- ✅ **About thirty end-to-end tests** at every installation (request, search, download through the VPN, playback…), and the list of everything the server contacts on the Internet (`arrmada-doctor-doctor contacts`).
 
 ### 🏴‍☠️ Why « Jolly Roger »?
 

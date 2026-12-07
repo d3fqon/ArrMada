@@ -55,7 +55,7 @@ Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets
 - 🎬 **Une cale bien rangée** : films classés par genre sous leur titre français, séries passées en VO sous-titrée si la VF tarde, films du moment qui montent à bord tout seuls, découvertes musicales, paroles qui défilent en rythme.
 - 🦻 **Pour les sourds et malentendants** : sous-titres adaptés cherchés pour chaque film, et sur une machine puissante, écrits par le serveur lui-même s'il n'en existe aucun (Whisper).
 - 🧠 **Il s'adapte à la machine** : version légère sous 5,5 Go de mémoire, analyse sonore de la musique et Whisper seulement si le processeur suit, redémarrage de nuit seulement si un correctif l'exige et si personne ne regarde un film.
-- ✅ **28 tests de bout en bout** à chaque installation, et la liste de tout ce que le serveur contacte sur Internet (`arrmada-doctor-doctor contacts`).
+- ✅ **Une trentaine de tests de bout en bout** à chaque installation (demande, recherche, téléchargement par le VPN, lecture…), et la liste de tout ce que le serveur contacte sur Internet (`arrmada-doctor-doctor contacts`).
 
 ### 🏴‍☠️ Pourquoi « Jolly Roger » ?
 
