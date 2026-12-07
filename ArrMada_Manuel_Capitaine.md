@@ -347,13 +347,21 @@ Rien à modifier dans le script non plus : les réglages se font dans un **assis
 
 ### 3.3 Lancer
 
-Sur le serveur, copier-coller **cette seule ligne** dans le terminal, puis taper le mot de passe de root :
+Sur le serveur, copier-coller **une seule ligne** dans le terminal, selon le système :
+
+**Debian** (mot de passe de root demandé) :
 
 ```bash
 su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-Sur Ubuntu, où root n'a pas de mot de passe, remplacer `su - -c` par `sudo bash -c`. Pour les mises à jour suivantes, le bouton **Mettre à jour** de la page Réglages fait mieux : sauvegarde d'abord, retour automatique en cas d'échec (5.2). Pour installer à la main : décompresser l'archive `ArrMada.tar.gz` de la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest) et lancer `bash Projet_ArrMada_deploy-stack.sh` en root, depuis le dossier obtenu (le script et les manuels doivent rester ensemble, et à demeure : la page Réglages relance le script depuis ce dossier).
+**Ubuntu** et ses dérivées (Linux Mint, Pop!_OS…), ou un Debian installé sans mot de passe de root (votre propre mot de passe demandé) :
+
+```bash
+sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+Pour les mises à jour suivantes, le bouton **Mettre à jour** de la page Réglages fait mieux : sauvegarde d'abord, retour automatique en cas d'échec (5.2). Pour installer à la main : décompresser l'archive `ArrMada.tar.gz` de la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest) et lancer `bash Projet_ArrMada_deploy-stack.sh` en root, depuis le dossier obtenu (le script et les manuels doivent rester ensemble, et à demeure : la page Réglages relance le script depuis ce dossier).
 
 #### L'assistant de premier lancement
 

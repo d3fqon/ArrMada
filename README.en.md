@@ -105,17 +105,25 @@ If your router is too locked down, a standard **retail router** plugged in behin
 
 ## 🚀 Installation
 
-On the server, paste **this single line** into the terminal, then type the root password:
+On the server, paste **a single line** into the terminal, depending on the system:
+
+**Debian** (asks for the root password):
 
 ```bash
 su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation. On Ubuntu, where root has no password, replace `su - -c` with `sudo bash -c`.
+**Ubuntu** and its derivatives (Linux Mint, Pop!_OS…), or a Debian installed without a root password (asks for your own password):
 
-**Updates**: when a new version comes out, the settings page (🩺 Ship's health card) offers an **Update** button. The server makes a backup, downloads the version while checking its fingerprint, installs it, and goes back to the old one on its own if anything fails (captain's manual, 5.2).
+```bash
+sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation.
 
 The script then shows the address of a **wizard** to open from any computer in the house: choose the language, the sources (free works, downloads), the VPN if any, the family accounts… then the ship builds itself (15 to 30 minutes the first time). At the end, the home page is at `http://<machine-name>.local`.
+
+**Updates**: when a new version comes out, the settings page (🩺 Ship's health card) offers an **Update** button. The server makes a backup, downloads the version while checking its fingerprint, installs it, and goes back to the old one on its own if anything fails (captain's manual, 5.2).
 
 > 💡 To install by hand: download `ArrMada.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest), check the archive with `sha256sum -c SHA256SUMS --ignore-missing` (expected answer: `ArrMada.tar.gz: OK`), unpack it on the server and run `bash Projet_ArrMada_deploy-stack.sh` as root, from the unpacked folder.
 

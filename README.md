@@ -98,17 +98,25 @@ Si votre box est trop bridée, un **routeur du commerce** branché derrière ell
 
 ## 🚀 Installation
 
-Sur le serveur, copier-coller **cette seule ligne** dans le terminal, puis taper le mot de passe de root :
+Sur le serveur, copier-coller **une seule ligne** dans le terminal, selon le système :
+
+**Debian** (mot de passe de root demandé) :
 
 ```bash
 su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-Elle télécharge la dernière version (le script et les manuels) dans `/opt/ArrMada` et lance l'installation. Sur Ubuntu, où root n'a pas de mot de passe, remplacer `su - -c` par `sudo bash -c`.
+**Ubuntu** et ses dérivées (Linux Mint, Pop!_OS…), ou un Debian installé sans mot de passe de root (votre propre mot de passe demandé) :
 
-**Mises à jour** : quand une nouvelle version sort, la page Réglages (carte 🩺 Santé du navire) propose un bouton **Mettre à jour**. Le serveur fait une sauvegarde, télécharge la version en vérifiant son empreinte, l'installe, et revient tout seul à l'ancienne si quelque chose échoue (manuel du capitaine, 5.2).
+```bash
+sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+Elle télécharge la dernière version (le script et les manuels) dans `/opt/ArrMada` et lance l'installation.
 
 Le script affiche alors l'adresse d'un **assistant** à ouvrir depuis n'importe quel ordinateur de la maison : on y choisit les sources (œuvres libres, téléchargements), le VPN s'il y a lieu, les comptes de la famille, la langue… puis le navire se construit tout seul (15 à 30 minutes la première fois). À la fin, l'accueil est sur `http://<nom-de-la-machine>.local`.
+
+**Mises à jour** : quand une nouvelle version sort, la page Réglages (carte 🩺 Santé du navire) propose un bouton **Mettre à jour**. Le serveur fait une sauvegarde, télécharge la version en vérifiant son empreinte, l'installe, et revient tout seul à l'ancienne si quelque chose échoue (manuel du capitaine, 5.2).
 
 > 💡 Pour installer à la main : télécharger `ArrMada.tar.gz` et `SHA256SUMS` sur la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest), vérifier l'archive avec `sha256sum -c SHA256SUMS --ignore-missing` (réponse attendue : `ArrMada.tar.gz: OK`), la décompresser sur le serveur et lancer `bash Projet_ArrMada_deploy-stack.sh` en root, depuis le dossier obtenu.
 
