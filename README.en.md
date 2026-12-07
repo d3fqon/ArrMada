@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="ArrMada_Documentation_images/logo.svg" alt="ArrMada logo" width="140">
+  <img src="ArrMada_Documentation_images/logo-anime.webp" alt="ArrMada logo: the flag waving in the wind" width="180">
 </p>
 
 <h1 align="center">ArrMada</h1>
@@ -41,6 +41,25 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 </p>
 
 Everything is installed and configured by **a single Bash script**, with nothing to edit inside it: a wizard opens in the browser on first run.
+
+## ✨ Much more than presets
+
+Plugging Radarr into qBittorrent and copying API keys around, many projects do that. ArrMada **keeps the ship sailing on its own**, day after day, doing what a captain would do by hand if they had the time:
+
+- 🛃 **Sunday customs**: before installing an app's new version, the server reads its release notes and compares its ports, folders and major version. At the slightest doubt, it sets it aside and waits for your go-ahead. An app that does not restart goes back **on its own** to its previous version, settings included.
+- 🩺 **A health check every morning** (`arrmada-doctor-doctor`, a nod to Iron Maiden): VPN, disks, backups, updates, each item with what to do; alerts on your phone (ntfy, e-mail, Telegram, Discord…).
+- 💾 **A backup every night**, apps frozen for a minute for a consistent copy, never during a movie; optional off-site copy; everything put back with a single command.
+- 🧹 **Smart clean-up**: when the disk fills up, the **least-watched** movies go first (Jellyfin knows who watched what), with a share of the disk for each kind of media.
+- 🚦 **The household comes first**: on a small connection, downloads keep a low profile when the family is online and catch up at night. The VPN is watched: slow server replaced, port forwarding repaired.
+- 💽 **More space without changing anything**: USB disks and a NAS join the library as one big disk; « Eject » button on the settings page.
+- 🎬 **A tidy hold**: movies sorted by genre, shows switched to subtitled original audio if the dub is late, this week's hits coming aboard on their own, music discoveries, lyrics scrolling in time.
+- 🦻 **For the deaf and hard of hearing**: suitable subtitles fetched for every movie and, on a powerful machine, written by the server itself when none exists (Whisper).
+- 🧠 **It adapts to the machine**: light version under 5.5 GB of memory, sound analysis of the music and Whisper only if the processor can keep up, night reboot only when a patch needs it and nobody is watching a movie.
+- ✅ **28 end-to-end tests** at every installation, and the list of everything the server contacts on the Internet (`arrmada-doctor-doctor contacts`).
+
+### 🏴‍☠️ Why « Jolly Roger »?
+
+The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. In ArrMada, each server is a ship of the fleet and **flies its own flag**: it is called `jollyroger01`, `jollyroger02`… (the name given when installing Debian). Everything specific to it follows on its own: its addresses (`jellyfin.jollyroger01.home`, `jollyroger01.local`), the name shown on the home page, the devices' names. A second server at the grandparents'? `jollyroger02`, and the two ships never get in each other's way. The logo follows the same idea: a cassette and crossbones, the pirate flag of the household's music and movies.
 
 ## 🧭 What you need
 
