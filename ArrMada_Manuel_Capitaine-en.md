@@ -349,13 +349,21 @@ Nothing to change in the script either: the settings are made in a **wizard**, a
 
 ### 3.3 Running it
 
-On the server, paste **this single line** into the terminal, then type the root password:
+On the server, paste **a single line** into the terminal, depending on the system:
+
+**Debian** (asks for the root password):
 
 ```bash
 su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-On Ubuntu, where root has no password, replace `su - -c` with `sudo bash -c`. For later updates, the **Update** button of the Settings page does better: backup first, automatic rollback on failure (5.2). To install by hand: extract the `ArrMada.tar.gz` archive from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from the resulting folder (the script and the manuals must stay together, and stay put: the Settings page re-runs the script from that folder).
+**Ubuntu** and its derivatives (Linux Mint, Pop!_OS…), or a Debian installed without a root password (asks for your own password):
+
+```bash
+sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+For later updates, the **Update** button of the Settings page does better: backup first, automatic rollback on failure (5.2). To install by hand: extract the `ArrMada.tar.gz` archive from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from the resulting folder (the script and the manuals must stay together, and stay put: the Settings page re-runs the script from that folder).
 
 #### The first-run wizard
 
