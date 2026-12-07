@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Crew manual
 description: "Movies, shows, music, books: the user guide for the whole family"
-version: 6 December 2026 (v1.0.0)
+version: 7 December 2026 (v1.1.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -165,7 +165,7 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 
 ![4. A movie's page: the French track (« French ») is already selected; the Audio menu offers the other languages.](ArrMada_Documentation_images/jellyfin-film-audio.png "Jellyfin: choosing the audio language")
 
-**Subtitles (deaf and hard-of-hearing mode).** If the captain has switched it on, each movie and episode gets a **French** subtitle on its own, preferably one made for the deaf and hard of hearing (the dialogue, but also *[door slams]* or *♪ ominous music ♪*). It shows automatically, even on a movie in French; the **CC** button lets you choose another one or hide it. A movie that has just arrived may wait a few hours for its subtitle.
+**Subtitles (deaf and hard-of-hearing mode).** If the captain has switched it on, each movie and episode gets a subtitle in the crew's language (**English** or **French**) on its own, preferably one made for the deaf and hard of hearing (the dialogue, but also *[door slams]* or *♪ ominous music ♪*). It shows automatically, even on a movie in French; the **CC** button lets you choose another one or hide it. A movie that has just arrived may wait a few hours for its subtitle. On a powerful enough server, a movie that has none anywhere even gets a subtitle written by the server itself, by listening to the dialogue: it comes a day or two later, with the words only, and now and then a word misheard.
 
 **Live TV (server behind a Freebox).** Jellyfin also offers the free French DTT channels broadcast by the Freebox, with the programme guide: **Live TV** section, **Channels** and **Guide** tabs. TF1, M6 and their sister channels are not there: Free does not share them.
 

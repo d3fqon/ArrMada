@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel de l'équipage
 description: "Films, séries, musique, livres : le mode d'emploi de toute la famille"
-version: 6 décembre 2026 (v1.0.0)
+version: 7 décembre 2026 (v1.1.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -163,7 +163,7 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 
 ![4. La fiche d’un film : la piste française (« French ») est déjà choisie ; le menu Audio propose les autres langues.](ArrMada_Documentation_images/jellyfin-film-audio.png "Jellyfin : choix de la langue audio")
 
-**Sous-titres (mode sourds et malentendants).** Si le capitaine l'a activé, chaque film et chaque épisode reçoit tout seul un sous-titre **français**, de préférence adapté aux sourds et malentendants (les dialogues, mais aussi *[porte qui claque]* ou *♪ musique inquiétante ♪*). Il s'affiche automatiquement, même sur un film en VF ; le bouton **CC** permet d'en choisir un autre ou de le masquer. Un film tout juste arrivé peut attendre son sous-titre quelques heures.
+**Sous-titres (mode sourds et malentendants).** Si le capitaine l'a activé, chaque film et chaque épisode reçoit tout seul un sous-titre **français**, de préférence adapté aux sourds et malentendants (les dialogues, mais aussi *[porte qui claque]* ou *♪ musique inquiétante ♪*). Il s'affiche automatiquement, même sur un film en VF ; le bouton **CC** permet d'en choisir un autre ou de le masquer. Un film tout juste arrivé peut attendre son sous-titre quelques heures. Sur un serveur assez puissant, un film qui n'en a aucun nulle part reçoit même un sous-titre écrit par le serveur lui-même, en écoutant les dialogues : il arrive un ou deux jours plus tard, avec les paroles seulement, et parfois une petite faute d'oreille.
 
 **La TV en direct (serveur derrière une Freebox).** Jellyfin propose aussi les chaînes gratuites de la TNT que diffuse la Freebox, avec le guide des programmes : rubrique **TV en direct**, onglets **Chaînes** et **Guide**. TF1, M6 et leurs chaînes sœurs n'y sont pas : Free ne les partage pas.
 

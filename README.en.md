@@ -33,7 +33,8 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 - 🎵 **Navidrome**: music and radio (Airsonic-Advanced as an option); 📚 **Calibre-Web**: books, online or on an e-reader;
 - 📺 **Invidious**: YouTube without ads or tracking; 🛡️ **Pi-hole**: fewer ads across the whole network;
 - 🔑 **One account** (Authentik) for everything, and a **mandatory VPN** for downloads;
-- 🔧 A **settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation.
+- 🔧 A **settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
+- ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
 
 <p align="center">
   <img src="ArrMada_Documentation_images/accueil.png" alt="The ArrMada home page" width="780">
@@ -80,11 +81,13 @@ On the server, paste **this single line** into the terminal, then type the root 
 su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation. On Ubuntu, where root has no password, replace `su - -c` with `sudo bash -c`. The same line updates ArrMada later.
+It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation. On Ubuntu, where root has no password, replace `su - -c` with `sudo bash -c`.
+
+**Updates**: when a new version comes out, the settings page (🩺 Ship's health card) offers an **Update** button. The server makes a backup, downloads the version while checking its fingerprint, installs it, and goes back to the old one on its own if anything fails (captain's manual, 5.2).
 
 The script then shows the address of a **wizard** to open from any computer in the house: choose the language, the sources (free works, downloads), the VPN if any, the family accounts… then the ship builds itself (15 to 30 minutes the first time). At the end, the home page is at `http://<machine-name>.local`.
 
-> 💡 To install by hand: download `ArrMada.tar.gz` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest), unpack it on the server and run `bash Projet_ArrMada_deploy-stack.sh` as root, from the unpacked folder.
+> 💡 To install by hand: download `ArrMada.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest), check the archive with `sha256sum -c SHA256SUMS --ignore-missing` (expected answer: `ArrMada.tar.gz: OK`), unpack it on the server and run `bash Projet_ArrMada_deploy-stack.sh` as root, from the unpacked folder.
 
 ## 📖 The manuals
 
@@ -190,6 +193,7 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | [Seerr](https://github.com/seerr-team/seerr) | movie and show requests | MIT |
 | [Radarr · Sonarr · Lidarr · Prowlarr](https://github.com/Radarr/Radarr) | the hold | GPL-3.0 |
 | [Bazarr](https://github.com/morpheus65535/bazarr) | subtitles | GPL-3.0 |
+| [Whisper ASR Webservice](https://github.com/ahmetoner/whisper-asr-webservice) *(depending on the machine)* | subtitles written by the server | MIT |
 | [Bindery](https://github.com/vavallee/bindery) | books | MIT |
 | [qBittorrent](https://github.com/qbittorrent/qBittorrent) | downloads | GPL-2.0+ / GPL-3.0+ |
 | [Gluetun](https://github.com/qdm12/gluetun) | VPN | MIT |
