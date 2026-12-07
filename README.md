@@ -42,7 +42,8 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 
 - 🔑 **Un seul compte (SSO)** : un identifiant et un mot de passe pour toutes les applis ;
 - 🛡️ **Moins de pubs** sur tous les appareils de la maison (Pi-hole) ;
-- 🏴‍☠️ **Un VPN**, obligatoire pour les téléchargements, eux-mêmes facultatifs ;
+- 📜 **Le mode libre de droits** : sans VPN ni compte, 100 % légal. Chaque nuit, le navire embarque des œuvres libres : films du domaine public (Chaplin, Keaton…), musique sous licence libre, grands classiques de la littérature ;
+- 🏴‍☠️ **Les téléchargements**, facultatifs et cumulables avec le mode libre : ils passent **toujours** par un VPN, jamais à découvert. Si le VPN tombe, ils s'arrêtent ;
 - 🔧 **Une page Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
 - ⛵ **ArrMada se met à jour en un clic** : sauvegarde d'abord, téléchargement vérifié, et retour tout seul à la version d'avant si la nouvelle échoue.
 
@@ -77,7 +78,7 @@ Le **Jolly Roger** est le pavillon des pirates, et le nom du navire du capitaine
 |---|---|
 | 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet. Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire. ARM 64 bits (Raspberry Pi 5…) : non testé. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative |
 | 🐧 Système | Testé sur **Debian 13**. Devrait aussi fonctionner sur une distribution proche, comme Ubuntu et ses dérivées, sans garantie |
-| 🏴‍☠️ VPN | Facultatif : sans VPN, le navire tourne en mode libre uniquement |
+| 🏴‍☠️ VPN | Seulement pour les téléchargements. Sans VPN, le navire tourne en **mode libre de droits** : œuvres légales uniquement, rien à régler |
 
 Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel.
 

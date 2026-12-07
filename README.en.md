@@ -42,7 +42,8 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 
 - 🔑 **One account (SSO)**: one login and one password for every app;
 - 🛡️ **Fewer ads** on every device in the house (Pi-hole);
-- 🏴‍☠️ **A VPN**, mandatory for downloads, which are themselves optional;
+- 📜 **Copyright-free mode**: no VPN, no account, 100% legal. Every night, the ship takes free works aboard: public-domain movies (Chaplin, Keaton…), freely licensed music, great literary classics;
+- 🏴‍☠️ **Downloads**, optional and combinable with copyright-free mode: they **always** go through a VPN, never in the open. If the VPN drops, they stop;
 - 🔧 **A settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
 - ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
 
@@ -77,7 +78,7 @@ The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. I
 |---|---|
 | 💻 Hardware | A PC with 4 GB of memory (8 recommended), connected to the Internet. Tested on a 2017 PC; an older one should do too. 64-bit ARM (Raspberry Pi 5…): untested. Its only limit, converting movies for devices that can't play them directly, is optional |
 | 🐧 System | Tested on **Debian 13**. Should also work on a close distribution such as Ubuntu and its derivatives, without guarantee |
-| 🏴‍☠️ VPN | Optional: without a VPN, the ship sails in free mode only |
+| 🏴‍☠️ VPN | Only for downloads. Without a VPN, the ship sails in **copyright-free mode**: legal works only, nothing to set up |
 
 Chapter 3 of the [captain's manual](ArrMada_Manuel_Capitaine-en.md) helps you choose the hardware.
 
