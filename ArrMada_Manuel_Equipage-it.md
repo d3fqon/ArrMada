@@ -1,0 +1,337 @@
+---
+titre: ArrMada
+sous-titre: Manuale dell'equipaggio
+description: "Film, serie, musica, libri: la guida per tutta la famiglia"
+version: 9 dicembre 2026 (v1.2.0)
+contexte: Un PC trasformato in centro multimediale autonomo
+script: Projet_ArrMada_deploy-stack.sh
+systeme: Debian 13 (Trixie) · Podman rootless
+---
+
+# Benvenuti a bordo
+
+ArrMada è il server multimediale di casa: film, serie, musica, libri e YouTube senza pubblicità, tutto in un unico posto, per tutta la famiglia. Questo è il manuale dell'**equipaggio**: spiega come usare tutto, senza gergo e senza installare niente. Chi ha preparato il server e lo cura, il **capitano**, ha il suo: il *manuale del capitano* (per ora in inglese e in francese).
+
+> ⚓ **Un manuale che parla da marinaio.** Qui le parole del mare e dei pirati rendono le cose più facili da immaginare: il server è una **nave**, la famiglia il suo **equipaggio**, il disco rigido la sua **stiva**, e le applicazioni sono **marinai**, ognuno al suo posto.
+>
+> È un occhiolino al nome del progetto, ArrMada (vedi «Perché "ArrMada"?», più avanti), e a tutta una galleria di riferimenti, da *Peter Pan* a *Pirati dei Caraibi*. Non serve avere il piede marino: ogni immagine è spiegata la prima volta che compare, e il piccolo glossario in fondo traduce le parole tecniche nella lingua della terraferma.
+
+> 🇫🇷 **Una nave arrivata dalla Francia.** ArrMada è nata in Francia. Impostata in italiano, porta i film doppiati in italiano, con sottotitoli in italiano, e le applicazioni parlano italiano. Alcune cose restano in inglese o in francese: la pagina iniziale (in inglese), alcune schermate di questo manuale e i nomi delle cartelle di rete (*Livres*, *Bibliothèque*).
+
+**Un solo indirizzo da ricordare: http://jollyrogerNN.local.** Tutto parte da lì: un clic su una scheda della pagina iniziale e via. Il capitolo 1 spiega come aprirla, l'11 cosa fare se qualcosa non va. Una parola sconosciuta? Il piccolo glossario in fondo la spiega in una frase.
+
+> In questo manuale, `jollyrogerNN` è il nome del server e `192.168.1.X` il suo indirizzo. A casa tua, il capitano ti dirà quelli veri (per esempio `jollyroger01`): basta sostituirli.
+
+## Perché «ArrMada»?
+
+Il nome è una parola composta, e nasconde più di un occhiolino.
+
+**Prima di tutto «Arr».** I programmi che cercano e mettono in ordine da soli film, serie e musica si chiamano tutti *-arr*: Sonarr, Radarr, Lidarr, Prowlarr… Sono la famiglia degli «\*Arr». La desinenza è già di per sé uno scherzo: è l'«Arrr!» che gridano i pirati all'arrembaggio.
+
+**Poi «Armada»:** dallo spagnolo *armada*, «flotta armata», come l'«Invincibile Armata» del 1588. Un'intera flotta che naviga insieme, come la trentina di servizi di questo server.
+
+Vista dall'altra sponda, quell'«Arrr…» potrebbe anche essere l'ultima parola dell'Arcom, l'autorità francese contro la pirateria, scoprendo questa ArrMada all'orizzonte: un ultimo sussulto, soffocato prima di finire di pronunciare il proprio nome.
+
+**E infine «pirata», una parola che vuol dire «tentare».** Dal latino *pirata*, preso dal greco *peira*: «il tentativo, la prova», la radice di **empirico** e di **esperto**. Il pirata è prima di tutto un audace che tenta la sorte; verso il 1700 le grandi potenze ne fanno un bandito dei mari, mentre suo cugino, il **corsaro**, fa lo stesso mestiere con il permesso del re.
+
+La parola ha conservato un profumo d'avventura, dall'*Isola del tesoro* alle radio pirata. ArrMada non arrembra nessun galeone: il suo unico tentativo, nel senso greco, è fare tanto con poco, con un semplice PC e tutta una famiglia a bordo.
+
+**Il logo** riprende la bandiera pirata: una musicassetta su due tibie incrociate, nata negli anni '80 con la campagna anticopia britannica «*Home Taping Is Killing Music*», poi ripresa sulla vela di *The Pirate Bay*.
+
+**Le navi, infine,** si chiamano **Jolly Roger** con un numero: è il nome della bandiera pirata (ogni capitano aveva la sua), e anche quello della nave di Capitan Uncino in *Peter Pan*. Il capitano di ArrMada non ha né uncino né coccodrillo alle calcagna: solo un tic-tac regolare, quello degli aggiornamenti, la domenica alle 4 del mattino. Il numero evita che due navi della rete si contendano lo stesso nome.
+
+> La bandiera è pirata, ma l'equipaggio rispetta le regole. Il server scarica solo ciò che gli si chiede, e ognuno resta responsabile delle proprie richieste: scaricare un film, della musica o un libro protetti senza il permesso degli autori è illegale, anche con una VPN.
+
+## L'equipaggio
+
+Ogni servizio ha il suo posto a bordo. La famiglia ne incontra solo alcuni, tutti a un clic dalla pagina iniziale:
+
+Tabella: I servizi dell'equipaggio
+
+| A bordo | Servizio | A cosa serve | Capitolo |
+|---|---|---|---|
+| La plancia | Homer | La pagina iniziale: tutta la nave a colpo d'occhio | 2 |
+| Il maestro d'armi | Authentik | Un solo account per tutti i servizi | 3 |
+| La sala di proiezione | Jellyfin | Film, serie e TV, sul televisore, sul PC o sul telefono | 4 |
+| Il libro dei desideri | Seerr | Chiedi un film, l'equipaggio fa il resto | 5 |
+| Il tamburo di bordo | Navidrome | Musica e radio | 6 |
+| La biblioteca di bordo | Calibre-Web e Bindery | Libri, online o sull'e-reader, e richieste di libri | 7 |
+| Il cannocchiale | Invidious | YouTube senza pubblicità e senza tracciamento | 8 |
+| Il mozzo | MeTube | Porta a bordo un video o la sua musica | 9 |
+
+Dietro le quinte, una ventina di altri marinai cercano, scaricano, riordinano e sorvegliano giorno e notte. Nessuno deve conoscerli: è affare del capitano.
+
+## Tutto è pronto: il lavoro nell'ombra
+
+Accendi la TV, apri Jellyfin, e il film è lì. Fai partire la musica, appare la copertina, il testo scorre. Sembra semplicissimo. Non lo è affatto.
+
+Di solito un appassionato impiega settimane a montare un server così: installare ogni applicazione, presentarla alle altre, creare dieci volte gli stessi account, regolare centinaia di opzioni. Qui tutto si fa in un solo passaggio:
+
+- **Una trentina di applicazioni che si conoscono già**: si passano film, album e libri, e si sorvegliano a vicenda.
+- **Un solo account per tutto**, profili senza password per la famiglia e account personali pronti.
+- **Tutto in italiano**: film doppiati, interfacce in italiano, generi dei libri in italiano («Avventura» invece di «Submarines (Ships) -- Fiction»), sottotitoli se serve.
+- **Una nave che non salpa vuota**: radio italiane, canali YouTube, artisti e autori seguiti, i successi del momento al cinema e perfino la TV in diretta via Internet.
+- **Una stiva in ordine**: ogni film con il suo titolo e il suo genere, ogni album con la sua copertina, ogni libro sul suo scaffale.
+- **Una casa più tranquilla**: pubblicità bloccata su tutti i dispositivi, e download che passano da un tunnel discreto (VPN).
+- **Una nave che si cura da sola**: aggiornamenti controllati prima di installarli, pulizia del disco, check-up ogni mattina, allerta al capitano se qualcosa non va.
+
+> **Una parola da bordo.** Dietro ogni scheda della pagina iniziale ci sono ore di prove e di guasti: uno script di oltre 16 000 righe, più di 130 opzioni, una trentina di test a ogni installazione. Se tu non hai niente da fare, è grazie al lavoro del capitano. Un grazie o un bicchiere di rum gli fa sempre piacere.
+
+**La nave in sezione.** Una nave è come un iceberg: se ne vede solo la punta. Sul **ponte**, la famiglia: pagina iniziale, film, musica, libri. Nella **stiva**, una piccola ciurma lavora giorno e notte, senza mai chiedere pause né rum.
+
+![La nave in sezione. In alto il ponte: ciò che vede la famiglia. In basso la stiva, dove tutto avviene da solo. In rosso, il viaggio di un film: (1) chiesto in Seerr, (2) annotato dai furieri, (3) cercato dalla vedetta, (4) scaricato attraverso il tunnel discreto, (5) riposto nella stanza del tesoro, (6) pronto in Jellyfin. Musica e libri seguono la stessa strada. (Didascalie in francese.)](ArrMada_Documentation_images/navire-en-coupe-equipage.svg "La nave in sezione, versione dell'equipaggio")
+
+# La guida
+
+
+## 1. Per prima cosa: aprire la pagina iniziale
+
+**Un solo indirizzo da ricordare: http://jollyrogerNN.local.** Apre la pagina iniziale su qualsiasi computer, telefono o tablet di casa. Poi basta un clic su una scheda. Se non si apre, prova `http://192.168.1.X`: la «X» la sceglie il router, è indicata sullo schermo del server e nell'elenco dei dispositivi del router.
+
+> ✅ **Impostazione consigliata: non toccare niente.** Tutto funziona così com'è, su tutti i dispositivi. La pagina iniziale si adatta da sola: non c'è niente da regolare.
+
+**Due modalità, scelte da sole.** A seconda del dispositivo, la pagina iniziale apre i servizi in uno di questi due modi:
+
+Tabella: Modalità normale e modalità di emergenza
+
+| | Modalità normale | Modalità di emergenza |
+|---|---|---|
+| Quando? | il router (o il dispositivo) è stato regolato dal capitano | non è stato regolato niente |
+| Accesso | una volta sola per tutti i servizi | ogni servizio chiede la sua password |
+| Pubblicità | bloccata | non bloccata |
+
+**Il segreto della modalità normale: la rubrica di bordo (DNS).** Per aprire un indirizzo come `jellyfin.jollyrogerNN.home`, ogni dispositivo chiede a una **rubrica**, il *DNS*, a quale apparecchio corrisponde. Di solito risponde il router, che della nave non ha mai sentito parlare. Se invece il dispositivo consulta la rubrica **del server**, ci guadagna due volte: ogni servizio ha il suo indirizzo, con una sola password per tutti, e gli indirizzi della pubblicità restano senza risposta: la pubblicità finisce fuori bordo, su tutti i dispositivi, anche dentro le app.
+
+![La rubrica del server conosce gli indirizzi dei servizi e lascia senza risposta la pubblicità. (Didascalie in francese.)](ArrMada_Documentation_images/dns-annuaire.svg "Il DNS, rubrica di bordo")
+
+**Per i curiosi (facoltativo).** La modalità normale è un po' più comoda. Meglio di tutto: chiederla al capitano, che la regola **una volta per tutta la casa** nel router. Se il router non lo permette, si può regolare un dispositivo a mano, dandogli come «DNS» l'indirizzo `192.168.1.X`:
+
+- **Windows**: [guida di Microsoft](https://support.microsoft.com/it-it/windows/impostazioni-e-attivit%C3%A0-di-rete-essenziali-in-windows-f21a9bbc-c582-55cd-35e0-73431160a1b9); **Mac**: [guida di Apple](https://support.apple.com/it-it/guide/mac-help/mh14127/mac);
+- **iPhone, iPad**: *Impostazioni → Wi-Fi →* (i) *→ Configura DNS → Manuale*;
+- **Android**: più delicato (bisogna fissare anche l'indirizzo del telefono): chiedi al capitano.
+
+> ⚠️ **Attenzione ai portatili.** Regolato a mano, il portatile si porta dietro questo DNS ovunque: in ufficio, in albergo o dagli amici, nessun sito si aprirebbe. Bisognerebbe rimetterlo su «automatico». Nel dubbio, non toccare niente: la modalità di emergenza funziona benissimo. Su un telefono, la regolazione vale solo per il Wi-Fi di casa.
+
+## 2. La pagina iniziale
+
+Apri **http://jollyrogerNN.local**. Ci trovi:
+
+- una scheda per ogni servizio della famiglia (film, musica, libri, richieste…), con la sua spia (verde = online, arancione = in avvio, rosso = guasto);
+- in alto, la **barra di stato**: il meteo, lo stato del server e le credenziali da inserire se una pagina chiede di accedere (un clic le copia);
+- il menu **Administration**: gli strumenti del capitano, messi da parte perché la pagina iniziale resti della famiglia. L'equipaggio non ha niente da fare lì;
+- il menu **Quick help**, che riassume l'essenziale di questa guida in schede;
+- il piccolo elenco delle lingue in alto a destra, accanto al pulsante del tema: la pagina iniziale esiste in inglese e in francese (la versione italiana arriverà più avanti). Un browser impostato in italiano la mostra in inglese;
+- i menu **Online manual** e **PDF manual**, che aprono questo manuale.
+
+![La pagina iniziale (qui in francese): in alto lo stato del server, poi una scheda per servizio con la sua spia; in alto a destra, l'elenco delle lingue. Un clic su utente o password nella barra li copia (nascosti in questa immagine).](ArrMada_Documentation_images/accueil.png "La pagina iniziale Homer")
+
+![La pagina Quick help (qui in francese): i primi passi, le app per telefono ed e-reader, e cosa conviene sapere.](ArrMada_Documentation_images/aide.png "La pagina Quick help della pagina iniziale")
+
+**Tornare in porto con un clic.** In ogni applicazione aperta dalla pagina iniziale, una piccola **linguetta con la bandiera pirata** sul bordo sinistro dello schermo riporta alla pagina iniziale. Nell'app Jellyfin (telefono, TV) è la voce **Accueil ArrMada** del menu ☰.
+
+![La linguetta con la bandiera pirata sul bordo sinistro (qui in Navidrome): un clic riporta alla pagina iniziale.](ArrMada_Documentation_images/bouton-accueil.png "Il pulsante per tornare alla pagina iniziale")
+
+## 3. Accedere
+
+Un **solo account** (Authentik) apre tutti i servizi, una volta per sessione:
+
+- indirizzo di accesso: http://auth.jollyrogerNN.home
+- il tuo nome utente te lo dà il capitano; allo stesso indirizzo si cambia la password (in fondo alla pagina) e si esce (menu dell'avatar in alto a destra);
+
+![La pagina di accesso sulla mappa del tesoro della nave: nome utente, poi password. Una volta dentro, tutti i servizi si aprono senza chiederla di nuovo. Jack il capitano veglia su Tortuga, il kraken delle richieste sui film chiesti.](ArrMada_Documentation_images/connexion-authentik.png "La pagina di accesso di Authentik")
+
+![«Il mio account»: cambiare la password in fondo alla pagina.](ArrMada_Documentation_images/mon-compte.png "«Il mio account» in Authentik")
+
+Jellyfin e Invidious non hanno bisogno di questo accesso in casa. Navidrome, Calibre-Web, Seerr, Uptime Kuma e Portainer hanno **in più** la loro schermata di accesso.
+
+## 4. Guardare un film o una serie — Jellyfin
+
+- Browser: **http://jellyfin.jollyrogerNN.home** (o la scheda Jellyfin della pagina iniziale) → clicca sul tuo profilo, **lascia la password vuota** e clicca **Accedi**. Spunta «Ricordami»: il dispositivo resta collegato.
+- TV / telefono: app **Jellyfin** (Android, Android TV, Fire TV) o **Swiftfin** (iPhone, Apple TV). Di solito il server compare da solo nell'elenco dei server trovati: sceglilo. Altrimenti inserisci solo l'indirizzo del server (`192.168.1.X`, è sulla pagina iniziale), nient'altro: l'app trova il resto. Portare i film in viaggio: capitolo 10.
+
+![1. Clicca sul tuo profilo (qui «famille», da te «famiglia», sotto la bandiera di ArrMada): le istruzioni sono proprio sotto.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: scegliere il profilo")
+
+![2. Lascia la password vuota, spunta «Ricordami», poi «Accedi».](ArrMada_Documentation_images/jellyfin-mot-de-passe-vide.png "Jellyfin: accesso senza password")
+
+![3. La pagina iniziale di Jellyfin: film, serie e TV in diretta, poi «Continua a guardare» e, più in basso, gli ultimi film e serie aggiunti (la musica è in Navidrome).](ArrMada_Documentation_images/jellyfin-accueil.png "Jellyfin: pagina iniziale")
+
+**Una stiva in ordine.** Ogni film arriva con il suo titolo italiano; nella libreria «Film» si filtra per genere.
+
+**I tesori del pubblico dominio.** La libreria **Film liberi** si riempie da sola, qualche film a notte: i grandi classici liberi da diritti (Chaplin, Keaton, *Metropolis*, *La corazzata Potëmkin*…) e cortometraggi, i più noti per primi. Allo stesso modo arriva musica libera in Navidrome (cartella «Libre») e classici della letteratura mondiale (in inglese) in biblioteca. Tutto legale, da guardare e condividere senza pensieri. Il capitano può anche fermarsi qui: senza download, la nave vive di questi tesori e dei tuoi file, senza Seerr e senza VPN.
+
+**Un account per ciascuno.** Il profilo «famiglia» mescola tutto: il «Continua a guardare» dei genitori accanto ai cartoni dei più piccoli. Per questo il server prepara quattro account personali (**Profilo1**–**Profilo4**), ognuno con il suo «Continua a guardare», i suoi preferiti e ciò che ha già visto. Restano nascosti finché i genitori non li attivano: ne parlano con il capitano. Il profilo «famiglia» resta sempre lì, senza password.
+
+**In italiano, per favore.** Quando un film esiste in più lingue, Jellyfin fa partire da solo la **versione italiana**: niente più suppliche a John Wick perché parli la lingua di Dante. Per un'altra lingua, solo per quel film: nella sua scheda, il menu **Audio**, prima di avviare (o l'icona ⚙️ durante la riproduzione). Per passare **una volta per tutte** alla versione originale: icona del profilo → *Impostazioni* → *Riproduzione* → *Lingua audio preferita*. Un film senza versione italiana resta nella sua lingua originale.
+
+![4. La scheda di un film (qui su un server francese): la traccia audio nella lingua dell'equipaggio è già scelta; il menu Audio propone le altre lingue.](ArrMada_Documentation_images/jellyfin-film-audio.png "Jellyfin: scegliere la lingua dell'audio")
+
+**Sottotitoli (modalità per sordi).** Se il capitano l'ha attivata, ogni film ed episodio riceve da solo un sottotitolo **in italiano**, se possibile uno per sordi (i dialoghi, ma anche *[porta che sbatte]* o *♪ musica inquietante ♪*). Compare automaticamente, anche su un film in italiano; il pulsante **CC** ne sceglie un altro o lo toglie. Un film appena arrivato può aspettare qualche ora il suo sottotitolo. Su un server abbastanza potente, un film per cui non esiste alcun sottotitolo ne riceve perfino uno scritto dal server stesso ascoltando i dialoghi: arriva uno o due giorni dopo, con le parole pronunciate, e a volte qualche piccolo errore d'orecchio. (Così il server può scrivere sottotitoli solo nella lingua parlata, o in inglese.)
+
+**La TV in diretta via Internet.** Jellyfin propone anche i grandi canali gratuiti del Paese (Rai 1, Rai 2, Rai 3, Canale 5, Italia 1, La7…), via Internet, con il loro logo e la guida dei programmi: sezione **TV in diretta**, schede **Canali** e **Guida**. Ogni mattina il server prova ogni canale; uno che non risponde sparisce fino al giorno dopo. I canali a pagamento non ci sono mai.
+
+**E se la pagina iniziale mostra Plex?** Il capitano può aggiungere **Plex**, un'altra app per gli stessi film e serie, accanto a Jellyfin o al suo posto sulla pagina iniziale. Serve allora un account gratuito su plex.tv: il capitano ti invita nel «Plex Home» di casa, poi accedi con quell'account, dalla scheda Plex della pagina iniziale o nell'app **Plex** della TV o del telefono. I film sono gli stessi: cambia solo il modo di guardarli.
+
+
+## 5. Chiedere un film o una serie — Seerr
+
+1. Apri **http://seerr.jollyrogerNN.home** e accedi con il profilo **famiglia**, come in Jellyfin (password vuota).
+2. Cerca il titolo → **Richiedi**.
+3. La richiesta è accettata da sola. Il film viene cercato, poi scaricato, e compare da solo in Jellyfin, di solito tra qualche minuto e qualche ora: il tempo di fare i popcorn, o di lasciarli raffreddare.
+
+![Seerr, pagina Scopri: tendenze e film popolari, oppure in alto la barra di ricerca (locandine sfocate in questa immagine).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: pagina Scopri")
+
+![La scheda di un film: basta il pulsante «Richiedi» in alto a destra.](ArrMada_Documentation_images/seerr-film.png "Seerr: scheda di un film")
+
+**E dopo, cosa succede?** Niente da fare: tutto l'equipaggio si mette in moto dietro le quinte, nell'ordine qui sotto. Non serve nemmeno svegliare il capitano.
+
+![Il viaggio di un film: dalla richiesta in Seerr alla locandina in Jellyfin, in sei tappe. Ricerca e download passano dal tunnel della VPN. (Didascalie in francese.)](ArrMada_Documentation_images/voyage-film.svg "Il viaggio di un film")
+
+Da sapere:
+
+- i film arrivano in **versione italiana**, in qualità HD;
+- un film **senza versione italiana** resta «richiesto» e viene scaricato appena ne esiste una. Una **serie** che dopo tre settimane non ha ancora la versione italiana arriva in originale con sottotitoli italiani, e passa da sola all'italiano quando esce;
+- un film ancora nelle sale viene scaricato solo quando esce in streaming o in Blu-ray;
+- **le tue richieste hanno la precedenza** sui download automatici e partono subito.
+
+## 6. La musica — Navidrome
+
+- Browser: **http://navidrome.jollyrogerNN.home** (accesso a Navidrome). Se alla prima visita compare in inglese: ricarica la pagina (**F5**).
+- **Radio**: menu **Radio**, stazioni italiane (Rai Radio 1, 2 e 3, RTL 102.5, Radio 105, Virgin Radio, Radio Monte Carlo); un clic per ascoltare.
+
+![Navidrome: tutta la musica di casa, ogni album con la sua copertina. Il menu a sinistra porta ad artisti, brani, playlist e radio.](ArrMada_Documentation_images/navidrome-albums.png "Navidrome: gli album")
+
+![Il menu Radio (qui con stazioni francesi): un clic su una stazione per ascoltarla.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome: le radio")
+
+- Telefono: un'app «Subsonic» — Substreamer (Android, iPhone), Symfonium (Android), Amperfy (iPhone). Server: `http://navidrome.jollyrogerNN.home`. Nome utente e password: **la stessa parola**, il nome del tuo profilo in minuscolo (`profilo1`, `profilo2`…). Si può cambiare in Navidrome (icona del profilo → *Personale*) se ci tieni.
+- **Ognuno il suo account**: le tue playlist, i tuoi preferiti e i tuoi «ascoltati di recente» restano tuoi. Basta con la playlist «pisolino» dell'uno travolta dal metal dell'altro (e viceversa).
+- **Scoperte**: ogni settimana la tua playlist «Découvertes» (scoperte) propone due artisti vicini a ciò che ascolti e ami (il cuore ♥). Più cuori dai, più ci prende.
+- **Biografie e testi**: biografie degli artisti e testi che scorrono durante l'ascolto.
+
+- **Analisi del suono (AudioMuse-AI), solo sui computer potenti.** Ogni notte la musica viene «ascoltata» per ricavarne l'impronta sonora. Cosa ci guadagni:
+  - in Navidrome, **mix istantaneo** a partire da un brano: una serie di pezzi che *suonano simili*, qualunque sia l'artista;
+  - ogni domenica, **playlist d'atmosfera**;
+  - su **http://audiomuse.jollyrogerNN.home** (account admin): ricerca in linguaggio naturale («piano tranquillo»), mappa musicale, impostazioni.
+
+  Solo su un server abbastanza potente: altrimenti queste funzioni non compaiono.
+
+**E se la pagina iniziale mostra Airsonic?** Il capitano può aggiungere **Airsonic**, un'altra app per la stessa musica, dall'aspetto più classico, con i podcast. Nome utente e password: gli stessi di Navidrome (il tuo profilo in minuscolo), e le stesse app «Subsonic» sul telefono, con l'indirizzo `http://airsonic.jollyrogerNN.home`. Scoperte, testi e radio restano in Navidrome.
+
+## 7. I libri — Calibre-Web e Bindery
+
+
+- Leggere online: **http://calibreweb.jollyrogerNN.home**.
+
+![Calibre-Web, la «biblioteca di bordo»: un clic su una copertina per leggere online o scaricare il libro. Il menu a sinistra ordina per autore, serie o categoria.](ArrMada_Documentation_images/calibreweb.png "Calibre-Web: la biblioteca")
+
+- E-reader (KOReader, Moon+ Reader…): catalogo OPDS `http://calibreweb.jollyrogerNN.home/opds`.
+- Kobo: la sincronizzazione si chiede al capitano, che la attiva una volta per tutte (Calibre-Web → Admin → Configurazione → Kobo Sync); poi i libri arrivano da soli sull'e-reader.
+- Chiedere un libro: **http://bindery.jollyrogerNN.home** → seguire un autore o cercare un titolo; arriva da solo in Calibre-Web.
+
+![Bindery: gli autori seguiti («Monitored»). Il pulsante verde «Add Author» ne segue uno nuovo; i suoi libri arriveranno da soli in Calibre-Web.](ArrMada_Documentation_images/bindery.png "Bindery: gli autori seguiti")
+
+- **Autori già seguiti**: una quindicina degli autori più letti al mondo (Stephen King, Agatha Christie, Jane Austen, Charles Dickens…): i loro libri arrivano da soli, le novità all'uscita. I libri in italiano arrivano se esistono nella fonte dei libri; il capitano può cambiare l'elenco.
+  - Un autore che non piace: toglilo in Bindery. Alcuni libri arrivano in pochi minuti, altri in qualche giorno.
+- **Depositare i tuoi libri da un computer**: apri la cartella di rete **Livres** (libri) e trascinaci i file (epub, pdf, mobi, azw3, cbz…), uno alla volta o cartelle intere. Vengono convertiti se serve, sistemati in biblioteca in un paio di minuti, poi spariscono dalla cartella: è normale, sono a bordo.
+  - Windows: scrivi `\\jollyrogerNN.local\Livres` nella barra degli indirizzi di Esplora file (il dispositivo compare anche in *Rete*).
+  - Mac: Finder → *Vai* → *Connessione al server* → `smb://jollyrogerNN.local/Livres`.
+  - Linux: gestore file → `smb://jollyrogerNN.local/Livres`. Android: un'app di file capace di aprire le cartelle SMB (CX File Explorer, Solid Explorer…).
+  - Utente **admin** e la password indicata in alto sulla pagina iniziale; spunta «ricorda».
+- Un singolo libro dal browser: in Calibre-Web, account admin, pulsante **Carica** in cima alla pagina.
+- Centinaia di libri già ordinati su un NAS: il capitano li fa copiare una volta per tutte.
+- **Generi in italiano**: ogni libro riceve uno o due generi semplici (Avventura, Gialli, Ragazzi…), menu **Categorie** di Calibre-Web.
+- **La biblioteca come sullo scaffale**: la cartella di rete **Bibliothèque** (stesso indirizzo di *Livres*) mostra ogni libro ordinato per genere e poi per autore, in sola lettura.
+
+## 8. YouTube senza pubblicità — Invidious
+
+Invidious è YouTube **senza alcuna pubblicità**. Nessun account necessario, e YouTube non traccia ciò che guardi.
+
+- **Aprire un video**: **http://invidious.jollyrogerNN.home**, poi la barra di ricerca. Per un video YouTube ricevuto in un messaggio, sostituisci `www.youtube.com` con `invidious.jollyrogerNN.home` nel link.
+- **Tenere un video o la sua musica**: copia il link e incollalo in **MeTube** (sezione seguente). Invidious non ha volutamente un pulsante «Scarica»: se ne occupa MeTube, con qualità molto migliore.
+- **La pagina iniziale** («Popolari») mostra gli ultimi video dei canali seguiti dal server. Per seguirne altri: accedi (in alto a destra) e iscriviti.
+- **App**: Clipious (Android), Yattee (iPhone).
+
+![Invidious: la pagina «Popolari» mostra gli ultimi video dei canali seguiti, e la barra di ricerca trova tutto il resto. Nessuna pubblicità.](ArrMada_Documentation_images/invidious.png "Invidious: YouTube senza pubblicità")
+
+
+## 9. Scaricare un video o la sua musica — MeTube
+
+MeTube recupera un video di YouTube (o di altri 1 800 siti) **in alta qualità con l'audio**, oppure **solo la sua musica**, in pochi secondi.
+
+1. Apri **http://metube.jollyrogerNN.home** (scheda MeTube della pagina iniziale; se richiesto, accedi con l'utente `admin`).
+2. Incolla il link del video nel campo grande.
+3. Scegli **Type**: **Video**, oppure **Audio** per la sola musica.
+4. Clicca **Download**. Quando la riga passa in **Completed**, clicca sul titolo per scaricare il file sul computer o sul telefono.
+
+![MeTube: incolla il link, scegli Video o Audio, poi Download. I file finiti compaiono in Completed (l'interfaccia è in inglese).](ArrMada_Documentation_images/metube.png "MeTube: scaricare un video o la sua musica")
+
+Bonus: la musica scaricata arriva **da sola in Navidrome** (artista, titolo e copertina compresi). I video restano in MeTube: per tenerli, clicca sul titolo in **Completed** e salvali sul dispositivo.
+
+> Ciò che scarichi resta in casa: non diffondere video o musica su cui non hai diritti. Come per il resto del server, l'equipaggio rispetta le regole.
+
+## 10. Fuori casa
+
+La nave non lascia il porto: **i servizi funzionano solo in casa**, sulla rete del router. In vacanza, dagli amici o con i dati mobili, la pagina iniziale e i servizi non si trovano, ed è voluto: niente è visibile su Internet, e nessun pirata (uno vero, stavolta) può bussare alla murata.
+
+Solo il capitano conosce un passaggio segreto, **Tailscale**: una passerella sicura da cui controlla lo scafo a distanza, fa la manutenzione e previene i guasti, senza disturbare l'equipaggio.
+
+**Portare i film in vacanza.** Basta fare provviste prima di salpare: nell'app Jellyfin del telefono o del tablet, apri il film o l'episodio, poi **Scarica** (freccia verso il basso o menu ⋮). Dopo si guarda **offline**, in aereo, in campeggio o in mezzo all'oceano.
+
+- **Android**: l'app ufficiale **Jellyfin** lo fa.
+- **iPhone e iPad**: l'app **Streamyfin** (gratuita), da collegare al server come Jellyfin, con il profilo famiglia (capitolo 4).
+- **Pensa allo spazio**: un film in 720p pesa da 1 a 2 GB, un episodio qualche centinaio di MB.
+- **Musica e libri** viaggiano anche loro: le app Symfonium e Amperfy tengono album e playlist offline (capitolo 6), e l'e-reader si porta dietro i suoi libri (capitolo 7).
+
+## 11. Non funziona?
+
+Tabella: Problemi frequenti e soluzioni (utenti)
+
+| Sintomo | Cosa fare |
+|---|---|
+| `xxx.jollyrogerNN.home` non trovato | Il dispositivo non è in modalità normale (capitolo 1): passa dalla pagina iniziale, `http://jollyrogerNN.local`. |
+| Spia arancione | Sta partendo: aspetta 2–3 minuti. |
+| Il film chiesto non è ancora arrivato | Pazienza, mozzo: qualche ora per un film comune, di più per una rarità. Un film senza versione italiana o ancora al cinema aspetta tranquillo la sua uscita (capitolo 5). |
+| Spia rossa | Avvisa il capitano. |
+| «VPN coupé» (VPN interrotta) nella barra | I download sono in pausa (nessun rischio); ripartono da soli. |
+| All'improvviso nessun indirizzo `xxx.jollyrogerNN.home` funziona più | Forse l'indirizzo del server è cambiato (router spento): avvisa il capitano. |
+| Un dispositivo non ha più accesso | Forse è stato classificato come «oggetto connesso»: il capitano lo autorizza in **Appareils** (dispositivi). |
+| È lento | Avvisa il capitano **mentre** è lento: così potrà trovarne la causa. |
+| Pagina iniziale e servizi non rispondono per un minuto o due | È in corso un'installazione (nuovo passaggio dello script o pulsante **Appliquer** della pagina delle impostazioni): Pi-hole e Traefik si riavviano. Aspetta, poi ricarica la pagina. |
+| Il browser parla di certificato o di connessione non sicura | Normale: il server funziona in `http://`. Riscrivi l'indirizzo cominciando con `http://`. |
+| La pagina iniziale non mostra una modifica annunciata | Forza il ricaricamento della pagina: **Ctrl+F5** (o **Cmd+Maiusc+R** su Mac). |
+| Film o musica spariti all'improvviso | Probabilmente sono su un disco USB aggiuntivo espulso o scollegato: non si è perso niente, tornano appena il disco è ricollegato. Altrimenti avvisa il capitano. |
+| Non risponde più niente, nemmeno la pagina iniziale, da un bel po' | Forse il server è spento (pulsante «Éteindre» o blackout): una pressione **breve** sul pulsante di accensione del PC lo riavvia, tutto torna da solo in circa 3 minuti. |
+
+## 12. Sostenere il progetto
+
+ArrMada, il programma che fa andare la nave, è gratuito e libero. Se ti è utile, una **piccola donazione mensile**, anche di 1 o 2 €, aiuta il suo autore a tenerlo in vita nel tempo (va bene anche una donazione una tantum):
+
+<!-- @@DONS@@ -->
+
+Gli stessi link sono in fondo alla pagina iniziale. Niente viene pagato da solo: il link apre semplicemente il sito scelto.
+
+# Appendice
+
+## A. Piccolo glossario
+
+Le parole un po' tecniche di questo manuale, in lingua di tutti i giorni.
+
+- **Capitano**: in questo manuale, la persona che installa e cura il server. L'**equipaggio** è il resto della famiglia.
+- **DNS**: la rubrica della rete. Traduce un nome facile da ricordare (`jellyfin.jollyrogerNN.home`) in un indirizzo IP. Quello del server può anche rifiutare gli indirizzi della pubblicità.
+- **E-reader**: un tablet a inchiostro elettronico fatto per leggere libri (Kobo, Kindle…).
+- **`.home`**: la desinenza degli indirizzi dei **servizi** del server (`jellyfin.jollyrogerNN.home`…), a cui risponde il DNS del server. Il dispositivo deve usare quel DNS, e ci guadagna: un nome per servizio e l'accesso unico.
+- **Homer**: la pagina iniziale, con le sue schede e le spie verdi, arancioni o rosse.
+- **Indirizzo IP**: il «numero civico» di un dispositivo sulla rete, es. `192.168.1.4`. Ogni dispositivo di casa ha il suo, dato dal router.
+- **`.local`**: la desinenza degli indirizzi per il nome di un dispositivo che si annuncia da solo sulla rete di casa (mDNS, detto anche Bonjour). `jollyrogerNN.local` è la nave in persona: la pagina iniziale, la cartella Livres, SSH. Nessuna regolazione, ma un solo nome per dispositivo.
+- **Metadati**: tutto ciò che descrive un'opera senza farne parte: titolo, anno, locandina, trama, copertina dell'album, nome dell'autore.
+- **OPDS**: un catalogo di libri che e-reader e app di lettura sanno sfogliare, per scaricare un libro direttamente dalla biblioteca del server.
+- **Router**: il modem del tuo operatore. Collega la casa a Internet e distribuisce gli indirizzi IP.
+- **Schermata**: molte immagini di questo manuale vengono da un server francese: da te, le parole sono in italiano.
+- **SDH**: sottotitoli «per sordi»: i dialoghi, ma anche i rumori, la musica e chi parla («[porta che sbatte]»).
+- **Server**: un computer che resta acceso per servire gli altri dispositivi. Qui, il PC su cui gira ArrMada (uno vecchio va benissimo).
+- **SMB / Samba**: la lingua di condivisione file di Windows, capita anche da Mac e NAS. Le cartelle di rete «Livres» e «Bibliothèque» sono condivisioni SMB; Samba è il programma che la parla sul server.
+- **Sottotitoli**: il testo dei dialoghi in basso nell'immagine. Bazarr li cerca da solo, in italiano.
+- **SSO** (*Single Sign-On*, accesso unico): un solo nome utente e una sola password per tutti i servizi, invece di uno per programma.
+- **Streaming**: un video o una musica inviati un po' alla volta mentre li guardi, senza aspettare che tutto sia scaricato.
+- **Torrent**: un modo di scaricare un file prendendo pezzetti da tante persone insieme, e ridistribuendo ciò che si è già ricevuto.
+- **Transcodifica**: convertire un video, al volo, in un formato o una qualità che lo schermo sa riprodurre. Impegnativa per il calcolo: se ne occupa la scheda grafica del server.
+- **VPN**: un tunnel sicuro verso un server dall'altra parte del mondo. I download torrent ci passano dentro: visti da fuori, non vengono da te.

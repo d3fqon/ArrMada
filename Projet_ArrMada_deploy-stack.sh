@@ -64,11 +64,11 @@ trap 'on_error ${LINENO} "${BASH_COMMAND}"' ERR
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
 export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf : impossible d'initialiser l'interface »
 # Nom réel du fichier (cité dans les messages, la page Aide et les scripts générés : reste juste si on le renomme)
-# et dossier où il se trouve (les manuels ArrMada_Manuel_Equipage* et ArrMada_Manuel_Capitaine*, français et -en, posés à côté sont publiés dans Homer).
+# et dossier où il se trouve (les manuels ArrMada_Manuel_Equipage* et ArrMada_Manuel_Capitaine*, français, -en et l'équipage en -de, -es, -it, -pt-BR, posés à côté sont publiés dans Homer).
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.1.0"
+ARRMADA_VERSION="1.2.0"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -96,7 +96,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Comptes personnels (Jellyfin et Navidrome)", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "« Nom:type » séparés par des espaces (adulte, ado ou enfant). Ajouter un nom crée un compte ; en retirer un ne supprime rien."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
-  {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte en ligne, profils, contrôle parental et TV de la Freebox réglés d'office. Plex est propriétaire et demande un compte plex.tv ; l'accélération matérielle et la lecture hors de la maison sont payantes (Plex Pass). Jellyfin reste installé en coulisses (demandes, ménage du disque). À la première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
+  {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte en ligne, profils, contrôle parental et TV en direct réglés d'office. Plex est propriétaire et demande un compte plex.tv ; l'accélération matérielle et la lecture hors de la maison sont payantes (Plex Pass). Jellyfin reste installé en coulisses (demandes, ménage du disque). À la première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
   {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Non : Navidrome seul (conseillé)"], ["complement", "Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic-Advanced à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : plus léger, plus moderne, paroles, découvertes et radios réglées d'office. Airsonic-Advanced (interface classique, podcasts) est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste installé en coulisses (découvertes, ménage du disque)."},
   {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis."},
   {"cle": "INVIDIOUS_INSCRIPTIONS", "type": "bool", "label": "Inscriptions ouvertes sur Invidious (YouTube sans pub)", "aide": "Chacun peut s'y créer un compte pour ses abonnements. À décocher une fois les comptes de la famille créés."},
@@ -294,7 +294,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "JELLYFIN_PROFILES": {"label": "Shared Jellyfin profiles, no password", "aide": "Clickable cards on the Jellyfin home screen, no password. Separated by spaces. Empty = none."},
   "JELLYFIN_MUSIC": {"label": "Music in Jellyfin too", "aide": "By default, music has its own app (Navidrome)."},
   "LANGUE": {"label": "Language of the presets", "aide": "Chosen at installation, it sets the language of the movies and shows searched for, of subtitles, of metadata (Jellyfin, Seerr, Radarr), of the apps, and the starting selection (radios, YouTube channels, authors, free books, search sites). ArrMada's own pages follow the browser's language. Changing it later applies to the next movies and settings: those already there keep theirs.", "choix": {"fr": "Français: French audio, radios, authors and channels", "de": "Deutsch: German dub, original with subtitles as a fallback", "es": "Español: Spanish dub, original with subtitles as a fallback", "it": "Italiano: Italian dub, original with subtitles as a fallback", "pt-BR": "Português (Brasil): Brazilian dub, original with subtitles as a fallback", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
-  "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free software, no online account, profiles, parental control and Freebox TV set up for you. Plex is proprietary and needs a plex.tv account; hardware acceleration and playback away from home are paid (Plex Pass). Jellyfin stays installed behind the scenes (requests, disk clean-up). On the first visit to Plex: sign in to your plex.tv account and claim the server.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
+  "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free software, no online account, profiles, parental control and live TV set up for you. Plex is proprietary and needs a plex.tv account; hardware acceleration and playback away from home are paid (Plex Pass). Jellyfin stays installed behind the scenes (requests, disk clean-up). On the first visit to Plex: sign in to your plex.tv account and claim the server.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
   "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: lighter, more modern, lyrics, discoveries and radios set up for you. Airsonic-Advanced (classic interface, podcasts) is heavier (~400 MB) and evolves slowly. Navidrome stays installed behind the scenes (discoveries, disk clean-up).", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
   "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too."},
   "INVIDIOUS_INSCRIPTIONS": {"label": "Open sign-ups on Invidious (YouTube without ads)", "aide": "Anyone can create an account there for their subscriptions. Untick once the family accounts exist."},
@@ -7260,7 +7260,7 @@ STICON
 # Les identifiants ne sont pas sur les cartes (texte cliquable = pas copiable) : voir le bandeau d'état.
 PW="${AUTHENTIK_BOOTSTRAP_PASSWORD}"
 HOMER_ITEMS=$(cat <<EOF
-Multimédia|jellyfin|Jellyfin|jellyfin|fas fa-play-circle|${SCHEMA}://jellyfin.${SSO_DOMAIN}|Films et séries|Films et séries (et TV si Freebox), comme un Netflix maison.
+Multimédia|jellyfin|Jellyfin|jellyfin|fas fa-play-circle|${SCHEMA}://jellyfin.${SSO_DOMAIN}|Films et séries|Films, séries et TV en direct, comme un Netflix maison.
 Multimédia|plex|Plex|plex|fas fa-play-circle|${SCHEMA}://plex.${SSO_DOMAIN}/web|Films et séries|Films et séries avec Plex (compte plex.tv).
 Multimédia|navidrome|Navidrome|navidrome|fas fa-music|${SCHEMA}://navidrome.${SSO_DOMAIN}|Musique|Écouter de la musique, comme sur Spotify, et les radios en direct.
 Multimédia|airsonic|Airsonic|airsonic|fas fa-music|${SCHEMA}://airsonic.${SSO_DOMAIN}|Musique|Écouter la musique avec Airsonic-Advanced.
@@ -7830,7 +7830,7 @@ T = {
  'Bazarr – Sous-titres': 'Bazarr – Subtitles', 'autobrr – Ratio': 'autobrr – Ratio', 'Réglages – Options': 'Settings – Options', 'Appareils – Réseau': 'Devices – Network',
  'Disques – Stockage': 'Disks – Storage', 'Bilan – Santé': 'Check-up – Health', 'Portainer – Conteneurs': 'Portainer – Containers', 'Prowlarr – Indexeurs': 'Prowlarr – Indexers',
  'qBittorrent – Torrents': 'qBittorrent – Torrents',
- 'Films et séries (et TV si Freebox), comme un Netflix maison.': 'Movies and TV shows (and live TV with a Freebox), like a home Netflix.',
+ 'Films, séries et TV en direct, comme un Netflix maison.': 'Movies, TV shows and live TV, like a home Netflix.',
  'Écouter de la musique, comme sur Spotify, et les radios en direct.': 'Listen to music, like on Spotify, and live radio.',
  'Lire des livres dans le navigateur ou sur une liseuse.': 'Read books in the browser or on an e-reader.',
  'YouTube sans publicité ni compte Google.': 'YouTube without ads or a Google account.',
@@ -7982,6 +7982,24 @@ for _f in config-en.yml admin-en.yml aide-en.yml; do
   [[ -f "${SCRIPT_DIR}/ArrMada_Manuel_Equipage-en.html" ]] && sed -i -E 's#"(Online manual|PDF manual|Crew manual) \(FR\)"#"\1"#; s# \(in French for now\)##' "${BASE_DIR}/homer/${_f}"
   [[ -f "${SCRIPT_DIR}/ArrMada_Manuel_Capitaine-en.html" ]] && sed -i -E "s#\"(Captain's manual|Captain's PDF) \(FR\)\"#\"\1\"#" "${BASE_DIR}/homer/${_f}"
 done
+# Manuel de l'équipage dans la langue des préréglages (LANGUE de, es, it, pt-BR : ArrMada_Manuel_Equipage-<LANGUE>.html/.pdf) :
+# l'accueil anglais, celui que voient les navigateurs qui ne sont pas en français, y renvoie, avec un nom de menu dans la langue.
+if [[ "$LANGUE" != fr && "$LANGUE" != en && -d "${BASE_DIR}/homer/doc" ]]; then
+  case "$LANGUE" in
+    de) _ml="Handbuch online"; _mp="Handbuch (PDF)" ;; es) _ml="Manual en línea"; _mp="Manual (PDF)" ;;
+    it) _ml="Manuale online"; _mp="Manuale (PDF)" ;; *) _ml="Manual on-line"; _mp="Manual (PDF)" ;;
+  esac
+  for _x in html pdf; do
+    [[ -f "${SCRIPT_DIR}/ArrMada_Manuel_Equipage-${LANGUE}.${_x}" ]] || continue
+    cp -f "${SCRIPT_DIR}/ArrMada_Manuel_Equipage-${LANGUE}.${_x}" "${BASE_DIR}/homer/doc/"
+    _v=$(md5sum "${SCRIPT_DIR}/ArrMada_Manuel_Equipage-${LANGUE}.${_x}" | cut -c1-8)
+    for _f in config-en.yml aide-en.yml; do
+      [[ -f "${BASE_DIR}/homer/${_f}" ]] || continue
+      sed -i -E "s#assets/doc/ArrMada_Manuel_Equipage(-en)?\.${_x}(\?v=[0-9a-f]+)?\"#assets/doc/ArrMada_Manuel_Equipage-${LANGUE}.${_x}?v=${_v}\"#g" "${BASE_DIR}/homer/${_f}"
+      if [[ $_x == html ]]; then sed -i "s#\"Online manual\"#\"${_ml}\"#" "${BASE_DIR}/homer/${_f}"; else sed -i "s#\"PDF manual\"#\"${_mp}\"#" "${BASE_DIR}/homer/${_f}"; fi
+    done
+  done
+fi
 cat > "${BASE_DIR}/homer/langue.html" <<'LANGUE'
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>ArrMada</title></head><body>

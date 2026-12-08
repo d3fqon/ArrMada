@@ -6,20 +6,21 @@
 
 <p align="center">
   <b>The whole family's media server, on a simple PC (even an old one), in a single script.</b><br>
-  Movies, shows, music, books and ad-free YouTube, with a single account.<br>
+  Movies, shows, music, books, live TV and ad-free YouTube, with a single account. Six languages.<br>
   <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
   <a href="ArrMada_Manuel_Equipage-en.md">Crew manual</a> ·
-  <a href="ArrMada_Manuel_Capitaine-en.md">Captain's manual</a> ·
-  <a href="README.md">Français</a>
+  <a href="ArrMada_Manuel_Capitaine-en.md">Captain's manual</a>
 </p>
+
+<p align="center"><sub><a href="README.md">🇫🇷 Français</a> · <a href="README.en.md">🇬🇧 English</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
   <a href="https://youtu.be/Ac8xPj0bcf0"><img src="ArrMada_Documentation_images/video-presentation-en.jpg" alt="Watch the ArrMada presentation video (3 min)" width="780"></a><br>
-  <sub>▶️ <a href="https://youtu.be/Ac8xPj0bcf0">Watch the presentation on YouTube</a> · <a href="https://youtu.be/8WuzMhPoxvo">French version</a> · <a href="https://github.com/d3fqon/ArrMada/releases/tag/v1.1.0">download it</a></sub>
+  <sub>▶️ <a href="https://youtu.be/Ac8xPj0bcf0">Watch the presentation on YouTube</a> · <a href="https://youtu.be/8WuzMhPoxvo">French version</a> · <a href="https://github.com/d3fqon/ArrMada/releases/tag/v1.2.0">download it</a> · other languages: <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_de.mp4">🇩🇪</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_es.mp4">🇪🇸</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_it.mp4">🇮🇹</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_pt-BR.mp4">🇧🇷</a></sub>
 </p>
 
 ---
@@ -31,6 +32,7 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 **For the whole family**
 
 - 🎬 **Jellyfin**: movies and shows on the TV, PC, tablet or phone, everyone with their own profile;
+- 📡 **Live TV** in Jellyfin: the main free channels of the country over the Internet (or French DTT through a Freebox), with logos and programme guide;
 - 🍿 **Plex**, as an option: next to Jellyfin or instead of it, for those used to it;
 - 🙋 **Seerr**: ask for a movie, the ship fetches it, stores it and lets you know when it's ready;
 - 🎵 **Navidrome**: music and radio, with lyrics and covers;
@@ -45,6 +47,7 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 - 📜 **Copyright-free mode**: no VPN, no account, 100% legal. Every night, the ship takes free works aboard: public-domain movies (Chaplin, Keaton…), freely licensed music, great literary classics;
 - 🏴‍☠️ **Downloads**, optional and combinable with copyright-free mode: they **always** go through a VPN, never in the open. If the VPN drops, they stop;
 - 🔧 **A settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
+- 🌍 **Six languages**: French, English, German, Spanish, Italian and Brazilian Portuguese. One wizard question sets it all: audio and subtitles, radios, TV channels, book genres;
 - ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
 
 <p align="center">
@@ -62,7 +65,7 @@ Plugging Radarr into qBittorrent and copying API keys around, many projects do t
 - 💾 **A backup every night**, apps frozen for a minute for a consistent copy, never during a movie; optional off-site copy; everything put back with a single command.
 - 🧹 **Smart clean-up**: when the disk fills up, the **least-watched** movies go first (Jellyfin knows who watched what), with a share of the disk for each kind of media.
 - 🚦 **The household comes first**: on a small connection, downloads keep a low profile when the family is online and catch up at night. The VPN is watched: slow server replaced, port forwarding repaired.
-- 💽 **More space without changing anything**: USB disks and a NAS join the library as one big disk; « Eject » button on the settings page.
+- 💽 **More space without changing anything**: USB disks and a NAS join the library as one big disk; « Eject » button on the settings page. The spyglass finds the network shares and says why one refuses access; the home NAS can even serve another ship, over Tailscale.
 - 🎬 **A tidy hold**: movies sorted by genre, shows switched to subtitled original audio if the dub is late, this week's hits coming aboard on their own, music discoveries, lyrics scrolling in time.
 - 🦻 **For the deaf and hard of hearing**: suitable subtitles fetched for every movie and, on a powerful machine, written by the server itself when none exists (Whisper).
 - 🧠 **It adapts to the machine**: light version under 5.5 GB of memory, sound analysis of the music and Whisper only if the processor can keep up, night reboot only when a patch needs it and nobody is watching a movie.
@@ -82,26 +85,26 @@ The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. I
 
 Chapter 3 of the [captain's manual](ArrMada_Manuel_Capitaine-en.md) helps you choose the hardware.
 
-### 🌍 French by default, English on request
+### 🌍 French by default, five more languages on request
 
-ArrMada was born in France and is aimed first at French-speaking households. For an English-speaking crew, the **first question of the wizard** switches the presets to English (it suggests it on its own when your browser is in English; you can also change it later on the settings page):
+ArrMada was born in France and is aimed first at French-speaking households. The **first question of the wizard** switches the presets to **English, German, Spanish, Italian or Brazilian Portuguese** (it suggests English on its own when your browser is in English; you can also change it later on the settings page):
 
-- movies and shows in English or original audio (no French-audio profile), English subtitles, English metadata in Jellyfin, Seerr and Radarr, apps in English;
-- English-speaking radios (BBC, NPR, KEXP…), YouTube channels, followed authors, free classics (Project Gutenberg) and search sites;
+- movies and shows dubbed in that language (or original audio in English), subtitles and metadata in that language in Jellyfin, Seerr and Radarr, apps in that language;
+- that language's radios (BBC, Deutschlandfunk, Cadena SER, Rai Radio, Antena 1…), live TV channels, YouTube channels, followed authors, book genres, free classics (Project Gutenberg) and search sites;
 - the country (Seerr and Invidious regions, Jellyfin metadata) is worked out from the machine's time zone.
 
-The home page, the settings page, the wizard and the manuals speak both languages. The script's own messages, comments and commands stay in French.
+The home page, the settings page, the wizard and the manuals speak English and French; the crew manual is also in German, Spanish, Italian and Brazilian Portuguese. The script's own messages, comments and commands stay in French.
 
 ### 🏠 Home-made, with a French accent
 
-ArrMada started as a personal project: designed, built and tested for **personal use**, on a single server, at home. A lot of work went into making it useful to others (first-run wizard, English, automatic network detection…), but it keeps the accent of its home port: it was tuned **behind a Freebox**, a French ISP router that allows far more advanced settings than most.
+ArrMada started as a personal project: designed, built and tested for **personal use**, on a single server, at home. A lot of work went into making it useful to others (first-run wizard, six languages, automatic network detection…), but it keeps the accent of its home port: it was tuned **behind a Freebox**, a French ISP router that allows far more advanced settings than most.
 
 With another router the essentials work, but **some features are not guaranteed**:
 
-- **live TV** in Jellyfin, which uses the Freebox's multicast TV;
+- **live DTT TV** in Jellyfin, which uses the Freebox's multicast TV: it streams the channels over the home network. With other routers, a **fallback** takes over: the main free channels of the country, received over the Internet. Behind a Freebox, this fallback can also complement it with a few more channels (« Live TV over the Internet » setting on the settings page);
 - **network-wide ad blocking** and the **service addresses** (`jellyfin.jollyroger01.home`…) everywhere in the house: you need to be able to set the router's DNS, and not every router allows it.
 
-If your router is too locked down, a standard **retail router** plugged in behind it should get around its limits: it lets you set the DNS, and ad blocking and service addresses then work. Only live TV stays Freebox-only.
+If your router is too locked down, a standard **retail router** plugged in behind it should get around its limits: it lets you set the DNS, and ad blocking and service addresses then work. Freebox TV itself cannot be replaced: the Internet fallback offers a few fewer channels.
 
 ## 🚀 Installation
 
@@ -134,7 +137,7 @@ The script then shows the address of a **wizard** to open from any computer in t
 - **[Crew manual](ArrMada_Manuel_Equipage-en.md)**: for the family, jargon-free. Watching a movie, requesting a show, listening to music…
 - **[Captain's manual](ArrMada_Manuel_Capitaine-en.md)**: for whoever installs and looks after the server. Architecture, settings, troubleshooting, security.
 
-Both also exist in French and as PDFs (in each release's archive).
+Both also exist in French and as PDFs (in each release's archive). The crew manual is also translated into [German](ArrMada_Manuel_Equipage-de.md), [Spanish](ArrMada_Manuel_Equipage-es.md), [Italian](ArrMada_Manuel_Equipage-it.md) and [Brazilian Portuguese](ArrMada_Manuel_Equipage-pt-BR.md); the captain's manual will follow.
 
 ## 🗺️ How it's built
 

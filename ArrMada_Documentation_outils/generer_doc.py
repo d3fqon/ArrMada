@@ -18,7 +18,13 @@ MANUELS = {  # fichier -> (nom dans le texte des renvois, titre court du lien ve
     "ArrMada_Manuel_Capitaine": ("manuel du capitaine", "Manuel du capitaine", "fr"),
     "ArrMada_Manuel_Equipage-en": ("crew manual", "Crew manual", "en"),
     "ArrMada_Manuel_Capitaine-en": ("captain's manual", "Captain's manual", "en"),
+    "ArrMada_Manuel_Equipage-de": ("Handbuch der Crew", "Handbuch der Crew", "de"),
+    "ArrMada_Manuel_Equipage-es": ("manual de la tripulación", "Manual de la tripulación", "es"),
+    "ArrMada_Manuel_Equipage-it": ("manuale dell'equipaggio", "Manuale dell'equipaggio", "it"),
+    "ArrMada_Manuel_Equipage-pt-BR": ("manual da tripulação", "Manual da tripulação", "pt-BR"),
 }
+# Manuel pas encore traduit : le lien « l'autre manuel » mène à sa version anglaise
+AUTRE_REPLI = {"Equipage": "ArrMada_Manuel_Capitaine-en", "Capitaine": "ArrMada_Manuel_Equipage-en"}
 # Libellés de la mise en page, par langue
 L = {
     "fr": {"figure": "Figure", "tableau": "Tableau", "marque_tab": "Tableau : ", "toc": "Table des matières", "sommaire": "Sommaire",
@@ -31,6 +37,41 @@ L = {
            "le_projet": "The project", "script": "Install script", "plateforme": "Platform", "version_du": "Version of ",
            "pied": "Free software, created by d3fqon · github.com/d3fqon/ArrMada · Manual licensed under CC BY-SA 4.0",
            "ref": r"\b([Ss]ee (?:section )?|[Cc]hapter |[Ss]ection )", "annexe": "appendix", "liaisons": "(?:, | to | and )", "et": "and", "chapitre": "chapter"},
+    "de": {"figure": "Abbildung", "tableau": "Tabelle", "marque_tab": "Tabelle: ", "toc": "Inhaltsverzeichnis", "sommaire": "Inhalt",
+           "lof": "Abbildungsverzeichnis", "lot": "Tabellenverzeichnis", "pdf": "PDF-Version", "projet": "Projekt", "version": "Version",
+           "le_projet": "Das Projekt", "script": "Installationsskript", "plateforme": "Plattform", "version_du": "Stand: ",
+           "pied": "Freie Software, erstellt von d3fqon · github.com/d3fqon/ArrMada · Handbuch unter der Lizenz CC BY-SA 4.0",
+           "ref": r"\b([Ss]iehe (?:Abschnitt )?|[Kk]apitel |[Aa]bschnitt )", "annexe": "Anhang", "liaisons": "(?:, | bis | und )", "et": "und", "chapitre": "Kapitel"},
+    "es": {"figure": "Figura", "tableau": "Tabla", "marque_tab": "Tabla: ", "toc": "Índice", "sommaire": "Índice",
+           "lof": "Lista de figuras", "lot": "Lista de tablas", "pdf": "Versión PDF", "projet": "Proyecto", "version": "Versión",
+           "le_projet": "El proyecto", "script": "Script de instalación", "plateforme": "Plataforma", "version_du": "Versión del ",
+           "pied": "Software libre, creado por d3fqon · github.com/d3fqon/ArrMada · Manual con licencia CC BY-SA 4.0",
+           "ref": r"\b([Vv]er (?:la sección )?|[Cc]apítulo |[Ss]ección )", "annexe": "anexo", "liaisons": "(?:, | a | y )", "et": "y", "chapitre": "capítulo"},
+    "it": {"figure": "Figura", "tableau": "Tabella", "marque_tab": "Tabella: ", "toc": "Indice", "sommaire": "Indice",
+           "lof": "Elenco delle figure", "lot": "Elenco delle tabelle", "pdf": "Versione PDF", "projet": "Progetto", "version": "Versione",
+           "le_projet": "Il progetto", "script": "Script di installazione", "plateforme": "Piattaforma", "version_du": "Versione del ",
+           "pied": "Software libero, creato da d3fqon · github.com/d3fqon/ArrMada · Manuale con licenza CC BY-SA 4.0",
+           "ref": r"\b([Vv]edi (?:la sezione )?|[Cc]apitolo |[Ss]ezione )", "annexe": "appendice", "liaisons": "(?:, | a | e )", "et": "e", "chapitre": "capitolo"},
+    "pt-BR": {"figure": "Figura", "tableau": "Tabela", "marque_tab": "Tabela: ", "toc": "Sumário", "sommaire": "Sumário",
+           "lof": "Lista de figuras", "lot": "Lista de tabelas", "pdf": "Versão PDF", "projet": "Projeto", "version": "Versão",
+           "le_projet": "O projeto", "script": "Script de instalação", "plateforme": "Plataforma", "version_du": "Versão de ",
+           "pied": "Software livre, criado por d3fqon · github.com/d3fqon/ArrMada · Manual sob a licença CC BY-SA 4.0",
+           "ref": r"\b([Vv]er (?:a seção )?|[Cc]apítulo |[Ss]eção )", "annexe": "anexo", "liaisons": "(?:, | a | e )", "et": "e", "chapitre": "capítulo"},
+}
+# Textes des liens de dons, par langue (repli : anglais)
+DONS = {
+    "fr": ("💳 Don mensuel ou ponctuel, montant libre (PayPal)", "☕ Offrir un café (Buy Me a Coffee)", "⭐ Le dépôt du projet",
+           "*Les liens de dons arrivent bientôt : en attendant, un « merci capitaine ! » fait aussi plaisir.*"),
+    "en": ("💳 Monthly or one-off donation, any amount (PayPal)", "☕ Buy a coffee (Buy Me a Coffee)", "⭐ The project repository",
+           "*Donation links are coming soon: in the meantime, a « thank you, captain! » is always welcome.*"),
+    "de": ("💳 Monatliche oder einmalige Spende, Betrag frei (PayPal)", "☕ Einen Kaffee spendieren (Buy Me a Coffee)", "⭐ Das Repository des Projekts",
+           "*Die Spendenlinks kommen bald: Bis dahin freut sich der Kapitän auch über ein „Danke, Käpt'n!“.*"),
+    "es": ("💳 Donación mensual o puntual, importe libre (PayPal)", "☕ Invitar a un café (Buy Me a Coffee)", "⭐ El repositorio del proyecto",
+           "*Los enlaces de donación llegarán pronto: mientras tanto, un «¡gracias, capitán!» también se agradece.*"),
+    "it": ("💳 Donazione mensile o una tantum, importo libero (PayPal)", "☕ Offrire un caffè (Buy Me a Coffee)", "⭐ Il repository del progetto",
+           "*I link per le donazioni arriveranno presto: nel frattempo, un «grazie, capitano!» fa sempre piacere.*"),
+    "pt-BR": ("💳 Doação mensal ou avulsa, valor livre (PayPal)", "☕ Pagar um café (Buy Me a Coffee)", "⭐ O repositório do projeto",
+           "*Os links de doação chegam em breve: enquanto isso, um “valeu, capitão!” também é bem-vindo.*"),
 }
 FONTS = os.path.join(D, "ArrMada_Documentation_fonts")
 SRC_FONTS = {  # fichier web -> police système (paquets fonts-inter, fonts-inconsolata)
@@ -65,11 +106,10 @@ def _var(n):
     return m.group(1).strip() if m else ""
 
 def dons_md(langue="fr"):
-    en = langue == "en"
+    en = langue != "fr"   # « : » sans espace avant, hors français
+    t_pp, t_cafe, t_depot, t_attente = DONS.get(langue, DONS["en"])
     l = [f"- **{t}**{':' if en else ' :'} <{u}>" for t, u in (
-        ("💳 Monthly or one-off donation, any amount (PayPal)" if en else "💳 Don mensuel ou ponctuel, montant libre (PayPal)", _var("ARRMADA_DON_PAYPAL")),
-        ("☕ Buy a coffee (Buy Me a Coffee)" if en else "☕ Offrir un café (Buy Me a Coffee)", _var("ARRMADA_DON_CAFE")),
-        ("⭐ The project repository" if en else "⭐ Le dépôt du projet", _var("ARRMADA_DEPOT"))) if u]
+        (t_pp, _var("ARRMADA_DON_PAYPAL")), (t_cafe, _var("ARRMADA_DON_CAFE")), (t_depot, _var("ARRMADA_DEPOT"))) if u]
     # Cryptomonnaies : un QR code par adresse (qrencode, comme la page Soutenir de l'accueil), avec le préfixe que
     # comprennent les portefeuilles (bitcoin:, ethereum:…). Sans qrencode : l'adresse seule.
     prefixe = {"bitcoin": "bitcoin", "btc": "bitcoin", "ethereum": "ethereum", "eth": "ethereum",
@@ -90,8 +130,7 @@ def dons_md(langue="fr"):
     if qr:
         l.append("\n" + '<div class="qrdons">' + "".join(qr) + "</div>\n")
     if l: return "\n".join(l)
-    return ("*Donation links are coming soon: in the meantime, a « thank you, captain! » is always welcome.*" if en else
-            "*Les liens de dons arrivent bientôt : en attendant, un « merci capitaine ! » fait aussi plaisir.*")
+    return t_attente
 
 def lire(nom):
     src = open(os.path.join(D, nom + ".md"), encoding="utf-8").read().replace("<!-- @@DONS@@ -->", "@@DONS@@").replace("@@DONS@@", dons_md(MANUELS[nom][2]))
@@ -124,7 +163,8 @@ def ext_re(langue):
 def rendre(nom, meta, body, toc_tokens):
   HTML, PDF = (os.path.join(D, nom + e) for e in (".html", ".pdf"))
   langue = MANUELS[nom][2]; lg = L[langue]; EXT = ext_re(langue)
-  autre = next((n for n in MANUELS if n != nom and MANUELS[n][2] == langue), None)
+  autre = next((n for n in MANUELS if n != nom and MANUELS[n][2] == langue and os.path.exists(os.path.join(D, n + ".md"))), None) \
+      or AUTRE_REPLI["Equipage" if "Equipage" in nom else "Capitaine"]
 
   body = re.sub(r"\s*<hr />\s*", "\n", body)                      # séparateurs : remplacés par les sauts de page
   body = body.replace("<blockquote>", '<blockquote class="note">')

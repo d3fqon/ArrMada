@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 7 décembre 2026 (v1.1.0)
+version: 9 décembre 2026 (v1.2.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -149,7 +149,7 @@ Le reste de ce manuel sert à installer le serveur une première fois, puis à c
 
 ## 1. Le pont : ce que voit l'équipage
 
-La famille a son manuel, le *Manuel de l'équipage*, ouvert par les menus **Manuel en ligne** et **Manuel PDF** de l'accueil (la page Administration, elle, propose celui-ci). Il tient en onze courts chapitres. Voici ce qu'ils racontent, et ce que le capitaine y règle. L'accueil existe aussi **en anglais** : affiché d'office si le navigateur est réglé en anglais, et basculé à la main par la liste des langues, à côté du bouton du thème (choix retenu un an sur l'appareil). Les deux manuels existent aussi en anglais : l'accueil anglais y renvoie.
+La famille a son manuel, le *Manuel de l'équipage*, ouvert par les menus **Manuel en ligne** et **Manuel PDF** de l'accueil (la page Administration, elle, propose celui-ci). Il tient en onze courts chapitres. Voici ce qu'ils racontent, et ce que le capitaine y règle. L'accueil existe aussi **en anglais** : affiché d'office si le navigateur est réglé en anglais, et basculé à la main par la liste des langues, à côté du bouton du thème (choix retenu un an sur l'appareil). Les deux manuels existent aussi en anglais : l'accueil anglais y renvoie. Celui de l'équipage est aussi traduit en allemand, espagnol, italien et portugais du Brésil : avec ces préréglages (`LANGUE`), l'accueil anglais, celui que voient les navigateurs qui ne sont pas en français, ouvre le manuel dans la langue de l'équipage.
 
 Tableau : Le manuel de l'équipage et ce qu'en règle le capitaine
 
@@ -341,7 +341,7 @@ Quelques repères :
 
 ### 3.2 Préparer le script
 
-Rien à préparer à la main : la commande de l'étape suivante télécharge la dernière version (le script, les manuels en français et en anglais, avec leurs images) dans `/opt/ArrMada`. Le script copie les manuels sur l'accueil : celui de l'équipage s'ouvre par les menus **Manuel en ligne** et **Manuel PDF** des pages de la famille ; celui du capitaine par les menus **Manuel du capitaine** et **PDF du capitaine** de la page Administration. L'accueil anglais ouvre les manuels anglais (fichiers `-en`).
+Rien à préparer à la main : la commande de l'étape suivante télécharge la dernière version (le script, les manuels en français et en anglais, celui de l'équipage aussi en allemand, espagnol, italien et portugais, avec leurs images) dans `/opt/ArrMada`. Le script copie les manuels sur l'accueil : celui de l'équipage s'ouvre par les menus **Manuel en ligne** et **Manuel PDF** des pages de la famille ; celui du capitaine par les menus **Manuel du capitaine** et **PDF du capitaine** de la page Administration. L'accueil anglais ouvre les manuels anglais (fichiers `-en`).
 
 Rien à modifier dans le script non plus : les réglages se font dans un **assistant**, à l'étape suivante.
 

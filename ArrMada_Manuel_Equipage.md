@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel de l'équipage
 description: "Films, séries, musique, livres : le mode d'emploi de toute la famille"
-version: 7 décembre 2026 (v1.1.0)
+version: 9 décembre 2026 (v1.2.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -68,7 +68,7 @@ D'ordinaire, monter un tel serveur prend des semaines à un passionné : install
 - **Une trentaine d'applis qui se connaissent déjà** : elles se passent films, albums et livres, et se surveillent les unes les autres.
 - **Un seul compte pour tout**, des profils sans mot de passe pour la famille, et des comptes personnels prêts à servir.
 - **Tout en français** : films en VF, interfaces en français, biographies des artistes, genres des livres traduits (« Aventure » plutôt que « Submarines (Ships) -- Fiction »), sous-titres si besoin.
-- **Un navire qui ne part pas à vide** : 13 radios, des chaînes YouTube, des artistes et des auteurs suivis, les films à succès du moment, et même la TV en direct derrière une Freebox.
+- **Un navire qui ne part pas à vide** : 13 radios, des chaînes YouTube, des artistes et des auteurs suivis, les films à succès du moment, et même la TV en direct.
 - **Une cale bien rangée** : chaque film sous son titre français et dans son genre, chaque album avec sa pochette, chaque livre sur son étagère.
 - **Une maison plus tranquille** : la pub bloquée sur tous les appareils, et des téléchargements qui passent par un tunnel discret (VPN).
 - **Un navire qui s'entretient seul** : mises à jour vérifiées avant d'être installées, ménage du disque, bilan de santé chaque matin, alerte au capitaine si quelque chose cloche.
@@ -165,7 +165,7 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 
 **Sous-titres (mode sourds et malentendants).** Si le capitaine l'a activé, chaque film et chaque épisode reçoit tout seul un sous-titre **français**, de préférence adapté aux sourds et malentendants (les dialogues, mais aussi *[porte qui claque]* ou *♪ musique inquiétante ♪*). Il s'affiche automatiquement, même sur un film en VF ; le bouton **CC** permet d'en choisir un autre ou de le masquer. Un film tout juste arrivé peut attendre son sous-titre quelques heures. Sur un serveur assez puissant, un film qui n'en a aucun nulle part reçoit même un sous-titre écrit par le serveur lui-même, en écoutant les dialogues : il arrive un ou deux jours plus tard, avec les paroles seulement, et parfois une petite faute d'oreille.
 
-**La TV en direct (serveur derrière une Freebox).** Jellyfin propose aussi les chaînes gratuites de la TNT que diffuse la Freebox, avec le guide des programmes : rubrique **TV en direct**, onglets **Chaînes** et **Guide**. TF1, M6 et leurs chaînes sœurs n'y sont pas : Free ne les partage pas.
+**La TV en direct.** Jellyfin propose aussi les chaînes gratuites, avec leur logo et le guide des programmes : rubrique **TV en direct**, onglets **Chaînes** et **Guide**. Derrière une Freebox, ce sont les chaînes de la TNT qu'elle diffuse (TF1, M6 et leurs chaînes sœurs n'y sont pas : Free ne les partage pas). Sans Freebox, ce sont les grandes chaînes gratuites du pays, reçues par Internet ; chaque matin le serveur essaie chaque chaîne, et celle qui ne répond pas disparaît jusqu'au lendemain. Les chaînes payantes n'y sont jamais.
 
 **Et si l'accueil affiche Plex ?** Le capitaine peut ajouter **Plex**, une autre appli pour les mêmes films et séries, à côté de Jellyfin ou à sa place sur l'accueil. Il faut alors un compte gratuit sur plex.tv : le capitaine vous invite dans la « maison Plex », puis on se connecte avec ce compte, sur la carte Plex de l'accueil ou dans l'appli **Plex** de la télé ou du téléphone. Les films sont les mêmes : seule la façon de les regarder change.
 
