@@ -398,6 +398,10 @@ Ce qui est propre à une machine n'est jamais repris : le dossier d'appoint d'un
 
 > Pas de navigateur sous la main, ou installation de toute une flotte ? `Ctrl+C`, écrire soi-même `/etc/arrmada/reglages.conf` (une ligne `NOM=valeur` par réglage, au minimum `VPN_USER=` et `VPN_PASSWORD=`), puis relancer : l'assistant ne se montre que s'il manque les identifiants du VPN. `ARRMADA_ASSISTANT=non` l'interdit, `ARRMADA_ASSISTANT=oui` le force (refaire les premiers réglages).
 
+#### Installation 100 % automatique (cloud-init)
+
+Pour une **machine virtuelle** (Proxmox, VirtualBox, Multipass…), le fichier `cloud-init/arrmada.yaml` du dépôt (`arrmada-en.yaml` en anglais) fait tout au premier démarrage, sans assistant. On y remplit le nom de la machine, le fuseau horaire, le VPN, les prénoms de la famille et, si on veut, une clé Tailscale et une clé SSH. On le donne comme *user data* (Proxmox : onglet Cloud-Init, ou `qm set … --cicustom`) avec une image *cloud* de Debian 13. La machine télécharge alors la dernière version, vérifie son empreinte, écrit `/etc/arrmada/reglages.conf` et lance le script avec `ARRMADA_ASSISTANT=non`. Suivre l'installation : `journalctl -fu arrmada-premier-demarrage`. ⚠️ Ce fichier contient des mots de passe : Proxmox le garde dans ses *snippets*, ne pas le publier.
+
 Compter ensuite 20 à 40 minutes la première fois. Le script installe tout, relie les services entre eux, puis **se teste lui-même** avec de vrais contenus libres de droit (annexe B). À la fin, il affiche les adresses, l'identifiant `admin` et le mot de passe commun à tous les services.
 
 **Le script peut être relancé autant de fois qu'on veut** : il ne recrée rien qui existe déjà, il vérifie et corrige. Si rien de ce que lisent les services n'a changé (réglages, versions) et que tout tourne, il ne les redémarre même pas : la famille peut continuer son film. `ARRMADA_REDEMARRER=oui` force le redémarrage complet.
