@@ -3200,7 +3200,7 @@ mkdir -p "$BASE_DIR"/{plex,airsonic,whisper,bazarr,portainer,pihole/etc-pihole,p
 cat > "${BASE_DIR}/appareils/app/app.py" <<'APPWEB_EOF'
 # Interface web de la commande « appareils » (Projet_ArrMada_deploy-stack.sh). Aucun droit sur la machine : elle lit etat.json et
 # dépose des demandes que le serveur revérifie avant de toucher au pare-feu (appareils traiter, déclenché par systemd).
-import json, os, re, secrets, signal, sys
+import json, os, re, secrets, signal, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DATA = "/data"
@@ -3292,6 +3292,7 @@ class H(BaseHTTPRequestHandler):
                 d["quotas"] = lire(os.path.join(REGL, "quotas.json"), {})
                 d["sauvegarde"] = lire(os.path.join(REGL, "sauvegarde.json"), {})
                 d["navire"] = lire(os.path.join(REGL, "navire.json"), {})
+                d["nas"] = lire(os.path.join(REGL, "nas.json"), {})
                 d["export"] = os.path.exists(os.path.join(REGL, "export", "arrmada-reglages.conf"))
                 return self.send(200, d)
             return self.send(404, {"erreur": "introuvable"})
@@ -3316,6 +3317,8 @@ class H(BaseHTTPRequestHandler):
                 return self.post_alimentation()
             if self.path == "/api/entretien":
                 return self.post_entretien()
+            if self.path == "/api/nas":
+                return self.post_nas()
             return self.post_stockage() if self.path == "/api/stockage" else self.post_reglages()
         if self.path != "/api/action":
             return self.send(404, {"erreur": "introuvable"})
@@ -3393,6 +3396,34 @@ class H(BaseHTTPRequestHandler):
             f.write(ligne)
         os.replace(tmp + ".tmp", tmp + ".req")
         self.send(202, {"ok": True})
+
+    def post_nas(self):
+        # Rubrique NAS : « Chercher les partages du réseau » et « Tester » ; arrmada-nas-sonde (root) revérifie tout.
+        # Le mot de passe à essayer (tapé mais pas encore appliqué) ne passe que par un fichier 600, effacé à la lecture.
+        try:
+            n = min(int(self.headers.get("Content-Length", 0)), 2048)
+            d = json.loads(self.rfile.read(n))
+        except (ValueError, TypeError):
+            d = None
+        if not isinstance(d, dict) or d.get("action") not in ("chercher", "tester"):
+            return self.send(400, {"erreur": "demande invalide"})
+        etat = lire(os.path.join(REGL, "nas.json"), {})
+        if any(isinstance(etat.get(k), dict) and etat[k].get("etat") == "en_cours" and time.time() - etat[k].get("maj", 0) < 300
+               for k in ("recherche", "test")):
+            return self.send(409, {"erreur": "une recherche ou un essai est déjà en cours"})
+        req = {"action": d["action"], "id": secrets.token_hex(8)}
+        if d["action"] == "tester":
+            c, u, m = d.get("cible"), d.get("utilisateur"), d.get("mot_de_passe")
+            if not (isinstance(c, str) and 0 < len(c) <= 512) or not (u is None or (isinstance(u, str) and len(u) <= 64)) \
+                    or not (m is None or (isinstance(m, str) and len(m) <= 128)):
+                return self.send(400, {"erreur": "demande invalide"})
+            req.update(cible=c, utilisateur=u, mot_de_passe=m, appoint=d.get("appoint") is True)
+        os.makedirs(os.path.join(REGL, "nas"), mode=0o700, exist_ok=True)
+        tmp = os.path.join(REGL, "nas", req["id"])
+        with os.fdopen(os.open(tmp + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
+            json.dump(req, f)
+        os.replace(tmp + ".tmp", tmp + ".req")
+        self.send(202, {"ok": True, "id": req["id"]})
 
     def post_stockage(self):
         # Bouton « Éjecter » : seulement un disque USB que l'état dit éjectable ; arrmada-stockage revérifie en root.
@@ -3822,6 +3853,12 @@ input:invalid{border-color:var(--ko)}
 .vide{text-align:center;color:var(--mut);padding:30px}
 #disques[hidden]{display:none}
 .dsq{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 16px}
+.nas-outils{padding:6px 16px 10px}.nas-barre{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.nas-part{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.nas-part b{word-break:break-all}.nas-note{margin-top:6px}.btn.petit{padding:5px 10px;margin-left:8px;font-size:14px}
+.nas-test{grid-column:1/-1;margin:8px 0 2px;padding:8px 12px;border-radius:10px;background:var(--accbg);font-size:14px}
+.nas-test.ok{border-left:4px solid #2e9d5b}.nas-test.ko{border-left:4px solid #c8463c}
+.nas-test ul{margin:6px 0;padding-left:4px;list-style:none}.nas-test .conseil{margin-top:4px}
 .dsq+.dsq{border-top:1px solid var(--line)}
 .dsq .det{color:var(--mut);font-size:13px}
 .dsq .jauge{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
@@ -4013,6 +4050,7 @@ function rendre(tout = true) {
         el("summary", {}, el("h2", {}, `${grp.icone} ${grp.nom || grp.groupe}`), el("span", {class: "res"}, grp.resume || ""),
           el("span", {class: "perso", hidden: true}), el("span", {class: "nav", hidden: true}), el("span", {class: "nmod", hidden: true})));
       if (grp.note) box.append(el("div", {class: "note"}, grp.note));
+      if (grp.groupe === "NAS") box.append(el("div", {class: "nas-outils", id: "nas-outils"}));
       box.append(el("div", {class: "opt tete"}, el("div", {class: "auto", hidden: true})));
       for (const o of grp.options) {
         const cur = data.valeurs[o.cle] || {v: "", source: "script"};
@@ -4029,6 +4067,11 @@ function rendre(tout = true) {
           lab.append(el("span", {class: "src lancement", title: t("Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page")}, t("imposé au lancement")));
         }
         row.append(lab, el("div", {class: "ctl"}, controle(o, cur)));
+        if (o.cle in NAS_CHEMINS) {   // dossier du NAS : suggestions de la recherche, bouton « Tester »
+          row.querySelector("input")?.setAttribute("list", "nas-trouves");
+          row.querySelector(".ctl").append(el("button", {class: "btn petit nas-tester", type: "button", onclick: () => nasTester(o.cle)}, L("🧪 Tester", "🧪 Test")));
+          row.append(el("div", {class: "nas-test", hidden: true}));
+        }
         if (o.aide) row.append(el("div", {class: "aide"}, o.aide));
         if (!o.expert) row.append(el("div", {class: "auto", hidden: true}));
         box.append(row);
@@ -4101,6 +4144,7 @@ function rendre(tout = true) {
   $("#annuler").disabled = !n;
   $("#appliquer").textContent = occupe ? t("Installation en cours…") : t("Appliquer");
   $("#bar").classList.toggle("show", n > 0);
+  rendreNas();
 }
 
 function rendreEtat() {
@@ -4402,6 +4446,7 @@ async function charger() {
     else { const box = $("#etat"); box.hidden = false; box.className = "etat attente";
       box.replaceChildren(el("b", {}, t("⏳ Le serveur redémarre des services")), el("div", {}, t("La page se reconnecte toute seule."))); occupe = true; }
   }
+  if (data && nasEnCours()) occupe = true;
   timer = setTimeout(charger, occupe ? 3000 : 30000);
 }
 
@@ -4446,6 +4491,85 @@ $("#langue").addEventListener("change", e => { choisirLangue(e.target.value); e.
 $("#m-auto").addEventListener("click", () => choisirMode(false));
 $("#m-expert").addEventListener("click", () => choisirMode(true));
 window.addEventListener("beforeunload", e => { if (Object.keys(modifs).length || retraits.size) e.preventDefault(); });
+// ── Rubrique NAS : partages trouvés sur le réseau (liste déroulante) et essai d'un dossier (arrmada-nas-sonde, root)
+const NAS_CHEMINS = {NAS_FILMS: false, NAS_SERIES: false, NAS_MUSIQUE: false, NAS_LIVRES: false, STOCKAGE_NAS: true};   // true : écriture
+let nasAttente = null;   // demande envoyée, pas encore prise en charge par la sonde
+const nasTxt = m => m ? (LANGUE === "en" ? m.en : m.fr) || m.fr || "" : "";
+function nasEnCours() {
+  const n = (data && data.nas) || {}, frais = x => x && x.etat === "en_cours" && Date.now() / 1000 - (x.maj || 0) < 300;
+  return frais(n.recherche) || frais(n.test) || (nasAttente && Date.now() - nasAttente.t < 60000);
+}
+async function nasDemande(corps) {
+  const r = await fetch("api/nas", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify(corps)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+  return j;
+}
+async function nasChercher() {
+  try { await nasDemande({action: "chercher"}); nasAttente = {t: Date.now(), action: "chercher"}; rendreNas(); }
+  catch (err) { alert(t("Non envoyé : ") + err.message); }
+  clearTimeout(timer); timer = setTimeout(charger, 2000);
+}
+async function nasTester(cle) {
+  const cible = valeur(cle), o = data.schema.flatMap(g => g.options).find(x => x.cle === cle);
+  if (!cible) return alert(L("Remplir d'abord le chemin du dossier.", "Fill in the folder path first."));
+  if (!valide(o, cible)) return alert(L("Chemin à corriger d'abord.", "Fix the path first."));
+  const appoint = NAS_CHEMINS[cle], autre = appoint && valeur("STOCKAGE_NAS_UTILISATEUR") !== "";
+  // Identifiants tels qu'à l'écran (même pas encore appliqués) ; mot de passe non retapé : celui enregistré
+  const ucle = autre ? "STOCKAGE_NAS_UTILISATEUR" : "NAS_UTILISATEUR", mcle = autre ? "STOCKAGE_NAS_MOT_DE_PASSE" : "NAS_MOT_DE_PASSE";
+  try {
+    const j = await nasDemande({action: "tester", cible, appoint, utilisateur: valeur(ucle), mot_de_passe: mcle in modifs ? modifs[mcle] : null});
+    nasAttente = {t: Date.now(), action: "tester", cle, id: j.id}; rendreNas();
+  } catch (err) { alert(t("Non envoyé : ") + err.message); }
+  clearTimeout(timer); timer = setTimeout(charger, 2000);
+}
+function rendreNas() {
+  const box = $("#nas-outils");
+  if (!box || !data) return;
+  const n = data.nas || {}, r = n.recherche || {}, enc = nasEnCours();
+  if (nasAttente && ((nasAttente.action === "chercher" && r.maj * 1000 >= nasAttente.t - 2000) || (nasAttente.id && n.test && n.test.id === nasAttente.id))) nasAttente = null;
+  const cherche = r.etat === "en_cours" || (nasAttente && nasAttente.action === "chercher");
+  const kids = [el("div", {class: "nas-barre"},
+    el("button", {class: "btn", type: "button", disabled: !!enc, onclick: nasChercher}, cherche ? L("⏳ Recherche en cours…", "⏳ Searching…") : L("🔎 Chercher les partages du réseau", "🔎 Search the network shares")),
+    el("span", {class: "det"}, cherche ? L("une dizaine de secondes", "about ten seconds")
+      : r.etat === "fini" ? (LANGUE === "en" ? `${(r.partages || []).length} found, ${quand(r.maj)}` : `${(r.partages || []).length} trouvé(s), ${quand(r.maj)}`)
+      : L("NAS, box (Freebox…), ordinateurs : dossiers partagés en SMB (Windows) ou NFS.", "NAS, router, computers: folders shared over SMB (Windows) or NFS.")))];
+  const parts = r.etat === "fini" ? (r.partages || []) : [];
+  if (r.etat === "fini" && !parts.length && !(r.notes || []).length)
+    kids.push(el("div", {class: "det"}, (r.reseaux || []).length ? L("Aucun partage trouvé sur le réseau local.", "No share found on the local network.")
+      : L("Pas de réseau local (serveur loué ?) : rien à chercher.", "No local network (rented server?): nothing to search.")));
+  const opts = data.schema.flatMap(g => g.options).filter(o => o.cle in NAS_CHEMINS);
+  for (const p of parts) {
+    const sel = el("select", {"aria-label": L("Utiliser pour", "Use for"), onchange: e => {
+      const cle = e.target.value; if (!cle) return;
+      modifs[cle] = p.cible; retraits.delete(cle); ouverts.add("NAS"); rendre(true);
+    }}, el("option", {value: ""}, L("Utiliser pour…", "Use for…")), ...opts.map(o => el("option", {value: o.cle}, o.label)));
+    kids.push(el("div", {class: "nas-part"},
+      el("div", {}, el("b", {}, p.cible), el("div", {class: "det"}, [p.type, p.hote, p.modele, p.type === "NFS" && p.info ? L("ouvert à ", "open to ") + p.info : p.type === "SFTP" ? L("chemin à compléter", "path to complete") : p.info].filter(Boolean).join(" · "))), sel));
+  }
+  for (const x of r.etat === "fini" ? (r.notes || []) : []) kids.push(el("div", {class: "det nas-note"}, "ℹ️ " + nasTxt(x)));
+  box.replaceChildren(...kids);
+  // Suggestions dans les champs des dossiers
+  let dl = $("#nas-trouves"); if (!dl) { dl = el("datalist", {id: "nas-trouves"}); document.body.append(dl); }
+  dl.replaceChildren(...parts.map(p => el("option", {value: p.cible}, `${p.type} · ${p.hote}`)));
+  // Résultat du dernier essai, sous le dossier essayé
+  const te = n.test || {};
+  for (const row of document.querySelectorAll(".opt[data-cle]")) {
+    const cle = row.dataset.cle, res = row.querySelector(".nas-test"), bt = row.querySelector(".nas-tester");
+    if (!res) continue;
+    const attend = nasAttente && nasAttente.action === "tester" && nasAttente.cle === cle;
+    const lui = te.cible && te.cible === valeur(cle) && Date.now() / 1000 - (te.maj || 0) < 3600;
+    bt.disabled = !!enc || !valeur(cle);
+    res.hidden = !(attend || lui);
+    if (res.hidden) continue;
+    if (attend || te.etat === "en_cours") { res.className = "nas-test"; res.replaceChildren(L("⏳ Essai en cours (jusqu'à une minute)…", "⏳ Testing (up to a minute)…")); continue; }
+    res.className = "nas-test " + (te.etat === "ok" ? "ok" : "ko");
+    res.replaceChildren(el("b", {}, te.etat === "ok" ? L("✅ Accès vérifié", "✅ Access checked") : L("❌ Accès impossible", "❌ No access")),
+      el("ul", {}, ...(te.etapes || []).map(x => el("li", {}, `${x.ok === true ? "✅" : x.ok === false ? "❌" : "ℹ️"} ${nasTxt(x)}`))),
+      ...(te.conseils || []).map(c => el("div", {class: "conseil"}, "👉 " + nasTxt(c))));
+  }
+}
+
 charger();
 </script>
 </body>
@@ -5127,6 +5251,7 @@ for _v in "$NAS_FILMS" "$NAS_SERIES" "$NAS_MUSIQUE" "$NAS_LIVRES" "$STOCKAGE_NAS
   [[ -z "$_v" ]] && continue
   case $_v in sftp://*) _paquets+=(sshfs sshpass) ;; //*) _paquets+=(cifs-utils) ;; *) _paquets+=(nfs-common) ;; esac
 done
+_paquets+=(smbclient nfs-common avahi-utils sshpass)   # arrmada-nas-sonde : recherche des partages, essais d'accès
 [[ "$PARTAGE_LIVRES" == true ]] && _paquets+=(samba smbclient wsdd2)   # wsdd2 : la machine apparaît dans « Réseau » sous Windows
 [[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" ]] && _paquets+=(mergerfs attr exfatprogs)   # attr : réglage du pool à chaud
 [[ "$STOCKAGE_NAS_SEUL" == true ]] && _paquets+=(rsync)   # déplacement des médias du serveur vers le NAS (reprise possible)
@@ -5897,6 +6022,599 @@ systemctl daemon-reload
 udevadm control --reload-rules 2>/dev/null || true
 systemctl enable arrmada-stockage.service >/dev/null 2>&1 || true
 systemctl enable --now arrmada-stockage-demande.path >/dev/null 2>&1 || warn "Stockage : bouton Éjecter de la page Réglages inactif (arrmada-stockage-demande.path)."
+
+# ── Sonde du NAS : partages du réseau local (liste déroulante de la page Réglages) et essai d'un accès, avec la cause
+# d'un refus (compte inconnu, mot de passe, droits, écriture, NAS muet…). La page dépose une demande, la sonde (root)
+# la revérifie ; résultat dans reglages/nas.json, sans aucun mot de passe. En console : arrmada-nas-sonde chercher.
+cat > /usr/local/sbin/arrmada-nas-sonde <<'NASSONDE_EOF'
+#!/usr/bin/python3 -I
+# arrmada-nas-sonde — partages du réseau local et essai d'accès à un dossier du NAS (généré par @SCRIPT_NAME@)
+#   arrmada-nas-sonde chercher                       partages SMB et NFS du réseau local (et SFTP annoncés)
+#   arrmada-nas-sonde tester CIBLE [appoint]         essaie CIBLE avec les identifiants enregistrés (appoint :
+#                                                    ceux du dossier d'appoint, et essai d'écriture)
+#   arrmada-nas-sonde traiter                        demandes de la page Réglages (arrmada-nas-sonde.path)
+# Résultat dans @REGL@/nas.json (lu par la page) ; jamais de mot de passe dedans, ni dans le journal.
+import ipaddress, json, os, re, secrets, shutil, socket, subprocess, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
+
+REGL = "@REGL@"
+ETAT, DEM = os.path.join(REGL, "nas.json"), os.path.join(REGL, "nas")
+CONF = "/etc/arrmada"
+RUN = "/run/arrmada-nas-sonde"
+MOTIF = {   # mêmes formes que la page Réglages (revérifiées ici : la demande vient d'un conteneur)
+    "sftp": re.compile(r'sftp://([A-Za-z0-9._-]+)(?::([0-9]{1,5}))?(/[^"$`%\\\x00-\x1f]*)'),
+    "smb": re.compile(r'//([A-Za-z0-9._-]+)((?:/[^/"$`%\\\x00-\x1f]+)+)/?'),
+    "nfs": re.compile(r'([A-Za-z0-9._-]+):(/[^"$`%\\\x00-\x1f]*)'),
+}
+UTIL = re.compile(r"[A-Za-z0-9._@-]{0,64}")
+
+
+def M(fr, en):
+    return {"fr": fr, "en": en}
+
+
+def lire():
+    try:
+        with open(ETAT, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def ecrire(cle, val):
+    d = lire(); d[cle] = val
+    tmp = ETAT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.chmod(tmp, 0o644); os.replace(tmp, ETAT)
+
+
+def cmd(args, timeout=15, entree=None, env=None):
+    try:
+        p = subprocess.run(args, capture_output=True, text=True, timeout=timeout, input=entree,
+                           env=env, errors="replace")
+        return p.returncode, p.stdout + p.stderr
+    except subprocess.TimeoutExpired:
+        return 124, "délai dépassé"
+    except OSError as e:
+        return 127, str(e)
+
+
+def port_ouvert(ip, port, delai=0.8):
+    try:
+        with socket.create_connection((ip, port), timeout=delai):
+            return "ouvert"
+    except ConnectionRefusedError:
+        return "ferme"
+    except OSError:
+        return "muet"
+
+
+# ── Recherche ──────────────────────────────────────────────────────────────────────────────────────────────────
+def reseaux():
+    """Réseaux locaux de la machine (adresses privées seulement : jamais de balayage hors de la maison)."""
+    _, out = cmd(["ip", "-j", "-4", "addr", "show", "scope", "global"])
+    nets, moi = [], set()
+    try:
+        ifs = json.loads(out)
+    except ValueError:
+        ifs = []
+    for i in ifs:
+        if re.match(r"(lo|podman|cni|veth|docker|br-|virbr|wg|tun|tailscale|zt)", i.get("ifname", "")):
+            continue
+        for a in i.get("addr_info", []):
+            ip = ipaddress.ip_address(a["local"]); moi.add(str(ip))
+            if ip.is_private and not ip.is_loopback and not ip.is_link_local:
+                nets.append(ipaddress.ip_network(f"{ip}/{max(int(a['prefixlen']), 24)}", strict=False))
+    return nets, moi
+
+
+def avahi():
+    """Machines qui s'annoncent (mDNS) : nom, et services de partage."""
+    vu = {}
+    if not shutil.which("avahi-browse"):
+        return vu
+    _, out = cmd(["avahi-browse", "-aprt"], timeout=8)
+    for l in out.splitlines():
+        c = l.split(";")
+        if len(c) < 10 or c[0] != "=" or c[2] != "IPv4":
+            continue
+        typ, hote, ip, txt = c[4], c[6], c[7], ";".join(c[9:])
+        h = vu.setdefault(ip, {"nom": hote, "services": set(), "nfs": [], "modele": ""})
+        h["services"].add(typ)
+        if typ == "_nfs._tcp":
+            m = re.search(r'"path=([^"]+)"', txt)
+            if m: h["nfs"].append(m.group(1))
+        if typ == "_device-info._tcp":
+            m = re.search(r'"model=([^"]+)"', txt)
+            if m: h["modele"] = m.group(1)
+    return vu
+
+
+def nom_de(ip, annonce):
+    """Nom utilisable dans le réglage s'il désigne bien cette machine, sinon l'adresse IP."""
+    for n in [annonce] if annonce else []:
+        try:
+            if socket.gethostbyname(n) == ip:
+                return n
+        except OSError:
+            pass
+    try:
+        n = socket.gethostbyaddr(ip)[0]
+        if socket.gethostbyname(n) == ip and re.fullmatch(r"[A-Za-z0-9._-]+", n):
+            return n
+    except OSError:
+        pass
+    return ip
+
+
+def cred_fichier(util, mdp):
+    os.makedirs(RUN, mode=0o700, exist_ok=True)
+    fd, p = tempfile.mkstemp(dir=RUN)
+    with os.fdopen(fd, "w") as f:
+        f.write(f"username={util}\npassword={mdp}\n")
+    return p
+
+
+def smb_liste(ip, cred=None):
+    args = ["smbclient", "-L", f"//{ip}", "-g", "-t", "6"] + (["-A", cred] if cred else ["-N"])
+    rc, out = cmd(args, timeout=15)
+    parts = [(c[1], c[2] if len(c) > 2 else "") for c in (l.split("|") for l in out.splitlines())
+             if len(c) >= 2 and c[0] == "Disk" and not c[1].endswith("$")]
+    return parts, (None if parts or rc == 0 else statut(out))
+
+
+def chercher():
+    debut = time.time()
+    ecrire("recherche", {"etat": "en_cours", "maj": int(debut)})
+    nets, moi = reseaux()
+    annonces = avahi()
+    cibles = {str(h) for n in nets for h in n.hosts()} - moi
+    with ThreadPoolExecutor(128) as ex:
+        r = dict(zip([(ip, p) for ip in cibles for p in (445, 2049)],
+                     ex.map(lambda x: port_ouvert(*x), [(ip, p) for ip in cibles for p in (445, 2049)])))
+    hotes = {ip for (ip, p), e in r.items() if e == "ouvert"} | (set(annonces) - moi)
+    cred = None
+    if os.path.exists(os.path.join(CONF, "nas.cred")):
+        cred = os.path.join(CONF, "nas.cred")
+    trouves, notes = [], []
+
+    def un(ip):
+        a = annonces.get(ip, {"nom": "", "services": set(), "nfs": [], "modele": ""})
+        nom = nom_de(ip, a["nom"])
+        lib = a["nom"].removesuffix(".local") if a["nom"] else (nom if nom != ip else "")
+        res, note = [], None
+        if r.get((ip, 445)) == "ouvert" or "_smb._tcp" in a["services"]:
+            parts, err = smb_liste(ip)
+            if err and cred:
+                parts, err = smb_liste(ip, cred)
+            for s, com in parts:
+                res.append({"cible": f"//{nom}/{s}", "type": "SMB", "hote": lib or ip, "ip": ip, "nom": s, "info": com})
+            if err:
+                note = M(f"{lib or ip} : partages SMB cachés sans identifiant ({err['fr']}). Renseigner l'identifiant du NAS, appliquer, puis chercher à nouveau.",
+                         f"{lib or ip}: SMB shares hidden without an account ({err['en']}). Fill in the NAS account, apply, then search again.") \
+                    if cred is None else M(f"{lib or ip} : liste des partages SMB refusée ({err['fr']}).",
+                                            f"{lib or ip}: list of SMB shares refused ({err['en']}).")
+        if r.get((ip, 2049)) == "ouvert" or "_nfs._tcp" in a["services"]:
+            rc, out = cmd(["showmount", "-e", "--no-headers", ip], timeout=10)
+            chemins = [l.split()[0] for l in out.splitlines() if l.startswith("/")] if rc == 0 else []
+            for c in chemins or a["nfs"]:
+                res.append({"cible": f"{nom}:{c}", "type": "NFS", "hote": lib or ip, "ip": ip, "nom": c,
+                            "info": " ".join(l.split(None, 1)[1] for l in out.splitlines() if l.split()[:1] == [c] and len(l.split()) > 1)})
+        if "_sftp-ssh._tcp" in a["services"]:
+            res.append({"cible": f"sftp://{nom}/", "type": "SFTP", "hote": lib or ip, "ip": ip, "nom": "/",
+                        "info": "chemin à compléter"})
+        for x in res:
+            x["modele"] = a["modele"]
+        return res, note
+
+    with ThreadPoolExecutor(16) as ex:
+        for res, note in ex.map(un, sorted(hotes, key=lambda i: tuple(int(o) for o in i.split(".")))):
+            trouves += res
+            if note: notes.append(note)
+    ecrire("recherche", {"etat": "fini", "maj": int(time.time()), "duree": round(time.time() - debut),
+                         "reseaux": [str(n) for n in nets], "partages": trouves, "notes": notes})
+    for x in trouves:
+        print(f"{x['type']:5} {x['cible']:45} {x['hote']} {x['info']}")
+    for n in notes:
+        print(n["fr"])
+    if not nets:
+        print("Aucun réseau local privé : rien à chercher (serveur loué ?).")
+
+
+# ── Essai d'accès ──────────────────────────────────────────────────────────────────────────────────────────────
+NT = {   # statut SMB → (explication, conseil) ; le NAS ne dit jamais si c'est le compte ou le mot de passe
+    "NT_STATUS_LOGON_FAILURE": (M("identifiant ou mot de passe refusé", "account name or password refused"),
+        M("Le NAS ne dit pas lequel des deux (c'est voulu, par sécurité). Vérifier l'identifiant (majuscules, nom du compte et non nom affiché), puis le mot de passe, en se connectant au NAS depuis un ordinateur.",
+          "The NAS does not say which of the two (on purpose, for security). Check the account name (capitals, account name rather than display name), then the password, by signing in to the NAS from a computer.")),
+    "NT_STATUS_ACCOUNT_DISABLED": (M("compte désactivé sur le NAS", "account disabled on the NAS"), M("Le réactiver dans l'administration du NAS.", "Enable it again in the NAS administration.")),
+    "NT_STATUS_ACCOUNT_LOCKED_OUT": (M("compte bloqué (trop d'essais ratés)", "account locked out (too many failed attempts)"), M("Attendre ou le débloquer dans l'administration du NAS.", "Wait, or unlock it in the NAS administration.")),
+    "NT_STATUS_PASSWORD_EXPIRED": (M("mot de passe expiré", "password expired"), M("Le changer sur le NAS, puis ici.", "Change it on the NAS, then here.")),
+    "NT_STATUS_PASSWORD_MUST_CHANGE": (M("mot de passe à changer à la prochaine connexion", "password must be changed at next sign-in"), M("Se connecter une fois au NAS avec ce compte pour le changer, puis le reporter ici.", "Sign in once to the NAS with this account to change it, then enter it here.")),
+    "NT_STATUS_ACCOUNT_RESTRICTION": (M("compte refusé (mot de passe vide interdit, ou horaires)", "account refused (empty password not allowed, or time restrictions)"), M("Donner un mot de passe au compte sur le NAS.", "Give the account a password on the NAS.")),
+    "NT_STATUS_LOGON_TYPE_NOT_GRANTED": (M("ce compte n'a pas le droit de se connecter par le réseau", "this account may not sign in over the network"), M("Autoriser l'accès SMB (« Windows ») à ce compte sur le NAS.", "Allow SMB (« Windows ») access for this account on the NAS.")),
+    "NT_STATUS_ACCESS_DENIED": (M("accès refusé", "access denied"), None),
+    "NT_STATUS_BAD_NETWORK_NAME": (M("ce partage n'existe pas sur le NAS", "this share does not exist on the NAS"), None),
+    "NT_STATUS_OBJECT_NAME_NOT_FOUND": (M("dossier introuvable dans le partage", "folder not found in the share"), M("Vérifier le chemin après le nom du partage (majuscules, accents).", "Check the path after the share name (capitals, accents).")),
+    "NT_STATUS_OBJECT_PATH_NOT_FOUND": (M("dossier introuvable dans le partage", "folder not found in the share"), M("Vérifier le chemin après le nom du partage (majuscules, accents).", "Check the path after the share name (capitals, accents).")),
+    "NT_STATUS_NOT_A_DIRECTORY": (M("c'est un fichier, pas un dossier", "this is a file, not a folder"), None),
+    "NT_STATUS_CONNECTION_RESET": (M("le NAS a coupé la connexion (SMB trop ancien ?)", "the NAS dropped the connection (SMB too old?)"), M("Activer SMB2 ou SMB3 dans les réglages de partage du NAS : SMB1 n'est plus accepté.", "Enable SMB2 or SMB3 in the NAS sharing settings: SMB1 is no longer accepted.")),
+    "NT_STATUS_NOT_SUPPORTED": (M("protocole SMB non pris en charge (SMB1 seul ?)", "SMB protocol not supported (SMB1 only?)"), M("Activer SMB2 ou SMB3 dans les réglages de partage du NAS.", "Enable SMB2 or SMB3 in the NAS sharing settings.")),
+    "NT_STATUS_INVALID_NETWORK_RESPONSE": (M("réponse SMB invalide (SMB1 seul ?)", "invalid SMB response (SMB1 only?)"), M("Activer SMB2 ou SMB3 dans les réglages de partage du NAS.", "Enable SMB2 or SMB3 in the NAS sharing settings.")),
+    "NT_STATUS_IO_TIMEOUT": (M("le NAS ne répond pas", "the NAS does not answer"), None),
+    "NT_STATUS_HOST_UNREACHABLE": (M("le NAS est injoignable", "the NAS is unreachable"), None),
+    "NT_STATUS_CONNECTION_REFUSED": (M("partage SMB non activé sur cette machine", "SMB sharing not enabled on this machine"), None),
+    "NT_STATUS_MEDIA_WRITE_PROTECTED": (M("partage en lecture seule", "share is read-only"), M("Autoriser l'écriture sur ce partage dans les réglages du NAS.", "Allow writing on this share in the NAS settings.")),
+    "NT_STATUS_DISK_FULL": (M("NAS plein", "NAS full"), M("Faire de la place sur le NAS.", "Free some space on the NAS.")),
+}
+
+
+def statut(out):
+    m = re.search(r"NT_STATUS_[A-Z_]+", out)
+    if not m:
+        return M(out.strip().splitlines()[-1][:120] if out.strip() else "erreur inconnue",
+                 out.strip().splitlines()[-1][:120] if out.strip() else "unknown error")
+    e = NT.get(m.group(0))
+    return dict(e[0], code=m.group(0)) if e else M(m.group(0), m.group(0))
+
+
+class Essai:
+    def __init__(self):
+        self.etapes, self.conseils = [], []
+
+    def ok(self, fr, en):
+        self.etapes.append({"ok": True, **M(fr, en)}); return True
+
+    def ko(self, fr, en, conseil=None):
+        self.etapes.append({"ok": False, **M(fr, en)})
+        if conseil: self.conseils.append(conseil)
+        return False
+
+    def info(self, fr, en):
+        self.etapes.append({"ok": None, **M(fr, en)})
+
+
+def joindre(e, hote, port, nom_service):
+    try:
+        ip = socket.gethostbyname(hote)
+    except OSError:
+        return e.ko(f"Nom « {hote} » inconnu sur le réseau", f"Name « {hote} » unknown on the network",
+                    M("Mettre l'adresse IP du NAS à la place du nom (elle se lit dans l'administration de la box, ou avec « Chercher les partages du réseau »).",
+                      "Use the NAS's IP address instead of the name (shown in the router's administration, or with « Search the network shares »).")), None
+    if hote != ip:
+        e.ok(f"« {hote} » = {ip}", f"« {hote} » = {ip}")
+    p = port_ouvert(ip, port, 4)
+    if p == "ouvert":
+        return e.ok(f"{ip} répond ({nom_service}, port {port})", f"{ip} answers ({nom_service}, port {port})"), ip
+    if p == "ferme":
+        return e.ko(f"{ip} répond, mais pas en {nom_service} (port {port} fermé)", f"{ip} answers, but not over {nom_service} (port {port} closed)",
+                    M(f"Activer le partage {nom_service} dans les réglages du NAS (ou vérifier qu'il s'agit bien du NAS).",
+                      f"Enable {nom_service} sharing in the NAS settings (or check this is really the NAS).")), ip
+    return e.ko(f"{ip} ne répond pas (port {port})", f"{ip} does not answer (port {port})",
+                M("NAS éteint, adresse erronée, ou NAS sur un autre réseau (Wi-Fi invité, autre box) ; un pare-feu du NAS peut aussi bloquer cette machine.",
+                  "NAS switched off, wrong address, or NAS on another network (guest Wi-Fi, another router); a firewall on the NAS may also block this machine.")), ip
+
+
+def invite_de(ip, cred, util):
+    """Nom du compte invité si le NAS a fait entrer « util » comme invité (compte inconnu, « map to guest »)."""
+    if not (util and cred and shutil.which("rpcclient")):
+        return None
+    _, q = cmd(["rpcclient", ip, "-A", cred, "-c", "getusername"], timeout=15)
+    m = re.search(r"Account Name:\s*([^,\s]+)", q)
+    if m:   # compte reconnu : son nom (ou celui de l'invité, chez certains NAS)
+        n = m.group(1).lower()
+        return m.group(1) if n != util.split("@")[0].split("\\")[-1].lower() and n in ("nobody", "guest", "invité", "invite", "gast", "invitado", "ospite", "convidado") else None
+    if "ACCESS_DENIED" not in q:
+        return None
+    # Session ouverte mais identité refusée : invité ? Si un compte inventé entre aussi, ce NAS fait entrer les
+    # inconnus comme invités (Samba « map to guest = bad user », réglage courant des NAS).
+    faux = cred_fichier("arrmada-" + secrets.token_hex(4), secrets.token_hex(12))
+    try:
+        rc, lst = cmd(["smbclient", "-L", f"//{ip}", "-g", "-t", "6", "-A", faux], timeout=15)
+    finally:
+        os.remove(faux)
+    return "invité" if "Disk|" in lst else None
+
+
+def maj1(t):
+    return t[:1].upper() + t[1:]
+
+
+def tester_smb(e, hote, chemin, util, mdp, ecriture):
+    ok, ip = joindre(e, hote, 445, "SMB")
+    if not ok:
+        return
+    part, sous = chemin.strip("/").split("/", 1) if "/" in chemin.strip("/") else (chemin.strip("/"), "")
+    cred = cred_fichier(util, mdp) if util else None
+    try:
+        base = ["smbclient", f"//{ip}/{part}", "-t", "10"] + (["-A", cred] if cred else ["-N"])
+        if sous:
+            base += ["-D", sous]
+        qui = f"compte « {util} »" if util else "en invité, sans identifiant"
+        quien = f"account « {util} »" if util else "as a guest, no account"
+        rc, out = cmd(base + ["-c", "ls"], timeout=25)
+        if rc == 0 and "NT_STATUS" not in out:
+            e.ok(f"Connexion acceptée ({qui})", f"Signed in ({quien})")
+            invite = invite_de(ip, cred, util)   # compte inconnu que le NAS fait entrer… comme invité
+            if invite:
+                e.ko(f"…mais en invité : le NAS ne connaît pas le compte « {util} »",
+                     f"…but as a guest: the NAS does not know the account « {util} »",
+                     M("Créer ce compte sur le NAS, ou corriger l'identifiant : le NAS fait entrer les inconnus comme invités, avec d'autres droits.",
+                       "Create this account on the NAS, or fix the name: the NAS lets unknown accounts in as guests, with other rights."))
+            n = len([l for l in out.splitlines() if re.match(r"\s+\S.*\s+[ADHNRS]*\s+\d+\s+\w{3} \w{3}", l)
+                     and l.split()[0] not in (".", "..")])
+            e.ok(f"Lecture du dossier : {n} élément(s)", f"Folder read: {n} item(s)")
+            if ecriture:
+                essai = ".arrmada-essai-" + secrets.token_hex(4)
+                rc, out = cmd(base + ["-c", f"mkdir {essai}; rmdir {essai}"], timeout=25)
+                if "NT_STATUS" in out:
+                    s = statut(out)
+                    e.ko(f"Écriture refusée : {s['fr']}", f"Writing refused: {s['en']}",
+                         M(f"Sur le NAS, donner au {qui} le droit d'écriture sur « {part} » (lecture/écriture).",
+                           f"On the NAS, give the {quien} write access to « {part} » (read/write)."))
+                else:
+                    e.ok("Écriture possible (dossier d'essai créé puis effacé)", "Writing works (test folder created then removed)")
+            return
+        s = statut(out); code = s.get("code", "")
+        if code == "NT_STATUS_BAD_NETWORK_NAME":
+            parts, _ = smb_liste(ip, cred)
+            noms = ", ".join(p for p, _ in parts[:12])
+            e.ko(f"Partage « {part} » inconnu du NAS", f"Share « {part} » unknown to the NAS",
+                 M(f"Partages visibles avec ce compte : {noms}." if noms else ("Aucun partage visible avec ce compte : vérifier le nom dans l'administration du NAS." if util else "Sans identifiant, ce NAS ne montre pas ses partages : vérifier le nom dans son administration, ou remplir « Identifiant du NAS »."),
+                   f"Shares visible with this account: {noms}." if noms else ("No share visible with this account: check the name in the NAS administration." if util else "Without an account, this NAS does not show its shares: check the name in its administration, or fill in « NAS account ».")))
+        elif code == "NT_STATUS_ACCESS_DENIED":
+            # Le compte est-il reconnu ? La liste des partages passe, elle, sans droit particulier.
+            _, lst = cmd(["smbclient", "-L", f"//{ip}", "-g", "-t", "6"] + (["-A", cred] if cred else ["-N"]), timeout=15)
+            if not util:
+                e.ko(f"Accès invité refusé sur « {part} »", f"Guest access refused on « {part} »",
+                     M("Ce partage demande un compte : remplir « Identifiant du NAS » et « Mot de passe du NAS ».",
+                       "This share needs an account: fill in « NAS account » and « NAS password »."))
+            elif (invite := invite_de(ip, cred, util)):
+                e.ko(f"Compte « {util} » inconnu du NAS (il l'a fait entrer comme invité)",
+                     f"Account « {util} » unknown to the NAS (it let it in as a guest)",
+                     M("Corriger l'identifiant (nom exact du compte sur le NAS), ou créer ce compte sur le NAS et lui donner la lecture du partage.",
+                       "Fix the account name (exact account name on the NAS), or create this account on the NAS and give it read access to the share."))
+            elif "Disk|" in lst:
+                e.ok(f"Compte « {util} » et mot de passe acceptés par le NAS", f"Account « {util} » and password accepted by the NAS")
+                e.ko(f"…mais ce compte n'a pas le droit d'ouvrir « {part} »", f"…but this account may not open « {part} »",
+                     M(f"Droits du dossier : sur le NAS, donner au compte « {util} » la lecture de « {part} »{' et l’écriture' if ecriture else ''}.",
+                       f"Folder rights: on the NAS, give the account « {util} » read{' and write' if ecriture else ''} access to « {part} »."))
+            else:
+                e.ko(f"Accès refusé ({qui})", f"Access denied ({quien})", NT["NT_STATUS_LOGON_FAILURE"][1])
+        else:
+            if code in ("NT_STATUS_LOGON_FAILURE",) and not util:
+                e.ko("Accès invité refusé par le NAS", "Guest access refused by the NAS",
+                     M("Ce NAS demande un compte : remplir « Identifiant du NAS » et « Mot de passe du NAS ».",
+                       "This NAS needs an account: fill in « NAS account » and « NAS password »."))
+            else:
+                e.ko(f"{maj1(s['fr'])} ({qui})", f"{maj1(s['en'])} ({quien})", NT.get(code, (None, None))[1])
+    finally:
+        if cred: os.remove(cred)
+
+
+def tester_nfs(e, hote, chemin, ecriture):
+    ok, ip = joindre(e, hote, 2049, "NFS")
+    if not ok:
+        return
+    rc, out = cmd(["showmount", "-e", "--no-headers", ip], timeout=10)
+    exp = {l.split()[0]: (l.split(None, 1)[1] if len(l.split()) > 1 else "") for l in out.splitlines() if l.startswith("/")}
+    if rc == 0 and exp:
+        parent = max((x for x in exp if chemin == x or chemin.startswith(x.rstrip("/") + "/")), key=len, default=None)
+        if parent is None:
+            return e.ko(f"« {chemin} » n'est pas partagé en NFS", f"« {chemin} » is not shared over NFS",
+                        M(f"Dossiers partagés par ce NAS : {', '.join(list(exp)[:10])}.", f"Folders shared by this NAS: {', '.join(list(exp)[:10])}."))
+        e.ok(f"Partagé en NFS ({parent}, pour : {exp[parent] or '?'})", f"Shared over NFS ({parent}, for: {exp[parent] or '?'})")
+    os.makedirs(RUN, mode=0o700, exist_ok=True)
+    pt = tempfile.mkdtemp(dir=RUN)
+    try:
+        rc, out = cmd(["mount", "-t", "nfs", "-o", ("rw" if ecriture else "ro") + ",nosuid,nodev,noexec,soft,timeo=50,retrans=1,nolock", f"{ip}:{chemin}", pt], timeout=40)
+        if rc != 0:
+            o = out.lower()
+            moi = socket.gethostbyname(socket.gethostname())
+            _, route = cmd(["ip", "-4", "route", "get", ip])
+            m = re.search(r"src (\S+)", route); moi = m.group(1) if m else moi
+            if "access denied" in o or "permission denied" in o:
+                return e.ko("Le NAS refuse cette machine", "The NAS refuses this machine",
+                            M(f"Dans le partage NFS du NAS, autoriser l'adresse de ce serveur : {moi} (ou tout le réseau de la maison).",
+                              f"In the NAS's NFS share, allow this server's address: {moi} (or the whole home network)."))
+            if "no such file" in o:
+                return e.ko(f"« {chemin} » introuvable sur le NAS", f"« {chemin} » not found on the NAS",
+                            M("Vérifier le chemin exact (majuscules) dans l'administration du NAS.", "Check the exact path (capitals) in the NAS administration."))
+            if "protocol not supported" in o or "version" in o:
+                return e.ko("Version NFS refusée", "NFS version refused", M("Activer NFSv4 (ou v3) sur le NAS.", "Enable NFSv4 (or v3) on the NAS."))
+            return e.ko(f"Montage NFS impossible : {out.strip().splitlines()[-1][:150] if out.strip() else rc}",
+                        f"NFS mount failed: {out.strip().splitlines()[-1][:150] if out.strip() else rc}")
+        e.ok("Montage NFS accepté", "NFS mount accepted")
+        try:
+            n = len(os.listdir(pt))
+            e.ok(f"Lecture du dossier : {n} élément(s)", f"Folder read: {n} item(s)")
+        except OSError as x:
+            return e.ko(f"Lecture refusée ({x.strerror})", f"Reading refused ({x.strerror})",
+                        M("Droits du dossier sur le NAS : autoriser la lecture à tous, ou mapper les accès (« squash ») vers un compte qui peut lire.",
+                          "Folder rights on the NAS: allow reading for everyone, or map access (« squash ») to an account that can read."))
+        if ecriture:
+            f = os.path.join(pt, ".arrmada-essai-" + secrets.token_hex(4))
+            try:
+                os.mkdir(f); os.rmdir(f)
+                e.ok("Écriture possible (dossier d'essai créé puis effacé)", "Writing works (test folder created then removed)")
+            except OSError as x:
+                e.ko(f"Écriture refusée ({x.strerror})", f"Writing refused ({x.strerror})",
+                     M("Partage NFS en lecture/écriture, et accès mappés (« all_squash » ou « squash ») vers le propriétaire du dossier sur le NAS.",
+                       "NFS share read/write, with access mapped (« all_squash » or « squash ») to the folder's owner on the NAS."))
+    finally:
+        cmd(["umount", "-l", pt], timeout=20)
+        try: os.rmdir(pt)
+        except OSError: pass
+
+
+def tester_sftp(e, hote, port, chemin, util, mdp, ecriture):
+    ok, ip = joindre(e, hote, int(port or 22), "SFTP")
+    if not ok:
+        return
+    if not util:
+        return e.ko("Aucun identifiant", "No account", M("SFTP demande toujours un compte : remplir « Identifiant du NAS ».", "SFTP always needs an account: fill in « NAS account »."))
+    cle = os.path.join(CONF, "nas_ssh_ed25519")
+    # -b impose BatchMode=yes (pas de mot de passe) ; ssh garde la 1re valeur d'une option : la nôtre, placée avant
+    base = ["sftp", "-o", f"BatchMode={'no' if mdp else 'yes'}", "-b", "-", "-P", str(port or 22), "-o", "ConnectTimeout=8", "-o", "StrictHostKeyChecking=accept-new",
+            "-o", f"UserKnownHostsFile={CONF}/nas_known_hosts", "-o", "NumberOfPasswordPrompts=1"]
+    pf = None
+    if mdp:
+        os.makedirs(RUN, mode=0o700, exist_ok=True)
+        fd, pf = tempfile.mkstemp(dir=RUN)
+        with os.fdopen(fd, "w") as f: f.write(mdp + "\n")
+        base = ["sshpass", "-f", pf] + base + ["-o", "PreferredAuthentications=password,keyboard-interactive", "-o", "PubkeyAuthentication=no"]
+    else:
+        base += ["-o", "PreferredAuthentications=publickey"] + (["-i", cle] if os.path.exists(cle) else [])
+    try:
+        rc, out = cmd(base + [f"{util}@{ip}"], entree=f'cd "{chemin or "/"}"\nls\n', timeout=30)
+        o = out.lower()
+        if rc == 0:
+            e.ok(f"Connexion acceptée (compte « {util} »)", f"Signed in (account « {util} »)")
+            e.ok("Lecture du dossier", "Folder read")
+            if ecriture:
+                essai = ".arrmada-essai-" + secrets.token_hex(4)
+                rc, out = cmd(base + [f"{util}@{ip}"], entree=f'cd "{chemin or "/"}"\nmkdir {essai}\nrmdir {essai}\n', timeout=30)
+                if rc == 0: e.ok("Écriture possible (dossier d'essai créé puis effacé)", "Writing works (test folder created then removed)")
+                else: e.ko("Écriture refusée", "Writing refused", M(f"Sur le NAS, donner au compte « {util} » le droit d'écriture sur ce dossier.", f"On the NAS, give the account « {util} » write access to this folder."))
+            return
+        if "host key verification failed" in o or "identification has changed" in o:
+            return e.ko("Empreinte du NAS changée depuis la première connexion", "NAS fingerprint changed since the first connection",
+                        M(f"NAS réinstallé ? Supprimer sa ligne dans {CONF}/nas_known_hosts. Sinon, se méfier : une autre machine se fait passer pour le NAS.",
+                          f"NAS reinstalled? Remove its line in {CONF}/nas_known_hosts. Otherwise beware: another machine is posing as the NAS."))
+        if "permission denied" in o:
+            return e.ko(f"Identifiant ou {'mot de passe' if mdp else 'clé'} refusé (compte « {util} »)", f"Account name or {'password' if mdp else 'key'} refused (account « {util} »)",
+                        M("SSH ne dit pas lequel des deux (c'est voulu). Vérifier l'identifiant puis le mot de passe" + ("." if mdp else " ; sans mot de passe, la clé de ce serveur (arrmada-nas etat) doit être autorisée sur le NAS."),
+                          "SSH does not say which of the two (on purpose). Check the account name, then the password" + ("." if mdp else "; without a password, this server's key (arrmada-nas etat) must be authorised on the NAS.")))
+        if "subsystem request failed" in o:
+            return e.ko("SSH accepté, mais SFTP désactivé sur le NAS", "SSH accepted, but SFTP disabled on the NAS", M("Activer SFTP dans les réglages du NAS.", "Enable SFTP in the NAS settings."))
+        if "no such file" in o or "not found" in o:
+            e.ok(f"Connexion acceptée (compte « {util} »)", f"Signed in (account « {util} »)")
+            return e.ko(f"Dossier « {chemin} » introuvable", f"Folder « {chemin} » not found", M("Vérifier le chemin complet depuis la racine du NAS (souvent /volume1/…).", "Check the full path from the NAS root (often /volume1/…)."))
+        if "permission" in o or "denied" in o:
+            e.ok(f"Connexion acceptée (compte « {util} »)", f"Signed in (account « {util} »)")
+            return e.ko("Lecture du dossier refusée", "Folder reading refused", M(f"Sur le NAS, donner au compte « {util} » la lecture de ce dossier.", f"On the NAS, give the account « {util} » read access to this folder."))
+        e.ko(f"Échec SFTP : {out.strip().splitlines()[-1][:150] if out.strip() else rc}", f"SFTP failed: {out.strip().splitlines()[-1][:150] if out.strip() else rc}")
+    finally:
+        if pf: os.remove(pf)
+
+
+def identifiants(appoint):
+    """Compte et mot de passe enregistrés (comme arrmada-nas : celui du dossier d'appoint s'il en a un)."""
+    def kv(p):
+        try:
+            return dict(l.rstrip("\n").split("=", 1) for l in open(p, encoding="utf-8") if "=" in l)
+        except OSError:
+            return {}
+    c = kv(os.path.join(CONF, "nas-appoint.cred" if appoint else "nas.cred"))
+    mdp = ""
+    try:
+        mdp = open(os.path.join(CONF, "nas-appoint.pass" if appoint else "nas.pass"), encoding="utf-8").read().rstrip("\n")
+    except OSError:
+        pass
+    return c.get("username", ""), c.get("password", mdp)
+
+
+def tester(cible, appoint, util=None, mdp=None, ident=""):
+    e = Essai()
+    sav_u, sav_p = identifiants(appoint)
+    if util is None: util = sav_u
+    if mdp is None: mdp = sav_p   # pas retapé : celui enregistré (même si l'identifiant vient d'être corrigé)
+    ecrire("test", {"id": ident, "cible": cible, "etat": "en_cours", "maj": int(time.time()), "etapes": [], "conseils": []})
+    if (m := MOTIF["sftp"].fullmatch(cible)):
+        tester_sftp(e, m.group(1), m.group(2), m.group(3), util, mdp, appoint)
+    elif (m := MOTIF["smb"].fullmatch(cible)):
+        tester_smb(e, m.group(1), m.group(2), util, mdp, appoint)
+    elif (m := MOTIF["nfs"].fullmatch(cible)):
+        tester_nfs(e, m.group(1), m.group(2), appoint)
+    else:
+        e.ko("Adresse non reconnue", "Address not recognised",
+             M("Formes acceptées : //nas/partage/dossier (SMB), nas:/chemin (NFS), sftp://nas/chemin.",
+               "Accepted forms: //nas/share/folder (SMB), nas:/path (NFS), sftp://nas/path."))
+    reussi = bool(e.etapes) and all(x["ok"] is not False for x in e.etapes)
+    ecrire("test", {"id": ident, "cible": cible, "etat": "ok" if reussi else "echec", "maj": int(time.time()),
+                    "etapes": e.etapes, "conseils": e.conseils})
+    for x in e.etapes:
+        print({True: "✅", False: "❌", None: "ℹ️"}[x["ok"]], x["fr"])
+    for c in e.conseils:
+        print("👉", c["fr"])
+    return reussi
+
+
+def traiter():
+    """Demandes de la page (déposées par son conteneur : tout est revérifié ici)."""
+    try:
+        noms = sorted(f for f in os.listdir(DEM) if f.endswith(".req"))
+    except OSError:
+        return
+    for n in noms:
+        p = os.path.join(DEM, n)
+        try:
+            if os.path.getsize(p) > 4096:
+                raise ValueError
+            d = json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            d = {}
+        finally:
+            try: os.remove(p)
+            except OSError: pass
+        if not isinstance(d, dict):
+            continue
+        if d.get("action") == "chercher":
+            chercher()
+        elif d.get("action") == "tester" and isinstance(d.get("cible"), str) and len(d["cible"]) <= 512:
+            u, m = d.get("utilisateur"), d.get("mot_de_passe")
+            if u is not None and not (isinstance(u, str) and UTIL.fullmatch(u)):
+                continue
+            if m is not None and not (isinstance(m, str) and len(m) <= 128 and not re.search(r"[\x00-\x1f\x7f]", m)):
+                continue
+            ident = d.get("id") if isinstance(d.get("id"), str) and re.fullmatch(r"[a-f0-9]{16}", d["id"]) else ""
+            tester(d["cible"], d.get("appoint") is True, u, m, ident)
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:] or ["aide"]
+    if os.geteuid() != 0:
+        sys.exit("À lancer en root (sudo).")
+    if a[0] == "chercher":
+        chercher()
+    elif a[0] == "tester" and len(a) >= 2:
+        sys.exit(0 if tester(a[1], a[2:3] == ["appoint"]) else 1)
+    elif a[0] == "traiter":
+        traiter()
+    else:
+        print(__doc__ or "Usage : arrmada-nas-sonde chercher | tester CIBLE [appoint]")
+NASSONDE_EOF
+sed -i "s|@REGL@|${BASE_DIR}/reglages|; s|@SCRIPT_NAME@|${SCRIPT_NAME}|" /usr/local/sbin/arrmada-nas-sonde
+chmod 755 /usr/local/sbin/arrmada-nas-sonde
+install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 700 "${BASE_DIR}/reglages/nas"   # demandes (mot de passe à essayer : 600)
+rm -f "${BASE_DIR}/reglages/nas/"*.req
+cat > /etc/systemd/system/arrmada-nas-sonde.path <<EOF
+[Unit]
+Description=Demandes de la page Réglages : partages du réseau, essai d'accès au NAS
+[Path]
+PathExistsGlob=${BASE_DIR}/reglages/nas/*.req
+[Install]
+WantedBy=paths.target
+EOF
+cat > /etc/systemd/system/arrmada-nas-sonde.service <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : partages du réseau et essai d'accès au NAS (page Réglages)
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-nas-sonde traiter
+TimeoutStartSec=300
+RuntimeDirectory=arrmada-nas-sonde
+RuntimeDirectoryMode=0700
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=${BASE_DIR}/reglages /etc/arrmada
+EOF
+systemctl daemon-reload
+systemctl enable --now arrmada-nas-sonde.path >/dev/null 2>&1 || warn "NAS : recherche et essai depuis la page Réglages inactifs (arrmada-nas-sonde.path)."
 if [[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" ]]; then
   systemctl enable --now arrmada-stockage-verif.timer >/dev/null 2>&1 || warn "Stockage : vérification toutes les 2 min non activée."
 else

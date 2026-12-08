@@ -997,6 +997,35 @@ Table: The two uses of a NAS
 | Adds space? | no | **yes** |
 | Folder to give | your collection's | a **dedicated**, empty one |
 
+#### The spyglass: finding shares and testing an access
+
+No need to know a folder's exact address any more. In the **NAS** section of the Réglages page:
+
+- **🔎 Search the network shares** sweeps the house with the spyglass (about ten seconds): NAS, router (Freebox…), computers sharing folders over SMB or NFS. Each share found gets a **Use for…** drop-down list (movies, shows, music, books, extra folder), and the folder fields suggest it. A NAS that hides its SMB shares from strangers is pointed out: fill in its account, apply, then search again.
+- **🧪 Test**, next to each folder, tries the access **before** applying, with the account and password as they are on screen (password not typed again: the saved one). The extra folder is also tried for writing (a test folder created then removed; nothing else is touched).
+
+The result says **where it gets stuck**, step by step, and what to do:
+
+Table: What the access test says
+
+| Message | Cause | What to do |
+|---|---|---|
+| Name unknown on the network | the NAS's name does not resolve | use its IP address |
+| Does not answer | NAS off, other network, firewall | switch it on, check the network |
+| Answers, but not over SMB / NFS | sharing not enabled | enable it on the NAS |
+| Account name or password refused | one of the two is wrong | the NAS never says which (on purpose): check both |
+| Account unknown to the NAS (let in as a guest) | name misspelt or missing on the NAS | fix it, or create the account |
+| Account accepted, but may not open the share | folder rights | give the account read access (and write for the extra folder) |
+| Account disabled, locked, password expired | account state on the NAS | sort it out in the NAS administration |
+| Unknown share, folder not found | typo in the path | the test lists the visible shares |
+| The NAS refuses this machine (NFS) | address not allowed | add the server's address, shown, to the NFS share |
+| SMB too old | NAS on SMB1 only | enable SMB2 or SMB3 |
+| Writing refused | read-only account | give write access, or enter another account for the extra folder |
+
+For an unknown account, most NAS (Samba: Synology, QNAP, TrueNAS…) let the visitor in as a **guest** instead of refusing: the test spots it and says so. Without that habit, the NAS only answers « account name or password refused ».
+
+From the console (root): `arrmada-nas-sonde chercher`, `arrmada-nas-sonde tester //nas/video/Films` (add `appoint` for the extra folder's account and write test).
+
 Useful command (root): `arrmada-nas etat` shows the state of each NAS folder.
 
 #### Everything on the NAS: the ship only keeps the helm
@@ -1384,7 +1413,7 @@ Table: Damage: disks, NAS, books, TV and video (administrator)
 | USB disk plugged in but not adopted | USB stick (refused, 4.11), no `ArrMada` folder at the root, or FAT32. NTFS refused: plug it back into Windows and eject it properly. State: `arrmada-stockage`. |
 | « Eject » answers « disk busy » | A movie is playing from this disk: stop it, then try again. |
 | A USB disk's movies missing after it comes back | Jellyfin → *Dashboard → Libraries → Scan*. |
-| NAS: media missing, « unreachable » or « write refused » | NAS off, wrong address or credentials; « write refused »: give the account the right to write, or enter the account allowed to write (Settings, NAS; guest access is often read-only). State: `arrmada-nas etat` (root). |
+| NAS: media missing, « unreachable » or « write refused » | NAS off, wrong address or credentials; « write refused »: give the account the right to write, or enter the account allowed to write (Settings, NAS; guest access is often read-only). **🧪 Test** button in the NAS section: the exact cause. State: `arrmada-nas etat` (root). |
 | Apps frozen for a few seconds | Often a NAS that has just disappeared: it is removed within two minutes. |
 | « Livres » folder: access denied | User name `admin` (not the e-mail) and the shared password. On Windows, clear the old credentials: `net use * /delete` in a command prompt. |
 | Book dropped but missing from Calibre-Web | Unrecognised format, damaged file, or book already there. |
@@ -1491,7 +1520,7 @@ Table: Scheduled tasks installed by the script
 | `arrmada-bilan` (root) | every day, 7 am, and at start-up | Health check for the Ship's health card (5.5) |
 | `debit-auto-mesure` | Monday, 3:40 am | Measures the line's speed |
 | `prowlarr-entretien` | Monday, 5:30 am | List of search sites (4.13) |
-| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-bilan`, `arrmada-navire` (root), `stack-maj-demande` | on demand | Settings page buttons: apply, shut down, eject, run the check-up again, install an update, update ArrMada or go back |
+| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-nas-sonde`, `arrmada-bilan`, `arrmada-navire` (root), `stack-maj-demande` | on demand | Settings page buttons: apply, shut down, eject, run the check-up again, install an update, update ArrMada or go back |
 | `tv-freebox` (root) | all the time | Live TV, with a Freebox |
 | `tv-internet` (root) | every morning, 5:20 | Live TV over the Internet: channel list, tests, guide |
 
