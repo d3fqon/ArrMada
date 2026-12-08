@@ -6,20 +6,22 @@
 
 <p align="center">
   <b>Le serveur multimédia de toute la famille, sur un simple PC (même ancien), en un seul script.</b><br>
-  Films, séries, musique, livres et YouTube sans pub, avec un seul compte.<br>
-  <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i>
+  Films, séries, musique, livres, TV en direct et YouTube sans pub, avec un seul compte.<br>
+  <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i><br>
+  <sub>🇬🇧 A self-hosted family media server in one Bash script: Jellyfin, Seerr, the *Arr apps, Navidrome, live TV, single sign-on. Six languages. <a href="README.en.md">Read in English</a>.</sub>
 </p>
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Télécharger la dernière version</b></a> ·
   <a href="ArrMada_Manuel_Equipage.md">Manuel de l'équipage</a> ·
-  <a href="ArrMada_Manuel_Capitaine.md">Manuel du capitaine</a> ·
-  <a href="README.en.md">🇬🇧 English</a>
+  <a href="ArrMada_Manuel_Capitaine.md">Manuel du capitaine</a>
 </p>
+
+<p align="center"><sub><a href="README.md">🇫🇷 Français</a> · <a href="README.en.md">🇬🇧 English</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
   <a href="https://youtu.be/8WuzMhPoxvo"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="Voir la vidéo de présentation d'ArrMada (3 min)" width="780"></a><br>
-  <sub>▶️ <a href="https://youtu.be/8WuzMhPoxvo">Voir la présentation sur YouTube</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest">la télécharger en pleine qualité</a> · <a href="https://youtu.be/Ac8xPj0bcf0">🇬🇧 English version</a></sub>
+  <sub>▶️ <a href="https://youtu.be/8WuzMhPoxvo">Voir la présentation sur YouTube</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest">la télécharger en pleine qualité</a> · <a href="https://youtu.be/Ac8xPj0bcf0">🇬🇧 English version</a> · autres langues : <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_de.mp4">🇩🇪</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_es.mp4">🇪🇸</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_it.mp4">🇮🇹</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_pt-BR.mp4">🇧🇷</a></sub>
 </p>
 
 ---
@@ -31,9 +33,10 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 **Pour toute la famille**
 
 - 🎬 **Jellyfin** : films et séries sur la TV, le PC, la tablette ou le téléphone, chacun avec son profil ;
+- 📡 **La TV en direct** dans Jellyfin : les grandes chaînes gratuites du pays par Internet, ou la TNT de la Freebox, avec logos et guide des programmes ;
 - 🍿 **Plex**, en option : en plus de Jellyfin ou à sa place, pour ceux qui y ont leurs habitudes ;
 - 🙋 **Seerr** : on demande un film, le navire va le chercher, le range et prévient quand il est prêt ;
-- 🎵 **Navidrome** : musique et radios, avec paroles et pochettes ;
+- 🎵 **Navidrome** : musique et radios du pays, avec paroles et pochettes ;
 - 🎧 **Airsonic-Advanced**, en option : en plus de Navidrome ou à sa place ;
 - 📚 **Calibre-Web** : livres, en ligne ou sur liseuse ;
 - 📺 **Invidious** : YouTube sans pub ni pistage.
@@ -45,6 +48,7 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 - 📜 **Le mode libre de droits** : sans VPN ni compte, 100 % légal. Chaque nuit, le navire embarque des œuvres libres : films du domaine public (Chaplin, Keaton…), musique sous licence libre, grands classiques de la littérature ;
 - 🏴‍☠️ **Les téléchargements**, facultatifs et cumulables avec le mode libre : ils passent **toujours** par un VPN, jamais à découvert. Si le VPN tombe, ils s'arrêtent ;
 - 🔧 **Une page Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
+- 🌍 **Six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle tout : audio et sous-titres, radios, chaînes TV, genres des livres ;
 - ⛵ **ArrMada se met à jour en un clic** : sauvegarde d'abord, téléchargement vérifié, et retour tout seul à la version d'avant si la nouvelle échoue.
 
 <p align="center">
@@ -62,7 +66,7 @@ Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets
 - 💾 **Une sauvegarde chaque nuit**, applis figées une minute pour une copie cohérente, jamais pendant un film ; copie hors de la maison en option ; tout remettre d'une seule commande.
 - 🧹 **Un ménage intelligent** : quand le disque se remplit, les films **les moins regardés** partent en premier (Jellyfin sait qui a vu quoi), avec une part du disque pour chaque type de média.
 - 🚦 **La maison d'abord** : sur une petite connexion, les téléchargements se font discrets aux heures où la famille est en ligne et se rattrapent la nuit. Le VPN est surveillé : serveur lent remplacé, redirection de port réparée.
-- 💽 **Plus de place sans rien changer** : disques USB et NAS rejoignent la bibliothèque comme un seul grand disque ; bouton « Éjecter » sur la page Réglages.
+- 💽 **Plus de place sans rien changer** : disques USB et NAS rejoignent la bibliothèque comme un seul grand disque ; bouton « Éjecter » sur la page Réglages. La longue-vue trouve les partages du réseau et dit pourquoi l'un d'eux refuse l'accès ; le NAS de la maison peut même servir à un autre navire, par Tailscale.
 - 🎬 **Une cale bien rangée** : films classés par genre sous leur titre français, séries passées en VO sous-titrée si la VF tarde, films du moment qui montent à bord tout seuls, découvertes musicales, paroles qui défilent en rythme.
 - 🦻 **Pour les sourds et malentendants** : sous-titres adaptés cherchés pour chaque film, et sur une machine puissante, écrits par le serveur lui-même s'il n'en existe aucun (Whisper).
 - 🧠 **Il s'adapte à la machine** : version légère sous 5,5 Go de mémoire, analyse sonore de la musique et Whisper seulement si le processeur suit, redémarrage de nuit seulement si un correctif l'exige et si personne ne regarde un film.
@@ -84,17 +88,17 @@ Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choi
 
 ### 🏠 Fait maison, à la française
 
-ArrMada est né comme un projet perso : il a été pensé, développé et testé pour un **usage personnel**, sur un seul serveur, à la maison. Beaucoup d'adaptations ont été faites pour qu'il puisse servir à d'autres (assistant de premier lancement, anglais, détection automatique du réseau…), mais il garde l'accent de son port d'attache :
+ArrMada est né comme un projet perso : il a été pensé, développé et testé pour un **usage personnel**, sur un seul serveur, à la maison. Beaucoup d'adaptations ont été faites pour qu'il puisse servir à d'autres (assistant de premier lancement, six langues, détection automatique du réseau…), mais il garde l'accent de son port d'attache :
 
-- il s'adresse d'abord aux **utilisateurs français** : messages du script en français, réglages pensés pour les films et séries en VF. Un **préréglage anglais** existe pour les foyers anglophones (première question de l'assistant) : audio et sous-titres anglais, radios, chaînes, auteurs et sites anglophones ;
+- il s'adresse d'abord aux **utilisateurs français** : messages du script en français, réglages pensés pour les films et séries en VF. Des **préréglages** existent aussi pour l'anglais, l'allemand, l'espagnol, l'italien et le portugais du Brésil (première question de l'assistant) : audio et sous-titres, radios, chaînes TV, auteurs et sites de la langue choisie ;
 - il a été mis au point **derrière une Freebox**, qui permet des réglages et des options nettement plus avancés que les box des autres fournisseurs.
 
 Avec une autre box, l'essentiel fonctionne, mais **certaines fonctions ne sont pas garanties** :
 
-- la **TV en direct** dans Jellyfin, qui passe par le multiposte de la Freebox ;
+- la **TV en direct** de la TNT dans Jellyfin, qui passe par le multiposte de la Freebox : elle diffuse les flux des chaînes sur le réseau de la maison. Avec les autres box, une **solution de repli** prend le relais : les grandes chaînes gratuites du pays, reçues par Internet. Derrière une Freebox, ce repli peut aussi la compléter, pour quelques chaînes de plus (réglage « TV en direct par Internet » de la page Réglages) ;
 - le **blocage de la pub sur tous les appareils** et les **adresses des services** (`jellyfin.jollyroger01.home`…) partout dans la maison : il faut pouvoir régler le DNS de la box, et toutes ne le permettent pas.
 
-Si votre box est trop bridée, un **routeur du commerce** branché derrière elle devrait permettre de contourner ses limites : il laisse régler le DNS, et le blocage de la pub comme les adresses des services fonctionnent alors. Seule la TV en direct reste réservée à la Freebox.
+Si votre box est trop bridée, un **routeur du commerce** branché derrière elle devrait permettre de contourner ses limites : il laisse régler le DNS, et le blocage de la pub comme les adresses des services fonctionnent alors. La TV de la Freebox, elle, ne se remplace pas : le repli par Internet donne un peu moins de chaînes.
 
 ## 🚀 Installation
 
@@ -127,7 +131,7 @@ Le script affiche alors l'adresse d'un **assistant** à ouvrir depuis n'importe 
 - **[Manuel de l'équipage](ArrMada_Manuel_Equipage.md)** : pour la famille, sans jargon. Regarder un film, demander une série, écouter de la musique…
 - **[Manuel du capitaine](ArrMada_Manuel_Capitaine.md)** : pour celui ou celle qui installe et entretient le serveur. Architecture, réglages, dépannage, sécurité.
 
-Les deux existent aussi en anglais et en PDF (dans l'archive de chaque version).
+Les deux existent aussi en anglais et en PDF (dans l'archive de chaque version). Le manuel de l'équipage est aussi traduit en [allemand](ArrMada_Manuel_Equipage-de.md), [espagnol](ArrMada_Manuel_Equipage-es.md), [italien](ArrMada_Manuel_Equipage-it.md) et [portugais du Brésil](ArrMada_Manuel_Equipage-pt-BR.md) ; celui du capitaine suivra.
 
 ## 🗺️ Comment c'est fait
 
@@ -253,4 +257,4 @@ Plus Podman, Debian, PostgreSQL et Redis, et les icônes de l'accueil tirées de
 
 ## 🇬🇧 English
 
-**ArrMada** turns any PC (even an old one) into a self-contained **family media server**, deployed by a single Bash script with a browser-based wizard. French by default, with an **English preset** for English-speaking households. 👉 **[Read the full English page](README.en.md)** · [crew manual](ArrMada_Manuel_Equipage-en.md) · [captain's manual](ArrMada_Manuel_Capitaine-en.md)
+**ArrMada** turns any PC (even an old one) into a self-contained **family media server**, deployed by a single Bash script with a browser-based wizard. French by default, with presets for **English, German, Spanish, Italian and Brazilian Portuguese** households. 👉 **[Read the full English page](README.en.md)** · [crew manual](ArrMada_Manuel_Equipage-en.md) · [captain's manual](ArrMada_Manuel_Capitaine-en.md)

@@ -1,0 +1,77 @@
+<p align="center">
+  <img src="ArrMada_Documentation_images/logo-anime.webp" alt="ArrMada" width="180">
+</p>
+
+<h1 align="center">ArrMada</h1>
+
+<p align="center">
+  <b>El servidor multimedia de toda la familia, en un simple PC (aunque sea antiguo), con un solo script.</b><br>
+  Películas, series, música, libros, TV en directo y YouTube sin anuncios, con una sola cuenta.
+</p>
+
+<p align="center">
+  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Descargar la última versión</b></a> ·
+  <a href="ArrMada_Manuel_Equipage-es.md">Manual de la tripulación</a> ·
+  <a href="README.en.md">Descripción completa (inglés)</a>
+</p>
+
+<p align="center"><sub><a href="README.md">🇫🇷 Français</a> · <a href="README.en.md">🇬🇧 English</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
+
+<p align="center">
+  <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_es.mp4"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="ArrMada" width="780"></a><br>
+  <sub><a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_es.mp4">▶️ Vídeo de presentación (textos en español, 3 min)</a></sub>
+</p>
+
+---
+
+## ⚓ En dos palabras
+
+¿Tienes un PC olvidado en el trastero? ArrMada lo convierte en un **centro multimedia autónomo** para casa:
+
+- 🎬 **Jellyfin**: películas y series en la tele, el PC, la tableta o el móvil, cada uno con su perfil (o **Plex**, como opción);
+- 📡 **TV en directo** en Jellyfin: las grandes cadenas gratuitas del país por Internet, con logotipos y guía de programación;
+- 🙋 **Seerr**: pides una película, el barco la busca, la ordena y avisa cuando está lista;
+- 🎵 **Navidrome**: música y radios españolas, con letras y portadas (o **Airsonic**, como opción);
+- 📚 **Calibre-Web**: libros, en línea o en el lector, con géneros en español;
+- 📺 **Invidious**: YouTube sin anuncios ni rastreo;
+- 🔑 **Una sola cuenta** para todas las apps, 🛡️ **menos anuncios** en todos los aparatos (Pi-hole);
+- 📜 **Modo libre de derechos**: sin VPN ni cuenta, 100 % legal (películas de dominio público, música libre, clásicos). Las descargas son opcionales y pasan **siempre** por un VPN;
+- 🔧 **Una página de ajustes** en el navegador, actualizaciones comprobadas, copia de seguridad cada noche, revisión de salud cada mañana, actualización en un clic.
+
+<p align="center">
+  <img src="ArrMada_Documentation_images/accueil.png" alt="ArrMada" width="780">
+</p>
+
+## 🌍 Idioma
+
+ArrMada nació en Francia, y ese sigue siendo su concepto de origen. La **primera pregunta del asistente** lo pasa todo al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. La página de inicio y la de ajustes están en inglés, el manual de la tripulación en español; los mensajes del script siguen en francés.
+
+## 🧭 Qué hace falta
+
+- 💻 Un PC con 4 GB de memoria (8 recomendados), conectado a Internet. Probado en un PC de 2017.
+- 🐧 Probado en **Debian 13**; debería funcionar también en Ubuntu y derivadas, sin garantía.
+- 🏴‍☠️ Un VPN solo para las descargas. Sin VPN, el barco navega en modo libre de derechos.
+
+## 🚀 Instalación
+
+En el servidor, pega **una sola línea** en el terminal. **Debian** (pide la contraseña de root):
+
+```bash
+su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+**Ubuntu** y derivadas (pide tu propia contraseña):
+
+```bash
+sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+El script muestra entonces la dirección de un **asistente** que se abre desde cualquier ordenador de la casa: primero se elige el idioma, luego las fuentes, el VPN y las cuentas de la familia. Tras 15 a 30 minutos, la página de inicio está en `http://<nombre-del-equipo>.local`.
+
+## ⚠️ Aviso
+
+ArrMada es una herramienta de instalación y organización. No proporciona, aloja ni enlaza **ninguna obra**. Descargar o compartir una obra protegida sin permiso de sus titulares es ilegal, con o sin VPN: cada uno es responsable de lo que pide. ArrMada está pensado para la red de casa y **no debe exponerse directamente a Internet**.
+
+## 📜 Licencia
+
+Script: **GPL-3.0**; manuales e imágenes: **CC BY-SA 4.0**. Detalles, donaciones y la lista completa del software a bordo: en el [README en inglés](README.en.md).

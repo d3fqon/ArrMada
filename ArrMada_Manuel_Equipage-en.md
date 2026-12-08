@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Crew manual
 description: "Movies, shows, music, books: the user guide for the whole family"
-version: 7 December 2026 (v1.1.0)
+version: 9 December 2026 (v1.2.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -70,7 +70,7 @@ Normally, setting up such a server takes an enthusiast weeks: installing each ap
 - **Some thirty apps that already know each other**: they pass movies, albums and books to one another, and keep an eye on each other.
 - **One account for everything**, password-free profiles for the family, and personal accounts ready to go.
 - **All in French**: movies dubbed in French, French interfaces, artist biographies, translated book genres (« Aventure » rather than « Submarines (Ships) -- Fiction »), subtitles if needed.
-- **A ship that does not leave empty**: 13 radio stations, YouTube channels, followed artists and authors, the hit movies of the moment, and even live TV behind a Freebox.
+- **A ship that does not leave empty**: 13 radio stations, YouTube channels, followed artists and authors, the hit movies of the moment, and even live TV.
 - **A tidy hold**: each movie under its French title and in its genre, each album with its cover, each book on its shelf.
 - **A quieter home**: ads blocked on every device, and downloads that go through a discreet tunnel (VPN).
 - **A ship that maintains itself**: updates checked before they are installed, disk clean-up, a health check every morning, an alert to the captain if something goes wrong.
@@ -167,7 +167,7 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 
 **Subtitles (deaf and hard-of-hearing mode).** If the captain has switched it on, each movie and episode gets a subtitle in the crew's language (**English** or **French**) on its own, preferably one made for the deaf and hard of hearing (the dialogue, but also *[door slams]* or *♪ ominous music ♪*). It shows automatically, even on a movie in French; the **CC** button lets you choose another one or hide it. A movie that has just arrived may wait a few hours for its subtitle. On a powerful enough server, a movie that has none anywhere even gets a subtitle written by the server itself, by listening to the dialogue: it comes a day or two later, with the words only, and now and then a word misheard.
 
-**Live TV (server behind a Freebox).** Jellyfin also offers the free French DTT channels broadcast by the Freebox, with the programme guide: **Live TV** section, **Channels** and **Guide** tabs. TF1, M6 and their sister channels are not there: Free does not share them.
+**Live TV.** Jellyfin also offers free channels, with their logos and the programme guide: **Live TV** section, **Channels** and **Guide** tabs. Behind a Freebox (a French ISP router), they are the French DTT channels it broadcasts (TF1, M6 and their sister channels are missing: Free does not share them). Without a Freebox, they are the main free channels of the country, received over the Internet; every morning the server tries each channel, and one that does not answer disappears until the next day. Pay channels are never included.
 
 **What if the home page shows Plex?** The captain can add **Plex**, another app for the same movies and TV shows, next to Jellyfin or in its place on the home page. You then need a free plex.tv account: the captain invites you into the « Plex home », then you sign in with that account, on the Plex card of the home page or in the **Plex** app on the TV or phone. The movies are the same: only the way you watch them changes.
 

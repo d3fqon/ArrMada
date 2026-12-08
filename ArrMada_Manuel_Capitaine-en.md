@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 7 December 2026 (v1.1.0)
+version: 9 December 2026 (v1.2.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -151,7 +151,7 @@ The rest of this manual is for installing the server the first time, then for un
 
 ## 1. The deck: what the crew sees
 
-The family has its manual, the *Crew manual*, opened by the **Online manual** and **PDF manual** menus of the home page (the Administration page offers this one instead). It fits into eleven short chapters. Here is what they cover, and what the captain sets for them. The home page also exists **in English**: shown straight away if the browser is set to English, and switched by hand with the language list next to the theme button (choice remembered for a year on the device). The manuals exist in English too: the English home page links to them.
+The family has its manual, the *Crew manual*, opened by the **Online manual** and **PDF manual** menus of the home page (the Administration page offers this one instead). It fits into eleven short chapters. Here is what they cover, and what the captain sets for them. The home page also exists **in English**: shown straight away if the browser is set to English, and switched by hand with the language list next to the theme button (choice remembered for a year on the device). The manuals exist in English too: the English home page links to them. The crew manual is also translated into German, Spanish, Italian and Brazilian Portuguese: with those presets (`LANGUE`), the English home page, the one browsers not set to French see, opens the manual in the crew's language.
 
 Table: The crew manual and what the captain sets for it
 
@@ -343,7 +343,7 @@ A few benchmarks:
 
 ### 3.2 Preparing the script
 
-Nothing to prepare by hand: the command of the next step downloads the latest version (the script, the French and English manuals, with their images) into `/opt/ArrMada`. The script copies the manuals onto the home page: the crew manual opens from the **Online manual** and **PDF manual** menus of the family pages; the captain's manual from the **Captain's manual** and **Captain's PDF** menus of the Administration page. The English home page opens the English manuals (`-en` files).
+Nothing to prepare by hand: the command of the next step downloads the latest version (the script, the French and English manuals, the crew manual also in German, Spanish, Italian and Portuguese, with their images) into `/opt/ArrMada`. The script copies the manuals onto the home page: the crew manual opens from the **Online manual** and **PDF manual** menus of the family pages; the captain's manual from the **Captain's manual** and **Captain's PDF** menus of the Administration page. The English home page opens the English manuals (`-en` files).
 
 Nothing to change in the script either: the settings are made in a **wizard**, at the next step.
 
