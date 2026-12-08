@@ -238,7 +238,7 @@ Good to know:
   - User name **admin** and the password shown at the top of the home page; tick « remember ».
 - A single book from the browser: in Calibre-Web, admin account, **Upload** button at the top of the page.
 - Hundreds of books already sorted on a NAS: the captain has them copied once and for all.
-- **Genres in French**: each book gets one or two simple genres (Aventure, Policier, Jeunesse… adventure, crime, children's), **Categories** menu of Calibre-Web.
+- **Genres in plain words**: each book gets one or two simple genres in the crew's language (Adventure, Crime, Children's… or Aventure, Policier, Jeunesse in French), **Categories** menu of Calibre-Web.
 - **The library sorted like a bookshelf**: the **Bibliothèque** (library) network folder (same address as *Livres*) shows each book by genre then by author, read-only.
 
 ## 8. YouTube without ads — Invidious
