@@ -401,6 +401,10 @@ What belongs to one machine is never taken over: a NAS extra folder (two ships m
 
 > No browser at hand, or installing a whole fleet? `Ctrl+C`, write `/etc/arrmada/reglages.conf` yourself (one `NAME=value` line per setting, at least `VPN_USER=` and `VPN_PASSWORD=`), then run again: the wizard only shows up if the VPN credentials are missing. `ARRMADA_ASSISTANT=non` forbids it, `ARRMADA_ASSISTANT=oui` forces it (to redo the first settings).
 
+#### Fully automatic install (cloud-init)
+
+For a **virtual machine** (Proxmox, VirtualBox, Multipass…), the repository's `cloud-init/arrmada-en.yaml` file (`arrmada.yaml` in French) does everything at first boot, with no wizard. Fill in the machine name, the time zone, the VPN, the family first names and, if you like, a Tailscale key and an SSH key. Give it as *user data* (Proxmox: Cloud-Init tab, or `qm set … --cicustom`) with a Debian 13 *cloud* image. The machine then downloads the latest version, checks its fingerprint, writes `/etc/arrmada/reglages.conf` and runs the script with `ARRMADA_ASSISTANT=non`. Follow the install: `journalctl -fu arrmada-premier-demarrage`. ⚠️ This file holds passwords: Proxmox keeps it in its *snippets*, do not publish it.
+
 Then allow 20 to 40 minutes the first time. The script installs everything, links the services together, then **tests itself** with real copyright-free content (appendix B). At the end, it shows the addresses, the `admin` user name and the password shared by every service.
 
 **The script can be run again as many times as you like**: it recreates nothing that already exists, it checks and fixes. If nothing the services read has changed (settings, versions) and everything is running, it does not even restart them: the family can carry on with its movie. `ARRMADA_REDEMARRER=oui` forces a full restart.
