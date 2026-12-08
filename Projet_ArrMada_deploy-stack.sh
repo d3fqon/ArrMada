@@ -6409,7 +6409,7 @@ Admin:Surveillance|@disques|Disques|disques|fas fa-hdd|${SCHEMA}://reglages.${SS
 Admin:Surveillance|uptimekuma|Uptime Kuma|uptime-kuma|fas fa-heartbeat|${SCHEMA}://kuma.${SSO_DOMAIN}|Supervision|Teste chaque service toutes les minutes
 Admin:Surveillance|portainer|Portainer|portainer|fas fa-ship|${SCHEMA}://portainer.${SSO_DOMAIN}|Conteneurs|Redémarrer, voir les journaux
 Admin:Coulisses des téléchargements|prowlarr flaresolverr gluetun|Prowlarr|prowlarr|fas fa-search|${SCHEMA}://prowlarr.${SSO_DOMAIN}|Indexeurs|Sites de recherche, partagés aux *Arr
-Admin:Coulisses des téléchargements|qbittorrent gluetun|qBittorrent|qbittorrent|fas fa-magnet|${SCHEMA}://qbittorrent.${SSO_DOMAIN}|Torrents|Téléchargements, toujours via le VPN
+Admin:Coulisses des téléchargements|qbittorrent gluetun$([[ "$CROSS_SEED_ACTIF" == true ]] && echo " crossseed")|qBittorrent|qbittorrent|fas fa-magnet|${SCHEMA}://qbittorrent.${SSO_DOMAIN}|Torrents|Téléchargements, toujours via le VPN
 Admin:Coulisses des téléchargements|autobrr|autobrr|autobrr|fas fa-bolt|${SCHEMA}://autobrr.${SSO_DOMAIN}|Ratio|Torrents gratuits des trackers privés
 Admin:Coulisses des téléchargements|bazarr|Bazarr|bazarr|fas fa-closed-captioning|${SCHEMA}://bazarr.${SSO_DOMAIN}|Sous-titres|Sous-titres français, réglés d'office
 EOF
@@ -6432,6 +6432,8 @@ if [[ "$AIRSONIC_ACTIF" == true && "$AIRSONIC" == remplace ]]; then
   HOMER_ITEMS=$(sed -E -e 's/^Multimédia\|navidrome\|([^|]*\|[^|]*\|[^|]*\|[^|]*)\|Musique\|.*/Admin:Pilotage|navidrome|\1|Moteur|Le moteur de la musique : découvertes, paroles, radios/' \
     -e 's/(Ajouter un artiste : ses albums arrivent dans )Navidrome\./\1Airsonic./' <<<"$HOMER_ITEMS")
 fi
+# cross-seed n'a pas de carte : son état passe par le voyant de qBittorrent (ajouté plus haut s'il est actif), pas par
+# une pastille de plus dans le bandeau.
 [[ "$FREELEECH_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|autobrr\|' <<<"$HOMER_ITEMS")   # carte Bazarr : seulement s'il est installé
 # Sans téléchargements : pas de carte pour la chaîne torrent (ni de port de secours, dérivé de cette liste)
 [[ "$DL" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|(seerr|lidarr|bindery|radarr|sonarr|bazarr|prowlarr|qbittorrent)[ |]' <<<"$HOMER_ITEMS")
