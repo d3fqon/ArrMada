@@ -719,6 +719,9 @@ VPN_DEBIT_MINI="${VPN_DEBIT_MINI:-25}"
 # Dérivé de NODE_NAME (jamais en dur) : réutilisable tel quel sur plusieurs
 # machines sans qu'elles se marchent dessus.
 SSO_DOMAIN="${NODE_NAME}.home"
+# Schéma des adresses affichées et données aux applis (http://<service>.${SSO_DOMAIN}) : http pour ArrMada (réseau
+# local). Une seule variable pour que la version exposée sur Internet (ArrMageddOn) puisse passer tout en https.
+SCHEMA=http
 SSO_ADMIN_EMAIL="admin@${SSO_DOMAIN}"
 # Mot de passe d'administration commun (compte « admin » d'Authentik, Jellyfin, Navidrome, Calibre-Web, Kuma, Portainer,
 # Bindery, Invidious). Vide = généré une fois puis conservé : un jeu de mots facile à retenir, ex. Zebre2B@nane!Ca$que#Cerf (mots
@@ -2946,7 +2949,7 @@ appareils appliquer --force >/dev/null || die "Règles nftables invalides (/etc/
 appareils scan || warn "Tri des appareils du LAN en échec (voir : appareils)."
 systemctl daemon-reload; systemctl enable nftables >/dev/null 2>&1; systemctl enable --now appareils-scan.timer appareils-web.path >/dev/null 2>&1
 log "Pare-feu actif : $(grep -c '|autorise|' /etc/stack-appareils.txt) appareil(s) autorisé(s), $(grep -c '|bloque|' /etc/stack-appareils.txt) objet(s) connecté(s) limité(s) au DNS."
-log "  Les nouveaux appareils sont triés chaque minute. Voir/corriger : http://appareils.${SSO_DOMAIN} (admin) ou en SSH : appareils"
+log "  Les nouveaux appareils sont triés chaque minute. Voir/corriger : ${SCHEMA}://appareils.${SSO_DOMAIN} (admin) ou en SSH : appareils"
 
 step "Swap compressé en RAM (zram) : ~2 à 3 fois plus de mémoire utile avant de toucher au disque..."
 # Sur 4-8 Go de RAM, le pic (scan Jellyfin + import + transcodage) déborde parfois : en zram (compression zstd),
@@ -4883,9 +4886,12 @@ TS_STATE=""; TS_TAG="tag:arrmada"
 if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
   step "Tailscale : accès distant de secours (SSH + pages web)..."
   if ! command -v tailscale >/dev/null; then
+    # Dépôt propre à la distribution : pkgs.tailscale.com/stable/debian/… ou …/ubuntu/… (le nom de version
+    # d'Ubuntu, « noble », n'existe pas dans le dépôt Debian : l'installation échouait sous Ubuntu).
     _codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
-    curl -fsSL "https://pkgs.tailscale.com/stable/debian/${_codename}.noarmor.gpg" -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
-      && curl -fsSL "https://pkgs.tailscale.com/stable/debian/${_codename}.tailscale-keyring.list" -o /etc/apt/sources.list.d/tailscale.list \
+    _distrib=$(. /etc/os-release && echo "$ID"); [[ "$_distrib" == ubuntu ]] || _distrib=debian
+    curl -fsSL "https://pkgs.tailscale.com/stable/${_distrib}/${_codename}.noarmor.gpg" -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
+      && curl -fsSL "https://pkgs.tailscale.com/stable/${_distrib}/${_codename}.tailscale-keyring.list" -o /etc/apt/sources.list.d/tailscale.list \
       && apt-get update -qq && apt-get install -y -qq tailscale >/dev/null \
       || warn "Tailscale : installation impossible (dépôt pkgs.tailscale.com injoignable ?) — accès distant non configuré."
   fi
@@ -6200,9 +6206,9 @@ want=$(awk -F= '$1=="NODE_IP"{print $2}' "__ENV__" 2>/dev/null)
 etat=$(jq -r '.title // empty' "__BASE__/homer/status.json" 2>/dev/null)
 printf '\n %s☠  %s%s\n' "$B" "__DISPLAY__" "$N"
 printf '   Page d'\''accueil     %shttp://__NODE__.local%s   ·   %shttp://%s%s\n' "$C" "$N" "$C" "${ip:-?}" "$N"
-printf '   Services           %shttp://<service>.__DOM__%s  %s(DNS de l'\''appareil = %s)%s\n' "$C" "$N" "$D" "${ip:-?}" "$N"
-__TAILSCALE__printf '   Hors de la maison  appli Tailscale, puis %shttp://accueil.__DOM__%s\n' "$C" "$N"
-printf '   Réglages           %shttp://reglages.__DOM__%s  %s(modes et options, sans toucher au script)%s\n' "$C" "$N" "$D" "$N"
+printf '   Services           %s__SCHEMA__://<service>.__DOM__%s  %s(DNS de l'\''appareil = %s)%s\n' "$C" "$N" "$D" "${ip:-?}" "$N"
+__TAILSCALE__printf '   Hors de la maison  appli Tailscale, puis %s__SCHEMA__://accueil.__DOM__%s\n' "$C" "$N"
+printf '   Réglages           %s__SCHEMA__://reglages.__DOM__%s  %s(modes et options, sans toucher au script)%s\n' "$C" "$N" "$D" "$N"
 [[ -n "$etat" ]] && printf '   État               %s\n' "$etat"
 # Bilan de santé (arrmada-doctor-doctor, chaque matin), applis en mode dégradé (stack-maj, dimanche), redémarrage prévu
 bj="__BASE__/reglages/bilan.json"
@@ -6265,7 +6271,7 @@ fi
 printf '   Commandes          ll · appareils · arrmada-stockage · stack-diag (root) · su - __USER__ (conteneurs)\n'
 printf '   Éteindre           %spoweroff%s (root), bouton de la page Réglages, ou appui bref sur le bouton marche\n\n' "$B" "$N"
 MOTD
-sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|; s|__DISPLAY__|${DISPLAY_NAME}|; s|__NODE__|${NODE_NAME}|g; s|__DOM__|${SSO_DOMAIN}|g; s|__USER__|${TARGET_USER}|; s|__SCRIPTPATH__|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|__REBOOT__|$( [[ "$REDEMARRAGE_AUTO" == true ]] && echo "$REDEMARRAGE_HEURE" )|" /etc/update-motd.d/20-arrmada
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|; s|__DISPLAY__|${DISPLAY_NAME}|; s|__NODE__|${NODE_NAME}|g; s|__DOM__|${SSO_DOMAIN}|g; s|__SCHEMA__|${SCHEMA}|g; s|__USER__|${TARGET_USER}|; s|__SCRIPTPATH__|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|__REBOOT__|$( [[ "$REDEMARRAGE_AUTO" == true ]] && echo "$REDEMARRAGE_HEURE" )|" /etc/update-motd.d/20-arrmada
 if [[ "$TAILSCALE_ENABLED" == true ]]; then sed -i 's|^__TAILSCALE__||' /etc/update-motd.d/20-arrmada; else sed -i '/^__TAILSCALE__/d' /etc/update-motd.d/20-arrmada; fi
 chmod 755 /etc/update-motd.d/20-arrmada
 # ip-reservee : à taper une fois l'adresse réservée dans la box (le serveur ne peut pas le vérifier lui-même : une
@@ -6382,30 +6388,30 @@ STICON
 # Les identifiants ne sont pas sur les cartes (texte cliquable = pas copiable) : voir le bandeau d'état.
 PW="${AUTHENTIK_BOOTSTRAP_PASSWORD}"
 HOMER_ITEMS=$(cat <<EOF
-Multimédia|jellyfin|Jellyfin|jellyfin|fas fa-play-circle|http://jellyfin.${SSO_DOMAIN}|Films et séries|Films et séries (et TV si Freebox), comme un Netflix maison.
-Multimédia|plex|Plex|plex|fas fa-play-circle|http://plex.${SSO_DOMAIN}/web|Films et séries|Films et séries avec Plex (compte plex.tv).
-Multimédia|navidrome|Navidrome|navidrome|fas fa-music|http://navidrome.${SSO_DOMAIN}|Musique|Écouter de la musique, comme sur Spotify, et les radios en direct.
-Multimédia|airsonic|Airsonic|airsonic|fas fa-music|http://airsonic.${SSO_DOMAIN}|Musique|Écouter la musique avec Airsonic-Advanced.
-Multimédia|calibreweb|Calibre-Web|calibre-web|fas fa-book|http://calibreweb.${SSO_DOMAIN}|Livres|Lire des livres dans le navigateur ou sur une liseuse.
-Multimédia|invidious invidious-companion invidious-db|Invidious|invidious|fab fa-youtube|http://invidious.${SSO_DOMAIN}|YouTube|YouTube sans publicité ni compte Google.
-Multimédia|metube|MeTube|metube|fab fa-youtube|http://metube.${SSO_DOMAIN}|Télécharger|Télécharger une vidéo, ou seulement sa musique.
-Demandes et téléchargements|seerr|Seerr|jellyseerr|fas fa-list|http://seerr.${SSO_DOMAIN}|Demandes|Pour demander un film ou une série : il arrive dans Jellyfin.
-Demandes et téléchargements|lidarr|Lidarr|lidarr|fas fa-headphones|http://lidarr.${SSO_DOMAIN}|Musique|Ajouter un artiste : ses albums arrivent dans Navidrome.
-Demandes et téléchargements|bindery gluetun|Bindery|bindery|fas fa-book-open|http://bindery.${SSO_DOMAIN}|Livres|Suivre un auteur ou chercher un livre : il arrive dans Calibre-Web.
-Demandes et téléchargements|radarr|Radarr|radarr|fas fa-film|http://radarr.${SSO_DOMAIN}|Films|Les coulisses des films. Rien à y faire au quotidien.
-Demandes et téléchargements|sonarr|Sonarr|sonarr|fas fa-tv|http://sonarr.${SSO_DOMAIN}|Séries|Les coulisses des séries. Rien à y faire au quotidien.
-Admin:Pilotage|appareils-web|Réglages|reglages|fas fa-sliders-h|http://reglages.${SSO_DOMAIN}|Options|Modes et options, sans toucher au script
-Admin:Pilotage|appareils-web|Appareils|appareils|fas fa-network-wired|http://appareils.${SSO_DOMAIN}|Réseau|Autoriser ou bloquer un appareil
-Admin:Pilotage|authentik-server authentik-worker postgresql authentik-redis|Authentik|authentik|fas fa-key|http://auth.${SSO_DOMAIN}/if/admin/|SSO|Un seul compte pour tous les services
-Admin:Pilotage|pihole|Pi-hole|pi-hole|fas fa-shield-alt|http://pihole.${SSO_DOMAIN}/admin/|DNS|DNS local et blocage des pubs
-Admin:Surveillance|@bilan|Bilan|bilan|fas fa-stethoscope|http://reglages.${SSO_DOMAIN}|Santé|Bilan refait chaque matin, mises à jour, sauvegarde, arrêt du serveur
-Admin:Surveillance|@disques|Disques|disques|fas fa-hdd|http://reglages.${SSO_DOMAIN}|Stockage|Place libre, part de chaque sorte de média, ménage, disques USB et NAS
-Admin:Surveillance|uptimekuma|Uptime Kuma|uptime-kuma|fas fa-heartbeat|http://kuma.${SSO_DOMAIN}|Supervision|Teste chaque service toutes les minutes
-Admin:Surveillance|portainer|Portainer|portainer|fas fa-ship|http://portainer.${SSO_DOMAIN}|Conteneurs|Redémarrer, voir les journaux
-Admin:Coulisses des téléchargements|prowlarr flaresolverr gluetun|Prowlarr|prowlarr|fas fa-search|http://prowlarr.${SSO_DOMAIN}|Indexeurs|Sites de recherche, partagés aux *Arr
-Admin:Coulisses des téléchargements|qbittorrent gluetun|qBittorrent|qbittorrent|fas fa-magnet|http://qbittorrent.${SSO_DOMAIN}|Torrents|Téléchargements, toujours via le VPN
-Admin:Coulisses des téléchargements|autobrr|autobrr|autobrr|fas fa-bolt|http://autobrr.${SSO_DOMAIN}|Ratio|Torrents gratuits des trackers privés
-Admin:Coulisses des téléchargements|bazarr|Bazarr|bazarr|fas fa-closed-captioning|http://bazarr.${SSO_DOMAIN}|Sous-titres|Sous-titres français, réglés d'office
+Multimédia|jellyfin|Jellyfin|jellyfin|fas fa-play-circle|${SCHEMA}://jellyfin.${SSO_DOMAIN}|Films et séries|Films et séries (et TV si Freebox), comme un Netflix maison.
+Multimédia|plex|Plex|plex|fas fa-play-circle|${SCHEMA}://plex.${SSO_DOMAIN}/web|Films et séries|Films et séries avec Plex (compte plex.tv).
+Multimédia|navidrome|Navidrome|navidrome|fas fa-music|${SCHEMA}://navidrome.${SSO_DOMAIN}|Musique|Écouter de la musique, comme sur Spotify, et les radios en direct.
+Multimédia|airsonic|Airsonic|airsonic|fas fa-music|${SCHEMA}://airsonic.${SSO_DOMAIN}|Musique|Écouter la musique avec Airsonic-Advanced.
+Multimédia|calibreweb|Calibre-Web|calibre-web|fas fa-book|${SCHEMA}://calibreweb.${SSO_DOMAIN}|Livres|Lire des livres dans le navigateur ou sur une liseuse.
+Multimédia|invidious invidious-companion invidious-db|Invidious|invidious|fab fa-youtube|${SCHEMA}://invidious.${SSO_DOMAIN}|YouTube|YouTube sans publicité ni compte Google.
+Multimédia|metube|MeTube|metube|fab fa-youtube|${SCHEMA}://metube.${SSO_DOMAIN}|Télécharger|Télécharger une vidéo, ou seulement sa musique.
+Demandes et téléchargements|seerr|Seerr|jellyseerr|fas fa-list|${SCHEMA}://seerr.${SSO_DOMAIN}|Demandes|Pour demander un film ou une série : il arrive dans Jellyfin.
+Demandes et téléchargements|lidarr|Lidarr|lidarr|fas fa-headphones|${SCHEMA}://lidarr.${SSO_DOMAIN}|Musique|Ajouter un artiste : ses albums arrivent dans Navidrome.
+Demandes et téléchargements|bindery gluetun|Bindery|bindery|fas fa-book-open|${SCHEMA}://bindery.${SSO_DOMAIN}|Livres|Suivre un auteur ou chercher un livre : il arrive dans Calibre-Web.
+Demandes et téléchargements|radarr|Radarr|radarr|fas fa-film|${SCHEMA}://radarr.${SSO_DOMAIN}|Films|Les coulisses des films. Rien à y faire au quotidien.
+Demandes et téléchargements|sonarr|Sonarr|sonarr|fas fa-tv|${SCHEMA}://sonarr.${SSO_DOMAIN}|Séries|Les coulisses des séries. Rien à y faire au quotidien.
+Admin:Pilotage|appareils-web|Réglages|reglages|fas fa-sliders-h|${SCHEMA}://reglages.${SSO_DOMAIN}|Options|Modes et options, sans toucher au script
+Admin:Pilotage|appareils-web|Appareils|appareils|fas fa-network-wired|${SCHEMA}://appareils.${SSO_DOMAIN}|Réseau|Autoriser ou bloquer un appareil
+Admin:Pilotage|authentik-server authentik-worker postgresql authentik-redis|Authentik|authentik|fas fa-key|${SCHEMA}://auth.${SSO_DOMAIN}/if/admin/|SSO|Un seul compte pour tous les services
+Admin:Pilotage|pihole|Pi-hole|pi-hole|fas fa-shield-alt|${SCHEMA}://pihole.${SSO_DOMAIN}/admin/|DNS|DNS local et blocage des pubs
+Admin:Surveillance|@bilan|Bilan|bilan|fas fa-stethoscope|${SCHEMA}://reglages.${SSO_DOMAIN}|Santé|Bilan refait chaque matin, mises à jour, sauvegarde, arrêt du serveur
+Admin:Surveillance|@disques|Disques|disques|fas fa-hdd|${SCHEMA}://reglages.${SSO_DOMAIN}|Stockage|Place libre, part de chaque sorte de média, ménage, disques USB et NAS
+Admin:Surveillance|uptimekuma|Uptime Kuma|uptime-kuma|fas fa-heartbeat|${SCHEMA}://kuma.${SSO_DOMAIN}|Supervision|Teste chaque service toutes les minutes
+Admin:Surveillance|portainer|Portainer|portainer|fas fa-ship|${SCHEMA}://portainer.${SSO_DOMAIN}|Conteneurs|Redémarrer, voir les journaux
+Admin:Coulisses des téléchargements|prowlarr flaresolverr gluetun|Prowlarr|prowlarr|fas fa-search|${SCHEMA}://prowlarr.${SSO_DOMAIN}|Indexeurs|Sites de recherche, partagés aux *Arr
+Admin:Coulisses des téléchargements|qbittorrent gluetun|qBittorrent|qbittorrent|fas fa-magnet|${SCHEMA}://qbittorrent.${SSO_DOMAIN}|Torrents|Téléchargements, toujours via le VPN
+Admin:Coulisses des téléchargements|autobrr|autobrr|autobrr|fas fa-bolt|${SCHEMA}://autobrr.${SSO_DOMAIN}|Ratio|Torrents gratuits des trackers privés
+Admin:Coulisses des téléchargements|bazarr|Bazarr|bazarr|fas fa-closed-captioning|${SCHEMA}://bazarr.${SSO_DOMAIN}|Sous-titres|Sous-titres français, réglés d'office
 EOF
 )
 # Version légère : pas de carte pour les services retirés (Authentik, Invidious, Uptime Kuma). Repérés par leur 1er
@@ -6452,7 +6458,7 @@ declare -A SECOURS_SVC=([kuma]=uptimekuma [reglages]=appareils [appareils]=appar
 declare -A SECOURS_URL=() SECOURS_NORMAL=()   # nom court (1re partie de l'adresse) -> adresses de secours / habituelle
 SECOURS_CMD="" SECOURS_PORTS="" SECOURS_LABELS=""
 while IFS='|' read -r _ _ _ _ _ _url _; do
-  [[ "$_url" =~ ^http://([a-z0-9-]+)\.${SSO_DOMAIN//./\\.}(/.*)?$ ]] || continue
+  [[ "$_url" =~ ^https?://([a-z0-9-]+)\.${SSO_DOMAIN//./\\.}(/.*)?$ ]] || continue
   _n=${BASH_REMATCH[1]}; _p=${SECOURS_PORT[$_n]:-}; [[ -n "$_p" ]] || continue
   SECOURS_URL[$_n]="http://${NODE_IP}:${_p}${BASH_REMATCH[2]}"; SECOURS_NORMAL[$_n]=$_url
   [[ "$_n" == jellyfin || "$_n" == plex ]] && continue   # Jellyfin, Plex : déjà joignables directement (ports 8096, 32400)
@@ -6509,7 +6515,7 @@ homer_cartes() {
   while IFS='|' read -r grp cts name slug fa url short desc; do
     [[ -z "$grp" ]] && continue
     # Adresse de secours connue : la carte passe par la page relais (choix fait par le navigateur de chaque appareil)
-    [[ "$url" =~ ^http://([a-z0-9-]+)\. ]] && n=${BASH_REMATCH[1]} || n=""
+    [[ "$url" =~ ^https?://([a-z0-9-]+)\. ]] && n=${BASH_REMATCH[1]} || n=""
     [[ -n "$n" && -n "${SECOURS_URL[$n]:-}" ]] && url="assets/relais.html?s=${n}"
     [[ "$slug" == disques ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=disques#disques"   # vue « Disques » de la page Réglages (voyant à part)
     [[ "$slug" == bilan ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=bilan#sante"  # vue « Santé du navire » de la page Réglages
@@ -6594,7 +6600,7 @@ else {
     const img = new Image();
     img.onload = () => fin(true); img.onerror = () => fin(false);
     setTimeout(() => fin(false), 2500);
-    img.src = "http://accueil." + DOMAINE + "/assets/relais.svg?" + Date.now();
+    img.src = "${SCHEMA}://accueil." + DOMAINE + "/assets/relais.svg?" + Date.now();
   }
 }
 </script></body></html>
@@ -6788,7 +6794,7 @@ else
 fi
 # Mode sourds et malentendants : entrée « Sous-titres » dans « Bon à savoir »
 if [[ "$SOURDS_MALENTENDANTS" == true ]]; then
-  AIDE_SOUSTITRES=$'      - name: "Sous-titres"\n        icon: "fas fa-closed-captioning"\n        subtitle: "Chaque film et épisode reçoit tout seul un sous-titre français, de préférence pour sourds et malentendants (SDH : bruits, musique, qui parle). Dans Jellyfin, bouton CC pendant la lecture pour choisir la piste ; un sous-titre manquant peut arriver quelques heures après le film"\n        url: "http://bazarr.'"${SSO_DOMAIN}"'"'$'\n'
+  AIDE_SOUSTITRES=$'      - name: "Sous-titres"\n        icon: "fas fa-closed-captioning"\n        subtitle: "Chaque film et épisode reçoit tout seul un sous-titre français, de préférence pour sourds et malentendants (SDH : bruits, musique, qui parle). Dans Jellyfin, bouton CC pendant la lecture pour choisir la piste ; un sous-titre manquant peut arriver quelques heures après le film"\n        url: "'"${SCHEMA}"'://bazarr.'"${SSO_DOMAIN}"'"'$'\n'
 else
   AIDE_SOUSTITRES=""
 fi
@@ -6796,7 +6802,7 @@ fi
 if [[ "$LIGHT" == true ]]; then
   AIDE_CONNEXION=$'      - name: "2. Se connecter"\n        icon: "fas fa-key"\n        subtitle: "Les pages d\'administration ouvrent une petite fenêtre « identifiant / mot de passe » : utilisateur admin et le mot de passe affichés en haut de l\'accueil (masqué : ••••) ; un clic sur l\'un ou l\'autre le copie. Laisser le navigateur l\'enregistrer : il ne le redemandera plus"'
 else
-  AIDE_CONNEXION=$'      - name: "2. Se connecter une fois"\n        icon: "fas fa-key"\n        subtitle: "Page de connexion : utilisateur admin et le mot de passe affichés en haut de l\'accueil (masqué : ••••) : un clic sur l\'un ou l\'autre le copie, il n\'y a plus qu\'à coller. Une fois suffit pour tous les services"\n        url: "http://auth.'"${SSO_DOMAIN}"'"'
+  AIDE_CONNEXION=$'      - name: "2. Se connecter une fois"\n        icon: "fas fa-key"\n        subtitle: "Page de connexion : utilisateur admin et le mot de passe affichés en haut de l\'accueil (masqué : ••••) : un clic sur l\'un ou l\'autre le copie, il n\'y a plus qu\'à coller. Une fois suffit pour tous les services"\n        url: "'"${SCHEMA}"'://auth.'"${SSO_DOMAIN}"'"'
 fi
 AIDE_LIVRES=""
 if [[ "$PARTAGE_LIVRES" == true ]]; then
@@ -6805,7 +6811,7 @@ if [[ "$PARTAGE_LIVRES" == true ]]; then
     "Glisser les livres (epub, pdf, mobi, cbz…) dans le dossier réseau ${_unc} (Windows : barre d'adresse de l'Explorateur) ou smb://${NODE_NAME}.local/Livres (Mac : Finder › Aller › Se connecter au serveur). Identifiant admin et le mot de passe affiché en haut. Ils arrivent seuls dans Calibre-Web, en 1 à 2 min. Pour piocher un livre : dossier « Bibliothèque », même adresse, rangé par genre puis auteur")
 fi
 AIDE_TV=""
-[[ "$TV_BOX" == freebox ]] && AIDE_TV=$'      - name: "7. Regarder la TV"\n        icon: "fas fa-tv"\n        subtitle: "Dans Jellyfin, rubrique « TV en direct » : les chaînes de la TNT diffusées par la Freebox, avec le programme du moment et des jours suivants (Guide). TF1 et M6 n\'y sont pas : Free ne les partage pas sur le réseau de la maison"\n        url: "http://jellyfin.'"${SSO_DOMAIN}"'"'
+[[ "$TV_BOX" == freebox ]] && AIDE_TV=$'      - name: "7. Regarder la TV"\n        icon: "fas fa-tv"\n        subtitle: "Dans Jellyfin, rubrique « TV en direct » : les chaînes de la TNT diffusées par la Freebox, avec le programme du moment et des jours suivants (Guide). TF1 et M6 n\'y sont pas : Free ne les partage pas sur le réseau de la maison"\n        url: "'"${SCHEMA}"'://jellyfin.'"${SSO_DOMAIN}"'"'
 cat > "${BASE_DIR}/homer/aide.yml" <<EOF
 subtitle: "Aide rapide"
 columns: "3"
@@ -6820,19 +6826,19 @@ ${AIDE_CONNEXION}
       - name: "3. Demander un film"
         icon: "fas fa-list"
         subtitle: "Dans Seerr (${_qui_seerr}) : il est téléchargé puis apparaît tout seul dans Jellyfin"
-        url: "http://seerr.${SSO_DOMAIN}"
+        url: "${SCHEMA}://seerr.${SSO_DOMAIN}"
       - name: "4. Regarder"
         icon: "fas fa-play-circle"
         subtitle: "Jellyfin : ${_qui_jellyfin}"
-        url: "http://jellyfin.${SSO_DOMAIN}"
+        url: "${SCHEMA}://jellyfin.${SSO_DOMAIN}"
       - name: "5. Demander un livre"
         icon: "fas fa-book-open"
         subtitle: "Dans Bindery : suivre un auteur ou chercher un titre ; le livre arrive seul dans Calibre-Web"
-        url: "http://bindery.${SSO_DOMAIN}"
+        url: "${SCHEMA}://bindery.${SSO_DOMAIN}"
       - name: "6. Télécharger depuis YouTube"
         icon: "fas fa-download"
         subtitle: "Dans MeTube (en anglais) : coller le lien de la vidéo, choisir Type « Video » (ou « Audio » pour la musique seule), puis « Download ». Une fois dans « Completed », cliquer sur le titre pour récupérer le fichier ; la musique arrive aussi toute seule dans Navidrome"
-        url: "http://metube.${SSO_DOMAIN}"
+        url: "${SCHEMA}://metube.${SSO_DOMAIN}"
 ${AIDE_TV}
   - name: "Applis mobiles et liseuses"
     icon: "fas fa-mobile-alt"
@@ -6842,18 +6848,18 @@ ${AIDE_TV}
         subtitle: "Appli « Jellyfin » (Android, Android TV, Fire TV) ou Swiftfin (iPhone, Apple TV). Le serveur apparaît souvent tout seul (« serveurs trouvés ») ; sinon, taper simplement ${NODE_IP}"
       - name: "Musique : appli Subsonic"
         icon: "fas fa-music"
-        subtitle: "Substreamer (Android, iPhone), Symfonium (Android) ou Amperfy (iPhone). Serveur : http://navidrome.${SSO_DOMAIN}, login admin. Radios (France Inter, RTL, franceinfo, NRJ, Skyrock… 13 en tout) : menu Radios"
+        subtitle: "Substreamer (Android, iPhone), Symfonium (Android) ou Amperfy (iPhone). Serveur : ${SCHEMA}://navidrome.${SSO_DOMAIN}, login admin. Radios (France Inter, RTL, franceinfo, NRJ, Skyrock… 13 en tout) : menu Radios"
       - name: "YouTube sans pub : Invidious"
         icon: "fab fa-youtube"
         subtitle: "YouTube sans publicité, sans compte. Pour ouvrir une vidéo YouTube : dans le lien, remplacer www.youtube.com par invidious.${SSO_DOMAIN}. Pour la garder : copier son lien dans MeTube (étape 6). Applis : Clipious (Android), Yattee (iPhone)"
-        url: "http://invidious.${SSO_DOMAIN}"
+        url: "${SCHEMA}://invidious.${SSO_DOMAIN}"
       - name: "Livres : liseuse OPDS"
         icon: "fas fa-book-reader"
-        subtitle: "KOReader, Moon+ Reader… ajouter le catalogue http://calibreweb.${SSO_DOMAIN}/opds avec le login Calibre-Web"
+        subtitle: "KOReader, Moon+ Reader… ajouter le catalogue ${SCHEMA}://calibreweb.${SSO_DOMAIN}/opds avec le login Calibre-Web"
       - name: "Livres : Kobo"
         icon: "fas fa-tablet-alt"
         subtitle: "Calibre-Web : Admin › Configuration › activer la synchro Kobo, puis copier l'adresse du Profil dans Kobo eReader.conf"
-        url: "http://calibreweb.${SSO_DOMAIN}"
+        url: "${SCHEMA}://calibreweb.${SSO_DOMAIN}"
 ${AIDE_LIVRES}
 
   - name: "Bon à savoir"
@@ -6877,7 +6883,7 @@ ${AIDE_SOUSTITRES}      - name: "Les films sur le serveur"
       - name: "Invidious : page d'accueil"
         icon: "fas fa-fire"
         subtitle: "« Populaire » montre la dernière vidéo des chaînes suivies sur ce serveur (compte admin : Iron Maiden, Ultra Vomit, Powerwolf, Alestorm, AstronoGeek, e-penser, Les Kassos, Les Guignols). Pour en ajouter : se connecter (admin ou son propre compte) et s'abonner, ou importer ses abonnements YouTube (Préférences › Importer)"
-        url: "http://invidious.${SSO_DOMAIN}"
+        url: "${SCHEMA}://invidious.${SSO_DOMAIN}"
       - name: "Adresse en https:// ?"
         icon: "fas fa-unlock"
         subtitle: "Le serveur fonctionne en http:// (réseau local). https:// est renvoyé vers http:// ; si le navigateur prévient d'un certificat, accepter ou retaper l'adresse en http://"
@@ -8255,7 +8261,7 @@ __PLEX_DRI__
         check_tables: true
         invidious_companion:
           - private_url: "http://invidious-companion:8282/companion"
-            public_url: "http://invidious.${SSO_DOMAIN}/companion"
+            public_url: "${SCHEMA}://invidious.${SSO_DOMAIN}/companion"
         invidious_companion_key: "${INVIDIOUS_COMPANION_KEY}"
         hmac_key: "${INVIDIOUS_HMAC_KEY}"
         domain: invidious.${SSO_DOMAIN}
@@ -8811,7 +8817,7 @@ __SECOURS_CMD__
       traefik.http.middlewares.compression.compress.encodings: "zstd,br,gzip"
       # Bouton « retour à l'accueil » : sur les applis (liste des sous-domaines) à leur adresse habituelle, et sur toutes les
       # adresses de secours (http://IP:81xx), qui ramènent à l'accueil par l'adresse IP.
-      traefik.http.middlewares.pavillon.plugin.pavillon.accueil: http://accueil.${SSO_DOMAIN}/
+      traefik.http.middlewares.pavillon.plugin.pavillon.accueil: ${SCHEMA}://accueil.${SSO_DOMAIN}/
       traefik.http.middlewares.pavillon.plugin.pavillon.domaine: ${SSO_DOMAIN}
       traefik.http.middlewares.pavillon.plugin.pavillon.sites: "__PAVILLON_SITES__"
       traefik.http.middlewares.pavillon-secours.plugin.pavillon.accueil: http://${NODE_IP}/
@@ -8946,7 +8952,7 @@ if [[ "$PLEX_ACTIF" == true ]]; then
     done | paste -sd, -)
     printf '<?xml version="1.0" encoding="utf-8"?>\n<Preferences allowedNetworks="%s" PublishServerOnPlexOnlineKey="0" FriendlyName="%s" ScheduledLibraryUpdatesEnabled="1" ScheduledLibraryUpdateInterval="3600" FSEventLibraryUpdatesEnabled="1" FSEventLibraryPartialScanEnabled="1" TranscoderTempDirectory="/transcode"/>\n' \
       "$_nets" "$(html_esc "$DISPLAY_NAME")" > "${_pp}/Preferences.xml"
-    log "Plex : réglages de départ posés (à la première visite de http://plex.${SSO_DOMAIN} : se connecter à son compte plex.tv et revendiquer le serveur)."
+    log "Plex : réglages de départ posés (à la première visite de ${SCHEMA}://plex.${SSO_DOMAIN} : se connecter à son compte plex.tv et revendiquer le serveur)."
   fi
 fi
 # arrmada-plex : finit de régler Plex une fois le serveur relié à un compte plex.tv (voir l'en-tête du fichier généré).
@@ -13752,7 +13758,7 @@ portainer_bootstrap() {
       wait_for_port 9000 "Portainer" 60 || return 0
     fi
   done
-  warn "Portainer : compte admin non créé automatiquement — à créer à la 1ère visite (http://portainer.${SSO_DOMAIN})."
+  warn "Portainer : compte admin non créé automatiquement — à créer à la 1ère visite (${SCHEMA}://portainer.${SSO_DOMAIN})."
   return 0
 }
 
@@ -14570,14 +14576,14 @@ audiomuse_provision() {
   A="http://$(ct_ip audiomuse):8000"
   for i in $(seq 1 60); do netns_curl -sf -m 5 -o /dev/null -H "$H" "${A}/api/config" && break; sleep 5; done
   cron=$(netns_curl -sf -m 15 -H "$H" "${A}/api/cron") \
-    || { warn "AudioMuse-AI injoignable : analyse non planifiée (http://audiomuse.${SSO_DOMAIN} → Scheduled tasks)."; return 0; }
+    || { warn "AudioMuse-AI injoignable : analyse non planifiée (${SCHEMA}://audiomuse.${SSO_DOMAIN} → Scheduled tasks)."; return 0; }
   [[ "$(jq 'length' <<<"$cron" 2>/dev/null)" == 0 ]] || return 0
   netns_curl -sf -m 15 -o /dev/null -H "$H" -H "Content-Type: application/json" \
       -d '{"name":"Analyse de la musique (nuit)","task_type":"analysis","cron_expr":"30 2 * * *","enabled":true}' "${A}/api/cron" \
     && netns_curl -sf -m 15 -o /dev/null -H "$H" -H "Content-Type: application/json" \
       -d '{"name":"Playlists par ambiance","task_type":"clustering","cron_expr":"30 5 * * 0","enabled":true}' "${A}/api/cron" \
     && log "AudioMuse-AI : analyse de la musique chaque nuit (2 h 30), playlists par ambiance chaque dimanche (5 h 30)." \
-    || warn "AudioMuse-AI : planification refusée (à faire sur http://audiomuse.${SSO_DOMAIN} → Scheduled tasks)."
+    || warn "AudioMuse-AI : planification refusée (à faire sur ${SCHEMA}://audiomuse.${SSO_DOMAIN} → Scheduled tasks)."
   return 0
 }
 
@@ -14773,7 +14779,7 @@ bindery_provision() {
   # Prowlarr (Bindery importe lui-même les indexeurs de Prowlarr). Chaque réglage n'est posé que s'il manque.
   local B="http://127.0.0.1:8787/api/v1" CT="Content-Type: application/json" H st out id ok=1
   local try; for try in $(seq 1 40); do curl -sf -m 5 -o /dev/null "${B}/health" && break; sleep 3; done
-  st=$(curl -sf -m 10 "${B}/auth/status") || { warn "Bindery ne répond pas — configuration à faire à la main (http://bindery.${SSO_DOMAIN})."; return 0; }
+  st=$(curl -sf -m 10 "${B}/auth/status") || { warn "Bindery ne répond pas — configuration à faire à la main (${SCHEMA}://bindery.${SSO_DOMAIN})."; return 0; }
   if [[ $(jq -r '.setupRequired' <<<"$st") == "true" ]]; then
     curl -sf -m 30 -X POST -H "$CT" -d "$(jq -n --arg p "$AUTHENTIK_BOOTSTRAP_PASSWORD" '{username:"admin",password:$p}')" "${B}/auth/setup" >/dev/null \
       || { warn "Bindery: création du compte admin refusée."; ok=0; }
@@ -16107,11 +16113,11 @@ seerr_provision() {
     list=$(sapi GET "/settings/$1" 2>/dev/null) || return 0
     while IFS= read -r s; do
       [[ -z "$s" ]] && continue
-      [[ "$(jq -r .activeProfileId <<<"$s")" == "$qp" && "$(jq -r '.externalUrl // ""' <<<"$s")" == "http://$1.${SSO_DOMAIN}" ]] && continue
-      sapi PUT "/settings/$1/$(jq -r .id <<<"$s")" "$(jq -c --argjson qp "$qp" --arg n "$qpn" --arg ext "http://$1.${SSO_DOMAIN}" '.activeProfileId = $qp | .activeProfileName = $n
+      [[ "$(jq -r .activeProfileId <<<"$s")" == "$qp" && "$(jq -r '.externalUrl // ""' <<<"$s")" == "${SCHEMA}://$1.${SSO_DOMAIN}" ]] && continue
+      sapi PUT "/settings/$1/$(jq -r .id <<<"$s")" "$(jq -c --argjson qp "$qp" --arg n "$qpn" --arg ext "${SCHEMA}://$1.${SSO_DOMAIN}" '.activeProfileId = $qp | .activeProfileName = $n
           | .externalUrl = $ext | if has("activeAnimeProfileId") then .activeAnimeProfileId = $qp | .activeAnimeProfileName = $n else . end
           | del(.id)' <<<"$s")" >/dev/null \
-        && log "Seerr : ${1^} -> profil « ${qpn} », liens vers http://$1.${SSO_DOMAIN}." || warn "Seerr : réglages ${1^} non changés (Paramètres > Services)."
+        && log "Seerr : ${1^} -> profil « ${qpn} », liens vers ${SCHEMA}://$1.${SSO_DOMAIN}." || warn "Seerr : réglages ${1^} non changés (Paramètres > Services)."
     done < <(jq -c '.[]?' <<<"$list" 2>/dev/null)
     return 0
   }
@@ -16125,8 +16131,8 @@ seerr_provision() {
     jn=$(curl -sf -m 10 "http://127.0.0.1:8096/System/Info/Public" | jq -r '.ServerName // empty' 2>/dev/null) || jn=""
     key=$(jq -r '.main.apiKey // empty' "${BASE_DIR}/seerr/settings.json" 2>/dev/null) || key=""
     if [[ -n "$jn" && -n "$key" ]] && { [[ "$(jq -r '.jellyfin.name // empty' "${BASE_DIR}/seerr/settings.json" 2>/dev/null)" != "$jn" ]] \
-        || [[ "$(jq -r '.jellyfin.externalHostname // empty' "${BASE_DIR}/seerr/settings.json" 2>/dev/null)" != "http://jellyfin.${SSO_DOMAIN}" ]]; }; then
-      sapi POST /settings/jellyfin "$(jq -n --arg k "$JELLYFIN_API_KEY" --arg e "http://jellyfin.${SSO_DOMAIN}" '{apiKey:$k,externalHostname:$e}')" >/dev/null \
+        || [[ "$(jq -r '.jellyfin.externalHostname // empty' "${BASE_DIR}/seerr/settings.json" 2>/dev/null)" != "${SCHEMA}://jellyfin.${SSO_DOMAIN}" ]]; }; then
+      sapi POST /settings/jellyfin "$(jq -n --arg k "$JELLYFIN_API_KEY" --arg e "${SCHEMA}://jellyfin.${SSO_DOMAIN}" '{apiKey:$k,externalHostname:$e}')" >/dev/null \
         || warn "Seerr: nom du serveur Jellyfin non rafraîchi."
     fi
     if [[ -n "$key" ]]; then
@@ -16146,7 +16152,7 @@ seerr_provision() {
   [[ -n "$key" ]] || { warn "Seerr: clé API introuvable — fin de l'assistant à la main."; return 0; }
 
   # 2. Clé API Jellyfin + adresse vue des navigateurs (liens "Lire sur Jellyfin"), puis bibliothèques films/séries
-  sapi POST /settings/jellyfin "$(jq -n --arg k "$JELLYFIN_API_KEY" --arg e "http://jellyfin.${SSO_DOMAIN}" '{apiKey:$k,externalHostname:$e}')" >/dev/null \
+  sapi POST /settings/jellyfin "$(jq -n --arg k "$JELLYFIN_API_KEY" --arg e "${SCHEMA}://jellyfin.${SSO_DOMAIN}" '{apiKey:$k,externalHostname:$e}')" >/dev/null \
     || { warn "Seerr: clé API Jellyfin refusée."; ok=0; }
   libs=$(sapi POST /settings/jellyfin/library/sync) || libs="[]"
   local id
@@ -16161,7 +16167,7 @@ seerr_provision() {
   qpn=$(curl -sf -H "X-Api-Key: ${RADARR_API_KEY}" http://127.0.0.1:7878/api/v3/qualityprofile | jq -r --argjson i "$qp" '.[]|select(.id==$i)|.name' 2>/dev/null) || qpn="Any"
   out=$(sapi GET /settings/radarr) || out="[]"
   if [[ $(jq 'length' <<<"$out") == "0" ]]; then
-    sapi POST /settings/radarr "$(jq -n --arg k "$RADARR_API_KEY" --argjson qp "$qp" --arg qpn "$qpn" --arg ext "http://radarr.${SSO_DOMAIN}" '{
+    sapi POST /settings/radarr "$(jq -n --arg k "$RADARR_API_KEY" --argjson qp "$qp" --arg qpn "$qpn" --arg ext "${SCHEMA}://radarr.${SSO_DOMAIN}" '{
         name:"Radarr",hostname:"radarr",port:7878,apiKey:$k,useSsl:false,baseUrl:"",
         activeProfileId:$qp,activeProfileName:$qpn,activeDirectory:"/data/films",
         is4k:false,isDefault:true,minimumAvailability:"released",externalUrl:$ext,
@@ -16172,7 +16178,7 @@ seerr_provision() {
   qpn=$(curl -sf -H "X-Api-Key: ${SONARR_API_KEY}" http://127.0.0.1:8989/api/v3/qualityprofile | jq -r --argjson i "$qp" '.[]|select(.id==$i)|.name' 2>/dev/null) || qpn="Any"
   out=$(sapi GET /settings/sonarr) || out="[]"
   if [[ $(jq 'length' <<<"$out") == "0" ]]; then
-    sapi POST /settings/sonarr "$(jq -n --arg k "$SONARR_API_KEY" --argjson qp "$qp" --arg qpn "$qpn" --arg ext "http://sonarr.${SSO_DOMAIN}" '{
+    sapi POST /settings/sonarr "$(jq -n --arg k "$SONARR_API_KEY" --argjson qp "$qp" --arg qpn "$qpn" --arg ext "${SCHEMA}://sonarr.${SSO_DOMAIN}" '{
         name:"Sonarr",hostname:"sonarr",port:8989,apiKey:$k,useSsl:false,baseUrl:"",
         activeProfileId:$qp,activeProfileName:$qpn,activeDirectory:"/data/series",
         activeAnimeProfileId:$qp,activeAnimeProfileName:$qpn,activeAnimeDirectory:"/data/series",
@@ -16198,7 +16204,7 @@ bazarr_provision() {
   # l'audio est déjà en français (audio_exclude) ; films non concernés (toujours en VF).
   [[ "$BAZARR_ACTIF" == true ]] || return 0
   local sourds=false; [[ "$SOURDS_MALENTENDANTS" == true ]] && sourds=true
-  wait_for_port 6767 "Bazarr" 240 || { warn "Bazarr ne répond pas — sous-titres à configurer à la main (http://bazarr.${SSO_DOMAIN})."; return 0; }
+  wait_for_port 6767 "Bazarr" 240 || { warn "Bazarr ne répond pas — sous-titres à configurer à la main (${SCHEMA}://bazarr.${SSO_DOMAIN})."; return 0; }
   local B="http://127.0.0.1:6767/api" cfg="${BASE_DIR}/bazarr/config/config.yaml" key="" try cur pid prof
   local nom_profil="Français (sourds et malentendants)"; [[ "$sourds" == true ]] || nom_profil="Français (VO sous-titrée)"
   for try in $(seq 1 30); do   # clé créée par Bazarr au 1er démarrage
@@ -16237,7 +16243,7 @@ bazarr_provision() {
       --data-urlencode "settings-opensubtitlescom-username=${OPENSUBTITLES_USER}" --data-urlencode "settings-opensubtitlescom-password=${OPENSUBTITLES_PASSWORD}")
   fi
   curl -sf -m 60 -o /dev/null -X POST -H "X-API-KEY: ${key}" "${args[@]}" "${B}/system/settings" \
-    || { warn "Bazarr : réglages refusés — sous-titres à configurer à la main (http://bazarr.${SSO_DOMAIN})."; return 0; }
+    || { warn "Bazarr : réglages refusés — sous-titres à configurer à la main (${SCHEMA}://bazarr.${SSO_DOMAIN})."; return 0; }
   # Bibliothèques lues tout de suite, puis 1re recherche (ensuite : toutes les 6 h, et à chaque film/épisode importé)
   for p in update_series update_movies wanted_search_missing_subtitles_series wanted_search_missing_subtitles_movies; do
     curl -sf -m 30 -o /dev/null -X POST -H "X-API-KEY: ${key}" "${B}/system/tasks?taskid=${p}" || true
@@ -16355,7 +16361,7 @@ authentik_provision_sso() {
   fi
   if [[ -z "$provider_pk" || "$provider_pk" == "null" ]]; then
     provider_pk=$(curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" \
-      -d "$(jq -n --arg flow "$flow_pk" --arg inv "$inv_pk" --arg host "http://auth.${SSO_DOMAIN}" --arg cookie "${SSO_DOMAIN}" --arg name "${NODE_NAME}-domain" '{
+      -d "$(jq -n --arg flow "$flow_pk" --arg inv "$inv_pk" --arg host "${SCHEMA}://auth.${SSO_DOMAIN}" --arg cookie "${SSO_DOMAIN}" --arg name "${NODE_NAME}-domain" '{
         name: $name, authorization_flow: $flow, invalidation_flow: $inv, mode: "forward_domain",
         external_host: $host, cookie_domain: $cookie
       }')" "${AK}/providers/proxy/" 2>/dev/null | jq -r '.pk' 2>/dev/null) || provider_pk=""
@@ -16364,7 +16370,7 @@ authentik_provision_sso() {
     local _e _ok=false
     for _e in 1 2 3; do
       curl -sf -m 30 -X PATCH -H "$AUTH" -H "Content-Type: application/json" \
-        -d "$(jq -n --arg host "http://auth.${SSO_DOMAIN}" --arg cookie "${SSO_DOMAIN}" '{mode: "forward_domain", external_host: $host, cookie_domain: $cookie}')" \
+        -d "$(jq -n --arg host "${SCHEMA}://auth.${SSO_DOMAIN}" --arg cookie "${SSO_DOMAIN}" '{mode: "forward_domain", external_host: $host, cookie_domain: $cookie}')" \
         "${AK}/providers/proxy/${provider_pk}/" >/dev/null 2>&1 && { _ok=true; break; }
       sleep 10
     done
@@ -16405,7 +16411,7 @@ authentik_provision_sso() {
     brand_cur=$(curl -sf -H "$AUTH" "${AK}/core/brands/${brand_uuid}/" 2>/dev/null) || brand_cur=""
     if [[ -n "$brand_cur" ]] && jq -e '(.branding_logo | test("icon_left_brand|/assets/icons/logo")) and ((.branding_custom_css // "") == "" or ((.branding_custom_css // "") | contains("ArrMada")))' <<<"$brand_cur" >/dev/null 2>&1; then
       curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" "${AK}/core/brands/${brand_uuid}/" -d "$(jq -nc \
-        --arg l "http://accueil.${SSO_DOMAIN}/assets/icons/logo.svg" \
+        --arg l "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/logo.svg" \
         --arg c '/* ArrMada : logo carré du navire, en taille raisonnable */
 .pf-c-login__main-header .pf-c-brand, img.pf-c-brand, [part="branding"] img { max-height: 96px !important; width: auto !important; }' \
         '{branding_logo:$l, branding_favicon:$l, branding_custom_css:$c}')" >/dev/null 2>&1 || warn "Authentik : logo de la page de connexion non appliqué."
@@ -16417,7 +16423,7 @@ authentik_provision_sso() {
     fond_cur=$(curl -sf -H "$AUTH" "${AK}/core/brands/${brand_uuid}/" 2>/dev/null | jq -r '.branding_default_flow_background // ""' 2>/dev/null) || fond_cur="?"
     if [[ -z "$fond_cur" || "$fond_cur" == */flow_background.jpg || "$fond_cur" == *carte-tresor.svg ]]; then
       curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" "${AK}/core/brands/${brand_uuid}/" \
-        -d "$(jq -nc --arg f "http://accueil.${SSO_DOMAIN}/assets/icons/carte-tresor.svg" '{branding_default_flow_background:$f}')" >/dev/null 2>&1 \
+        -d "$(jq -nc --arg f "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/carte-tresor.svg" '{branding_default_flow_background:$f}')" >/dev/null 2>&1 \
         || warn "Authentik : fond « carte au trésor » de la page de connexion non appliqué."
     fi
   fi
@@ -16442,7 +16448,7 @@ authentik_provision_sso() {
     current_cfg=$(jq -c '.config // {}' <<<"$outpost_json" 2>/dev/null) || current_cfg="{}"
     # authentik_host : sans lui, l'outpost redirige le login vers le sous-domaine du service protégé (boucle).
     curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" \
-      -d "$(jq -n --argjson cur "$current_providers" --argjson p "$provider_pk" --argjson cfg "$current_cfg" --arg host "http://auth.${SSO_DOMAIN}" \
+      -d "$(jq -n --argjson cur "$current_providers" --argjson p "$provider_pk" --argjson cfg "$current_cfg" --arg host "${SCHEMA}://auth.${SSO_DOMAIN}" \
         '{providers: ($cur + [$p] | unique), config: ($cfg + {authentik_host: $host, authentik_host_insecure: false})}')" \
       "${AK}/outposts/instances/${outpost_pk}/" >/dev/null 2>&1 \
       && log "Authentik : SSO configuré et rattaché à l'outpost embarqué." \
@@ -16856,7 +16862,7 @@ e2e_navidrome() {
   }
   rm -rf "${MEDIA_ROOT:?}/${dir}"
   [[ "$(e2e_nd ping.view | jq -r '.["subsonic-response"].status' 2>/dev/null)" == "ok" ]] \
-    || { e2e_ko "Navidrome : connexion \"admin\" refusée via http://navidrome.${SSO_DOMAIN}/rest (mot de passe changé ?)."; return 0; }
+    || { e2e_ko "Navidrome : connexion \"admin\" refusée via ${SCHEMA}://navidrome.${SSO_DOMAIN}/rest (mot de passe changé ?)."; return 0; }
   user_podman exec jellyfin mkdir -p "/media/${dir}/Album test"
   # 1. Vrai morceau libre de droits (téléchargé par l'hôte, déposé par le conteneur : bons droits sur le fichier)
   tmp=$(mktemp)
@@ -17355,7 +17361,7 @@ cat <<EOF | sed '/^@@-@@/d'
   Dashboard (accès direct, sans login) : http://${NODE_NAME}.local
     (outils d'administration et page Réglages : menu « Administration » de l'accueil)
 
-${XL}  SSO Authentik : http://auth.${SSO_DOMAIN}
+${XL}  SSO Authentik : ${SCHEMA}://auth.${SSO_DOMAIN}
 ${OL}  Version légère (LIGHT_MODE=${LIGHT_MODE}) : sans Authentik, Invidious ni Uptime Kuma (~940 Mo de RAM en moins).
 ${DO}  Sans téléchargements (TELECHARGEMENTS=false) : ni VPN ni torrents ; films, musique et livres = vos fichiers, le NAS et les œuvres libres.
 ${OL}  Connexion : fenêtre « identifiant / mot de passe » du navigateur sur chaque page d'administration
@@ -17374,32 +17380,32 @@ ${OL}  laisse le navigateur l'enregistrer. Ne fonctionne que si tes
   blocage de pub — sinon, réglage à faire dans ton routeur, hors de portée
   de ce script).
 
-  Portainer     : http://portainer.${SSO_DOMAIN}
-  Pi-hole       : http://pihole.${SSO_DOMAIN}/admin/
-  Appareils     : http://appareils.${SSO_DOMAIN}   (qui peut utiliser le serveur ; objets connectés bloqués)
-  Réglages      : http://reglages.${SSO_DOMAIN}   (modes et options en ligne, sans toucher au script)
-${XL}  Uptime Kuma   : http://kuma.${SSO_DOMAIN}
-  Jellyfin      : http://jellyfin.${SSO_DOMAIN}   (hors SSO ; ton profil puis « Se connecter », mot de passe vide)
+  Portainer     : ${SCHEMA}://portainer.${SSO_DOMAIN}
+  Pi-hole       : ${SCHEMA}://pihole.${SSO_DOMAIN}/admin/
+  Appareils     : ${SCHEMA}://appareils.${SSO_DOMAIN}   (qui peut utiliser le serveur ; objets connectés bloqués)
+  Réglages      : ${SCHEMA}://reglages.${SSO_DOMAIN}   (modes et options en ligne, sans toucher au script)
+${XL}  Uptime Kuma   : ${SCHEMA}://kuma.${SSO_DOMAIN}
+  Jellyfin      : ${SCHEMA}://jellyfin.${SSO_DOMAIN}   (hors SSO ; ton profil puis « Se connecter », mot de passe vide)
                   secours sans Pi-hole : http://${NODE_NAME}.local:8096 (plus lent : résolution mDNS sur Windows/Android)
 $( (( ${#MEMBRES[@]} )) && echo "                  comptes de la famille (préparés, DÉSACTIVÉS : à activer par les parents, doc 4.8) : ${MEMBRES[*]}" || echo "@@-@@" )
-${DX}  Seerr         : http://seerr.${SSO_DOMAIN}
-  Navidrome     : http://navidrome.${SSO_DOMAIN}
+${DX}  Seerr         : ${SCHEMA}://seerr.${SSO_DOMAIN}
+  Navidrome     : ${SCHEMA}://navidrome.${SSO_DOMAIN}
 $( (( ${#MEMBRES[@]} )) && echo "                  comptes de la famille (identifiant = mot de passe, à changer dans Navidrome) : $(for m in "${MEMBRES[@]}"; do printf '%s  ' "${m,,}"; done)" || echo "@@-@@" )
-$( [[ "$PLEX_ACTIF" == true ]] && echo "  Plex          : http://plex.${SSO_DOMAIN}/web   (hors SSO ; 1re visite depuis la maison : compte plex.tv, puis revendiquer le serveur)
+$( [[ "$PLEX_ACTIF" == true ]] && echo "  Plex          : ${SCHEMA}://plex.${SSO_DOMAIN}/web   (hors SSO ; 1re visite depuis la maison : compte plex.tv, puis revendiquer le serveur)
                   ou http://${NODE_IP}:32400/web ; état : arrmada-plex etat ; code de https://plex.tv/claim : arrmada-plex lier CODE" || echo "@@-@@" )
-$( [[ "$AIRSONIC_ACTIF" == true ]] && echo "  Airsonic      : http://airsonic.${SSO_DOMAIN}   (compte admin + mot de passe commun ; famille : identifiant = mot de passe)" || echo "@@-@@" )
-  Calibre-Web   : http://calibreweb.${SSO_DOMAIN}
+$( [[ "$AIRSONIC_ACTIF" == true ]] && echo "  Airsonic      : ${SCHEMA}://airsonic.${SSO_DOMAIN}   (compte admin + mot de passe commun ; famille : identifiant = mot de passe)" || echo "@@-@@" )
+  Calibre-Web   : ${SCHEMA}://calibreweb.${SSO_DOMAIN}
 $( [[ "$PARTAGE_LIVRES" == true ]] && echo "                  livres à déposer : \\\\${NODE_NAME}.local\\Livres (Windows) ou smb://${NODE_NAME}.local/Livres, login admin" || echo "@@-@@" )
 $( [[ -n "$NAS_FILMS$NAS_SERIES$NAS_MUSIQUE$NAS_LIVRES" ]] && echo "  NAS           : dossiers en lecture seule, état : arrmada-nas etat" || echo "@@-@@" )
 $( [[ "$(findmnt -n -o FSTYPE --mountpoint "$MEDIA_ROOT" 2>/dev/null | tail -n1)" == fuse.mergerfs ]] && echo "  Stockage      : disques réunis ($(df -h --output=size,avail "$MEDIA_ROOT" | tail -n1 | awk '{print $1" dont "$2" libres"}')), état et éjection : arrmada-stockage (ou page Réglages)" || echo "@@-@@" )
-${XL}  Invidious     : http://invidious.${SSO_DOMAIN}   (hors SSO ; YouTube sans pub)
-  MeTube        : http://metube.${SSO_DOMAIN}      (télécharger une vidéo ou sa musique en MP3)
-${DX}  qBittorrent   : http://qbittorrent.${SSO_DOMAIN}  (zéro friction après ${CX})
-${DX}  Sonarr        : http://sonarr.${SSO_DOMAIN}       (zéro friction après ${CX})
-${DX}  Radarr        : http://radarr.${SSO_DOMAIN}       (zéro friction après ${CX})
-${DX}  Lidarr        : http://lidarr.${SSO_DOMAIN}       (zéro friction après ${CX})
-${DX}  Bindery       : http://bindery.${SSO_DOMAIN}      (livres ; zéro friction après ${CX})
-${DX}  Prowlarr      : http://prowlarr.${SSO_DOMAIN}     (zéro friction après ${CX})
+${XL}  Invidious     : ${SCHEMA}://invidious.${SSO_DOMAIN}   (hors SSO ; YouTube sans pub)
+  MeTube        : ${SCHEMA}://metube.${SSO_DOMAIN}      (télécharger une vidéo ou sa musique en MP3)
+${DX}  qBittorrent   : ${SCHEMA}://qbittorrent.${SSO_DOMAIN}  (zéro friction après ${CX})
+${DX}  Sonarr        : ${SCHEMA}://sonarr.${SSO_DOMAIN}       (zéro friction après ${CX})
+${DX}  Radarr        : ${SCHEMA}://radarr.${SSO_DOMAIN}       (zéro friction après ${CX})
+${DX}  Lidarr        : ${SCHEMA}://lidarr.${SSO_DOMAIN}       (zéro friction après ${CX})
+${DX}  Bindery       : ${SCHEMA}://bindery.${SSO_DOMAIN}      (livres ; zéro friction après ${CX})
+${DX}  Prowlarr      : ${SCHEMA}://prowlarr.${SSO_DOMAIN}     (zéro friction après ${CX})
 
   https:// tapé par erreur : renvoyé vers http:// (Homer et *.${SSO_DOMAIN}) ;
   avertissement de certificat possible si tu tapes https:// à la main.
@@ -17413,7 +17419,7 @@ ${DX}  Téléchargement auto : $( [[ "$AUTO_DOWNLOAD" == true ]] && echo "activ�
 ${DX}  Débit Internet : $( case "${DEBIT_PRIORITE,,}" in false) echo "aucune limite automatique (DEBIT_PRIORITE=false)" ;; true) echo "torrents limités aux heures chargées (${DEBIT_PART_CHARGEES} %), vannes ouvertes ${DEBIT_HEURES_CREUSES} h (DEBIT_PRIORITE=true)" ;; *) echo "mesuré chaque lundi ; si moins de ${DEBIT_SEUIL_DESCENTE}/${DEBIT_SEUIL_MONTEE} Mb/s, torrents à ${DEBIT_PART_CHARGEES} % aux heures chargées, illimités ${DEBIT_HEURES_CREUSES} h" ;; esac )
 ${DX}    (état : ${BASE_DIR}/debit/etat.json ; journal : journalctl _SYSTEMD_USER_UNIT=debit-auto.service)
 ${OL}  Jellyfin (version légère) : transcodage vidéo coupé, les vidéos sont lues telles quelles (réseau local).
-${DX}  Sous-titres : $( [[ "$SOURDS_MALENTENDANTS" == true ]] && echo "mode sourds et malentendants actif (Bazarr : http://bazarr.${SSO_DOMAIN}, français SDH en priorité$( [[ -z "$OPENSUBTITLES_USER" ]] && echo " ; OPENSUBTITLES_USER pour plus de SDH" )$( [[ "$WHISPER_ACTIF" == true ]] && echo " ; Whisper ${WHISPER_MODELE} en dernier recours" ))" || echo "ceux des fichiers seulement (SOURDS_MALENTENDANTS=true pour des sous-titres français automatiques)" )
+${DX}  Sous-titres : $( [[ "$SOURDS_MALENTENDANTS" == true ]] && echo "mode sourds et malentendants actif (Bazarr : ${SCHEMA}://bazarr.${SSO_DOMAIN}, français SDH en priorité$( [[ -z "$OPENSUBTITLES_USER" ]] && echo " ; OPENSUBTITLES_USER pour plus de SDH" )$( [[ "$WHISPER_ACTIF" == true ]] && echo " ; Whisper ${WHISPER_MODELE} en dernier recours" ))" || echo "ceux des fichiers seulement (SOURDS_MALENTENDANTS=true pour des sous-titres français automatiques)" )
   Lenteurs : lancer « stack-diag » (root) AU MOMENT où c'est lent : il dit si
     c'est le disque, le processeur, la RAM, le DNS, la connexion ou une appli.
   Bilan de santé : « arrmada-doctor-doctor » (root) — chaque point OK / ATTENTION / PANNE et quoi faire ;
@@ -17449,7 +17455,7 @@ ${DX}    Prowlarr : ${PROWLARR_API_KEY}
        puis taper « ip-reservee » : sinon, après une coupure, Pi-hole et les adresses *.${SSO_DOMAIN} peuvent tomber.
     1. Vérifier que tes appareils utilisent Pi-hole comme DNS (sinon les
        sous-domaines ${SSO_DOMAIN} ne résoudront pas).
-${XL}    2. Se connecter une fois à http://auth.${SSO_DOMAIN} (admin /
+${XL}    2. Se connecter une fois à ${SCHEMA}://auth.${SSO_DOMAIN} (admin /
 ${XL}       mot de passe ci-dessus) pour vérifier que le SSO répond. Si la
 ${XL}       config automatique a échoué (log [WARN] plus haut), Applications >
 ${XL}       Providers/Outposts dans Authentik pour finir à la main.
@@ -17557,12 +17563,12 @@ fi )
   Ensuite, de n'importe où (appli Tailscale allumée sur ton téléphone/PC) :
     - Terminal sans rien installer : console Tailscale > ${NODE_NAME} > "SSH"
     - Ou : ssh root@${NODE_NAME}   (connexion validée par ton compte Tailscale)
-    - Pages web : accueil Homer sur http://accueil.${SSO_DOMAIN}, puis
-      http://portainer.${SSO_DOMAIN}, http://jellyfin.${SSO_DOMAIN}, etc.
+    - Pages web : accueil Homer sur ${SCHEMA}://accueil.${SSO_DOMAIN}, puis
+      ${SCHEMA}://portainer.${SSO_DOMAIN}, ${SCHEMA}://jellyfin.${SSO_DOMAIN}, etc.
       (${NODE_NAME}.local ne marche qu'à la maison).
 ================================================================
 EOF
 fi
 if [[ "$SOUTIEN_ACTIF" == true && -n "$SOUTIEN_LIENS" ]]; then
-  printf '\n  ☕ ArrMada vous rend service ? Le soutenir : http://accueil.%s/assets/soutien.html (menu Administration).\n' "$SSO_DOMAIN"
+  printf '\n  ☕ ArrMada vous rend service ? Le soutenir : %s://accueil.%s/assets/soutien.html (menu Administration).\n' "$SCHEMA" "$SSO_DOMAIN"
 fi
