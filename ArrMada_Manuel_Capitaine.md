@@ -947,6 +947,35 @@ Tableau : Les deux usages d'un NAS
 | Agrandit la place ? | non | **oui** |
 | Dossier à indiquer | celui de votre collection | un dossier **dédié** et vide |
 
+#### La longue-vue : trouver les partages et essayer un accès
+
+Plus besoin de connaître l'adresse exacte d'un dossier. Dans la rubrique **NAS** de la page Réglages :
+
+- **🔎 Chercher les partages du réseau** passe la maison à la longue-vue (une dizaine de secondes) : NAS, box (Freebox…), ordinateurs qui partagent des dossiers en SMB ou en NFS. Chaque partage trouvé a sa liste déroulante **Utiliser pour…** (films, séries, musique, livres, dossier d'appoint), et les champs des dossiers le proposent en suggestion. Un NAS qui cache ses partages SMB aux inconnus est signalé : renseigner son identifiant, appliquer, puis chercher à nouveau.
+- **🧪 Tester**, à côté de chaque dossier, essaie l'accès **avant** d'appliquer, avec l'identifiant et le mot de passe tels qu'ils sont à l'écran (mot de passe non retapé : celui enregistré). Le dossier d'appoint est aussi essayé en écriture (un dossier d'essai créé puis effacé ; rien d'autre n'est touché).
+
+Le résultat dit **où ça coince**, étape par étape, avec quoi faire :
+
+Tableau : Ce que dit l'essai d'accès
+
+| Message | Cause | Que faire |
+|---|---|---|
+| Nom inconnu sur le réseau | le nom du NAS ne se résout pas | mettre son adresse IP |
+| Ne répond pas | NAS éteint, autre réseau, pare-feu | l'allumer, vérifier le réseau |
+| Répond, mais pas en SMB / NFS | partage non activé | l'activer dans le NAS |
+| Identifiant ou mot de passe refusé | l'un des deux est faux | le NAS ne dit jamais lequel (exprès) : vérifier les deux |
+| Compte inconnu du NAS (entré comme invité) | identifiant mal écrit ou absent du NAS | le corriger, ou créer le compte |
+| Compte accepté, mais pas le droit d'ouvrir le partage | droits du dossier | donner la lecture (et l'écriture pour l'appoint) au compte |
+| Compte désactivé, bloqué, mot de passe expiré | état du compte sur le NAS | le régler dans l'administration du NAS |
+| Partage inconnu, dossier introuvable | faute dans le chemin | l'essai liste les partages visibles |
+| Le NAS refuse cette machine (NFS) | adresse non autorisée | ajouter l'adresse du serveur, affichée, au partage NFS |
+| SMB trop ancien | NAS en SMB1 seulement | activer SMB2 ou SMB3 |
+| Écriture refusée | compte en lecture seule | donner l'écriture, ou indiquer un autre compte pour l'appoint |
+
+Pour un compte inconnu, la plupart des NAS (Samba : Synology, QNAP, TrueNAS…) font entrer le visiteur comme **invité** au lieu de le refuser : l'essai le repère et le dit. Sans cette habitude, le NAS répond seulement « identifiant ou mot de passe refusé ».
+
+En console (root) : `arrmada-nas-sonde chercher`, `arrmada-nas-sonde tester //nas/video/Films` (ajouter `appoint` pour le compte et l'essai d'écriture du dossier d'appoint).
+
 Commande utile (root) : `arrmada-nas etat` montre l'état de chaque dossier du NAS.
 
 #### Tout sur le NAS : le navire ne garde que la barre
@@ -1379,7 +1408,7 @@ Tableau : Avaries : disques, NAS, livres, TV et vidéo (administrateur)
 | Disque USB branché mais pas adopté | Clé USB (refusée, 4.11), pas de dossier `ArrMada` à la racine, ou FAT32. NTFS refusé : le rebrancher sur Windows et l'éjecter proprement. État : `arrmada-stockage`. |
 | « Éjecter » répond « disque occupé » | Un film est en cours de lecture sur ce disque : l'arrêter, puis réessayer. |
 | Films d'un disque USB absents après son retour | Jellyfin → *Tableau de bord → Bibliothèques → Analyser*. |
-| NAS : médias absents, « injoignable » ou « écriture refusée » | NAS éteint, adresse ou identifiants faux ; « écriture refusée » : droit d'écrire à donner au compte, ou indiquer le compte qui peut écrire (Réglages, NAS ; l'accès invité est souvent en lecture seule). État : `arrmada-nas etat` (root). |
+| NAS : médias absents, « injoignable » ou « écriture refusée » | NAS éteint, adresse ou identifiants faux ; « écriture refusée » : droit d'écrire à donner au compte, ou indiquer le compte qui peut écrire (Réglages, NAS ; l'accès invité est souvent en lecture seule). Bouton **🧪 Tester** de la rubrique NAS : la cause exacte. État : `arrmada-nas etat` (root). |
 | Applis figées quelques secondes | Souvent un NAS qui vient de disparaître : il est retiré en deux minutes. |
 | Dossier « Livres » : accès refusé | Identifiant `admin` (pas l'e-mail) et le mot de passe commun. Sous Windows, effacer l'ancien identifiant : `net use * /delete` dans une invite de commandes. |
 | Livre déposé mais absent de Calibre-Web | Format non reconnu, fichier abîmé, ou livre déjà présent. |
@@ -1486,7 +1515,7 @@ Tableau : Tâches programmées installées par le script
 | `arrmada-bilan` (root) | chaque jour, 7 h, et au démarrage | Bilan de santé pour la carte Santé du navire (5.5) |
 | `debit-auto-mesure` | lundi, 3 h 40 | Mesure du débit de la ligne |
 | `prowlarr-entretien` | lundi, 5 h 30 | Liste des sites de recherche (4.13) |
-| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-bilan`, `arrmada-navire` (root), `stack-maj-demande` | à la demande | Boutons de la page Réglages : appliquer, éteindre, éjecter, refaire le bilan, installer une mise à jour, mettre ArrMada à jour ou revenir en arrière |
+| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-nas-sonde`, `arrmada-bilan`, `arrmada-navire` (root), `stack-maj-demande` | à la demande | Boutons de la page Réglages : appliquer, éteindre, éjecter, refaire le bilan, installer une mise à jour, mettre ArrMada à jour ou revenir en arrière |
 | `tv-freebox` (root) | en permanence | TV en direct, avec une Freebox |
 | `tv-internet` (root) | chaque matin, 5 h 20 | TV en direct par Internet : liste des chaînes, essais, guide |
 
