@@ -15914,7 +15914,7 @@ tv_freebox() {
 #   /playlist.m3u   chaînes gratuites de la TNT présentes sur la box (numéros 1 à MAX_NUM), en HD si possible
 #   /chaine/<num>   flux de la chaîne (un ffmpeg par spectateur, arrêté dès qu'il décroche)
 # Réservé à la machine elle-même : le pare-feu refuse ce port depuis le réseau (règle « relais TV »).
-import http.server, socketserver, subprocess, urllib.request, re, time, threading, os, sys, signal, json
+import http.server, socketserver, subprocess, urllib.request, re, time, threading, os, sys, signal, json, gzip, html
 
 PORT = int(os.environ.get("TV_PORT", "8199"))
 MAX_NUM = int(os.environ.get("TV_MAX_NUM", "27"))   # TNT gratuite : 1 à 27 (au-delà : chaînes payantes du bouquet)
@@ -15926,6 +15926,38 @@ GUIDE = {"tf1": "TF1.fr", "france2": "France2.fr", "france3": "France3.fr", "fra
          "tf1seriesfilms": "TF1SeriesFilms.fr", "lachainelequipe": "LEquipe21.fr", "lequipe": "LEquipe21.fr", "6ter": "6ter.fr",
          "rmcstory": "Numero23.fr", "rmcdecouverte": "RMCDecouverte.fr", "rmclife": "Cherie25.fr", "canal": "CanalPlus.fr"}
 _cache = {"t": 0, "chaines": {}}
+# Logos des chaînes : lus dans l'en-tête du guide complet de xmltvfr.fr (liste des chaînes, ~130 Ko décompressés, avant
+# les programmes, qui ne sont pas téléchargés). Il couvre aussi les chaînes hors du guide TNT (TV5 Monde…).
+LOGOS_URL = "https://xmltvfr.fr/xmltv/xmltv_fr.xml.gz"
+_logos = {"t": 0, "par_id": {}, "par_nom": {}}
+_verrou_logos = threading.Lock()
+
+def logos():  # relus chaque semaine ; en cas d'échec, les anciens restent, nouvel essai dans une heure
+    with _verrou_logos:
+        if time.time() - _logos["t"] < 7 * 86400:
+            return _logos
+        _logos["t"] = time.time() - 7 * 86400 + 3600
+        try:
+            req = urllib.request.Request(LOGOS_URL, headers={"User-Agent": "ArrMada-tv-freebox"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                g, buf = gzip.GzipFile(fileobj=r), b""
+                while b"<programme" not in buf and len(buf) < 4_000_000:
+                    c = g.read(65536)
+                    if not c:
+                        break
+                    buf += c
+            tete = buf.split(b"<programme")[0].decode("utf-8", "replace")
+            par_id, par_nom = {}, {}
+            for m in re.finditer(r'<channel id="([^"]+)">\s*<display-name>([^<]*)</display-name>\s*<icon src="([^"]+)"', tete):
+                url = html.unescape(html.unescape(m[3]))
+                if url.startswith("https://") and '"' not in url:
+                    par_id[m[1]] = url
+                    par_nom.setdefault(norm(html.unescape(m[2])), url)
+            if par_id:
+                _logos.update(t=time.time(), par_id=par_id, par_nom=par_nom)
+        except Exception as e:
+            print("logos des chaînes illisibles :", e, file=sys.stderr, flush=True)
+        return _logos
 _verrou = threading.Lock()
 _pistes = {}   # url -> (date, options -map) : ordre des pistes lu une fois par jour et par chaîne
 
@@ -15995,9 +16027,12 @@ class Relais(http.server.BaseHTTPRequestHandler):
         if self.path.split("?")[0] == "/playlist.m3u":
             hote = self.headers.get("Host", f"127.0.0.1:{PORT}")
             l = ["#EXTM3U"]
+            lg = logos()
             for num, (nom, _) in sorted(chaines().items()):
                 gid = GUIDE.get(norm(nom), "")
-                l.append(f'#EXTINF:-1 tvg-id="{gid}" tvg-chno="{num}" tvg-name="{nom}" group-title="TNT",{nom}')
+                logo = lg["par_id"].get(gid) or lg["par_nom"].get(norm(nom), "")
+                logo = f' tvg-logo="{logo}"' if logo else ""
+                l.append(f'#EXTINF:-1 tvg-id="{gid}" tvg-chno="{num}" tvg-name="{nom}"{logo} group-title="TNT",{nom}')
                 l.append(f"http://{hote}/chaine/{num}")
             corps = ("\n".join(l) + "\n").encode()
             self.send_response(200); self.send_header("Content-Type", "audio/x-mpegurl; charset=utf-8")
