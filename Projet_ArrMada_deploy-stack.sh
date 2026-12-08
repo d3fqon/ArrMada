@@ -123,7 +123,9 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "SERIES_POPULAIRES_PLACE_UNITE", "type": "choix", "label": "… unité", "choix": [["%", "% du disque des médias"], ["Go", "Go"]], "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_POPULAIRES_MENAGE", "type": "bool", "label": "Ménage des séries à succès", "aide": "Seulement les séries ajoutées toutes seules (jamais celles demandées). Une série jamais commencée repart au bout du délai ci-dessous ; plafond dépassé : les moins regardées partent d'abord. Une série regardée ces 14 derniers jours n'est jamais supprimée.", "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_POPULAIRES_JOURS", "type": "entier", "label": "… supprimer une série jamais commencée au bout de", "min": 7, "max": 365, "unite": "jours", "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "SERIES_POPULAIRES_MENAGE": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "TV_FREEBOX", "type": "choix", "label": "TV en direct dans Jellyfin (Freebox)", "choix": [["auto", "Automatique : si une Freebox est détectée"], ["false", "Jamais"]], "aide": "Chaînes gratuites de la TNT et guide des programmes, grâce au multiposte de la Freebox. Les autres box n'offrent rien d'équivalent."}
+  {"cle": "TV_FREEBOX", "type": "choix", "label": "TV en direct dans Jellyfin (Freebox)", "choix": [["auto", "Automatique : si une Freebox est détectée"], ["false", "Jamais"]], "aide": "Chaînes gratuites de la TNT et guide des programmes, grâce au multiposte de la Freebox. Les autres box n'offrent rien d'équivalent."},
+  {"cle": "TV_INTERNET", "type": "choix", "label": "TV en direct par Internet", "choix": [["auto", "Automatique : sans Freebox"], ["true", "Toujours (en plus de la Freebox)"], ["false", "Jamais"]], "aide": "Les grandes chaînes gratuites du pays (selon la langue des préréglages et le fuseau horaire), avec logos et guide des programmes. Flux recensés par iptv-org, essayés chaque matin : une chaîne qui ne répond pas est retirée jusqu'au lendemain."},
+  {"cle": "TV_INTERNET_TIERS", "type": "bool", "label": "… y compris les rediffusions par des tiers", "aide": "Pour les chaînes sans flux officiel ouvert (en France : TF1, France 2, M6…). Un flux officiel qui marche passe toujours devant. Moins stables, et non autorisées par les chaînes.", "si": [{"TV_INTERNET": ["auto", "true"]}], "expert": true}
  ]},
  {"groupe": "Musique", "icone": "🎵", "resume": "artistes suivis, qualité, découvertes", "options": [
   {"cle": "LIDARR_ARTISTS", "type": "texte", "label": "Artistes suivis", "motif": "^[^\"$`\\\\\\u0000-\\u001f]{0,500}$", "exemple": "Iron Maiden|Ultra Vomit", "aide": "Séparés par | : toute leur discographie arrive. Vide = aucun.", "si": [{"AUTO_DOWNLOAD": ["true"], "TELECHARGEMENTS": ["true"]}]},
@@ -328,6 +330,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "SERIES_POPULAIRES_MENAGE": {"label": "Clean-up of popular TV shows", "aide": "Only shows added on their own (never requested ones). A show nobody started leaves after the delay below; cap exceeded: the least watched go first. A show watched in the last 14 days is never deleted."},
   "SERIES_POPULAIRES_JOURS": {"label": "… delete a show nobody started after", "unite": "days"},
   "TV_FREEBOX": {"label": "Live TV in Jellyfin (Freebox)", "aide": "Free French DTT channels and programme guide, thanks to the Freebox multiposte. Other routers offer nothing similar.", "choix": {"auto": "Automatic: if a Freebox is detected", "false": "Never"}},
+  "TV_INTERNET": {"label": "Live TV over the Internet", "aide": "The main free channels of the country (from the presets language and the time zone), with logos and programme guide. Streams listed by iptv-org, tried every morning: a channel that does not answer is left out until the next day.", "choix": {"auto": "Automatic: without a Freebox", "true": "Always (on top of the Freebox)", "false": "Never"}},
+  "TV_INTERNET_TIERS": {"label": "… including third-party restreams", "aide": "For channels with no open official stream (in France: TF1, France 2, M6…). A working official stream always comes first. Less stable, and not authorised by the channels."},
   "LIDARR_ARTISTS": {"label": "Followed artists", "aide": "Separated by |: their whole discography arrives. Empty = none."},
   "MUSIQUE_QUALITE_SUIVIS": {"label": "Quality for followed artists", "aide": "Never 24-bit (hi-res): 2 to 3 times heavier, with no audible difference.", "choix": {"flac": "FLAC, CD quality (~300-400 MB per album; MP3 320 in the meantime)", "mp3": "High-quality MP3 (~80-150 MB per album)"}},
   "MUSIQUE_QUALITE_AUTRES": {"label": "Quality for other artists", "aide": "Artists added by hand in Lidarr. MP3: 256 to 320 kb/s, never below.", "choix": {"mp3": "High-quality MP3 (~80-150 MB per album)", "flac": "FLAC, CD quality (~300-400 MB per album; MP3 320 in the meantime)"}},
@@ -980,6 +984,11 @@ DECOUVERTES_PAR_SEMAINE="${DECOUVERTES_PAR_SEMAINE:-2}"; [[ "$DECOUVERTES_PAR_SE
 # est derrière une Freebox (multiposte : la box diffuse ses chaînes sur le réseau de la maison) ; « false » = jamais.
 # Ailleurs (Orange, SFR, Bouygues... : rien d'équivalent), rien n'est installé. Doc : « La TV en direct ».
 TV_FREEBOX="${TV_FREEBOX:-auto}"
+# TV en direct par Internet (sans Freebox, ou en plus avec TV_INTERNET=true) : les grandes chaînes gratuites du pays
+# (L_LOCALE : langue des préréglages + pays du fuseau horaire), flux recensés par iptv-org, logos, guide des programmes.
+# Liste et essais chaque matin (tv-internet). TV_INTERNET_TIERS : garder aussi, en secours, les rediffusions par des tiers.
+TV_INTERNET="${TV_INTERNET:-auto}"; [[ "$TV_INTERNET" =~ ^(auto|true|false)$ ]] || TV_INTERNET=auto
+TV_INTERNET_TIERS="${TV_INTERNET_TIERS:-true}"
 # Valeurs montrées par la page Réglages : relevées ici, avant que les interrupteurs ne se coupent entre eux (ci-dessous) ;
 # les réglages définis plus bas (BOUTON_ACCUEIL, HOMER_LOGO, sites Prowlarr…) sont relevés après leur définition.
 declare -A REGLAGES_VALEUR=(); for _k in $REGLAGES_CLES; do [[ -v $_k ]] && REGLAGES_VALEUR[$_k]=${!_k}; done
@@ -2607,9 +2616,11 @@ if [[ "$TV_FREEBOX" != false ]]; then
 fi
 mkdir -p /etc/arrmada
 if [[ "$TV_BOX" == freebox ]]; then echo "port=${TV_PORT}" > /etc/arrmada/tv-freebox; else rm -f /etc/arrmada/tv-freebox; fi
+TV_NET=false
+[[ "$TV_INTERNET" == true || ( "$TV_INTERNET" == auto && "$TV_BOX" != freebox ) ]] && TV_NET=true
 # ArrMada a été mis au point derrière une Freebox : sans elle, prévenir des fonctions non garanties (rappel dans le bilan final).
 if [[ "$TV_FREEBOX" != false && "$TV_BOX" != freebox ]]; then
-  warn "Pas de Freebox détectée. ArrMada a été pensé et testé derrière une Freebox : l'essentiel fonctionne ailleurs, mais la TV en direct n'est pas disponible, et le blocage de la pub et les adresses des services demandent de régler le DNS de la box (manuel du capitaine, 3.6). Box trop bridée : un routeur du commerce branché derrière elle devrait contourner ses limites."
+  warn "Pas de Freebox détectée. ArrMada a été pensé et testé derrière une Freebox : l'essentiel fonctionne ailleurs, mais la TV en direct passe par Internet (moins de chaînes), et le blocage de la pub et les adresses des services demandent de régler le DNS de la box (manuel du capitaine, 3.6). Box trop bridée : un routeur du commerce branché derrière elle devrait contourner ses limites."
 fi
 
 step "Pare-feu nftables : rien depuis Internet, et seuls les appareils de confiance du LAN accèdent aux services..."
@@ -6816,6 +6827,7 @@ if [[ "$PARTAGE_LIVRES" == true ]]; then
     "Glisser les livres (epub, pdf, mobi, cbz…) dans le dossier réseau ${_unc} (Windows : barre d'adresse de l'Explorateur) ou smb://${NODE_NAME}.local/Livres (Mac : Finder › Aller › Se connecter au serveur). Identifiant admin et le mot de passe affiché en haut. Ils arrivent seuls dans Calibre-Web, en 1 à 2 min. Pour piocher un livre : dossier « Bibliothèque », même adresse, rangé par genre puis auteur")
 fi
 AIDE_TV=""
+[[ "$TV_NET" == true ]] && AIDE_TV=$'      - name: "7. Regarder la TV"\n        icon: "fas fa-tv"\n        subtitle: "Dans Jellyfin, rubrique « TV en direct » : les grandes chaînes gratuites, reçues par Internet, avec le programme (Guide). Liste refaite chaque matin : une chaîne absente ne répondait pas"\n        url: "'"${SCHEMA}"'://jellyfin.'"${SSO_DOMAIN}"'"'
 [[ "$TV_BOX" == freebox ]] && AIDE_TV=$'      - name: "7. Regarder la TV"\n        icon: "fas fa-tv"\n        subtitle: "Dans Jellyfin, rubrique « TV en direct » : les chaînes de la TNT diffusées par la Freebox, avec le programme du moment et des jours suivants (Guide). TF1 et M6 n\'y sont pas : Free ne les partage pas sur le réseau de la maison"\n        url: "'"${SCHEMA}"'://jellyfin.'"${SSO_DOMAIN}"'"'
 cat > "${BASE_DIR}/homer/aide.yml" <<EOF
 subtitle: "Aide rapide"
@@ -6990,6 +7002,8 @@ T = {
    'In MeTube: paste the video link, choose Type « Video » (or « Audio » for the music only), then « Download ». Once in « Completed », click the title to get the file; the music also arrives in Navidrome on its own',
  'Dans Jellyfin, rubrique « TV en direct » : les chaînes de la TNT diffusées par la Freebox, avec le programme du moment et des jours suivants (Guide). TF1 et M6 n\'y sont pas : Free ne les partage pas sur le réseau de la maison':
    'In Jellyfin, « Live TV »: the free-to-air channels broadcast by the Freebox, with the program guide (Guide). TF1 and M6 are missing: Free does not share them on the home network',
+ 'Dans Jellyfin, rubrique « TV en direct » : les grandes chaînes gratuites, reçues par Internet, avec le programme (Guide). Liste refaite chaque matin : une chaîne absente ne répondait pas':
+   'In Jellyfin, « Live TV »: the main free channels, received over the Internet, with the program guide (Guide). List rebuilt every morning: a missing channel was not answering',
  '"Films et séries : Jellyfin"': '"Movies & TV: Jellyfin"', '"Musique : appli Subsonic"': '"Music: Subsonic app"',
  '"YouTube sans pub : Invidious"': '"Ad-free YouTube: Invidious"', '"Livres : liseuse OPDS"': '"Books: OPDS e-reader"',
  '"Livres : Kobo"': '"Books: Kobo"', '"Livres : déposer depuis un ordinateur"': '"Books: drop them from a computer"',
@@ -16131,6 +16145,379 @@ EOF
 step "TV en direct (chaînes de la Freebox, si la machine est derrière une Freebox)..."
 tv_freebox
 
+###############################################################################
+# TV EN DIRECT PAR INTERNET (sans Freebox) : chaînes gratuites du pays, flux iptv-org, logos et guide
+###############################################################################
+# Ajoute (ou retire) un tuner M3U et un guide XMLTV dans Jellyfin, puis charge les chaînes la première fois.
+tv_jellyfin() {  # ajout|retrait <url m3u> <guide> <nom affiché>
+  local JF="http://127.0.0.1:8096" A CT="Content-Type: application/json" cfg id ajout=0 chans t i
+  A="Authorization: MediaBrowser Token=\"${JELLYFIN_API_KEY:-}\""
+  [[ -n "${JELLYFIN_API_KEY:-}" ]] || { [[ "$1" == ajout ]] && warn "TV en direct : clé API Jellyfin absente — chaînes non ajoutées."; return 1; }
+  cfg=$(curl -sf -m 15 -H "$A" "${JF}/System/Configuration/livetv") || { warn "TV en direct : réglages TV de Jellyfin illisibles."; return 1; }
+  if [[ "$1" == retrait ]]; then
+    for id in $(jq -r --arg u "$2" '.TunerHosts[]? | select(.Url == $u) | .Id' <<<"$cfg"); do
+      curl -sf -m 15 -o /dev/null -X DELETE -H "$A" "${JF}/LiveTv/TunerHosts?id=${id}" || true
+    done
+    for id in $(jq -r --arg g "$3" '.ListingProviders[]? | select(.Path == $g) | .Id' <<<"$cfg"); do
+      curl -sf -m 15 -o /dev/null -X DELETE -H "$A" "${JF}/LiveTv/ListingProviders?id=${id}" || true
+    done
+    return 0
+  fi
+  if ! jq -e --arg u "$2" 'any(.TunerHosts[]?; .Url == $u)' <<<"$cfg" >/dev/null; then
+    curl -sf -m 30 -o /dev/null -X POST -H "$A" -H "$CT" "${JF}/LiveTv/TunerHosts" -d "$(jq -nc --arg u "$2" --arg n "$4" \
+      '{Type:"m3u", Url:$u, FriendlyName:$n, ImportFavoritesOnly:false, AllowHWTranscoding:true,
+        AllowStreamSharing:true, EnableStreamLooping:false, TunerCount:0, IgnoreDts:true, ReadAtNativeFramerate:false}')" \
+      && ajout=1 || warn "TV en direct : chaînes (${4}) non ajoutées à Jellyfin."
+  fi
+  if ! jq -e --arg g "$3" 'any(.ListingProviders[]?; .Path == $g)' <<<"$cfg" >/dev/null; then
+    curl -sf -m 30 -o /dev/null -X POST -H "$A" -H "$CT" "${JF}/LiveTv/ListingProviders?validateListings=false&validateLogin=false" \
+      -d "$(jq -nc --arg g "$3" '{Type:"xmltv", Path:$g, EnableAllTuners:true, EnabledTuners:[]}')" \
+      && ajout=1 || warn "TV en direct : guide des programmes (${4}) non ajouté à Jellyfin."
+  fi
+  chans=$(curl -sf -m 15 -H "$A" "${JF}/LiveTv/Channels?Limit=1" | jq -r '.TotalRecordCount // 0') || chans=0
+  if (( ajout || chans == 0 )); then   # première fois : chaînes et programmes chargés tout de suite (sinon : chaque jour)
+    t=$(curl -sf -m 15 -H "$A" "${JF}/ScheduledTasks" | jq -r '.[] | select(.Key == "RefreshGuide") | .Id') || t=""
+    if [[ -n "$t" ]]; then
+      curl -sf -m 15 -o /dev/null -X POST -H "$A" "${JF}/ScheduledTasks/Running/${t}" || true
+      for i in {1..60}; do
+        sleep 3
+        [[ "$(curl -sf -m 15 -H "$A" "${JF}/ScheduledTasks/${t}" | jq -r '.State')" == Idle ]] && break
+      done
+    fi
+  fi
+  return 0
+}
+
+tv_internet() {
+  # Chaînes gratuites du pays (équivalent de la TNT) par Internet : tv-internet (programme Python ci-dessous) choisit
+  # dans une liste faite à la main par pays, essaie chaque flux (ffprobe), et écrit chaque matin la liste des chaînes
+  # et leur guide dans le dossier de Jellyfin (lus par Jellyfin comme des fichiers : rien n'écoute sur le réseau).
+  local d="${BASE_DIR}/jellyfin/config/tv-internet" url=/config/tv-internet/playlist.m3u guide=/config/tv-internet/guide.xml n
+  if [[ "$TV_NET" != true ]]; then
+    if [[ -e /etc/systemd/system/tv-internet.timer ]]; then
+      systemctl disable --now tv-internet.timer >/dev/null 2>&1 || true
+      rm -f /etc/systemd/system/tv-internet.{timer,service} /usr/local/sbin/tv-internet; systemctl daemon-reload
+      tv_jellyfin retrait "$url" "$guide" || true
+      log "TV en direct par Internet : retirée (TV_INTERNET=${TV_INTERNET})."
+    fi
+    return 0
+  fi
+  command -v ffprobe >/dev/null || apt-get install -y -qq ffmpeg >/dev/null 2>&1 \
+    || { warn "TV en direct : ffmpeg non installé (apt) — TV par Internet non activée."; return 0; }
+  cat > /usr/local/sbin/tv-internet <<'TVINTERNET_EOF'
+#!/usr/bin/env python3
+# tv-internet — TV en direct sans Freebox : les grandes chaînes GRATUITES du pays (l'équivalent de la TNT), par les flux
+# recensés par iptv-org (https://github.com/iptv-org/iptv), avec logos et guide des programmes. Généré par ArrMada.
+# Une liste choisie à la main par pays (LISTES) : iptv-org recense aussi des chaînes payantes ; elles n'y figurent pas. Chaque flux est essayé (ffprobe) à chaque passage : une
+# chaîne qui ne répond pas (coupée, réservée à un autre pays…) est laissée de côté jusqu'au lendemain.
+# Écrit dans DEST : playlist.m3u (lue par Jellyfin) et guide.xml (programmes des chaînes retenues seulement).
+# Usage : tv-internet <langue-PAYS> <dossier>      ex. tv-internet de-AT /srv/containers/jellyfin/config/tv-internet
+#         tv-internet --essai <langue-PAYS>        liste et correspondances avec le guide, sans rien essayer ni écrire
+import gzip, json, os, re, subprocess, sys, tempfile, unicodedata, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+import xml.etree.ElementTree as ET
+
+API = "https://iptv-org.github.io/api/"
+UA = {"User-Agent": "ArrMada-tv-internet"}
+EUR_FR = "France24.fr TV5MondeFranceBelgiumSwitzerlandMonaco.fr arte.fr EuronewsFrench.fr"
+# Chaînes gratuites de chaque pays (identifiants iptv-org), dans l'ordre de la télécommande. Clé : langue-PAYS, ou PAYS.
+LISTES = {
+    "FR": "TF1.fr France2.fr France3.fr France4.fr France5.fr M6.fr arte.fr LCP.fr W9.fr TMC.fr TFX.fr Gulli.fr BFMTV.fr "
+          "CNews.fr LCI.fr Franceinfo.fr CStar.fr T18.fr NOVO19.fr TF1SeriesFilms.fr LEquipe.fr 6ter.fr RMCStory.fr "
+          "RMCDecouverte.fr RMCLife.fr France24.fr TV5MondeFranceBelgiumSwitzerlandMonaco.fr EuronewsFrench.fr",
+    "BE": "LaUne.be Tipik.be LaTrois.be RTLTVI.be BX1.be " + EUR_FR,
+    "LU": "RTLTeleLetzebuerg.lu RTLZwee.lu " + EUR_FR,
+    "CH": "RTS1.ch RTS2.ch RTSInfo.ch " + EUR_FR,
+    "de-CH": "SRF1.ch SRFzwei.ch SRFinfo.ch 3sat.de arte.de DW.de EuronewsGerman.fr",
+    "it-CH": "RSILA1.ch RSILA2.ch Rai1.it EuronewsItalian.fr",
+    "fr-CA": "IciRadioCanadaTele.ca IciRDI.ca TeleQuebec.ca TVA.ca LCN.ca TV5QuebecCanada.ca TV5Unis.ca Savoirmedia.ca",
+    "CA": "CBCTelevision.ca CBCNewsNetwork.ca CTV.ca GlobalNews.ca Citytv.ca CP24.ca CPACEnglish.ca TVOKids.ca KnowledgeNetwork.ca",
+    "DE": "DasErste.de ZDF.de 3sat.de arte.de KiKA.de phoenix.de tagesschau24.de ZDFneo.de ZDFinfo.de One.de ARDalpha.de "
+          "BRFernsehen.de NDRFernsehen.de WDRFernsehen.de SWRFernsehenBadenWurttemberg.de MDRFernsehen.de hrfernsehen.de "
+          "rbbFernsehen.de DW.de WELT.de ntv.de EuronewsGerman.fr",
+    "AT": "ORF1.at ORF2.at ORFIII.at ORFKids.at ServusTV.at ATV.at 3sat.de arte.de DW.de EuronewsGerman.fr",
+    "ES": "La1.es La2.es Antena3.es Cuatro.es Telecinco.es LaSexta.es 24Horas.es Clan.es Teledeporte.es Neox.es Nova.es "
+          "Mega.es Atreseries.es FDF.es Boing.es Energy.es Divinity.es BeMad.es TEN.es DMAX.es Trece.es Gol.es DKISS.es "
+          "EuronewsSpanish.fr",
+    "IT": "Rai1.it Rai2.it Rai3.it Rete4.it Canale5.it Italia1.it LA7.it TV8.it Nove.it 20.it RaiNews24.it Rai4.it Rai5.it "
+          "RaiMovie.it RaiPremium.it RaiGulp.it RaiYoyo.it RaiStoria.it RaiScuola.it RaiSport.it Iris.it Cine34.it Focus.it "
+          "Twentyseven.it La7Cinema.it RealTime.it DMAX.it Giallo.it TopCrime.it Italia2.it Boing.it Cartoonito.it "
+          "TGCom24.it TV2000.it SenatoTV.it CameradeiDeputati.it Sportitalia.it SuperTennis.it EuronewsItalian.fr",
+    "BR": "RedeGlobo.br SBTNacional.br Record.br Band.br RedeTV.br TVCultura.br TVBrasil.br CanalFutura.br RecordNews.br "
+          "CNNBrasil.br JovemPanNews.br TVCamara.br TVSenado.br TVJustica.br CanalGov.br RedeVida.br TVCancaoNova.br TVAparecida.br",
+    "PT": "RTP1.pt RTP2.pt SIC.pt TVI.pt RTPNoticias.pt RTPMemoria.pt ARTV.pt EuronewsPortuguese.fr",
+    "IE": "RTEOne.ie RTE2.ie TG4.ie RTEjr.ie OireachtasTV.ie",
+    "US": "ABCNewsLive.us CBSNews247.us NBCNewsNOW.us LiveNOWfromFOX.us FoxWeather.us NewsmaxTV.us BloombergTV.us AccuWeatherNOW.us",
+    "AU": "ABCTV.au ABCKids.au ABCTVPlus.au ABCEntertains.au ABCNews.au SBS.au Channel9.au 9Gem.au 9Go.au 9Life.au 10Bold.au",
+    "NZ": "TVNZ1.nz TVNZ2.nz TVNZDUKE.nz TeReo.nz WhakaataMaori.nz ParliamentTV.nz",
+}
+# TV_TIERS=1 (réglage TV_INTERNET_TIERS) : les rediffusions par des tiers sont aussi gardées, en secours seulement (un
+# flux officiel qui marche passe toujours devant). TV_TIERS=0 : flux officiels seulement.
+TIERS = os.environ.get("TV_TIERS", "1") == "1"
+# Flux officiels : servis par la chaîne elle-même, son diffuseur officiel, ou un distributeur sous licence des chaînes
+# gratuites financées par la publicité (Samsung TV Plus, Roku, LG… via Amagi, Wurl). iptv-org recense aussi des
+# rediffusions par des tiers (adresses IP nues, cdn-redge, antik.sk, scripts sur GitHub…), moins stables et non
+# autorisées par les chaînes. En France, TF1, France 2, M6… n'ont pas de flux officiel ouvert (leurs applis passent par
+# des jetons) : sans TV_TIERS, ils ne sont pas proposés.
+OFFICIELS = re.compile(r"""(^|\.)(
+    tv5monde\.com|france24\.com|nextradiotv\.com|6cloud\.fr|rtl\.lu|rtve\.es|rai\.it|mediaset\.net|tv2000\.it|
+    radioradicale\.it|enhanced\.live|ard-mcdn\.de|br\.de|ndr\.de|ors\.at|rtp\.pt|impresa\.pt|ebc\.com\.br|camara\.gov\.br|
+    uol\.com\.br|savoir\.media|cbsnews\.com|foxweather\.com|nbcuni\.com|bloomberg\.com|kordia\.net\.nz|
+    amagi\.tv|wurl\.com|wurl\.tv|delivery\.roku\.com|live\.brightcove\.com|cloudfront\.net|mediapackage\.[a-z0-9-]+\.amazonaws\.com
+  )$""", re.X)
+# Akamai : seulement les serveurs au nom de la chaîne.
+AKAMAI = re.compile(r"^(artesimulcast|cdn-euronews|zdf-hls-\d+|kika(geo)?hls|tagesschau|swr[a-z]*-hls|mdrtv[a-z]*hls|hrhls|"
+                    r"rbb-hls-[a-z]+|brlive-lh|wdr[a-z]*|rtsinfo-d|amdici|rcavlive(-dai)?|tvalive(-dai\d*)?|cbcrclinear-[a-z]+|"
+                    r"tvi-live-hls|stv-live|dwamdstream\d+|live\d-mediaset-it|rainews\d-live|tgr[a-z]+-live|boing|"
+                    r"hls-live-tv2000|videotv2000-meride-tv|9now-livestreams(-fhd-t)?|abc-news-dmd-streams-\d+|nmx1ota)"
+                    r"\.(akamaized\.net|akamaihd\.net)$")
+
+
+def officiel(url):
+    h = (urllib.parse.urlparse(url).hostname or "").lower()
+    return url.startswith("https://") and bool(OFFICIELS.search(h) or AKAMAI.match(h))
+
+
+# Noms affichés plus courts que ceux d'iptv-org.
+NOMS = {"TV5MondeFranceBelgiumSwitzerlandMonaco.fr": "TV5Monde", "EuronewsFrench.fr": "Euronews", "EuronewsGerman.fr": "Euronews",
+        "EuronewsSpanish.fr": "Euronews", "EuronewsItalian.fr": "Euronews", "EuronewsPortuguese.fr": "Euronews",
+        "LEquipe.fr": "L'Équipe", "arte.fr": "Arte", "arte.de": "Arte", "CStar.fr": "CStar"}
+# Autres noms sous lesquels les guides connaissent une chaîne.
+ALIAS = {"RedeGlobo.br": ["Globo"], "SBTNacional.br": ["SBT"], "RecordNews.br": ["Record News"], "CanalFutura.br": ["Futura"],
+         "TVCancaoNova.br": ["Canção Nova"], "TVAparecida.br": ["Aparecida"], "IciRadioCanadaTele.ca": ["Radio-Canada", "ICI Radio-Canada Télé"],
+         "TV5QuebecCanada.ca": ["TV5"], "TV5Unis.ca": ["Unis TV", "UNIS"], "LCN.ca": ["TVA Nouvelles", "LCN"], "CP24.ca": ["Cable Pulse 24 (CP24)"],
+         "CPACEnglish.ca": ["CPAC"], "TVOKids.ca": ["TVO"], "CBSNews247.us": ["CBS News"], "NBCNewsNOW.us": ["NBC News NOW"],
+         "LiveNOWfromFOX.us": ["LiveNOW from FOX"], "FoxWeather.us": ["FOX Weather"], "ABCTVPlus.au": ["ABC Family", "ABC TV Plus"],
+         "SWRFernsehenBadenWurttemberg.de": ["SWR", "SWR BW"], "ServusTV.at": ["ServusTV Österreich", "Servus TV"], "ORFKids.at": ["ORF Kids"],
+         "LEquipe.fr": ["La chaîne L'Equipe", "L'Equipe 21"], "Clan.es": ["Clan TVE"], "TeReo.nz": ["Te Reo"]}
+# Guides des programmes (XMLTV) par pays : xmltvfr.fr pour la France, epgshare01 ailleurs.
+EPG = "https://epgshare01.online/epgshare01/epg_ripper_{}.xml.gz"
+GUIDES = {"FR": ["https://xmltvfr.fr/xmltv/xmltv_fr.xml.gz"], "BE": [EPG.format("BE2"), "https://xmltvfr.fr/xmltv/xmltv_fr.xml.gz"],
+          "LU": [EPG.format("LU1"), "https://xmltvfr.fr/xmltv/xmltv_fr.xml.gz"], "CH": [EPG.format("CH1"), EPG.format("DE1")],
+          "CA": [EPG.format("CA2")], "DE": [EPG.format("DE1")], "AT": [EPG.format("AT1"), EPG.format("DE1")],
+          "ES": [EPG.format("ES1")], "IT": [EPG.format("IT1")], "BR": [EPG.format("BR1")], "PT": [EPG.format("PT1")],
+          "IE": [EPG.format("IE1")], "US": [EPG.format("US2")], "AU": [EPG.format("AU1")], "NZ": [EPG.format("NZ1")]}
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", s.lower()).encode("ascii", "ignore").decode()
+    s = re.sub(r"\b(hd|fhd|uhd|4k|tv|tele|television|channel|chaine|fernsehen|\.de|\.fr|\.it|\.es)\b", "", s)
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def lire_json(nom):
+    with urllib.request.urlopen(urllib.request.Request(API + nom, headers=UA), timeout=120) as r:
+        return json.load(r)
+
+
+def choisir(cle):
+    lang, _, pays = cle.partition("-")
+    ids = (LISTES.get(cle) or LISTES.get(pays) or "").split()
+    if not ids:
+        return pays, [], {}
+    canaux = {c["id"]: c for c in lire_json("channels.json")}
+    # Langue de chaque version d'une chaîne (France 24 : française, anglaise, arabe…) : on garde celle de LANGUE.
+    voulue = {"fr": "fra", "en": "eng", "de": "deu", "es": "spa", "it": "ita", "pt": "por"}.get(lang, "")
+    langues = {(f["channel"], f["id"]): f.get("languages") or [] for f in lire_json("feeds.json") if f["channel"] in ids}
+    flux = {}
+    for s in lire_json("streams.json"):
+        if s.get("channel") not in ids or s.get("user_agent") or s.get("referrer") or not s["url"].startswith("http"):
+            continue
+        if not TIERS and not officiel(s["url"]):
+            continue
+        ls = langues.get((s["channel"], s.get("feed")), [])
+        if ls and voulue and voulue not in ls and any(voulue in v for (c, _), v in langues.items() if c == s["channel"]):
+            continue   # autre langue, alors que la chaîne existe dans la nôtre
+        flux.setdefault(s["channel"], []).append(s)
+    logos = {}
+    for l in lire_json("logos.json"):
+        if l["channel"] in ids and l.get("url", "").startswith("https://") and '"' not in l["url"]:
+            # le plus grand logo en usage, PNG ou SVG de préférence
+            note = (l.get("in_use", False), l.get("format") in ("PNG", "SVG"), not l.get("feed"), l.get("width") or 0)
+            if l["channel"] not in logos or note > logos[l["channel"]][0]:
+                logos[l["channel"]] = (note, l["url"])
+    retenus = []
+    for i in ids:
+        if i in canaux and i in flux and not canaux[i].get("closed"):
+            # Meilleur flux d'abord : 24 h sur 24, puis la plus haute définition
+            q = lambda s: (officiel(s["url"]), ("Not 24/7" not in (s.get("labels") or [])), int(re.sub(r"\D", "", s.get("quality") or "") or 0))
+            retenus.append((canaux[i], sorted(flux[i], key=q, reverse=True), logos.get(i, (0, ""))[1]))
+    return pays, retenus, canaux
+
+
+def essayer(url):
+    try:
+        r = subprocess.run(["ffprobe", "-v", "quiet", "-rw_timeout", "15000000", "-user_agent", UA["User-Agent"],
+                            "-show_entries", "stream=codec_type", "-of", "json", url], capture_output=True, timeout=40)
+        return any(s.get("codec_type") == "video" for s in json.loads(r.stdout or b"{}").get("streams", []))
+    except Exception:
+        return False
+
+
+# Guides régionaux (Australie, Canada, Brésil, États-Unis…) : une même chaîne y figure par ville. Ville préférée par pays
+# (la plus grande), sinon la première trouvée.
+VILLES = {"AU": "sydney", "CA": "toronto", "BR": "saopaulo", "US": "east"}
+REGIONS = ("sydney melbourne brisbane perth adelaide canberra hobart darwin toronto montreal vancouver calgary edmonton "
+           "ottawa winnipeg halifax east west pacific eastern western saopaulo riodejaneiro brasilia sp rj").split()
+
+
+def variantes(e):
+    """Noms d'une chaîne du guide, normalisés : (nom, ville) ; ville vide si le nom est exact."""
+    noms = [d.text or "" for d in e.findall("display-name")]
+    i = e.get("id", "")
+    noms += [i.rsplit(".", 1)[0], i.split("..")[-1].rsplit(".", 1)[0]]   # « São.Paulo/SP..Globo.br » -> « Globo »
+    pre = norm(i.split("..")[0]) if ".." in i else ""
+    out = []
+    for n in noms:
+        k = norm(n)
+        if not k:
+            continue
+        out.append((k, pre))
+        for r in REGIONS:
+            if k.endswith(r) and len(k) > len(r):
+                out.append((k[:-len(r)], r))
+    return out
+
+
+def guides(pays, retenus, dest_xml):
+    """Programmes des chaînes retenues, tirés des guides du pays (rapprochés par le nom). Renvoie {id iptv-org: id guide}."""
+    voulus = {}
+    for c, _, _ in retenus:
+        for n in [c["name"]] + c.get("alt_names", []) + ALIAS.get(c["id"], []):
+            voulus.setdefault(norm(n), c["id"])
+    ville = VILLES.get(pays, "")
+    choix = {}   # id iptv-org -> (note, élément <channel>) ; note : 2 = nom exact, 1 = ville préférée, 0 = autre ville
+    programmes, fige = [], None
+    for url in GUIDES.get(pays, []):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r, gzip.GzipFile(fileobj=r) as g:
+                for _, e in ET.iterparse(g):
+                    if e.tag == "channel":
+                        meilleur = None
+                        for k, region in variantes(e):
+                            cid = voulus.get(k)
+                            if not cid:
+                                continue
+                            note = 2 if not region else (1 if ville and ville in region else 0)
+                            if meilleur is None or note > meilleur[1]:
+                                meilleur = (cid, note)
+                        if meilleur and (meilleur[0] not in choix or meilleur[1] > choix[meilleur[0]][0]) and fige is None:
+                            choix[meilleur[0]] = (meilleur[1], e)
+                    elif e.tag == "programme":
+                        if fige is None:   # fin des chaînes de ce guide : choix arrêtés
+                            fige = {v[1].get("id") for v in choix.values()}
+                        if e.get("channel") in fige:
+                            programmes.append(e)
+                        else:
+                            e.clear()
+            if fige is None:
+                fige = {v[1].get("id") for v in choix.values()}
+            fige = None if url != GUIDES[pays][-1] else fige   # guide suivant : on peut encore compléter
+        except Exception as x:
+            print(f"guide illisible ({url}) : {x}", file=sys.stderr, flush=True)
+            fige = None
+    corresp = {cid: v[1].get("id") for cid, v in choix.items()}
+    if dest_xml:
+        sortie = ET.Element("tv", {"generator-info-name": "ArrMada tv-internet"})
+        sortie.extend(v[1] for v in choix.values())
+        sortie.extend(programmes)
+        ET.ElementTree(sortie).write(dest_xml, encoding="utf-8", xml_declaration=True)
+    return corresp
+
+
+def main():
+    essai = sys.argv[1:2] == ["--essai"]
+    args = sys.argv[2:] if essai else sys.argv[1:]
+    if not args or not re.fullmatch(r"[a-z]{2}-[A-Z]{2}", args[0]) or (not essai and len(args) < 2):
+        sys.exit("usage : tv-internet <langue-PAYS> <dossier>   |   tv-internet --essai <langue-PAYS>")
+    cle = args[0]
+    pays, retenus, _ = choisir(cle)
+    if not retenus:
+        print(f"tv-internet : aucune chaîne gratuite connue pour {cle}.", flush=True)
+        if not essai and len(args) > 1:
+            open(os.path.join(args[1], "playlist.m3u"), "w").write("#EXTM3U\n")
+        return
+    if essai:
+        corr = guides(pays, retenus, None)
+        for c, fl, logo in retenus:
+            print(f'{c["id"]:34} flux={len(fl)} logo={"oui" if logo else "NON"} guide={corr.get(c["id"], "—")}')
+        print(f"{len(retenus)} chaînes, {len(corr)} avec guide", flush=True)
+        return
+    dest = args[1]
+    os.makedirs(dest, exist_ok=True)
+    # Un flux qui marche par chaîne (essais en parallèle, 8 à la fois)
+    def premier(item):
+        c, fl, logo = item
+        for s in fl[:4]:
+            if essayer(s["url"]):
+                return c, s["url"], logo
+        return None
+    with ThreadPoolExecutor(8) as ex:
+        bons = [x for x in ex.map(premier, retenus) if x]
+    fd, tmpx = tempfile.mkstemp(dir=dest, suffix=".xml")
+    os.close(fd)
+    corr = guides(pays, [(c, [], l) for c, _, l in bons], tmpx)
+    lignes = ["#EXTM3U"]
+    for n, (c, url, logo) in enumerate(bons, 1):
+        nom = NOMS.get(c["id"], c["name"]).replace('"', "'").replace(",", " ")
+        lignes.append(f'#EXTINF:-1 tvg-id="{corr.get(c["id"], c["id"])}" tvg-chno="{n}" tvg-name="{nom}"'
+                      + (f' tvg-logo="{logo}"' if logo else "") + f' group-title="TV",{nom}')
+        lignes.append(url)
+    fd, tmpm = tempfile.mkstemp(dir=dest, suffix=".m3u")
+    with os.fdopen(fd, "w") as f:
+        f.write("\n".join(lignes) + "\n")
+    for t, final in ((tmpm, "playlist.m3u"), (tmpx, "guide.xml")):
+        os.chmod(t, 0o644); os.replace(t, os.path.join(dest, final))
+    print(f"tv-internet : {len(bons)}/{len(retenus)} chaînes en service ({cle}), {len(corr)} avec programmes.", flush=True)
+
+
+if __name__ == "__main__":
+    main()
+TVINTERNET_EOF
+  chmod 755 /usr/local/sbin/tv-internet
+  install -d -m 755 "$d"
+  cat > /etc/systemd/system/tv-internet.service <<EOF
+[Unit]
+Description=ArrMada : chaînes de TV gratuites par Internet (liste, essais, guide) pour Jellyfin
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+Environment=TV_TIERS=$([[ "$TV_INTERNET_TIERS" == true ]] && echo 1 || echo 0)
+ExecStart=/usr/local/sbin/tv-internet ${L_LOCALE} ${d}
+TimeoutStartSec=30min
+Nice=10
+ProtectSystem=strict
+ReadWritePaths=${d}
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+EOF
+  cat > /etc/systemd/system/tv-internet.timer <<'EOF'
+[Unit]
+Description=ArrMada : chaînes de TV par Internet, chaque matin
+[Timer]
+OnCalendar=*-*-* 05:20
+RandomizedDelaySec=30min
+Persistent=true
+[Install]
+WantedBy=timers.target
+EOF
+  systemctl daemon-reload; systemctl enable tv-internet.timer >/dev/null 2>&1 || true; systemctl start tv-internet.timer || true
+  # Premier passage tout de suite (1 à 3 minutes : chaque flux est essayé) ; ensuite, chaque matin.
+  systemctl restart tv-internet.service || warn "TV en direct par Internet : liste des chaînes non faite (journalctl -u tv-internet)."
+  n=$(grep -c '^http' "${d}/playlist.m3u" 2>/dev/null) || n=0
+  if (( n == 0 )); then
+    warn "TV en direct par Internet : aucune chaîne pour ${L_LOCALE} ($(journalctl -u tv-internet -n 1 -o cat 2>/dev/null | tail -1))."
+    tv_jellyfin retrait "$url" "$guide" || true; return 0
+  fi
+  tv_jellyfin ajout "$url" "$guide" "Internet (${L_LOCALE})" || return 0
+  log "TV en direct par Internet : ${n} chaîne(s) gratuite(s) dans Jellyfin (${L_LOCALE}$([[ "$TV_INTERNET_TIERS" == true ]] && echo ", rediffusions par des tiers en secours"))."
+  return 0
+}
+step "TV en direct par Internet (chaînes gratuites du pays, sans Freebox)..."
+tv_internet
+
 seerr_provision() {
   # Assistant de 1ère connexion Seerr par API : Seerr n'a pas de port publié et passe par
   # Authentik côté navigateur, on lui parle donc directement dans le réseau rootless
@@ -16613,6 +17000,13 @@ final_check() {
     tvj=$(curl -sf -m 15 -H "Authorization: MediaBrowser Token=\"${JELLYFIN_API_KEY:-}\"" "http://127.0.0.1:8096/LiveTv/Channels?Limit=1" | jq -r '.TotalRecordCount // 0') || tvj=0
     if (( tvn > 0 && tvj > 0 )); then log "  TV en direct : ${tvj} chaîne(s) dans Jellyfin (Freebox : ${tvn})."
     else warn "  TV en direct : relais ${tvn} chaîne(s), Jellyfin ${tvj} (journalctl -u tv-freebox ; doc « La TV en direct »)."; fi
+  fi
+  # TV en direct par Internet : chaînes trouvées ce matin, et vues par Jellyfin
+  if [[ "${TV_NET:-false}" == true ]]; then
+    local tin
+    tin=$(grep -c '^http' "${BASE_DIR}/jellyfin/config/tv-internet/playlist.m3u" 2>/dev/null) || tin=0
+    if (( tin > 0 )); then log "  TV par Internet : ${tin} chaîne(s) en service ce matin ($(journalctl -u tv-internet -n 1 -o cat 2>/dev/null | sed 's/^tv-internet : //'))."
+    else warn "  TV par Internet : aucune chaîne en service (journalctl -u tv-internet)."; fi
   fi
   if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
     TS_STATE=$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty' 2>/dev/null) || TS_STATE=""
@@ -17542,7 +17936,7 @@ ${XL}       fermer les inscriptions : page Réglages, Famille.
 $( [[ "$TV_FREEBOX" != false && "$TV_BOX" != freebox ]] && printf '%s\n' "" \
 "  PAS DE FREEBOX DÉTECTÉE : ArrMada a été pensé, développé et testé derrière" \
 "  une Freebox. L'essentiel fonctionne, mais rien n'est garanti pour :" \
-"    - la TV en direct (propre à la Freebox : indisponible ici) ;" \
+"    - la TV en direct : $([[ "$TV_NET" == true ]] && echo "par Internet (moins de chaînes, flux moins stables)" || echo "indisponible ici (TV_INTERNET=false)") ;" \
 "    - le blocage de la pub et les adresses *.${SSO_DOMAIN} sur tous les" \
 "      appareils : régler le DNS de la box sur ${NODE_IP} (doc 3.6)." \
 "  Box trop bridée ? Un routeur du commerce branché derrière elle devrait" \
@@ -17571,7 +17965,7 @@ ${DX}      qualité : artistes suivis en ${MUSIQUE_QUALITE_SUIVIS^^}, autres en 
       « Série (année)/Saison 01/ », musique un dossier par album avec sa pochette, livres avec des genres en
       français et rangés par genre puis auteur dans ${MEDIA_ROOT}/livres-par-genre (livres-rangement.timer).
     - Navidrome : webradios du menu Radios (NAVIDROME_RADIOS : les 10 plus écoutées de France, NRJ, Rire et Chansons, Sketches).
-    - TV en direct : $( [[ "$TV_BOX" == freebox ]] && echo "chaînes de la TNT de la Freebox dans Jellyfin (relais tv-freebox, guide xmltvfr.fr)." || echo "non (pas de Freebox détectée ; TV_FREEBOX=${TV_FREEBOX})." )
+    - TV en direct : $( [[ "$TV_BOX" == freebox ]] && echo "chaînes de la TNT de la Freebox dans Jellyfin (relais tv-freebox, guide xmltvfr.fr)." || echo "non (pas de Freebox détectée ; TV_FREEBOX=${TV_FREEBOX})." )$([[ "$TV_NET" == true ]] && echo " Par Internet : chaînes gratuites du pays (${L_LOCALE}), liste refaite chaque matin (tv-internet).")
     - MeTube : vidéos dans ${MEDIA_ROOT}/youtube, musique dans ${MEDIA_ROOT}/musique/YouTube (vue par Navidrome)$( [[ "$LIGHT" == true ]] && echo "." || echo " ;" )
 ${XL}      bouton « Télécharger » d'Invidious masqué (MeTube le remplace).
     - Terminal : message d'accueil (adresses, état, vérification de l'IP), commandes ll et ip-reservee, invite colorée.
