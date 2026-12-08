@@ -481,6 +481,20 @@ Tailscale is the captain's secret passage: it lets them reach the server from an
 
 In the console, the server then shows up with the tag `tag:arrmada` and « Expiry disabled ». If the key is ever lost, servers already connected stay connected: just create a new one for the next installations.
 
+#### Lending the NAS to another ship
+
+Online storage is expensive; a NAS disk, much less. An **ArrMageddOn on a rented server**, or the ArrMada of another home, can store its movies on the home NAS, through Tailscale:
+
+1. Here, **Réglages** page, 🛰️ **Remote access** section: **Lend the NAS to another ship**, with the NAS's IP address (e.g. `192.168.1.20`). With the permanent key above, the route is approved on its own (`autoApprovers`); otherwise: Tailscale console → **Machines** → this server → **Edit route settings**.
+2. On the NAS: a **separate** folder for the other ship (e.g. `arrmageddon`), and an account that can write in it.
+3. On the other ship: **extra folder** `//192.168.1.20/arrmageddon` (or **Everything on the NAS**), then **🧪 Test**. It accepts the route on its own: the NAS's address is outside its own network.
+
+What goes through: only the sharing ports (SMB, NFS v4, SFTP) to the lent addresses only, and only from Tailscale. The rest of the home network stays closed. The NAS sees this server: over NFS, its address is the one to allow.
+
+**One folder per ship.** Two Radarr storing the same movies would contradict each other (duplicates, renaming, clean-up). Each keeps its own folder; to **see** the other's movies, put them in its **Collection** (read-only, 4.11).
+
+**The router sets the pace.** A movie watched from the rented server leaves the NAS through the router's upload: fibre is plenty (a 4K video is 25 to 40 Mb/s), ADSL is not. Configuration and downloads in progress stay on the rented server; only finished movies travel.
+
 ## 4. Configuration and extra settings
 
 **The simplest: the Settings page** (4.10). It gathers the common options with switches and menus, and runs the script again by itself. For the curious, the tables of this chapter give each option's name in the script's **CONFIG** section; they can also be changed there, then the script run again.

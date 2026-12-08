@@ -476,6 +476,20 @@ Tailscale est le chemin secret du capitaine : il lui permet de rejoindre le serv
 
 Dans la console, le serveur apparaît alors avec l'étiquette `tag:arrmada` et « Expiry disabled ». Si la clé est un jour perdue, les serveurs déjà connectés le restent : il suffit d'en créer une nouvelle pour les prochaines installations.
 
+#### Prêter le NAS à un autre navire
+
+Le stockage en ligne coûte cher ; le disque d'un NAS, beaucoup moins. Un **ArrMageddOn sur un serveur loué**, ou l'ArrMada d'une autre maison, peut ranger ses films sur le NAS de la maison, à travers Tailscale :
+
+1. Ici, page **Réglages**, rubrique 🛰️ **Accès à distance** : **Prêter le NAS à un autre navire**, avec l'adresse IP du NAS (ex. `192.168.1.20`). Avec la clé permanente ci-dessus, la route est approuvée d'office (`autoApprovers`) ; sinon : console Tailscale → **Machines** → ce serveur → **Edit route settings**.
+2. Sur le NAS : un dossier **à part** pour l'autre navire (ex. `arrmageddon`), et un compte qui peut y écrire.
+3. Sur l'autre navire : **dossier d'appoint** `//192.168.1.20/arrmageddon` (ou **Tout sur le NAS**), puis **🧪 Tester**. Il accepte la route tout seul : l'adresse du NAS est hors de son propre réseau.
+
+Ce qui passe : les seuls ports de partage (SMB, NFS v4, SFTP) vers les seules adresses prêtées, et seulement depuis Tailscale. Le reste du réseau de la maison reste fermé. Le NAS voit ce serveur-ci : en NFS, c'est son adresse qu'il faut autoriser.
+
+**Un dossier par navire.** Deux Radarr qui rangent les mêmes films se contrediraient (doublons, renommages, ménage). Chacun garde son dossier ; pour **voir** les films de l'autre, il les met en **Collection** (lecture seule, 4.11).
+
+**Le débit, c'est la box.** Un film regardé depuis le serveur loué part du NAS par l'envoi (*upload*) de la box : la fibre suffit largement (une vidéo 4K, c'est 25 à 40 Mb/s), l'ADSL non. La configuration et les téléchargements en cours restent sur le serveur loué ; seuls les films finis voyagent.
+
 ## 4. Configuration et réglages supplémentaires
 
 **Le plus simple : la page Réglages** (4.10). Elle rassemble les options courantes avec des interrupteurs et des menus, et relance le script toute seule. Les tableaux de ce chapitre donnent, pour les curieux, le nom de chaque option dans la section **CONFIG** du script ; on peut aussi les y modifier, puis relancer le script.

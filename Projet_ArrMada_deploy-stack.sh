@@ -260,6 +260,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  {"groupe": "Accès à distance", "icone": "🛰️", "resume": "Tailscale, hors de la maison", "options": [
   {"cle": "TAILSCALE_ENABLED", "type": "bool", "label": "Accès à distance (Tailscale)", "aide": "Ouvrir les pages du serveur hors de la maison, depuis les appareils de son compte Tailscale, sans ouvrir de port sur la box."},
   {"cle": "TAILSCALE_AUTHKEY", "type": "secret", "label": "Clé Tailscale", "motif": "^(?:tskey-(?:auth|client)-[A-Za-z0-9_-]{10,200})?$", "aide": "Clé permanente conseillée (tskey-client-…, voir doc 3.7). Jamais réaffichée.", "si": [{"TAILSCALE_ENABLED": ["true"]}]}
+  {"cle": "TAILSCALE_PASSERELLE_NAS", "type": "texte", "label": "Prêter le NAS à un autre navire (adresses)", "motif": "^((?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?: +(?:[0-9]{1,3}\\.){3}[0-9]{1,3})*)?$", "aide": "Adresses IP des NAS de la maison (ex. 192.168.1.20), séparées par des espaces. Un ArrMageddOn sur un serveur loué, ou l'ArrMada d'une autre maison, y range alors ses films par Tailscale : le disque du NAS plutôt que du stockage en ligne. Seuls les ports de partage passent (SMB, NFS, SFTP). Route à approuver une fois dans la console Tailscale (doc 3.7). Vide = rien de prêté.", "si": [{"TAILSCALE_ENABLED": ["true"]}]},
  ]}
 ]
 REGLAGES_JSON
@@ -424,6 +425,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "DEBIT_PART_CHARGEES": {"label": "Torrents' share at busy hours", "unite": "%"},
   "DEBIT_PART_NORMALES": {"label": "Torrents' share the rest of the time", "unite": "%"},
   "TAILSCALE_ENABLED": {"label": "Remote access (Tailscale)", "aide": "Open the server's pages away from home, from the devices on your Tailscale account, without opening any port on the router."},
+  "TAILSCALE_PASSERELLE_NAS": {"label": "Lend the NAS to another ship (addresses)", "aide": "IP addresses of the home NAS (e.g. 192.168.1.20), separated by spaces. An ArrMageddOn on a rented server, or the ArrMada of another home, then stores its movies there through Tailscale: the NAS's disk rather than online storage. Only the sharing ports go through (SMB, NFS, SFTP). Route to approve once in the Tailscale console (doc 3.7). Empty = nothing lent."},
   "TAILSCALE_AUTHKEY": {"label": "Tailscale key", "aide": "Permanent key recommended (tskey-client-…, see doc 3.7). Never shown again."},
   "TELECHARGEMENTS": {"label": "Downloads of copyrighted works (torrents, VPN required)", "aide": "Movies, shows, music and books requested or followed, downloaded via torrents, always through a paid VPN. Can be combined with free works. Unticked: no VPN, no torrents (Radarr, Sonarr, Lidarr, Bindery, Seerr, qBittorrent… removed, their data kept); what remains is your own files, the NAS and free works. ⚖️ Downloading a copyrighted work without the rights holders' consent is illegal: you alone are responsible for what you request."},
   "LIGHT_MODE": {"label": "Stack version", "aide": "The light version removes Authentik, Invidious and Uptime Kuma (~940 MB less memory).", "choix": {"auto": "Automatic (based on memory)", "false": "Full", "true": "Light (old PC, 4 GB)"}},
@@ -497,6 +499,16 @@ case "$L_LOCALE" in fr-CA) J_CULTURE="fr-CA" ;; fr-*) J_CULTURE="fr" ;; en-US|en
   pt-BR) J_CULTURE="pt-BR" ;; pt-*) J_CULTURE="pt" ;; *) J_CULTURE="$L_ISO2" ;; esac   # langues de Jellyfin
 # Variantes de code selon les applis : pt-BR, pt_BR (qBittorrent, Calibre-Web), pt (Navidrome)
 L_TIRET=$([[ "$LANGUE" == pt-BR ]] && echo pt-BR || echo "$L_ISO2"); L_SOULIGNE=${L_TIRET/-/_}
+# Noms des bibliothèques (Jellyfin, Plex), donnés à leur création ; reconnues ensuite par leur dossier : une
+# installation existante garde les siens.
+case "$LANGUE" in
+  en) BIB_FILMS=Movies BIB_SERIES=Shows BIB_LIBRES="Free movies" BIB_MUSIQUE=Music ;;
+  de) BIB_FILMS=Filme BIB_SERIES=Serien BIB_LIBRES="Freie Filme" BIB_MUSIQUE=Musik ;;
+  es) BIB_FILMS=Películas BIB_SERIES=Series BIB_LIBRES="Películas libres" BIB_MUSIQUE=Música ;;
+  it) BIB_FILMS=Film BIB_SERIES="Serie TV" BIB_LIBRES="Film liberi" BIB_MUSIQUE=Musica ;;
+  pt-BR) BIB_FILMS=Filmes BIB_SERIES=Séries BIB_LIBRES="Filmes livres" BIB_MUSIQUE=Música ;;
+  *) BIB_FILMS=Films BIB_SERIES=Series BIB_LIBRES="Films libres" BIB_MUSIQUE=Musique ;;
+esac
 # ── Interrupteurs principaux (surchargeables au lancement, ex. AUTO_DOWNLOAD=false DEMO_MODE=true ./Projet_ArrMada_deploy-stack.sh)
 # AUTO_DOWNLOAD : téléchargements automatiques, sans rien demander.
 #   true  = blockbusters du moment ajoutés seuls dans Radarr (réglages BLOCKBUSTERS_*) + discographies des artistes
@@ -779,6 +791,12 @@ E2E_TESTS="${E2E_TESTS:-true}"
 # TAILSCALE_ENABLED=false pour ne pas l'installer.
 TAILSCALE_ENABLED="${TAILSCALE_ENABLED:-true}"
 TAILSCALE_AUTHKEY="${TAILSCALE_AUTHKEY-}"
+# Prêter le NAS de la maison à un autre navire (ArrMageddOn sur un serveur loué, ArrMada d'une autre maison) : du
+# disque pas cher, celui du NAS, plutôt que du stockage en ligne. Adresses des NAS (séparées par des espaces), joignables
+# par Tailscale à travers ce serveur : ports de partage seulement (SMB, NFS v4, SFTP), rien d'autre du réseau. Routes à
+# approuver une fois dans la console Tailscale (doc 3.7). L'autre navire n'a rien à régler de plus : il met l'adresse
+# du NAS dans son dossier d'appoint (ex. //192.168.1.20/arrmageddon) et accepte la route tout seul.
+TAILSCALE_PASSERELLE_NAS="${TAILSCALE_PASSERELLE_NAS-}"
 
 # Auto-protection générale des "classiques/blockbusters" — au-delà des
 # exemples explicitement tagués au provisioning (Matrix, Jurassic Park,
@@ -2647,6 +2665,15 @@ if [[ "$LAN_SUBNET" == "auto" ]]; then
   LAN_SUBNET=$(ip -4 route show scope link ${_lan_if:+dev "$_lan_if"} 2>/dev/null | awk '$1 ~ /^[0-9.]+\/[0-9]+$/ && $1 !~ /^(10\.89|169\.254)/ {print $1; exit}') || LAN_SUBNET=""
   [[ -z "$LAN_SUBNET" ]] && LAN_SUBNET="192.168.0.0/16"
 fi
+# ip_dans_reseau 192.168.1.20 192.168.1.0/24 : vrai si l'adresse IPv4 est dans le réseau
+ip_dans_reseau() {
+  local a=$1 r=${2%/*} n=${2#*/} x y o1 o2 o3 o4
+  [[ "$a" =~ ^[0-9]+(\.[0-9]+){3}$ && "$r" =~ ^[0-9]+(\.[0-9]+){3}$ && "$n" =~ ^[0-9]+$ ]] || return 1
+  IFS=. read -r o1 o2 o3 o4 <<<"$a"; x=$(( (o1<<24) + (o2<<16) + (o3<<8) + o4 ))
+  IFS=. read -r o1 o2 o3 o4 <<<"$r"; y=$(( (o1<<24) + (o2<<16) + (o3<<8) + o4 ))
+  (( n == 0 )) && return 0
+  (( (x >> (32 - n)) == (y >> (32 - n)) ))
+}
 normalize_cidr() {
   local ip="${1%/*}" bits="${1#*/}" a b c d n mask
   [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/[0-9]+$ ]] || return 1
@@ -2843,8 +2870,31 @@ EOF
   }
   chain forward {
     type filter hook forward priority filter; policy drop;
+EOF
+    # Passerelle vers le NAS (Projet_ArrMada_deploy-stack.sh, TAILSCALE_PASSERELLE_NAS) : un autre navire du compte
+    # Tailscale range ses films sur le NAS. Seuls les ports de partage : SMB 445, NFS v4 2049, SFTP 22.
+    local nas=""
+    [[ -r /etc/arrmada/passerelle-nas ]] && nas=$(grep -E '^[0-9.]+$' /etc/arrmada/passerelle-nas | paste -sd, | sed 's/,/, /g')
+    if [[ -n $nas ]]; then
+      cat <<EOF
+    ct state established,related accept
+    iifname "tailscale0" ip saddr 100.64.0.0/10 ip daddr { ${nas} } tcp dport { 22, 445, 2049 } accept   # passerelle vers le NAS
   }
 }
+table ip arrmada_passerelle {
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip saddr 100.64.0.0/10 ip daddr { ${nas} } oifname != "tailscale0" masquerade   # le NAS voit ce serveur
+  }
+}
+EOF
+    else
+      cat <<EOF
+  }
+}
+EOF
+    fi
+    cat <<EOF
 EOF
   } > "$NFT.new"
   nft -c -f "$NFT.new" || { echo "Règles invalides, pare-feu inchangé ($NFT.new)." >&2; exit 1; }
@@ -3018,6 +3068,27 @@ Description=Applique les demandes de l'interface web des appareils
 Type=oneshot
 ExecStart=/usr/local/sbin/appareils traiter
 EOF
+# Passerelle vers le NAS (TAILSCALE_PASSERELLE_NAS) : lue par « appareils », qui laisse passer de Tailscale vers ces
+# adresses les seuls ports de partage, en se faisant passer pour ce serveur (le NAS n'a rien à connaître de Tailscale).
+PASSERELLE_NAS=()
+if [[ "$TAILSCALE_ENABLED" == true && -n "$TAILSCALE_PASSERELLE_NAS" ]]; then
+  for _a in $TAILSCALE_PASSERELLE_NAS; do
+    if ! [[ "$_a" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)[0-9.]+$ ]] || ! normalize_cidr "${_a}/32" >/dev/null; then
+      warn "Passerelle NAS : ${_a} ignorée (adresse IPv4 privée attendue, ex. 192.168.1.20)."; continue
+    fi
+    PASSERELLE_NAS+=("$_a")
+  done
+fi
+if (( ${#PASSERELLE_NAS[@]} )); then
+  printf '%s\n' "${PASSERELLE_NAS[@]}" > /etc/arrmada/passerelle-nas
+  printf '%s\n' "# Généré par ${SCRIPT_NAME} : passerelle Tailscale vers le NAS (TAILSCALE_PASSERELLE_NAS)" "net.ipv4.ip_forward = 1" > /etc/sysctl.d/90-arrmada-passerelle-nas.conf
+  sysctl -q -w net.ipv4.ip_forward=1 >/dev/null || warn "Passerelle NAS : routage non activé (sysctl)."
+else
+  rm -f /etc/arrmada/passerelle-nas
+  if [[ -f /etc/sysctl.d/90-arrmada-passerelle-nas.conf ]]; then
+    rm -f /etc/sysctl.d/90-arrmada-passerelle-nas.conf; sysctl -q -w net.ipv4.ip_forward=0 >/dev/null || true
+  fi
+fi
 appareils appliquer --force >/dev/null || die "Règles nftables invalides (/etc/nftables.conf)."
 appareils scan || warn "Tri des appareils du LAN en échec (voir : appareils)."
 systemctl daemon-reload; systemctl enable nftables >/dev/null 2>&1; systemctl enable --now appareils-scan.timer appareils-web.path >/dev/null 2>&1
@@ -5096,7 +5167,17 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
     systemctl enable --now tailscaled >/dev/null 2>&1 || true
     # --netfilter-mode=off : Tailscale ne pose pas ses propres règles iptables (le pare-feu nftables du script, qui les
     # effacerait, accepte déjà tailscale0) ; sinon « add addr failures » dans tailscale status.
-    _ts_opts=(--ssh --hostname="$NODE_NAME" --advertise-routes="${NODE_IP}/32" --accept-dns=false --netfilter-mode=off)
+    # Routes annoncées : ce serveur, et les NAS prêtés (TAILSCALE_PASSERELLE_NAS). Routes acceptées seulement si un
+    # dossier du NAS est à une adresse privée hors du réseau local (NAS d'une autre maison, vu d'un serveur loué) :
+    # jamais sinon, pour qu'une adresse d'une autre maison ne masque pas un appareil d'ici.
+    _ts_routes="${NODE_IP}/32"; for _a in "${PASSERELLE_NAS[@]}"; do _ts_routes+=",${_a}/32"; done
+    _ts_accepte=false
+    for _v in "$NAS_FILMS" "$NAS_SERIES" "$NAS_MUSIQUE" "$NAS_LIVRES" "$STOCKAGE_NAS"; do
+      _h=${_v#sftp://}; _h=${_h#//}; _h=${_h%%[:/]*}
+      if [[ "$_h" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)[0-9.]+$ ]] && ! ip_dans_reseau "$_h" "$LAN_SUBNET"; then _ts_accepte=true; fi
+    done
+    _ts_opts=(--ssh --hostname="$NODE_NAME" --advertise-routes="$_ts_routes" --accept-routes="$_ts_accepte" --accept-dns=false --netfilter-mode=off)
+    [[ "$_ts_accepte" == true ]] && log "Tailscale : NAS d'une autre maison (adresse hors du réseau local) : routes acceptées."
     # Clé permanente (tskey-client-…, client OAuth) : le serveur est enregistré sous l'étiquette tag:arrmada, ce qui
     # supprime l'expiration ; une clé d'enrôlement simple (tskey-auth-…) le rattache au compte (expire, 180 jours).
     _ts_cle=$TAILSCALE_AUTHKEY; _ts_tags=()
@@ -9818,13 +9899,13 @@ regler() {
     if ! jq -e --arg n "$2" '.MediaContainer.Directory[]? | select(.title == $n)' <<<"$sections" >/dev/null 2>&1; then
       P POST "/library/sections?name=$(uri "$2")&type=$3&agent=$4&scanner=$(uri "$5")&language=${LANG_PLEX}${lieux}" >/dev/null \
         || { log "Bibliothèque « $2 » non créée : nouvel essai dans 10 min."; return 0; }
-      log "Bibliothèque « $2 » créée (${vus[*]}), en français."
+      log "Bibliothèque « $2 » créée (${vus[*]}), langue ${LANG_PLEX}."
     fi
     noter "biblio:$1"
   }
-  biblio films "Films" movie tv.plex.agents.movie "Plex Movie" /media/films /media/nas/films
-  biblio series "Séries" show tv.plex.agents.series "Plex TV Series" /media/series /media/nas/series
-  [[ "$LIBRES" == true ]] && biblio libres "Films libres" movie tv.plex.agents.movie "Plex Movie" /media/libres/films
+  biblio films "@BIB_FILMS@" movie tv.plex.agents.movie "Plex Movie" /media/films /media/nas/films
+  biblio series "@BIB_SERIES@" show tv.plex.agents.series "Plex TV Series" /media/series /media/nas/series
+  [[ "$LIBRES" == true ]] && biblio libres "@BIB_LIBRES@" movie tv.plex.agents.movie "Plex Movie" /media/libres/films
   return 0
 }
 
@@ -9874,7 +9955,8 @@ esac
 exit 0
 }
 PLEX_EOF
-sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@BASE@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@MEDIA@|${MEDIA_ROOT}|; s|@LIBRES@|${CATALOGUE_LIBRE}|; s|@LANGPLEX@|${L_LOCALE}|" /usr/local/sbin/arrmada-plex
+_bib_series_plex=$BIB_SERIES; [[ "$LANGUE" == fr ]] && _bib_series_plex="Séries"   # Plex : avec l'accent, comme avant
+sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@BASE@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@MEDIA@|${MEDIA_ROOT}|; s|@LIBRES@|${CATALOGUE_LIBRE}|; s|@LANGPLEX@|${L_LOCALE}|; s|@BIB_FILMS@|${BIB_FILMS}|; s|@BIB_SERIES@|${_bib_series_plex}|; s|@BIB_LIBRES@|${BIB_LIBRES}|" /usr/local/sbin/arrmada-plex
 chmod 755 /usr/local/sbin/arrmada-plex
 cat > /etc/systemd/system/arrmada-plex.service <<PLEXSVC_EOF
 [Unit]
@@ -11753,6 +11835,53 @@ step "Rangement des films par genre, sous leur titre français (FILMS_PAR_GENRE=
 # Déplacé par Radarr lui-même (chemin du film changé, fichiers suivis) : la copie de downloads/ continue d'être partagée,
 # Jellyfin retrouve le film (vu, reprise) par ses identifiants TMDb/IMDb. Toutes les 15 min : un film ajouté par Seerr
 # ou par les listes automatiques est rangé avant même d'être téléchargé, et arrive directement dans son genre.
+# Noms des genres dans la langue des préréglages (LANGUE) : genres des livres (Calibre-Web, dossier « Bibliothèque »)
+# et dossiers de genre des films. Écrits en français dans les scripts générés, remplacés ici mot pour mot (entre
+# guillemets : les motifs de recherche, en minuscules, ne sont jamais touchés).
+genres_langue() {   # <fichier> [films : seules les valeurs « "Clé":"Valeur" » changent, les clés sont celles de TMDb]
+  [[ "$LANGUE" == fr ]] && return 0
+  local i ligne fr cible
+  local -a T=(
+    # fr | en | de | es | it | pt-BR
+    "Jeunesse|Children's|Kinder & Jugend|Infantil y juvenil|Ragazzi|Infantojuvenil"
+    "BD et mangas|Comics & manga|Comics & Manga|Cómics y manga|Fumetti e manga|Quadrinhos e mangá"
+    "Science-fiction|Science fiction|Science-Fiction|Ciencia ficción|Fantascienza|Ficção científica"
+    "Fantasy|Fantasy|Fantasy|Fantasía|Fantasy|Fantasia"
+    "Horreur|Horror|Horror|Terror|Horror|Terror"
+    "Policier|Crime|Krimi|Policíaca|Gialli|Policial"
+    "Roman historique|Historical fiction|Historischer Roman|Novela histórica|Romanzo storico|Romance histórico"
+    "Aventure|Adventure|Abenteuer|Aventura|Avventura|Aventura"
+    "Romance|Romance|Liebesroman|Romántica|Rosa|Romântico"
+    "Poésie|Poetry|Lyrik|Poesía|Poesia|Poesia"
+    "Théâtre|Plays|Theater|Teatro|Teatro|Teatro"
+    "Biographies|Biographies|Biografien|Biografías|Biografie|Biografias"
+    "Histoire|History|Geschichte|Historia|Storia|História"
+    "Philosophie|Philosophy|Philosophie|Filosofía|Filosofia|Filosofia"
+    "Sciences|Science|Wissenschaft|Ciencias|Scienze|Ciências"
+    "Cuisine|Cooking|Kochen|Cocina|Cucina|Culinária"
+    "Romans|Fiction|Romane|Novela|Narrativa|Ficção"
+    "Divers|Miscellaneous|Verschiedenes|Varios|Varie|Diversos"
+    "Documentaires|Documentaries|Dokumentationen|Documentales|Documentari|Documentários"
+    "Comédie|Comedy|Komödie|Comedia|Commedia|Comédia"
+    "Guerre|War|Krieg|Bélica|Guerra|Guerra"
+    "Drame|Drama|Drama|Drama|Drammatico|Drama"
+    "Fantastique|Fantasy|Fantasy|Fantasía|Fantasy|Fantasia"
+    "Famille|Family|Familie|Familia|Famiglia|Família"
+    "Musique|Music|Musik|Música|Musica|Música"
+    "Téléfilms|TV movies|Fernsehfilme|Telefilmes|Film TV|Telefilmes"
+    "Autres|Other|Andere|Otros|Altri|Outros"
+    "Animation|Animation|Animation|Animación|Animazione|Animação"
+    "Action|Action|Action|Acción|Azione|Ação"
+  )
+  case "$LANGUE" in en) i=2 ;; de) i=3 ;; es) i=4 ;; it) i=5 ;; pt-BR) i=6 ;; *) return 0 ;; esac
+  for ligne in "${T[@]}"; do
+    fr=$(cut -d'|' -f1 <<<"$ligne"); cible=$(cut -d'|' -f"$i" <<<"$ligne")
+    [[ "$fr" == "$cible" ]] && continue
+    cible=${cible//&/\\&}
+    if [[ "${2:-}" == films && "$fr" != Autres ]]; then sed -i "s|:\"${fr}\"|:\"${cible}\"|g" "$1"
+    else sed -i "s|\"${fr}\"|\"${cible}\"|g" "$1"; fi
+  done
+}
 cat > "${BASE_DIR}/scripts/films-rangement.sh" <<'FILMSRANGEMENT'
 #!/usr/bin/env bash
 # Généré par __SCRIPT__ : range les films de Radarr par genre (FILMS_PAR_GENRE), sous leur titre français. Lancé par
@@ -11805,6 +11934,7 @@ while IFS= read -r d; do rmdir "${FILMS}/${d}" 2>/dev/null || true; done < <(jq 
 exit 0
 FILMSRANGEMENT
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__GENRE__|$( [[ "$FILMS_PAR_GENRE" == true ]] && echo true || echo false )|; s|__MEDIA_ROOT__|${MEDIA_ROOT}|; s|__ENV__|${ENV_FILE}|g" "${BASE_DIR}/scripts/films-rangement.sh"
+genres_langue "${BASE_DIR}/scripts/films-rangement.sh" films
 chmod +x "${BASE_DIR}/scripts/films-rangement.sh"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/films-rangement.sh"
 cat > "${USER_SYSTEMD_DIR}/films-rangement.service" <<EOF
@@ -11920,6 +12050,14 @@ find "$RANGES" -mindepth 1 -type d -empty -delete 2>/dev/null || true
 exit 0
 LIVRESRANGEMENT
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__MEDIA_ROOT__|${MEDIA_ROOT}|g; s|__BASE__|${BASE_DIR}|" "${BASE_DIR}/scripts/livres-rangement.sh"
+genres_langue "${BASE_DIR}/scripts/livres-rangement.sh"
+# Langue des genres changée (LANGUE) : les livres sont repris une fois, depuis leurs genres d'avant (reconnus par les
+# mêmes motifs), pour prendre les nouveaux noms.
+if [[ "$(cat "${BASE_DIR}/scripts/livres-rangement.langue" 2>/dev/null || echo fr)" != "$LANGUE" ]]; then
+  : > "${BASE_DIR}/scripts/livres-rangement.etat" 2>/dev/null || true
+  echo "$LANGUE" > "${BASE_DIR}/scripts/livres-rangement.langue"
+  chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/livres-rangement.langue" "${BASE_DIR}/scripts/livres-rangement.etat" 2>/dev/null || true
+fi
 chmod +x "${BASE_DIR}/scripts/livres-rangement.sh"
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${MEDIA_ROOT}/livres-par-genre"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/livres-rangement.sh"
@@ -16399,21 +16537,24 @@ jellyfin_provision() {
 
   # Bibliothèques
   libs=$(curl -sf -H "$A" "${JF}/Library/VirtualFolders") || libs="[]"
-  add_lib() {  # $1=nom $2=type $3=chemin
-    jq -e --arg n "$1" '.[]? | select(.Name==$n)' <<<"$libs" >/dev/null 2>&1 && return 0
+  add_lib() {  # $1=nom $2=type $3=chemin (bibliothèque reconnue par son nom ou son dossier : jamais de doublon)
+    jq -e --arg n "$1" --arg p "$3" '.[]? | select(.Name==$n or any(.Locations[]?; . == $p))' <<<"$libs" >/dev/null 2>&1 && return 0
     curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -n --arg p "$3" '{LibraryOptions:{PathInfos:[{Path:$p}]}}')" \
       "${JF}/Library/VirtualFolders?name=$(jq -rn --arg n "$1" '$n|@uri')&collectionType=$2&refreshLibrary=true" >/dev/null \
       || { warn "Jellyfin: bibliothèque $1 non créée — à ajouter à la main (Tableau de bord > Bibliothèques)."; jf_ok=0; }
     return 0
   }
-  add_lib "Films" "movies" "/media/films"
-  add_lib "Series" "tvshows" "/media/series"
-  [[ "$CATALOGUE_LIBRE" == true ]] && add_lib "Films libres" "movies" "/media/libres/films"   # catalogue libre (domaine public)
+  # Nom réel d'une bibliothèque d'après son dossier (créée dans une autre langue : elle garde son nom)
+  nom_biblio() { jq -r --arg p "$1" --arg d "$2" '[.[]? | select(any(.Locations[]?; . == $p)) | .Name][0] // $d' <<<"$libs" 2>/dev/null || echo "$2"; }
+  add_lib "$BIB_FILMS" "movies" "/media/films"
+  add_lib "$BIB_SERIES" "tvshows" "/media/series"
+  [[ "$CATALOGUE_LIBRE" == true ]] && add_lib "$BIB_LIBRES" "movies" "/media/libres/films"   # catalogue libre (domaine public)
+  local _bm; _bm=$(nom_biblio /media/musique "")
   if [[ "$JELLYFIN_MUSIC" == "true" ]]; then
-    add_lib "Musique" "music" "/media/musique"
-  elif jq -e '.[]? | select(.Name=="Musique")' <<<"$libs" >/dev/null 2>&1; then
+    add_lib "$BIB_MUSIQUE" "music" "/media/musique"
+  elif [[ -n "$_bm" ]]; then
     # Doublon avec Navidrome : la bibliothèque est retirée de Jellyfin (les fichiers restent dans /srv/media/musique)
-    curl -sf -X DELETE -H "$A" "${JF}/Library/VirtualFolders?name=Musique&refreshLibrary=true" >/dev/null \
+    curl -sf -X DELETE -H "$A" "${JF}/Library/VirtualFolders?name=$(jq -rn --arg n "$_bm" '$n|@uri')&refreshLibrary=true" >/dev/null \
       && log "Jellyfin : bibliothèque Musique retirée (la musique est dans Navidrome ; fichiers conservés)." \
       || warn "Jellyfin : bibliothèque Musique non retirée — Tableau de bord > Bibliothèques pour la supprimer."
   fi
@@ -16436,8 +16577,9 @@ jellyfin_provision() {
     fi
     return 0
   }
-  nas_dossier "Films" "/media/nas/films" "$NAS_FILMS"
-  nas_dossier "Series" "/media/nas/series" "$NAS_SERIES"
+  libs=$(curl -sf -H "$A" "${JF}/Library/VirtualFolders" 2>/dev/null) || true   # avec celles créées à l'instant
+  nas_dossier "$(nom_biblio /media/films "$BIB_FILMS")" "/media/nas/films" "$NAS_FILMS"
+  nas_dossier "$(nom_biblio /media/series "$BIB_SERIES")" "/media/nas/series" "$NAS_SERIES"
   # (musique du NAS : sous /media/musique/NAS, donc déjà dans la bibliothèque Musique quand JELLYFIN_MUSIC=true)
   # Surveillance en temps réel : sans elle, Jellyfin ignore le signal "fichier ajouté" de Radarr/Sonarr/Lidarr
   # et un film n'apparaît qu'au scan programmé (12 h). Métadonnées en français si rien n'est choisi.
