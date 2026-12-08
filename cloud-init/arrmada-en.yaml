@@ -1,0 +1,87 @@
+#cloud-config
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# ArrMada — fully automatic install at first boot (cloud-init)
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Where: a virtual machine at home (Proxmox: "Cloud-Init" tab or --cicustom; VirtualBox, Multipass,
+# virt-install --cloud-init…) with a "cloud" image of Debian 13 (recommended) or Ubuntu 26.04.
+# ArrMada is made for the home: it opens nothing to the Internet.
+#
+# How: fill in the lines marked ✏️, then give this file as "user data" at first boot. The machine installs ArrMada
+# on its own (20 minutes to 1 hour depending on the connection), without a single question.
+#   Follow the install:   journalctl -fu arrmada-premier-demarrage   (or /var/log/arrmada-premier-demarrage.log)
+#   At the end: home page at http://<machine name>.local; the captain's password is made up by the script, shown at
+#   the end of the log above and in the banner of the home page.
+#
+# Settings: the same keys as the "Settings" page (full list at the top of Projet_ArrMada_deploy-stack.sh).
+# Anything not written here takes its default value, and can be changed later on the Settings page.
+#
+# ⚠️ This file holds passwords (VPN, Tailscale). The tool that receives it keeps it: Proxmox in its "snippets"
+# files, the machine in /var/lib/cloud (readable by root only). Do not publish it.
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+# ✏️ Machine name: used as its address (jollyroger01.local) and internal domain (*.jollyroger01.home).
+hostname: jollyroger01
+# ✏️ Time zone: it also sets the country of the presets (movies, radios, channels…).
+timezone: Europe/London
+
+# ✏️ SSH key to log into the machine (optional but recommended; one "ssh-ed25519 AAAA…" line).
+# ssh_authorized_keys:
+#   - ssh-ed25519 AAAA... me@my-computer
+
+write_files:
+  # ArrMada settings: the same file as the Settings page (one KEY=value line, no quotes).
+  - path: /etc/arrmada/reglages.conf
+    owner: root:root
+    permissions: "0600"
+    content: |
+      # ✏️ Language of the presets: en or fr
+      LANGUE=en
+      # ✏️ Downloads (movies, series… through a VPN). false = copyleft mode only, no VPN.
+      TELECHARGEMENTS=true
+      # ✏️ VPN for the downloads (required if TELECHARGEMENTS=true): private internet access, protonvpn,
+      #    surfshark, nordvpn, expressvpn, windscribe… The provider's OpenVPN credentials (PIA: p1234567).
+      VPN_PROVIDER=private internet access
+      VPN_USER=
+      VPN_PASSWORD=
+      # ✏️ First names of the family (one account each), separated by spaces. Empty = the captain alone.
+      FAMILLE_MEMBRES=
+      # ✏️ Remote access away from home (optional): Tailscale auth key (tskey-auth-…).
+      TAILSCALE_AUTHKEY=
+
+  # Automatic system updates sometimes hold apt at first boot: wait instead of failing.
+  - path: /etc/apt/apt.conf.d/90arrmada-attente
+    permissions: "0644"
+    content: |
+      DPkg::Lock::Timeout "1200";
+
+  # The first-boot program: downloads the latest ArrMada, checks its fingerprint, installs it.
+  - path: /usr/local/sbin/arrmada-premier-demarrage
+    permissions: "0700"
+    content: |
+      #!/bin/bash
+      # Written by cloud-init (arrmada-en.yaml). Safe to run again: the ArrMada script picks up where it was.
+      set -euo pipefail
+      exec > >(tee -a /var/log/arrmada-premier-demarrage.log) 2>&1
+      export DEBIAN_FRONTEND=noninteractive TERM=dumb
+      DEPOT=https://github.com/d3fqon/ArrMada/releases/latest/download
+      echo "=== ArrMada: first boot, $(date) ==="
+      # Account that runs the services: number 1000 ("debian", "ubuntu"… depending on the image), created if missing.
+      getent passwd 1000 >/dev/null || useradd -m -u 1000 -s /bin/bash captain
+      command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget ca-certificates; }
+      t=$(mktemp -d)
+      for try in 1 2 3 4 5 6; do
+        wget -q -O "$t/ArrMada.tar.gz" "$DEPOT/ArrMada.tar.gz" \
+          && wget -q -O "$t/ArrMada.tar.gz.sha256" "$DEPOT/ArrMada.tar.gz.sha256" && break
+        echo "Download failed (try ${try}/6), trying again in 30 s..."; sleep 30
+      done
+      [[ -s "$t/ArrMada.tar.gz" ]] || { echo "Download failed (network?): nothing installed. Run again: systemctl start arrmada-premier-demarrage"; exit 1; }
+      ( cd "$t" && sha256sum -c --quiet ArrMada.tar.gz.sha256 ) || { echo "Wrong fingerprint: archive rejected, nothing installed."; exit 1; }
+      tar xzf "$t/ArrMada.tar.gz" -C /opt
+      rm -rf "$t"
+      ARRMADA_ASSISTANT=non bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
+      echo "=== ArrMada: install finished, $(date) ==="
+
+# Run apart (systemd service): the install is long and restarts the container network; cloud-init itself ends
+# right away and the machine stays usable.
+runcmd:
+  - [systemd-run, --unit=arrmada-premier-demarrage, --description=ArrMada automatic install, /usr/local/sbin/arrmada-premier-demarrage]

@@ -118,6 +118,8 @@ Le script affiche alors l'adresse d'un **assistant** à ouvrir depuis n'importe 
 
 **Mises à jour** : quand une nouvelle version sort, la page Réglages (carte 🩺 Santé du navire) propose un bouton **Mettre à jour**. Le serveur fait une sauvegarde, télécharge la version en vérifiant son empreinte, l'installe, et revient tout seul à l'ancienne si quelque chose échoue (manuel du capitaine, 5.2).
 
+**Installation 100 % automatique (cloud-init)** : pour une machine virtuelle (Proxmox, VirtualBox, Multipass…), le fichier [`cloud-init/arrmada.yaml`](cloud-init/arrmada.yaml) fait tout au premier démarrage, sans assistant ni question. On y remplit quelques lignes (nom de la machine, VPN, prénoms de la famille), on le donne comme « user data », et la machine télécharge la dernière version, vérifie son empreinte et s'installe seule. Les autres réglages se changent ensuite sur la page Réglages.
+
 > 💡 Pour installer à la main : télécharger `ArrMada.tar.gz` et `SHA256SUMS` sur la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest), vérifier l'archive avec `sha256sum -c SHA256SUMS --ignore-missing` (réponse attendue : `ArrMada.tar.gz: OK`), la décompresser sur le serveur et lancer `bash Projet_ArrMada_deploy-stack.sh` en root, depuis le dossier obtenu.
 
 ## 📖 Les manuels

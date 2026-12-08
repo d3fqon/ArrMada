@@ -17,5 +17,6 @@
 !/ArrMada_Documentation_images/
 !/ArrMada_Documentation_fonts/
 !/ArrMada_Documentation_outils/
+!/cloud-init/
 __pycache__/
 *.pyc

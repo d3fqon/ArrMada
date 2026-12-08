@@ -6460,6 +6460,9 @@ SECOURS_CMD="" SECOURS_PORTS="" SECOURS_LABELS=""
 while IFS='|' read -r _ _ _ _ _ _url _; do
   [[ "$_url" =~ ^https?://([a-z0-9-]+)\.${SSO_DOMAIN//./\\.}(/.*)?$ ]] || continue
   _n=${BASH_REMATCH[1]}; _p=${SECOURS_PORT[$_n]:-}; [[ -n "$_p" ]] || continue
+  # Plusieurs cartes vers la même appli (Réglages, Bilan et Disques : reglages.<domaine>) : un seul lien de secours,
+  # sinon le point d'entrée et le port de Traefik seraient déclarés plusieurs fois.
+  [[ -n "${SECOURS_URL[$_n]:-}" ]] && continue
   SECOURS_URL[$_n]="http://${NODE_IP}:${_p}${BASH_REMATCH[2]}"; SECOURS_NORMAL[$_n]=$_url
   [[ "$_n" == jellyfin || "$_n" == plex ]] && continue   # Jellyfin, Plex : déjà joignables directement (ports 8096, 32400)
   case "${SECOURS_MODE[$_n]:-admin}" in
@@ -16545,13 +16548,16 @@ final_check() {
   else
     warn "  Traefik + SSO : routes en échec (attendu 302 vers auth.${SSO_DOMAIN}) : ${bad_routes[*]}. Diagnostic : su - ${TARGET_USER} -c 'XDG_RUNTIME_DIR=/run/user/${TARGET_UID} podman logs --tail 20 traefik'"; bad=1
   fi
-  # https:// -> http:// (port 443 de Traefik) : attendu = 302 vers la même adresse en http://
-  read -r code redir < <(curl -sk -o /dev/null -m 10 -w '%{http_code} %{redirect_url}\n' \
-    --resolve "${NODE_NAME}.local:443:127.0.0.1" "https://${NODE_NAME}.local/" 2>/dev/null || echo "000")
-  if [[ "$code" == 30[27] && "$redir" == "http://${NODE_NAME}.local/"* ]]; then
-    log "  HTTPS : https://${NODE_NAME}.local renvoie bien vers http://${NODE_NAME}.local (Homer)."
-  else
-    warn "  HTTPS : https://${NODE_NAME}.local ne renvoie pas vers http:// (HTTP ${code} ${redir}) → podman logs traefik"; bad=1
+  # https:// -> http:// (port 443 de Traefik) : attendu = 302 vers la même adresse en http://. Seulement quand les
+  # adresses sont en http (SCHEMA=http, ArrMada) : une version servie en https n'a pas ce renvoi.
+  if [[ "$SCHEMA" == http ]]; then
+    read -r code redir < <(curl -sk -o /dev/null -m 10 -w '%{http_code} %{redirect_url}\n' \
+      --resolve "${NODE_NAME}.local:443:127.0.0.1" "https://${NODE_NAME}.local/" 2>/dev/null || echo "000")
+    if [[ "$code" == 30[27] && "$redir" == "http://${NODE_NAME}.local/"* ]]; then
+      log "  HTTPS : https://${NODE_NAME}.local renvoie bien vers http://${NODE_NAME}.local (Homer)."
+    else
+      warn "  HTTPS : https://${NODE_NAME}.local ne renvoie pas vers http:// (HTTP ${code} ${redir}) → podman logs traefik"; bad=1
+    fi
   fi
   # Liens de secours : chaque port doit répondre par la page de l'appli (2xx/3xx) ou la fenêtre de connexion (401) ;
   # 404 = point d'entrée Traefik sans route, 000 = port fermé.

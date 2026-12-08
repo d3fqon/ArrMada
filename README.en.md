@@ -125,6 +125,8 @@ The script then shows the address of a **wizard** to open from any computer in t
 
 **Updates**: when a new version comes out, the settings page (🩺 Ship's health card) offers an **Update** button. The server makes a backup, downloads the version while checking its fingerprint, installs it, and goes back to the old one on its own if anything fails (captain's manual, 5.2).
 
+**Fully automatic install (cloud-init)**: for a virtual machine (Proxmox, VirtualBox, Multipass…), the file [`cloud-init/arrmada-en.yaml`](cloud-init/arrmada-en.yaml) does everything at first boot, with no wizard and no question. Fill in a few lines (machine name, VPN, family first names), give it as "user data", and the machine downloads the latest version, checks its fingerprint and installs itself. Every other setting can then be changed on the settings page.
+
 > 💡 To install by hand: download `ArrMada.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest), check the archive with `sha256sum -c SHA256SUMS --ignore-missing` (expected answer: `ArrMada.tar.gz: OK`), unpack it on the server and run `bash Projet_ArrMada_deploy-stack.sh` as root, from the unpacked folder.
 
 ## 📖 The manuals
