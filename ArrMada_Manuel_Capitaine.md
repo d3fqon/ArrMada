@@ -205,7 +205,7 @@ Tableau : Liste des services et de leurs adresses
 |---|---|---|
 | Homer | http://jollyrogerNN.local | Page d'accueil, état des services |
 | Authentik | http://auth.jollyrogerNN.home | Comptes et connexion unique |
-| Jellyfin | http://jellyfin.jollyrogerNN.home | Films, séries, TV en direct (Freebox) |
+| Jellyfin | http://jellyfin.jollyrogerNN.home | Films, séries, TV en direct (Freebox ou Internet) |
 | Seerr | http://seerr.jollyrogerNN.home | Demandes de films et de séries |
 | Navidrome | http://navidrome.jollyrogerNN.home | Musique et radios |
 | Plex *(facultatif)* | http://plex.jollyrogerNN.home | Films et séries, avec un compte plex.tv (4.7) |
@@ -668,10 +668,12 @@ Tableau : Réglages musique, profils et divers
 | *(non réglable)* | — | Radarr nomme les films en français (`Titre (année) - Bluray-1080p.mkv`) ; Sonarr range `Série (année)/Saison 01/Série - S01E05 - Titre.mkv`. Réglé une fois : un choix fait ensuite est gardé |
 | `NAVIDROME_RADIOS` | 13 radios (manuel de l'équipage, 6) | Radios de Navidrome, au format `Nom\|flux\|site\|logo` |
 | `INVIDIOUS_CHANNELS` | 8 chaînes (manuel de l'équipage, 8) | Chaînes YouTube suivies sur Invidious |
-| `LANGUE` | `fr` | Langue des préréglages : `fr` (foyer francophone) ou `en` (foyer anglophone). Voir ci-dessous |
+| `LANGUE` | `fr` | Langue des préréglages : `fr`, `en`, `de`, `es`, `it` ou `pt-BR`. Voir ci-dessous |
 | `PLEX` | `non` | Plex en plus de Jellyfin (`complement`) ou à sa place sur l'accueil (`remplace`). Voir ci-dessous |
 | `AIRSONIC` | `non` | Airsonic-Advanced en plus de Navidrome (`complement`) ou à sa place sur l'accueil (`remplace`). Voir ci-dessous |
 | `TV_FREEBOX` | `auto` | TV en direct dans Jellyfin si une Freebox est détectée |
+| `TV_INTERNET` | `auto` | TV en direct par Internet : `auto` = sans Freebox, `true` = en plus de la Freebox, `false` = jamais. Voir ci-dessous |
+| `TV_INTERNET_TIERS` | `true` | … y compris, en secours, les rediffusions par des tiers |
 | `BOUTON_ACCUEIL` | `true` | Languette « retour à l'accueil » au bord des pages des applis (manuel de l'équipage, 2), posée par un petit module local de Traefik (`pavillon`), sans JavaScript, sur les seules pages HTML. Jellyfin reçoit aussi un lien « Accueil ArrMada » dans son menu (`jellyfin/lien-accueil.sh`). `false` = pages d'origine |
 | `HOMER_LOGO` | `anime` | Logo de l'accueil : `anime` (pavillon au vent, image animée légère), `fixe`, ou `anime-svg` (plus net en grand, mais gourmand : à éviter sur un vieux PC ou une télé) |
 | `JELLYFIN_PROFILES` | `famille` | Profils Jellyfin sans mot de passe. Les comptes de la famille reçoivent une fois le logo ArrMada en image de profil (une photo choisie ensuite est gardée) |
@@ -699,7 +701,7 @@ Certains films et épisodes n'ont **aucun sous-titre**, nulle part : un vieux fi
 
 #### Langue des préréglages : le pavillon de l'équipage
 
-ArrMada est né en France et vise d'abord les foyers francophones : par défaut, tout est réglé pour la VF. Pour un équipage anglophone, le réglage `LANGUE` (page Réglages, rubrique Modes, ou première question de l'assistant, qui propose d'office l'anglais quand le navigateur est en anglais) bascule les préréglages :
+ArrMada est né en France et vise d'abord les foyers francophones : par défaut, tout est réglé pour la VF. Pour un autre équipage, le réglage `LANGUE` (page Réglages, rubrique Modes, ou première question de l'assistant, qui propose d'office la langue du navigateur) bascule les préréglages : `en` (anglais), `de` (allemand), `es` (espagnol), `it` (italien) ou `pt-BR` (portugais du Brésil).
 
 Tableau : Ce que change LANGUE=en
 
@@ -713,9 +715,33 @@ Tableau : Ce que change LANGUE=en
 | Sites de recherche | publics français et anglais | publics anglais |
 | Comptes et météo | profil « famille », `Profil1`…, météo de Paris | profil « family », `Profile1`…, météo masquée tant qu'aucune ville n'est choisie |
 
-Le **pays** (régions de Seerr et d'Invidious, fiches de Jellyfin) se déduit du fuseau horaire de la machine : Royaume-Uni, Irlande, Canada, Australie… en anglais, Belgique, Suisse ou Québec en français. Les pages d'ArrMada (accueil, Réglages, assistant) suivent toujours la langue du navigateur ; le journal du script et ses commandes restent en français.
+**Allemand, espagnol, italien, portugais du Brésil** : même logique que le français, transposée.
+
+Tableau : Ce que change LANGUE=de, es, it ou pt-BR
+
+| Domaine | Réglage |
+|---|---|
+| Films et séries | profil « ArrMada DE » (ES, IT, BR) : version doublée préférée, ou obligatoire (`VF_ONLY`), repérée dans le nom de la sortie (`GERMAN`, `CASTELLANO`/`LATINO`, `ITA`, `DUBLADO`/`DUAL`…) ; VO sous-titrée (`SUBBED`, `VOSE`, `SUB ITA`, `LEGENDADO`) refusée, sauf en secours pour les séries (profil « ArrMada VO »). Pas de `MULTi` : sur les sites publics, c'est presque toujours français + anglais |
+| Lecture et sous-titres | piste et sous-titres dans la langue (Jellyfin, Bazarr ; sites de sous-titres sans compte en plus : subf2m, et subtitulamostv en espagnol) |
+| Fiches et interfaces | Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, Calibre-Web, qBittorrent, Invidious dans la langue ; titres des dossiers de films dans la langue |
+| Radios | 9 radios allemandes (Deutschlandfunk, Bayern 3, 1LIVE…), 6 espagnoles (Cadena SER, LOS40…), 7 italiennes (Rai Radio 1 à 3, RTL 102.5…), 4 brésiliennes (Antena 1, CBN…) |
+| Sites de recherche | publics anglais et ceux de la langue |
+| Le reste | chaînes YouTube, auteurs et livres libres de la sélection anglaise ; profils `Familie`, `familia`, `famiglia`… |
+
+Le **pays** (régions de Seerr et d'Invidious, fiches de Jellyfin, chaînes de la TV par Internet) se déduit du fuseau horaire de la machine : Royaume-Uni, Irlande, Canada, Australie… en anglais, Belgique, Suisse ou Québec en français, Autriche ou Suisse en allemand, Mexique ou Argentine en espagnol, Portugal en portugais. Les pages d'ArrMada (accueil, Réglages, assistant) suivent la langue du navigateur : français, sinon anglais (pas encore de pages en allemand, espagnol, italien ni portugais) ; le journal du script et ses commandes restent en français.
 
 **À choisir à l'installation.** Changer de langue plus tard vaut pour les films demandés ensuite et pour les réglages que le script pose encore ; ce qui est déjà là (films, comptes, réglages faits à la main) garde sa langue.
+
+#### La TV en direct par Internet : la vigie sans Freebox
+
+Sans Freebox, Jellyfin reçoit quand même la TV (`TV_INTERNET`, automatique) : les **grandes chaînes gratuites du pays**, l'équivalent de la TNT, par Internet, avec leur logo et le programme (Guide). Le pays vient de la langue des préréglages et du fuseau horaire : France, Belgique, Suisse, Luxembourg, Québec, Canada, Allemagne, Autriche, Espagne, Italie, Brésil, Portugal, Irlande, États-Unis, Australie, Nouvelle-Zélande. Pas encore de chaînes pour le Royaume-Uni, ni pour l'Amérique latine hors Brésil.
+
+- **Une liste faite à la main par pays** : les chaînes payantes (Canal+, Ciné+, Disney…) n'y sont jamais, même si un flux circule.
+- **Les flux** viennent du recensement public **iptv-org**. Chaque matin, `tv-internet` essaie chacun ; une chaîne qui ne répond pas est laissée de côté jusqu'au lendemain.
+- **Flux officiels d'abord** : ceux des chaînes elles-mêmes (Arte, BFM TV, France 24, TV5Monde, ARD, ZDF, RTVE, Rai, Mediaset…) et de leurs distributeurs sous licence. Les grandes chaînes françaises (TF1, France 2, M6…) n'ont pas de flux officiel ouvert : leurs applis passent par des jetons. Elles ne viennent alors que par des **rediffusions par des tiers**, gardées en secours (`TV_INTERNET_TIERS`, réglage expert) : moins stables, et non autorisées par les chaînes. Désactivé, la France garde 6 à 9 chaînes.
+- **Le programme** : xmltvfr.fr en France, epgshare01 ailleurs, rapprochés par le nom des chaînes.
+
+Avec une Freebox, la TV de la box reste la meilleure (image de la box, aucun tiers) ; `TV_INTERNET=true` ajoute les chaînes d'Internet à côté.
 
 #### Plex et Airsonic : les corsaires en renfort
 
@@ -1358,6 +1384,7 @@ Tableau : Avaries : disques, NAS, livres, TV et vidéo (administrateur)
 | Dossier « Livres » : accès refusé | Identifiant `admin` (pas l'e-mail) et le mot de passe commun. Sous Windows, effacer l'ancien identifiant : `net use * /delete` dans une invite de commandes. |
 | Livre déposé mais absent de Calibre-Web | Format non reconnu, fichier abîmé, ou livre déjà présent. |
 | TV en direct absente (Freebox) | Option TV du forfait, ou « multiposte » désactivé dans Freebox OS. Puis relancer le script. |
+| TV par Internet : chaîne absente | Elle ne répondait pas ce matin (flux coupé, réservé à un autre pays) : retour automatique le lendemain si elle remarche. `journalctl -u tv-internet` ; relancer : `systemctl start tv-internet` |
 | Chaîne TV qui tourne dans le vide | Relancer le script. Trop de télés allumées : la box limite le nombre de chaînes en même temps. |
 | « Erreur de lecture » sur les films à convertir | Redémarrer le serveur. |
 
@@ -1461,6 +1488,7 @@ Tableau : Tâches programmées installées par le script
 | `prowlarr-entretien` | lundi, 5 h 30 | Liste des sites de recherche (4.13) |
 | `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-bilan`, `arrmada-navire` (root), `stack-maj-demande` | à la demande | Boutons de la page Réglages : appliquer, éteindre, éjecter, refaire le bilan, installer une mise à jour, mettre ArrMada à jour ou revenir en arrière |
 | `tv-freebox` (root) | en permanence | TV en direct, avec une Freebox |
+| `tv-internet` (root) | chaque matin, 5 h 20 | TV en direct par Internet : liste des chaînes, essais, guide |
 
 Les tâches sans mention « root » appartiennent à `user` : `systemctl --user list-timers` (en `user`) les liste.
 

@@ -84,7 +84,7 @@ ARRMADA_VERSION="1.1.0"
 REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
 [
  {"groupe": "Modes", "icone": "🧭", "resume": "langue, téléchargements, œuvres libres, version complète ou légère", "options": [
-  {"cle": "LANGUE", "type": "choix", "label": "Langue des préréglages", "choix": [["fr", "Français : VF, radios, auteurs et chaînes francophones"], ["en", "English : audio anglais ou VO, radios, auteurs et chaînes anglophones"]], "aide": "Choisie à l'installation, elle règle d'office la langue des films et séries cherchés, des sous-titres, des fiches (Jellyfin, Seerr, Radarr), des applis et la sélection de départ (radios, chaînes YouTube, auteurs, livres libres, sites de recherche). Les pages d'ArrMada suivent, elles, la langue du navigateur. La changer plus tard vaut pour les prochains films et réglages : ceux déjà là gardent les leurs."},
+  {"cle": "LANGUE", "type": "choix", "label": "Langue des préréglages", "choix": [["fr", "Français : VF, radios, auteurs et chaînes francophones"], ["en", "English : audio anglais ou VO, radios, auteurs et chaînes anglophones"], ["de", "Deutsch : version allemande, VO sous-titrée à défaut"], ["es", "Español : version espagnole, VO sous-titrée à défaut"], ["it", "Italiano : version italienne, VO sous-titrée à défaut"], ["pt-BR", "Português (Brasil) : version brésilienne, VO sous-titrée à défaut"]], "aide": "Choisie à l'installation, elle règle d'office la langue des films et séries cherchés, des sous-titres, des fiches (Jellyfin, Seerr, Radarr), des applis et la sélection de départ (radios, chaînes YouTube, auteurs, livres libres, sites de recherche). Les pages d'ArrMada suivent, elles, la langue du navigateur. La changer plus tard vaut pour les prochains films et réglages : ceux déjà là gardent les leurs."},
   {"cle": "TELECHARGEMENTS", "type": "bool", "label": "Téléchargements d'œuvres protégées (torrents, VPN obligatoire)", "aide": "Films, séries, musique et livres demandés ou suivis, téléchargés par torrents, toujours à travers un VPN payant. Cumulable avec les œuvres libres. Décoché : ni VPN ni torrents (Radarr, Sonarr, Lidarr, Bindery, Seerr, qBittorrent… retirés, leurs données gardées) ; restent vos propres fichiers, le NAS et les œuvres libres. ⚖️ Télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal : vous seul êtes responsable de ce que vous demandez."},
   {"cle": "AUTO_DOWNLOAD", "type": "bool", "label": "Téléchargements automatiques", "aide": "Films à succès du moment, discographies des artistes suivis et livres des auteurs suivis. Désactivé : seul ce qui est demandé dans Seerr arrive.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "LIGHT_MODE", "type": "choix", "label": "Version de la stack", "choix": [["auto", "Automatique (selon la mémoire)"], ["false", "Complète"], ["true", "Légère (vieux PC, 4 Go)"]], "aide": "La version légère retire Authentik, Invidious et Uptime Kuma (~940 Mo de mémoire en moins).", "expert": true},
@@ -106,9 +106,9 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  ]},
  {"groupe": "Films et séries", "icone": "🎬", "resume": "téléchargements automatiques, qualité, VF", "options": [
   {"cle": "QUALITY_ALLOW_1080P", "type": "choix", "label": "Qualité des téléchargements", "choix": [["sd", "Qualité DVD, 480p-576p (~0,7-1,5 Go par film ; 720p à défaut)"], ["false", "720p (~1,5-4 Go par film ; 1080p à défaut)"], ["true", "Jusqu'à 1080p (~4-10 Go par film)"], ["auto", "1080p si le disque fait 1 To ou plus"]], "aide": "Jamais de 4K ni de copie filmée au cinéma. La qualité DVD suffit sur une télé moyenne, une tablette ou un téléphone.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "VF_ONLY", "type": "bool", "label": "Versions françaises uniquement", "aide": "VFF, TRUEFRENCH, MULTi… ; la VOSTFR est refusée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}]},
+  {"cle": "VF_ONLY", "type": "bool", "label": "Versions doublées uniquement", "aide": "Dans la langue des préréglages : VFF, TRUEFRENCH, MULTi… en français (GERMAN, CASTELLANO, ITA, DUBLADO… dans les autres langues) ; la VO sous-titrée (VOSTFR…) est refusée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
   {"cle": "QUALITE_SECOURS_1080P", "type": "bool", "label": "1080p si introuvable dans la qualité choisie", "aide": "Dernier recours (~4-10 Go par film), remplacé ensuite par la qualité choisie si elle sort. Désactivé : on attend, quitte à ne jamais rien télécharger.", "si": [{"QUALITY_ALLOW_1080P": ["sd", "false"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "Une série demandée qui n'a toujours aucun épisode en VF passe en VO avec sous-titres français (Bazarr), au lieu d'attendre des mois ou des années. Dès que la VF sort, elle remplace la VO d'elle-même.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}]},
+  {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "Une série demandée qui n'a toujours aucun épisode en VF (ou doublé dans la langue des préréglages) passe en VO avec sous-titres dans cette langue (Bazarr), au lieu d'attendre des mois ou des années. Dès que la VF sort, elle remplace la VO d'elle-même.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
   {"cle": "SERIES_VO_JOURS", "type": "entier", "label": "… au bout de", "min": 1, "max": 365, "unite": "jours", "si": [{"TELECHARGEMENTS": ["true"], "SERIES_VO_SECOURS": ["true"]}], "expert": true},
   {"cle": "PREFER_HEVC", "lie": "QUALITY_ALLOW_1080P", "type": "bool", "label": "Préférer le HEVC (x265)", "aide": "~40 % de place en moins à qualité égale ; lu par tous les appareils récents.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "BLOCKBUSTERS_ENABLED", "type": "bool", "label": "Films à succès du moment", "aide": "Films populaires et très bien notés, ajoutés tout seuls. Désactivé : seulement les discographies et découvertes musicales.", "si": [{"AUTO_DOWNLOAD": ["true"], "TELECHARGEMENTS": ["true"]}]},
@@ -292,7 +292,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "FAMILLE_MEMBRES": {"label": "Personal accounts (Jellyfin and Navidrome)", "aide": "« Name:type » separated by spaces (adulte = adult, ado = teen, enfant = child). Adding a name creates an account; removing one deletes nothing."},
   "JELLYFIN_PROFILES": {"label": "Shared Jellyfin profiles, no password", "aide": "Clickable cards on the Jellyfin home screen, no password. Separated by spaces. Empty = none."},
   "JELLYFIN_MUSIC": {"label": "Music in Jellyfin too", "aide": "By default, music has its own app (Navidrome)."},
-  "LANGUE": {"label": "Language of the presets", "aide": "Chosen at installation, it sets the language of the movies and shows searched for, of subtitles, of metadata (Jellyfin, Seerr, Radarr), of the apps, and the starting selection (radios, YouTube channels, authors, free books, search sites). ArrMada's own pages follow the browser's language. Changing it later applies to the next movies and settings: those already there keep theirs.", "choix": {"fr": "Français: French audio, radios, authors and channels", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
+  "LANGUE": {"label": "Language of the presets", "aide": "Chosen at installation, it sets the language of the movies and shows searched for, of subtitles, of metadata (Jellyfin, Seerr, Radarr), of the apps, and the starting selection (radios, YouTube channels, authors, free books, search sites). ArrMada's own pages follow the browser's language. Changing it later applies to the next movies and settings: those already there keep theirs.", "choix": {"fr": "Français: French audio, radios, authors and channels", "de": "Deutsch: German dub, original with subtitles as a fallback", "es": "Español: Spanish dub, original with subtitles as a fallback", "it": "Italiano: Italian dub, original with subtitles as a fallback", "pt-BR": "Português (Brasil): Brazilian dub, original with subtitles as a fallback", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
   "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free software, no online account, profiles, parental control and Freebox TV set up for you. Plex is proprietary and needs a plex.tv account; hardware acceleration and playback away from home are paid (Plex Pass). Jellyfin stays installed behind the scenes (requests, disk clean-up). On the first visit to Plex: sign in to your plex.tv account and claim the server.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
   "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: lighter, more modern, lyrics, discoveries and radios set up for you. Airsonic-Advanced (classic interface, podcasts) is heavier (~400 MB) and evolves slowly. Navidrome stays installed behind the scenes (discoveries, disk clean-up).", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
   "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too."},
@@ -312,9 +312,9 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "QUOTA_MENAGE_SERIES": {"label": "Clean up TV shows over their share", "aide": "Disk full: shows never started (after the delay for never-watched movies), then seasons fully watched over a month ago, oldest first. The season is no longer monitored: it does not come back on its own. « classique » tag in Sonarr: never touched."},
   "QUOTA_MENAGE_MUSIQUE": {"label": "Clean up music over its share", "aide": "Disk full: albums never played in Navidrome (no profile), arrived over 90 days ago, never those of followed artists. The album is no longer monitored in Lidarr."},
   "QUALITY_ALLOW_1080P": {"label": "Download quality", "aide": "Never 4K nor camera recordings from theatres. DVD quality is enough on an average TV, a tablet or a phone.", "choix": {"sd": "DVD quality, 480p-576p (~0.7-1.5 GB per movie; 720p if not found)", "false": "720p (~1.5-4 GB per movie; 1080p if not found)", "true": "Up to 1080p (~4-10 GB per movie)", "auto": "1080p if the disk is 1 TB or more"}},
-  "VF_ONLY": {"label": "French versions only", "aide": "VFF, TRUEFRENCH, MULTi…; VOSTFR (original audio, French subtitles) is refused."},
+  "VF_ONLY": {"label": "Dubbed versions only", "aide": "In the presets language: GERMAN, CASTELLANO, ITA, DUBLADO, MULTi… (VFF, TRUEFRENCH in French); original audio with subtitles only (VOSTFR, VOSE, SUBBED…) is refused."},
   "QUALITE_SECOURS_1080P": {"label": "1080p if not found in the chosen quality", "aide": "Last resort (~4-10 GB per movie), later replaced by the chosen quality if it comes out. Off: wait, even if nothing is ever downloaded."},
-  "SERIES_VO_SECOURS": {"label": "TV shows: original audio with subtitles if the French dub is late", "aide": "A requested show that still has no episode in French switches to original audio with French subtitles (Bazarr), instead of waiting months or years. As soon as the French dub comes out, it replaces the original on its own."},
+  "SERIES_VO_SECOURS": {"label": "TV shows: original audio with subtitles if the dub is late", "aide": "A requested show that still has no episode dubbed in the presets language switches to original audio with subtitles in that language (Bazarr), instead of waiting months or years. As soon as the dub comes out, it replaces the original on its own."},
   "SERIES_VO_JOURS": {"label": "… after", "unite": "days"},
   "PREFER_HEVC": {"label": "Prefer HEVC (x265)", "aide": "~40 % less space at the same quality; plays on every recent device."},
   "BLOCKBUSTERS_ENABLED": {"label": "Popular movies of the moment", "aide": "Popular and highly rated movies, added on their own. Off: only discographies and music discoveries."},
@@ -457,27 +457,46 @@ fi
 # YouTube, auteurs suivis, livres libres (Projet Gutenberg) et sites de recherche anglophones. Les pages d'ArrMada
 # (accueil, Réglages, assistant) suivent la langue du navigateur dans les deux cas ; le journal du script reste en
 # français. Pays (Seerr, Invidious, fiches Jellyfin) : déduit du fuseau horaire de la machine.
-LANGUE="${LANGUE:-fr}"; [[ "$LANGUE" =~ ^(fr|en)$ ]] || LANGUE=fr
+LANGUE="${LANGUE:-fr}"; [[ "$LANGUE" =~ ^(fr|en|de|es|it|pt-BR)$ ]] || LANGUE=fr
 # Fuseau horaire : celui de la machine (réglé à l'installation de Debian), Europe/Paris à défaut.
 HOTE_TZ=$(timedatectl show -p Timezone --value 2>/dev/null) || HOTE_TZ=""
 [[ "$HOTE_TZ" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ ]] || HOTE_TZ=$(cat /etc/timezone 2>/dev/null) || HOTE_TZ=""
-[[ "$HOTE_TZ" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ && "$HOTE_TZ" != Etc/UTC ]] || HOTE_TZ=$([[ "$LANGUE" == en ]] && echo Europe/London || echo Europe/Paris)
-if [[ "$LANGUE" == en ]]; then
-  L_ISO2=en L_ISO3=eng L_ARR=1 L_RADARR_NOM=English   # codes de langue : ISO 639-1, 639-2 (Jellyfin), id *Arr
-  case "$HOTE_TZ" in
-    Europe/London|Europe/Belfast) L_PAYS=GB ;; Europe/Dublin) L_PAYS=IE ;; Australia/*) L_PAYS=AU ;;
-    Pacific/Auckland) L_PAYS=NZ ;; America/Toronto|America/Vancouver|America/Edmonton|America/Winnipeg|America/Halifax|America/St_Johns|America/Regina) L_PAYS=CA ;;
-    *) L_PAYS=US ;;
-  esac
-else
-  L_ISO2=fr L_ISO3=fre L_ARR=2 L_RADARR_NOM=French
-  case "$HOTE_TZ" in
-    Europe/Brussels) L_PAYS=BE ;; Europe/Zurich) L_PAYS=CH ;; Europe/Luxembourg) L_PAYS=LU ;;
-    America/Montreal|America/Toronto) L_PAYS=CA ;; *) L_PAYS=FR ;;
-  esac
-fi
+[[ "$HOTE_TZ" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ && "$HOTE_TZ" != Etc/UTC ]] || HOTE_TZ=$(case "$LANGUE" in en) echo Europe/London ;; de) echo Europe/Berlin ;; es) echo Europe/Madrid ;; it) echo Europe/Rome ;; pt-BR) echo America/Sao_Paulo ;; *) echo Europe/Paris ;; esac)
+# Codes de langue : ISO 639-1 (L_ISO2), 639-2/B (L_ISO3 : Jellyfin, Bindery), ids des *Arr (L_ARR : Radarr, L_ARR_S :
+# Sonarr ; ils ne diffèrent que pour le portugais du Brésil), nom dans Radarr, code Bazarr. Pays : celui du fuseau horaire.
+# L_VL / L_VOST : étiquettes des sorties doublées / sous-titrées dans la langue (formats personnalisés des *Arr ; le
+# français a les siens : VF, VFF, VFQ, VOSTFR…). L_ABR : abréviation du nom du profil (« ArrMada DE »).
+case "$LANGUE" in
+  en) L_ISO2=en L_ISO3=eng L_ARR=1 L_ARR_S=1 L_RADARR_NOM=English L_BAZARR=en
+      case "$HOTE_TZ" in
+        Europe/London|Europe/Belfast) L_PAYS=GB ;; Europe/Dublin) L_PAYS=IE ;; Australia/*) L_PAYS=AU ;;
+        Pacific/Auckland) L_PAYS=NZ ;; America/Toronto|America/Vancouver|America/Edmonton|America/Winnipeg|America/Halifax|America/St_Johns|America/Regina) L_PAYS=CA ;;
+        *) L_PAYS=US ;;
+      esac ;;
+  de) L_ISO2=de L_ISO3=ger L_ARR=4 L_ARR_S=4 L_RADARR_NOM=German L_BAZARR=de L_ABR=DE
+      L_VL='\bGERMAN\b|\bDEUTSCH\b|\bGER\b' L_VOST='\b(GERMAN[ ._-]?SUBBED|GER[ ._-]?SUB|SUBBED)\b'
+      case "$HOTE_TZ" in Europe/Vienna) L_PAYS=AT ;; Europe/Zurich) L_PAYS=CH ;; Europe/Luxembourg) L_PAYS=LU ;; *) L_PAYS=DE ;; esac ;;
+  es) L_ISO2=es L_ISO3=spa L_ARR=3 L_ARR_S=3 L_RADARR_NOM=Spanish L_BAZARR=es L_ABR=ES
+      L_VL='\bSPANISH\b|\bCASTELLANO\b|\bESPA(N|Ñ)OL\b|\bLATINO\b|\bSPA\b|\bESP\b' L_VOST='\b(VOSE|SUBTITULAD[OA]|SUBESP)\b'
+      case "$HOTE_TZ" in America/Mexico_City|America/Monterrey|America/Cancun|America/Tijuana) L_PAYS=MX ;; America/Argentina/*) L_PAYS=AR ;;
+        America/Bogota) L_PAYS=CO ;; America/Santiago) L_PAYS=CL ;; America/Lima) L_PAYS=PE ;; *) L_PAYS=ES ;; esac ;;
+  it) L_ISO2=it L_ISO3=ita L_ARR=5 L_ARR_S=5 L_RADARR_NOM=Italian L_BAZARR=it L_ABR=IT
+      L_VL='\bITA\b|\bITALIAN[O]?\b' L_VOST='\b(SUB[ ._-]?ITA|SUBITA)\b'
+      case "$HOTE_TZ" in Europe/Zurich) L_PAYS=CH ;; *) L_PAYS=IT ;; esac ;;
+  pt-BR) L_ISO2=pt L_ISO3=por L_ARR=30 L_ARR_S=33 L_RADARR_NOM="Portuguese (Brazil)" L_BAZARR=pb L_ABR=BR
+      L_VL='\bPT[ ._-]?BR\b|\bDUBLADO\b|\bDUAL\b|\bNACIONAL\b|\bPORTUGUESE\b' L_VOST='\b(LEGENDADO|LEG)\b'
+      case "$HOTE_TZ" in Europe/Lisbon|Atlantic/Madeira|Atlantic/Azores) L_PAYS=PT ;; *) L_PAYS=BR ;; esac ;;
+  *)  L_ISO2=fr L_ISO3=fre L_ARR=2 L_ARR_S=2 L_RADARR_NOM=French L_BAZARR=fr
+      case "$HOTE_TZ" in
+        Europe/Brussels) L_PAYS=BE ;; Europe/Zurich) L_PAYS=CH ;; Europe/Luxembourg) L_PAYS=LU ;;
+        America/Montreal|America/Toronto) L_PAYS=CA ;; *) L_PAYS=FR ;;
+      esac ;;
+esac
 L_LOCALE="${L_ISO2}-${L_PAYS}"
-case "$L_LOCALE" in fr-CA) J_CULTURE="fr-CA" ;; fr-*) J_CULTURE="fr" ;; en-US|en-CA) J_CULTURE="en-US" ;; *) J_CULTURE="en-GB" ;; esac   # langues de Jellyfin
+case "$L_LOCALE" in fr-CA) J_CULTURE="fr-CA" ;; fr-*) J_CULTURE="fr" ;; en-US|en-CA) J_CULTURE="en-US" ;; en-*) J_CULTURE="en-GB" ;;
+  pt-BR) J_CULTURE="pt-BR" ;; pt-*) J_CULTURE="pt" ;; *) J_CULTURE="$L_ISO2" ;; esac   # langues de Jellyfin
+# Variantes de code selon les applis : pt-BR, pt_BR (qBittorrent, Calibre-Web), pt (Navidrome)
+L_TIRET=$([[ "$LANGUE" == pt-BR ]] && echo pt-BR || echo "$L_ISO2"); L_SOULIGNE=${L_TIRET/-/_}
 # ── Interrupteurs principaux (surchargeables au lancement, ex. AUTO_DOWNLOAD=false DEMO_MODE=true ./Projet_ArrMada_deploy-stack.sh)
 # AUTO_DOWNLOAD : téléchargements automatiques, sans rien demander.
 #   true  = blockbusters du moment ajoutés seuls dans Radarr (réglages BLOCKBUSTERS_*) + discographies des artistes
@@ -849,7 +868,7 @@ ARR_PROFILE_ECONOME="ArrMada Économe"   # profil Radarr/Sonarr de QUOTA_ECONOME
 # Profils Jellyfin SANS mot de passe (cartes cliquables sur l'écran d'accueil,
 # zéro login). Plusieurs profils : séparés par des espaces. Le compte admin
 # (mot de passe = celui d'Authentik) est masqué de cet écran.
-JELLYFIN_PROFILES="${JELLYFIN_PROFILES-$([[ "$LANGUE" == en ]] && echo family || echo famille)}"
+JELLYFIN_PROFILES="${JELLYFIN_PROFILES-$(case "$LANGUE" in en) echo family ;; de) echo Familie ;; es) echo familia ;; it) echo famiglia ;; pt-BR) echo familia ;; *) echo famille ;; esac)}"
 # Comptes PERSONNELS de la famille (en plus du profil partagé ci-dessus) : chacun retrouve dans Jellyfin SON « Reprendre »,
 # ses favoris et ce qu'il a déjà vu, et dans Navidrome SA musique, ses playlists et ses favoris (sinon tout le monde
 # écoute sous le même compte). « Nom:type », séparés par des espaces ; type = adulte, ado ou enfant. Défaut : la famille
@@ -862,7 +881,8 @@ JELLYFIN_PROFILES="${JELLYFIN_PROFILES-$([[ "$LANGUE" == en ]] && echo family ||
 #   Le type ne sert qu'à leur conseiller la limite (ado : -12 ans ; enfant : tous publics à 9+).
 #   Navidrome : identifiant = mot de passe = nom en minuscules (profil1…) ; simple, c'est de la musique ; chacun peut le changer.
 #   Ces comptes n'apparaissent pas sur l'accueil Homer (seul le profil partagé y est rappelé) : voir la documentation.
-FAMILLE_MEMBRES="${FAMILLE_MEMBRES-$([[ "$LANGUE" == en ]] && echo "Profile1:adulte Profile2:adulte Profile3:ado Profile4:enfant" || echo "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant")}"
+_p=$(case "$LANGUE" in en) echo Profile ;; es|pt-BR) echo Perfil ;; it) echo Profilo ;; *) echo Profil ;; esac)   # Profil1… dans la langue
+FAMILLE_MEMBRES="${FAMILLE_MEMBRES-${_p}1:adulte ${_p}2:adulte ${_p}3:ado ${_p}4:enfant}"; unset _p
 # Bibliothèque « Musique » dans Jellyfin : désactivée par défaut, la musique a son appli dédiée (Navidrome, plus
 # pratique et compatible avec les applis Subsonic). true = Jellyfin montre aussi la musique (et Lidarr le prévient).
 JELLYFIN_MUSIC="${JELLYFIN_MUSIC:-false}"
@@ -890,7 +910,7 @@ AIRSONIC_ACTIF=false; [[ "$AIRSONIC" != non && "$LIGHT" != true ]] && AIRSONIC_A
 # Page Homer : ville de la météo (Open-Meteo, sans compte ; vide = pas de météo).
 # Le logo (cassette et os croisés, blanc sur noir façon Jolly Roger) est dessiné dans le script (SVG, section 4) :
 # aucun téléchargement. Il sert aussi de favicon et d'icône d'appli (téléphone, appli installée).
-WEATHER_CITY="${WEATHER_CITY-$([[ "$LANGUE" == en ]] || echo Paris)}"   # en : vide (météo masquée) tant qu'aucune ville n'est choisie
+WEATHER_CITY="${WEATHER_CITY-$([[ "$LANGUE" == fr ]] && echo Paris)}"   # hors fr : vide (météo masquée) tant qu'aucune ville n'est choisie
 
 # Qualité des téléchargements Radarr/Sonarr (profil "${ARR_PROFILE_NAME}", utilisé aussi par Seerr et les listes auto).
 # Jamais de 4K, Remux, image disque (DVD-R, BR-DISK) ni copie cinéma (CAM/TS).
@@ -912,6 +932,8 @@ ARR_PROFILE_NAME="ArrMada VF"
 # LANGUE=en : pas de VF à chercher. Profil « ArrMada » (qualité seule, toute langue), ni VF obligatoire, ni séries
 # repassées en VO (elles y sont déjà).
 [[ "$LANGUE" == en ]] && { VF_ONLY=false; SERIES_VO_SECOURS=false; ARR_PROFILE_NAME="ArrMada"; }
+# de, es, it, pt-BR : même logique que la VF (version doublée de préférence ou seule, VO sous-titrée en secours)
+[[ "$LANGUE" =~ ^(de|es|it|pt-BR)$ ]] && ARR_PROFILE_NAME="ArrMada ${L_ABR}"
 # HEVC (x265) préféré quand une version existe : ~40 % de place (et de temps de téléchargement) en moins qu'en H.264 à
 # qualité égale. Tous les téléphones, TV, applis Jellyfin et navigateurs (Chrome/Edge sous Windows, macOS, Android ;
 # Safari) de moins de ~8 ans le lisent directement. Exception : Chrome/Firefox sous Linux, où Jellyfin convertit (version
@@ -967,7 +989,7 @@ LIDARR_ARTISTS="${LIDARR_ARTISTS-}"
 #   grands classiques (plus de 300 œuvres chez OpenLibrary, rééditions et recueils compris : Hugo, Verne, Zola, Camus) :
 #   seulement les œuvres connues (profil Bindery « Classiques », beaucoup d'éditions), sinon des milliers de recherches.
 # LANGUE=en : les plus lus en anglais (contemporains, puis grands classiques).
-[[ "$LANGUE" == en ]] && BINDERY_AUTEURS="${BINDERY_AUTEURS-Stephen King|Agatha Christie|Colleen Hoover|Brandon Sanderson|Lee Child|John Grisham|James Patterson|Freida McFadden|Sally Rooney|Kazuo Ishiguro|Jane Austen|Charles Dickens|Mark Twain|Arthur Conan Doyle}"
+[[ "$LANGUE" != fr ]] && BINDERY_AUTEURS="${BINDERY_AUTEURS-Stephen King|Agatha Christie|Colleen Hoover|Brandon Sanderson|Lee Child|John Grisham|James Patterson|Freida McFadden|Sally Rooney|Kazuo Ishiguro|Jane Austen|Charles Dickens|Mark Twain|Arthur Conan Doyle}"
 BINDERY_AUTEURS="${BINDERY_AUTEURS-Guillaume Musso|Mélissa Da Costa|Michel Bussi|Virginie Grimaldi|Franck Thilliez|Joël Dicker|Marc Levy|Morgane Moncomble|Pierre Lemaitre|Victor Hugo|Jules Verne|Émile Zola|Albert Camus|Annie Ernaux}"
 # Qualité de la musique (Lidarr, profils « ArrMada FLAC » et « ArrMada MP3 ») :
 #   flac : sans perte, qualité CD (FLAC/ALAC 16 bits, ~300-400 Mo par album) ; un MP3 320 est pris en attendant, puis
@@ -1018,7 +1040,7 @@ NAVIDROME_RADIOS=(
   "Rire et Chansons – Sketches|https://streaming.nrjaudio.fm/ou8oqegk7oiu|https://www.rireetchansons.fr/webradios/mur-des-radios/rire-et-chansons-sketches|https://players.nrjaudio.fm/live-metadata/player/img/player-files/rire/logos/173x173/RIRE-WR-Sketches.jpg"
 )
 # LANGUE=en : radios anglophones (Royaume-Uni et États-Unis), flux MP3 officiels vérifiés.
-[[ "$LANGUE" == en ]] && NAVIDROME_RADIOS=(
+[[ "$LANGUE" != fr ]] && NAVIDROME_RADIOS=(
   "BBC World Service|https://stream.live.vc.bbcmedia.co.uk/bbc_world_service|https://www.bbc.co.uk/worldserviceradio"
   "NPR News|https://npr-ice.streamguys1.com/live.mp3|https://www.npr.org/"
   "WNYC 93.9 FM|https://fm939.wnyc.org/wnycfm|https://www.wnyc.org/"
@@ -1031,6 +1053,43 @@ NAVIDROME_RADIOS=(
   "Radio X|https://media-ice.musicradio.com/RadioXUKMP3|https://www.radiox.co.uk/"
   "LBC|https://media-ice.musicradio.com/LBCUKMP3|https://www.lbc.co.uk/"
 )
+# LANGUE=de, es, it, pt-BR : radios du pays de la langue (flux officiels vérifiés le 8 décembre 2026 : réponse 200, audio).
+case "$LANGUE" in
+  de) NAVIDROME_RADIOS=(
+    "Deutschlandfunk|https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3|https://www.deutschlandfunk.de/"
+    "Deutschlandfunk Kultur|https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3|https://www.deutschlandfunkkultur.de/"
+    "Deutschlandfunk Nova|https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3|https://www.deutschlandfunknova.de/"
+    "Bayern 3|https://dispatcher.rndfnk.com/br/br3/live/mp3/mid|https://www.bayern3.de/"
+    "SWR3|https://liveradio.swr.de/sw282p3/swr3/play.mp3|https://www.swr3.de/"
+    "1LIVE|https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3|https://www1.wdr.de/radio/1live/"
+    "WDR 2|https://wdr-wdr2-rheinland.icecastssl.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3|https://www1.wdr.de/radio/wdr2/"
+    "radioeins|https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid|https://www.radioeins.de/"
+    "BR-Klassik|https://dispatcher.rndfnk.com/br/brklassik/live/mp3/mid|https://www.br-klassik.de/"
+  ) ;;
+  es) NAVIDROME_RADIOS=(
+    "Cadena SER|https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASER.mp3|https://cadenaser.com/"
+    "LOS40|https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3|https://los40.com/"
+    "LOS40 Classic|https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3|https://los40.com/"
+    "Cadena Dial|https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL.mp3|https://www.cadenadial.com/"
+    "Cadena 100|https://cadena100-cope-rrcast.flumotion.com/cope/cadena100.mp3|https://www.cadena100.es/"
+    "Rock FM|https://rockfm-cope-rrcast.flumotion.com/cope/rockfm.mp3|https://www.rockfm.fm/"
+  ) ;;
+  it) NAVIDROME_RADIOS=(
+    "Rai Radio 1|https://icestreaming.rai.it/1.mp3|https://www.raiplaysound.it/radio1"
+    "Rai Radio 2|https://icestreaming.rai.it/2.mp3|https://www.raiplaysound.it/radio2"
+    "Rai Radio 3|https://icestreaming.rai.it/3.mp3|https://www.raiplaysound.it/radio3"
+    "RTL 102.5|https://streamingv2.shoutcast.com/rtl-1025|https://www.rtl.it/"
+    "Radio 105|https://icy.unitedradio.it/Radio105.mp3|https://www.105.net/"
+    "Virgin Radio|https://icy.unitedradio.it/Virgin.mp3|https://www.virginradio.it/"
+    "Radio Monte Carlo|https://icy.unitedradio.it/RMC.mp3|https://www.radiomontecarlo.net/"
+  ) ;;
+  pt-BR) NAVIDROME_RADIOS=(
+    "Antena 1|https://antenaone.crossradio.com.br/stream/1|https://www.antena1.com.br/"
+    "Nova Brasil FM|https://playerservices.streamtheworld.com/api/livestream-redirect/NOVABRASIL_SPAAC.aac|https://novabrasilfm.com.br/"
+    "CBN São Paulo|https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SPAAC.aac|https://cbn.globo.com/"
+    "Rádio Globo|https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_GLOBO_RJAAC.aac|https://radioglobo.globo.com/"
+  ) ;;
+esac
 # Chaînes YouTube suivies par le compte « admin » d'Invidious (créé par le script, même mot de passe qu'Authentik) :
 # leur dernière vidéo s'affiche sur la page d'accueil d'Invidious (« Populaire ») pour tout le monde, connecté ou non.
 # Identifiant de chaîne (UC…, visible dans l'adresse de la chaîne sur Invidious) ; vide = aucune. Les abonnements
@@ -1046,7 +1105,7 @@ INVIDIOUS_CHANNELS=(
   UC1-myiFo9wGsPCcuEjNds_A   # Les Guignols - CANAL+
 )
 # LANGUE=en : chaînes anglophones (sciences, découvertes), et les mêmes groupes de metal, qui chantent en anglais.
-[[ "$LANGUE" == en ]] && INVIDIOUS_CHANNELS=(
+[[ "$LANGUE" != fr ]] && INVIDIOUS_CHANNELS=(
   UCaisXKBdNOYqGr2qOXCLchQ   # Iron Maiden
   UCL25rDdQtKGs2r7a9rbuNYg   # Powerwolf
   UCT9amsV69EwvjpTDLVqyewg   # Alestorm
@@ -1092,7 +1151,7 @@ PROWLARR_MAX_JOURS_ECHEC=14
 # automatique (prowlarr-filtre.jq) les écarte ou s'ils échouent au test d'ajout, et jamais retirés par l'entretien.
 # Les sites derrière Cloudflare (EZTV…) passent par FlareSolverr (conteneur flaresolverr, réseau du VPN). 1337x n'y
 # est pas : il refuse les adresses des VPN (403), même avec FlareSolverr. ext.to et OxTorrent n'ont plus de définition dans Prowlarr (ni dans Jackett) : impossible de les ajouter.
-PROWLARR_SITES_VOULUS="${PROWLARR_SITES_VOULUS-EZTV,LimeTorrents,YTS,$([[ "$LANGUE" == en ]] && echo "The Pirate Bay" || echo Torrent9)}"
+PROWLARR_SITES_VOULUS="${PROWLARR_SITES_VOULUS-EZTV,LimeTorrents,YTS,$([[ "$LANGUE" == fr ]] && echo Torrent9 || echo "The Pirate Bay")}"
 # Trackers à compte, ajoutés seulement si remplis : C411 (privé, français, sur invitation : clé API sur
 # c411.org > Intégrations API) et RuTracker.org (compte gratuit, site russe).
 C411_API_KEY="${C411_API_KEY-}"
@@ -1326,7 +1385,7 @@ if [[ "$DL" == true ]]; then
   [[ "$CROSS_SEED" == true || ( "$CROSS_SEED" == auto && "$_prive" == true ) ]] && CROSS_SEED_ACTIF=true
   [[ "$FREELEECH" == true || ( "$FREELEECH" == auto && "$_prive" == true ) ]] && FREELEECH_ACTIF=true
 fi
-ARR_PROFILE_VO="${ARR_PROFILE_NAME/ VF/} VO"   # « ArrMada VO »
+ARR_PROFILE_VO="ArrMada VO"
 # Préflight : identifiants du VPN. Sans eux, le VPN échoue en boucle et rien ne se télécharge.
 # Un .ovpn perso SANS "auth-user-pass" s'authentifie par certificat (cas KeepSolid) : identifiants VPN inutiles.
 _vpn_needs_login=1
@@ -1999,7 +2058,7 @@ const LANGUES = [["fr", "Français"], ["en", "English"]];
 let LANGUE = (() => {
   const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
-  return /^en/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "en" : "fr";
+  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
 const en = () => LANGUE === "en";
 // Textes fixes de l'assistant en anglais (clé : le texte français)
@@ -2460,7 +2519,10 @@ function attendre() {
   traduireSchema();
   S.cles.forEach(k => vals[k] = (S.valeurs[k] || {}).v ?? "");
   // Langue des préréglages jamais choisie : celle du navigateur (anglais -> préréglages anglais)
-  if ((S.valeurs.LANGUE || {}).defaut) vals.LANGUE = en() ? "en" : "fr";
+  if ((S.valeurs.LANGUE || {}).defaut) {   // jamais choisie : celle du navigateur, si ArrMada la connaît
+    const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+    vals.LANGUE = nav.startsWith("pt-br") || nav === "pt" ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || (en() ? "en" : "fr"));
+  }
   // Comptes : valeurs du script gardées pour le retour en arrière d'un interrupteur
   DEFAUT = {JELLYFIN_PROFILES: vals.JELLYFIN_PROFILES, FAMILLE_MEMBRES: vals.FAMILLE_MEMBRES};
   vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
@@ -3460,7 +3522,7 @@ const LANGUES = [["fr", "Français"], ["en", "English"]];
 const LANGUE = (() => {
   const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
-  return /^en/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "en" : "fr";
+  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
 const EN = LANGUE === "en";
 const L = (fr, en) => EN ? en : fr;
@@ -3812,7 +3874,7 @@ const LANGUES = [["fr", "Français"], ["en", "English"]];
 const LANGUE = (() => {
   const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
-  return /^en/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "en" : "fr";
+  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
 const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "⏻ Demande d'extinction envoyée…": "⏻ Shutdown request sent…", "⏻ Serveur": "⏻ Server", "⏻ Éteindre": "⏻ Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques USB d'abord": "USB disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
 const t = s => (UI[LANGUE] && UI[LANGUE][s]) || s;
@@ -6126,7 +6188,7 @@ WebUI\AuthSubnetWhitelistEnabled=true
 WebUI\AuthSubnetWhitelist=${LAN_SUBNET}, ${COMPOSE_SUBNET}, 127.0.0.1/32
 WebUI\LocalHostAuth=false
 Downloads\SavePath=/data/downloads
-General\Locale=${L_ISO2}
+General\Locale=${L_SOULIGNE}
 
 [BitTorrent]
 Session\GlobalMaxRatio=1
@@ -6368,7 +6430,7 @@ ICOEOF
 fi
 cat > "${BASE_DIR}/homer/manifest.json" <<EOF
 {"name":"${DISPLAY_NAME}","short_name":"${PROJECT_NAME}","description":"Serveur multimédia","start_url":"../","scope":"../",
- "display":"standalone","background_color":"#000000","theme_color":"#000000","lang":"${L_ISO2}",
+ "display":"standalone","background_color":"#000000","theme_color":"#000000","lang":"${L_TIRET}",
  "icons":[{"src":"./icons/pwa-192x192.png","sizes":"192x192","type":"image/png"},
           {"src":"./icons/pwa-512x512.png","sizes":"512x512","type":"image/png"},
           {"src":"./icons/logo.svg","sizes":"any","type":"image/svg+xml"}]}
@@ -6789,7 +6851,11 @@ elif [[ "$ARR_ALLOW_1080P" == true ]]; then ARR_QUALITE_TXT="720p à 1080p"; els
 [[ "$ARR_SD" != true && "$ARR_ALLOW_1080P" != true && "$ARR_SECOURS" != true ]] && ARR_QUALITE_TXT+=" uniquement"
 _mq() { [[ "$1" == flac ]] && echo "en FLAC, qualité CD (un MP3 en attendant)" || echo "en MP3 de bonne qualité"; }
 AIDE_MUSIQUE="Les artistes suivis arrivent $(_mq "$MUSIQUE_QUALITE_SUIVIS"), les autres $(_mq "$MUSIQUE_QUALITE_AUTRES"). Les vidéos YouTube passées en musique par MeTube y sont aussi"
-if [[ "$VF_ONLY" == true ]]; then AIDE_LANGUE="en version française uniquement"; else AIDE_LANGUE="en version française de préférence, sinon en version originale"; fi
+_adj=$(case "$LANGUE" in de) echo allemande ;; es) echo espagnole ;; it) echo italienne ;; pt-BR) echo brésilienne ;; *) echo française ;; esac)
+if [[ "$LANGUE" == en ]]; then AIDE_LANGUE="en version originale"
+elif [[ "$VF_ONLY" == true ]]; then AIDE_LANGUE="en version ${_adj} uniquement (un film pas encore traduit attend sa version ${_adj})"
+else AIDE_LANGUE="en version ${_adj} de préférence, sinon en version originale (un film pas encore traduit attend sa version ${_adj})"; fi
+unset _adj
 if [[ "$BLOCKBUSTERS_ENABLED" == true ]]; then
   AIDE_BLOCKBUSTERS="Les gros succès du moment arrivent tout seuls dès leur sortie en VOD ; les autres films se demandent dans Seerr"
 else
@@ -6893,7 +6959,7 @@ ${AIDE_LIVRES}
         subtitle: "Automatiques le dimanche vers 4 h : courte coupure possible"
 ${AIDE_SOUSTITRES}      - name: "Les films sur le serveur"
         icon: "fas fa-film"
-        subtitle: "En ${AIDE_QUALITE}, ${AIDE_LANGUE} (un film pas encore traduit attend sa version française). ${AIDE_BLOCKBUSTERS}. ${AIDE_MENAGE}."
+        subtitle: "En ${AIDE_QUALITE}, ${AIDE_LANGUE}. ${AIDE_BLOCKBUSTERS}. ${AIDE_MENAGE}."
       - name: "La musique sur le serveur"
         icon: "fas fa-music"
         subtitle: "${AIDE_MUSIQUE}"
@@ -7053,6 +7119,15 @@ T.update({
  '"En qualité DVD (720p quand il n\'existe rien d\'autre': '"In DVD quality (720p when nothing else exists', ', 1080p en dernier recours': ', 1080p as a last resort',
  ', en version française uniquement (un film pas encore traduit attend sa version française)': ', French version only (a movie not yet dubbed waits for its French version)',
  ', en version française de préférence, sinon en version originale (un film pas encore traduit attend sa version française)': ', French version preferred, otherwise the original version',
+ ', en version allemande uniquement (un film pas encore traduit attend sa version allemande)': ', German version only (a movie not yet dubbed waits for its German version)',
+ ', en version allemande de préférence, sinon en version originale (un film pas encore traduit attend sa version allemande)': ', German version preferred, otherwise the original version',
+ ', en version espagnole uniquement (un film pas encore traduit attend sa version espagnole)': ', Spanish version only (a movie not yet dubbed waits for its Spanish version)',
+ ', en version espagnole de préférence, sinon en version originale (un film pas encore traduit attend sa version espagnole)': ', Spanish version preferred, otherwise the original version',
+ ', en version italienne uniquement (un film pas encore traduit attend sa version italienne)': ', Italian version only (a movie not yet dubbed waits for its Italian version)',
+ ', en version italienne de préférence, sinon en version originale (un film pas encore traduit attend sa version italienne)': ', Italian version preferred, otherwise the original version',
+ ', en version brésilienne uniquement (un film pas encore traduit attend sa version brésilienne)': ', Brazilian Portuguese version only (a movie not yet dubbed waits for its Brazilian Portuguese version)',
+ ', en version brésilienne de préférence, sinon en version originale (un film pas encore traduit attend sa version brésilienne)': ', Brazilian Portuguese version preferred, otherwise the original version',
+ ', en version originale': ', in the original version',
  'Les gros succès du moment arrivent tout seuls dès leur sortie en VOD ; les autres films se demandent dans Seerr': 'Current blockbusters arrive on their own as soon as they are out on VOD; other movies are requested in Seerr',
  'Seuls les films demandés dans Seerr sont téléchargés': 'Only movies requested in Seerr are downloaded',
  'Pour garder de la place, le serveur supprime tout seul': 'To save space, the server deletes on its own',
@@ -8044,8 +8119,8 @@ services:
       traefik.http.middlewares.vpn-erreur.errors.service: homer
       traefik.http.middlewares.vpn-erreur.errors.query: /assets/indisponible.html
       # Accueil en anglais : mêmes adresses, fichiers -en servis quand le cookie arrmada_lang=en, ou, sans choix fait,
-      # quand le navigateur préfère l'anglais (en-tête Accept-Language). Les deux versions ne sont jamais gardées en cache.
-      traefik.http.routers.homer-en.rule: (PathRegexp(`^/assets/(config|admin|aide)\.yml$$`) || Path(`/assets/status.json`) || Path(`/assets/soutien.html`) || Path(`/assets/langue.txt`)) && (HeaderRegexp(`Cookie`, `arrmada_lang=en`) || (HeaderRegexp(`Accept-Language`, `^en`) && !HeaderRegexp(`Cookie`, `arrmada_lang=fr`)))
+      # quand le navigateur ne préfère pas le français (en-tête Accept-Language : de, es… ont l'anglais). Les deux versions ne sont jamais gardées en cache.
+      traefik.http.routers.homer-en.rule: (PathRegexp(`^/assets/(config|admin|aide)\.yml$$`) || Path(`/assets/status.json`) || Path(`/assets/soutien.html`) || Path(`/assets/langue.txt`)) && (HeaderRegexp(`Cookie`, `arrmada_lang=en`) || (!HeaderRegexp(`Accept-Language`, `^fr`) && !HeaderRegexp(`Cookie`, `arrmada_lang=fr`)))
       traefik.http.routers.homer-en.priority: "4"
       traefik.http.routers.homer-en.entrypoints: web
       traefik.http.routers.homer-en.service: homer
@@ -8289,7 +8364,7 @@ __PLEX_DRI__
         statistics_enabled: false
         registration_enabled: ${INVIDIOUS_INSCRIPTIONS}
         default_user_preferences:
-          locale: ${L_ISO2}
+          locale: ${L_TIRET}
           region: ${L_PAYS}
           quality: dash
           quality_dash: auto
@@ -10786,9 +10861,9 @@ cat > "${BASE_DIR}/scripts/prowlarr-filtre.jq" <<'JQ'
     | select(((.name // "") + " " + (.description // "")) | test("porn|xxx|adult|hentai|jav|sex|erotic|anime|manga|chinese|russian|japan|horriblesubs|nyaa"; "i") | not)
     | select(any(.capabilities.categories[]?.name; test("anime"; "i")) | not)
 JQ
-# Langue des sites retenus : français et anglais (LANGUE=fr : beaucoup de VF sur les sites anglais aussi, en MULTi),
-# ou anglais seul (LANGUE=en)
-sed -i "s/__LANGUES__/$([[ "$LANGUE" == en ]] && echo en || echo 'en|fr')/" "${BASE_DIR}/scripts/prowlarr-filtre.jq"
+# Langue des sites retenus : la langue des préréglages et l'anglais (beaucoup de versions doublées sur les sites
+# anglais aussi, en MULTi), ou anglais seul (LANGUE=en)
+sed -i "s/__LANGUES__/$([[ "$LANGUE" == en ]] && echo en || echo "en|${L_ISO2}")/" "${BASE_DIR}/scripts/prowlarr-filtre.jq"
 cat > "${BASE_DIR}/scripts/prowlarr-entretien.sh" <<'PROWLARRSCRIPT'
 #!/usr/bin/env bash
 # Généré par __SCRIPT__ : entretien hebdomadaire de la liste d'indexeurs Prowlarr. Lancé par prowlarr-entretien.timer ;
@@ -14291,8 +14366,8 @@ arr_rangement() {
     || warn "Radarr : infos des films non passées en ${L_RADARR_NOM} (${API_ERR:-langue introuvable})."
   j=$(curl -sf -m 15 -H "X-Api-Key: ${RADARR_API_KEY}" "${R}/config/naming") || { warn "Radarr : nommage illisible — fichiers non renommés."; return 0; }
   api_call PUT "${R}/config/naming/$(jq -r '.id' <<<"$j")" "$RADARR_API_KEY" "$(jq -c '.renameMovies = true
-      | .movieFolderFormat = "{Movie Title:FR} ({Release Year})"
-      | .standardMovieFormat = "{Movie Title:FR} ({Release Year}) - {Quality Title}"' <<<"$j")" \
+      | .movieFolderFormat = "{Movie Title:\($l)} ({Release Year})"
+      | .standardMovieFormat = "{Movie Title:\($l)} ({Release Year}) - {Quality Title}"' --arg l "${L_ISO2^^}" <<<"$j")" \
     || { warn "Radarr : renommage non activé (${API_ERR})."; return 0; }
   j=$(curl -sf -m 15 -H "X-Api-Key: ${SONARR_API_KEY}" "${S}/config/naming") || { warn "Sonarr : nommage illisible — épisodes non renommés."; return 0; }
   api_call PUT "${S}/config/naming/$(jq -r '.id' <<<"$j")" "$SONARR_API_KEY" "$(jq -c '.renameEpisodes = true
@@ -14826,7 +14901,7 @@ bindery_provision() {
   bset import.drop_folder /cwa-book-ingest
   out=$(curl -sf -m 10 -H "$H" "${B}/metadataprofile") || out="[]"
   id=$(jq -r '.[] | select(.allowedLanguages=="eng") | .id' <<<"$out" | head -1)
-  [[ -n "$id" ]] && { curl -sf -m 30 -X PUT -H "$H" -H "$CT" -d "$(jq -c --argjson i "$id" '.[] | select(.id==$i) | .allowedLanguages="fre,eng"' <<<"$out")" \
+  [[ -n "$id" ]] && { curl -sf -m 30 -X PUT -H "$H" -H "$CT" -d "$(jq -c --argjson i "$id" --arg l "$([[ "$L_ISO3" == eng ]] && echo eng || echo "${L_ISO3},eng")" '.[] | select(.id==$i) | .allowedLanguages=$l' <<<"$out")" \
     "${B}/metadataprofile/${id}" >/dev/null || ok=0; }
   [[ $(curl -sf -m 10 -H "$H" "${B}/rootfolder" | jq 'length' 2>/dev/null) == "0" ]] \
     && { curl -sf -m 30 -X POST -H "$H" -H "$CT" -d '{"path":"/books"}' "${B}/rootfolder" >/dev/null || ok=0; }
@@ -14909,8 +14984,8 @@ bindery_auteurs() {
     std=$(jq -r '(map(select(.name != "Classiques")) | .[0].id) // empty' <<<"$profils")
     cla=$(jq -r 'map(select(.name == "Classiques"))[0].id // empty' <<<"$profils")
     if [[ -z "$cla" ]] && printf '%s\n' "${trouves[@]}" | jq -e --argjson s "$seuil" 'select(.livres > $s)' >/dev/null; then
-      cla=$(curl -sf -m 30 -X POST -H "$H" -H "$CT" -d "$(jq -c --argjson m "$min_editions" \
-          '(map(select(.name != "Classiques"))[0] // {allowedLanguages:"fre,eng",unknownLanguageBehavior:"pass"})
+      cla=$(curl -sf -m 30 -X POST -H "$H" -H "$CT" -d "$(jq -c --argjson m "$min_editions" --arg l "$([[ "$L_ISO3" == eng ]] && echo eng || echo "${L_ISO3},eng")" \
+          '(map(select(.name != "Classiques"))[0] // {allowedLanguages:$l,unknownLanguageBehavior:"pass"})
            | del(.id, .createdAt) | .name="Classiques" | .minEditionCount=$m | .skipPartBooks=true' <<<"$profils")" \
           "${B}/metadataprofile" | jq -r '.id // empty') || cla=""
       [[ -n "$cla" ]] || warn "Bindery : profil « Classiques » non créé — les grands classiques seront suivis en entier."
@@ -14970,8 +15045,8 @@ calibreweb_provision() {
     "$AUTHENTIK_BOOTSTRAP_PASSWORD" 2>/dev/null) || hash=""
   [[ -n "$hash" ]] || { warn "Calibre-Web Automated : mot de passe admin non changé (admin123)."; return 0; }
   user_podman stop -t 30 calibreweb >/dev/null 2>&1 || true
-  sqlite3 "$db" "update user set password='${hash}', locale='${L_ISO2}' where name='admin'; update user set locale='${L_ISO2}' where name='Guest';
-                 update settings set config_default_locale='${L_ISO2}', config_uploading=1;" \
+  sqlite3 "$db" "update user set password='${hash}', locale='${L_SOULIGNE}' where name='admin'; update user set locale='${L_SOULIGNE}' where name='Guest';
+                 update settings set config_default_locale='${L_SOULIGNE}', config_uploading=1;" \
     || warn "Calibre-Web Automated : réglages non écrits."
   user_podman start calibreweb >/dev/null 2>&1 || warn "Calibre-Web Automated : redémarrage impossible."
   log "Calibre-Web Automated : bibliothèque prête, admin = mot de passe Authentik, interface en français."
@@ -15171,9 +15246,11 @@ arr_set_french_ui() {
   # Sonarr/Radarr/Lidarr : langue = id numérique (1 anglais, 2 français) ; Prowlarr : code texte ("en", "fr")
   case $(jq -r '.uiLanguage // 1' <<<"$ui") in 1|en) ;; *) return 0 ;; esac
   [[ "$LANGUE" == en ]] && return 0   # LANGUE=en : interface d'usine (anglais), dates comprises
-  api_call PUT "${base}/config/ui/$(jq -r '.id // 1' <<<"$ui")" "$key" "$(jq -c --arg l "$L_ISO2" --argjson n "$L_ARR" '.uiLanguage=(if (.uiLanguage|type)=="string" then $l else $n end) | .firstDayOfWeek=1
+  local n="$L_ARR"   # id de la langue : Sonarr numérote le portugais du Brésil autrement ; Lidarr : pas sûr, laissé en anglais
+  case "$port" in 8989) n="$L_ARR_S" ;; 8686) [[ "$LANGUE" == pt-BR ]] && return 0 ;; esac
+  api_call PUT "${base}/config/ui/$(jq -r '.id // 1' <<<"$ui")" "$key" "$(jq -c --arg l "$L_SOULIGNE" --argjson n "$n" '.uiLanguage=(if (.uiLanguage|type)=="string" then $l else $n end) | .firstDayOfWeek=1
       | .shortDateFormat="DD/MM/YYYY" | .longDateFormat="dddd D MMMM YYYY" | .timeFormat="HH:mm"' <<<"$ui")" \
-    || warn "${name}: interface non passée en français (${API_ERR})."
+    || warn "${name}: interface non passée en ${L_RADARR_NOM} (${API_ERR})."
   return 0
 }
 
@@ -15338,14 +15415,29 @@ arr_quality_vf_profile() {
   wait_for_port "$port" "$name" || return 0
   # Regex insensibles à la casse (Sonarr/Radarr). "VF" seul compte (VF, VFF, VFQ, VFI, VF2), comme MULTi (multi-pistes
   # avec VF sur les trackers FR) ; SUBFRENCH/VOSTFR ne contiennent pas "FRENCH" en mot entier.
-  vf=$(arr_cf_upsert "$base" "$key" '{"name":"VF","includeCustomFormatWhenRenaming":false,"specifications":[
-      {"name":"Langue française","implementation":"LanguageSpecification","negate":false,"required":false,"fields":[{"name":"value","value":2},{"name":"exceptLanguage","value":false}]},
-      {"name":"Titre VF","implementation":"ReleaseTitleSpecification","negate":false,"required":false,"fields":[{"name":"value","value":"\\b(TRUE)?FRENCH\\b|\\bVF[FQI2]?\\b|\\bVOF\\b|\\bMULTI(VF2?)?\\b"}]}]}')
-  vost=$(arr_cf_upsert "$base" "$key" '{"name":"VOSTFR","includeCustomFormatWhenRenaming":false,"specifications":[
-      {"name":"Sous-titrée seulement","implementation":"ReleaseTitleSpecification","negate":false,"required":true,"fields":[{"name":"value","value":"\\b(VOSTFR|VOST|SUBFRENCH|STFR)\\b"}]}]}')
-  vfq=$(arr_cf_upsert "$base" "$key" '{"name":"VFQ seule","includeCustomFormatWhenRenaming":false,"specifications":[
-      {"name":"VFQ","implementation":"ReleaseTitleSpecification","negate":false,"required":true,"fields":[{"name":"value","value":"\\bVFQ\\b"}]},
-      {"name":"sans VFF","implementation":"ReleaseTitleSpecification","negate":true,"required":true,"fields":[{"name":"value","value":"\\b(VFF|VF2|TRUEFRENCH|VFI)\\b"}]}]}')
+  if [[ "$LANGUE" == fr || "$LANGUE" == en ]]; then
+    vf=$(arr_cf_upsert "$base" "$key" '{"name":"VF","includeCustomFormatWhenRenaming":false,"specifications":[
+        {"name":"Langue française","implementation":"LanguageSpecification","negate":false,"required":false,"fields":[{"name":"value","value":2},{"name":"exceptLanguage","value":false}]},
+        {"name":"Titre VF","implementation":"ReleaseTitleSpecification","negate":false,"required":false,"fields":[{"name":"value","value":"\\b(TRUE)?FRENCH\\b|\\bVF[FQI2]?\\b|\\bVOF\\b|\\bMULTI(VF2?)?\\b"}]}]}')
+    vost=$(arr_cf_upsert "$base" "$key" '{"name":"VOSTFR","includeCustomFormatWhenRenaming":false,"specifications":[
+        {"name":"Sous-titrée seulement","implementation":"ReleaseTitleSpecification","negate":false,"required":true,"fields":[{"name":"value","value":"\\b(VOSTFR|VOST|SUBFRENCH|STFR)\\b"}]}]}')
+    vfq=$(arr_cf_upsert "$base" "$key" '{"name":"VFQ seule","includeCustomFormatWhenRenaming":false,"specifications":[
+        {"name":"VFQ","implementation":"ReleaseTitleSpecification","negate":false,"required":true,"fields":[{"name":"value","value":"\\bVFQ\\b"}]},
+        {"name":"sans VFF","implementation":"ReleaseTitleSpecification","negate":true,"required":true,"fields":[{"name":"value","value":"\\b(VFF|VF2|TRUEFRENCH|VFI)\\b"}]}]}')
+  else
+    # Autres langues (de, es, it, pt-BR) : « version <langue> » (doublée) et « VOST <langue> » (VO sous-titrée seulement),
+    # mêmes scores que VF/VOSTFR. Repérées par le titre seul (essayé dans Radarr : une condition de langue s'ajoute à
+    # celle du titre au lieu de la compléter). Pas de MULTi : sur les sites publics, c'est presque toujours français +
+    # anglais. Pas d'équivalent de la « VFQ seule ».
+    vf=$(arr_cf_upsert "$base" "$key" "$(jq -nc --arg n "Version ${L_ABR}" --arg t "$L_VL" --arg s "$L_VOST" \
+      '{name:$n, includeCustomFormatWhenRenaming:false, specifications:[
+        {name:"Titre", implementation:"ReleaseTitleSpecification", negate:false, required:true, fields:[{name:"value", value:$t}]},
+        {name:"pas sous-titrée seulement", implementation:"ReleaseTitleSpecification", negate:true, required:true, fields:[{name:"value", value:$s}]}]}')")
+    vost=$(arr_cf_upsert "$base" "$key" "$(jq -nc --arg n "VOST ${L_ABR}" --arg s "$L_VOST" \
+      '{name:$n, includeCustomFormatWhenRenaming:false, specifications:[
+        {name:"Sous-titrée seulement", implementation:"ReleaseTitleSpecification", negate:false, required:true, fields:[{name:"value", value:$s}]}]}')")
+    vfq=-1
+  fi
   [[ -n "$vf" && -n "$vost" && -n "$vfq" ]] || { warn "${name}: formats VF/VOSTFR non créés — profil ${ARR_PROFILE_NAME} non configuré."; return 0; }
 
   # Profil existant (relance) ou modèle vierge de l'appli : la liste des qualités et des formats vient de l'appli
@@ -15373,8 +15465,8 @@ arr_quality_vf_profile() {
     | .cutoff = (if $sd then [.items[] | select(.allowed and est_dvd) | (.quality.id // .id)] | first
                  else [.items[] | select(.allowed) | (.quality.id // .id)] | last end)
     | .formatItems = ([(.formatItems // [])[] | select(.format as $f | [$vf, $vost, $vfq] | index($f) | not)]
-                      + [{format: $vf, name: "VF", score: score($vf)}, {format: $vost, name: "VOSTFR", score: score($vost)},
-                         {format: $vfq, name: "VFQ seule", score: score($vfq)}])
+                      + ([{format: $vf, name: "VF", score: score($vf)}, {format: $vost, name: "VOSTFR", score: score($vost)},
+                         {format: $vfq, name: "VFQ seule", score: score($vfq)}] | map(select(.format > 0))))
     | .minFormatScore = (if $vfonly and ($vo | not) then 500 else 0 end)
     | .cutoffFormatScore = (if $en then 0 else 1000 end)   # LANGUE=en : formats VF neutres, pas de mise à niveau pour la langue
     | if has("language") then .language = {id: -1, name: "Any"} else . end   # Radarr : langue jugée par le format VF
@@ -15388,7 +15480,8 @@ arr_quality_vf_profile() {
     api_call POST "${base}/qualityprofile" "$key" "$(jq -c 'del(.id)' <<<"$newp")" \
       || { warn "${name}: profil ${ARR_PROFILE_NAME} non créé (${API_ERR})."; return 0; }
   fi
-  log "${name} : profil « ${ARR_PROFILE_NAME} » = ${ARR_QUALITE_TXT}$( if [[ "${PROFIL_VO:-false}" == true ]]; then echo ', VO acceptée (VOSTFR préférée), VF toujours au-dessus'; elif [[ "$VF_ONLY" == true ]]; then echo ', VF obligatoire (VOSTFR refusé)'; fi )."
+  local _vf=VF _vost=VOSTFR; [[ "$LANGUE" =~ ^(fr|en)$ ]] || { _vf="Version ${L_ABR}"; _vost="VOST ${L_ABR}"; }
+  log "${name} : profil « ${ARR_PROFILE_NAME} » = ${ARR_QUALITE_TXT}$( if [[ "${PROFIL_VO:-false}" == true ]]; then echo ", VO acceptée (${_vost} préférée), ${_vf} toujours au-dessus"; elif [[ "$VF_ONLY" == true ]]; then echo ", ${_vf} obligatoire (${_vost} refusé)"; fi )."
   return 0
 }
 
@@ -16615,7 +16708,7 @@ seerr_provision() {
   fi
 
   # 4. Langue FR, demandes approuvées d'office (REQUEST 32 + AUTO_APPROVE 128), puis fin de l'assistant
-  sapi POST /settings/main "{\"locale\":\"${L_ISO2}\",\"discoverRegion\":\"${L_PAYS}\",\"streamingRegion\":\"${L_PAYS}\",\"defaultPermissions\":160}" >/dev/null || ok=0
+  sapi POST /settings/main "{\"locale\":\"${L_TIRET}\",\"discoverRegion\":\"${L_PAYS}\",\"streamingRegion\":\"${L_PAYS}\",\"defaultPermissions\":160}" >/dev/null || ok=0
   sapi POST /settings/initialize >/dev/null || { warn "Seerr: fin de l'assistant non confirmée."; ok=0; }
   (( ok == 1 )) && log "Seerr : relié à Jellyfin, Radarr et Sonarr ; demandes approuvées automatiquement." \
     || warn "Seerr : configuration incomplète (voir ci-dessus) — relancer le script est sans risque."
@@ -16633,7 +16726,8 @@ bazarr_provision() {
   local sourds=false; [[ "$SOURDS_MALENTENDANTS" == true ]] && sourds=true
   wait_for_port 6767 "Bazarr" 240 || { warn "Bazarr ne répond pas — sous-titres à configurer à la main (${SCHEMA}://bazarr.${SSO_DOMAIN})."; return 0; }
   local B="http://127.0.0.1:6767/api" cfg="${BASE_DIR}/bazarr/config/config.yaml" key="" try cur pid prof
-  local nom_profil="Français (sourds et malentendants)"; [[ "$sourds" == true ]] || nom_profil="Français (VO sous-titrée)"
+  local ln; ln=$(case "$LANGUE" in en) echo English ;; de) echo Deutsch ;; es) echo Español ;; it) echo Italiano ;; pt-BR) echo "Português (Brasil)" ;; *) echo Français ;; esac)
+  local nom_profil="${ln} (sourds et malentendants)"; [[ "$sourds" == true ]] || nom_profil="${ln} (VO sous-titrée)"
   for try in $(seq 1 30); do   # clé créée par Bazarr au 1er démarrage
     key=$(awk '/^auth:/{f=1; next} f && /^[a-z]/{exit} f && $1=="apikey:"{print $2; exit}' "$cfg" 2>/dev/null | tr -d "'\"")
     [[ -n "$key" ]] && break; sleep 2
@@ -16643,12 +16737,12 @@ bazarr_provision() {
   pid=$(jq -r --arg n "$nom_profil" '[.[]? | select(.name == $n)][0].profileId // empty' <<<"$cur")
   [[ -n "$pid" ]] || pid=$(jq -r '([.[]?.profileId] | max // 0) + 1' <<<"$cur")
   # Deux souhaits pour la même langue : SDH (prioritaire, « cutoff » : Bazarr s'arrête quand il l'a) et normal.
-  prof=$(jq -c --argjson id "$pid" --arg n "$nom_profil" --argjson cur "$cur" --argjson sourds "$sourds" --arg lang "$L_ISO2" -n '
+  prof=$(jq -c --argjson id "$pid" --arg n "$nom_profil" --argjson cur "$cur" --argjson sourds "$sourds" --arg lang "$L_BAZARR" -n '
     def item(i; hi; ex): {id: i, language: $lang, hi: hi, forced: "False", audio_exclude: ex, audio_only_include: "False"};
     ($cur | map(select(.profileId != $id))) + [{profileId: $id, name: $n, cutoff: 1,
       items: (if $sourds then [item(1; "True"; "False"), item(2; "False"; "False")] else [item(1; "False"; "True")] end),
       mustContain: [], mustNotContain: [], originalFormat: false, tag: null}]')
-  local args=(--data-urlencode "languages-enabled=${L_ISO2}" --data-urlencode "languages-profiles=${prof}"
+  local args=(--data-urlencode "languages-enabled=${L_BAZARR}" --data-urlencode "languages-profiles=${prof}"
     --data-urlencode "settings-general-use_sonarr=true" --data-urlencode "settings-sonarr-ip=sonarr" --data-urlencode "settings-sonarr-port=8989"
     --data-urlencode "settings-sonarr-apikey=${SONARR_API_KEY}" --data-urlencode "settings-sonarr-base_url=/"
     --data-urlencode "settings-general-use_radarr=true" --data-urlencode "settings-radarr-ip=radarr" --data-urlencode "settings-radarr-port=7878"
@@ -16656,7 +16750,11 @@ bazarr_provision() {
     --data-urlencode "settings-general-serie_default_enabled=true" --data-urlencode "settings-general-serie_default_profile=${pid}"
     --data-urlencode "settings-general-movie_default_enabled=${sourds}" --data-urlencode "settings-general-movie_default_profile=${pid}"
     --data-urlencode "settings-general-upgrade_subs=true" --data-urlencode "settings-general-days_to_upgrade_subs=14")
-  local p; for p in soustitreseu yifysubtitles gestdown tvsubtitles embeddedsubtitles; do args+=(--data-urlencode "settings-general-enabled_providers=${p}"); done
+  # Sites sans compte : soustitreseu (français), gestdown et tvsubtitles (surtout anglais), yifysubtitles (films, toutes
+  # langues) ; subf2m (toutes langues) et subtitulamostv (séries, espagnol) pour les autres langues des préréglages.
+  local p sites="soustitreseu yifysubtitles gestdown tvsubtitles embeddedsubtitles"
+  case "$LANGUE" in de|it|pt-BR) sites+=" subf2m" ;; es) sites+=" subf2m subtitulamostv" ;; esac
+  for p in $sites; do args+=(--data-urlencode "settings-general-enabled_providers=${p}"); done
   # Whisper : seulement en dernier recours (aucun site n'a rien), pour les recherches automatiques ; 6 h au plus par fichier
   if [[ "$WHISPER_ACTIF" == true ]]; then
     args+=(--data-urlencode "settings-general-enabled_providers=whisperai" --data-urlencode "settings-whisperai-endpoint=http://whisper:9000"
@@ -17660,7 +17758,7 @@ DEMO_LIVRES=(
   4650    # Voltaire — Candide, ou l'optimisme
   17489   # Victor Hugo — Les Misérables, tome I : Fantine
 )
-[[ "$LANGUE" == en ]] && DEMO_LIVRES=(   # LANGUE=en : éditions anglaises du Projet Gutenberg
+[[ "$LANGUE" != fr ]] && DEMO_LIVRES=(   # LANGUE=en : éditions anglaises du Projet Gutenberg
   103     # Jules Verne — Around the World in Eighty Days
   1342    # Jane Austen — Pride and Prejudice
   84      # Mary Shelley — Frankenstein
