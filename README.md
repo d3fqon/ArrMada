@@ -1,192 +1,201 @@
 <p align="center">
-  <img src="ArrMada_Documentation_images/logo-anime.webp" alt="Logo ArrMada : le pavillon qui flotte au vent" width="180">
+  <img src="ArrMada_Documentation_images/logo-anime.webp" alt="ArrMada logo: the flag waving in the wind" width="180">
 </p>
 
 <h1 align="center">ArrMada</h1>
 
 <p align="center">
-  <b>Un script tout-en-un pour le serveur multimédia de toute la famille, et bien plus encore.</b><br>
-  Sur un simple PC, même ancien.<br>
-  Films, séries, musique, livres, TV en direct et YouTube sans pub, avec un seul compte.<br>
-  <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i><br>
-  <sub>🇬🇧 All-in-one script for a home media server, and much more: Jellyfin, Seerr, the *Arr apps, Navidrome, live TV, single sign-on. Six languages. <a href="README.en.md">Read in English</a>.</sub>
+  <b>An all-in-one script for the whole family's media server, and much more.</b><br>
+  On a simple PC, even an old one.<br>
+  Movies, shows, music, books, live TV and ad-free YouTube, with a single account.<br>
+  Six languages: French first, the others translated with AI (<a href="#-french-by-default-five-more-languages-on-request">details</a>).<br>
+  <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
 
 <p align="center">
-  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Télécharger la dernière version</b></a> ·
-  <a href="ArrMada_Manuel_Equipage.md">Manuel de l'équipage</a> ·
-  <a href="ArrMada_Manuel_Capitaine.md">Manuel du capitaine</a>
+  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
+  <a href="ArrMada_Manuel_Equipage-en.md">Crew manual</a> ·
+  <a href="ArrMada_Manuel_Capitaine-en.md">Captain's manual</a>
 </p>
 
-<p align="center"><sub><a href="README.md">🇫🇷 Français</a> · <a href="README.en.md">🇬🇧 English</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
+<p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
-  <a href="https://youtu.be/8WuzMhPoxvo"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="Voir la vidéo de présentation d'ArrMada (3 min)" width="780"></a><br>
-  <sub>▶️ <a href="https://youtu.be/8WuzMhPoxvo">Voir la présentation sur YouTube</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_fr.mp4">la télécharger</a> · <a href="https://youtu.be/Ac8xPj0bcf0">🇬🇧 English version</a></sub>
+  <a href="https://youtu.be/Ac8xPj0bcf0"><img src="ArrMada_Documentation_images/video-presentation-en.jpg" alt="Watch the ArrMada presentation video (3 min)" width="780"></a><br>
+  <sub>▶️ <a href="https://youtu.be/Ac8xPj0bcf0">Watch the presentation on YouTube</a> · <a href="https://youtu.be/8WuzMhPoxvo">French version</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_en.mp4">download it</a> · also in <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_de.mp4">🇩🇪</a> <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_es.mp4">🇪🇸</a> <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_it.mp4">🇮🇹</a> <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_pt-BR.mp4">🇧🇷</a></sub>
 </p>
 
 ---
 
-## ⚓ En deux mots
+## ⚓ In a nutshell
 
-Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome** pour la maison :
+Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained media centre** for the home:
 
-**Pour toute la famille**
+**For the whole family**
 
-- 🎬 **Jellyfin** : films et séries sur la TV, le PC, la tablette ou le téléphone, chacun avec son profil ;
-- 📡 **La TV en direct** dans Jellyfin : les grandes chaînes gratuites du pays par Internet, ou la TNT de la Freebox, avec logos et guide des programmes ;
-- 🍿 **Plex**, en option : en plus de Jellyfin ou à sa place, pour ceux qui y ont leurs habitudes ;
-- 🙋 **Seerr** : on demande un film, le navire va le chercher, le range et prévient quand il est prêt ;
-- 🎵 **Navidrome** : musique et radios du pays, avec paroles et pochettes ;
-- 🎧 **Airsonic-Advanced**, en option : en plus de Navidrome ou à sa place ;
-- 📚 **Calibre-Web** : livres, en ligne ou sur liseuse ;
-- 📺 **Invidious** : YouTube sans pub ni pistage.
+- 🎬 **Jellyfin**: movies and shows on the TV, PC, tablet or phone, everyone with their own profile;
+- 📡 **Live TV** in Jellyfin: the main free channels of the country over the Internet (or French DTT through a Freebox), with logos and programme guide;
+- 🍿 **Plex**, as an option: next to Jellyfin or instead of it, for those used to it;
+- 🙋 **Seerr**: ask for a movie, the ship fetches it, stores it and lets you know when it's ready;
+- 🎵 **Navidrome**: music and radio, with lyrics and covers;
+- 🎧 **Airsonic-Advanced**, as an option: next to Navidrome or instead of it;
+- 📚 **Calibre-Web**: books, online or on an e-reader;
+- 📺 **Invidious**: YouTube without ads or tracking.
 
-**Sous le capot**
+**Under the hood**
 
-- 🔑 **Un seul compte (SSO)** : un identifiant et un mot de passe pour toutes les applis ;
-- 🛡️ **Moins de pubs** sur tous les appareils de la maison (Pi-hole) ;
-- 📜 **Le mode libre de droits** : sans VPN ni compte, 100 % légal. Chaque nuit, le navire embarque des œuvres libres : films du domaine public (Chaplin, Keaton…), musique sous licence libre, grands classiques de la littérature ;
-- 🏴‍☠️ **Les téléchargements**, facultatifs et cumulables avec le mode libre : ils passent **toujours** par un VPN, jamais à découvert. Si le VPN tombe, ils s'arrêtent ;
-- 🔧 **Une page Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
-- 🌍 **Six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle tout : audio et sous-titres, radios, chaînes TV, genres des livres ;
-- ⛵ **ArrMada se met à jour en un clic** : sauvegarde d'abord, téléchargement vérifié, et retour tout seul à la version d'avant si la nouvelle échoue.
+- 🔑 **One account (SSO)**: one login and one password for every app;
+- 🛡️ **Fewer ads** on every device in the house (Pi-hole);
+- 📜 **Copyright-free mode**: no VPN, no account, 100% legal. Every night, the ship takes free works aboard: public-domain movies (Chaplin, Keaton…), freely licensed music, great literary classics;
+- 🏴‍☠️ **Downloads**, optional and combinable with copyright-free mode: they **always** go through a VPN, never in the open. If the VPN drops, they stop;
+- 🔧 **A settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
+- 🌍 **Six languages**: French, English, German, Spanish, Italian and Brazilian Portuguese. One wizard question sets it all: audio and subtitles, radios, TV channels, book genres;
+- ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/accueil.png" alt="La page d'accueil d'ArrMada" width="780">
+  <img src="ArrMada_Documentation_images/accueil.png" alt="The ArrMada home page" width="780">
 </p>
 
-Tout est installé et configuré par **un seul script Bash**, sans rien à modifier dedans : un assistant s'ouvre dans le navigateur au premier lancement.
+Everything is installed and configured by **a single Bash script**, with nothing to edit inside it: a wizard opens in the browser on first run.
 
-## ✨ Bien plus que des préréglages
+## ✨ Much more than presets
 
-Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets le font. ArrMada, lui, **fait vivre le navire tout seul**, jour après jour, avec ce qu'un capitaine ferait à la main s'il avait le temps :
+Plugging Radarr into qBittorrent and copying API keys around, many projects do that. ArrMada **keeps the ship sailing on its own**, day after day, doing what a captain would do by hand if they had the time:
 
-- 🛃 **La douane du dimanche** : avant d'installer une nouvelle version d'une appli, le serveur lit ses notes de version et compare ses ports, ses dossiers, sa version majeure. Au moindre doute, il la met de côté et attend votre accord. Une appli qui ne redémarre pas revient **toute seule** à sa version d'avant, réglages compris.
-- 🩺 **Un bilan de santé chaque matin** (`arrmada-doctor-doctor`, clin d'œil à Iron Maiden) : VPN, disques, sauvegardes, mises à jour, chaque point avec quoi faire ; alertes sur le téléphone (ntfy, e-mail, Telegram, Discord…).
-- 💾 **Une sauvegarde chaque nuit**, applis figées une minute pour une copie cohérente, jamais pendant un film ; copie hors de la maison en option ; tout remettre d'une seule commande.
-- 🧹 **Un ménage intelligent** : quand le disque se remplit, les films **les moins regardés** partent en premier (Jellyfin sait qui a vu quoi), avec une part du disque pour chaque type de média.
-- 🚦 **La maison d'abord** : sur une petite connexion, les téléchargements se font discrets aux heures où la famille est en ligne et se rattrapent la nuit. Le VPN est surveillé : serveur lent remplacé, redirection de port réparée.
-- 💽 **Plus de place sans rien changer** : disques USB et NAS rejoignent la bibliothèque comme un seul grand disque ; bouton « Éjecter » sur la page Réglages. La longue-vue trouve les partages du réseau et dit pourquoi l'un d'eux refuse l'accès ; le NAS de la maison peut même servir à un autre navire, par Tailscale.
-- 🎬 **Une cale bien rangée** : films classés par genre sous leur titre français, séries passées en VO sous-titrée si la VF tarde, films du moment qui montent à bord tout seuls, découvertes musicales, paroles qui défilent en rythme.
-- 🦻 **Pour les sourds et malentendants** : sous-titres adaptés cherchés pour chaque film, et sur une machine puissante, écrits par le serveur lui-même s'il n'en existe aucun (Whisper).
-- 🧠 **Il s'adapte à la machine** : version légère sous 5,5 Go de mémoire, analyse sonore de la musique et Whisper seulement si le processeur suit, redémarrage de nuit seulement si un correctif l'exige et si personne ne regarde un film.
-- ✅ **Une trentaine de tests de bout en bout** à chaque installation (demande, recherche, téléchargement par le VPN, lecture…), et la liste de tout ce que le serveur contacte sur Internet (`arrmada-doctor-doctor contacts`).
+- 🛃 **Sunday customs**: before installing an app's new version, the server reads its release notes and compares its ports, folders and major version. At the slightest doubt, it sets it aside and waits for your go-ahead. An app that does not restart goes back **on its own** to its previous version, settings included.
+- 🩺 **A health check every morning** (`arrmada-doctor-doctor`, a nod to Iron Maiden): VPN, disks, backups, updates, each item with what to do; alerts on your phone (ntfy, e-mail, Telegram, Discord…).
+- 💾 **A backup every night**, apps frozen for a minute for a consistent copy, never during a movie; optional off-site copy; everything put back with a single command.
+- 🧹 **Smart clean-up**: when the disk fills up, the **least-watched** movies go first (Jellyfin knows who watched what), with a share of the disk for each kind of media.
+- 🚦 **The household comes first**: on a small connection, downloads keep a low profile when the family is online and catch up at night. The VPN is watched: slow server replaced, port forwarding repaired.
+- 💽 **More space without changing anything**: the machine's other internal disks, USB disks and a NAS join the library as one big disk (an empty internal disk is prepared on its own, one that already holds data is never touched without your go-ahead); « Eject » button on the settings page. The spyglass finds the network shares and says why one refuses access; the home NAS can even serve another ship, over Tailscale.
+- 🎬 **A tidy hold**: movies sorted by genre, shows switched to subtitled original audio if the dub is late, this week's hits coming aboard on their own, music discoveries, lyrics scrolling in time.
+- 🦻 **For the deaf and hard of hearing**: suitable subtitles fetched for every movie and, on a powerful machine, written by the server itself when none exists (Whisper).
+- 🧠 **It adapts to the machine**: light version under 5.5 GB of memory, sound analysis of the music and Whisper only if the processor can keep up, night reboot only when a patch needs it and nobody is watching a movie.
+- ✅ **About thirty end-to-end tests** at every installation (request, search, download through the VPN, playback…), and the list of everything the server contacts on the Internet (`arrmada-doctor-doctor contacts`).
 
-### 🏴‍☠️ Pourquoi « Jolly Roger » ?
+### 🏴‍☠️ Why « Jolly Roger »?
 
-Le **Jolly Roger** est le pavillon des pirates, et le nom du navire du capitaine Crochet. Dans ArrMada, chaque serveur est un navire de la flotte et **bat son propre pavillon** : il s'appelle `jollyroger01`, `jollyroger02`… (le nom donné à l'installation de Debian). Tout ce qui lui est propre en découle tout seul : ses adresses (`jellyfin.jollyroger01.home`, `jollyroger01.local`), le nom affiché sur l'accueil, celui des appareils. Un deuxième serveur chez les grands-parents ? `jollyroger02`, et les deux navires ne se marchent jamais dessus. Le logo suit la même idée : une cassette et deux tibias, le pavillon pirate de la musique et des films de la maison.
+The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. In ArrMada, each server is a ship of the fleet and **flies its own flag**: it is called `jollyroger01`, `jollyroger02`… (the name given when installing Debian). Everything specific to it follows on its own: its addresses (`jellyfin.jollyroger01.home`, `jollyroger01.local`), the name shown on the home page, the devices' names. A second server at the grandparents'? `jollyroger02`, and the two ships never get in each other's way. The logo follows the same idea: a cassette and crossbones, the pirate flag of the household's music and movies.
 
-## 🧭 Ce qu'il faut
+## 🧭 What you need
 
 | | |
 |---|---|
-| 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet. Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire. ARM 64 bits (Raspberry Pi 5…) : non testé. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative |
-| 🐧 Système | Testé sur **Debian 13**. Devrait aussi fonctionner sur une distribution proche, comme Ubuntu et ses dérivées, sans garantie |
-| 🏴‍☠️ VPN | Seulement pour les téléchargements. Sans VPN, le navire tourne en **mode libre de droits** : œuvres légales uniquement, rien à régler |
+| 💻 Hardware | A PC with 4 GB of memory (8 recommended), connected to the Internet. Tested on a 2017 PC; an older one should do too. 64-bit ARM (Raspberry Pi 5…): untested. Its only limit, converting movies for devices that can't play them directly, is optional |
+| 🐧 System | Tested on **Debian 13**. Should also work on a close distribution such as Ubuntu and its derivatives, without guarantee |
+| 🏴‍☠️ VPN | Only for downloads. Without a VPN, the ship sails in **copyright-free mode**: legal works only, nothing to set up |
 
-Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel.
+Chapter 3 of the [captain's manual](ArrMada_Manuel_Capitaine-en.md) helps you choose the hardware.
 
-### 🏠 Fait maison, à la française
+### 🌍 French by default, five more languages on request
 
-ArrMada est né comme un projet perso : il a été pensé, développé et testé pour un **usage personnel**, sur un seul serveur, à la maison. Beaucoup d'adaptations ont été faites pour qu'il puisse servir à d'autres (assistant de premier lancement, six langues, détection automatique du réseau…), mais il garde l'accent de son port d'attache :
+> 🗣️ **A word on languages.** The author speaks French and **mainly tests the French version**. Everything else, this page included, was **translated with the help of AI** and checked as well as possible, but some wording may sound odd and a few presets (radios, channels, sites) are less battle-tested than the French ones. Corrections from native speakers are very welcome: [open an issue](https://github.com/d3fqon/ArrMada/issues) or a pull request.
 
-- il s'adresse d'abord aux **utilisateurs français** : messages du script en français, réglages pensés pour les films et séries en VF. Des **préréglages** existent aussi pour l'anglais, l'allemand, l'espagnol, l'italien et le portugais du Brésil (première question de l'assistant) : audio et sous-titres, radios, chaînes TV, auteurs et sites de la langue choisie ;
-- il a été mis au point **derrière une Freebox**, qui permet des réglages et des options nettement plus avancés que les box des autres fournisseurs.
+ArrMada was born in France and is aimed first at French-speaking households. The **first question of the wizard** switches the presets to **English, German, Spanish, Italian or Brazilian Portuguese** (it suggests English on its own when your browser is in English; you can also change it later on the settings page):
 
-Avec une autre box, l'essentiel fonctionne, mais **certaines fonctions ne sont pas garanties** :
+- movies and shows dubbed in that language (or original audio in English), subtitles and metadata in that language in Jellyfin, Seerr and Radarr, apps in that language;
+- that language's radios (BBC, Deutschlandfunk, Cadena SER, Rai Radio, Antena 1…), live TV channels, YouTube channels, followed authors, book genres, free classics (Project Gutenberg) and search sites;
+- the country (Seerr and Invidious regions, Jellyfin metadata) is worked out from the machine's time zone.
 
-- la **TV en direct** de la TNT dans Jellyfin, qui passe par le multiposte de la Freebox : elle diffuse les flux des chaînes sur le réseau de la maison. Avec les autres box, une **solution de repli** prend le relais : les grandes chaînes gratuites du pays, reçues par Internet. Derrière une Freebox, ce repli peut aussi la compléter, pour quelques chaînes de plus (réglage « TV en direct par Internet » de la page Réglages) ;
-- le **blocage de la pub sur tous les appareils** et les **adresses des services** (`jellyfin.jollyroger01.home`…) partout dans la maison : il faut pouvoir régler le DNS de la box, et toutes ne le permettent pas.
+The home page, the settings page, the wizard and the manuals speak English and French; the crew manual is also in German, Spanish, Italian and Brazilian Portuguese. The script's own messages, comments and commands stay in French.
 
-Si votre box est trop bridée, un **routeur du commerce** branché derrière elle devrait permettre de contourner ses limites : il laisse régler le DNS, et le blocage de la pub comme les adresses des services fonctionnent alors. La TV de la Freebox, elle, ne se remplace pas : le repli par Internet donne un peu moins de chaînes.
+### 🏠 Home-made, with a French accent
+
+ArrMada started as a personal project: designed, built and tested for **personal use**, on a single server, at home. A lot of work went into making it useful to others (first-run wizard, six languages, automatic network detection…), but it keeps the accent of its home port: it was tuned **behind a Freebox**, a French ISP router that allows far more advanced settings than most.
+
+With another router the essentials work, but **some features are not guaranteed**:
+
+- **live DTT TV** in Jellyfin, which uses the Freebox's multicast TV: it streams the channels over the home network. With other routers, a **fallback** takes over: the main free channels of the country, received over the Internet. Behind a Freebox, this fallback can also complement it with a few more channels (« Live TV over the Internet » setting on the settings page);
+- **network-wide ad blocking** and the **service addresses** (`jellyfin.jollyroger01.home`…) everywhere in the house: you need to be able to set the router's DNS, and not every router allows it.
+
+If your router is too locked down, a standard **retail router** plugged in behind it should get around its limits: it lets you set the DNS, and ad blocking and service addresses then work. Freebox TV itself cannot be replaced: the Internet fallback offers a few fewer channels.
 
 ## 🚀 Installation
 
-Sur le serveur, copier-coller **une seule ligne** dans le terminal, selon le système :
+On the server, paste **a single line** into the terminal, depending on the system:
 
-**Debian** (mot de passe de root demandé) :
+**Debian** (asks for the root password):
 
 ```bash
 su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-**Ubuntu** et ses dérivées (Linux Mint, Pop!_OS…), ou un Debian installé sans mot de passe de root (votre propre mot de passe demandé) :
+**Ubuntu** and its derivatives (Linux Mint, Pop!_OS…), or a Debian installed without a root password (asks for your own password):
 
 ```bash
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-Elle télécharge la dernière version (le script et les manuels) dans `/opt/ArrMada` et lance l'installation.
+It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation.
 
-Le script affiche alors l'adresse d'un **assistant** à ouvrir depuis n'importe quel ordinateur de la maison : on y choisit les sources (œuvres libres, téléchargements), le VPN s'il y a lieu, les comptes de la famille, la langue… puis le navire se construit tout seul (15 à 30 minutes la première fois). À la fin, l'accueil est sur `http://<nom-de-la-machine>.local`.
+The script then shows the address of a **wizard** to open from any computer in the house: choose the language, the sources (free works, downloads), the VPN if any, the family accounts… then the ship builds itself (15 to 30 minutes the first time). At the end, the home page is at `http://<machine-name>.local`.
 
-**Mises à jour** : quand une nouvelle version sort, la page Réglages (carte 🩺 Santé du navire) propose un bouton **Mettre à jour**. Le serveur fait une sauvegarde, télécharge la version en vérifiant son empreinte, l'installe, et revient tout seul à l'ancienne si quelque chose échoue (manuel du capitaine, 5.2).
+**Updates**: when a new version comes out, the settings page (🩺 Ship's health card) offers an **Update** button. The server makes a backup, downloads the version while checking its fingerprint, installs it, and goes back to the old one on its own if anything fails (captain's manual, 5.2).
 
-**Proxmox VE** : dans le shell de l'hôte Proxmox, une seule commande crée la machine virtuelle et lance l'installation, dans l'esprit des *Proxmox VE Helper Scripts* :
+**Proxmox VE**: in the Proxmox host shell, a single command creates the virtual machine and starts the install, in the spirit of the *Proxmox VE Helper Scripts*:
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"
 ```
 
-Il télécharge l'image Debian 13 et vérifie son empreinte, crée la VM (UEFI avec Secure Boot, 4 cœurs, 8 Go si l'hôte les a, disque alloué au fil de l'eau), la démarre, puis affiche l'adresse de l'**assistant**. Les réglages avancés proposent le numéro, la taille, le stockage, le pont réseau et le VLAN, ou un fichier cloud-init déjà rempli. Une VM plutôt qu'un conteneur LXC : ArrMada fait tourner Podman sans root, un pare-feu et Tailscale, qui demanderaient dans un LXC des privilèges annulant son isolation.
+It downloads the Debian 13 image and checks its checksum, creates the VM (UEFI with Secure Boot, 4 cores, 8 GB if the host has them, thin-provisioned disk), starts it, then shows the address of the **wizard**. The advanced settings offer the ID, size, storage, network bridge and VLAN, or an already filled cloud-init file. A VM rather than an LXC container: ArrMada runs rootless Podman, a firewall and Tailscale, which inside an LXC would need privileges that defeat its isolation.
 
-**Installation 100 % automatique (cloud-init)** : pour une machine virtuelle (Proxmox, VirtualBox, Multipass…), le fichier [`cloud-init/arrmada.yaml`](cloud-init/arrmada.yaml) fait tout au premier démarrage, sans assistant ni question. On y remplit quelques lignes (nom de la machine, VPN, prénoms de la famille), on le donne comme « user data », et la machine télécharge la dernière version, vérifie son empreinte et s'installe seule. Les autres réglages se changent ensuite sur la page Réglages.
+**Fully automatic install (cloud-init)**: for a virtual machine (Proxmox, VirtualBox, Multipass…), the file [`cloud-init/arrmada-en.yaml`](cloud-init/arrmada-en.yaml) does everything at first boot, with no wizard and no question. Fill in a few lines (machine name, VPN, family first names), give it as "user data", and the machine downloads the latest version, checks its fingerprint and installs itself. Every other setting can then be changed on the settings page.
 
-> 💡 Pour installer à la main : télécharger `ArrMada.tar.gz` et `SHA256SUMS` sur la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest), vérifier l'archive avec `sha256sum -c SHA256SUMS --ignore-missing` (réponse attendue : `ArrMada.tar.gz: OK`), la décompresser sur le serveur et lancer `bash Projet_ArrMada_deploy-stack.sh` en root, depuis le dossier obtenu.
+> 💡 To install by hand: download `ArrMada.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest), check the archive with `sha256sum -c SHA256SUMS --ignore-missing` (expected answer: `ArrMada.tar.gz: OK`), unpack it on the server and run `bash Projet_ArrMada_deploy-stack.sh` as root, from the unpacked folder.
 
-## 📖 Les manuels
+## 📖 The manuals
 
-- **[Manuel de l'équipage](ArrMada_Manuel_Equipage.md)** : pour la famille, sans jargon. Regarder un film, demander une série, écouter de la musique…
-- **[Manuel du capitaine](ArrMada_Manuel_Capitaine.md)** : pour celui ou celle qui installe et entretient le serveur. Architecture, réglages, dépannage, sécurité.
+- **[Crew manual](ArrMada_Manuel_Equipage-en.md)**: for the family, jargon-free. Watching a movie, requesting a show, listening to music…
+- **[Captain's manual](ArrMada_Manuel_Capitaine-en.md)**: for whoever installs and looks after the server. Architecture, settings, troubleshooting, security.
 
-Les deux existent aussi en anglais et en PDF (dans l'archive de chaque version). Le manuel de l'équipage est aussi traduit en [allemand](ArrMada_Manuel_Equipage-de.md), [espagnol](ArrMada_Manuel_Equipage-es.md), [italien](ArrMada_Manuel_Equipage-it.md) et [portugais du Brésil](ArrMada_Manuel_Equipage-pt-BR.md) ; celui du capitaine suivra.
+Both also exist in French and as PDFs (in each release's archive). The crew manual is also translated into [German](ArrMada_Manuel_Equipage-de.md), [Spanish](ArrMada_Manuel_Equipage-es.md), [Italian](ArrMada_Manuel_Equipage-it.md) and [Brazilian Portuguese](ArrMada_Manuel_Equipage-pt-BR.md); the captain's manual will follow.
 
-## 🗺️ Comment c'est fait
+## 🗺️ How it's built
 
 <p align="center">
-  <img src=".github/readme/navire-en-coupe.svg" alt="Le navire en coupe : en haut ce que voit l'équipage, en bas les coulisses ; en rouge, le voyage d'un film de la demande au canapé" width="780">
+  <img src=".github/readme/navire-en-coupe-en.svg" alt="The ship in cross-section: at the top what the crew sees, at the bottom behind the scenes; in red, a movie's voyage from the request to the sofa" width="780">
 </p>
 
-Le navire en coupe : en haut, ce que voit l'équipage ; en bas, la cale, où tout se fait tout seul. En rouge, le voyage d'un film : (1) demandé dans Seerr, (2) commandé par Radarr, (3) cherché par Prowlarr, (4) téléchargé sous pavillon de complaisance (VPN), (5) rangé dans le trésor, (6) prêt à regarder dans Jellyfin.
+The ship in cross-section: at the top, what the crew sees; at the bottom, the hold, where everything happens on its own. In red, a movie's voyage: (1) requested in Seerr, (2) ordered by Radarr, (3) searched for by Prowlarr, (4) downloaded under a flag of convenience (VPN), (5) stored in the treasure, (6) ready to watch in Jellyfin.
 
 <details>
-<summary>🔧 Pour les curieux : le plan technique</summary>
+<summary>🔧 For the curious: the technical plan</summary>
 <p align="center">
-  <img src=".github/readme/architecture.svg" alt="Architecture d'ArrMada" width="780">
+  <img src=".github/readme/architecture-en.svg" alt="ArrMada architecture" width="780">
 </p>
 </details>
 
-Chaque service vit dans son conteneur (**Podman rootless** : aucune application ne tourne en root), derrière **Traefik** qui aiguille les adresses web. Les services sensibles passent par le **SSO** (Authentik) ; les téléchargements ne sortent **que par le VPN** (Gluetun) : si le VPN tombe, ils s'arrêtent au lieu de sortir à découvert.
+Each service lives in its own container (**rootless Podman**: no application runs as root), behind **Traefik**, which routes the web addresses. Sensitive services go through the **SSO** (Authentik); downloads only leave **through the VPN** (Gluetun): if the VPN drops, they stop instead of going out in the open.
 
-## ⚠️ Avertissement
+## ⚠️ Disclaimer
 
-ArrMada est un outil d'installation et d'organisation. Il ne fournit, n'héberge ni ne référence **aucune œuvre**. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France et dans la plupart des pays, VPN ou non : chacun choisit ce qu'il demande à son serveur et en porte seul la responsabilité. Le logiciel est fourni « tel quel », sans garantie.
+ArrMada is an installation and organisation tool. It provides, hosts and indexes **no content**. Downloading or sharing a copyrighted work without its rights holders' permission is illegal in France and in most countries, VPN or not: everyone chooses what they ask their server for and bears sole responsibility for it. The software is provided « as is », without warranty.
 
-**Exportation et chiffrement (*export control*).** ArrMada est publié en source ouverte et n'invente aucun chiffrement : il installe des logiciels publics (VPN, authentification) qui utilisent des algorithmes standard. Il relève donc, à notre connaissance, des exemptions prévues pour les logiciels accessibles au public, en Europe comme aux États-Unis ([détails dans NOTICE](NOTICE)). Certains pays restreignent les VPN ou le chiffrement : à chacun de respecter les lois de son pays.
+**Export control and encryption.** ArrMada is published as open source and invents no cryptography: it installs public software (VPN, authentication) that uses standard algorithms. To our knowledge it therefore falls under the exemptions for publicly available software, in Europe as in the United States ([details in NOTICE](NOTICE)). Some countries restrict VPNs or encryption: comply with your local laws.
 
-## 🔭 À l'horizon
+## 🔭 On the horizon
 
-Rien de promis, juste une idée qui trotte dans la tête du capitaine : une **version faite pour être exposée sur Internet**, accessible de partout sans tunnel privé. Qu'elle tourne à la maison, box ouverte vers l'extérieur, ou sur un serveur loué chez un hébergeur (VPS), pour ceux qui n'ont pas de PC à laisser allumé. Nom de code : **ArrMageddOn** ☄️ (*On* comme *Online*), la flotte qui quitte le port pour s'attaquer au grand large.
+Nothing promised, just an idea on the captain's mind: a **version built to be exposed to the Internet**, reachable from anywhere without a private tunnel. Whether it runs at home, with the router open to the outside, or on a server rented from a host (VPS), for those who have no PC to leave running. Codename: **ArrMageddOn** ☄️ (*On* as in *Online*), the fleet leaving port for the open sea.
 
-⚠️ En attendant, la version actuelle **ne doit pas être exposée sur Internet** (aucun port ouvert vers lui dans la box, pas d'installation telle quelle sur un serveur loué) : son architecture et sa sécurité ont volontairement été pensées pour la maison, pour des raisons techniques et d'usage. Pour y accéder de l'extérieur, le capitaine passe par Tailscale (manuel du capitaine, chapitre 7). Si ça vous intéresse, dites-le dans les [discussions](https://github.com/d3fqon/ArrMada/discussions) : ça aidera à fixer le cap.
+⚠️ Meanwhile, the current version **must not be exposed to the Internet** (no port opened to it on the router, no as-is install on a rented server): its architecture and security were deliberately designed for the home, for technical and practical reasons. For remote access, the captain uses Tailscale (captain's manual, chapter 7). If you're interested, say so in the [discussions](https://github.com/d3fqon/ArrMada/discussions): it will help set the course.
 
-## 🦜 Un bug, une idée, une question ?
+## 🦜 A bug, an idea, a question?
 
-ArrMada est écrit par un sysadmin avec l'aide de Claude ~~François~~, pas par une équipe de développeurs : **tous les retours sont précieux**.
+ArrMada is written by a sysadmin with the help of Claude, not by a team of developers: **all feedback is precious**. English is welcome.
 
-- 🐛 Quelque chose ne marche pas ? [Ouvrir un signalement](https://github.com/d3fqon/ArrMada/issues/new/choose) (joindre la sortie de la commande `arrmada-doctor` (en root) aide beaucoup ; vérifier qu'elle ne contient aucun mot de passe).
-- 💬 Une idée, une question, envie de raconter votre installation ? Les [discussions](https://github.com/d3fqon/ArrMada/discussions) sont faites pour ça.
-- ⭐ Le projet vous plaît ? Une étoile en haut de la page, ça fait toujours plaisir au capitaine.
+- 🐛 Something doesn't work? [Open an issue](https://github.com/d3fqon/ArrMada/issues/new/choose) (attaching the output of `arrmada-doctor` (as root) helps a lot; check it contains no password).
+- 💬 An idea, a question, want to tell us about your setup? The [discussions](https://github.com/d3fqon/ArrMada/discussions) are there for that.
+- ⭐ Like the project? A star at the top of the page always pleases the captain.
 
-## ☕ Soutenir le projet
+## ☕ Support the project
 
-ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a des centaines d'heures d'essais, de nuits blanches et de rhum (avec modération). S'il rend service à votre équipage, un petit geste aide à le faire vivre.
+ArrMada is free and will stay free. Behind every card on the home page are hundreds of hours of testing, sleepless nights and rum (in moderation). If it serves your crew well, a small gesture helps keep it alive.
 
-> 🔧 Un impact dans la coque plus petit qu'une pièce de 2 € ? Pas de panique : c'est justement avec une pièce de 2 € qu'on le rebouche, même une fois par mois.<br>
-> 🎶 *Votre don répare, votre don remplace !* 🎶
+> 🔧 A hole in the hull smaller than a 2 € coin? Don't panic: a 2 € coin is exactly what plugs it, even once a month.
 
 <p align="center">
+  <a href="https://github.com/sponsors/d3fqon"><b>💖 GitHub Sponsors</b></a> ·
   <a href="https://buymeacoffee.com/defqon"><b>☕ Buy Me a Coffee</b></a> ·
   <a href="https://www.paypal.com/donate/?hosted_button_id=C5ERRN9JH3QXN"><b>💳 PayPal</b></a>
 </p>
@@ -202,68 +211,62 @@ ArrMada est gratuit et le restera. Derrière chaque carte de l'accueil, il y a d
 </table>
 </div>
 
-- **Bitcoin** : `bc1qx6p8rsvcfa3hp4z0y6qw6vfalyfz0lladenwvw`
-- **Ethereum** : `0x557c946aD0995565939f95C7087Ef885205F30a3`
-- **Litecoin** : `ltc1qgrkteme9v48c9fsgcrpqnhpcss94pfz4nr34te`
+- **Bitcoin**: `bc1qx6p8rsvcfa3hp4z0y6qw6vfalyfz0lladenwvw`
+- **Ethereum**: `0x557c946aD0995565939f95C7087Ef885205F30a3`
+- **Litecoin**: `ltc1qgrkteme9v48c9fsgcrpqnhpcss94pfz4nr34te`
 
-Pas de monnaie sonnante ? Une ⭐ sur le dépôt, un bug signalé ou un mot à un ami aident tout autant.
+No coins in your chest? A ⭐ on the repository, a reported bug or a word to a friend help just as much.
 
 ## 📜 Licence
 
-Au départ, le capitaine avait un faible pour la [WTFPL](https://www.wtfpl.net/), la licence la plus courte et la plus franche du monde. Il en reste un clin d'œil, sans aucune valeur officielle :
+At first, the captain had a soft spot for the [WTFPL](https://www.wtfpl.net/), the shortest and most candid licence in the world. A wink remains, with no official value whatsoever:
 
-> 🏴‍☠️ **LICENCE DU PAVILLON NOIR — « Fais-en ce que tu veux, moussaillon »**
+> 🏴‍☠️ **BLACK FLAG LICENCE — « Do what you want with it, shipmate »**
 >
-> **Article 0.** Tu fais ce que tu veux de ce script : le copier, le modifier, le partager, le hisser en haut du mât.<br>
-> **Article 1.** Le capitaine décline toute responsabilité si ton serveur coule, si ton disque prend l'eau ou si le perroquet répète ton mot de passe.<br>
-> **Article 2.** Si ça t'a servi, un « Arrr ! » sur le dépôt fait toujours plaisir.
+> **Article 0.** Do what you want with this script: copy it, change it, share it, hoist it to the top of the mast.<br>
+> **Article 1.** The captain accepts no liability if your server sinks, your disk takes on water or the parrot repeats your password.<br>
+> **Article 2.** If it helped you, an « Arrr! » on the repository is always appreciated.
 
-Mais un pavillon trop libre laisse n'importe qui repeindre le navire et partir avec. La vraie licence, celle qui compte devant un juge (et devant un perroquet), est donc plus sérieuse :
+But a flag that's too free lets anyone repaint the ship and sail off with it. The real licence, the one that counts before a judge (and a parrot), is therefore more serious:
 
-- Le script et les outils : **GNU GPL v3** ([LICENSE](LICENSE)), avec des [conditions additionnelles](NOTICE) : un fork garde la mention de l'auteur, affiche « Basé sur ArrMada, créé par d3fqon » avec le lien du projet, se signale comme version modifiée et prend un autre nom.
-- Les manuels, schémas et images : **CC BY-SA 4.0** ([LICENSE-DOCS](LICENSE-DOCS)).
-- Les polices des manuels : SIL OFL 1.1 ([détails](ArrMada_Documentation_fonts/LICENSE-POLICES.txt)).
+- The script and tools: **GNU GPL v3** ([LICENSE](LICENSE)), with [additional terms](NOTICE): a fork keeps the author's notice, shows « Based on ArrMada, created by d3fqon » with the project link, marks itself as a modified version and takes another name.
+- The manuals, diagrams and images: **CC BY-SA 4.0** ([LICENSE-DOCS](LICENSE-DOCS)).
+- The manuals' fonts: SIL OFL 1.1 ([details](ArrMada_Documentation_fonts/LICENSE-POLICES.txt)).
 
-### 🙏 Les logiciels à bord
+### 🙏 The software on board
 
-ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : à l'installation, il télécharge les images officielles de chaque projet, qui gardent **leur propre licence**. Merci à leurs auteurs !
+ArrMada would be nothing without them. It contains **not a single line of their code**: at installation, it downloads each project's official image, which keeps **its own licence**. Thanks to their authors!
 
 <details>
-<summary>Voir la liste et les licences</summary>
+<summary>See the list and licences</summary>
 
-| Projet | À bord | Licence |
+| Project | On board | Licence |
 |---|---|---|
-| [Homer](https://github.com/bastienwirtz/homer) | l'accueil | Apache-2.0 |
-| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | les icônes de l'accueil | Apache-2.0 |
-| [Jellyfin](https://github.com/jellyfin/jellyfin) | films, séries, TV | GPL-2.0 |
-| [Plex Media Server](https://www.plex.tv/media-server-downloads/) *(facultatif)* | films et séries, autre lecteur | propriétaire (gratuit) |
-| [Seerr](https://github.com/seerr-team/seerr) | demandes de films et séries | MIT |
-| [Radarr · Sonarr · Lidarr · Prowlarr](https://github.com/Radarr/Radarr) | la cale | GPL-3.0 |
-| [Bazarr](https://github.com/morpheus65535/bazarr) | sous-titres | GPL-3.0 |
-| [Whisper ASR Webservice](https://github.com/ahmetoner/whisper-asr-webservice) *(selon la machine)* | sous-titres écrits par le serveur | MIT |
-| [Bindery](https://github.com/vavallee/bindery) | livres | MIT |
-| [qBittorrent](https://github.com/qbittorrent/qBittorrent) | téléchargements | GPL-2.0+ / GPL-3.0+ |
+| [Homer](https://github.com/bastienwirtz/homer) | the home page | Apache-2.0 |
+| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | les icônes de the home page | Apache-2.0 |
+| [Jellyfin](https://github.com/jellyfin/jellyfin) | movies, shows, TV | GPL-2.0 |
+| [Plex Media Server](https://www.plex.tv/media-server-downloads/) *(optional)* | movies and shows, alternative player | proprietary (free) |
+| [Seerr](https://github.com/seerr-team/seerr) | movie and show requests | MIT |
+| [Radarr · Sonarr · Lidarr · Prowlarr](https://github.com/Radarr/Radarr) | the hold | GPL-3.0 |
+| [Bazarr](https://github.com/morpheus65535/bazarr) | subtitles | GPL-3.0 |
+| [Whisper ASR Webservice](https://github.com/ahmetoner/whisper-asr-webservice) *(depending on the machine)* | subtitles written by the server | MIT |
+| [Bindery](https://github.com/vavallee/bindery) | books | MIT |
+| [qBittorrent](https://github.com/qbittorrent/qBittorrent) | downloads | GPL-2.0+ / GPL-3.0+ |
 | [Gluetun](https://github.com/qdm12/gluetun) | VPN | MIT |
-| [Navidrome](https://github.com/navidrome/navidrome) | musique | GPL-3.0 |
-| [Airsonic-Advanced](https://github.com/airsonic-advanced/airsonic-advanced) *(facultatif)* | musique, autre lecteur | GPL-3.0 |
-| [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI) | playlists automatiques | AGPL-3.0 |
-| [Calibre-Web Automated](https://github.com/crocodilestick/Calibre-Web-Automated) | bibliothèque de livres | GPL-3.0 |
-| [Invidious](https://github.com/iv-org/invidious) | YouTube sans pub | AGPL-3.0 |
-| [MeTube](https://github.com/alexta69/metube) | téléchargement de vidéos | AGPL-3.0 |
-| [Pi-hole](https://github.com/pi-hole/pi-hole) | blocage de la pub | EUPL-1.2 |
-| [Authentik](https://github.com/goauthentik/authentik) | un seul compte (SSO) | MIT (en partie) |
-| [Traefik](https://github.com/traefik/traefik) | aiguillage des adresses | MIT |
-| [Uptime Kuma](https://github.com/louislam/uptime-kuma) | surveillance | MIT |
-| [Portainer CE](https://github.com/portainer/portainer) | conteneurs | Zlib |
-| [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | passe-partout des indexeurs | MIT · GPL-3.0 |
-| [autobrr · cross-seed](https://github.com/autobrr/autobrr) | partage | GPL-2.0 · Apache-2.0 |
+| [Navidrome](https://github.com/navidrome/navidrome) | music | GPL-3.0 |
+| [Airsonic-Advanced](https://github.com/airsonic-advanced/airsonic-advanced) *(optional)* | music, alternative player | GPL-3.0 |
+| [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI) | automatic playlists | AGPL-3.0 |
+| [Calibre-Web Automated](https://github.com/crocodilestick/Calibre-Web-Automated) | book library | GPL-3.0 |
+| [Invidious](https://github.com/iv-org/invidious) | YouTube without ads | AGPL-3.0 |
+| [MeTube](https://github.com/alexta69/metube) | video downloads | AGPL-3.0 |
+| [Pi-hole](https://github.com/pi-hole/pi-hole) | ad blocking | EUPL-1.2 |
+| [Authentik](https://github.com/goauthentik/authentik) | single sign-on (SSO) | MIT (partly) |
+| [Traefik](https://github.com/traefik/traefik) | address routing | MIT |
+| [Uptime Kuma](https://github.com/louislam/uptime-kuma) | monitoring | MIT |
+| [Portainer CE](https://github.com/portainer/portainer) | containers | Zlib |
+| [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | indexer skeleton key | MIT · GPL-3.0 |
+| [autobrr · cross-seed](https://github.com/autobrr/autobrr) | seeding | GPL-2.0 · Apache-2.0 |
 
-Plus Podman, Debian, PostgreSQL et Redis, et les icônes de l'accueil tirées de Dashboard Icons au moment de l'installation.
+Plus Podman, Debian, PostgreSQL and Redis, and the home page icons taken from Dashboard Icons at installation time.
 
 </details>
-
----
-
-## 🇬🇧 English
-
-**ArrMada** turns any PC (even an old one) into a self-contained **family media server**, deployed by a single Bash script with a browser-based wizard. French by default, with presets for **English, German, Spanish, Italian and Brazilian Portuguese** households. 👉 **[Read the full English page](README.en.md)** · [crew manual](ArrMada_Manuel_Equipage-en.md) · [captain's manual](ArrMada_Manuel_Capitaine-en.md)

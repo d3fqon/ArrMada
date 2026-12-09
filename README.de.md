@@ -13,15 +13,17 @@
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Neueste Version herunterladen</b></a> ·
   <a href="ArrMada_Manuel_Equipage-de.md">Handbuch der Crew</a> ·
-  <a href="README.en.md">Vollständige Beschreibung (Englisch)</a>
+  <a href="README.md">Vollständige Beschreibung (Englisch)</a>
 </p>
 
-<p align="center"><sub><a href="README.md">🇫🇷 Français</a> · <a href="README.en.md">🇬🇧 English</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
+<p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
   <a href="https://youtu.be/Ac8xPj0bcf0"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="ArrMada" width="780"></a><br>
   <sub><a href="https://youtu.be/Ac8xPj0bcf0">▶️ Präsentationsvideo (auf Englisch, 3 Min.)</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_de.mp4">🇩🇪 Video auf Deutsch herunterladen</a></sub>
 </p>
+
+> 🗣️ Diese Seite wurde mit Hilfe von KI übersetzt. Der Autor testet vor allem die französische Version; Verbesserungen von Muttersprachlern sind willkommen ([Issue eröffnen](https://github.com/d3fqon/ArrMada/issues)).
 
 ---
 
@@ -81,4 +83,4 @@ ArrMada ist ein Installations- und Organisationswerkzeug. Es liefert, hostet und
 
 ## 📜 Lizenz
 
-Skript: **GPL-3.0**; Handbücher und Bilder: **CC BY-SA 4.0**. Einzelheiten, Spenden und die vollständige Liste der Software an Bord: im [englischen README](README.en.md).
+Skript: **GPL-3.0**; Handbücher und Bilder: **CC BY-SA 4.0**. Einzelheiten, Spenden und die vollständige Liste der Software an Bord: im [englischen README](README.md).
