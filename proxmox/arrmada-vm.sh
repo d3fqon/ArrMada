@@ -172,10 +172,16 @@ The VM boots, then a web page asks the questions: language, VPN, family…
     demande SOURCE_CI "$(t "Chemin du fichier sur l'hôte Proxmox" "Path of the file on the Proxmox host")" "/root/arrmada.yaml"
   fi
 fi
+if [[ -z "$SOURCE_CI" && "$AUTO" != 1 && "$PROFIL" != ArrMada ]]; then
+  demande SOURCE_CI "$(t "${PROFIL} s'installe sans assistant : chemin du fichier cloud-init rempli, sur l'hôte Proxmox" "${PROFIL} installs without the wizard: path of the filled cloud-init file, on the Proxmox host")" "/root/${ETIQUETTE}.yaml"
+fi
 [[ "$PROFIL" == ArrMada || -n "$SOURCE_CI" ]] || meurt "$(t "${PROFIL} : un fichier cloud-init rempli est obligatoire (VM_CLOUDINIT)." "${PROFIL}: a filled cloud-init file is required (VM_CLOUDINIT).")"
 if [[ -n "$SOURCE_CI" ]]; then
   [[ -r "$SOURCE_CI" ]] || meurt "$(t "Fichier introuvable : $SOURCE_CI" "File not found: $SOURCE_CI")"
   head -n1 "$SOURCE_CI" | grep -q '^#cloud-config' || meurt "$(t "$SOURCE_CI ne commence pas par #cloud-config." "$SOURCE_CI does not start with #cloud-config.")"
+  if [[ -n "${ARRMADA_CONTROLE_CI:-}" ]] && grep -qE "$ARRMADA_CONTROLE_CI" "$SOURCE_CI"; then
+    meurt "$(t "$SOURCE_CI n'est pas rempli : il reste « $(grep -oE -m1 "$ARRMADA_CONTROLE_CI" "$SOURCE_CI") »." "$SOURCE_CI is not filled in: \"$(grep -oE -m1 "$ARRMADA_CONTROLE_CI" "$SOURCE_CI")\" is still there.")"
+  fi
   ASSISTANT=0
 else
   ASSISTANT=1
@@ -303,6 +309,6 @@ if ((ASSISTANT)); then
 else
   ok "$(t "Installation automatique en cours (20 minutes à 1 heure). Page d'accueil à la fin :" "Automatic install running (20 minutes to 1 hour). Home page at the end:") http://${NOM}.local"
 fi
-echo "   $(t "Suivre l'installation :" "Follow the install:") qm guest exec ${VMID} -- tail -n 25 /var/log/arrmada-premier-demarrage.log"
+echo "   $(t "Suivre l'installation :" "Follow the install:") qm guest exec ${VMID} -- tail -n 25 /var/log/${ETIQUETTE}-premier-demarrage.log"
 ((ASSISTANT)) || echo "   $(t "Le fichier cloud-init garde vos réglages et mots de passe, lisible par root seul :" "The cloud-init file keeps your settings and passwords, readable by root only:") ${SNIPPET_CHEMIN}"
 echo "   $(t "Le laisser en place : le changer ou le retirer relancerait l'installation au démarrage suivant." "Leave it in place: changing or removing it would restart the install at the next boot.")"
