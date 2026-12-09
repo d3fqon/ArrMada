@@ -34,7 +34,7 @@ write_files:
     owner: root:root
     permissions: "0600"
     content: |
-      # ✏️ Language of the presets: en or fr
+      # ✏️ Language of the presets: en, fr, de, es, it or pt-BR
       LANGUE=en
       # ✏️ Downloads (movies, series… through a VPN). false = copyleft mode only, no VPN.
       TELECHARGEMENTS=true

@@ -68,7 +68,7 @@ export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.2.0"
+ARRMADA_VERSION="1.2.1"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -259,8 +259,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  ]},
  {"groupe": "Accès à distance", "icone": "🛰️", "resume": "Tailscale, hors de la maison", "options": [
   {"cle": "TAILSCALE_ENABLED", "type": "bool", "label": "Accès à distance (Tailscale)", "aide": "Ouvrir les pages du serveur hors de la maison, depuis les appareils de son compte Tailscale, sans ouvrir de port sur la box."},
-  {"cle": "TAILSCALE_AUTHKEY", "type": "secret", "label": "Clé Tailscale", "motif": "^(?:tskey-(?:auth|client)-[A-Za-z0-9_-]{10,200})?$", "aide": "Clé permanente conseillée (tskey-client-…, voir doc 3.7). Jamais réaffichée.", "si": [{"TAILSCALE_ENABLED": ["true"]}]}
-  {"cle": "TAILSCALE_PASSERELLE_NAS", "type": "texte", "label": "Prêter le NAS à un autre navire (adresses)", "motif": "^((?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?: +(?:[0-9]{1,3}\\.){3}[0-9]{1,3})*)?$", "aide": "Adresses IP des NAS de la maison (ex. 192.168.1.20), séparées par des espaces. Un ArrMageddOn sur un serveur loué, ou l'ArrMada d'une autre maison, y range alors ses films par Tailscale : le disque du NAS plutôt que du stockage en ligne. Seuls les ports de partage passent (SMB, NFS, SFTP). Route à approuver une fois dans la console Tailscale (doc 3.7). Vide = rien de prêté.", "si": [{"TAILSCALE_ENABLED": ["true"]}]},
+  {"cle": "TAILSCALE_AUTHKEY", "type": "secret", "label": "Clé Tailscale", "motif": "^(?:tskey-(?:auth|client)-[A-Za-z0-9_-]{10,200})?$", "aide": "Clé permanente conseillée (tskey-client-…, voir doc 3.7). Jamais réaffichée.", "si": [{"TAILSCALE_ENABLED": ["true"]}]},
+  {"cle": "TAILSCALE_PASSERELLE_NAS", "type": "texte", "label": "Prêter le NAS à un autre navire (adresses)", "motif": "^((?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?: +(?:[0-9]{1,3}\\.){3}[0-9]{1,3})*)?$", "aide": "Adresses IP des NAS de la maison (ex. 192.168.1.20), séparées par des espaces. Un ArrMageddOn sur un serveur loué, ou l'ArrMada d'une autre maison, y range alors ses films par Tailscale : le disque du NAS plutôt que du stockage en ligne. Seuls les ports de partage passent (SMB, NFS, SFTP). Route à approuver une fois dans la console Tailscale (doc 3.7). Vide = rien de prêté.", "si": [{"TAILSCALE_ENABLED": ["true"]}]}
  ]}
 ]
 REGLAGES_JSON
@@ -1748,7 +1748,10 @@ LOGOANIME
 # ARRMADA_ASSISTANT=oui : assistant même si tout est déjà renseigné (refaire les premiers réglages).
 assistant_premier_lancement() {
   local dir=/run/arrmada-assistant port=80 ip k v rc
-  command -v python3 >/dev/null 2>&1 || { log "Assistant : installation de Python…"; apt-get update -qq && apt-get install -y -qq python3 >/dev/null; }
+  # Machine neuve (image « cloud » de Debian, installation minimale) : ni Python ni jq ne sont garantis.
+  if ! command -v python3 >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
+    log "Assistant : installation de Python et jq…"; apt-get update -qq && apt-get install -y -qq python3 jq >/dev/null
+  fi
   rm -rf "$dir"; install -d -m 700 "$dir"
   printf '%s\n' "$REGLAGES_SCHEMA" > "${dir}/schema.json"
   printf '%s\n' "$REGLAGES_EN" > "${dir}/en.json"   # page en anglais : mêmes traductions que la page Réglages
@@ -7267,8 +7270,8 @@ Multimédia|airsonic|Airsonic|airsonic|fas fa-music|${SCHEMA}://airsonic.${SSO_D
 Multimédia|calibreweb|Calibre-Web|calibre-web|fas fa-book|${SCHEMA}://calibreweb.${SSO_DOMAIN}|Livres|Lire des livres dans le navigateur ou sur une liseuse.
 Multimédia|invidious invidious-companion invidious-db|Invidious|invidious|fab fa-youtube|${SCHEMA}://invidious.${SSO_DOMAIN}|YouTube|YouTube sans publicité ni compte Google.
 Multimédia|metube|MeTube|metube|fab fa-youtube|${SCHEMA}://metube.${SSO_DOMAIN}|Télécharger|Télécharger une vidéo, ou seulement sa musique.
-Demandes et téléchargements|seerr|Seerr|jellyseerr|fas fa-list|${SCHEMA}://seerr.${SSO_DOMAIN}|Demandes|Pour demander un film ou une série : il arrive dans Jellyfin.
-Demandes et téléchargements|lidarr|Lidarr|lidarr|fas fa-headphones|${SCHEMA}://lidarr.${SSO_DOMAIN}|Musique|Ajouter un artiste : ses albums arrivent dans Navidrome.
+Demandes et téléchargements|seerr|Seerr|jellyseerr|fas fa-list|${SCHEMA}://seerr.${SSO_DOMAIN}|Demandes|Pour demander un film ou une série.
+Demandes et téléchargements|lidarr|Lidarr|lidarr|fas fa-headphones|${SCHEMA}://lidarr.${SSO_DOMAIN}|Musique|Pour demander une discographie, un album ou un single.
 Demandes et téléchargements|bindery gluetun|Bindery|bindery|fas fa-book-open|${SCHEMA}://bindery.${SSO_DOMAIN}|Livres|Suivre un auteur ou chercher un livre : il arrive dans Calibre-Web.
 Demandes et téléchargements|radarr|Radarr|radarr|fas fa-film|${SCHEMA}://radarr.${SSO_DOMAIN}|Films|Les coulisses des films. Rien à y faire au quotidien.
 Demandes et téléchargements|sonarr|Sonarr|sonarr|fas fa-tv|${SCHEMA}://sonarr.${SSO_DOMAIN}|Séries|Les coulisses des séries. Rien à y faire au quotidien.
@@ -7297,12 +7300,10 @@ fi
 [[ "$PLEX_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|plex\|' <<<"$HOMER_ITEMS")
 [[ "$AIRSONIC_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|airsonic\|' <<<"$HOMER_ITEMS")
 if [[ "$PLEX_ACTIF" == true && "$PLEX" == remplace ]]; then
-  HOMER_ITEMS=$(sed -E -e 's/^Multimédia\|jellyfin\|([^|]*\|[^|]*\|[^|]*\|[^|]*)\|Films et séries\|.*/Admin:Pilotage|jellyfin|\1|Moteur|Le moteur des films : demandes, ménage, TV en direct/' \
-    -e 's/(Pour demander un film ou une série : il arrive dans )Jellyfin\./\1Plex./' <<<"$HOMER_ITEMS")
+  HOMER_ITEMS=$(sed -E -e 's/^Multimédia\|jellyfin\|([^|]*\|[^|]*\|[^|]*\|[^|]*)\|Films et séries\|.*/Admin:Pilotage|jellyfin|\1|Moteur|Le moteur des films : demandes, ménage, TV en direct/' <<<"$HOMER_ITEMS")
 fi
 if [[ "$AIRSONIC_ACTIF" == true && "$AIRSONIC" == remplace ]]; then
-  HOMER_ITEMS=$(sed -E -e 's/^Multimédia\|navidrome\|([^|]*\|[^|]*\|[^|]*\|[^|]*)\|Musique\|.*/Admin:Pilotage|navidrome|\1|Moteur|Le moteur de la musique : découvertes, paroles, radios/' \
-    -e 's/(Ajouter un artiste : ses albums arrivent dans )Navidrome\./\1Airsonic./' <<<"$HOMER_ITEMS")
+  HOMER_ITEMS=$(sed -E -e 's/^Multimédia\|navidrome\|([^|]*\|[^|]*\|[^|]*\|[^|]*)\|Musique\|.*/Admin:Pilotage|navidrome|\1|Moteur|Le moteur de la musique : découvertes, paroles, radios/' <<<"$HOMER_ITEMS")
 fi
 # cross-seed n'a pas de carte : son état passe par le voyant de qBittorrent (ajouté plus haut s'il est actif), pas par
 # une pastille de plus dans le bandeau.
@@ -7823,8 +7824,6 @@ T = {
  'Écouter la musique avec Airsonic-Advanced.': 'Listen to music with Airsonic-Advanced.',
  'Le moteur des films : demandes, ménage, TV en direct': 'The movie engine: requests, clean-up, live TV',
  'Le moteur de la musique : découvertes, paroles, radios': 'The music engine: discoveries, lyrics, radios',
- 'Pour demander un film ou une série : il arrive dans Plex.': 'Request a movie or a TV show: it arrives in Plex.',
- 'Ajouter un artiste : ses albums arrivent dans Airsonic.': 'Add an artist: their albums arrive in Airsonic.',
  'MeTube – Télécharger': 'MeTube – Download', 'Seerr – Demandes': 'Seerr – Requests', 'Lidarr – Musique': 'Lidarr – Music',
  'Bindery – Livres': 'Bindery – Books', 'Radarr – Films': 'Radarr – Movies', 'Sonarr – Séries': 'Sonarr – TV shows',
  'Bazarr – Sous-titres': 'Bazarr – Subtitles', 'autobrr – Ratio': 'autobrr – Ratio', 'Réglages – Options': 'Settings – Options', 'Appareils – Réseau': 'Devices – Network',
@@ -7835,8 +7834,8 @@ T = {
  'Lire des livres dans le navigateur ou sur une liseuse.': 'Read books in the browser or on an e-reader.',
  'YouTube sans publicité ni compte Google.': 'YouTube without ads or a Google account.',
  'Télécharger une vidéo, ou seulement sa musique.': 'Download a video, or just its music.',
- 'Pour demander un film ou une série : il arrive dans Jellyfin.': 'Request a movie or a TV show: it arrives in Jellyfin.',
- 'Ajouter un artiste : ses albums arrivent dans Navidrome.': 'Add an artist: their albums arrive in Navidrome.',
+ 'Pour demander un film ou une série.': 'Request a movie or a TV show.',
+ 'Pour demander une discographie, un album ou un single.': 'Request a discography, an album or a single.',
  'Suivre un auteur ou chercher un livre : il arrive dans Calibre-Web.': 'Follow an author or look for a book: it arrives in Calibre-Web.',
  'Les coulisses des films. Rien à y faire au quotidien.': 'Behind the scenes for movies. Nothing to do here day to day.',
  'Les coulisses des séries. Rien à y faire au quotidien.': 'Behind the scenes for TV shows. Nothing to do here day to day.',
