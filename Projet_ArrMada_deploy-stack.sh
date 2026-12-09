@@ -696,6 +696,13 @@ NAS_MOT_DE_PASSE="${NAS_MOT_DE_PASSE-}"
 #   STOCKAGE_MARGE : Go gardés libres sur chaque disque avant de passer au suivant.
 #   Rien de branché ni de réglé : rien ne change (pas de pool, disque du serveur seul).
 STOCKAGE_USB="${STOCKAGE_USB:-true}"
+#   STOCKAGE_DISQUES_INTERNES=true : les autres disques internes de la machine, autant qu'il y en a (2e disque d'un
+#     serveur loué, disque ajouté dans le PC), rejoignent la bibliothèque à chaque passage du script. Un disque VIDE
+#     (aucune partition, aucune trace de système de fichiers ni de RAID) est préparé tout seul (ext4) ; une partition
+#     vide, ou qui porte un dossier ArrMada à sa racine, est ajoutée sans être effacée. Un disque qui contient autre
+#     chose n'est JAMAIS touché : signalé au bilan, il s'efface puis s'ajoute par « arrmada-stockage initialiser /dev/sdX »
+#     (confirmation à taper). false = les disques internes ne sont jamais regardés.
+STOCKAGE_DISQUES_INTERNES="${STOCKAGE_DISQUES_INTERNES:-true}"
 STOCKAGE_NAS="${STOCKAGE_NAS-}"
 STOCKAGE_NAS_UTILISATEUR="${STOCKAGE_NAS_UTILISATEUR-}"
 STOCKAGE_NAS_MOT_DE_PASSE="${STOCKAGE_NAS_MOT_DE_PASSE-}"
@@ -3987,7 +3994,7 @@ const LANGUE = (() => {
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
   return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
-const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "⏻ Demande d'extinction envoyée…": "⏻ Shutdown request sent…", "⏻ Serveur": "⏻ Server", "⏻ Éteindre": "⏻ Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques USB d'abord": "USB disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
+const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "⏻ Demande d'extinction envoyée…": "⏻ Shutdown request sent…", "⏻ Serveur": "⏻ Server", "⏻ Éteindre": "⏻ Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques USB d'abord": "USB disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
 const t = s => (UI[LANGUE] && UI[LANGUE][s]) || s;
 const nb = (n, un, plusieurs) => `${n} ${t(n > 1 ? plusieurs : un)}`;
 let modifs = {}, retraits = new Set();
@@ -4253,7 +4260,7 @@ function rendreDisques(st) {
   const enCours = (st.message || "").startsWith("Éjection");
   if (st.message) kids.push(el("div", {class: "msg"}, st.message));   // déjà limité à 10 min par arrmada-stockage
   for (const d of st.disques) {
-    const nom = d.type === "usb" ? `${t("Disque USB")} « ${d.nom} »` : d.type === "nas" ? t("NAS d'appoint") : d.type === "nas-lecture" ? `NAS, ${d.bibliotheque} (${t("lecture seule")})` : d.nom;
+    const nom = d.type === "usb" ? `${t("Disque USB")} « ${d.nom} »` : d.type === "disque" ? `${t("Disque interne")} « ${d.nom} »` : d.type === "nas" ? t("NAS d'appoint") : d.type === "nas-lecture" ? `NAS, ${d.bibliotheque} (${t("lecture seule")})` : d.nom;
     const det = d.etat === "actif" && d.taille ? (LANGUE === "en" ? `${go(d.libre)} free of ${go(d.taille)}` : `${go(d.libre)} libres sur ${go(d.taille)}`) : (d.type.startsWith("nas") ? d.nom : "");
     const row = el("div", {class: "dsq" + (d.etat === "actif" ? "" : " off")},
       el("div", {}, el("b", {}, nom), el("div", {class: "det"}, [ETATS[d.etat] || d.etat, det, d.fs || ""].filter(Boolean).join(" · "))),
@@ -5337,7 +5344,8 @@ for _v in "$NAS_FILMS" "$NAS_SERIES" "$NAS_MUSIQUE" "$NAS_LIVRES" "$STOCKAGE_NAS
 done
 _paquets+=(smbclient nfs-common avahi-utils sshpass)   # arrmada-nas-sonde : recherche des partages, essais d'accès
 [[ "$PARTAGE_LIVRES" == true ]] && _paquets+=(samba smbclient wsdd2)   # wsdd2 : la machine apparaît dans « Réseau » sous Windows
-[[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" ]] && _paquets+=(mergerfs attr exfatprogs)   # attr : réglage du pool à chaud
+[[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" ]] && _paquets+=(mergerfs attr exfatprogs)
+[[ "$STOCKAGE_DISQUES_INTERNES" == true ]] && _paquets+=(mergerfs attr)   # attr : réglage du pool à chaud
 [[ "$STOCKAGE_NAS_SEUL" == true ]] && _paquets+=(rsync)   # déplacement des médias du serveur vers le NAS (reprise possible)
 _manque=()
 for _p in $(printf '%s\n' "${_paquets[@]}" | sort -u); do dpkg -s "$_p" >/dev/null 2>&1 || _manque+=("$_p"); done
@@ -5389,13 +5397,13 @@ if [[ "$STOCKAGE_NAS_SEUL" == true && -z "$STOCKAGE_NAS" ]]; then
   STOCKAGE_NAS_SEUL=false
 fi
 _prio=$STOCKAGE_PRIORITE; [[ "$STOCKAGE_NAS_SEUL" == true ]] && _prio=nas_seul   # remplace l'ordre de remplissage
-printf 'usb=%s\nnas=%s\npriorite=%s\nmarge=%s\nplace=%s\n' "$STOCKAGE_USB" "$STOCKAGE_NAS" "$_prio" "$STOCKAGE_MARGE" "$STOCKAGE_NAS_PLACE" > /etc/arrmada/stockage.conf
+printf 'usb=%s\nnas=%s\npriorite=%s\nmarge=%s\nplace=%s\ninternes=%s\n' "$STOCKAGE_USB" "$STOCKAGE_NAS" "$_prio" "$STOCKAGE_MARGE" "$STOCKAGE_NAS_PLACE" "$STOCKAGE_DISQUES_INTERNES" > /etc/arrmada/stockage.conf
 chmod 600 /etc/arrmada/stockage.conf
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/ejecter"
 # À travers mergerfs, le root d'un conteneur (Jellyfin, MeTube, Navidrome : ${TARGET_USER} vu de la machine) perd son
 # passe-droit sur les fichiers d'abc (UID ${CT_UID}) : mergerfs agit avec l'UID de l'appelant, sans ses capacités. Il
 # écrit donc dans les dossiers des médias (775, groupe d'abc) par son appartenance à ce groupe.
-if [[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" ]]; then
+if [[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" || "$STOCKAGE_DISQUES_INTERNES" == true ]]; then
   _ct_grp=$(getent group "$CT_GID" | cut -d: -f1) || _ct_grp=""
   if [[ -z "$_ct_grp" ]]; then groupadd -r -g "$CT_GID" arrmada-livres && _ct_grp=arrmada-livres; fi
   if [[ -n "$_ct_grp" ]] && ! id -nG "$TARGET_USER" | tr ' ' '\n' | grep -qxF "$_ct_grp"; then
@@ -5412,6 +5420,8 @@ cat > /usr/local/sbin/arrmada-stockage <<'STOCKAGE_EOF'
 #   arrmada-stockage ejecter NOM     retire un disque USB proprement (puis il peut être débranché)
 #   arrmada-stockage adopter /dev/sdX1   marque un disque USB pour ArrMada (crée le dossier ArrMada à sa racine)
 #   arrmada-stockage oublier NOM     oublie un disque USB qui ne reviendra pas
+#   arrmada-stockage internes        ajoute les disques internes vides (lancé par le script)
+#   arrmada-stockage initialiser /dev/sdX   EFFACE un disque interne qui contient des données, puis l'ajoute
 #   arrmada-stockage actualiser      monte ce qui doit l'être (lancé par le script, au branchement et toutes les 2 min)
 #   arrmada-stockage migrer          tout sur le NAS : déplace les médias du serveur vers le NAS (service
 #                                    arrmada-stockage-migration, lancé seul ; reprend là où il s'est arrêté)
@@ -5424,7 +5434,7 @@ INTERNE=$DISQUES/interne                # médias du disque du serveur quand le 
 CONNUS=/var/lib/arrmada/stockage-usb.list   # disques USB déjà adoptés : uuid, nom, dossier, système de fichiers
 RUN=/run/arrmada-stockage
 mkdir -p "$RUN" /var/lib/arrmada; touch "$CONNUS"; chmod 600 "$CONNUS"
-declare -A C=([usb]=true [nas]="" [priorite]=interne [marge]=30 [place]=0)
+declare -A C=([usb]=true [nas]="" [priorite]=interne [marge]=30 [place]=0 [internes]=true)
 [[ -r "$CONF" ]] && while IFS='=' read -r k v; do [[ -n "${C[$k]+x}" ]] && C[$k]=$v; done < "$CONF"
 
 log() { echo "[arrmada-stockage] $*"; [[ -n "${INVOCATION_ID:-}" ]] || logger -t arrmada-stockage -- "$*" 2>/dev/null || true; }   # sous systemd : déjà au journal
@@ -5445,7 +5455,7 @@ MEDIAS_NAS=(films series musique youtube)
 
 # Pool voulu : un NAS d'appoint, ou les disques USB permis ET au moins un déjà adopté (le pool reste alors en place,
 # disque branché ou non : brancher ou retirer un disque ne redémarre plus jamais les applis).
-voulu() { [[ -n "${C[nas]}" ]] || { [[ "${C[usb]}" == true ]] && grep -q . "$CONNUS"; }; }
+voulu() { [[ -n "${C[nas]}" ]] || grep -q $'\tinterne$' "$CONNUS" || { [[ "${C[usb]}" == true ]] && grep -q . "$CONNUS"; }; }
 
 # ── Disques USB : partitions (ou disques sans partition) d'un disque relié en USB, avec un système de fichiers.
 # 5e colonne : « cle » pour une clé USB, jamais adoptée (usage pas pérenne, plus de problèmes que de solutions, et les
@@ -5785,6 +5795,7 @@ ejecter() {
   local nom=$1 uuid dir p b dev disque h t usbdev
   read -r uuid dir < <(awk -F'\t' -v n="$nom" 'tolower($2)==tolower(n){print $1"\t"$3; exit}' "$CONNUS")
   [[ -n "${uuid:-}" ]] || { echo "Disque « ${nom} » inconnu. Disques USB : $(cut -f2 "$CONNUS" | paste -sd' ')"; return 2; }
+  grep -q "^${uuid}"$'\t'".*"$'\t'"interne$" "$CONNUS" && { echo "« ${nom} » est un disque interne : il ne s'éjecte pas."; return 2; }
   nom=$(awk -F'\t' -v u="$uuid" '$1==u{print $2}' "$CONNUS"); p="$DISQUES/$nom"; b="$p/$dir"
   monte "$p" || { echo "« ${nom} » n'est pas branché (ou déjà éjecté) : il peut être débranché."; return 0; }
   dev=$(findmnt -n -o SOURCE --mountpoint "$p")
@@ -5839,6 +5850,155 @@ oublier() {
   etat_json
 }
 
+# ── Disques internes (STOCKAGE_DISQUES_INTERNES) : les autres disques de la machine, autant qu'il y en a (2e disque
+# d'un serveur loué, disque ajouté dans le PC), rejoignent la bibliothèque comme les disques USB. À chaque passage du
+# script : un disque VIDE (aucune partition, aucune trace de système de fichiers ni de RAID) est préparé (GPT + ext4) ;
+# une partition ext4/xfs/btrfs vide, ou qui porte un dossier ArrMada à sa racine, est ajoutée sans être effacée ; un
+# disque qui contient autre chose n'est JAMAIS touché : il est signalé (bilan, arrmada-stockage), et
+# « arrmada-stockage initialiser /dev/sdX » l'efface puis l'ajoute, après confirmation.
+# Montage au démarrage : une unité systemd par disque (avant le pool) ; marque « interne » en 6e colonne de $CONNUS.
+OCCUPES=/var/lib/arrmada/disques-occupes.txt   # disques internes laissés de côté : dev|taille|modèle|contenu
+MIN_INTERNE=120000000000                       # moins de 120 Go : pas un disque de bibliothèque
+# Disques physiques qui portent le système, les applis ou la bibliothèque du serveur (jamais proposés à l'effacement)
+disques_systeme() {
+  local m s
+  for m in / /boot /boot/efi /home /var /usr "${ENVF%/*}" "$MEDIA" "$INTERNE"; do
+    s=$(findmnt -n -o SOURCE --target "$m" 2>/dev/null | sed 's/\[.*//'); [[ -b "$s" ]] || continue
+    lsblk -lnspo NAME,TYPE "$s" 2>/dev/null | awk '$2 == "disk" {print $1}'
+  done
+  swapon --show=NAME --noheadings 2>/dev/null | while read -r s; do [[ -b "$s" ]] && lsblk -lnspo NAME,TYPE "$s" | awk '$2 == "disk" {print $1}'; done
+}
+# Disques internes candidats : nom, taille, modèle (ni USB, ni amovible, ni zram/loop/lecteur, 120 Go et plus)
+disques_internes() {
+  lsblk -J -b -d -p -o NAME,TYPE,TRAN,RM,SIZE,MODEL 2>/dev/null | jq -r --argjson min "$MIN_INTERNE" '
+    .blockdevices[] | select(.type == "disk" and (.name | test("/dev/(zram|loop|sr|fd|nbd)") | not)
+      and (.tran // "") != "usb" and ((.rm | tostring) | test("^(true|1)$") | not) and ((.size // 0) | tonumber) >= $min)
+    | [.name, (.size | tostring), ((.model // "disque") | gsub("\\s+$"; ""))] | @tsv'
+}
+# Systèmes de fichiers d'un disque (lui-même, ses partitions, un RAID/LVM posé dessus) : dev uuid fs point_de_montage
+fs_du_disque() {
+  lsblk -J -b -p -o NAME,UUID,FSTYPE,MOUNTPOINT "$1" 2>/dev/null \
+    | jq -r '[.. | objects | select(.fstype != null and .uuid != null)] | unique_by(.uuid)[] | [.name, .uuid, .fstype, (.mountpoint // "")] | @tsv'
+}
+vierge() {   # aucune partition, aucune signature (table, système de fichiers, RAID, LVM), rien par-dessus, rien de monté
+  local d=$1
+  [[ -z "$(lsblk -nlpo NAME "$d" | tail -n +2)" ]] && [[ -z "$(wipefs -n -O TYPE --noheadings "$d" 2>/dev/null)" ]] \
+    && ! blkid -p "$d" >/dev/null 2>&1 && [[ -z "$(ls -A "/sys/block/${d##*/}/holders" 2>/dev/null)" ]] && ! findmnt -rn -S "$d" >/dev/null
+}
+point_systeme() { [[ "$1" =~ ^(/|/boot(/.*)?|/efi|/home(/.*)?|/var(/.*)?|/usr(/.*)?|/tmp|/opt(/.*)?|/root|/srv|\[SWAP\])$ || "$1" == "${ENVF%/*}"* || "$1" == "$MEDIA"* || "$1" == "$DISQUES"* ]]; }
+contenu() {   # ce qu'il y a à la racine (hors lost+found et dossiers cachés), 120 caractères au plus ; vide = rien
+  find "$1" -mindepth 1 -maxdepth 1 ! -name lost+found ! -name '.*' -printf '%f, ' 2>/dev/null | head -c 120 | sed 's/, $//'
+}
+nom_interne() {   # nom court et libre : étiquette, sinon disque-<début de l'UUID>
+  local n; n=$(tr -c 'A-Za-z0-9_-' '-' <<<"$2" | sed 's/-*$//; s/^-*//' | cut -c1-24); n=${n:-disque-${1:0:8}}
+  cut -f2 "$CONNUS" | grep -qixF "$n" && n="${n}-${1:0:4}"
+  echo "$n"
+}
+# Ajoute un système de fichiers interne à la bibliothèque. $5 = point de montage actuel (vide si non monté)
+interne_ajouter() {
+  local dev=$1 uuid=$2 fs=$3 label=$4 deja=$5 nom p unite dir
+  nom=$(nom_interne "$uuid" "$label"); p="$DISQUES/$nom"
+  unite=$(systemd-escape -p --suffix=mount "$p")
+  if [[ -n "$deja" ]]; then   # déjà monté par le système (installation du serveur) : même dossier, vu aussi ici
+    printf '[Unit]\nDescription=ArrMada : disque interne %s (%s)\nRequiresMountsFor=%s\nBefore=arrmada-stockage.service\n[Mount]\nWhat=%s\nWhere=%s\nOptions=bind\n[Install]\nWantedBy=local-fs.target\n' \
+      "$nom" "$deja" "$deja" "$deja" "$p" > "/etc/systemd/system/$unite"
+  else
+    printf '[Unit]\nDescription=ArrMada : disque interne %s\nBefore=arrmada-stockage.service\n[Mount]\nWhat=/dev/disk/by-uuid/%s\nWhere=%s\nType=%s\nOptions=%s,nofail\n[Install]\nWantedBy=local-fs.target\n' \
+      "$nom" "$uuid" "$p" "$fs" "$(opts_fs "$fs")" > "/etc/systemd/system/$unite"
+  fi
+  install -d -m 755 "$DISQUES"; mkdir -p "$p"; systemctl daemon-reload
+  systemctl enable --now "$unite" >/dev/null 2>&1 && monte "$p" || { log "${dev} : montage impossible (journalctl -u ${unite}), disque laissé de côté."; systemctl disable "$unite" >/dev/null 2>&1; rm -f "/etc/systemd/system/$unite"; rmdir "$p" 2>/dev/null; return 1; }
+  dir=$(marque "$p"); [[ -n "$dir" ]] || { dir=ArrMada; mkdir "$p/$dir"; }
+  chown -R "$CUID:$CGID" "$p/$dir"; chmod 2775 "$p/$dir"; chmod -R u+rwX,g+rwX "$p/$dir"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$uuid" "$nom" "$dir" "$fs" "$(date +%F)" interne >> "$CONNUS"
+  log "${nom} (${dev}, $(go "$(df -B1 --output=size "$p" | tail -n1)")) : disque interne ajouté à la bibliothèque."
+  touch "$RUN/nouveau-$nom"
+}
+preparer_vierge() {   # $1 disque vierge → une partition ext4 sur tout le disque, puis ajout
+  local d=$1 part uuid lab n
+  vierge "$d" || { log "${d} : n'est plus vierge, rien n'est fait."; return 1; }
+  n=$(( $(grep -c $'\tinterne$' "$CONNUS") + 2 )); lab="ArrMada-${n}"
+  log "${d} : disque vide — préparation (partition ext4 « ${lab} » sur tout le disque)…"
+  printf 'label: gpt\n,,L\n' | sfdisk -q -W always "$d" >/dev/null 2>&1 || { log "${d} : partitionnement refusé."; return 1; }
+  udevadm settle 2>/dev/null; part=$(lsblk -nlpo NAME,TYPE "$d" | awk '$2 == "part" {print $1; exit}')
+  [[ -b "$part" ]] && mkfs.ext4 -q -F -m 1 -T largefile -L "$lab" "$part" >/dev/null 2>&1 || { log "${d} : formatage raté."; return 1; }
+  udevadm settle 2>/dev/null; uuid=$(blkid -s UUID -o value "$part")
+  [[ -n "$uuid" ]] && interne_ajouter "$part" "$uuid" ext4 "$lab" ""
+}
+internes() {
+  [[ "${C[internes]}" == true ]] || { rm -f "$OCCUPES"; return 0; }
+  command -v mergerfs >/dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mergerfs attr >/dev/null 2>&1 || { log "Disques internes : mergerfs non installé (réseau ?)."; return 1; }; }
+  local sys d taille modele dev uuid fs mp label ajoute ecartes c estsys occupes=() sonde="$RUN/sonde-interne"
+  sys=$(disques_systeme | sort -u)
+  while IFS=$'\t' read -r d taille modele; do
+    [[ -n "$d" ]] || continue
+    # Disque qui porte le système (même en partie, ex. miroir du système sur deux disques) : jamais effacé ni
+    # signalé, mais ses autres partitions, vides, sont prises (découpage conseillé d'un serveur loué à deux disques)
+    estsys=0; grep -qxF "$d" <<<"$sys" && estsys=1
+    if (( ! estsys )) && vierge "$d"; then preparer_vierge "$d"; continue; fi
+    ajoute=0; ecartes=()
+    while IFS=$'\t' read -r dev uuid fs mp; do
+      grep -q "^${uuid}"$'\t' "$CONNUS" && { ajoute=1; continue; }
+      [[ "$fs" =~ ^(ext4|xfs|btrfs)$ ]] || { ecartes+=("${dev##*/} ${fs}"); continue; }
+      [[ -n "$mp" ]] && point_systeme "$mp" && { ecartes+=("${dev##*/} monté sur ${mp}"); continue; }
+      label=$(blkid -s LABEL -o value "$dev" 2>/dev/null)
+      if [[ -n "$mp" ]]; then c=$(contenu "$mp"); [[ -n "$(marque "$mp")" ]] && c=""
+      else
+        mkdir -p "$sonde"; mount -o ro "$dev" "$sonde" 2>/dev/null || { ecartes+=("${dev##*/} illisible"); continue; }
+        c=$(contenu "$sonde"); [[ -n "$(marque "$sonde")" ]] && c=""; umount "$sonde"
+      fi
+      if [[ -n "$c" ]]; then ecartes+=("${dev##*/} : ${c}"); continue; fi
+      interne_ajouter "$dev" "$uuid" "$fs" "$label" "$mp" && ajoute=1
+    done < <(fs_du_disque "$d")
+    if (( ! ajoute && ! estsys )); then
+      (( ${#ecartes[@]} )) || ecartes=("partitions sans système de fichiers reconnu")
+      occupes+=("${d}|${taille}|${modele}|$(printf '%s ; ' "${ecartes[@]}" | sed 's/ ; $//')")
+    fi
+  done < <(disques_internes)
+  if (( ${#occupes[@]} )); then
+    printf '%s\n' "${occupes[@]}" > "$OCCUPES"
+    for c in "${occupes[@]}"; do
+      IFS='|' read -r d taille modele _ <<<"$c"
+      [[ -e "$RUN/occupe-${d##*/}" ]] || log "${d} (${modele}, $(go "$taille")) : contient déjà des données, laissé tel quel. Pour l'effacer et l'ajouter à la bibliothèque : arrmada-stockage initialiser ${d}"
+      touch "$RUN/occupe-${d##*/}"
+    done
+  else rm -f "$OCCUPES"; fi
+  return 0
+}
+# Efface un disque interne laissé de côté, puis l'ajoute. Confirmation : taper EFFACER-sdX (ou la donner en 2e argument).
+initialiser() {
+  local d=${1:-} rep=${2:-} n sys uuid u p unite
+  [[ -b "$d" && "$(lsblk -dno TYPE "$d" 2>/dev/null)" == disk ]] || { echo "Usage : arrmada-stockage initialiser /dev/sdX (le disque entier, pas une partition)."; return 2; }
+  n=${d##*/}
+  [[ "$(lsblk -dno TRAN "$d")" == usb ]] && { echo "${d} est un disque USB : pour l'ajouter sans l'effacer, arrmada-stockage adopter /dev/${n}1 ; pour l'effacer, le formater depuis un autre ordinateur."; return 2; }
+  sys=$(disques_systeme | sort -u)
+  grep -qxF "$d" <<<"$sys" && { echo "REFUSÉ : ${d} porte le système, les applis ou la bibliothèque de ce serveur."; return 2; }
+  echo "Disque ${d} : $(lsblk -dno MODEL,SERIAL "$d" | xargs), $(go "$(lsblk -bdno SIZE "$d")")"
+  lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$d" | sed 's/^/  /'
+  echo "TOUT ce qu'il contient sera EFFACÉ, sans retour possible."
+  if [[ -z "$rep" ]]; then [[ -t 0 ]] || { echo "Confirmation requise : arrmada-stockage initialiser ${d} EFFACER-${n}"; return 2; }
+    read -r -p "Pour confirmer, taper EFFACER-${n} : " rep; fi
+  [[ "$rep" == "EFFACER-${n}" ]] || { echo "Abandon : rien n'a été touché."; return 1; }
+  # Ce disque était déjà dans la bibliothèque (partition ajoutée) : retiré du pool et démonté d'abord
+  while IFS=$'\t' read -r _ uuid _ _; do
+    u=$(awk -F'\t' -v x="$uuid" '$1 == x {print $2}' "$CONNUS"); [[ -n "$u" ]] || continue
+    p="$DISQUES/$u"; unite=$(systemd-escape -p --suffix=mount "$p")
+    retirer_branche "$p/$(awk -F'\t' -v x="$uuid" '$1 == x {print $3}' "$CONNUS")"
+    systemctl disable --now "$unite" >/dev/null 2>&1; rm -f "/etc/systemd/system/$unite"; rmdir "$p" 2>/dev/null
+    sed -i "/^${uuid}\t/d" "$CONNUS"
+  done < <(fs_du_disque "$d")
+  systemctl daemon-reload
+  if findmnt -rn -o SOURCE | sed 's/\[.*//' | grep -qE "^${d}(p?[0-9]+)?$"; then
+    echo "REFUSÉ : une partition de ${d} est encore utilisée ($(findmnt -rn -o SOURCE,TARGET | grep "^${d}" | head -n3 | paste -sd' ')). La démonter (et l'enlever de /etc/fstab), puis relancer."; return 1
+  fi
+  [[ -z "$(ls -A "/sys/block/${n}/holders" 2>/dev/null)" ]] || { echo "REFUSÉ : ${d} fait partie d'un RAID ou d'un volume LVM ($(ls "/sys/block/${n}/holders" | paste -sd' ')) : le défaire d'abord."; return 1; }
+  wipefs -a -q "$d"?* 2>/dev/null; wipefs -a -q "$d" || { echo "Effacement refusé par le système."; return 1; }
+  udevadm settle 2>/dev/null; blockdev --rereadpt "$d" 2>/dev/null; udevadm settle 2>/dev/null
+  rm -f "$RUN/occupe-${n}"; sed -i "\#^${d}|#d" "$OCCUPES" 2>/dev/null
+  preparer_vierge "$d" || return 1
+  actualiser
+}
+
 # ── État : JSON pour la page Réglages et le message d'accueil (lu sans jamais toucher un disque réseau)
 etat_json() {
   local l=() uuid nom dir fs _date p taille libre e ej b nas=${C[nas]%/}
@@ -5847,14 +6007,16 @@ etat_json() {
   read -r taille libre < <(mesure "$([[ -d "$INTERNE" ]] && echo "$INTERNE" || echo "$MEDIA")")
   l+=("$(jq -nc --arg t "$taille" --arg f "$libre" --argjson a "$(pool_ok && actif "$INTERNE" || echo true)" \
     '{id:"interne", type:"interne", nom:"Disque du serveur", etat:"actif", taille:($t|tonumber), libre:($f|tonumber), dans_pool:$a, ejectable:false}')")
-  while IFS=$'\t' read -r uuid nom dir fs _date; do
+  local genre
+  while IFS=$'\t' read -r uuid nom dir fs _date genre; do
     [[ -n "$uuid" ]] || continue
     p="$DISQUES/$nom"; taille=0 libre=0
     if monte "$p"; then read -r taille libre < <(mesure "$p"); e=actif; ej=true
     elif [[ -e "$RUN/ejecte-$uuid" ]]; then e=ejecte; ej=false
     else e=absent; ej=false; fi
     l+=("$(jq -nc --arg n "$nom" --arg fs "$fs" --arg e "$e" --arg t "$taille" --arg f "$libre" --argjson ej $ej --argjson a "$(actif "$p/$dir")" \
-      '{id:$n, type:"usb", nom:$n, fs:$fs, etat:$e, taille:($t|tonumber), libre:($f|tonumber), dans_pool:$a, ejectable:$ej}')")
+      --arg ty "$([[ "${genre:-}" == interne ]] && echo disque || echo usb)" \
+      '{id:$n, type:$ty, nom:$n, fs:$fs, etat:$e, taille:($t|tonumber), libre:($f|tonumber), dans_pool:$a, ejectable:($ej and $ty == "usb")}')")
   done < "$CONNUS"
   if [[ -n "$nas" ]]; then
     p="$DISQUES/nas"; taille=0 libre=0
@@ -5894,8 +6056,13 @@ etat_texte() {
         usb) printf '  %-22s %-12s %s\n' "USB $n" "$e" "$([[ $e == actif ]] && echo "$(go "$f") / $(go "$t") libres$([[ $a == true ]] || echo " (hors pool !)") — éjecter : arrmada-stockage ejecter $n" || echo "débranché")" ;;
         nas) printf '  %-22s %-12s %s\n' "NAS d'appoint" "$(sed 's/ecriture_refusee/écriture refusée/; s/pas_dedie/pas dédié/' <<<"$e")" "$n$([[ $e == actif ]] && echo " — $(go "$f") / $(go "$t") libres")$([[ $e == ecriture_refusee ]] && echo " — joignable, mais le compte n'a pas le droit d'écrire dans ce dossier")$([[ $e == pas_dedie ]] && echo " — ce dossier contient autre chose que des médias d'ArrMada : indiquer un dossier vide")" ;;
         nas-lecture) printf '  %-22s %-12s %s\n' "NAS ${bib} (lecture)" "$e" "$n" ;;
+        disque) printf '  %-22s %-12s %s\n' "Interne $n" "$e" "$([[ $e == actif ]] && echo "$(go "$f") / $(go "$t") libres$([[ $a == true ]] || echo " (hors pool !)")" || echo "absent")" ;;
       esac
     done
+  local od ot om oc
+  while IFS='|' read -r od ot om oc; do
+    [[ -n "$od" ]] && printf '  %-22s %-12s %s\n' "Interne ${od#/dev/}" "non utilisé" "${om}, $(go "$ot") : contient déjà des données (${oc}) — l'effacer et l'ajouter : arrmada-stockage initialiser ${od}"
+  done < "$OCCUPES" 2>/dev/null
   echo "  (disques USB détectés : $(usb_liste | awk -F'\t' '{printf "%s %s %s%s  ", $1, $3, $4, ($5=="cle" ? " [clé, refusée]" : "")}')$(usb_liste | grep -q . || echo aucun))"
 }
 
@@ -5997,7 +6164,7 @@ traiter() {
 }
 
 case ${1:-etat} in   # une seule commande qui monte ou démonte à la fois (branchement, timer, page, console)
-  actualiser|usb|ejecter|adopter|oublier|traiter) exec 9>"$RUN/verrou"; flock -w 180 9 || { echo "Une autre opération sur les disques est en cours : réessayer."; exit 1; } ;;
+  actualiser|usb|ejecter|adopter|oublier|traiter|internes|initialiser) exec 9>"$RUN/verrou"; flock -w 180 9 || { echo "Une autre opération sur les disques est en cours : réessayer."; exit 1; } ;;
 esac
 case ${1:-etat} in
   etat|"") etat_texte ;;
@@ -6006,6 +6173,8 @@ case ${1:-etat} in
   ejecter) [[ -n "${2:-}" ]] || { echo "Usage : arrmada-stockage ejecter NOM (disques : $(cut -f2 "$CONNUS" | paste -sd' '))"; exit 2; }; ejecter "$2" ;;
   adopter) adopter "${2:-}" ;;
   oublier) oublier "${2:-}" ;;
+  internes) internes ;;
+  initialiser) initialiser "${2:-}" "${3:-}" ;;
   actualiser) actualiser "${2:-}" ;;
   usb) sleep 2; actualiser ;;
   preparer) preparer ;;
@@ -6014,7 +6183,7 @@ case ${1:-etat} in
   traiter) traiter ;;
   json) etat_json; cat "$ETAT_WEB" ;;
   migrer) exec 8>"$RUN/verrou-migration"; flock -n 8 || { echo "Déplacement vers le NAS déjà en cours."; exit 0; }; migrer ;;
-  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 exit $?
 }
@@ -6699,10 +6868,13 @@ ReadWritePaths=${BASE_DIR}/reglages /etc/arrmada
 EOF
 systemctl daemon-reload
 systemctl enable --now arrmada-nas-sonde.path >/dev/null 2>&1 || warn "NAS : recherche et essai depuis la page Réglages inactifs (arrmada-nas-sonde.path)."
-if [[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" ]]; then
+if [[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" ]] || grep -q $'\tinterne$' /var/lib/arrmada/stockage-usb.list 2>/dev/null; then
   systemctl enable --now arrmada-stockage-verif.timer >/dev/null 2>&1 || warn "Stockage : vérification toutes les 2 min non activée."
 else
   systemctl disable --now arrmada-stockage-verif.timer >/dev/null 2>&1 || true
+fi
+if [[ "$STOCKAGE_DISQUES_INTERNES" == true ]]; then
+  while IFS= read -r _l; do [[ -n "$_l" ]] && log "  ${_l#\[arrmada-stockage\] }"; done < <(/usr/local/sbin/arrmada-stockage internes 2>&1)
 fi
 if command -v mergerfs >/dev/null; then
   while IFS= read -r _l; do [[ -n "$_l" ]] && log "  ${_l#\[arrmada-stockage\] }"; done < <(/usr/local/sbin/arrmada-stockage actualiser 2>&1)
@@ -13757,7 +13929,7 @@ css=""
 # ou collection du NAS absente ; vert sinon (un disque USB débranché est normal).
 stj="${BASE_DIR}/reglages/stockage.json"; dtxt=""
 if [[ -r "$stj" ]] && jq -e .disques "$stj" >/dev/null 2>&1; then
-  state[@disques]=$(jq -r '[.disques[] | if (.type == "nas" and .etat != "actif") or (.etat == "actif" and .type != "nas-lecture" and .dans_pool == false and .type != "interne") then "ko"
+  state[@disques]=$(jq -r '[.disques[] | if (.type == "nas" and .etat != "actif") or (.type == "disque" and .etat != "actif") or (.etat == "actif" and .type != "nas-lecture" and .dans_pool == false and .type != "interne") then "ko"
       elif (.type == "nas-lecture" and .etat != "actif") or (.etat == "actif" and (.taille // 0) > 0 and (.libre // 0) * 10 < .taille) then "wait" else "ok" end]
       | if index("ko") then "ko" elif index("wait") then "wait" else "ok" end' "$stj")
   dtxt=$(jq -r 'def go: if . >= 1e12 then ((. / 1e11 | floor) / 10 | tostring) + " To" else ((. / 1e9) | round | tostring) + " Go" end | gsub("\\."; ",");
@@ -13765,6 +13937,7 @@ if [[ -r "$stj" ]] && jq -e .disques "$stj" >/dev/null 2>&1; then
        else (.disques[] | select(.type == "interne") | "Disque du serveur : \(.libre | go) libres") end)
       + ([.disques[] | select(.type != "interne") |
           if .type == "usb" then (if .etat == "actif" then "✓ USB \(.nom)" else "○ USB \(.nom) débranché" end)
+          elif .type == "disque" then (if .etat == "actif" then "✓ \(.nom)" else "✗ \(.nom) absent" end)
           elif .type == "nas" then (if .etat == "actif" then "✓ NAS" elif .etat == "ecriture_refusee" then "✗ NAS écriture refusée" elif .etat == "pas_dedie" then "✗ NAS : dossier pas dédié" else "✗ NAS injoignable" end)
           else (if .etat == "actif" then empty else "✗ collection \(.bibliotheque)" end) end] | map(" · " + .) | join(""))' "$stj" 2>/dev/null | tr -d '"\\')
 else
@@ -17953,6 +18126,10 @@ final_check() {
     attention|panne) warn "  Disque(s) : ${dst}. Sauvegarder (5.3) puis prévoir le remplacement." ;;
     *)               log "  Disque(s) : santé non lisible (${dst:-SMART indisponible : boîtier USB ou machine virtuelle})." ;;
   esac
+  local _od _ot _om _oc
+  while IFS='|' read -r _od _ot _om _oc; do
+    [[ -n "$_od" ]] && warn "  Disque interne ${_od} (${_om}) : contient déjà des données (${_oc}), pas utilisé. Pour l'effacer et l'ajouter à la bibliothèque : arrmada-stockage initialiser ${_od}"
+  done < /var/lib/arrmada/disques-occupes.txt 2>/dev/null
   [[ -n "$NTFY_SUJET" ]] && log "  Alertes : envoyées sur les téléphones abonnés à ${NTFY_SERVEUR}/${NTFY_SUJET} (appli ntfy)." \
     || { [[ -z "$APPRISE_URLS" ]] && log "  Alertes : désactivées (ALERTES_NTFY vide, page Réglages → Alertes)."; }
   [[ -n "$APPRISE_URLS" ]] && log "  Alertes : aussi sur $(wc -w <<<"$APPRISE_URLS") autre(s) canal(aux) (ALERTES_AUTRES, via Apprise)."
