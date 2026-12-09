@@ -42,7 +42,7 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 - 🔧 **Eine Einstellungsseite** im Browser, geprüfte Updates, nächtliches Backup, Gesundheitscheck jeden Morgen, Update mit einem Klick.
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/accueil.png" alt="ArrMada" width="780">
+  <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
 </p>
 
 ## 🌍 Sprache

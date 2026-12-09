@@ -42,7 +42,7 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 - 🔧 **Uma página de ajustes** no navegador, atualizações verificadas, backup toda noite, check-up toda manhã, atualização com um clique.
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/accueil.png" alt="ArrMada" width="780">
+  <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
 </p>
 
 ## 🌍 Idioma

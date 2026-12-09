@@ -53,7 +53,7 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 - ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/accueil.png" alt="The ArrMada home page" width="780">
+  <img src="ArrMada_Documentation_images/accueil-en.png" alt="The ArrMada home page" width="780">
 </p>
 
 Everything is installed and configured by **a single Bash script**, with nothing to edit inside it: a wizard opens in the browser on first run.
