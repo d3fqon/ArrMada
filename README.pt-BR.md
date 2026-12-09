@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://youtu.be/Ac8xPj0bcf0"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="ArrMada" width="780"></a><br>
-  <sub><a href="https://youtu.be/Ac8xPj0bcf0">▶️ Vídeo de apresentação (em inglês, 3 min)</a></sub>
+  <sub><a href="https://youtu.be/Ac8xPj0bcf0">▶️ Vídeo de apresentação (em inglês, 3 min)</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_pt-BR.mp4">🇧🇷 Baixar o vídeo em português</a></sub>
 </p>
 
 ---
