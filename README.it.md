@@ -5,7 +5,8 @@
 <h1 align="center">ArrMada</h1>
 
 <p align="center">
-  <b>Il media server di tutta la famiglia, su un semplice PC (anche vecchio), con un solo script.</b><br>
+  <b>Uno script tutto in uno per il media server di tutta la famiglia, e molto altro.</b><br>
+  Su un semplice PC, anche vecchio.<br>
   Film, serie, musica, libri, TV in diretta e YouTube senza pubblicità, con un solo account.
 </p>
 

@@ -5,10 +5,11 @@
 <h1 align="center">ArrMada</h1>
 
 <p align="center">
-  <b>Le serveur multimédia de toute la famille, sur un simple PC (même ancien), en un seul script.</b><br>
+  <b>Un script tout-en-un pour le serveur multimédia de toute la famille, et bien plus encore.</b><br>
+  Sur un simple PC, même ancien.<br>
   Films, séries, musique, livres, TV en direct et YouTube sans pub, avec un seul compte.<br>
   <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i><br>
-  <sub>🇬🇧 A self-hosted family media server in one Bash script: Jellyfin, Seerr, the *Arr apps, Navidrome, live TV, single sign-on. Six languages. <a href="README.en.md">Read in English</a>.</sub>
+  <sub>🇬🇧 All-in-one script for a home media server, and much more: Jellyfin, Seerr, the *Arr apps, Navidrome, live TV, single sign-on. Six languages. <a href="README.en.md">Read in English</a>.</sub>
 </p>
 
 <p align="center">
