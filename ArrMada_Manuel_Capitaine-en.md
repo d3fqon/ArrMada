@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 9 December 2026 (v1.2.0)
+version: 9 December 2026 (v1.2.1)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -402,6 +402,8 @@ What belongs to one machine is never taken over: a NAS extra folder (two ships m
 > No browser at hand, or installing a whole fleet? `Ctrl+C`, write `/etc/arrmada/reglages.conf` yourself (one `NAME=value` line per setting, at least `VPN_USER=` and `VPN_PASSWORD=`), then run again: the wizard only shows up if the VPN credentials are missing. `ARRMADA_ASSISTANT=non` forbids it, `ARRMADA_ASSISTANT=oui` forces it (to redo the first settings).
 
 #### Fully automatic install (cloud-init)
+
+On **Proxmox VE**, even shorter: in the host shell, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` creates the virtual machine (verified Debian 13, UEFI with Secure Boot, QEMU agent), starts it and shows the wizard's address. Its advanced settings also take a filled cloud-init file (below). A VM rather than an LXC container: rootless Podman, the firewall and Tailscale would need privileges there that defeat the isolation.
 
 For a **virtual machine** (Proxmox, VirtualBox, Multipass…), the repository's `cloud-init/arrmada-en.yaml` file (`arrmada.yaml` in French) does everything at first boot, with no wizard. Fill in the machine name, the time zone, the VPN, the family first names and, if you like, a Tailscale key and an SSH key. Give it as *user data* (Proxmox: Cloud-Init tab, or `qm set … --cicustom`) with a Debian 13 *cloud* image. The machine then downloads the latest version, checks its fingerprint, writes `/etc/arrmada/reglages.conf` and runs the script with `ARRMADA_ASSISTANT=non`. Follow the install: `journalctl -fu arrmada-premier-demarrage`. ⚠️ This file holds passwords: Proxmox keeps it in its *snippets*, do not publish it.
 

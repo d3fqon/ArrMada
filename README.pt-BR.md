@@ -69,6 +69,12 @@ sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get inst
 
 O script mostra então o endereço de um **assistente** para abrir em qualquer computador da casa: primeiro escolha o idioma, depois as fontes, a VPN e as contas da família. Depois de 15 a 30 minutos, a página inicial fica em `http://<nome-da-máquina>.local`.
 
+**Proxmox VE**: no shell do host Proxmox, um único comando cria a máquina virtual e inicia a instalação:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"
+```
+
 ## ⚠️ Aviso
 
 O ArrMada é uma ferramenta de instalação e organização. Ele não fornece, hospeda nem indexa **nenhuma obra**. Baixar ou compartilhar uma obra protegida sem autorização dos titulares é ilegal, com ou sem VPN: cada um responde pelos seus pedidos. O ArrMada foi pensado para a rede de casa e **não deve ficar exposto diretamente na Internet**.

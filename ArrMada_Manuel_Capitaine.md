@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 9 décembre 2026 (v1.2.0)
+version: 9 décembre 2026 (v1.2.1)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -399,6 +399,8 @@ Ce qui est propre à une machine n'est jamais repris : le dossier d'appoint d'un
 > Pas de navigateur sous la main, ou installation de toute une flotte ? `Ctrl+C`, écrire soi-même `/etc/arrmada/reglages.conf` (une ligne `NOM=valeur` par réglage, au minimum `VPN_USER=` et `VPN_PASSWORD=`), puis relancer : l'assistant ne se montre que s'il manque les identifiants du VPN. `ARRMADA_ASSISTANT=non` l'interdit, `ARRMADA_ASSISTANT=oui` le force (refaire les premiers réglages).
 
 #### Installation 100 % automatique (cloud-init)
+
+Sur **Proxmox VE**, plus court encore : dans le shell de l'hôte, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` crée la machine virtuelle (Debian 13 vérifiée, UEFI avec Secure Boot, agent QEMU), la démarre et affiche l'adresse de l'assistant. Ses réglages avancés acceptent aussi un fichier cloud-init rempli (ci-dessous). Une VM plutôt qu'un conteneur LXC : Podman sans root, le pare-feu et Tailscale y demanderaient des privilèges qui annulent l'isolation.
 
 Pour une **machine virtuelle** (Proxmox, VirtualBox, Multipass…), le fichier `cloud-init/arrmada.yaml` du dépôt (`arrmada-en.yaml` en anglais) fait tout au premier démarrage, sans assistant. On y remplit le nom de la machine, le fuseau horaire, le VPN, les prénoms de la famille et, si on veut, une clé Tailscale et une clé SSH. On le donne comme *user data* (Proxmox : onglet Cloud-Init, ou `qm set … --cicustom`) avec une image *cloud* de Debian 13. La machine télécharge alors la dernière version, vérifie son empreinte, écrit `/etc/arrmada/reglages.conf` et lance le script avec `ARRMADA_ASSISTANT=non`. Suivre l'installation : `journalctl -fu arrmada-premier-demarrage`. ⚠️ Ce fichier contient des mots de passe : Proxmox le garde dans ses *snippets*, ne pas le publier.
 

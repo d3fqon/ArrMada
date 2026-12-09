@@ -22,6 +22,15 @@ jobs:
           shellcheck -S warning Projet_ArrMada_deploy-stack.sh
       - name: Syntaxe Bash
         run: bash -n Projet_ArrMada_deploy-stack.sh
+      - name: JSON des réglages (page Réglages et assistant)
+        run: |
+          for m in REGLAGES_JSON REGLAGES_EN_JSON; do
+            awk -v m="$m" '$0 == m {f = 0} f; index($0, "<<'"'"'" m "'"'"'") {f = 1}' Projet_ArrMada_deploy-stack.sh \
+              | python3 -c 'import json, sys; json.load(sys.stdin)' && echo "$m : valide"
+          done
+      - name: Scripts Proxmox
+        run: |
+          for f in proxmox/*.sh; do bash -n "$f" && shellcheck -S warning "$f"; done
       - name: Version du script = étiquette (pour arrmada-navire)
         if: startsWith(github.ref, 'refs/tags/v')
         run: |

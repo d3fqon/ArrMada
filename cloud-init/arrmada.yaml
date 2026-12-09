@@ -34,7 +34,7 @@ write_files:
     owner: root:root
     permissions: "0600"
     content: |
-      # ✏️ Langue des préréglages : fr ou en
+      # ✏️ Langue des préréglages : fr, en, de, es, it ou pt-BR
       LANGUE=fr
       # ✏️ Téléchargements (films, séries… par VPN). false = mode libre de droits seulement, sans VPN.
       TELECHARGEMENTS=true
