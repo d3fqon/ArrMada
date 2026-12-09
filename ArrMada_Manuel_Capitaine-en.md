@@ -1330,7 +1330,7 @@ ADMIN_PASSWORD='MyNewPassword' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
 
 - **The home page's status bar**, updated every minute: VPN, disk, processor, memory, and a light per service.
 - **Uptime Kuma** checks each service every minute.
-- **The disk's health** is checked every morning: the status bar shows **Disque à surveiller** (disk to watch) or **Disque en panne** (disk failing) if needed. It is often the first part to give up on an old PC.
+- **The disk's health** is checked every morning: the status bar shows **Disque à surveiller** (disk to watch) or **Disque en panne** (disk failing) if needed. It is often the first part to give up on an old PC. Every Sunday at 3:30 am, each disk also tests itself: a short test, and on the first Sunday of the month a long test that reads the whole surface (a few hours, without stopping the service). A disk getting worse (more bad sectors than yesterday, failed test) triggers a new alert, even if it was already « à surveiller » (to watch).
 
 **Receiving alerts on your phone** (free, no account):
 
@@ -1529,6 +1529,7 @@ Table: Scheduled tasks installed by the script
 | `partage-ratio` | every 15 min | Minimum seeding and target ratio on private trackers; pauses autobrr when space runs short (4.13) |
 | `decouvertes-musique` | every day, 6:40 am | Music discoveries (crew manual, 6) |
 | `disque-sante` (root) | every day, 7 am | Disk health (5.5) |
+| `disque-sante test` (root) | Sunday, 3:30 am | Short disk test; long test on the first Sunday of the month (5.5) |
 | `stack-update` | Sunday, 4 am | Service updates, checked, with rollback (5.2) |
 | `arrmada-sauvegarde` (root) | every night, 2:30 am | Backup of the configuration (5.3) |
 | `arrmada-navire-verifier` (root) | every morning, around 7 am | New version of ArrMada? Nothing is installed without your go-ahead (5.2) |
