@@ -913,6 +913,15 @@ Formats : **ext4** (conseillé), **exFAT** ou **NTFS** ; pas de FAT32 (limité �
 
 Débranché, le disque est simplement absent : ses films disparaissent des applis, sans être effacés ni retéléchargés, et reviennent quand on le rebranche.
 
+**Les autres disques internes** (deuxième disque d'un serveur loué, disque ajouté dans le PC) sont pris en charge à chaque passage du script, autant qu'il y en a :
+
+- un disque **vide** (aucune partition, aucune trace d'un système de fichiers ou d'un RAID) est préparé tout seul (une partition ext4 sur tout le disque) et ajouté ;
+- une partition **vide**, ou qui porte un dossier `ArrMada` à sa racine, est ajoutée **sans être effacée** (par exemple la grande partition laissée libre à l'installation d'un serveur loué) ;
+- un disque qui **contient déjà autre chose** n'est **jamais** touché : le bilan le signale, avec la commande pour l'effacer et l'ajouter, `arrmada-stockage initialiser /dev/sdX`. Elle montre son contenu, puis demande de taper `EFFACER-sdX` pour confirmer ;
+- un disque qui porte le système, même en partie (miroir du système sur deux disques), n'est jamais effacé, mais ses autres partitions vides sont prises.
+
+Les disques de moins de 120 Go sont ignorés. Pour ne jamais regarder les disques internes : `STOCKAGE_DISQUES_INTERNES=false`.
+
 **Un dossier d'appoint sur un NAS** fonctionne de la même façon : indiquer un dossier **dédié et vide** du NAS (par exemple `//nas.local/partage/ArrMada`), avec un compte du NAS qui a le droit d'y écrire. Le serveur y range et y supprime des films comme sur ses propres disques : ne jamais lui donner le dossier de votre collection personnelle.
 
 **Le compte du dossier d'appoint.** Sur un NAS, un dossier partagé n'est pas forcément ouvert à tous : le plus sûr est de le **réserver à un compte**, le seul à pouvoir y écrire. Rubrique **📚 NAS**, indiquer l'identifiant et le mot de passe de ce compte : il sert à la collection comme au dossier d'appoint. Si le dossier d'appoint est réservé à un autre compte, le mode Expert propose *Dossier d'appoint : autre compte*. Sans compte, c'est l'accès invité, qui n'a presque jamais le droit d'écrire. Le compte change ? Le dossier est remonté avec le nouveau en deux minutes. Un compte qui peut lire mais pas écrire est signalé sur la carte *Disques* (« ⛔ écriture refusée ») et dans le journal, avec son nom. Inutile en NFS, où le NAS autorise le serveur par son adresse.
@@ -929,6 +938,7 @@ Tableau : Commandes des disques d'appoint (root)
 | `arrmada-stockage ejecter NOM` | Éjecter un disque USB (comme le bouton de la page Réglages) |
 | `arrmada-stockage adopter /dev/sdX1` | Créer le dossier `ArrMada` sur un disque et l'ajouter |
 | `arrmada-stockage oublier NOM` | Oublier un disque qui ne reviendra pas (ses fichiers restent dessus) |
+| `arrmada-stockage initialiser /dev/sdX` | **Effacer** un disque interne qui contient des données, puis l'ajouter (confirmation à taper) |
 
 #### Les dossiers réseau « Livres » et « Bibliothèque »
 

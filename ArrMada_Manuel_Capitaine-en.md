@@ -963,6 +963,15 @@ Formats: **ext4** (recommended), **exFAT** or **NTFS**; no FAT32 (limited to 4 G
 
 Unplugged, the disk is simply absent: its movies disappear from the apps, without being erased or downloaded again, and come back when it is plugged in again.
 
+**The other internal disks** (a rented server's second disk, a disk added inside the PC) are taken care of at each script run, however many there are:
+
+- an **empty** disk (no partition, no trace of a file system or a RAID) is prepared on its own (one ext4 partition over the whole disk) and added;
+- an **empty** partition, or one with an `ArrMada` folder at its root, is added **without being erased** (for example the large partition left free when installing a rented server);
+- a disk that **already holds something else** is **never** touched: the check-up reports it, with the command to erase and add it, `arrmada-stockage initialiser /dev/sdX`. It shows its content, then asks you to type `EFFACER-sdX` to confirm;
+- a disk that carries the system, even partly (system mirrored on two disks), is never erased, but its other empty partitions are used.
+
+Disks under 120 GB are ignored. To never look at internal disks: `STOCKAGE_DISQUES_INTERNES=false`.
+
 **An extra folder on a NAS** works the same way: give a **dedicated, empty** NAS folder (for example `//nas.local/partage/ArrMada`), with a NAS account allowed to write to it. The server files and deletes movies there as on its own disks: never give it your personal collection's folder.
 
 **The extra folder's account.** On a NAS, a shared folder is not necessarily open to everyone: the safest is to **reserve it for one account**, the only one allowed to write to it. In the **📚 NAS** section, give this account's user name and password: it serves the collection and the extra folder alike. If the extra folder is reserved for another account, Expert mode offers *Extra folder: other account*. Without an account, guest access is used, which almost never has the right to write. Account changed? The folder is mounted again with the new one within two minutes. An account that can read but not write is reported on the *Disks* card (« ⛔ write refused ») and in the log, with its name. Not needed with NFS, where the NAS allows the server by its address.
@@ -979,6 +988,7 @@ Table: Extra disk commands (root)
 | `arrmada-stockage ejecter NAME` | Eject a USB disk (like the Settings page button) |
 | `arrmada-stockage adopter /dev/sdX1` | Create the `ArrMada` folder on a disk and add it |
 | `arrmada-stockage oublier NAME` | Forget a disk that will not come back (its files stay on it) |
+| `arrmada-stockage initialiser /dev/sdX` | **Erase** an internal disk that holds data, then add it (confirmation to type) |
 
 #### The « Livres » and « Bibliothèque » network folders
 
