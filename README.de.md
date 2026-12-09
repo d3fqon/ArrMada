@@ -18,8 +18,8 @@
 <p align="center"><sub><a href="README.md">🇫🇷 Français</a> · <a href="README.en.md">🇬🇧 English</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
-  <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_de.mp4"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="ArrMada" width="780"></a><br>
-  <sub><a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_de.mp4">▶️ Präsentationsvideo (Untertitel auf Deutsch, 3 Min.)</a></sub>
+  <a href="https://youtu.be/Ac8xPj0bcf0"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="ArrMada" width="780"></a><br>
+  <sub><a href="https://youtu.be/Ac8xPj0bcf0">▶️ Präsentationsvideo (auf Englisch, 3 Min.)</a></sub>
 </p>
 
 ---
