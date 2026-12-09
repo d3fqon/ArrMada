@@ -42,7 +42,7 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 - 🔧 **Una pagina di impostazioni** nel browser, aggiornamenti verificati, backup ogni notte, check-up ogni mattina, aggiornamento con un clic.
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/accueil.png" alt="ArrMada" width="780">
+  <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
 </p>
 
 ## 🌍 Lingua

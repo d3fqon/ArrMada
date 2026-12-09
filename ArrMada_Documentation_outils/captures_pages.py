@@ -3,7 +3,7 @@
 générale et rubrique VPN). En français, nom du navire et adresse IP remplacés (jollyroger01, 192.168.1.10), mot de passe
 jamais affiché (le bandeau le masque déjà ; la page Réglages ne renvoie jamais un secret).
 
-Usage (root, sur le serveur) : python3 -I captures_pages.py DOSSIER_IMAGES [accueil administration aide reglages reglages-vpn]
+Usage (root, sur le serveur) : python3 -I captures_pages.py DOSSIER_IMAGES [accueil accueil-en administration aide reglages reglages-vpn]
 La page Réglages est ouverte par son adresse de secours (port 8112, compte admin lu dans .env.generated).
 """
 import base64, os, sys, time
@@ -50,14 +50,20 @@ def shot(nom, attente=3):
     d.save_screenshot(os.path.join(OUT, nom)); print("ok", nom)
 
 
-def homer(page):
-    d.get(f"http://{NOM}.local/"); d.add_cookie({"name": "arrmada_lang", "value": "fr", "path": "/"})
+def homer(page, langue="fr"):
+    d.get(f"http://{NOM}.local/"); d.add_cookie({"name": "arrmada_lang", "value": langue, "path": "/"})
     d.get(f"http://{NOM}.local/{page}"); time.sleep(5)
 
 
 def accueil():
     vue(1170, 787); homer("")
     shot("accueil.png")
+
+
+def accueil_en():
+    # Accueil en anglais, pour la page principale du dépôt (README.md, en anglais)
+    vue(1170, 787); homer("", "en")
+    shot("accueil-en.png")
 
 
 def administration():
@@ -92,7 +98,7 @@ def reglages_vpn():
     shot("reglages-vpn.png", 1)
 
 
-PAGES = {"accueil": accueil, "administration": administration, "aide": aide, "reglages": reglages, "reglages-vpn": reglages_vpn}
+PAGES = {"accueil": accueil, "accueil-en": accueil_en, "administration": administration, "aide": aide, "reglages": reglages, "reglages-vpn": reglages_vpn}
 for nom in sys.argv[2:] or PAGES:
     try: PAGES[nom]()
     except Exception as e: print("ECHEC", nom, type(e).__name__, str(e)[:200])

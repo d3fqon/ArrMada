@@ -123,7 +123,7 @@ Open **http://jollyrogerNN.local**. You will find:
 - the small language list, at the top right next to the theme button, switches the home page to English or back to French (**Français**), without leaving the page. A browser set to English shows it in English straight away;
 - the **Online manual** and **PDF manual** menus, which open this manual.
 
-![The home page: the server's state at the top, then one card per service with its light; at the top right, the language list. Clicking the user name or password in the bar copies it (hidden in this screenshot).](ArrMada_Documentation_images/accueil.png "The Homer home page")
+![The home page: the server's state at the top, then one card per service with its light; at the top right, the language list. Clicking the user name or password in the bar copies it (hidden in this screenshot).](ArrMada_Documentation_images/accueil-en.png "The Homer home page")
 
 ![The Quick help page: first steps, apps for phones and e-readers, and what is good to know.](ArrMada_Documentation_images/aide.png "The home page's Quick help page")
 

@@ -42,7 +42,7 @@
 - 🔧 **Una página de ajustes** en el navegador, actualizaciones comprobadas, copia de seguridad cada noche, revisión de salud cada mañana, actualización en un clic.
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/accueil.png" alt="ArrMada" width="780">
+  <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
 </p>
 
 ## 🌍 Idioma
