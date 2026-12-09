@@ -1325,7 +1325,7 @@ ADMIN_PASSWORD='MonNouveauMotDePasse' bash /opt/ArrMada/Projet_ArrMada_deploy-st
 
 - **Le bandeau de l'accueil**, mis à jour chaque minute : VPN, disque, processeur, mémoire, et un voyant par service.
 - **Uptime Kuma** vérifie chaque service chaque minute.
-- **La santé du disque** est vérifiée chaque matin : le bandeau affiche **Disque à surveiller** ou **Disque en panne** si besoin. C'est souvent la pièce qui lâche en premier sur un vieux PC.
+- **La santé du disque** est vérifiée chaque matin : le bandeau affiche **Disque à surveiller** ou **Disque en panne** si besoin. C'est souvent la pièce qui lâche en premier sur un vieux PC. Chaque dimanche à 3 h 30, chaque disque se teste aussi lui-même : un test court, et le premier dimanche du mois un test long qui relit toute la surface (quelques heures, sans couper le service). Un disque qui s'aggrave (plus de secteurs défectueux qu'hier, test raté) déclenche une nouvelle alerte, même s'il était déjà « à surveiller ».
 
 **Recevoir les alertes sur son téléphone** (gratuit, sans compte) :
 
@@ -1524,6 +1524,7 @@ Tableau : Tâches programmées installées par le script
 | `partage-ratio` | toutes les 15 min | Partage minimum et ratio visé des trackers privés ; pause d'autobrr si la place manque (4.13) |
 | `decouvertes-musique` | chaque jour, 6 h 40 | Découvertes musicales (manuel de l'équipage, 6) |
 | `disque-sante` (root) | chaque jour, 7 h | Santé des disques (5.5) |
+| `disque-sante test` (root) | dimanche, 3 h 30 | Test court des disques ; test long le premier dimanche du mois (5.5) |
 | `stack-update` | dimanche, 4 h | Mise à jour des services, vérifiée, avec retour en arrière (5.2) |
 | `arrmada-sauvegarde` (root) | chaque nuit, 2 h 30 | Sauvegarde de la configuration (5.3) |
 | `arrmada-navire-verifier` (root) | chaque matin, vers 7 h | Nouvelle version d'ArrMada ? Rien n'est installé sans votre accord (5.2) |

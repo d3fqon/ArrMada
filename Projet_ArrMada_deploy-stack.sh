@@ -816,7 +816,7 @@ CLEANUP_CRITICAL_PERCENT="${CLEANUP_CRITICAL_PERCENT:-95}"
 # Alertes sur les téléphones avec l'appli gratuite ntfy (Android, iPhone) : nom du sujet auquel s'abonner dans l'appli
 # (serveur public ntfy.sh, sans compte), ou adresse complète https://mon-serveur-ntfy/sujet. Vide = aucune alerte.
 # Le nom du sujet sert de clé : le choisir difficile à deviner (ex. arrmada-k7f2q9xw). Envoyées : service en panne ou
-# rétabli (Uptime Kuma), disque plein malgré le ménage, disque fatigué ou en panne (SMART).
+# rétabli (Uptime Kuma), disque plein malgré le ménage, disque fatigué, en panne ou qui s'aggrave (SMART, tests du dimanche).
 ALERTES_NTFY="${ALERTES_NTFY-}"
 # Autres canaux d'alerte, en plus de ntfy ou à sa place (mêmes alertes) : une ou plusieurs adresses Apprise séparées
 # par des espaces. Exemples : mailto://moi:mot-de-passe-d-application@gmail.com · tgram://JETON_DU_BOT/ID_DU_CHAT ·
@@ -13983,38 +13983,74 @@ fi
 mkdir -p /etc/arrmada && printf '%s\n' "$_alertes_maint" > /etc/arrmada/alertes.etat
 
 # Santé des disques : lecture SMART chaque jour et 5 min après le démarrage. Le résultat s'affiche sur le bandeau de
-# l'accueil (« Disque à surveiller / en panne ») et une alerte part quand l'état s'aggrave. Un disque sans SMART
-# (beaucoup de boîtiers USB, machine virtuelle) est simplement noté « non lisible », sans alerte.
+# l'accueil (« Disque à surveiller / en panne ») et une alerte part quand l'état s'aggrave : nouvel état plus grave,
+# ou, sur un disque déjà « à surveiller », des secteurs défectueux en plus ou un test de surface raté. Un disque sans
+# SMART (beaucoup de boîtiers USB, machine virtuelle, serveur virtuel loué) est noté « non lisible », sans alerte.
+# Tests du disque par lui-même (disque-test.timer, dimanche 03:30) : test court (2 min) chaque semaine, test long
+# (lecture de toute la surface, quelques heures sur un disque dur, sans couper le service) le premier dimanche du mois.
+# Le test long trouve les secteurs illisibles avant qu'un fichier tombe dessus : utile surtout sur un disque d'occasion.
 cat > /usr/local/sbin/disque-sante <<'DISQUESANTE'
 #!/usr/bin/env bash
-# Généré par ArrMada : santé SMART des disques (disque-sante.timer). Écrit __BASE__/scripts/disque-sante.txt
-# (« état|résumé », lu par le bandeau de l'accueil) ; état : ok, inconnu, attention, panne.
+# Généré par ArrMada : santé SMART des disques. Écrit __BASE__/scripts/disque-sante.txt (« état|résumé », lu par le
+# bandeau de l'accueil) ; état : ok, inconnu, attention, panne.
+#   disque-sante        lecture (disque-sante.timer, chaque jour)
+#   disque-sante test   lance le test court, ou le test long le premier dimanche du mois (disque-test.timer)
 set -u
-OUT="__BASE__/scripts/disque-sante.txt"; ETAT=/var/lib/arrmada/disque-sante.etat
+OUT="__BASE__/scripts/disque-sante.txt"; ETAT=/var/lib/arrmada/disque-sante.etat; SUIVI=/var/lib/arrmada/disque-sante.suivi
+disques() { lsblk -dnpo NAME,TYPE 2>/dev/null | awk '$2 == "disk" && $1 !~ /zram|loop/ {print $1}'; }
+if [[ "${1-}" == test ]]; then
+  type=short; (( 10#$(date +%d) <= 7 )) && type=long
+  while read -r d; do
+    j=$(smartctl -j -c -i "$d" 2>/dev/null) || true
+    [[ -n "$(jq -r '.smart_support.enabled // .nvme_controller_capabilities.self_test // empty' <<<"$j" 2>/dev/null)" ]] || continue
+    # Un test déjà en cours (ATA : état 15 ; NVMe : opération en cours) n'est pas interrompu
+    en_cours=$(jq '((.ata_smart_data.self_test.status.value // 0) / 16 | floor) == 15 or ((.nvme_self_test_log.current_self_test_operation.value // 0) != 0)' <<<"$j" 2>/dev/null)
+    [[ "$en_cours" == true ]] && { echo "${d#/dev/} : test déjà en cours"; continue; }
+    smartctl -t "$type" "$d" >/dev/null 2>&1 && echo "${d#/dev/} : test ${type} lancé" || echo "${d#/dev/} : test refusé par le disque"
+  done < <(disques)
+  exit 0
+fi
 rang() { case "$1" in panne) echo 3 ;; attention) echo 2 ;; ok) echo 1 ;; *) echo 0 ;; esac; }
-pire=inconnu; resume=()
+pire=inconnu; resume=(); aggrave=(); suivi=()
 while read -r d; do
-  j=$(smartctl -j -H -A -i "$d" 2>/dev/null) || true
+  j=$(smartctl -j -H -A -i -l selftest "$d" 2>/dev/null) || true
   nom="${d#/dev/} ($(jq -r '.model_name // .scsi_model_name // "modèle inconnu"' <<<"$j" 2>/dev/null))"
   ok=$(jq -r '.smart_status.passed // empty' <<<"$j" 2>/dev/null)
   if [[ -z "$ok" ]]; then resume+=("${nom} : SMART non lisible"); continue; fi
+  serie=$(jq -r '.serial_number // "?"' <<<"$j" | tr -cd 'A-Za-z0-9._-'); serie=${serie:-${d#/dev/}}
+  # Secteurs réalloués (5), en attente (197), illisibles (198) ; NVMe : erreurs média, usure, alerte critique
+  sect=$(jq '[.ata_smart_attributes.table[]? | select(.id == 5 or .id == 197 or .id == 198) | .raw.value] | add // 0' <<<"$j")
+  nv=$(jq '.nvme_smart_health_information_log // {} | ((.media_errors // 0) + (if (.critical_warning // 0) > 0 then 1 else 0 end))' <<<"$j")
+  usure=$(jq '.nvme_smart_health_information_log.percentage_used // 0' <<<"$j")
+  # Dernier test du disque par lui-même : ATA, état 3 à 8 = échec (lecture, électrique, mécanique…) ; NVMe 5 à 7
+  rate=$(jq '((.ata_smart_self_test_log.standard.table[0].status.value // 0) / 16 | floor) as $a
+             | (.nvme_self_test_log.table[0].self_test_result.value // 0) as $n
+             | if ($a >= 3 and $a <= 8) or ($n >= 5 and $n <= 7) then 1 else 0 end' <<<"$j")
+  heures=$(jq '.ata_smart_self_test_log.standard.table[0].lifetime_hours // .nvme_self_test_log.table[0].power_on_hours // 0' <<<"$j")
   if [[ "$ok" != true ]]; then e=panne; m="${nom} : EN PANNE selon son autodiagnostic, à remplacer au plus vite"
-  else
-    # Secteurs réalloués (5), en attente (197), illisibles (198) ; NVMe : erreurs média, usure, alerte critique
-    sect=$(jq '[.ata_smart_attributes.table[]? | select(.id == 5 or .id == 197 or .id == 198) | .raw.value] | add // 0' <<<"$j")
-    nv=$(jq '.nvme_smart_health_information_log // {} | ((.media_errors // 0) + (if (.critical_warning // 0) > 0 then 1 else 0 end))' <<<"$j")
-    usure=$(jq '.nvme_smart_health_information_log.percentage_used // 0' <<<"$j")
-    if (( sect > 0 || nv > 0 || usure >= 90 )); then e=attention
-      m="${nom} : $( (( sect > 0 )) && echo "${sect} secteur(s) défectueux" )$( (( nv > 0 )) && echo " erreurs signalées" )$( (( usure >= 90 )) && echo " usé à ${usure} %" ), à surveiller (sauvegarde conseillée)"
-    else e=ok; m="${nom} : en bonne santé"; fi
+  elif (( sect > 0 || nv > 0 || usure >= 90 || rate )); then e=attention
+    p=(); (( sect > 0 )) && p+=("${sect} secteur(s) défectueux"); (( nv > 0 )) && p+=("erreurs signalées")
+    (( usure >= 90 )) && p+=("usé à ${usure} %"); (( rate )) && p+=("test de surface raté")
+    m="${nom} : $(printf '%s, ' "${p[@]}")à surveiller (sauvegarde conseillée)"
+  else e=ok; m="${nom} : en bonne santé"; fi
+  # Aggravation sur le même disque (suivi par numéro de série) : plus de secteurs défectueux, nouveau test raté
+  s_avant=; t_avant=; read -r _ s_avant t_avant < <(grep -m1 "^${serie} " "$SUIVI" 2>/dev/null) || true
+  if [[ -n "${s_avant-}" ]]; then
+    (( sect > s_avant )) && aggrave+=("${nom} : ${s_avant} → ${sect} secteur(s) défectueux")
+    (( rate )) && [[ "$heures" != "${t_avant-}" ]] && aggrave+=("${nom} : test de surface raté")
   fi
+  suivi+=("${serie} ${sect} $( (( rate )) && echo "$heures" || echo "${t_avant:--}" )")
   resume+=("$m"); (( $(rang "$e") > $(rang "$pire") )) && pire=$e
-done < <(lsblk -dnpo NAME,TYPE 2>/dev/null | awk '$2 == "disk" && $1 !~ /zram|loop/ {print $1}')
+done < <(disques)
 txt=$(printf '%s ; ' "${resume[@]}"); txt=${txt% ; }; txt=${txt:-aucun disque lu}
 printf '%s|%s\n' "$pire" "$txt" > "${OUT}.tmp" && chmod 644 "${OUT}.tmp" && mv -f "${OUT}.tmp" "$OUT"
 mkdir -p "${ETAT%/*}"; avant=$(cat "$ETAT" 2>/dev/null || echo ok); echo "$pire" > "$ETAT"
+# Le suivi garde aussi les disques absents ce jour (disque USB débranché) : rien n'est oublié à leur retour
+(( ${#suivi[@]} )) && { printf '%s\n' "${suivi[@]}"; grep -v -F -f <(printf '%s \n' "${suivi[@]%% *}") "$SUIVI" 2>/dev/null || true; } > "${SUIVI}.tmp" && mv -f "${SUIVI}.tmp" "$SUIVI"
 if (( $(rang "$pire") >= 2 && $(rang "$pire") > $(rang "$avant") )); then
   __BASE__/scripts/alerte.sh "disque $( [[ $pire == panne ]] && echo "en panne" || echo "à surveiller" )" "$txt" "$( [[ $pire == panne ]] && echo 5 || echo 4 )" || true
+elif (( ${#aggrave[@]} )); then
+  __BASE__/scripts/alerte.sh "disque qui s'aggrave" "$(printf '%s ; ' "${aggrave[@]}" | sed 's/ ; $//'). Sauvegarder et prévoir le remplacement." 5 || true
 fi
 echo "Santé des disques : ${pire} — ${txt}"
 DISQUESANTE
@@ -14036,7 +14072,25 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
+cat > /etc/systemd/system/disque-test.service <<'EOF'
+[Unit]
+Description=ArrMada : test des disques par eux-mêmes (court chaque semaine, long le premier dimanche du mois)
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/disque-sante test
+EOF
+# Pas de rattrapage au démarrage (Persistent=false) : un test long ne doit pas partir à une heure de visionnage
+cat > /etc/systemd/system/disque-test.timer <<'EOF'
+[Unit]
+Description=ArrMada : test des disques, dimanche à 03:30
+[Timer]
+OnCalendar=Sun *-*-* 03:30
+Persistent=false
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload; systemctl enable --now disque-sante.timer >/dev/null 2>&1 || warn "disque-sante.timer non activé — non bloquant."
+systemctl enable --now disque-test.timer >/dev/null 2>&1 || warn "disque-test.timer non activé — non bloquant."
 /usr/local/sbin/disque-sante >/dev/null 2>&1 || true
 
 ###############################################################################
