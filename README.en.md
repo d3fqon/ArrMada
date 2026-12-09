@@ -5,7 +5,8 @@
 <h1 align="center">ArrMada</h1>
 
 <p align="center">
-  <b>The whole family's media server, on a simple PC (even an old one), in a single script.</b><br>
+  <b>An all-in-one script for the whole family's media server, and much more.</b><br>
+  On a simple PC, even an old one.<br>
   Movies, shows, music, books, live TV and ad-free YouTube, with a single account. Six languages.<br>
   <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
