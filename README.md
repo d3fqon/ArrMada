@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://youtu.be/8WuzMhPoxvo"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="Voir la vidéo de présentation d'ArrMada (3 min)" width="780"></a><br>
-  <sub>▶️ <a href="https://youtu.be/8WuzMhPoxvo">Voir la présentation sur YouTube</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest">la télécharger en pleine qualité</a> · <a href="https://youtu.be/Ac8xPj0bcf0">🇬🇧 English version</a> · autres langues : <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_de.mp4">🇩🇪</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_es.mp4">🇪🇸</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_it.mp4">🇮🇹</a> · <a href="https://github.com/d3fqon/ArrMada/releases/download/v1.2.0/ArrMada_Presentation_pt-BR.mp4">🇧🇷</a></sub>
+  <sub>▶️ <a href="https://youtu.be/8WuzMhPoxvo">Voir la présentation sur YouTube</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest">la télécharger en pleine qualité</a> · <a href="https://youtu.be/Ac8xPj0bcf0">🇬🇧 English version</a></sub>
 </p>
 
 ---
