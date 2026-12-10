@@ -134,7 +134,7 @@ section.bloc { margin: 0 0 40px; }
 .rang.carre { grid-auto-columns: clamp(140px, 10.5vw, 180px); }
 .rang.large { grid-auto-columns: clamp(240px, 21vw, 340px); }
 .rang > * { scroll-snap-align: start; }
-.carte { display: block; text-decoration: none; color: inherit; min-width: 0; }
+.carte { display: block; position: relative; text-decoration: none; color: inherit; min-width: 0; }
 .affiche {
   position: relative; aspect-ratio: 2 / 3; border-radius: var(--rayon-affiche); overflow: hidden; background: var(--ecume-2);
   isolation: isolate; transition: transform var(--rapide);
@@ -297,6 +297,19 @@ section.bloc { margin: 0 0 40px; }
 .appli .sans-icone { display: grid; place-items: center; border-radius: 10px; background: var(--action); color: #fff; font-weight: 800; }
 .appli b { font-weight: 700; align-self: end; }
 .appli span { font-size: 13px; color: var(--sourdine); align-self: start; line-height: 1.35; }
+.applis-note { margin: -4px 0 12px; color: var(--sourdine); font-size: 14px; }
+.applis.petites { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.applis.petites .appli { grid-template-columns: 30px minmax(0, 1fr); padding: 10px 12px; gap: 2px 12px; background: transparent; }
+.applis.petites .appli img, .applis.petites .appli .sans-icone { width: 30px; height: 30px; }
+.applis.petites .appli b { font-size: 14px; }
+.applis.petites .appli span { font-size: 12.5px; }
+.soutien { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 20px; align-items: center; margin-top: 34px; padding: 20px 24px;
+  border-radius: var(--rayon-panneau); border: 1px solid var(--trait); background: linear-gradient(120deg, rgba(47,98,207,.22), rgba(112,176,237,.08) 60%, transparent); }
+.soutien-ico { font-size: 34px; line-height: 1; }
+.soutien h2 { margin: 0 0 4px; font-size: 18px; }
+.soutien p { margin: 0; color: var(--encre-2); max-width: 70ch; }
+.ico-texte { width: 18px; text-align: center; }
+@media (max-width: 640px) { .soutien { grid-template-columns: auto minmax(0, 1fr); } .soutien .btn { grid-column: 1 / -1; justify-self: start; } }
 
 /* ───────── bibliothèque (films, séries, musique) ───────── */
 .tete-page { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 0 0 22px; }

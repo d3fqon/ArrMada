@@ -19345,7 +19345,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   # Logo et icônes : ceux de l'accueil classique (Homer), copiés dans pont/data/marque, lus par le Pont sous /marque/.
   _pont_marque="${BASE_DIR}/pont/data/marque"; mkdir -p "$_pont_marque"; rm -f "${_pont_marque}"/logo*
   case "$HOMER_LOGO" in anime) _pont_logo="logo-anime.webp" ;; anime-svg) _pont_logo="logo-anime.svg" ;; *) _pont_logo="logo.svg" ;; esac
-  for _ic in "$_pont_logo" jellyfin.svg navidrome.svg calibre-web.svg invidious.svg metube.svg jellyseerr.svg bindery.svg; do
+  for _ic in "$_pont_logo" jellyfin.svg navidrome.svg calibre-web.svg invidious.svg metube.svg jellyseerr.svg bindery.svg lidarr.svg; do
     cp -f "${BASE_DIR}/homer/icons/${_ic}" "${_pont_marque}/" 2>/dev/null || true
   done
   chown -R "${TARGET_USER}:${TARGET_USER}" "$_pont_marque"
@@ -19370,10 +19370,12 @@ if [[ "$PONT_ACTIF" == true ]]; then
                     torrent: {kind: $tk, url: $tu, public: pub("qbittorrent")}} else {} end)
     + (if $plex then {plex: {public: (pub("plex") + "/web")}} else {} end)
     + (if $airs then {airsonic: {public: pub("airsonic")}} else {} end)') || _pont_svc=""
+  # Soutenir le projet : la page de dons de l'accueil classique (FR ou EN selon la langue), seulement si des liens existent.
+  _pont_soutien=""; [[ "$SOUTIEN_ACTIF" == true && -n "$SOUTIEN_LIENS" ]] && _pont_soutien="${_pont_classique}assets/soutien.html"
   if [[ -n "$_pont_svc" ]]; then
     jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
-      --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
-        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", services: $services}' \
+      --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" --arg soutien "$_pont_soutien" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
+        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", soutien: $soutien, services: $services}' \
       > "${BASE_DIR}/pont/data/services.json.tmp" \
       && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \
       && mv -f "${BASE_DIR}/pont/data/services.json.tmp" "${BASE_DIR}/pont/data/services.json" \
@@ -19382,7 +19384,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   else
     warn "Le Pont : configuration non écrite (jq a échoué)."
   fi
-  unset _seerr_cle _pont_classique _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang
+  unset _seerr_cle _pont_classique _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang _pont_soutien
 fi
 
 # Premier bilan de santé avec la stack en marche (carte « Santé du navire » de la page Réglages)
