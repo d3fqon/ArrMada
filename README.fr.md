@@ -48,7 +48,7 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 - 📜 **Le mode libre de droits** : sans VPN ni compte, 100 % légal. Chaque nuit, le navire embarque des œuvres libres : films du domaine public (Chaplin, Keaton…), musique sous licence libre, grands classiques de la littérature ;
 - 🏴‍☠️ **Les téléchargements**, facultatifs et cumulables avec le mode libre : ils passent **toujours** par un VPN, jamais à découvert. Si le VPN tombe, ils s'arrêtent ;
 - 🔧 **Une page Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
-- 🌍 **Six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle tout : audio et sous-titres, radios, chaînes TV, genres des livres ;
+- 🌍 **Préréglages en six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle audio et sous-titres, radios, chaînes TV, genres des livres (les pages d'ArrMada elles-mêmes parlent français et anglais) ;
 - ⛵ **ArrMada se met à jour en un clic** : sauvegarde d'abord, téléchargement vérifié, et retour tout seul à la version d'avant si la nouvelle échoue.
 
 <p align="center">
@@ -174,7 +174,7 @@ Rien de promis, juste une idée qui trotte dans la tête du capitaine : une **ve
 
 ArrMada est écrit par un sysadmin avec l'aide de Claude ~~François~~, pas par une équipe de développeurs : **tous les retours sont précieux**.
 
-- 🐛 Quelque chose ne marche pas ? [Ouvrir un signalement](https://github.com/d3fqon/ArrMada/issues/new/choose) (joindre la sortie de la commande `arrmada-doctor` (en root) aide beaucoup ; vérifier qu'elle ne contient aucun mot de passe).
+- 🐛 Quelque chose ne marche pas ? [Ouvrir un signalement](https://github.com/d3fqon/ArrMada/issues/new/choose) (joindre la sortie de `arrmada-doctor-doctor`, lancé en root, aide beaucoup ; vérifier qu'elle ne contient aucun mot de passe).
 - 💬 Une idée, une question, envie de raconter votre installation ? Les [discussions](https://github.com/d3fqon/ArrMada/discussions) sont faites pour ça.
 - ⭐ Le projet vous plaît ? Une étoile en haut de la page, ça fait toujours plaisir au capitaine.
 

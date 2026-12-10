@@ -47,7 +47,7 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 
 ## 🌍 Idioma
 
-O ArrMada nasceu na França, e esse continua sendo o seu conceito de origem. A **primeira pergunta do assistente** passa tudo para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. A página inicial e a de ajustes estão em inglês, o manual da tripulação em português; as mensagens do script continuam em francês.
+O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **primeira pergunta do assistente** passa as predefinições para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. A página inicial e a de ajustes estão em inglês, o manual da tripulação em português; as mensagens do script continuam em francês.
 
 ## 🧭 O que é preciso
 

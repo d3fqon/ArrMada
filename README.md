@@ -49,7 +49,7 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 - 📜 **Copyright-free mode**: no VPN, no account, 100% legal. Every night, the ship takes free works aboard: public-domain movies (Chaplin, Keaton…), freely licensed music, great literary classics;
 - 🏴‍☠️ **Downloads**, optional and combinable with copyright-free mode: they **always** go through a VPN, never in the open. If the VPN drops, they stop;
 - 🔧 **A settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
-- 🌍 **Six languages**: French, English, German, Spanish, Italian and Brazilian Portuguese. One wizard question sets it all: audio and subtitles, radios, TV channels, book genres;
+- 🌍 **Presets in six languages**: French, English, German, Spanish, Italian and Brazilian Portuguese. One wizard question sets audio and subtitles, radios, TV channels, book genres (ArrMada's own pages speak English and French: [details](#-french-by-default-five-more-languages-on-request));
 - ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
 
 <p align="center">
@@ -184,7 +184,7 @@ Nothing promised, just an idea on the captain's mind: a **version built to be ex
 
 ArrMada is written by a sysadmin with the help of Claude, not by a team of developers: **all feedback is precious**. English is welcome.
 
-- 🐛 Something doesn't work? [Open an issue](https://github.com/d3fqon/ArrMada/issues/new/choose) (attaching the output of `arrmada-doctor` (as root) helps a lot; check it contains no password).
+- 🐛 Something doesn't work? [Open an issue](https://github.com/d3fqon/ArrMada/issues/new/choose) (attaching the output of `arrmada-doctor-doctor`, run as root, helps a lot; check it contains no password).
 - 💬 An idea, a question, want to tell us about your setup? The [discussions](https://github.com/d3fqon/ArrMada/discussions) are there for that.
 - ⭐ Like the project? A star at the top of the page always pleases the captain.
 
