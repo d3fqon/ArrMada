@@ -37,6 +37,16 @@ jobs:
           grep -qx "ARRMADA_VERSION=\"${GITHUB_REF_NAME#v}\"" Projet_ArrMada_deploy-stack.sh \
             || { echo "ARRMADA_VERSION ne correspond pas à l'étiquette ${GITHUB_REF_NAME}"; exit 1; }
 
+  pont:
+    name: Le Pont (interface unifiée)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests du serveur (services simulés, aucun accès réseau)
+        run: python3 -I -m unittest discover -s pont/tests -v
+      - name: Syntaxe du JavaScript
+        run: node --check pont/web/pont.js
+
   secrets:
     name: Recherche de secrets (gitleaks)
     runs-on: ubuntu-latest
