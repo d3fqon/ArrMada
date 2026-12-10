@@ -555,6 +555,7 @@ class TestMarqueEtMeteo(Base):
                            "daily": {"temperature_2m_min": [6.8], "temperature_2m_max": [12.1]}}, f)
             APP.CFG.get("services"); APP.CFG._d["ville"] = "Toulouse"
             APP.CFG["services"]["metube"] = {"public": "http://metube.nav.home"}
+            APP.CFG["services"]["lidarr"] = {"url": "http://lidarr:8686", "key": "k", "public": "http://lidarr.nav.home"}
             try:
                 _, me, _ = requete(self.base, "/api/me", identite=ALICE)
                 self.assertEqual(me["logo"], "/marque/logo-anime.webp")
@@ -563,6 +564,13 @@ class TestMarqueEtMeteo(Base):
                 self.assertEqual(ids[:2], ["jellyfin", "navidrome"])
                 self.assertIn("metube", ids)
                 self.assertNotIn("radarr", ids)                       # pas d'outil d'administration parmi les applis
+                sortes = {a["id"]: a["sorte"] for a in me["applis"]}
+                self.assertEqual((sortes["jellyfin"], sortes["metube"]), ("lire", "demander"))
+                self.assertEqual(sortes["lidarr"], "demander")        # Lidarr : pour demander de la musique, parmi les applis
+                self.assertEqual(me["soutien"], APP.CFG.get("soutien", ""))
+                APP.CFG._d["soutien"] = "http://192.0.2.10/assets/soutien.html"
+                self.assertEqual(requete(self.base, "/api/me", identite=ALICE)[1]["soutien"], "http://192.0.2.10/assets/soutien.html")
+                APP.CFG._d.pop("soutien", None)
                 self.assertEqual(me["applis"][0]["icone"], "/marque/jellyfin.svg")
                 st, corps, h = requete(self.base, "/marque/jellyfin.svg")
                 self.assertEqual((st, h.get("Content-Type")), (200, "image/svg+xml"))

@@ -233,50 +233,50 @@ it: {
 /* Textes de la vue « salle de projection » (accueil centré sur la lecture, bibliothèque, applis, météo). */
 const TXT_PLUS = {
 fr: { nav_films: "Films", nav_series: "Séries", nav_musique: "Musique", plus: "Plus", suivi: "Suivi du serveur",
-  films_recents: "Films ajoutés récemment", series_recentes: "Séries ajoutées récemment", albums_recents: "Albums ajoutés récemment", vos_applis: "Vos applications",
+  films_recents: "Films ajoutés récemment", series_recentes: "Séries ajoutées récemment", albums_recents: "Albums ajoutés récemment", vos_applis: "Regarder, écouter, lire",
   lecture: "Lecture", reprendre_btn: "Reprendre", ouvrir_jf: "Dans Jellyfin", a_la_une: "À la une", a_reprendre: "À reprendre",
   a_jellyfin: "Films, séries et TV en direct", a_navidrome: "Musique et radios", a_calibreweb: "Lire des livres", a_invidious: "YouTube sans publicité",
-  a_metube: "Télécharger une vidéo ou sa musique", a_seerr: "Demander un film ou une série", a_bindery: "Suivre un auteur, trouver un livre",
+  a_metube: "Télécharger une vidéo ou sa musique", a_seerr: "Demander un film ou une série", a_bindery: "Suivre un auteur, trouver un livre", a_lidarr: "Suivre un artiste, ajouter sa musique", demander_t: "Demander un contenu", demander_s: "Le navire va le chercher et le range tout seul : rien d'autre à faire.", soutien_t: "Soutenir ArrMada", soutien_s: "ArrMada est gratuit, sans publicité et fait maison. Si le navire vous rend service, un petit don l'aide à avancer.", soutien_b: "Faire un don",
   tri: "Trier", tri_recent: "Récents", tri_titre: "A à Z", tri_annee: "Année", tri_hasard: "Au hasard", tri_artiste: "Artiste",
   n_titres: n => `${n} titre${n > 1 ? "s" : ""}`, bibli_vide: "Rien ici pour l'instant.", bibli_vide_d: "Ce qui est ajouté au serveur apparaît ici.",
   m_0: "Ciel dégagé", m_1: "Éclaircies", m_3: "Couvert", m_45: "Brouillard", m_51: "Bruine", m_61: "Pluie", m_71: "Neige", m_95: "Orage" },
 en: { nav_films: "Movies", nav_series: "Shows", nav_musique: "Music", plus: "More", suivi: "Server tracking",
-  films_recents: "Recently added movies", series_recentes: "Recently added shows", albums_recents: "Recently added albums", vos_applis: "Your apps",
+  films_recents: "Recently added movies", series_recentes: "Recently added shows", albums_recents: "Recently added albums", vos_applis: "Watch, listen, read",
   lecture: "Play", reprendre_btn: "Resume", ouvrir_jf: "In Jellyfin", a_la_une: "Featured", a_reprendre: "Continue watching",
   a_jellyfin: "Movies, shows and live TV", a_navidrome: "Music and radio", a_calibreweb: "Read books", a_invidious: "YouTube without ads",
-  a_metube: "Download a video or its audio", a_seerr: "Request a movie or a show", a_bindery: "Follow an author, find a book",
+  a_metube: "Download a video or its audio", a_seerr: "Request a movie or a show", a_bindery: "Follow an author, find a book", a_lidarr: "Follow an artist, add their music", demander_t: "Request something", demander_s: "The ship fetches it and files it on its own: nothing else to do.", soutien_t: "Support ArrMada", soutien_s: "ArrMada is free, ad-free and home-made. If the ship is useful to you, a small donation helps it move forward.", soutien_b: "Donate",
   tri: "Sort", tri_recent: "Recent", tri_titre: "A to Z", tri_annee: "Year", tri_hasard: "Shuffle", tri_artiste: "Artist",
   n_titres: n => `${n} title${n > 1 ? "s" : ""}`, bibli_vide: "Nothing here yet.", bibli_vide_d: "What is added to the server shows up here.",
   m_0: "Clear sky", m_1: "Sunny spells", m_3: "Overcast", m_45: "Fog", m_51: "Drizzle", m_61: "Rain", m_71: "Snow", m_95: "Thunderstorm" },
 de: { nav_films: "Filme", nav_series: "Serien", nav_musique: "Musik", plus: "Mehr", suivi: "Server-Überblick",
-  films_recents: "Neu hinzugefügte Filme", series_recentes: "Neu hinzugefügte Serien", albums_recents: "Neu hinzugefügte Alben", vos_applis: "Deine Apps",
+  films_recents: "Neu hinzugefügte Filme", series_recentes: "Neu hinzugefügte Serien", albums_recents: "Neu hinzugefügte Alben", vos_applis: "Schauen, hören, lesen",
   lecture: "Abspielen", reprendre_btn: "Fortsetzen", ouvrir_jf: "In Jellyfin", a_la_une: "Empfohlen", a_reprendre: "Weiterschauen",
   a_jellyfin: "Filme, Serien und Live-TV", a_navidrome: "Musik und Radio", a_calibreweb: "Bücher lesen", a_invidious: "YouTube ohne Werbung",
-  a_metube: "Ein Video oder seinen Ton herunterladen", a_seerr: "Einen Film oder eine Serie anfragen", a_bindery: "Autoren folgen, Bücher finden",
+  a_metube: "Ein Video oder seinen Ton herunterladen", a_seerr: "Einen Film oder eine Serie anfragen", a_bindery: "Autoren folgen, Bücher finden", a_lidarr: "Einem Künstler folgen, seine Musik hinzufügen", demander_t: "Inhalte wünschen", demander_s: "Das Schiff holt sie und sortiert sie selbst ein: sonst ist nichts zu tun.", soutien_t: "ArrMada unterstützen", soutien_s: "ArrMada ist kostenlos, werbefrei und selbst gemacht. Wenn dir das Schiff hilft, bringt eine kleine Spende es voran.", soutien_b: "Spenden",
   tri: "Sortieren", tri_recent: "Neueste", tri_titre: "A bis Z", tri_annee: "Jahr", tri_hasard: "Zufällig", tri_artiste: "Künstler",
   n_titres: n => `${n} Titel`, bibli_vide: "Hier ist noch nichts.", bibli_vide_d: "Was auf den Server kommt, erscheint hier.",
   m_0: "Klarer Himmel", m_1: "Heiter", m_3: "Bedeckt", m_45: "Nebel", m_51: "Nieselregen", m_61: "Regen", m_71: "Schnee", m_95: "Gewitter" },
 es: { nav_films: "Películas", nav_series: "Series", nav_musique: "Música", plus: "Más", suivi: "Seguimiento del servidor",
-  films_recents: "Películas añadidas recientemente", series_recentes: "Series añadidas recientemente", albums_recents: "Álbumes añadidos recientemente", vos_applis: "Tus aplicaciones",
+  films_recents: "Películas añadidas recientemente", series_recentes: "Series añadidas recientemente", albums_recents: "Álbumes añadidos recientemente", vos_applis: "Ver, escuchar, leer",
   lecture: "Reproducir", reprendre_btn: "Continuar", ouvrir_jf: "En Jellyfin", a_la_une: "Destacado", a_reprendre: "Seguir viendo",
   a_jellyfin: "Películas, series y TV en directo", a_navidrome: "Música y radios", a_calibreweb: "Leer libros", a_invidious: "YouTube sin publicidad",
-  a_metube: "Descargar un vídeo o su audio", a_seerr: "Pedir una película o una serie", a_bindery: "Seguir a un autor, encontrar un libro",
+  a_metube: "Descargar un vídeo o su audio", a_seerr: "Pedir una película o una serie", a_bindery: "Seguir a un autor, encontrar un libro", a_lidarr: "Seguir a un artista, añadir su música", demander_t: "Pedir contenido", demander_s: "El barco lo busca y lo ordena solo: no hay nada más que hacer.", soutien_t: "Apoyar ArrMada", soutien_s: "ArrMada es gratuito, sin publicidad y hecho en casa. Si el barco te resulta útil, un pequeño donativo lo ayuda a avanzar.", soutien_b: "Donar",
   tri: "Ordenar", tri_recent: "Recientes", tri_titre: "A a Z", tri_annee: "Año", tri_hasard: "Al azar", tri_artiste: "Artista",
   n_titres: n => `${n} título${n > 1 ? "s" : ""}`, bibli_vide: "Aún no hay nada aquí.", bibli_vide_d: "Lo que se añade al servidor aparece aquí.",
   m_0: "Despejado", m_1: "Claros", m_3: "Cubierto", m_45: "Niebla", m_51: "Llovizna", m_61: "Lluvia", m_71: "Nieve", m_95: "Tormenta" },
 it: { nav_films: "Film", nav_series: "Serie", nav_musique: "Musica", plus: "Altro", suivi: "Monitoraggio del server",
-  films_recents: "Film aggiunti di recente", series_recentes: "Serie aggiunte di recente", albums_recents: "Album aggiunti di recente", vos_applis: "Le tue app",
+  films_recents: "Film aggiunti di recente", series_recentes: "Serie aggiunte di recente", albums_recents: "Album aggiunti di recente", vos_applis: "Guardare, ascoltare, leggere",
   lecture: "Riproduci", reprendre_btn: "Riprendi", ouvrir_jf: "In Jellyfin", a_la_une: "In primo piano", a_reprendre: "Continua a guardare",
   a_jellyfin: "Film, serie e TV in diretta", a_navidrome: "Musica e radio", a_calibreweb: "Leggere libri", a_invidious: "YouTube senza pubblicità",
-  a_metube: "Scaricare un video o il suo audio", a_seerr: "Richiedere un film o una serie", a_bindery: "Seguire un autore, trovare un libro",
+  a_metube: "Scaricare un video o il suo audio", a_seerr: "Richiedere un film o una serie", a_bindery: "Seguire un autore, trovare un libro", a_lidarr: "Seguire un artista, aggiungere la sua musica", demander_t: "Chiedere un contenuto", demander_s: "La nave lo cerca e lo sistema da sola: non c'è altro da fare.", soutien_t: "Sostenere ArrMada", soutien_s: "ArrMada è gratuito, senza pubblicità e fatto in casa. Se la nave ti è utile, una piccola donazione la aiuta ad andare avanti.", soutien_b: "Fai una donazione",
   tri: "Ordina", tri_recent: "Recenti", tri_titre: "Dalla A alla Z", tri_annee: "Anno", tri_hasard: "Casuale", tri_artiste: "Artista",
   n_titres: n => `${n} titol${n > 1 ? "i" : "o"}`, bibli_vide: "Ancora niente qui.", bibli_vide_d: "Ciò che arriva sul server compare qui.",
   m_0: "Sereno", m_1: "Schiarite", m_3: "Coperto", m_45: "Nebbia", m_51: "Pioviggine", m_61: "Pioggia", m_71: "Neve", m_95: "Temporale" },
 "pt-BR": { nav_films: "Filmes", nav_series: "Séries", nav_musique: "Música", plus: "Mais", suivi: "Acompanhamento do servidor",
-  films_recents: "Filmes adicionados recentemente", series_recentes: "Séries adicionadas recentemente", albums_recents: "Álbuns adicionados recentemente", vos_applis: "Seus aplicativos",
+  films_recents: "Filmes adicionados recentemente", series_recentes: "Séries adicionadas recentemente", albums_recents: "Álbuns adicionados recentemente", vos_applis: "Assistir, ouvir, ler",
   lecture: "Assistir", reprendre_btn: "Continuar", ouvrir_jf: "No Jellyfin", a_la_une: "Em destaque", a_reprendre: "Continuar assistindo",
   a_jellyfin: "Filmes, séries e TV ao vivo", a_navidrome: "Música e rádios", a_calibreweb: "Ler livros", a_invidious: "YouTube sem anúncios",
-  a_metube: "Baixar um vídeo ou o áudio dele", a_seerr: "Pedir um filme ou uma série", a_bindery: "Seguir um autor, achar um livro",
+  a_metube: "Baixar um vídeo ou o áudio dele", a_seerr: "Pedir um filme ou uma série", a_bindery: "Seguir um autor, achar um livro", a_lidarr: "Seguir um artista, adicionar suas músicas", demander_t: "Pedir conteúdo", demander_s: "O navio busca e organiza sozinho: não há mais nada a fazer.", soutien_t: "Apoiar o ArrMada", soutien_s: "O ArrMada é gratuito, sem anúncios e feito em casa. Se o navio te ajuda, uma pequena doação o faz avançar.", soutien_b: "Doar",
   tri: "Ordenar", tri_recent: "Recentes", tri_titre: "A a Z", tri_annee: "Ano", tri_hasard: "Aleatório", tri_artiste: "Artista",
   n_titres: n => `${n} título${n > 1 ? "s" : ""}`, bibli_vide: "Ainda não há nada aqui.", bibli_vide_d: "O que chega ao servidor aparece aqui.",
   m_0: "Céu limpo", m_1: "Sol entre nuvens", m_3: "Nublado", m_45: "Neblina", m_51: "Garoa", m_61: "Chuva", m_71: "Neve", m_95: "Tempestade" }
@@ -384,7 +384,8 @@ function coque() {
   const menu = h("div", { class: "menu", id: "menu-plus", hidden: true, role: "menu" },
     h("small", { style: "padding:6px 12px 2px;color:var(--sourdine);font-size:12px;font-weight:600" }, t("suivi")),
     ROUTES_PLUS.map(r => lien(...r)), h("hr"), lien("reglages", "sliders", "nav_reglages"),
-    me.classique || DEMO ? h("a", { href: "#/reglages", onclick: e => { e.preventDefault(); allerClassique(); } }, ico("external"), h("span", {}, t("classique_lien"))) : null);
+    me.classique || DEMO ? h("a", { href: "#/reglages", onclick: e => { e.preventDefault(); allerClassique(); } }, ico("external"), h("span", {}, t("classique_lien"))) : null,
+    me.soutien ? h("a", { href: me.soutien, target: "_blank", rel: "noopener" }, h("span", { class: "ico-texte", "aria-hidden": "true" }, "☕"), h("span", {}, t("soutien_t"))) : null);
   const bouton = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-plus", onclick: e => { e.stopPropagation(); basculerMenu(); } },
     h("span", {}, t("plus")), ico("more"));
   const fermerMenu = () => { menu.hidden = true; bouton.setAttribute("aria-expanded", "false"); };
@@ -472,12 +473,18 @@ function bandeauInfos(sante) {
   infos.push(h("a", { class: "info", href: "#/etat" }, h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? t("pannes", ko.length) : t("tout_ok")));
   return h("div", { class: "bandeau-infos" }, infos);
 }
+/* Applications : d'abord celles de tous les jours (regarder, écouter, lire), en grand ; puis celles qui servent à demander
+   un contenu, plus discrètes (le navire fait le reste tout seul) ; enfin, la carte pour soutenir le projet. */
+const tuile = a => h("a", { class: "appli", href: a.lien },
+  a.icone ? h("img", { src: a.icone, alt: "" }) : h("span", { class: "sans-icone", "aria-hidden": "true" }, a.nom.slice(0, 1)),
+  h("b", {}, a.nom), h("span", {}, t(a.role)));
 function blocApplis() {
-  const l = me.applis || [];
-  if (!l.length) return null;
-  return bloc(t("vos_applis"), null, h("div", { class: "applis" }, l.map(a => h("a", { class: "appli", href: a.lien },
-    a.icone ? h("img", { src: a.icone, alt: "" }) : h("span", { class: "sans-icone", "aria-hidden": "true" }, a.nom.slice(0, 1)),
-    h("b", {}, a.nom), h("span", {}, t(a.role))))));
+  const l = me.applis || [], lire = l.filter(a => a.sorte !== "demander"), dem = l.filter(a => a.sorte === "demander");
+  return [lire.length ? bloc(t("vos_applis"), null, h("div", { class: "applis" }, lire.map(tuile))) : null,
+    dem.length ? bloc(t("demander_t"), null, h("p", { class: "applis-note" }, t("demander_s")), h("div", { class: "applis petites" }, dem.map(tuile))) : null,
+    me.soutien ? h("section", { class: "soutien" }, h("div", { class: "soutien-ico", "aria-hidden": "true" }, "☕"),
+      h("div", {}, h("h2", {}, t("soutien_t")), h("p", {}, t("soutien_s"))),
+      h("a", { class: "btn", href: me.soutien, target: "_blank", rel: "noopener" }, t("soutien_b"))) : null];
 }
 VUES.accueil = async c => {
   const tete = h("section", { class: "heros" }, h("div", { class: "texte" }, h("div", { class: "squelette", style: "height:54px;width:min(420px,70vw);margin-bottom:14px" }), h("div", { class: "squelette", style: "height:44px;width:180px" })));
@@ -499,7 +506,7 @@ VUES.accueil = async c => {
   else if (jf) parts.push(bloc("Jellyfin", null, h("div", { class: "vide" }, h("b", {}, t("sans_lien_t")), t("sans_lien", me.nom || "?"))));
   const mu = home.musique;
   if (mu) parts.push(bloc(t("albums_recents"), mu.erreur ? null : h("a", { href: "#/musique" }, t("tout_voir")), mu.erreur ? panne("Navidrome", mu) : h("div", { class: "rang carre" }, mu.map(a => carte({ ...a, type: "album" }, { carre: true })))));
-  parts.push(blocApplis());
+  parts.push(...blocApplis());
   if (une) tete.replaceWith(heros(une, reprise));
   else { const nom = me.affiche || me.nom; tete.replaceWith(h("section", { class: "heros", style: "min-height:220px" }, h("div", { class: "texte" }, h("div", { class: "surtitre" }, me.navire || "ArrMada"), h("h1", {}, (new Date().getHours() < 18 ? t("bonjour") : t("bonsoir")) + (nom ? ", " + nom : ""))))); }
   zone.replaceChildren(...parts.filter(Boolean));

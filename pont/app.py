@@ -783,21 +783,23 @@ CATALOGUE_LANGUES = {
 
 
 # Applis montrées à la famille sur l'accueil (ordre d'affichage) : nom, icône (copiée de Homer dans /data/marque), rôle.
-APPLIS = [("jellyfin", "Jellyfin", "jellyfin.svg", "a_jellyfin"), ("plex", "Plex", "", "a_jellyfin"),
-          ("navidrome", "Navidrome", "navidrome.svg", "a_navidrome"), ("airsonic", "Airsonic", "", "a_navidrome"),
-          ("calibreweb", "Calibre-Web", "calibre-web.svg", "a_calibreweb"), ("invidious", "Invidious", "invidious.svg", "a_invidious"),
-          ("metube", "MeTube", "metube.svg", "a_metube"), ("seerr", "Seerr", "jellyseerr.svg", "a_seerr"),
-          ("bindery", "Bindery", "bindery.svg", "a_bindery")]
+# Deux sortes : « lire » (regarder, écouter, lire : l'usage de tous les jours, mis en avant) et « demander » (ajouter un
+# contenu ; le navire fait le reste tout seul, donc plus discret sur l'accueil).
+APPLIS = [("jellyfin", "Jellyfin", "jellyfin.svg", "a_jellyfin", "lire"), ("plex", "Plex", "", "a_jellyfin", "lire"),
+          ("navidrome", "Navidrome", "navidrome.svg", "a_navidrome", "lire"), ("airsonic", "Airsonic", "", "a_navidrome", "lire"),
+          ("calibreweb", "Calibre-Web", "calibre-web.svg", "a_calibreweb", "lire"), ("invidious", "Invidious", "invidious.svg", "a_invidious", "lire"),
+          ("seerr", "Seerr", "jellyseerr.svg", "a_seerr", "demander"), ("lidarr", "Lidarr", "lidarr.svg", "a_lidarr", "demander"),
+          ("bindery", "Bindery", "bindery.svg", "a_bindery", "demander"), ("metube", "MeTube", "metube.svg", "a_metube", "demander")]
 MARQUE = os.path.join(os.path.dirname(CONFIG_PATH), "marque")
 RE_MARQUE = re.compile(r"^[a-z0-9-]{1,40}\.(svg|webp|png)$")
 
 
 def applis():
     out = []
-    for cle, nom, icone, role in APPLIS:
+    for cle, nom, icone, role, sorte in APPLIS:
         s = svc(cle)
         if s and s.get("public"):
-            a = {"id": cle, "nom": nom, "role": role, "lien": s["public"]}
+            a = {"id": cle, "nom": nom, "role": role, "sorte": sorte, "lien": s["public"]}
             if icone and os.path.isfile(os.path.join(MARQUE, icone)):
                 a["icone"] = "/marque/" + icone
             out.append(a)
@@ -987,7 +989,7 @@ class H(BaseHTTPRequestHandler):
         return {"nom": moi["nom"], "affiche": moi.get("affiche") or moi["nom"], "admin": moi["admin"], "authentifie": moi["authentifie"],
                 "mode": CFG.get("mode", "unifie"), "langue": CFG.get("langue", "fr"), "classique": CFG.get("url_classique", ""),
                 "reglages": CFG.get("url_reglages", ""), "navire": CFG.get("navire", "ArrMada"), "liens": liens,
-                "applis": applis(), "logo": logo(), "meteo": meteo(),
+                "applis": applis(), "logo": logo(), "meteo": meteo(), "soutien": CFG.get("soutien", ""),
                 "services": sorted((CFG.get("services") or {}).keys()),
                 "torrent": (svc("torrent") or {}).get("kind", "")}
 

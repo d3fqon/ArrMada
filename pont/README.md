@@ -12,7 +12,7 @@ Interface unifiée d'ArrMada, sombre et façon plateforme de streaming : un seul
 
 | Page | Source |
 |---|---|
-| Accueil | Jellyfin (grande affiche du film à reprendre, reprendre, films et séries récents), Navidrome (albums récents), applis de la maison (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr, Bindery), météo |
+| Accueil | Jellyfin (grande affiche du film à reprendre, reprendre, films et séries récents), Navidrome (albums récents), applis « Regarder, écouter, lire » (Jellyfin, Plex, Navidrome, Airsonic, Calibre-Web, Invidious) puis, plus discrètes, « Demander un contenu » (Seerr, Lidarr, Bindery, MeTube), carte « Soutenir ArrMada » (page de dons de l'accueil classique, si les dons sont actifs), météo |
 | Films, Séries, Musique | Bibliothèque Jellyfin (avec le compte de chacun) et albums Navidrome, triés (récents, A à Z, année ou artiste, au hasard), par pages de 60 |
 | Découvrir | Seerr (recherche, demande en un geste), et mes demandes |
 | En cours (menu Plus) | Client torrent (qBittorrent, Transmission ou Deluge) croisé avec les files Radarr/Sonarr/Lidarr |
