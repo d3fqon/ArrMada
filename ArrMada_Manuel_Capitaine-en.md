@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 10 December 2026 (v1.3.0)
+version: 10 December 2026 (v1.3.1)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -188,7 +188,7 @@ The crew manual deliberately stays simple. The details it leaves out:
 
 ### 1.3 Le Pont: the unified interface
 
-Not to be confused with the ship's deck: **Le Pont** (« The Bridge »), with a capital letter, is an interface that gathers on one page what the family would otherwise fetch from five apps. It reads Jellyfin (resume, latest additions), Navidrome (recent albums), Seerr (requests, search), Radarr, Sonarr and Lidarr (calendar, queues) and the torrent client, through their APIs. It replaces nothing: the apps stay, with their cards, and the crew can always go back to the cards.
+Not to be confused with the ship's deck: **Le Pont** (« The Bridge »), with a capital letter, is a dark, streaming-platform-style interface that gathers what the family watches and listens to. The home page puts forward the movie to resume (large poster), recent movies, shows and albums, then the household apps (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr, Bindery); the Movies, Shows and Music tabs browse the whole library, Discover searches and requests. Server tracking (downloads, calendar, app status) sits in the « More » menu. Logo, ship name and weather are those of the classic home page. Le Pont reads Jellyfin, Navidrome, Seerr, Radarr, Sonarr, Lidarr and the torrent client through their APIs, with each person's Jellyfin account (parental controls apply). It replaces nothing: playback happens in Jellyfin or Navidrome, and the crew can always go back to the cards.
 
 `INTERFACE` setting (Settings page, *Family* section):
 
@@ -229,7 +229,7 @@ Table: List of services and their addresses
 | Service | Address | Role |
 |---|---|---|
 | Homer | http://jollyrogerNN.local | Home page, service status |
-| Le Pont | http://pont.jollyrogerNN.home | Unified interface: movies, music, requests, downloads (1.3) |
+| Le Pont | http://pont.jollyrogerNN.home | Unified interface: movies, shows, music, household apps; server tracking under « More » (1.3) |
 | Authentik | http://auth.jollyrogerNN.home | Accounts and single sign-on |
 | Jellyfin | http://jellyfin.jollyrogerNN.home | Movies, shows, live TV (Freebox or Internet) |
 | Seerr | http://seerr.jollyrogerNN.home | Movie and show requests |

@@ -165,8 +165,11 @@ def jf_item(i):
     elif i.get("ProductionYear"):
         sous = str(i["ProductionYear"])
     pub = svc("jellyfin").get("public", "")
+    fond = i["Id"] if i.get("BackdropImageTags") else (i.get("ParentBackdropItemId") or "")
     return {"id": i["Id"], "titre": i.get("Name", ""), "sous": sous, "type": (i.get("Type") or "").lower(),
             "progres": round((ud.get("PlayedPercentage") or 0) / 100, 3), "image": f"/img/jellyfin/{img}",
+            "fond": f"/img/jellyfin-fond/{fond}" if RE_ID.match(fond or "") else "",
+            "resume": (i.get("Overview") or "")[:400], "vu": bool(ud.get("Played")),
             "lien": f'{pub}/web/#/details?id={i["Id"]}' if pub else ""}
 
 
@@ -174,10 +177,28 @@ def accueil_jellyfin(utilisateur):
     uid = jf_utilisateur(utilisateur)
     if not uid:
         return {"lie": False, "reprise": [], "recents": []}
-    reprise = jf(f"/Users/{uid}/Items/Resume?Limit=12&MediaTypes=Video&EnableTotalRecordCount=false")
-    recents = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&EnableImages=true")
+    champs = "&Fields=Overview,ParentBackdropItemId,BackdropImageTags"
+    reprise = jf(f"/Users/{uid}/Items/Resume?Limit=12&MediaTypes=Video&EnableTotalRecordCount=false{champs}")
+    films = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Movie&EnableImages=true{champs}")
+    series = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Series&EnableImages=true{champs}")
+    films, series = [jf_item(i) for i in films or []], [jf_item(i) for i in series or []]
     return {"lie": True, "reprise": [jf_item(i) for i in (reprise or {}).get("Items", [])],
-            "recents": [jf_item(i) for i in recents or []]}
+            "films": films, "series": series, "recents": films + series}
+
+
+BIBLI_TRIS = {"recent": "DateCreated&SortOrder=Descending", "titre": "SortName&SortOrder=Ascending",
+              "annee": "ProductionYear,SortName&SortOrder=Descending", "hasard": "Random"}
+
+
+def bibliotheque(utilisateur, sorte, tri="recent", debut=0, nombre=60):
+    """Films ou séries de la bibliothèque Jellyfin, vus avec les droits du compte de la personne (contrôle parental compris)."""
+    uid = jf_utilisateur(utilisateur)
+    if not uid:
+        return {"lie": False, "elements": [], "total": 0}
+    genre = {"films": "Movie", "series": "Series"}[sorte]
+    r = jf(f"/Users/{uid}/Items?IncludeItemTypes={genre}&Recursive=true&SortBy={BIBLI_TRIS.get(tri, BIBLI_TRIS['recent'])}"
+           f"&StartIndex={debut}&Limit={nombre}&Fields=Overview,BackdropImageTags&EnableImages=true")
+    return {"lie": True, "elements": [jf_item(i) for i in (r or {}).get("Items", [])], "total": (r or {}).get("TotalRecordCount", 0)}
 
 
 # ───────────────────────────── Seerr ─────────────────────────────
@@ -350,11 +371,15 @@ def nd_params():
     return urllib.parse.urlencode({"u": s.get("user", ""), "t": jeton, "s": sel, "v": "1.16.1", "c": "pont", "f": "json"})
 
 
-def albums_recents():
+ALBUM_TRIS = {"recent": "newest", "titre": "alphabeticalByName", "artiste": "alphabeticalByArtist", "hasard": "random",
+              "frequent": "frequent"}
+
+
+def albums_recents(tri="recent", debut=0, nombre=12):
     s = svc("navidrome")
     if not s:
         raise Upstream("non installé")
-    r = http("GET", f'{s["url"]}/rest/getAlbumList2?type=newest&size=12&{nd_params()}')
+    r = http("GET", f'{s["url"]}/rest/getAlbumList2?type={ALBUM_TRIS.get(tri, "newest")}&size={nombre}&offset={debut}&{nd_params()}')
     rep = (r or {}).get("subsonic-response", {})
     if rep.get("status") != "ok":
         raise Upstream("Navidrome a refusé la connexion")
@@ -757,6 +782,52 @@ CATALOGUE_LANGUES = {
 }
 
 
+# Applis montrées à la famille sur l'accueil (ordre d'affichage) : nom, icône (copiée de Homer dans /data/marque), rôle.
+APPLIS = [("jellyfin", "Jellyfin", "jellyfin.svg", "a_jellyfin"), ("plex", "Plex", "", "a_jellyfin"),
+          ("navidrome", "Navidrome", "navidrome.svg", "a_navidrome"), ("airsonic", "Airsonic", "", "a_navidrome"),
+          ("calibreweb", "Calibre-Web", "calibre-web.svg", "a_calibreweb"), ("invidious", "Invidious", "invidious.svg", "a_invidious"),
+          ("metube", "MeTube", "metube.svg", "a_metube"), ("seerr", "Seerr", "jellyseerr.svg", "a_seerr"),
+          ("bindery", "Bindery", "bindery.svg", "a_bindery")]
+MARQUE = os.path.join(os.path.dirname(CONFIG_PATH), "marque")
+RE_MARQUE = re.compile(r"^[a-z0-9-]{1,40}\.(svg|webp|png)$")
+
+
+def applis():
+    out = []
+    for cle, nom, icone, role in APPLIS:
+        s = svc(cle)
+        if s and s.get("public"):
+            a = {"id": cle, "nom": nom, "role": role, "lien": s["public"]}
+            if icone and os.path.isfile(os.path.join(MARQUE, icone)):
+                a["icone"] = "/marque/" + icone
+            out.append(a)
+    return out
+
+
+def logo():
+    for nom in ("logo-anime.webp", "logo-anime.svg", "logo.svg"):
+        if os.path.isfile(os.path.join(MARQUE, nom)):
+            return "/marque/" + nom
+    return ""
+
+
+def meteo():
+    """Météo de l'accueil : le relevé Open-Meteo que stack-status.sh garde déjà pour Homer (copié dans /data, 30 min)."""
+    ville = CFG.get("ville", "")
+    if not ville:
+        return None
+    try:
+        with open(os.path.join(os.path.dirname(CONFIG_PATH), "meteo.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        c, j = d["current"], d.get("daily") or {}
+        return {"ville": ville, "t": round(c["temperature_2m"]), "code": int(c["weather_code"]), "jour": bool(c.get("is_day", 1)),
+                "vent": round(c.get("wind_speed_10m") or 0),
+                "min": round(j["temperature_2m_min"][0]) if j.get("temperature_2m_min") else None,
+                "max": round(j["temperature_2m_max"][0]) if j.get("temperature_2m_max") else None}
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return None
+
+
 def _traduire_catalogue():
     for cat in CATALOGUE:
         for bloc in [cat["titre"]] + [c[k] for c in cat["choix"] for k in ("tag", "desc") if k in c]:
@@ -787,7 +858,7 @@ def catalogue():
 
 # ───────────────────────────── page, identité, routage ─────────────────────────────
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-         ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
+         ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 STATIQUES = {"/": "index.html", "/pont.css": "pont.css", "/pont.js": "pont.js", "/favicon.svg": "favicon.svg",
              "/manifest.webmanifest": "manifest.webmanifest",
              "/fonts/Bitter.woff2": "fonts/Bitter.woff2", "/fonts/DMSans.woff2": "fonts/DMSans.woff2"}
@@ -856,6 +927,15 @@ class H(BaseHTTPRequestHandler):
                 return self.envoyer(404, b"", "text/plain")
         if chemin.startswith("/img/"):
             return self.route_image(chemin)
+        if chemin.startswith("/marque/"):
+            nom = chemin[8:]
+            if RE_MARQUE.match(nom):
+                try:
+                    with open(os.path.join(MARQUE, nom), "rb") as f:
+                        return self.envoyer(200, f.read(), TYPES.get(os.path.splitext(nom)[1], "application/octet-stream"), "public, max-age=86400")
+                except OSError:
+                    pass
+            return self.envoyer(404, b"", "text/plain")
         if not chemin.startswith("/api/"):
             return self.envoyer(404, b"", "text/plain")
         moi = self.identite()
@@ -868,6 +948,18 @@ class H(BaseHTTPRequestHandler):
                 "demandes": isole(lambda: mes_demandes(moi)) if svc("seerr") and moi["authentifie"] else None,
                 "calendrier": isole(lambda: en_cache("cal", 300, calendrier)) if any(svc(n) for n in ("radarr", "sonarr", "lidarr")) else None,
                 "telechargements": isole(lambda: self.resume_tel()) if svc("torrent") else None})
+        if chemin in ("/api/films", "/api/series", "/api/albums"):
+            tri = (q.get("tri") or ["recent"])[0]
+            brut = (q.get("debut") or ["0"])[0]
+            debut = min(100000, int(brut)) if brut.isdigit() else 0
+            if chemin == "/api/albums":
+                if not svc("navidrome"):
+                    return self.envoyer(200, {"erreur": "non installé"})
+                return self.envoyer(200, isole(lambda: {"elements": en_cache(f"alb-{tri}-{debut}", 0 if tri == "hasard" else 60,
+                                                                             lambda: albums_recents(tri, debut, 60))}))
+            if not svc("jellyfin"):
+                return self.envoyer(200, {"erreur": "non installé"})
+            return self.envoyer(200, isole(lambda: bibliotheque(moi["nom"], chemin[5:], tri, debut)))
         if chemin == "/api/discover":
             requete = (q.get("q") or [""])[0].strip()[:120]
             brut = (q.get("page") or ["1"])[0]
@@ -895,6 +987,7 @@ class H(BaseHTTPRequestHandler):
         return {"nom": moi["nom"], "affiche": moi.get("affiche") or moi["nom"], "admin": moi["admin"], "authentifie": moi["authentifie"],
                 "mode": CFG.get("mode", "unifie"), "langue": CFG.get("langue", "fr"), "classique": CFG.get("url_classique", ""),
                 "reglages": CFG.get("url_reglages", ""), "navire": CFG.get("navire", "ArrMada"), "liens": liens,
+                "applis": applis(), "logo": logo(), "meteo": meteo(),
                 "services": sorted((CFG.get("services") or {}).keys()),
                 "torrent": (svc("torrent") or {}).get("kind", "")}
 
@@ -906,6 +999,11 @@ class H(BaseHTTPRequestHandler):
                 st, h, corps = image(("jf", parts[3]), lambda: http(
                     "GET", f'{s["url"]}/Items/{parts[3]}/Images/Primary?maxWidth=400&quality=85',
                     {"Authorization": f'MediaBrowser Token="{s.get("key", "")}"', "Accept": "image/*"}, brut=True, limite=3_000_000))
+            elif len(parts) == 4 and parts[2] == "jellyfin-fond" and RE_ID.match(parts[3]):
+                s = svc("jellyfin")
+                st, h, corps = image(("jff", parts[3]), lambda: http(
+                    "GET", f'{s["url"]}/Items/{parts[3]}/Images/Backdrop?maxWidth=1280&quality=80',
+                    {"Authorization": f'MediaBrowser Token="{s.get("key", "")}"', "Accept": "image/*"}, brut=True, limite=4_000_000))
             elif len(parts) >= 5 and parts[2] == "tmdb" and parts[3] in ("w185", "w342", "w500") and RE_TMDB.match("/" + "/".join(parts[4:])):
                 fichier = "/".join(parts[4:])
                 st, h, corps = image(("tm", parts[3], fichier), lambda: http(

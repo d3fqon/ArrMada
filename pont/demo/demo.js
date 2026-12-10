@@ -12,7 +12,10 @@ const DL = [
 ];
 const D = {
   me: { nom: "jeanmarie", affiche: "Jean-Marie", admin: true, authentifie: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
-        liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#" }, services: ["jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "torrent"], torrent: "qbittorrent" },
+        liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#" }, logo: "",
+        meteo: { ville: "Toulouse", t: 11, code: 3, jour: true, vent: 14, min: 7, max: 12 },
+        applis: [["jellyfin", "Jellyfin", "a_jellyfin"], ["navidrome", "Navidrome", "a_navidrome"], ["calibreweb", "Calibre-Web", "a_calibreweb"], ["invidious", "Invidious", "a_invidious"],
+                 ["metube", "MeTube", "a_metube"], ["seerr", "Seerr", "a_seerr"]].map(([id, nom, role]) => ({ id, nom, role, lien: "#" })), services: ["jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "torrent"], torrent: "qbittorrent" },
   reprise: [film("r1", "Metropolis", 1927, { progres: .62 }), film("r2", "Sherlock Jr.", 1924, { progres: .18 }), film("r3", "Arsène Lupin", 1971, { type: "episode", sous: "Arsène Lupin, S01E04", progres: .4 }),
             film("r4", "Nosferatu", 1922, { progres: .85 }), film("r5", "La Passion de Jeanne d'Arc", 1928, { progres: .07 }), film("r6", "Le Cabinet du docteur Caligari", 1920, { progres: .5 })],
   recents: [film("n1", "Le Voyage dans la Lune", 1902), film("n2", "Le Mécano de la General", 1926), film("n3", "Faust", 1926), film("n4", "L'Aurore", 1927), film("n5", "Les Temps modernes", 1936),
@@ -49,11 +52,20 @@ window.PONT_DEMO_API = async (chemin, corps) => {
   if (p === "/api/me") return D.me;
   if (p === "/api/home") {
     const actifs = DL.filter(d => ["telechargement", "bloque", "attente"].includes(d.etat));
-    return { jellyfin: { lie: true, reprise: D.reprise, recents: D.recents }, musique: D.musique, demandes: D.demandes, calendrier: D.calendrier,
+    const series = [film("s1", "Arsène Lupin", 1971, { type: "series" }), film("s2", "Les Rois maudits", 1972, { type: "series" }), film("s3", "Thierry la Fronde", 1963, { type: "series" }), film("s4", "Belphégor", 1965, { type: "series" })];
+    return { jellyfin: { lie: true, reprise: D.reprise.map((r, i) => i ? r : { ...r, resume: "Dans la mégapole de 2026, le fils du maître de la ville découvre les ouvriers qui font tourner les machines sous terre. Le chef-d'œuvre de Fritz Lang, restauré." }), films: D.recents, series, recents: D.recents.concat(series) }, musique: D.musique, demandes: D.demandes, calendrier: D.calendrier,
              telechargements: { client: "qBittorrent", bas, haut: 2.3e5, actifs: actifs.length, elements: actifs.slice(0, 3) } };
   }
   if (p === "/api/discover") { const s = (q.get("q") || "").toLowerCase(); return { resultats: D.decouvrir.filter(d => !s || d.titre.toLowerCase().includes(s)), pages: 1 }; }
   if (p === "/api/downloads") return { client: "qBittorrent", bas, haut: 2.3e5, elements: DL.map(d => ({ ...d })) };
+  if (p === "/api/films" || p === "/api/series" || p === "/api/albums") {
+    const base = p === "/api/albums" ? D.musique : p === "/api/films" ? D.recents.concat(D.reprise.filter(r => r.type === "movie")) : [film("s1", "Arsène Lupin", 1971, { type: "series" }), film("s2", "Les Rois maudits", 1972, { type: "series" }), film("s3", "Thierry la Fronde", 1963, { type: "series" }), film("s4", "Belphégor", 1965, { type: "series" })];
+    const tri = q.get("tri"), l = base.slice();
+    if (tri === "titre" || tri === "artiste") l.sort((a, b) => (tri === "artiste" ? a.sous : a.titre).localeCompare(tri === "artiste" ? b.sous : b.titre));
+    if (tri === "annee") l.sort((a, b) => String(b.annee).localeCompare(String(a.annee)));
+    if (tri === "hasard") l.sort(() => Math.random() - .5);
+    return p === "/api/albums" ? { elements: l } : { lie: true, elements: l, total: l.length };
+  }
   if (p === "/api/calendar") return D.calendrier;
   if (p === "/api/requests") return D.demandes;
   if (p === "/api/health") return D.sante;

@@ -62,6 +62,9 @@ def f_jellyfin(h, m, p, b):
                                  "ParentIndexNumber": 1, "IndexNumber": 2, "UserData": {"PlayedPercentage": 42.5}}]})
     if p.startswith(f"/Users/{JF_USER}/Items/Latest"):
         return h.rep([{"Id": "f" * 32, "Name": "Le Voyage", "Type": "Movie", "ProductionYear": 2001}])
+    if p.startswith(f"/Users/{JF_USER}/Items?"):
+        return h.rep({"TotalRecordCount": 61, "Items": [{"Id": "1" * 32, "Name": "Metropolis", "Type": "Movie", "ProductionYear": 1927,
+                                                         "BackdropImageTags": ["x"], "Overview": "Un film.", "UserData": {"Played": True}}]})
     if p.startswith("/Items/") and "/Images/Primary" in p:
         return h.rep(b"\xff\xd8\xff-jpeg", ctype="image/jpeg")
     h.rep({}, 404)
@@ -500,3 +503,75 @@ class TestStatiqueEtConfig(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBibliotheque(Base):
+    def test_films_tries_et_pagines_avec_le_compte_de_la_personne(self):
+        _, r, _ = requete(self.base, "/api/films?tri=titre&debut=60", identite=ALICE)
+        self.assertTrue(r["lie"])
+        self.assertEqual(r["total"], 61)
+        f = r["elements"][0]
+        self.assertEqual((f["titre"], f["vu"], f["fond"]), ("Metropolis", True, "/img/jellyfin-fond/" + "1" * 32))
+        appel = [e for e in ENREG if e[0] == "jf" and "/Items?" in e[2]][0][2]
+        self.assertIn(f"/Users/{JF_USER}/Items?IncludeItemTypes=Movie", appel)
+        self.assertIn("SortBy=SortName", appel)
+        self.assertIn("StartIndex=60", appel)
+
+    def test_tri_inconnu_et_debut_invalide(self):
+        requete(self.base, "/api/series?tri=;DROP&debut=-5", identite=ALICE)
+        appel = [e for e in ENREG if e[0] == "jf" and "/Items?" in e[2]][0][2]
+        self.assertIn("IncludeItemTypes=Series", appel)
+        self.assertIn("SortBy=DateCreated", appel)
+        self.assertIn("StartIndex=0", appel)
+
+    def test_compte_sans_jellyfin(self):
+        _, r, _ = requete(self.base, "/api/films", identite=("inconnu", False))
+        self.assertEqual((r["lie"], r["elements"]), (False, []))
+
+    def test_albums_par_artiste(self):
+        _, r, _ = requete(self.base, "/api/albums?tri=artiste&debut=60", identite=ALICE)
+        self.assertEqual(r["elements"][0]["titre"], "Powerslave")
+        appel = [e for e in ENREG if e[0] == "nd"][0][2]
+        self.assertIn("type=alphabeticalByArtist", appel)
+        self.assertIn("offset=60", appel)
+
+    def test_accueil_separe_films_et_series(self):
+        _, r, _ = requete(self.base, "/api/home", identite=ALICE)
+        self.assertIn("films", r["jellyfin"])
+        self.assertIn("series", r["jellyfin"])
+
+
+class TestMarqueEtMeteo(Base):
+    def test_applis_logo_meteo(self):
+        d = os.path.dirname(APP.CONFIG_PATH)
+        with tempfile.TemporaryDirectory() as m:
+            ancien, APP.MARQUE = APP.MARQUE, m
+            for n in ("logo-anime.webp", "jellyfin.svg"):
+                with open(os.path.join(m, n), "wb") as f:
+                    f.write(b"<svg/>" if n.endswith("svg") else b"RIFF....WEBP")
+            meteo = os.path.join(d, "meteo.json")
+            with open(meteo, "w") as f:
+                json.dump({"current": {"temperature_2m": 10.6, "weather_code": 3, "is_day": 1, "wind_speed_10m": 14.2},
+                           "daily": {"temperature_2m_min": [6.8], "temperature_2m_max": [12.1]}}, f)
+            APP.CFG.get("services"); APP.CFG._d["ville"] = "Toulouse"
+            APP.CFG["services"]["metube"] = {"public": "http://metube.nav.home"}
+            try:
+                _, me, _ = requete(self.base, "/api/me", identite=ALICE)
+                self.assertEqual(me["logo"], "/marque/logo-anime.webp")
+                self.assertEqual(me["meteo"], {"ville": "Toulouse", "t": 11, "code": 3, "jour": True, "vent": 14, "min": 7, "max": 12})
+                ids = [a["id"] for a in me["applis"]]
+                self.assertEqual(ids[:2], ["jellyfin", "navidrome"])
+                self.assertIn("metube", ids)
+                self.assertNotIn("radarr", ids)                       # pas d'outil d'administration parmi les applis
+                self.assertEqual(me["applis"][0]["icone"], "/marque/jellyfin.svg")
+                st, corps, h = requete(self.base, "/marque/jellyfin.svg")
+                self.assertEqual((st, h.get("Content-Type")), (200, "image/svg+xml"))
+                for mauvais in ("/marque/../services.json", "/marque/%2e%2e%2fservices.json", "/marque/x.json", "/marque/absent.svg"):
+                    self.assertEqual(requete(self.base, mauvais)[0], 404, mauvais)
+                APP.CFG._d["ville"] = ""
+                self.assertIsNone(requete(self.base, "/api/me", identite=ALICE)[1]["meteo"])
+            finally:
+                APP.MARQUE = ancien
+                APP.CFG._d.pop("ville", None)
+                APP.CFG["services"].pop("metube", None)
+                os.remove(meteo)

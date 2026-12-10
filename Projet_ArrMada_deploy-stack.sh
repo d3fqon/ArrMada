@@ -68,7 +68,7 @@ export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.3.0"
+ARRMADA_VERSION="1.3.1"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -14087,6 +14087,9 @@ if [[ -n "$WEATHER_LAT" ]]; then
     curl -sf -m 10 "https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=auto" \
       -o "${wcache}.tmp" && mv -f "${wcache}.tmp" "$wcache" || rm -f "${wcache}.tmp"
   fi
+  if [[ -s "$wcache" && -d "${BASE_DIR}/pont/data" ]]; then   # le Pont lit le même relevé (accueil unifié)
+    cmp -s "$wcache" "${BASE_DIR}/pont/data/meteo.json" || cp -f "$wcache" "${BASE_DIR}/pont/data/meteo.json" 2>/dev/null || true
+  fi
   if [[ -s "$wcache" ]]; then
     read -r t code day wind tmin tmax < <(jq -r '[(.current.temperature_2m|round), .current.weather_code, .current.is_day, (.current.wind_speed_10m|round), (.daily.temperature_2m_min[0]|round), (.daily.temperature_2m_max[0]|round)] | @tsv' "$wcache" 2>/dev/null) || t=""
     if [[ -n "${t:-}" ]]; then
@@ -19335,27 +19338,39 @@ if [[ "$PONT_ACTIF" == true ]]; then
   [[ -n "$_pont_ndp" ]] || warn "Le Pont : compte Navidrome « pont » absent, la musique n'apparaîtra pas (relancer le script)."
   _pont_tor_url="${PONT_TORRENT_URL:-http://gluetun:8080}"; [[ "$PONT_TORRENT_KIND" == qbittorrent ]] && _pont_tor_url="http://gluetun:8080"
   _pont_classique="${SCHEMA}://${SSO_DOMAIN}/"; [[ "$INTERFACE" == unifie ]] && _pont_classique="${SCHEMA}://${NODE_IP}/"   # Homer garde l'IP du serveur
-  _pont_mode=$INTERFACE; _pont_lang=fr; [[ "$LANGUE" == en ]] && _pont_lang=en
+  _pont_mode=$INTERFACE; _pont_lang=$LANGUE   # fr, en, de, es, it ou pt-BR : le Pont parle les six langues
+  _pont_ville=""; [[ -n "$WEATHER_LAT" ]] && _pont_ville=$WEATHER_NAME   # météo de l'accueil, comme Homer (vide : masquée)
+  # Logo et icônes : ceux de l'accueil classique (Homer), copiés dans pont/data/marque, lus par le Pont sous /marque/.
+  _pont_marque="${BASE_DIR}/pont/data/marque"; mkdir -p "$_pont_marque"; rm -f "${_pont_marque}"/logo*
+  case "$HOMER_LOGO" in anime) _pont_logo="logo-anime.webp" ;; anime-svg) _pont_logo="logo-anime.svg" ;; *) _pont_logo="logo.svg" ;; esac
+  for _ic in "$_pont_logo" jellyfin.svg navidrome.svg calibre-web.svg invidious.svg metube.svg jellyseerr.svg bindery.svg; do
+    cp -f "${BASE_DIR}/homer/icons/${_ic}" "${_pont_marque}/" 2>/dev/null || true
+  done
+  chown -R "${TARGET_USER}:${TARGET_USER}" "$_pont_marque"
   _pont_svc=$(jq -n --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" --arg jk "$JELLYFIN_API_KEY" --arg sk "$_seerr_cle" \
     --arg rk "$RADARR_API_KEY" --arg sok "$SONARR_API_KEY" --arg lk "$LIDARR_API_KEY" --arg pk "$PROWLARR_API_KEY" \
     --arg ndp "$_pont_ndp" --arg tk "$PONT_TORRENT_KIND" --arg tu "$_pont_tor_url" \
     --argjson dl "$([[ "$DL" == true ]] && echo true || echo false)" --argjson plex "$([[ "$PLEX_ACTIF" == true ]] && echo true || echo false)" \
-    --argjson airs "$([[ "$AIRSONIC_ACTIF" == true ]] && echo true || echo false)" '
+    --argjson airs "$([[ "$AIRSONIC_ACTIF" == true ]] && echo true || echo false)" \
+    --argjson inv "$([[ "$LIGHT" == true ]] && echo false || echo true)" '
     def pub($n): "\($sch)://\($n).\($dom)";
     {jellyfin: {url: "http://jellyfin:8096", key: $jk, public: pub("jellyfin")},
-     calibreweb: {url: "http://calibreweb:8083", public: pub("calibreweb")}}
+     calibreweb: {url: "http://calibreweb:8083", public: pub("calibreweb")},
+     metube: {public: pub("metube")}}
+    + (if $inv then {invidious: {public: pub("invidious")}} else {} end)
     + (if $ndp != "" then {navidrome: {url: "http://navidrome:4533", user: "pont", pass: $ndp, public: pub("navidrome")}} else {} end)
     + (if $sk != "" and $dl then {seerr: {url: "http://seerr:5055", key: $sk, public: pub("seerr")}} else {} end)
     + (if $dl then {radarr: {url: "http://radarr:7878", key: $rk, public: pub("radarr")},
                     sonarr: {url: "http://sonarr:8989", key: $sok, public: pub("sonarr")},
                     lidarr: {url: "http://lidarr:8686", key: $lk, public: pub("lidarr")},
-                    prowlarr: {url: "http://prowlarr:9696", key: $pk, public: pub("prowlarr")},
+                    prowlarr: {url: "http://gluetun:9696", key: $pk, public: pub("prowlarr")},
+                    bindery: {public: pub("bindery")},
                     torrent: {kind: $tk, url: $tu, public: pub("qbittorrent")}} else {} end)
     + (if $plex then {plex: {public: (pub("plex") + "/web")}} else {} end)
     + (if $airs then {airsonic: {public: pub("airsonic")}} else {} end)') || _pont_svc=""
   if [[ -n "$_pont_svc" ]]; then
     jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
-      --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire,
+      --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
         url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", services: $services}' \
       > "${BASE_DIR}/pont/data/services.json.tmp" \
       && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \

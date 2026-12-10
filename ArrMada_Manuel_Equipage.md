@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel de l'équipage
 description: "Films, séries, musique, livres : le mode d'emploi de toute la famille"
-version: 10 décembre 2026 (v1.3.0)
+version: 10 décembre 2026 (v1.3.1)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -129,7 +129,7 @@ Ouvrir **http://jollyrogerNN.local**. On y trouve :
 
 ![La languette au pavillon pirate, au bord gauche (ici dans Navidrome) : un clic ramène à l'accueil.](ArrMada_Documentation_images/bouton-accueil.png "Le bouton de retour à l'accueil")
 
-**Le Pont : tout au même endroit.** La carte **Le Pont** de l'accueil (ou http://pont.jollyrogerNN.home) ouvre une interface qui réunit tout : ce qu'on regardait et les derniers arrivés, les albums récents, ses demandes, une recherche pour demander un film ou une série d'un geste (**Découvrir**), les téléchargements **En cours**, le **Calendrier** des sorties et l'**État des applications**. Rien n'est remplacé : le bouton **Regarder** ouvre Jellyfin, et chaque appli garde sa carte. Clair ou sombre, en six langues : tout se règle dans ses **Réglages**. On préfère les cartes ? **Réglages → Interface → Classique**, ou le lien **Ouvrir l'accueil classique** en bas du menu : ce choix ne vaut que pour cet appareil.
+**Le Pont : tout au même endroit.** La carte **Le Pont** de l'accueil (ou http://pont.jollyrogerNN.home) ouvre une interface sombre, façon plateforme de streaming. En haut de l'accueil, une grande affiche propose de **Reprendre** le film en cours ; dessous, ce qu'on regardait, les films, séries et albums arrivés récemment, puis **Vos applications** (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr…). Les onglets **Films**, **Séries** et **Musique** montrent toute la bibliothèque, triée comme on veut ; **Découvrir** sert à chercher et à demander un film ou une série d'un geste. Le suivi du serveur reste à portée dans le menu **Plus** : **En cours**, **Calendrier**, **État des applications**, **Réglages**. Rien n'est remplacé : la lecture se fait dans Jellyfin ou Navidrome, et chaque appli garde sa carte. Sombre ou clair, en six langues : tout se règle dans les **Réglages**. On préfère les cartes ? **Réglages → Interface → Classique**, ou **Ouvrir l'accueil classique** dans le menu **Plus** : ce choix ne vaut que pour cet appareil.
 
 ## 3. Se connecter
 

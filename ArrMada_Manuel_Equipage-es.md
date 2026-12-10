@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manual de la tripulación
 description: "Películas, series, música, libros: la guía para toda la familia"
-version: 10 de diciembre de 2026 (v1.3.0)
+version: 10 de diciembre de 2026 (v1.3.1)
 contexte: Un PC convertido en centro multimedia autónomo
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -131,7 +131,7 @@ Abre **http://jollyrogerNN.local**. Encontrarás:
 
 ![La pestaña de la bandera pirata en el borde izquierdo (aquí en Navidrome): un clic lleva de vuelta a la página de inicio.](ArrMada_Documentation_images/bouton-accueil.png "El botón de vuelta al inicio")
 
-**Le Pont (« El Puente »): todo en un solo lugar.** La tarjeta **Le Pont** de la página de inicio (o http://pont.jollyrogerNN.home) abre una interfaz que lo reúne todo: lo que estabas viendo y lo último en llegar, los álbumes recientes, tus peticiones, un buscador para pedir una película o una serie con un toque (**Descubrir**), las descargas en curso (**En curso**), el **Calendario** de estrenos y el estado de las aplicaciones (**Estado de las aplicaciones**). No sustituye nada: el botón **Ver** abre Jellyfin, y cada aplicación conserva su tarjeta. Claro u oscuro, en español o en otros cinco idiomas: todo está en **Ajustes**. ¿Prefieres las tarjetas? **Ajustes → Interfaz → Clásica**, o el enlace **Abrir el inicio clásico** al pie del menú: esta elección solo vale para este dispositivo.
+**Le Pont (« El Puente »): todo en un solo lugar.** La tarjeta **Le Pont** de la página de inicio (o http://pont.jollyrogerNN.home) abre una interfaz oscura, al estilo de una plataforma de streaming. Arriba del inicio, un gran cartel propone **Continuar** la película empezada; debajo, lo que estabas viendo, las películas, series y álbumes añadidos recientemente, y luego **Tus aplicaciones** (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr…). Las pestañas **Películas**, **Series** y **Música** muestran toda la biblioteca, ordenada a tu gusto; **Descubrir** sirve para buscar y pedir una película o una serie con un toque. El seguimiento del servidor sigue a mano en el menú **Más**: **En curso**, **Calendario**, **Estado de las aplicaciones**, **Ajustes**. No sustituye nada: la reproducción se hace en Jellyfin o Navidrome, y cada aplicación conserva su tarjeta. Oscuro o claro, en español o en otros cinco idiomas: todo está en **Ajustes**. ¿Prefieres las tarjetas? **Ajustes → Interfaz → Clásica**, o **Abrir el inicio clásico** en el menú **Más**: esta elección solo vale para este dispositivo.
 
 ## 3. Iniciar sesión
 
