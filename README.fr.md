@@ -19,6 +19,15 @@
   <a href="ArrMada_Manuel_Capitaine.md">Manuel du capitaine</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><img src="https://img.shields.io/github/v/release/d3fqon/ArrMada?label=version&color=2f62cf" alt="version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/d3fqon/ArrMada?color=blue" alt="GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
+  <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
+  <img src="https://img.shields.io/badge/langues-6-success" alt="6 langues">
+  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+</p>
+
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
@@ -58,6 +67,24 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 </p>
 
 Tout est installé et configuré par **un seul script Bash**, sans rien à modifier dedans : un assistant s'ouvre dans le navigateur au premier lancement.
+
+### 📸 À bord
+
+<p align="center">
+  <img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont : films, séries et musique au même endroit (données de démonstration)" width="780"><br>
+  <sub>🧭 Le Pont : films, séries et musique au même endroit (données de démonstration)</sub>
+</p>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="ArrMada_Documentation_images/jellyfin-accueil.png" alt="Jellyfin : le cinéma de la famille"><br><sub>🎬 Jellyfin : le cinéma de la famille</sub></td>
+<td width="50%" align="center"><img src="ArrMada_Documentation_images/navidrome-albums.png" alt="Navidrome : musique et radio"><br><sub>🎵 Navidrome : musique et radio</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="ArrMada_Documentation_images/seerr-decouvrir.png" alt="Seerr : demander un film"><br><sub>🙋 Seerr : demander un film</sub></td>
+<td align="center"><img src="ArrMada_Documentation_images/reglages.png" alt="La page Réglages, sans terminal"><br><sub>🔧 La page Réglages, sans terminal</sub></td>
+</tr>
+</table>
 
 ## ✨ Bien plus que des préréglages
 

@@ -3605,6 +3605,7 @@ cat > "${BASE_DIR}/appareils/app/index.html" <<'APPWEB_EOF'
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+@media (min-width:1500px){.wrap{max-width:1680px;padding-inline:28px}.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));align-items:start}}
 header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 header h1{font-size:22px;margin:0;flex:1}
 #langue{font:inherit;font-size:13.5px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 6px;cursor:pointer}
@@ -3881,6 +3882,7 @@ cat > "${BASE_DIR}/appareils/app/reglages.html" <<'REGLAGESWEB_EOF'
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 110px}
+@media (min-width:1500px){.wrap{max-width:1680px;padding-inline:28px}#groupes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}#groupes>.vide{grid-column:1/-1}}
 header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 header h1{font-size:22px;margin:0;flex:1}
 #langue{font:inherit;font-size:13.5px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 6px;cursor:pointer}
