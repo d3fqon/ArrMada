@@ -485,7 +485,7 @@ In the console, the server then shows up with the tag `tag:arrmada` and « Expir
 
 #### Lending the NAS to another ship
 
-Online storage is expensive; a NAS disk, much less. An **ArrMageddOn on a rented server**, or the ArrMada of another home, can store its movies on the home NAS, through Tailscale:
+Online storage is expensive; a NAS disk, much less. The ArrMada of another home (or, tomorrow, a rented server with the future ArrMageddOn version: chapter 7) can store its movies on the home NAS, through Tailscale:
 
 1. Here, **Réglages** page, 🛰️ **Remote access** section: **Lend the NAS to another ship**, with the NAS's IP address (e.g. `192.168.1.20`). With the permanent key above, the route is approved on its own (`autoApprovers`); otherwise: Tailscale console → **Machines** → this server → **Edit route settings**.
 2. On the NAS: a **separate** folder for the other ship (e.g. `arrmageddon`), and an account that can write in it.

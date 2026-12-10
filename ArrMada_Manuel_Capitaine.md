@@ -480,7 +480,7 @@ Dans la console, le serveur apparaît alors avec l'étiquette `tag:arrmada` et �
 
 #### Prêter le NAS à un autre navire
 
-Le stockage en ligne coûte cher ; le disque d'un NAS, beaucoup moins. Un **ArrMageddOn sur un serveur loué**, ou l'ArrMada d'une autre maison, peut ranger ses films sur le NAS de la maison, à travers Tailscale :
+Le stockage en ligne coûte cher ; le disque d'un NAS, beaucoup moins. L'ArrMada d'une autre maison (ou demain un serveur loué, avec la future version ArrMageddOn : chapitre 7) peut ranger ses films sur le NAS de la maison, à travers Tailscale :
 
 1. Ici, page **Réglages**, rubrique 🛰️ **Accès à distance** : **Prêter le NAS à un autre navire**, avec l'adresse IP du NAS (ex. `192.168.1.20`). Avec la clé permanente ci-dessus, la route est approuvée d'office (`autoApprovers`) ; sinon : console Tailscale → **Machines** → ce serveur → **Edit route settings**.
 2. Sur le NAS : un dossier **à part** pour l'autre navire (ex. `arrmageddon`), et un compte qui peut y écrire.
