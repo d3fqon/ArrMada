@@ -4,7 +4,7 @@ Interface unifiée d'ArrMada : un seul endroit pour les films, séries, musique,
 
 ## Choisir son interface
 
-- **Par défaut du serveur** : Réglages > Famille > « Interface » (`INTERFACE=classique|unifie|sans`). `classique` est le défaut : l'accueil ne change pas et Le Pont est joignable à part sur `pont.<domaine>`. `unifie` le met aussi à la place d'Homer sur l'adresse nue. `sans` n'installe rien. Pas en version légère (l'identité des membres vient d'Authentik).
+- **Par défaut du serveur** : Réglages > Famille > « Interface » (`INTERFACE=classique|unifie|sans`). `unifie` est le défaut : Le Pont prend aussi la place d'Homer sur l'adresse nue. `classique` : l'accueil ne change pas et Le Pont est joignable à part sur `pont.<domaine>`. `sans` n'installe rien. Pas en version légère (l'identité des membres vient d'Authentik).
 - **Adresse** : en mode `unifie`, Le Pont répond aussi sur l'adresse nue du domaine (`http://<domaine>/`), à la place d'Homer. Homer reste joignable sur l'adresse IP du serveur (`http://<IP>/`) et sur `<nom>.local`, qui sont aussi le lien « accueil classique » du Pont. En mode `classique`, rien ne change : Homer garde l'adresse nue et Le Pont reste sur `pont.<domaine>`.
 - **Par appareil** : Réglages du Pont > Interface. Le choix est gardé dans un cookie (`pont_ui`) et vaut pour cet appareil seulement. `?ui=unifie` ou `?ui=classique` dans l'adresse le règle aussi.
 

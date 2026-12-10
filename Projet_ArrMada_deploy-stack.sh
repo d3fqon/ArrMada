@@ -941,14 +941,14 @@ AIRSONIC="${AIRSONIC:-non}"
 [[ "$AIRSONIC" =~ ^(non|complement|remplace)$ ]] || AIRSONIC=non
 PLEX_ACTIF=false; [[ "$PLEX" != non && "$LIGHT" != true ]] && PLEX_ACTIF=true
 AIRSONIC_ACTIF=false; [[ "$AIRSONIC" != non && "$LIGHT" != true ]] && AIRSONIC_ACTIF=true
-# INTERFACE : Le Pont, interface unifiée par-dessus les applis (dossier pont/, posé à côté du script). classique (défaut :
-#   l'accueil Homer ne change pas, Le Pont est installé à part sur pont.<domaine>) | unifie (Le Pont prend aussi l'adresse nue du
-#   domaine, Homer reste sur l'IP du serveur) | sans.
+# INTERFACE : Le Pont, interface unifiée par-dessus les applis (dossier pont/, posé à côté du script). unifie (défaut :
+#   Le Pont prend aussi l'adresse nue du domaine, Homer reste sur l'IP du serveur) | classique (l'accueil Homer ne change
+#   pas, Le Pont est installé à part sur pont.<domaine>) | sans.
 #   Chaque appareil peut ensuite choisir (cookie), et l'accueil classique reste joignable en un clic. Pas en version
 #   légère : l'identité des membres vient d'Authentik. Aucune appli n'est modifiée : Le Pont ne fait que les interroger.
 # PONT_TORRENT_KIND / PONT_TORRENT_URL : client torrent lu par Le Pont (qbittorrent, transmission, deluge). ArrMada
 #   n'installe que qBittorrent ; les deux autres sont seulement LUS, s'ils tournent ailleurs (adresse à donner).
-INTERFACE="${INTERFACE:-classique}"; [[ "$INTERFACE" =~ ^(unifie|classique|sans)$ ]] || INTERFACE=classique
+INTERFACE="${INTERFACE:-unifie}"; [[ "$INTERFACE" =~ ^(unifie|classique|sans)$ ]] || INTERFACE=unifie
 PONT_TORRENT_KIND="${PONT_TORRENT_KIND:-qbittorrent}"; [[ "$PONT_TORRENT_KIND" =~ ^(qbittorrent|transmission|deluge)$ ]] || PONT_TORRENT_KIND=qbittorrent
 PONT_TORRENT_URL="${PONT_TORRENT_URL:-}"
 # THEME_CONNEXION : aspect de la page de connexion d'Authentik : navire (défaut, l'aspect d'ArrMada) | brume et epure (clairs) |
