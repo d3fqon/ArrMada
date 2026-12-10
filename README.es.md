@@ -47,7 +47,7 @@
 
 ## 🌍 Idioma
 
-ArrMada nació en Francia, y ese sigue siendo su concepto de origen. La **primera pregunta del asistente** lo pasa todo al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. La página de inicio y la de ajustes están en inglés, el manual de la tripulación en español; los mensajes del script siguen en francés.
+ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **primera pregunta del asistente** pasa los ajustes predefinidos al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. La página de inicio y la de ajustes están en inglés, el manual de la tripulación en español; los mensajes del script siguen en francés.
 
 ## 🧭 Qué hace falta
 

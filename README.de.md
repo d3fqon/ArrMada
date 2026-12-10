@@ -47,7 +47,7 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 
 ## 🌍 Sprache
 
-ArrMada stammt aus Frankreich, und das bleibt sein Ursprungskonzept. Die **erste Frage des Assistenten** stellt alles auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. Startseite und Einstellungsseite sind auf Englisch, das Handbuch der Crew auf Deutsch; die Meldungen des Skripts bleiben auf Französisch.
+ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige Haushalte. Die **erste Frage des Assistenten** stellt die Voreinstellungen auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. Startseite und Einstellungsseite sind auf Englisch, das Handbuch der Crew auf Deutsch; die Meldungen des Skripts bleiben auf Französisch.
 
 ## 🧭 Was man braucht
 

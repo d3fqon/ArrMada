@@ -967,16 +967,16 @@ Unplugged, the disk is simply absent: its movies disappear from the apps, withou
 
 - an **empty** disk (no partition, no trace of a file system or a RAID) is prepared on its own (one ext4 partition over the whole disk) and added;
 - an **empty** partition, or one with an `ArrMada` folder at its root, is added **without being erased** (for example the large partition left free when installing a rented server);
-- a disk that **already holds something else** is **never** touched: the check-up reports it, with the command to erase and add it, `arrmada-stockage initialiser /dev/sdX`. It shows its content, then asks you to type `EFFACER-sdX` to confirm;
+- a disk that **already holds something else** is **never** touched: the check-up reports it, with the command to erase and add it, `arrmada-stockage initialiser /dev/sdX`. It shows its content, then asks you to type `EFFACER-sdX` to confirm (*effacer* is French for *erase*);
 - a disk that carries the system, even partly (system mirrored on two disks), is never erased, but its other empty partitions are used.
 
-Disks under 120 GB are ignored. To never look at internal disks: `STOCKAGE_DISQUES_INTERNES=false`.
+Disks under 120 GB are ignored. To never look at internal disks: Settings page, *More space* section, Expert mode, *Other internal disks* (`STOCKAGE_DISQUES_INTERNES=false`).
 
 **An extra folder on a NAS** works the same way: give a **dedicated, empty** NAS folder (for example `//nas.local/partage/ArrMada`), with a NAS account allowed to write to it. The server files and deletes movies there as on its own disks: never give it your personal collection's folder.
 
 **The extra folder's account.** On a NAS, a shared folder is not necessarily open to everyone: the safest is to **reserve it for one account**, the only one allowed to write to it. In the **📚 NAS** section, give this account's user name and password: it serves the collection and the extra folder alike. If the extra folder is reserved for another account, Expert mode offers *Extra folder: other account*. Without an account, guest access is used, which almost never has the right to write. Account changed? The folder is mounted again with the new one within two minutes. An account that can read but not write is reported on the *Disks* card (« ⛔ write refused ») and in the log, with its name. Not needed with NFS, where the NAS allows the server by its address.
 
-**Which fills up first?** By default, the server's disk, then the USB disks, then the NAS. Each disk keeps a 30 GB margin. Order and margin can be changed on the Settings page.
+**Which fills up first?** By default, the server's disk, then the added disks (other internal disks and USB disks, in the order they arrived), then the NAS. Each disk keeps a 30 GB margin. Order and margin can be changed on the Settings page.
 
 The disks' state shows on the **Disks** card, the Settings page and the server's welcome message. From the command line (root):
 

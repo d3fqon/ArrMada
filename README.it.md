@@ -47,7 +47,7 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 
 ## 🌍 Lingua
 
-ArrMada è nata in Francia, e quello resta il suo concetto d'origine. La **prima domanda dell'assistente** porta tutto in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. La pagina iniziale e quella delle impostazioni sono in inglese, il manuale dell'equipaggio in italiano; i messaggi dello script restano in francese.
+ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone. La **prima domanda dell'assistente** porta le preimpostazioni in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. La pagina iniziale e quella delle impostazioni sono in inglese, il manuale dell'equipaggio in italiano; i messaggi dello script restano in francese.
 
 ## 🧭 Cosa serve
 
