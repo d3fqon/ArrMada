@@ -158,7 +158,7 @@ Table: The crew manual and what the captain sets for it
 | Crew chapter | What you learn there | What the captain sets |
 |---|---|---|
 | 1. Opening the home page | the single address, normal and fallback mode | the router's or devices' DNS (3.6) |
-| 2. The home page | cards, lights, status bar, menus | the Settings page (4.10) |
+| 2. The home page | cards, lights, status bar, menus, Le Pont | the Settings page (4.10), the interface (1.3) |
 | 3. Signing in | the single account, changing your password | accounts and passwords (4.8, 5.4) |
 | 4. Jellyfin | profiles, apps, subtitles, live TV | personal accounts (4.8), subtitles (4.7), Freebox TV (3.6) |
 | 5. Seerr | requesting a movie, what happens next | quality and language (4.3) |
@@ -186,6 +186,29 @@ The crew manual deliberately stays simple. The details it leaves out:
 - **Sound analysis (AudioMuse-AI).** The script installs it on its own if the machine can afford it: a processor with AVX2, 4 cores, 12 GB of memory (8 for the analysis, the rest for the other services). Otherwise it does without and says so in its report. Setting `AUDIOMUSE` (Settings page, Music section, Expert mode): `auto`, `true` (forced, even without AVX2: experimental and slow) or `false`. The mood plugin is not offered: you would have to build your own analysis service, and AudioMuse-AI's mood playlists do the same job.
 - **MeTube's videos** stay on the server, in `/srv/media/youtube`.
 
+### 1.3 Le Pont: the unified interface
+
+Not to be confused with the ship's deck: **Le Pont** (« The Bridge »), with a capital letter, is an interface that gathers on one page what the family would otherwise fetch from five apps. It reads Jellyfin (resume, latest additions), Navidrome (recent albums), Seerr (requests, search), Radarr, Sonarr and Lidarr (calendar, queues) and the torrent client, through their APIs. It replaces nothing: the apps stay, with their cards, and the crew can always go back to the cards.
+
+`INTERFACE` setting (Settings page, *Family* section):
+
+Table: The three interface settings
+
+| Value | What the family sees |
+|---|---|
+| `unifie` (default) | Le Pont, at http://pont.jollyrogerNN.home and at the bare address http://jollyrogerNN.home. The Homer home page stays at http://jollyrogerNN.local and at the IP address |
+| `classique` | the Homer home page everywhere; Le Pont stays reachable through its card and its address |
+| `sans` | no Pont at all (nothing installed) |
+
+- **Per device**, everyone chooses in Le Pont's settings (*Interface: Unified or Classic*); the choice is kept in the browser.
+- **Accounts** come from Authentik: everyone sees their own Jellyfin (same name required). A member without a Jellyfin account of the same name sees no profile: no fallback to another account, to protect the children's. Only administrators can pause or delete a download.
+- **The apps' keys** stay on the server (`pont/data/services.json`); the browser never sees them. For Navidrome, the script creates a `pont` account, not an administrator, with a random password.
+- **In fallback mode** (DNS not set up), Le Pont answers on port 8120, behind the browser's sign-in window (admin account).
+- **Not in the light version**: it needs Authentik. The `pont/` folder must sit next to the script (it is in the release archive); without it, the script warns and moves on.
+- **Another torrent client**: ArrMada only installs qBittorrent, but Le Pont can read a Transmission or Deluge installed separately (`PONT_TORRENT_KIND`, `PONT_TORRENT_URL`, Expert mode).
+
+**The sign-in page changes clothes.** `THEME_CONNEXION` setting (*Family* section): eight themes for the Authentik page, from *Navire* (Ship, the original treasure map) to *OLED* (deep black), by way of *Brume* (Mist), *Lanterne* (Lantern), *Minuit* (Midnight), *Braise* (Ember), *Forêt* (Forest) and *Épure* (Plain). Applied the next time the script runs. A stylesheet set by hand in Authentik takes precedence.
+
 ## 2. Architecture
 
 ### 2.1 Overview
@@ -206,6 +229,7 @@ Table: List of services and their addresses
 | Service | Address | Role |
 |---|---|---|
 | Homer | http://jollyrogerNN.local | Home page, service status |
+| Le Pont | http://pont.jollyrogerNN.home | Unified interface: movies, music, requests, downloads (1.3) |
 | Authentik | http://auth.jollyrogerNN.home | Accounts and single sign-on |
 | Jellyfin | http://jellyfin.jollyrogerNN.home | Movies, shows, live TV (Freebox or Internet) |
 | Seerr | http://seerr.jollyrogerNN.home | Movie and show requests |
@@ -749,7 +773,7 @@ Table: Music, profile and miscellaneous settings
 | `CATALOGUE_LIBRE` | `true` | Copyright-free works added every night (2:40 am): public-domain movies and short films, the best known first (WikiFlix catalogue: Wikidata, Wikimedia Commons and Internet Archive videos) in the « Films libres » Jellyfin library; Creative Commons albums (Internet Archive) in `musique/Libre`; French classics from Project Gutenberg in Calibre-Web. Never beyond `CATALOGUE_LIBRE_GO` (100 GB) nor the clean-up threshold minus 10 points: it never gets a family movie deleted. Each work carries its source and licence (`.arrmada-libre`). `false`: nothing more arrives; to remove everything, as `user`: `catalogue-libre.py retirer`; status: `catalogue-libre.py etat` |
 | `TELECHARGEMENTS` | `true` | Downloads of copyrighted works: VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false`: none of that, nor VPN (their data stays on the disk); what remains is your files, the NAS and free works. Can be combined with `CATALOGUE_LIBRE` |
 | `DEMO_MODE` | `true` | Copyright-free movies, music and books for demonstration (~1.7 GB). `false` removes them. Outside demo mode, ArrMada provides no works: you choose what comes aboard, and you are responsible for it (warning: « The pirates' code ») |
-| `LIGHT_MODE` | `auto` | Light version for PCs with less than ~5.5 GB of memory: without Authentik, Invidious or Uptime Kuma |
+| `LIGHT_MODE` | `auto` | Light version for PCs with less than ~5.5 GB of memory: without Authentik, Le Pont, Invidious or Uptime Kuma, and Byparr instead of FlareSolverr |
 | `DEBIT_PRIORITE` | `auto` | On a small connection, torrents leave room for the house at the hours when everyone is online, and catch up at night |
 | *(not settable)* | — | Jellyfin plays the **French audio track** when there is one, even if the file marks English as default; otherwise the original. Set once per account: an account switched back to the original keeps its choice |
 | `SOURDS_MALENTENDANTS` | `false` | French subtitles on every movie and episode (Bazarr), suited to the deaf and hard of hearing when they exist |
@@ -1159,7 +1183,7 @@ Table: Search site settings
 |---|---|---|
 | `PROWLARR_SITES_VOULUS` | `EZTV,LimeTorrents,YTS,Torrent9` | Sites always kept, even when temporarily down |
 
-Some sites ask you to prove you are human (« Let's check you are human »). A small automatic browser, the **Cloudflare pass**, passes this check instead of Prowlarr. Two to choose from (Settings > Search sites, `PASSE_CLOUDFLARE`): **FlareSolverr** (default: it gets through everywhere) or **Byparr**, 2 to 4 times faster and 4 times lighter on memory, but stuck on a few sites (TorrentByte, in November 2026). Either one replaces the other with nothing else to change, and both run under the same container name, `flaresolverr`: if searches often fail with one, try the other. When that is not enough, the site is put **on hold** (greyed out in Prowlarr), and tried again every Monday.
+Some sites ask you to prove you are human (« Let's check you are human »). A small automatic browser, the **Cloudflare pass**, passes this check instead of Prowlarr. Two to choose from (Settings > Search sites, `PASSE_CLOUDFLARE`): **FlareSolverr**, which gets through everywhere but takes ~530 MB of memory, or **Byparr**, 2 to 4 times faster and 4 times lighter (~120 MB), but stuck on a few sites (TorrentByte, in November 2026). By default (`auto`), the script picks Byparr in the light version and FlareSolverr otherwise. Either one replaces the other with nothing else to change, and both run under the same container name, `flaresolverr`: if searches often fail with one, try the other. When that is not enough, the site is put **on hold** (greyed out in Prowlarr), and tried again every Monday.
 
 This check is expensive: about 90 seconds of browser at full throttle, every time. Yet Radarr, Sonarr and Lidarr re-read every site's new releases every quarter of an hour. Sites that go through FlareSolverr therefore lose this **watch** (Prowlarr profile « ArrMada recherches seulement »), but are still queried for every search. They get it back after 14 days without a check. Wanted sites (`PROWLARR_SITES_VOULUS`) and showRSS always keep theirs. List: `/srv/containers/scripts/prowlarr-cloudflare.txt`.
 

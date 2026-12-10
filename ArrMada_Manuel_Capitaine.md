@@ -156,7 +156,7 @@ Tableau : Le manuel de l'équipage et ce qu'en règle le capitaine
 | Chapitre de l'équipage | Ce qu'on y apprend | Ce que règle le capitaine |
 |---|---|---|
 | 1. Ouvrir l'accueil | l'adresse unique, mode normal et mode de secours | le DNS de la box ou des appareils (3.6) |
-| 2. La page d'accueil | cartes, voyants, bandeau d'état, menus | la page Réglages (4.10) |
+| 2. La page d'accueil | cartes, voyants, bandeau d'état, menus, Le Pont | la page Réglages (4.10), l'interface (1.3) |
 | 3. Se connecter | le compte unique, changer son mot de passe | comptes et mots de passe (4.8, 5.4) |
 | 4. Jellyfin | profils, applis, sous-titres, TV en direct | comptes personnels (4.8), sous-titres (4.7), TV Freebox (3.6) |
 | 5. Seerr | demander un film, ce qui se passe ensuite | qualité et langue (4.3) |
@@ -184,6 +184,29 @@ Le manuel de l'équipage reste volontairement simple. Les détails qu'il passe s
 - **L'analyse sonore (AudioMuse-AI).** Le script l'installe tout seul si la machine en a les moyens : processeur avec AVX2, 4 cœurs, 12 Go de mémoire (8 pour l'analyse, le reste pour les autres services). Sinon, il s'en passe et le dit dans son bilan. Réglage `AUDIOMUSE` (page Réglages, rubrique Musique, mode Expert) : `auto`, `true` (forcé, même sans AVX2 : expérimental et lent) ou `false`. Le plugin d'humeur n'est pas proposé : il faut construire soi-même son service d'analyse, et les playlists par ambiance d'AudioMuse-AI font le même travail.
 - **Les vidéos de MeTube** restent sur le serveur, dans `/srv/media/youtube`.
 
+### 1.3 Le Pont : l'interface unifiée
+
+À ne pas confondre avec le pont du navire : **Le Pont**, avec une majuscule, est une interface qui réunit en une seule page ce que la famille va chercher dans cinq applis. Il lit Jellyfin (reprendre, derniers ajouts), Navidrome (albums récents), Seerr (demandes, recherche), Radarr, Sonarr et Lidarr (agenda, files d'attente) et le client torrent, par leurs API. Il ne remplace rien : les applis restent là, avec leurs cartes, et l'équipage peut toujours revenir aux cartes.
+
+Réglage `INTERFACE` (page Réglages, rubrique *Famille*) :
+
+Tableau : Les trois réglages de l'interface
+
+| Valeur | Ce que voit la famille |
+|---|---|
+| `unifie` (par défaut) | Le Pont, sur http://pont.jollyrogerNN.home et sur l'adresse nue http://jollyrogerNN.home. L'accueil Homer reste sur http://jollyrogerNN.local et sur l'adresse IP |
+| `classique` | l'accueil Homer partout ; Le Pont reste joignable par sa carte et son adresse |
+| `sans` | pas de Pont du tout (rien d'installé) |
+
+- **Par appareil**, chacun choisit dans les réglages du Pont (*Interface : Unifiée ou Classique*) ; le choix est gardé dans le navigateur.
+- **Les comptes** viennent d'Authentik : chacun voit son Jellyfin à lui (même nom requis). Un membre sans compte Jellyfin du même nom ne voit aucun profil : pas de repli sur un autre compte, pour protéger ceux des enfants. Seuls les administrateurs peuvent mettre en pause ou supprimer un téléchargement.
+- **Les clés** des applis restent sur le serveur (`pont/data/services.json`) ; le navigateur ne les voit jamais. Pour Navidrome, le script crée un compte `pont`, non administrateur, au mot de passe aléatoire.
+- **En mode de secours** (DNS non réglé), Le Pont répond sur le port 8120, derrière la fenêtre de connexion du navigateur (compte admin).
+- **Pas en version légère** : il a besoin d'Authentik. Le dossier `pont/` doit être posé à côté du script (il est dans l'archive des versions) ; sans lui, le script prévient et passe son chemin.
+- **Autre client torrent** : ArrMada n'installe que qBittorrent, mais Le Pont sait lire un Transmission ou un Deluge installé à part (`PONT_TORRENT_KIND`, `PONT_TORRENT_URL`, mode Expert).
+
+**La page de connexion change de tenue.** Réglage `THEME_CONNEXION` (rubrique *Famille*) : huit thèmes pour la page Authentik, de *Navire* (la carte au trésor d'origine) à *OLED* (noir profond), en passant par *Brume*, *Lanterne*, *Minuit*, *Braise*, *Forêt* et *Épure*. Appliqué au prochain passage du script. Une feuille de style mise à la main dans Authentik reste prioritaire.
+
 ## 2. Architecture
 
 ### 2.1 Vue d'ensemble
@@ -204,6 +227,7 @@ Tableau : Liste des services et de leurs adresses
 | Service | Adresse | Rôle |
 |---|---|---|
 | Homer | http://jollyrogerNN.local | Page d'accueil, état des services |
+| Le Pont | http://pont.jollyrogerNN.home | Interface unifiée : films, musique, demandes, téléchargements (1.3) |
 | Authentik | http://auth.jollyrogerNN.home | Comptes et connexion unique |
 | Jellyfin | http://jellyfin.jollyrogerNN.home | Films, séries, TV en direct (Freebox ou Internet) |
 | Seerr | http://seerr.jollyrogerNN.home | Demandes de films et de séries |
@@ -699,7 +723,7 @@ Tableau : Réglages musique, profils et divers
 | `CATALOGUE_LIBRE` | `true` | Œuvres libres de droit ajoutées chaque nuit (2 h 40) : films et courts métrages du domaine public, les plus connus d'abord (catalogue de WikiFlix : Wikidata, vidéos de Wikimedia Commons et Internet Archive) dans la bibliothèque Jellyfin « Films libres » ; albums Creative Commons (Internet Archive) dans `musique/Libre` ; classiques français du Projet Gutenberg dans Calibre-Web. Jamais au-delà de `CATALOGUE_LIBRE_GO` (100 Go) ni du seuil du ménage moins 10 points : il ne fait jamais supprimer un film de la famille. Chaque œuvre porte sa source et sa licence (`.arrmada-libre`). `false` : plus rien n'arrive ; tout retirer, en `user` : `catalogue-libre.py retirer` ; état : `catalogue-libre.py etat` |
 | `TELECHARGEMENTS` | `true` | Téléchargements d'œuvres protégées : VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false` : rien de tout cela, ni VPN (leurs données restent sur le disque) ; restent vos fichiers, le NAS et les œuvres libres. Cumulable avec `CATALOGUE_LIBRE` |
 | `DEMO_MODE` | `true` | Films, musique et livres libres de droit pour la démonstration (~1,7 Go). `false` les retire. Hors démo, ArrMada ne fournit aucune œuvre : vous choisissez ce qui entre à bord, et en êtes responsable (avertissement : « Le code des pirates ») |
-| `LIGHT_MODE` | `auto` | Version légère pour les PC à moins de ~5,5 Go de mémoire : sans Authentik, Invidious ni Uptime Kuma |
+| `LIGHT_MODE` | `auto` | Version légère pour les PC à moins de ~5,5 Go de mémoire : sans Authentik, Le Pont, Invidious ni Uptime Kuma, et Byparr au lieu de FlareSolverr |
 | `DEBIT_PRIORITE` | `auto` | Sur une petite connexion, les torrents laissent la place à la maison aux heures où tout le monde est en ligne, et se rattrapent la nuit |
 | *(non réglable)* | — | Jellyfin joue la **piste audio française** quand elle existe, même si le fichier marque l'anglais par défaut ; sinon la VO. Réglé une fois par compte : un compte repassé en VO garde son choix |
 | `SOURDS_MALENTENDANTS` | `false` | Sous-titres français sur chaque film et épisode (Bazarr), adaptés aux sourds et malentendants quand ils existent |
@@ -1109,7 +1133,7 @@ Tableau : Réglages des sites de recherche
 |---|---|---|
 | `PROWLARR_SITES_VOULUS` | `EZTV,LimeTorrents,YTS,Torrent9` | Sites toujours gardés, même en panne passagère |
 
-Certains sites demandent de prouver qu'on est humain (« Vérifions que vous êtes humain »). Un petit navigateur automatique, le **passe-Cloudflare**, passe ce contrôle à la place de Prowlarr. Deux au choix (Réglages > Sites de recherche, `PASSE_CLOUDFLARE`) : **FlareSolverr** (par défaut : il passe partout) ou **Byparr**, 2 à 4 fois plus rapide et 4 fois plus léger en mémoire, mais qui bute sur quelques sites (TorrentByte, en novembre 2026). Ils se remplacent sans rien changer d'autre et tournent sous le même nom de conteneur, `flaresolverr` : si des recherches échouent souvent avec l'un, essayer l'autre. Quand ça ne suffit pas, le site est mis **en attente** (grisé dans Prowlarr), et retenté chaque lundi.
+Certains sites demandent de prouver qu'on est humain (« Vérifions que vous êtes humain »). Un petit navigateur automatique, le **passe-Cloudflare**, passe ce contrôle à la place de Prowlarr. Deux au choix (Réglages > Sites de recherche, `PASSE_CLOUDFLARE`) : **FlareSolverr**, qui passe partout mais occupe ~530 Mo de mémoire, ou **Byparr**, 2 à 4 fois plus rapide et 4 fois plus léger (~120 Mo), mais qui bute sur quelques sites (TorrentByte, en novembre 2026). Par défaut (`auto`), le script prend Byparr en version légère et FlareSolverr sinon. Ils se remplacent sans rien changer d'autre et tournent sous le même nom de conteneur, `flaresolverr` : si des recherches échouent souvent avec l'un, essayer l'autre. Quand ça ne suffit pas, le site est mis **en attente** (grisé dans Prowlarr), et retenté chaque lundi.
 
 Ce contrôle coûte cher : environ 90 secondes de navigateur à plein régime, à chaque fois. Or Radarr, Sonarr et Lidarr relisent les nouveautés de chaque site tous les quarts d'heure. Les sites qui passent par FlareSolverr perdent donc cette **veille** (profil Prowlarr « ArrMada recherches seulement »), mais restent interrogés à chaque recherche. Ils la retrouvent après 14 jours sans contrôle. Les sites voulus (`PROWLARR_SITES_VOULUS`) et showRSS gardent toujours la leur. Liste : `/srv/containers/scripts/prowlarr-cloudflare.txt`.
 

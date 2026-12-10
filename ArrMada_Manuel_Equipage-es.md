@@ -131,6 +131,8 @@ Abre **http://jollyrogerNN.local**. Encontrarás:
 
 ![La pestaña de la bandera pirata en el borde izquierdo (aquí en Navidrome): un clic lleva de vuelta a la página de inicio.](ArrMada_Documentation_images/bouton-accueil.png "El botón de vuelta al inicio")
 
+**Le Pont (« El Puente »): todo en un solo lugar.** La tarjeta **Le Pont** de la página de inicio (o http://pont.jollyrogerNN.home) abre una interfaz que lo reúne todo: lo que estabas viendo y lo último en llegar, los álbumes recientes, tus peticiones, un buscador para pedir una película o una serie con un toque (**Descubrir**), las descargas en curso (**En curso**), el **Calendario** de estrenos y el estado de las aplicaciones (**Estado de las aplicaciones**). No sustituye nada: el botón **Ver** abre Jellyfin, y cada aplicación conserva su tarjeta. Claro u oscuro, en español o en otros cinco idiomas: todo está en **Ajustes**. ¿Prefieres las tarjetas? **Ajustes → Interfaz → Clásica**, o el enlace **Abrir el inicio clásico** al pie del menú: esta elección solo vale para este dispositivo.
+
 ## 3. Iniciar sesión
 
 Una **sola cuenta** (Authentik) abre todos los servicios, una vez por sesión:

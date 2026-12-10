@@ -131,6 +131,8 @@ Apri **http://jollyrogerNN.local**. Ci trovi:
 
 ![La linguetta con la bandiera pirata sul bordo sinistro (qui in Navidrome): un clic riporta alla pagina iniziale.](ArrMada_Documentation_images/bouton-accueil.png "Il pulsante per tornare alla pagina iniziale")
 
+**Le Pont (« Il Ponte »): tutto in un solo posto.** La scheda **Le Pont** della pagina iniziale (oppure http://pont.jollyrogerNN.home) apre un'interfaccia che riunisce tutto: quello che stavi guardando e gli ultimi arrivi, gli album recenti, le tue richieste, una ricerca per chiedere un film o una serie con un tocco (**Scopri**), i download in corso (**In corso**), il **Calendario** delle uscite e lo stato delle app (**Stato delle app**). Non sostituisce niente: il pulsante **Guarda** apre Jellyfin e ogni app conserva la sua scheda. Chiaro o scuro, in italiano o in altre cinque lingue: tutto in **Impostazioni**. Preferisci le schede? **Impostazioni → Interfaccia → Classica**, oppure il link **Apri la home classica** in fondo al menu: la scelta vale solo per questo dispositivo.
+
 ## 3. Accedere
 
 Un **solo account** (Authentik) apre tutti i servizi, una volta per sessione:

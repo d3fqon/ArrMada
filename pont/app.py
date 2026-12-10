@@ -700,6 +700,73 @@ CATALOGUE = [
 ]
 
 
+# Autres langues du catalogue (allemand, espagnol, italien, portugais du Brésil), rangées par texte français.
+CATALOGUE_LANGUES = {
+    "Films et séries": ("Filme und Serien", "Películas y series", "Film e serie", "Filmes e séries"),
+    "Musique": ("Musik", "Música", "Musica", "Música"),
+    "Client de téléchargement": ("Download-Client", "Cliente de descargas", "Client di download", "Cliente de download"),
+    "Demandes": ("Wünsche", "Peticiones", "Richieste", "Pedidos"),
+    "Sites de recherche": ("Suchseiten", "Sitios de búsqueda", "Siti di ricerca", "Sites de busca"),
+    "Livres": ("Bücher", "Libros", "Libri", "Livros"),
+    "Conseillé": ("Empfohlen", "Recomendado", "Consigliato", "Recomendado"),
+    "Le plus répandu": ("Am weitesten verbreitet", "El más extendido", "Il più diffuso", "O mais difundido"),
+    "Libre, sans compte en ligne, profils et contrôle parental.": (
+        "Frei, ohne Online-Konto, mit Profilen und Jugendschutz.", "Libre, sin cuenta en línea, perfiles y control parental.",
+        "Libero, senza account online, profili e parental control.", "Livre, sem conta online, perfis e controle parental."),
+    "Applis sur tous les écrans ; compte plex.tv obligatoire, options payantes.": (
+        "Apps für jeden Bildschirm; plex.tv-Konto Pflicht, kostenpflichtige Extras.", "Apps en todas las pantallas; cuenta plex.tv obligatoria, extras de pago.",
+        "App su ogni schermo; account plex.tv obbligatorio, extra a pagamento.", "Apps em todas as telas; conta plex.tv obrigatória, extras pagos."),
+    "Le cousin dont Jellyfin est né ; partiellement propriétaire.": (
+        "Das Projekt, aus dem Jellyfin hervorging; teilweise proprietär.", "El proyecto del que nació Jellyfin; en parte privativo.",
+        "Il progetto da cui è nato Jellyfin; in parte proprietario.", "O projeto do qual o Jellyfin nasceu; em parte proprietário."),
+    "Léger et rapide, compatible avec les applis Subsonic.": (
+        "Leicht und schnell, funktioniert mit Subsonic-Apps.", "Ligero y rápido, compatible con las apps Subsonic.",
+        "Leggero e veloce, compatibile con le app Subsonic.", "Leve e rápido, compatível com os apps Subsonic."),
+    "Interface classique, podcasts ; plus lourd (Java).": (
+        "Klassische Oberfläche, Podcasts; schwerer (Java).", "Interfaz clásica, pódcasts; más pesado (Java).",
+        "Interfaccia classica, podcast; più pesante (Java).", "Interface clássica, podcasts; mais pesado (Java)."),
+    "Minimaliste, très léger, API Subsonic.": (
+        "Minimalistisch, sehr leicht, Subsonic-API.", "Minimalista, muy ligero, API Subsonic.",
+        "Minimale, leggerissimo, API Subsonic.", "Minimalista, muito leve, API Subsonic."),
+    "Le plus complet, interface web soignée.": (
+        "Der vollständigste, gepflegte Weboberfläche.", "El más completo, interfaz web cuidada.",
+        "Il più completo, interfaccia web curata.", "O mais completo, interface web caprichada."),
+    "Très léger et simple ; idéal sur un petit PC.": (
+        "Sehr leicht und einfach; ideal für einen kleinen PC.", "Muy ligero y sencillo; ideal en un PC pequeño.",
+        "Leggerissimo e semplice; ideale su un PC piccolo.", "Muito leve e simples; ideal num PC pequeno."),
+    "Léger, extensible par modules.": (
+        "Leicht, mit Plugins erweiterbar.", "Ligero, ampliable con módulos.", "Leggero, estendibile con plugin.", "Leve, expansível com plugins."),
+    "Ultra léger, pour les habitués.": (
+        "Ultraleicht, für Kenner.", "Ultraligero, para expertos.", "Ultraleggero, per esperti.", "Ultraleve, para quem já conhece."),
+    "Fusion d'Overseerr et de Jellyseerr, pour Jellyfin, Plex et Emby.": (
+        "Zusammenschluss von Overseerr und Jellyseerr, für Jellyfin, Plex und Emby.", "Fusión de Overseerr y Jellyseerr, para Jellyfin, Plex y Emby.",
+        "Fusione di Overseerr e Jellyseerr, per Jellyfin, Plex ed Emby.", "Fusão do Overseerr e do Jellyseerr, para Jellyfin, Plex e Emby."),
+    "Se branche tout seul sur Radarr, Sonarr et Lidarr.": (
+        "Verbindet sich selbst mit Radarr, Sonarr und Lidarr.", "Se conecta solo a Radarr, Sonarr y Lidarr.",
+        "Si collega da solo a Radarr, Sonarr e Lidarr.", "Conecta-se sozinho ao Radarr, Sonarr e Lidarr."),
+    "L'ancêtre, encore très utilisé ; à brancher à la main.": (
+        "Der Klassiker, noch viel genutzt; von Hand anzuschließen.", "El veterano, aún muy usado; se conecta a mano.",
+        "Il veterano, ancora molto usato; da collegare a mano.", "O veterano, ainda muito usado; ligado à mão."),
+    "Bibliothèque de livres, liseuses et OPDS.": (
+        "Bücherbibliothek, E-Reader und OPDS.", "Biblioteca de libros, lectores electrónicos y OPDS.",
+        "Biblioteca di libri, e-reader e OPDS.", "Biblioteca de livros, leitores digitais e OPDS."),
+    "Moderne, BD et mangas en plus des livres.": (
+        "Modern, Comics und Mangas zusätzlich zu Büchern.", "Moderno, cómics y manga además de libros.",
+        "Moderno, fumetti e manga oltre ai libri.", "Moderno, HQs e mangás além dos livros."),
+    "Livres audio et podcasts.": ("Hörbücher und Podcasts.", "Audiolibros y pódcasts.", "Audiolibri e podcast.", "Audiolivros e podcasts."),
+}
+
+
+def _traduire_catalogue():
+    for cat in CATALOGUE:
+        for bloc in [cat["titre"]] + [c[k] for c in cat["choix"] for k in ("tag", "desc") if k in c]:
+            for lg, txt in zip(("de", "es", "it", "pt-BR"), CATALOGUE_LANGUES.get(bloc["fr"], ())):
+                bloc.setdefault(lg, txt)
+
+
+_traduire_catalogue()
+
+
 def catalogue():
     services = CFG.get("services") or {}
     kind = (services.get("torrent") or {}).get("kind", "qbittorrent")
