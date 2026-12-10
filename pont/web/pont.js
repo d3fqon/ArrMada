@@ -80,9 +80,162 @@ en: {
   l_pont: "“The Pont can read it”: install it yourself, then declare it in the server settings.", l_idee: "“Not connected yet”: an idea, nothing is wired.",
   voir_etat: "See app status", erreur_generique: "The Pont could not reach the server.", reessayer: "Try again", ok: "OK", fermer: "Close",
   admin_seul: "Administrators only.", progression: "Progress"
-}};
+},
+de: {
+  nav_accueil: "Start", nav_decouvrir: "Entdecken", nav_encours: "Unterwegs", nav_calendrier: "Kalender", nav_etat: "Zustand der Apps", nav_reglages: "Einstellungen",
+  chercher: "Film oder Serie suchen", invite: "Gast", classique_lien: "Klassische Startseite öffnen",
+  bonjour: "Guten Tag", bonsoir: "Guten Abend", tout_ok: "Alles läuft", pannes: n => `${n} App${n > 1 ? "s antworten" : " antwortet"} nicht`,
+  reprendre: "Weiterschauen", recents: "Neu hinzugefügt", musique: "Neue Musik", prochainement: "Demnächst", demandes: "Meine Wünsche",
+  en_cours_titre: "Unterwegs", en_cours_sous: "Was gerade auf den Server kommt", via: "über", tout_voir: "Alle anzeigen", ouvrir: n => `${n} öffnen`,
+  sans_lien_t: "Kein Jellyfin-Konto auf deinen Namen", sans_lien: n => `Bitte den Administrator, das Konto „${n}“ in Jellyfin anzulegen: Weiterschauen und Neuheiten erscheinen dann hier.`,
+  rien_reprendre: "Gerade nichts zum Weiterschauen.", rien_demande: "Noch keine Wünsche.", rien_agenda: "In den nächsten 14 Tagen ist nichts geplant.",
+  ne_repond: (n, m) => `${n} antwortet nicht (${m}).`,
+  decouvrir_sous: "Was gerade angesagt ist, oder such einen Titel.", tous: "Alle", films: "Filme", series: "Serien", demander: "Anfragen", demande_ok: "Angefragt", regarder: "Ansehen",
+  dispo: "Verfügbar", demande: "Angefragt", partiel: "Teilweise", voir_plus: "Mehr anzeigen", aucun_resultat: "Keine Treffer", aucun_resultat_d: "Versuch eine andere Schreibweise oder den Originaltitel.",
+  invite_note: "Du bist nicht angemeldet: Du kannst stöbern, aber nichts anfragen. Öffne den Pont über seine übliche Adresse, um dich anzumelden.",
+  demander_t: t => `„${t}“ anfragen`, demander_film: "Der Server sucht ihn, lädt ihn herunter und sortiert ihn ein. Er erscheint in Jellyfin, sobald er bereit ist.",
+  demander_serie: "Alle Staffeln werden angefragt. Sie kommen nach und nach, wenn die Folgen verfügbar sind.", annuler: "Abbrechen", demande_envoyee: t => `Anfrage gesendet: ${t}`,
+  compte_non_lie: "Dein Konto gibt es in Seerr noch nicht. Öffne Seerr einmal mit deinem Benutzernamen und versuch es dann erneut.",
+  attente: "Wartet auf Freigabe", acceptee: "Freigegeben", encours: "Unterwegs", refusee: "Abgelehnt",
+  reception: "Empfang", envoi: "Senden", client: "Client", filtre_cours: "Aktiv", filtre_finis: "Fertig", filtre_tous: "Alle",
+  rien_telecharge: "Gerade wird nichts heruntergeladen.", rien_telecharge_d: "Sobald ein Film, eine Serie oder ein Album angefragt wird, erscheint es hier.",
+  e_telechargement: "Unterwegs", e_bloque: "Hängt", e_partage: "Teilen", e_pause: "Pausiert", e_attente: "In der Warteschlange", e_verif: "Prüfung", e_erreur: "Fehler", e_fini: "Fertig",
+  reste: m => `noch ${m}`, pause: "Pausieren", reprise: "Fortsetzen", supprimer: "Entfernen", supprimer_t: n => `„${n}“ entfernen?`,
+  supprimer_d: "Der Torrent wird aus dem Client entfernt. Radarr, Sonarr oder Lidarr laden ihn vielleicht erneut herunter.", avec_fichiers: "Auch die Dateien löschen", fait: "Erledigt",
+  agenda_sous: "Erwartete Veröffentlichungen der nächsten zwei Wochen", aujourdhui: "Heute", demain: "Morgen", recu: "Schon da",
+  t_film: "Film", t_serie: "Serie", t_album: "Album",
+  etat_sous: "Jede App, live", ouvrir_origine: "Originaloberfläche öffnen", repond: ms => `antwortet in ${ms} ms`, ne_repond_pas: "antwortet nicht", non_sondee: "hier nicht überwacht",
+  r_video: "Filme und Serien", r_demandes: "Wünsche", r_films: "Filme", r_series: "Serien", "r_musique-auto": "Musik (Künstler verfolgen)", r_musique: "Musik",
+  r_sites: "Suchseiten", r_telechargement: "Download", r_livres: "Bücher",
+  reglages_sous: "Wie der Pont auf diesem Gerät aussieht und womit er verbunden ist.", affichage: "Anzeige",
+  affichage_d: "Die vereinte Oberfläche bringt alles an einen Ort. Die klassische öffnet die gewohnte Startseite mit einer Karte pro App. Diese Wahl gilt nur für dieses Gerät.",
+  interface: "Oberfläche", unifiee: "Vereint", classique: "Klassisch", langue: "Sprache", theme: "Design", auto: "Auto", clair: "Hell", sombre: "Dunkel",
+  defaut_serveur: "Standard des Servers", defaut_serveur_d: "Gilt für Geräte, die nichts eigenes gewählt haben. Zu ändern in den Servereinstellungen.",
+  modifier_serveur: "Servereinstellungen öffnen", demo_classique: "In der Demo gibt es die klassische Startseite nicht. Auf deinem Server öffnet dieser Knopf sie.",
+  apps: "Verbundene Apps", apps_d: "Der Pont dockt an diese Apps an, ohne sie zu ersetzen: Ihre Daten und Einstellungen bleiben bei ihnen.",
+  b_installe: "Vorhanden", b_absent: "Nicht installiert", b_script: "In den Servereinstellungen wählbar", b_pont: "Der Pont kann sie lesen", b_idee: "Noch nicht verbunden",
+  l_pont: "„Der Pont kann sie lesen“: selbst installieren und dann in den Servereinstellungen angeben.", l_idee: "„Noch nicht verbunden“: eine Idee, nichts ist angeschlossen.",
+  voir_etat: "Zustand der Apps ansehen", erreur_generique: "Der Pont konnte den Server nicht erreichen.", reessayer: "Erneut versuchen", ok: "OK", fermer: "Schließen",
+  admin_seul: "Nur für Administratoren.", progression: "Fortschritt"
+},
+es: {
+  nav_accueil: "Inicio", nav_decouvrir: "Descubrir", nav_encours: "En curso", nav_calendrier: "Calendario", nav_etat: "Estado de las aplicaciones", nav_reglages: "Ajustes",
+  chercher: "Buscar una película o una serie", invite: "Invitado", classique_lien: "Abrir el inicio clásico",
+  bonjour: "Buenos días", bonsoir: "Buenas noches", tout_ok: "Todo en orden", pannes: n => `${n} aplicaci${n > 1 ? "ones no responden" : "ón no responde"}`,
+  reprendre: "Seguir viendo", recents: "Añadidos recientemente", musique: "Música reciente", prochainement: "Próximamente", demandes: "Mis peticiones",
+  en_cours_titre: "En curso", en_cours_sous: "Lo que está llegando al servidor", via: "vía", tout_voir: "Ver todo", ouvrir: n => `Abrir ${n}`,
+  sans_lien_t: "No hay ninguna cuenta de Jellyfin a tu nombre", sans_lien: n => `Pide al administrador que cree la cuenta «${n}» en Jellyfin: lo que estés viendo y las novedades aparecerán aquí.`,
+  rien_reprendre: "Nada que retomar por ahora.", rien_demande: "Aún no hay peticiones.", rien_agenda: "Nada previsto en los próximos 14 días.",
+  ne_repond: (n, m) => `${n} no responde (${m}).`,
+  decouvrir_sous: "Lo que está de moda, o busca un título.", tous: "Todo", films: "Películas", series: "Series", demander: "Pedir", demande_ok: "Pedido", regarder: "Ver",
+  dispo: "Disponible", demande: "Pedido", partiel: "Parcial", voir_plus: "Ver más", aucun_resultat: "Sin resultados", aucun_resultat_d: "Prueba con otra ortografía, o con el título original.",
+  invite_note: "No has iniciado sesión: puedes explorar, pero no pedir. Abre el Pont desde su dirección habitual para iniciar sesión.",
+  demander_t: t => `Pedir «${t}»`, demander_film: "El servidor la busca, la descarga y la ordena. Aparece en Jellyfin en cuanto está lista.",
+  demander_serie: "Se piden todas las temporadas. Llegan a medida que los episodios están disponibles.", annuler: "Cancelar", demande_envoyee: t => `Petición enviada: ${t}`,
+  compte_non_lie: "Tu cuenta aún no existe en Seerr. Abre Seerr una vez con tu usuario y vuelve a intentarlo.",
+  attente: "Esperando aprobación", acceptee: "Aprobada", encours: "En camino", refusee: "Rechazada",
+  reception: "Bajada", envoi: "Subida", client: "Cliente", filtre_cours: "Activas", filtre_finis: "Terminadas", filtre_tous: "Todas",
+  rien_telecharge: "No se está descargando nada ahora mismo.", rien_telecharge_d: "En cuanto se pide una película, una serie o un álbum, aparece aquí.",
+  e_telechargement: "En camino", e_bloque: "Atascado", e_partage: "Compartiendo", e_pause: "En pausa", e_attente: "En cola", e_verif: "Comprobando", e_erreur: "Error", e_fini: "Terminado",
+  reste: m => `faltan ${m}`, pause: "Pausar", reprise: "Reanudar", supprimer: "Quitar", supprimer_t: n => `¿Quitar «${n}»?`,
+  supprimer_d: "El torrent se quita del cliente. Radarr, Sonarr o Lidarr quizá lo vuelvan a descargar.", avec_fichiers: "Borrar también los archivos", fait: "Hecho",
+  agenda_sous: "Estrenos previstos en las próximas dos semanas", aujourdhui: "Hoy", demain: "Mañana", recu: "Ya recibido",
+  t_film: "Película", t_serie: "Serie", t_album: "Álbum",
+  etat_sous: "Cada aplicación, en directo", ouvrir_origine: "Abrir la interfaz original", repond: ms => `responde en ${ms} ms`, ne_repond_pas: "no responde", non_sondee: "no vigilada aquí",
+  r_video: "Películas y series", r_demandes: "Peticiones", r_films: "Películas", r_series: "Series", "r_musique-auto": "Música (seguimiento de artistas)", r_musique: "Música",
+  r_sites: "Sitios de búsqueda", r_telechargement: "Descargas", r_livres: "Libros",
+  reglages_sous: "Cómo se ve el Pont en este dispositivo y con qué se conecta.", affichage: "Visualización",
+  affichage_d: "La interfaz unificada lo reúne todo en un solo lugar. La clásica abre el inicio de siempre, con una tarjeta por aplicación. Esta elección solo vale para este dispositivo.",
+  interface: "Interfaz", unifiee: "Unificada", classique: "Clásica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Oscuro",
+  defaut_serveur: "Opción por defecto del servidor", defaut_serveur_d: "Se aplica a los dispositivos que no han elegido. Se cambia en los ajustes del servidor.",
+  modifier_serveur: "Abrir los ajustes del servidor", demo_classique: "En la demo, el inicio clásico no está disponible. En tu servidor, este botón lo abre.",
+  apps: "Aplicaciones conectadas", apps_d: "El Pont se conecta a estas aplicaciones sin sustituirlas: sus datos y ajustes se quedan en ellas.",
+  b_installe: "Instalada", b_absent: "No instalada", b_script: "A elegir en los ajustes del servidor", b_pont: "El Pont sabe leerla", b_idee: "Aún no conectada",
+  l_pont: "«El Pont sabe leerla»: instálala tú mismo y luego indícala en los ajustes del servidor.", l_idee: "«Aún no conectada»: una idea, no hay nada conectado.",
+  voir_etat: "Ver el estado de las aplicaciones", erreur_generique: "El Pont no ha podido contactar con el servidor.", reessayer: "Reintentar", ok: "OK", fermer: "Cerrar",
+  admin_seul: "Solo para administradores.", progression: "Progreso"
+},
+it: {
+  nav_accueil: "Home", nav_decouvrir: "Scopri", nav_encours: "In corso", nav_calendrier: "Calendario", nav_etat: "Stato delle app", nav_reglages: "Impostazioni",
+  chercher: "Cerca un film o una serie", invite: "Ospite", classique_lien: "Apri la home classica",
+  bonjour: "Buongiorno", bonsoir: "Buonasera", tout_ok: "Tutto in ordine", pannes: n => `${n} app non ${n > 1 ? "rispondono" : "risponde"}`,
+  reprendre: "Continua a guardare", recents: "Aggiunti di recente", musique: "Musica recente", prochainement: "Prossimamente", demandes: "Le mie richieste",
+  en_cours_titre: "In corso", en_cours_sous: "Quello che sta arrivando sul server", via: "tramite", tout_voir: "Vedi tutto", ouvrir: n => `Apri ${n}`,
+  sans_lien_t: "Nessun account Jellyfin a tuo nome", sans_lien: n => `Chiedi all'amministratore di creare l'account «${n}» in Jellyfin: quello che stai guardando e le novità compariranno qui.`,
+  rien_reprendre: "Niente da riprendere per ora.", rien_demande: "Ancora nessuna richiesta.", rien_agenda: "Niente in programma nei prossimi 14 giorni.",
+  ne_repond: (n, m) => `${n} non risponde (${m}).`,
+  decouvrir_sous: "Le tendenze del momento, oppure cerca un titolo.", tous: "Tutto", films: "Film", series: "Serie", demander: "Richiedi", demande_ok: "Richiesto", regarder: "Guarda",
+  dispo: "Disponibile", demande: "Richiesto", partiel: "Parziale", voir_plus: "Mostra altro", aucun_resultat: "Nessun risultato", aucun_resultat_d: "Prova un'altra grafia, o il titolo originale.",
+  invite_note: "Non hai effettuato l'accesso: puoi sfogliare, ma non richiedere. Apri il Pont dal suo indirizzo abituale per accedere.",
+  demander_t: t => `Richiedi «${t}»`, demander_film: "Il server lo cerca, lo scarica e lo sistema. Compare in Jellyfin appena è pronto.",
+  demander_serie: "Vengono richieste tutte le stagioni. Arrivano man mano che gli episodi sono disponibili.", annuler: "Annulla", demande_envoyee: t => `Richiesta inviata: ${t}`,
+  compte_non_lie: "Il tuo account non esiste ancora in Seerr. Apri Seerr una volta con il tuo nome utente, poi riprova.",
+  attente: "In attesa di approvazione", acceptee: "Approvata", encours: "In arrivo", refusee: "Rifiutata",
+  reception: "Download", envoi: "Upload", client: "Client", filtre_cours: "Attivi", filtre_finis: "Terminati", filtre_tous: "Tutti",
+  rien_telecharge: "Al momento non si sta scaricando niente.", rien_telecharge_d: "Appena si richiede un film, una serie o un album, compare qui.",
+  e_telechargement: "In arrivo", e_bloque: "Bloccato", e_partage: "Condivisione", e_pause: "In pausa", e_attente: "In coda", e_verif: "Verifica", e_erreur: "Errore", e_fini: "Terminato",
+  reste: m => `mancano ${m}`, pause: "Metti in pausa", reprise: "Riprendi", supprimer: "Rimuovi", supprimer_t: n => `Rimuovere «${n}»?`,
+  supprimer_d: "Il torrent viene rimosso dal client. Radarr, Sonarr o Lidarr potrebbero scaricarlo di nuovo.", avec_fichiers: "Elimina anche i file", fait: "Fatto",
+  agenda_sous: "Le uscite attese nelle prossime due settimane", aujourdhui: "Oggi", demain: "Domani", recu: "Già arrivato",
+  t_film: "Film", t_serie: "Serie", t_album: "Album",
+  etat_sous: "Ogni app, in diretta", ouvrir_origine: "Apri l'interfaccia originale", repond: ms => `risponde in ${ms} ms`, ne_repond_pas: "non risponde", non_sondee: "non monitorata qui",
+  r_video: "Film e serie", r_demandes: "Richieste", r_films: "Film", r_series: "Serie", "r_musique-auto": "Musica (artisti seguiti)", r_musique: "Musica",
+  r_sites: "Siti di ricerca", r_telechargement: "Download", r_livres: "Libri",
+  reglages_sous: "Come appare il Pont su questo dispositivo, e a cosa è collegato.", affichage: "Aspetto",
+  affichage_d: "L'interfaccia unificata riunisce tutto in un solo posto. Quella classica apre la home di sempre, con una scheda per app. La scelta vale solo per questo dispositivo.",
+  interface: "Interfaccia", unifiee: "Unificata", classique: "Classica", langue: "Lingua", theme: "Tema", auto: "Auto", clair: "Chiaro", sombre: "Scuro",
+  defaut_serveur: "Scelta predefinita del server", defaut_serveur_d: "Vale per i dispositivi che non hanno fatto una scelta propria. Si cambia nelle impostazioni del server.",
+  modifier_serveur: "Apri le impostazioni del server", demo_classique: "Nella demo la home classica non è disponibile. Sul tuo server, questo pulsante la apre.",
+  apps: "App collegate", apps_d: "Il Pont si collega a queste app senza sostituirle: i loro dati e le loro impostazioni restano dove sono.",
+  b_installe: "Presente", b_absent: "Non installata", b_script: "Selezionabile nelle impostazioni del server", b_pont: "Il Pont sa leggerla", b_idee: "Non ancora collegata",
+  l_pont: "«Il Pont sa leggerla»: installala tu, poi indicala nelle impostazioni del server.", l_idee: "«Non ancora collegata»: un'idea, niente è collegato.",
+  voir_etat: "Vedi lo stato delle app", erreur_generique: "Il Pont non è riuscito a raggiungere il server.", reessayer: "Riprova", ok: "OK", fermer: "Chiudi",
+  admin_seul: "Solo per gli amministratori.", progression: "Avanzamento"
+},
+"pt-BR": {
+  nav_accueil: "Início", nav_decouvrir: "Descobrir", nav_encours: "Em andamento", nav_calendrier: "Calendário", nav_etat: "Estado dos aplicativos", nav_reglages: "Ajustes",
+  chercher: "Buscar um filme ou uma série", invite: "Convidado", classique_lien: "Abrir o início clássico",
+  bonjour: "Bom dia", bonsoir: "Boa noite", tout_ok: "Tudo em ordem", pannes: n => `${n} aplicativo${n > 1 ? "s não respondem" : " não responde"}`,
+  reprendre: "Continuar assistindo", recents: "Adicionados recentemente", musique: "Música recente", prochainement: "Em breve", demandes: "Meus pedidos",
+  en_cours_titre: "Em andamento", en_cours_sous: "O que está chegando ao servidor", via: "via", tout_voir: "Ver tudo", ouvrir: n => `Abrir ${n}`,
+  sans_lien_t: "Nenhuma conta do Jellyfin no seu nome", sans_lien: n => `Peça ao administrador para criar a conta “${n}” no Jellyfin: o que você está assistindo e as novidades vão aparecer aqui.`,
+  rien_reprendre: "Nada para retomar por enquanto.", rien_demande: "Nenhum pedido ainda.", rien_agenda: "Nada previsto nos próximos 14 dias.",
+  ne_repond: (n, m) => `${n} não responde (${m}).`,
+  decouvrir_sous: "O que está em alta, ou busque um título.", tous: "Tudo", films: "Filmes", series: "Séries", demander: "Pedir", demande_ok: "Pedido", regarder: "Assistir",
+  dispo: "Disponível", demande: "Pedido", partiel: "Parcial", voir_plus: "Ver mais", aucun_resultat: "Nenhum resultado", aucun_resultat_d: "Tente outra grafia, ou o título original.",
+  invite_note: "Você não entrou: pode navegar, mas não pedir. Abra o Pont pelo endereço de sempre para entrar.",
+  demander_t: t => `Pedir “${t}”`, demander_film: "O servidor procura, baixa e organiza. Ele aparece no Jellyfin assim que estiver pronto.",
+  demander_serie: "Todas as temporadas são pedidas. Elas chegam conforme os episódios ficam disponíveis.", annuler: "Cancelar", demande_envoyee: t => `Pedido enviado: ${t}`,
+  compte_non_lie: "Sua conta ainda não existe no Seerr. Abra o Seerr uma vez com o seu usuário e tente de novo.",
+  attente: "Aguardando aprovação", acceptee: "Aprovado", encours: "A caminho", refusee: "Recusado",
+  reception: "Download", envoi: "Upload", client: "Cliente", filtre_cours: "Ativos", filtre_finis: "Concluídos", filtre_tous: "Todos",
+  rien_telecharge: "Nada está sendo baixado agora.", rien_telecharge_d: "Assim que um filme, uma série ou um álbum é pedido, ele aparece aqui.",
+  e_telechargement: "A caminho", e_bloque: "Travado", e_partage: "Compartilhando", e_pause: "Pausado", e_attente: "Na fila", e_verif: "Verificando", e_erreur: "Erro", e_fini: "Concluído",
+  reste: m => `faltam ${m}`, pause: "Pausar", reprise: "Retomar", supprimer: "Remover", supprimer_t: n => `Remover “${n}”?`,
+  supprimer_d: "O torrent é removido do cliente. Radarr, Sonarr ou Lidarr podem baixá-lo de novo.", avec_fichiers: "Apagar também os arquivos", fait: "Feito",
+  agenda_sous: "Lançamentos previstos nas próximas duas semanas", aujourdhui: "Hoje", demain: "Amanhã", recu: "Já recebido",
+  t_film: "Filme", t_serie: "Série", t_album: "Álbum",
+  etat_sous: "Cada aplicativo, ao vivo", ouvrir_origine: "Abrir a interface original", repond: ms => `responde em ${ms} ms`, ne_repond_pas: "não responde", non_sondee: "não monitorado aqui",
+  r_video: "Filmes e séries", r_demandes: "Pedidos", r_films: "Filmes", r_series: "Séries", "r_musique-auto": "Música (artistas seguidos)", r_musique: "Música",
+  r_sites: "Sites de busca", r_telechargement: "Downloads", r_livres: "Livros",
+  reglages_sous: "Como o Pont aparece neste aparelho, e ao que ele se conecta.", affichage: "Exibição",
+  affichage_d: "A interface unificada reúne tudo num só lugar. A clássica abre o início de sempre, com um cartão por aplicativo. Essa escolha vale só para este aparelho.",
+  interface: "Interface", unifiee: "Unificada", classique: "Clássica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Escuro",
+  defaut_serveur: "Padrão do servidor", defaut_serveur_d: "Vale para os aparelhos que não fizeram a própria escolha. Muda-se nos ajustes do servidor.",
+  modifier_serveur: "Abrir os ajustes do servidor", demo_classique: "Na demonstração, o início clássico não está disponível. No seu servidor, este botão o abre.",
+  apps: "Aplicativos conectados", apps_d: "O Pont se conecta a esses aplicativos sem substituí-los: os dados e ajustes deles ficam onde estão.",
+  b_installe: "Instalado", b_absent: "Não instalado", b_script: "À escolha nos ajustes do servidor", b_pont: "O Pont sabe lê-lo", b_idee: "Ainda não conectado",
+  l_pont: "“O Pont sabe lê-lo”: instale você mesmo e depois indique-o nos ajustes do servidor.", l_idee: "“Ainda não conectado”: uma ideia, nada está ligado.",
+  voir_etat: "Ver o estado dos aplicativos", erreur_generique: "O Pont não conseguiu falar com o servidor.", reessayer: "Tentar de novo", ok: "OK", fermer: "Fechar",
+  admin_seul: "Só para administradores.", progression: "Progresso"
+}
+};
+/* Langues proposées : celles des préréglages d'ArrMada (LANGUE). Un texte absent retombe sur l'anglais, puis le français. */
+const LANGUES = [["fr", "FR", "Français"], ["en", "EN", "English"], ["de", "DE", "Deutsch"], ["es", "ES", "Español"], ["it", "IT", "Italiano"], ["pt-BR", "PT", "Português (Brasil)"]];
+const langueNavigateur = () => { const n = (navigator.language || "fr").toLowerCase(); return n.startsWith("pt") ? "pt-BR" : (LANGUES.find(([k]) => n.startsWith(k)) || ["en"])[0]; };
+const loc = o => o ? (o[lang] ?? (lang === "fr" ? undefined : o.en) ?? o.fr) : "";
 let lang = "fr";
-const t = (k, ...a) => { const v = (TXT[lang] || TXT.fr)[k] ?? TXT.fr[k] ?? k; return typeof v === "function" ? v(...a) : v; };
+const t = (k, ...a) => { const v = (TXT[lang] || TXT.fr)[k] ?? (lang === "fr" ? undefined : TXT.en[k]) ?? TXT.fr[k] ?? k; return typeof v === "function" ? v(...a) : v; };
 
 /* ───────── petits outils ───────── */
 const NS = "http://www.w3.org/2000/svg";
@@ -422,13 +575,13 @@ VUES.etat = async c => {
 VUES.reglages = async c => {
   const pref = cookie("pont_ui") || "";
   const interfaceActuelle = pref === "classique" ? "classique" : "unifiee";
-  const segs = (valeurs, actuel, quand) => { const g = h("div", { class: "segments", role: "radiogroup" }, valeurs.map(([k, l]) => h("button", { type: "button", role: "radio", "aria-checked": String(k === actuel), onclick: e => { g.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); quand(k); } }, l))); return g; };
+  const segs = (valeurs, actuel, quand) => { const g = h("div", { class: "segments", role: "radiogroup" }, valeurs.map(([k, l]) => h("button", { type: "button", role: "radio", title: (LANGUES.find(x => x[0] === k) || [])[2] || null, "aria-checked": String(k === actuel), onclick: e => { g.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); quand(k); } }, l))); return g; };
   const themeActuel = localStorageGet("pont_theme") || "auto";
   const ligne = (q, d, ctrl) => h("div", { class: "ligne-reglage" }, h("div", { class: "q" }, h("b", {}, q), d ? h("span", {}, d) : null), ctrl);
   c.append(h("h1", {}, t("nav_reglages")), h("p", { class: "sous-titre" }, t("reglages_sous")),
     h("div", { class: "panneau" }, h("h2", {}, t("affichage")), h("p", {}, t("affichage_d")),
       ligne(t("interface"), null, segs([["unifiee", t("unifiee")], ["classique", t("classique")]], interfaceActuelle, k => { if (k === "classique") allerClassique(); else { setCookie("pont_ui", "unifie"); toast(t("fait")); } })),
-      ligne(t("langue"), null, segs([["fr", "Français"], ["en", "English"]], lang, k => { lang = k; localStorageSet("pont_lang", k); document.documentElement.lang = k; coque(); naviguer(); })),
+      ligne(t("langue"), null, segs(LANGUES.map(([k, court]) => [k, court]), lang, k => { lang = k; localStorageSet("pont_lang", k); document.documentElement.lang = k; coque(); naviguer(); })),
       ligne(t("theme"), null, segs([["auto", t("auto")], ["clair", t("clair")], ["sombre", t("sombre")]], themeActuel, k => { localStorageSet("pont_theme", k); theme(k); })),
       me.admin ? ligne(t("defaut_serveur"), t("defaut_serveur_d"), h("div", { style: "display:flex;gap:12px;align-items:center" }, h("span", { class: "puce" }, me.mode === "classique" ? t("classique") : t("unifiee")), me.reglages ? h("a", { class: "btn petit discret", href: me.reglages }, ico("external"), t("modifier_serveur")) : null)) : null),
     h("div", { class: "panneau", id: "apps" }, h("h2", {}, t("apps")), h("p", {}, t("apps_d")), h("div", { class: "squelette", style: "height:120px" })),
@@ -436,9 +589,9 @@ VUES.reglages = async c => {
   const cat = await api("/api/catalog");
   const panneau = $("#apps");
   panneau.replaceChildren(h("h2", {}, t("apps")), h("p", {}, t("apps_d")),
-    ...cat.map(k => h("div", { class: "cat" }, h("h3", {}, k.titre[lang] || k.titre.fr), k.choix.map(x => h("div", { class: "choix" + (x.actif ? " actif" : "") },
-      h("div", { class: "n" }, x.nom, x.tag ? h("span", { class: "puce lanterne" }, x.tag[lang] || x.tag.fr) : null),
-      h("div", { class: "d" }, x.desc[lang] || x.desc.fr),
+    ...cat.map(k => h("div", { class: "cat" }, h("h3", {}, loc(k.titre)), k.choix.map(x => h("div", { class: "choix" + (x.actif ? " actif" : "") },
+      h("div", { class: "n" }, x.nom, x.tag ? h("span", { class: "puce lanterne" }, loc(x.tag)) : null),
+      h("div", { class: "d" }, loc(x.desc)),
       h("span", { class: "puce badge " + (x.niveau === "installe" ? "ok" : "") }, t("b_" + x.niveau)))))),
     h("div", { class: "legende" }, h("span", {}, t("l_pont")), h("span", {}, t("l_idee"))));
 };
@@ -449,10 +602,11 @@ function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {
 async function demarrer() {
   const p = new URLSearchParams(location.search);
   if (p.get("ui") === "unifie" || p.get("ui") === "classique") { setCookie("pont_ui", p.get("ui")); history.replaceState(null, "", location.pathname + location.hash); }
-  lang = localStorageGet("pont_lang") || ((navigator.language || "fr").startsWith("fr") ? "fr" : "en");
+  lang = localStorageGet("pont_lang") || langueNavigateur();
+  if (!TXT[lang]) lang = "en";
   theme(localStorageGet("pont_theme") || "auto");
   try { me = await api("/api/me"); } catch (e) { $("#app").replaceChildren(h("main", {}, erreur(e))); return; }
-  if (!localStorageGet("pont_lang") && me.langue && ["fr", "en"].includes(me.langue)) lang = me.langue;
+  if (!localStorageGet("pont_lang") && me.langue && TXT[me.langue]) lang = me.langue;
   document.documentElement.lang = lang;
   const pref = cookie("pont_ui");
   if (!DEMO && me.classique && (pref === "classique" || (!pref && me.mode === "classique"))) { location.replace(me.classique); return; }

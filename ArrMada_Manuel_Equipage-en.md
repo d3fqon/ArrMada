@@ -131,6 +131,8 @@ Open **http://jollyrogerNN.local**. You will find:
 
 ![The pirate-flag tab, on the left edge (here in Navidrome): one click brings you back home.](ArrMada_Documentation_images/bouton-accueil.png "The back-to-home button")
 
+**Le Pont (« The Bridge »): everything in one place.** The **Le Pont** card on the home page (or http://pont.jollyrogerNN.home) opens an interface that gathers it all: what you were watching and the latest arrivals, recent albums, your requests, a search to request a movie or a show in one tap (**Discover**), downloads **In progress**, the release **Calendar** and the **App status**. Nothing is replaced: the **Watch** button opens Jellyfin, and each app keeps its card. Light or dark, in six languages: it is all in its **Settings**. Prefer the cards? **Settings → Interface → Classic**, or the **Open the classic home page** link at the bottom of the menu: this choice only applies to this device.
+
 ## 3. Signing in
 
 A **single account** (Authentik) opens every service, once per session:

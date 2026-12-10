@@ -129,6 +129,8 @@ Ouvrir **http://jollyrogerNN.local**. On y trouve :
 
 ![La languette au pavillon pirate, au bord gauche (ici dans Navidrome) : un clic ramène à l'accueil.](ArrMada_Documentation_images/bouton-accueil.png "Le bouton de retour à l'accueil")
 
+**Le Pont : tout au même endroit.** La carte **Le Pont** de l'accueil (ou http://pont.jollyrogerNN.home) ouvre une interface qui réunit tout : ce qu'on regardait et les derniers arrivés, les albums récents, ses demandes, une recherche pour demander un film ou une série d'un geste (**Découvrir**), les téléchargements **En cours**, le **Calendrier** des sorties et l'**État des applications**. Rien n'est remplacé : le bouton **Regarder** ouvre Jellyfin, et chaque appli garde sa carte. Clair ou sombre, en six langues : tout se règle dans ses **Réglages**. On préfère les cartes ? **Réglages → Interface → Classique**, ou le lien **Ouvrir l'accueil classique** en bas du menu : ce choix ne vaut que pour cet appareil.
+
 ## 3. Se connecter
 
 Un **seul compte** (Authentik) ouvre tous les services, une fois par session :

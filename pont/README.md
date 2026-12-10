@@ -48,4 +48,4 @@ Le dossier `pont/` doit être posé à côté du script (et donc inclus dans `Ar
 
 ## Suite possible
 
-Déployer d'autres clients torrent depuis le script (commande de port du VPN, étiquettes, branchement automatique dans les *Arr, ménage, bilan de santé), un compte Navidrome dédié, et brancher Emby, Gonic ou Kavita.
+Déployer d'autres clients torrent depuis le script (commande de port du VPN, étiquettes, branchement automatique dans les *Arr, ménage, bilan de santé), et brancher Emby, Gonic ou Kavita.

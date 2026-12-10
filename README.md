@@ -12,7 +12,7 @@
   <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
 
-> 🧭 **New: Le Pont ("The Bridge")**, an optional unified interface on top of the apps (movies, music, requests and downloads in one place), with a way back to the classic home page. See [`pont/README.md`](pont/README.md) (French).
+> 🧭 **New: Le Pont ("The Bridge")**, a unified interface on top of the apps (movies, music, requests and downloads in one place), on by default since 1.3.0. The classic home page is one click away, and the `INTERFACE` setting brings it back for everyone. See [`pont/README.md`](pont/README.md) (French) and chapter 1.3 of the captain's manual.
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
