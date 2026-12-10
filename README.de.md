@@ -16,6 +16,15 @@
   <a href="README.md">Vollständige Beschreibung (Englisch)</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><img src="https://img.shields.io/github/v/release/d3fqon/ArrMada?label=version&color=2f62cf" alt="version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/d3fqon/ArrMada?color=blue" alt="GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
+  <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
+  <img src="https://img.shields.io/badge/Sprachen-6-success" alt="6 Sprachen">
+  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+</p>
+
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
@@ -44,6 +53,24 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 <p align="center">
   <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
 </p>
+
+### 📸 An Bord
+
+<p align="center">
+  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: Filme, Serien und Musik an einem Ort (Demodaten)" width="780"><br>
+  <sub>🧭 Le Pont: Filme, Serien und Musik an einem Ort (Demodaten)</sub>
+</p>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="ArrMada_Documentation_images/jellyfin-accueil.png" alt="Jellyfin: das Familienkino"><br><sub>🎬 Jellyfin: das Familienkino</sub></td>
+<td width="50%" align="center"><img src="ArrMada_Documentation_images/navidrome-albums.png" alt="Navidrome: Musik und Radio"><br><sub>🎵 Navidrome: Musik und Radio</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="ArrMada_Documentation_images/seerr-decouvrir.png" alt="Seerr: einen Film wünschen"><br><sub>🙋 Seerr: einen Film wünschen</sub></td>
+<td align="center"><img src="ArrMada_Documentation_images/reglages.png" alt="Die Einstellungsseite, ohne Terminal"><br><sub>🔧 Die Einstellungsseite, ohne Terminal</sub></td>
+</tr>
+</table>
 
 ## 🌍 Sprache
 

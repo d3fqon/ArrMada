@@ -20,6 +20,15 @@
   <a href="ArrMada_Manuel_Capitaine-en.md">Captain's manual</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/d3fqon/ArrMada/releases/latest"><img src="https://img.shields.io/github/v/release/d3fqon/ArrMada?label=version&color=2f62cf" alt="version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/d3fqon/ArrMada?color=blue" alt="GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
+  <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
+  <img src="https://img.shields.io/badge/languages-6-success" alt="6 languages">
+  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+</p>
+
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
@@ -59,6 +68,24 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 </p>
 
 Everything is installed and configured by **a single Bash script**, with nothing to edit inside it: a wizard opens in the browser on first run.
+
+### 📸 On board
+
+<p align="center">
+  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: movies, shows and music in one place (demo data)" width="780"><br>
+  <sub>🧭 Le Pont: movies, shows and music in one place (demo data)</sub>
+</p>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="ArrMada_Documentation_images/jellyfin-accueil.png" alt="Jellyfin: the family cinema"><br><sub>🎬 Jellyfin: the family cinema</sub></td>
+<td width="50%" align="center"><img src="ArrMada_Documentation_images/navidrome-albums.png" alt="Navidrome: music and radio"><br><sub>🎵 Navidrome: music and radio</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="ArrMada_Documentation_images/seerr-decouvrir.png" alt="Seerr: ask for a movie"><br><sub>🙋 Seerr: ask for a movie</sub></td>
+<td align="center"><img src="ArrMada_Documentation_images/reglages.png" alt="The settings page, no terminal needed"><br><sub>🔧 The settings page, no terminal needed</sub></td>
+</tr>
+</table>
 
 ## ✨ Much more than presets
 
