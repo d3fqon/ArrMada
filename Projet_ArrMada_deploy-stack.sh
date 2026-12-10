@@ -9929,6 +9929,7 @@ __PONT_RACINE__
     volumes:
       - ./pont/app:/app:ro
       - ./pont/data:/data:ro
+      - ${MEDIA_ROOT}/livres:/livres:ro   # bibliothèque Calibre : onglet « Livres » (lecture seule)
     read_only: true
     cpu_shares: 128
     networks: [media_net]

@@ -13,7 +13,8 @@ Interface unifiée d'ArrMada, sombre et façon plateforme de streaming : un seul
 | Page | Source |
 |---|---|
 | Accueil | Jellyfin (grande affiche du film à reprendre, reprendre, films et séries récents), Navidrome (albums récents), applis « Regarder, écouter, lire » (Jellyfin, Plex, Navidrome, Airsonic, Calibre-Web, Invidious) puis, plus discrètes, « Demander un contenu » (Seerr, Lidarr, Bindery, MeTube), carte « Soutenir ArrMada » (page de dons de l'accueil classique, si les dons sont actifs), météo |
-| Films, Séries, Musique | Bibliothèque Jellyfin (avec le compte de chacun) et albums Navidrome, triés (récents, A à Z, année ou artiste, au hasard), par pages de 60 |
+| Films, Séries, Musique, Livres | Bibliothèque Jellyfin (avec le compte de chacun), albums et artistes Navidrome, livres de la bibliothèque Calibre (`metadata.db` en lecture seule, monté sous `/livres`), triés (récents, A à Z, année, artiste ou auteur, au hasard), par pages de 60 |
+| Lecture | Jellyfin : `PlaybackInfo` avec le compte de la personne, flux relayé sous `/lecture/<id>/…` (lecture directe, ou HLS converti par Jellyfin et lu par hls.js), sous-titres WebVTT, position rendue par `/UserItems/<id>/UserData` |
 | Découvrir | Seerr (recherche, demande en un geste), et mes demandes |
 | En cours (menu Plus) | Client torrent (qBittorrent, Transmission ou Deluge) croisé avec les files Radarr/Sonarr/Lidarr |
 | Calendrier (menu Plus) | Radarr, Sonarr, Lidarr (14 jours) |
@@ -32,6 +33,8 @@ Le catalogue (page Réglages > Applications reliées) distingue quatre niveaux, 
 ## Sécurité
 
 - Les clés d'API restent côté serveur, dans `pont/data/services.json` (droits 600, monté en lecture seule). Le navigateur ne les voit jamais ; les images passent par un relais aux identifiants strictement filtrés.
+- Lecture : le relais `/lecture/<id>/…` n'ouvre un titre qu'après avoir vérifié que **ce compte** Jellyfin le voit (sinon 404), n'accepte que des chemins simples sous `/Videos/<id>/`, et retire toute clé des listes de lecture renvoyées au navigateur.
+- `web/vendor/hls.light.min.js` : [hls.js](https://github.com/video-dev/hls.js) 1.7.5 (Apache-2.0, licence dans `web/vendor/LICENSE-hls.js.txt`), servi par Le Pont lui-même, chargé seulement au premier film à convertir.
 - Le nom et le groupe viennent d'Authentik, et ne sont crus que si Traefik ajoute le jeton `X-Appareils-Token` (comme pour la page Appareils). Sans jeton, la requête est anonyme et ne voit rien de personnel.
 - Un membre sans compte Jellyfin du même nom ne voit aucun profil par défaut (pas de repli sur un autre compte, pour protéger les comptes enfants).
 - Toute action (POST) exige l'en-tête `X-Pont: 1` et une origine identique à l'hôte. Pause, reprise et suppression d'un téléchargement : administrateurs seulement.

@@ -286,6 +286,8 @@ ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : 
 | [Portainer CE](https://github.com/portainer/portainer) | conteneurs | Zlib |
 | [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | passe-partout des indexeurs | MIT · GPL-3.0 |
 | [autobrr · cross-seed](https://github.com/autobrr/autobrr) | partage | GPL-2.0 · Apache-2.0 |
+| [hls.js](https://github.com/video-dev/hls.js) *(livré avec Le Pont)* | lecture des films dans le navigateur | Apache-2.0 |
+| [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(livrées avec Le Pont)* | polices du Pont | OFL-1.1 |
 
 Plus Podman, Debian, PostgreSQL et Redis, et les icônes de l'accueil tirées de Dashboard Icons au moment de l'installation.
 

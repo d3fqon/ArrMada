@@ -17,11 +17,13 @@ import os
 import re
 import secrets
 import socket
+import sqlite3
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from http import cookiejar
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -32,6 +34,7 @@ CONFIG_PATH = os.environ.get("PONT_CONFIG", "/data/services.json")
 TOKEN = os.environ.get("APPAREILS_TOKEN", "")      # ajouté par Traefik : prouve que la requête est passée par Authentik
 PORT = int(os.environ.get("PONT_PORT", "8080"))
 UA = "ArrMada-Pont/1"
+LIVRES = os.environ.get("PONT_LIVRES", "/livres")   # bibliothèque Calibre, en lecture seule
 
 
 # ───────────────────────────── configuration ─────────────────────────────
@@ -199,6 +202,137 @@ def bibliotheque(utilisateur, sorte, tri="recent", debut=0, nombre=60):
     r = jf(f"/Users/{uid}/Items?IncludeItemTypes={genre}&Recursive=true&SortBy={BIBLI_TRIS.get(tri, BIBLI_TRIS['recent'])}"
            f"&StartIndex={debut}&Limit={nombre}&Fields=Overview,BackdropImageTags&EnableImages=true")
     return {"lie": True, "elements": [jf_item(i) for i in (r or {}).get("Items", [])], "total": (r or {}).get("TotalRecordCount", 0)}
+
+
+# ───────────────────────────── Lecture intégrée (Jellyfin) ─────────────────────────────
+# Le navigateur ne voit jamais la clé Jellyfin : le Pont demande à Jellyfin comment lire le titre pour le compte de la
+# personne (droits et contrôle parental compris), puis relaie le flux sous /lecture/<id>/…
+PROFIL_NAVIGATEUR = {
+    "Name": "Le Pont", "MaxStreamingBitrate": 40_000_000, "MaxStaticBitrate": 100_000_000,
+    "DirectPlayProfiles": [{"Container": "mp4,m4v", "Type": "Video", "VideoCodec": "h264", "AudioCodec": "aac,mp3"},
+                           {"Container": "webm", "Type": "Video", "VideoCodec": "vp8,vp9,av1", "AudioCodec": "opus,vorbis"}],
+    "TranscodingProfiles": [{"Container": "ts", "Type": "Video", "Protocol": "hls", "VideoCodec": "h264", "AudioCodec": "aac",
+                             "Context": "Streaming", "MaxAudioChannels": "2", "BreakOnNonKeyFrames": True, "MinSegments": 1}],
+    "ContainerProfiles": [], "CodecProfiles": [],
+    # sous-titres texte : fichier WebVTT à côté de la vidéo ; sous-titres image (DVD, Blu-ray) : incrustés par Jellyfin
+    "SubtitleProfiles": [{"Format": "vtt", "Method": "External"}] + [{"Format": f, "Method": "Encode"}
+                                                                     for f in ("ass", "ssa", "pgssub", "dvdsub", "dvbsub")]}
+RE_REL = re.compile(r"^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9]{1,6})?(/[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9]{1,6})?){0,5}$")
+CLES_INTERDITES = ("api_key", "apikey")
+
+
+def jf_entete(uid=""):
+    s = svc("jellyfin")
+    return {"Authorization": f'MediaBrowser Client="Le Pont", Device="Navigateur", DeviceId="pont-{uid[:12]}", '
+                             f'Version="1", Token="{s.get("key", "")}"'}
+
+
+def jf_acces(uid, item):
+    """L'élément existe-t-il pour ce compte ? (Jellyfin répond 404 sinon : contrôle parental, bibliothèque non partagée.)"""
+    def lire():
+        i = jf(f"/Users/{uid}/Items/{item}") or {}
+        if str(i.get("Id", "")).replace("-", "").lower() != item.lower():   # Jellyfin répond « dossier racine » à l'id nul
+            raise Upstream("introuvable")
+        return i
+    return en_cache(f"acc-{uid}-{item}", 1800, lire)
+
+
+def rel_jf(url, item):
+    """Adresse Jellyfin « /videos/<id>/… » → partie relayable par le Pont, sans clé d'accès ; None si inattendue."""
+    parts = urllib.parse.urlsplit(url)
+    morceaux = parts.path.split("/", 3)            # ['', 'videos', '<id, avec ou sans tirets>', reste]
+    if len(morceaux) != 4 or morceaux[1].lower() != "videos" or morceaux[2].replace("-", "").lower() != item.lower():
+        return None
+    reste = morceaux[3]
+    if not RE_REL.match(reste):
+        return None
+    q = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True) if k.lower() not in CLES_INTERDITES]
+    return reste + ("?" + urllib.parse.urlencode(q) if q else "")
+
+
+def lecture(utilisateur, item, profondeur=0):
+    uid = jf_utilisateur(utilisateur)
+    if not uid:
+        raise PermissionError("compte-jellyfin-introuvable")
+    i = jf(f"/Users/{uid}/Items/{item}") or {}   # sans cache : la position de reprise doit être fraîche
+    if str(i.get("Id", "")).replace("-", "").lower() != item.lower():
+        raise ValueError("non-lisible")
+    genre = i.get("Type")
+    if genre == "Series" and not profondeur:      # une série : l'épisode suivant (ou le premier)
+        r = jf(f"/Shows/NextUp?SeriesId={item}&UserId={uid}&Limit=1&EnableTotalRecordCount=false")
+        eps = (r or {}).get("Items") or (jf(f"/Shows/{item}/Episodes?UserId={uid}&Limit=1") or {}).get("Items") or []
+        if not eps:
+            raise ValueError("aucun-episode")
+        return lecture(utilisateur, eps[0]["Id"], 1)
+    if genre not in ("Movie", "Episode", "Video", "MusicVideo"):
+        raise ValueError("non-lisible")
+    ud = i.get("UserData") or {}
+    duree = (i.get("RunTimeTicks") or 0) / 1e7
+    depart = (ud.get("PlaybackPositionTicks") or 0) / 1e7
+    if not duree or depart > duree * 0.95:
+        depart = 0
+    s = svc("jellyfin")
+    r = http("POST", f'{s["url"]}/Items/{item}/PlaybackInfo?userId={uid}', jf_entete(uid), timeout=30, body={
+        "UserId": uid, "DeviceProfile": PROFIL_NAVIGATEUR, "StartTimeTicks": int(depart * 1e7), "AutoOpenLiveStream": True,
+        "MaxStreamingBitrate": 40_000_000, "EnableDirectPlay": True, "EnableDirectStream": True, "EnableTranscoding": True,
+        "AllowVideoStreamCopy": True, "AllowAudioStreamCopy": True}) or {}
+    if r.get("ErrorCode"):
+        raise Upstream(str(r["ErrorCode"]))
+    ms = (r.get("MediaSources") or [None])[0]
+    if not ms:
+        raise Upstream("aucune source")
+    session, base = r.get("PlaySessionId", ""), f"/lecture/{item}/"
+    if ms.get("SupportsDirectPlay") or (ms.get("SupportsDirectStream") and not ms.get("TranscodingUrl")):
+        mode, source = "direct", base + "stream?" + urllib.parse.urlencode({"static": "true", "mediaSourceId": ms.get("Id", ""),
+                                                                           "playSessionId": session})
+    else:
+        rel = rel_jf(ms.get("TranscodingUrl") or "", item)
+        if rel is None:
+            raise Upstream("lecture impossible dans le navigateur")
+        mode, source = ("hls" if rel.split("?")[0].lower().endswith(".m3u8") else "progressif"), base + rel
+    pistes = []
+    for st in ms.get("MediaStreams") or []:
+        if st.get("Type") == "Subtitle" and st.get("DeliveryMethod") == "External" and st.get("DeliveryUrl"):
+            rel = rel_jf(st["DeliveryUrl"], item)
+            if rel:
+                pistes.append({"src": base + rel, "langue": st.get("Language") or "", "nom": st.get("DisplayTitle") or st.get("Language") or "?",
+                               "defaut": st.get("Index") == ms.get("DefaultSubtitleStreamIndex")})
+    f = jf_item(i)
+    return {"id": item, "titre": f["titre"], "sous": f["sous"], "type": f["type"], "mode": mode, "source": source,
+            "depart": round(depart, 1) if mode != "progressif" else 0, "duree": round(duree, 1), "session": session,
+            "pistes": pistes, "fiche": f["lien"]}
+
+
+def lecture_progres(utilisateur, corps):
+    """Position de lecture enregistrée dans Jellyfin (pour « Reprendre ») ; « fini » marque le titre comme vu."""
+    uid = jf_utilisateur(utilisateur)
+    item = str(corps.get("id", ""))
+    if not uid or not RE_ID.match(item):
+        raise ValueError("identifiant invalide")
+    jf_acces(uid, item)
+    try:
+        position = max(0.0, min(float(corps.get("position") or 0), 400_000.0))
+    except (TypeError, ValueError):
+        raise ValueError("position invalide") from None
+    fini = bool(corps.get("fini"))
+    donnees = {"PlaybackPositionTicks": 0 if fini else int(position * 1e7),
+               "LastPlayedDate": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")}
+    if fini:
+        donnees["Played"] = True
+    http("POST", f'{svc("jellyfin")["url"]}/UserItems/{item}/UserData?userId={uid}', jf_entete(uid), body=donnees, timeout=10)
+    return {"ok": True}
+
+
+def lecture_fin(utilisateur, corps):
+    """Fin de lecture : Jellyfin peut arrêter tout de suite la conversion en cours (sinon, il le fait seul un peu plus tard)."""
+    uid, session = jf_utilisateur(utilisateur), str(corps.get("session", ""))
+    if uid and re.fullmatch(r"[0-9A-Za-z-]{8,64}", session):
+        try:
+            http("DELETE", f'{svc("jellyfin")["url"]}/Videos/ActiveEncodings?deviceId=pont-{uid[:12]}&playSessionId={session}',
+                 jf_entete(uid), timeout=5)
+        except Upstream:
+            pass
+    return {"ok": True}
 
 
 # ───────────────────────────── Seerr ─────────────────────────────
@@ -376,19 +510,85 @@ ALBUM_TRIS = {"recent": "newest", "titre": "alphabeticalByName", "artiste": "alp
 
 
 def albums_recents(tri="recent", debut=0, nombre=12):
+    rep = nd("getAlbumList2", f'type={ALBUM_TRIS.get(tri, "newest")}&size={nombre}&offset={debut}')
+    return [nd_album(a) for a in (rep.get("albumList2") or {}).get("album", [])]
+
+
+def nd(methode, params=""):
     s = svc("navidrome")
     if not s:
         raise Upstream("non installé")
-    r = http("GET", f'{s["url"]}/rest/getAlbumList2?type={ALBUM_TRIS.get(tri, "newest")}&size={nombre}&offset={debut}&{nd_params()}')
+    r = http("GET", f'{s["url"]}/rest/{methode}?{params}{"&" if params else ""}{nd_params()}')
     rep = (r or {}).get("subsonic-response", {})
     if rep.get("status") != "ok":
         raise Upstream("Navidrome a refusé la connexion")
-    pub = s.get("public", "")
-    return [{"id": a["id"], "titre": a.get("name", ""), "sous": a.get("artist", ""), "annee": a.get("year", ""),
-             "image": f'/img/musique/{a["coverArt"]}' if a.get("coverArt") else "",
-             "lien": f'{pub}/app/#/album/{a["id"]}/show' if pub else ""}
-            for a in (rep.get("albumList2") or {}).get("album", [])]
+    return rep
 
+
+def nd_album(a):
+    pub = svc("navidrome").get("public", "")
+    return {"id": a["id"], "titre": a.get("name", ""), "sous": a.get("artist", ""), "annee": a.get("year", ""),
+            "image": f'/img/musique/{a["coverArt"]}' if a.get("coverArt") else "",
+            "lien": f'{pub}/app/#/album/{a["id"]}/show' if pub else ""}
+
+
+def artistes(tri="titre", debut=0, nombre=60):
+    """Les artistes de la bibliothèque (un clic : leurs albums)."""
+    tous = en_cache("nd-artistes", 120, lambda: [a for ix in (nd("getArtists").get("artists") or {}).get("index", [])
+                                                  for a in ix.get("artist", [])])
+    liste = sorted(tous, key=lambda a: (a.get("name") or "").casefold())
+    if tri == "albums":
+        liste.sort(key=lambda a: -(a.get("albumCount") or 0))
+    elif tri == "hasard":
+        liste = secrets.SystemRandom().sample(liste, len(liste))
+    return {"total": len(liste), "elements": [
+        {"id": a["id"], "titre": a.get("name", ""), "sous": a.get("albumCount") or 0,
+         "image": f'/img/musique/{a.get("coverArt") or "ar-" + a["id"]}'} for a in liste[debut:debut + nombre]]}
+
+
+def albums_artiste(ident):
+    a = nd("getArtist", urllib.parse.urlencode({"id": ident})).get("artist") or {}
+    albums = sorted(a.get("album", []), key=lambda x: -(x.get("year") or 0))
+    return {"artiste": a.get("name", ""), "elements": [nd_album(x) for x in albums]}
+
+
+# ───────────────────────────── Livres (bibliothèque Calibre, lecture seule) ─────────────────────────────
+LIVRE_TRIS = {"recent": "b.timestamp DESC", "titre": "b.sort COLLATE NOCASE", "auteur": "b.author_sort COLLATE NOCASE, b.sort COLLATE NOCASE",
+              "hasard": "random()"}
+
+
+def calibre():
+    db = os.path.join(LIVRES, "metadata.db")
+    if not os.path.isfile(db):
+        raise Upstream("bibliothèque introuvable")
+    return sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+
+
+def livres(tri="recent", debut=0, nombre=60):
+    pub = (svc("calibreweb") or {}).get("public", "")
+    with closing(calibre()) as c:
+        total = c.execute("SELECT count(*) FROM books").fetchone()[0]
+        lignes = c.execute(
+            "SELECT b.id, b.title, (SELECT group_concat(replace(a.name, '|', ','), ', ') FROM books_authors_link l JOIN authors a ON a.id = l.author"
+            " WHERE l.book = b.id), b.has_cover, substr(b.pubdate, 1, 4) FROM books b "
+            f"ORDER BY {LIVRE_TRIS.get(tri, LIVRE_TRIS['recent'])} LIMIT ? OFFSET ?", (nombre, debut)).fetchall()
+    return {"total": total, "elements": [
+        {"id": str(i), "titre": titre or "", "sous": auteurs or "", "annee": an if an and an > "1000" else "",
+         "image": f"/img/livre/{i}" if couv else "", "lien": f"{pub}/book/{i}" if pub else ""}
+        for i, titre, auteurs, couv, an in lignes]}
+
+
+def couverture(ident):
+    with closing(calibre()) as c:
+        r = c.execute("SELECT path, has_cover FROM books WHERE id = ?", (int(ident),)).fetchone()
+    if not r or not r[1]:
+        return None
+    racine = os.path.realpath(LIVRES)
+    f = os.path.realpath(os.path.join(racine, r[0], "cover.jpg"))
+    if not f.startswith(racine + os.sep):
+        return None
+    with open(f, "rb") as fh:
+        return fh.read(6_000_000)
 
 # ───────────────────────────── clients de téléchargement (au choix) ─────────────────────────────
 class Torrents:
@@ -863,7 +1063,8 @@ TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 STATIQUES = {"/": "index.html", "/pont.css": "pont.css", "/pont.js": "pont.js", "/favicon.svg": "favicon.svg",
              "/manifest.webmanifest": "manifest.webmanifest",
-             "/fonts/Bitter.woff2": "fonts/Bitter.woff2", "/fonts/DMSans.woff2": "fonts/DMSans.woff2"}
+             "/fonts/Bitter.woff2": "fonts/Bitter.woff2", "/fonts/DMSans.woff2": "fonts/DMSans.woff2",
+             "/vendor/hls.light.min.js": "vendor/hls.light.min.js"}
 RE_ID = re.compile(r"^[0-9a-fA-F]{32}$")
 RE_TMDB = re.compile(r"^/[A-Za-z0-9_-]{5,80}\.(jpg|png|webp)$")
 RE_MUSIQUE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
@@ -897,7 +1098,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "same-origin")
-        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
                          "script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
@@ -938,6 +1139,8 @@ class H(BaseHTTPRequestHandler):
                 except OSError:
                     pass
             return self.envoyer(404, b"", "text/plain")
+        if chemin.startswith("/lecture/"):
+            return self.relayer(chemin, qs)
         if not chemin.startswith("/api/"):
             return self.envoyer(404, b"", "text/plain")
         moi = self.identite()
@@ -962,6 +1165,30 @@ class H(BaseHTTPRequestHandler):
             if not svc("jellyfin"):
                 return self.envoyer(200, {"erreur": "non installé"})
             return self.envoyer(200, isole(lambda: bibliotheque(moi["nom"], chemin[5:], tri, debut)))
+        if chemin == "/api/lecture":
+            item = (q.get("id") or [""])[0]
+            if not RE_ID.match(item) or not svc("jellyfin"):
+                return self.envoyer(400, {"erreur": "identifiant invalide"})
+            try:
+                return self.envoyer(200, lecture(moi["nom"], item))
+            except PermissionError as e:
+                return self.envoyer(403, {"erreur": str(e)})
+            except ValueError as e:
+                return self.envoyer(400, {"erreur": str(e)})
+            except Upstream as e:
+                return self.envoyer(502, {"erreur": str(e)})
+        if chemin in ("/api/livres", "/api/artistes"):
+            tri = (q.get("tri") or ["recent"])[0]
+            brut = (q.get("debut") or ["0"])[0]
+            debut = min(100000, int(brut)) if brut.isdigit() else 0
+            if chemin == "/api/livres":
+                return self.envoyer(200, isole(lambda: livres(tri, debut)) if svc("calibreweb") else {"erreur": "non installé"})
+            return self.envoyer(200, isole(lambda: artistes(tri, debut)) if svc("navidrome") else {"erreur": "non installé"})
+        if chemin == "/api/artiste":
+            ident = (q.get("id") or [""])[0]
+            if not RE_MUSIQUE.match(ident) or not svc("navidrome"):
+                return self.envoyer(400, {"erreur": "identifiant invalide"})
+            return self.envoyer(200, isole(lambda: albums_artiste(ident)))
         if chemin == "/api/discover":
             requete = (q.get("q") or [""])[0].strip()[:120]
             brut = (q.get("page") or ["1"])[0]
@@ -993,6 +1220,53 @@ class H(BaseHTTPRequestHandler):
                 "services": sorted((CFG.get("services") or {}).keys()),
                 "torrent": (svc("torrent") or {}).get("kind", "")}
 
+    def relayer(self, chemin, qs):
+        """Flux vidéo et sous-titres de Jellyfin, relayés pour une personne connectée qui a le droit de voir ce titre."""
+        parts = chemin.split("/", 3)          # ['', 'lecture', id, reste]
+        if len(parts) != 4 or not RE_ID.match(parts[2]) or not RE_REL.match(parts[3]) or not svc("jellyfin"):
+            return self.envoyer(404, b"", "text/plain")
+        item, reste = parts[2], parts[3]
+        moi = self.identite()
+        uid = jf_utilisateur(moi["nom"]) if moi["authentifie"] else None
+        if not uid:
+            return self.envoyer(403, b"", "text/plain")
+        try:
+            jf_acces(uid, item)
+        except Upstream:
+            return self.envoyer(404, b"", "text/plain")
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(qs, keep_blank_values=True) if k.lower() not in CLES_INTERDITES]
+        url = f'{svc("jellyfin")["url"]}/Videos/{item}/{reste}' + ("?" + urllib.parse.urlencode(q) if q else "")
+        entetes = {"User-Agent": UA, **jf_entete(uid)}
+        if self.headers.get("Range"):
+            entetes["Range"] = self.headers["Range"]
+        try:
+            r = _SANS_PROXY.open(urllib.request.Request(url, headers=entetes), timeout=90)
+        except urllib.error.HTTPError as e:
+            return self.envoyer(e.code if e.code in (400, 404, 416) else 502, b"", "text/plain")
+        except (urllib.error.URLError, socket.timeout, TimeoutError, OSError):
+            return self.envoyer(502, b"", "text/plain")
+        with r:
+            ctype = r.headers.get("Content-Type", "application/octet-stream")
+            if reste.lower().endswith(".m3u8") or "mpegurl" in ctype.lower():
+                liste = r.read(4_000_000).decode("utf-8", "replace")
+                liste = re.sub(r"(?i)([?&])(api_key|apikey)=[^&\s\"#]*&?", r"\1", liste).replace("?\n", "\n").replace("&\n", "\n")
+                return self.envoyer(200, liste, "application/vnd.apple.mpegurl")
+            try:
+                self.send_response(r.status)
+                for k in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"):
+                    if r.headers.get(k):
+                        self.send_header(k, r.headers[k])
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                while True:
+                    bloc = r.read(262144)
+                    if not bloc:
+                        break
+                    self.wfile.write(bloc)
+            except (BrokenPipeError, ConnectionResetError, socket.timeout, TimeoutError):
+                pass        # la personne a fermé le lecteur ou sauté plus loin
+
     def route_image(self, chemin):
         parts = chemin.split("/")      # ['', 'img', type, ...]
         try:
@@ -1011,6 +1285,14 @@ class H(BaseHTTPRequestHandler):
                 st, h, corps = image(("tm", parts[3], fichier), lambda: http(
                     "GET", f"https://image.tmdb.org/t/p/{parts[3]}/{fichier}", {"Accept": "image/*"},
                     opener=urllib.request.build_opener(), brut=True, limite=3_000_000))
+            elif len(parts) == 4 and parts[2] == "livre" and parts[3].isdigit() and len(parts[3]) < 10 and svc("calibreweb"):
+                try:
+                    corps = couverture(parts[3])
+                except (OSError, sqlite3.Error):
+                    corps = None
+                if not corps:
+                    return self.envoyer(404, b"", "text/plain")
+                return self.envoyer(200, corps, "image/jpeg", "private, max-age=86400")
             elif len(parts) == 4 and parts[2] == "musique" and RE_MUSIQUE.match(parts[3]) and svc("navidrome"):
                 s = svc("navidrome")
                 st, h, corps = image(("nd", parts[3]), lambda: http(
@@ -1039,6 +1321,10 @@ class H(BaseHTTPRequestHandler):
         except ValueError:
             return self.envoyer(400, {"erreur": "corps invalide"})
         try:
+            if self.path == "/api/lecture/progres":
+                return self.envoyer(200, lecture_progres(moi["nom"], corps))
+            if self.path == "/api/lecture/fin":
+                return self.envoyer(200, lecture_fin(moi["nom"], corps))
             if self.path == "/api/request":
                 return self.envoyer(200, demander(moi, corps))
             if self.path in ("/api/downloads/pause", "/api/downloads/reprise", "/api/downloads/supprimer"):

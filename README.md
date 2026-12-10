@@ -272,7 +272,7 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | Project | On board | Licence |
 |---|---|---|
 | [Homer](https://github.com/bastienwirtz/homer) | the home page | Apache-2.0 |
-| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | les icônes de the home page | Apache-2.0 |
+| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | the home page icons | Apache-2.0 |
 | [Jellyfin](https://github.com/jellyfin/jellyfin) | movies, shows, TV | GPL-2.0 |
 | [Plex Media Server](https://www.plex.tv/media-server-downloads/) *(optional)* | movies and shows, alternative player | proprietary (free) |
 | [Seerr](https://github.com/seerr-team/seerr) | movie and show requests | MIT |
@@ -295,6 +295,8 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | [Portainer CE](https://github.com/portainer/portainer) | containers | Zlib |
 | [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | indexer skeleton key | MIT · GPL-3.0 |
 | [autobrr · cross-seed](https://github.com/autobrr/autobrr) | seeding | GPL-2.0 · Apache-2.0 |
+| [hls.js](https://github.com/video-dev/hls.js) *(shipped with Le Pont)* | movie playback in the browser | Apache-2.0 |
+| [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(shipped with Le Pont)* | Le Pont's fonts | OFL-1.1 |
 
 Plus Podman, Debian, PostgreSQL and Redis, and the home page icons taken from Dashboard Icons at installation time.
 

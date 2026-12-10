@@ -36,6 +36,12 @@ const D = {
           ["torrent", "qBittorrent", "telechargement", 27]].map(([id, nom, role, ms]) => ({ id, nom, role, ok: true, ms, ouvrir: "#" })),
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// domaine public : de quoi remplir l'onglet « Livres »
+const LIVRES = [["Le tour du monde en quatre-vingts jours", "Jules Verne", "1872"], ["Vingt mille lieues sous les mers", "Jules Verne", "1870"],
+  ["Les Trois Mousquetaires", "Alexandre Dumas", "1844"], ["Le Comte de Monte-Cristo", "Alexandre Dumas", "1844"], ["Les Misérables", "Victor Hugo", "1862"],
+  ["Notre-Dame de Paris", "Victor Hugo", "1831"], ["Madame Bovary", "Gustave Flaubert", "1857"], ["Germinal", "Émile Zola", "1885"],
+  ["Le Rouge et le Noir", "Stendhal", "1830"], ["Arsène Lupin, gentleman-cambrioleur", "Maurice Leblanc", "1907"], ["Le Fantôme de l'Opéra", "Gaston Leroux", "1910"],
+  ["Les Fleurs du mal", "Charles Baudelaire", "1857"]];
 window.PONT_DEMO_API = async (chemin, corps) => {
   await sleep(110);
   const [p, qs] = chemin.split("?"); const q = new URLSearchParams(qs || "");
@@ -67,6 +73,18 @@ window.PONT_DEMO_API = async (chemin, corps) => {
     if (tri === "hasard") l.sort(() => Math.random() - .5);
     return p === "/api/albums" ? { elements: l } : { lie: true, elements: l, total: l.length };
   }
+  if (p === "/api/livres") {
+    const l = LIVRES.map(([titre, sous, annee], i) => ({ id: String(i + 1), titre, sous, annee, image: "", lien: "#" })), tri = q.get("tri");
+    if (tri === "titre") l.sort((a, b) => a.titre.localeCompare(b.titre));
+    if (tri === "auteur") l.sort((a, b) => a.sous.localeCompare(b.sous));
+    if (tri === "hasard") l.sort(() => Math.random() - .5);
+    return { total: l.length, elements: l };
+  }
+  if (p === "/api/artistes") {
+    const noms = [...new Set(D.musique.map(m => m.sous))].sort((a, b) => a.localeCompare(b));
+    return { total: noms.length, elements: noms.map(n => ({ id: n, titre: n, sous: D.musique.filter(m => m.sous === n).length, image: "" })) };
+  }
+  if (p === "/api/artiste") { const n = q.get("id"); return { artiste: n, elements: D.musique.filter(m => m.sous === n) }; }
   if (p === "/api/calendar") return D.calendrier;
   if (p === "/api/requests") return D.demandes;
   if (p === "/api/health") return D.sante;

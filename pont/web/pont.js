@@ -232,52 +232,64 @@ it: {
 };
 /* Textes de la vue « salle de projection » (accueil centré sur la lecture, bibliothèque, applis, météo). */
 const TXT_PLUS = {
-fr: { nav_films: "Films", nav_series: "Séries", nav_musique: "Musique", plus: "Plus", suivi: "Suivi du serveur",
+fr: { ouvrir_jf: "Voir la fiche", nav_livres: "Livres", tri_auteur: "Auteur", n_albums: n => n > 1 ? `${n} albums` : `${n} album`, tous_artistes: "Tous les artistes",
+  lecture_prep: "Préparation de la lecture…", lecture_err: e => `Lecture impossible dans le navigateur (${e}). « Voir la fiche » ouvre Jellyfin.`, demo_lecture: "Démo : sur votre serveur, le film démarre ici, en plein écran.", sous_titres: "Sous-titres", ss_aucun: "Aucun", retour: "Retour", plein_ecran: "Plein écran",
+  nav_films: "Films", nav_series: "Séries", nav_musique: "Musique", plus: "Plus", suivi: "Suivi du serveur",
   films_recents: "Films ajoutés récemment", series_recentes: "Séries ajoutées récemment", albums_recents: "Albums ajoutés récemment", vos_applis: "Regarder, écouter, lire",
-  lecture: "Lecture", reprendre_btn: "Reprendre", ouvrir_jf: "Dans Jellyfin", a_la_une: "À la une", a_reprendre: "À reprendre",
+  lecture: "Lecture", reprendre_btn: "Reprendre", a_la_une: "À la une", a_reprendre: "À reprendre",
   a_jellyfin: "Films, séries et TV en direct", a_navidrome: "Musique et radios", a_calibreweb: "Lire des livres", a_invidious: "YouTube sans publicité",
   a_metube: "Télécharger une vidéo ou sa musique", a_seerr: "Demander un film ou une série", a_bindery: "Suivre un auteur, trouver un livre", a_lidarr: "Suivre un artiste, ajouter sa musique", demander_t: "Demander un contenu", demander_s: "Le navire va le chercher et le range tout seul : rien d'autre à faire.", soutien_t: "Soutenir ArrMada", soutien_s: "ArrMada est gratuit, sans publicité et fait maison. Si le navire vous rend service, un petit don l'aide à avancer.", soutien_b: "Faire un don",
-  tri: "Trier", tri_recent: "Récents", tri_titre: "A à Z", tri_annee: "Année", tri_hasard: "Au hasard", tri_artiste: "Artiste",
+  tri: "Trier", tri_recent: "Récents", tri_titre: "A à Z", tri_annee: "Année", tri_hasard: "Au hasard", tri_artiste: "Artistes",
   n_titres: n => `${n} titre${n > 1 ? "s" : ""}`, bibli_vide: "Rien ici pour l'instant.", bibli_vide_d: "Ce qui est ajouté au serveur apparaît ici.",
   m_0: "Ciel dégagé", m_1: "Éclaircies", m_3: "Couvert", m_45: "Brouillard", m_51: "Bruine", m_61: "Pluie", m_71: "Neige", m_95: "Orage" },
-en: { nav_films: "Movies", nav_series: "Shows", nav_musique: "Music", plus: "More", suivi: "Server tracking",
+en: { ouvrir_jf: "View details", nav_livres: "Books", tri_auteur: "Author", n_albums: n => n > 1 ? `${n} albums` : `${n} album`, tous_artistes: "All artists",
+  lecture_prep: "Getting the video ready…", lecture_err: e => `This can't play in the browser (${e}). “View details” opens Jellyfin.`, demo_lecture: "Demo: on your server, the movie starts right here, full screen.", sous_titres: "Subtitles", ss_aucun: "Off", retour: "Back", plein_ecran: "Full screen",
+  nav_films: "Movies", nav_series: "Shows", nav_musique: "Music", plus: "More", suivi: "Server tracking",
   films_recents: "Recently added movies", series_recentes: "Recently added shows", albums_recents: "Recently added albums", vos_applis: "Watch, listen, read",
-  lecture: "Play", reprendre_btn: "Resume", ouvrir_jf: "In Jellyfin", a_la_une: "Featured", a_reprendre: "Continue watching",
+  lecture: "Play", reprendre_btn: "Resume", a_la_une: "Featured", a_reprendre: "Continue watching",
   a_jellyfin: "Movies, shows and live TV", a_navidrome: "Music and radio", a_calibreweb: "Read books", a_invidious: "YouTube without ads",
   a_metube: "Download a video or its audio", a_seerr: "Request a movie or a show", a_bindery: "Follow an author, find a book", a_lidarr: "Follow an artist, add their music", demander_t: "Request something", demander_s: "The ship fetches it and files it on its own: nothing else to do.", soutien_t: "Support ArrMada", soutien_s: "ArrMada is free, ad-free and home-made. If the ship is useful to you, a small donation helps it move forward.", soutien_b: "Donate",
-  tri: "Sort", tri_recent: "Recent", tri_titre: "A to Z", tri_annee: "Year", tri_hasard: "Shuffle", tri_artiste: "Artist",
+  tri: "Sort", tri_recent: "Recent", tri_titre: "A to Z", tri_annee: "Year", tri_hasard: "Shuffle", tri_artiste: "Artists",
   n_titres: n => `${n} title${n > 1 ? "s" : ""}`, bibli_vide: "Nothing here yet.", bibli_vide_d: "What is added to the server shows up here.",
   m_0: "Clear sky", m_1: "Sunny spells", m_3: "Overcast", m_45: "Fog", m_51: "Drizzle", m_61: "Rain", m_71: "Snow", m_95: "Thunderstorm" },
-de: { nav_films: "Filme", nav_series: "Serien", nav_musique: "Musik", plus: "Mehr", suivi: "Server-Überblick",
+de: { ouvrir_jf: "Details ansehen", nav_livres: "Bücher", tri_auteur: "Autor", n_albums: n => n > 1 ? `${n} Alben` : `${n} Album`, tous_artistes: "Alle Künstler",
+  lecture_prep: "Wiedergabe wird vorbereitet…", lecture_err: e => `Im Browser nicht abspielbar (${e}). „Details ansehen“ öffnet Jellyfin.`, demo_lecture: "Demo: Auf Ihrem Server startet der Film hier im Vollbild.", sous_titres: "Untertitel", ss_aucun: "Aus", retour: "Zurück", plein_ecran: "Vollbild",
+  nav_films: "Filme", nav_series: "Serien", nav_musique: "Musik", plus: "Mehr", suivi: "Server-Überblick",
   films_recents: "Neu hinzugefügte Filme", series_recentes: "Neu hinzugefügte Serien", albums_recents: "Neu hinzugefügte Alben", vos_applis: "Schauen, hören, lesen",
-  lecture: "Abspielen", reprendre_btn: "Fortsetzen", ouvrir_jf: "In Jellyfin", a_la_une: "Empfohlen", a_reprendre: "Weiterschauen",
+  lecture: "Abspielen", reprendre_btn: "Fortsetzen", a_la_une: "Empfohlen", a_reprendre: "Weiterschauen",
   a_jellyfin: "Filme, Serien und Live-TV", a_navidrome: "Musik und Radio", a_calibreweb: "Bücher lesen", a_invidious: "YouTube ohne Werbung",
   a_metube: "Ein Video oder seinen Ton herunterladen", a_seerr: "Einen Film oder eine Serie anfragen", a_bindery: "Autoren folgen, Bücher finden", a_lidarr: "Einem Künstler folgen, seine Musik hinzufügen", demander_t: "Inhalte wünschen", demander_s: "Das Schiff holt sie und sortiert sie selbst ein: sonst ist nichts zu tun.", soutien_t: "ArrMada unterstützen", soutien_s: "ArrMada ist kostenlos, werbefrei und selbst gemacht. Wenn dir das Schiff hilft, bringt eine kleine Spende es voran.", soutien_b: "Spenden",
   tri: "Sortieren", tri_recent: "Neueste", tri_titre: "A bis Z", tri_annee: "Jahr", tri_hasard: "Zufällig", tri_artiste: "Künstler",
   n_titres: n => `${n} Titel`, bibli_vide: "Hier ist noch nichts.", bibli_vide_d: "Was auf den Server kommt, erscheint hier.",
   m_0: "Klarer Himmel", m_1: "Heiter", m_3: "Bedeckt", m_45: "Nebel", m_51: "Nieselregen", m_61: "Regen", m_71: "Schnee", m_95: "Gewitter" },
-es: { nav_films: "Películas", nav_series: "Series", nav_musique: "Música", plus: "Más", suivi: "Seguimiento del servidor",
+es: { ouvrir_jf: "Ver ficha", nav_livres: "Libros", tri_auteur: "Autor", n_albums: n => n > 1 ? `${n} álbumes` : `${n} álbum`, tous_artistes: "Todos los artistas",
+  lecture_prep: "Preparando la reproducción…", lecture_err: e => `No se puede reproducir en el navegador (${e}). «Ver ficha» abre Jellyfin.`, demo_lecture: "Demo: en su servidor, la película empieza aquí, a pantalla completa.", sous_titres: "Subtítulos", ss_aucun: "No", retour: "Volver", plein_ecran: "Pantalla completa",
+  nav_films: "Películas", nav_series: "Series", nav_musique: "Música", plus: "Más", suivi: "Seguimiento del servidor",
   films_recents: "Películas añadidas recientemente", series_recentes: "Series añadidas recientemente", albums_recents: "Álbumes añadidos recientemente", vos_applis: "Ver, escuchar, leer",
-  lecture: "Reproducir", reprendre_btn: "Continuar", ouvrir_jf: "En Jellyfin", a_la_une: "Destacado", a_reprendre: "Seguir viendo",
+  lecture: "Reproducir", reprendre_btn: "Continuar", a_la_une: "Destacado", a_reprendre: "Seguir viendo",
   a_jellyfin: "Películas, series y TV en directo", a_navidrome: "Música y radios", a_calibreweb: "Leer libros", a_invidious: "YouTube sin publicidad",
   a_metube: "Descargar un vídeo o su audio", a_seerr: "Pedir una película o una serie", a_bindery: "Seguir a un autor, encontrar un libro", a_lidarr: "Seguir a un artista, añadir su música", demander_t: "Pedir contenido", demander_s: "El barco lo busca y lo ordena solo: no hay nada más que hacer.", soutien_t: "Apoyar ArrMada", soutien_s: "ArrMada es gratuito, sin publicidad y hecho en casa. Si el barco te resulta útil, un pequeño donativo lo ayuda a avanzar.", soutien_b: "Donar",
-  tri: "Ordenar", tri_recent: "Recientes", tri_titre: "A a Z", tri_annee: "Año", tri_hasard: "Al azar", tri_artiste: "Artista",
+  tri: "Ordenar", tri_recent: "Recientes", tri_titre: "A a Z", tri_annee: "Año", tri_hasard: "Al azar", tri_artiste: "Artistas",
   n_titres: n => `${n} título${n > 1 ? "s" : ""}`, bibli_vide: "Aún no hay nada aquí.", bibli_vide_d: "Lo que se añade al servidor aparece aquí.",
   m_0: "Despejado", m_1: "Claros", m_3: "Cubierto", m_45: "Niebla", m_51: "Llovizna", m_61: "Lluvia", m_71: "Nieve", m_95: "Tormenta" },
-it: { nav_films: "Film", nav_series: "Serie", nav_musique: "Musica", plus: "Altro", suivi: "Monitoraggio del server",
+it: { ouvrir_jf: "Vedi scheda", nav_livres: "Libri", tri_auteur: "Autore", n_albums: n => `${n} album`, tous_artistes: "Tutti gli artisti",
+  lecture_prep: "Preparazione della riproduzione…", lecture_err: e => `Impossibile riprodurre nel browser (${e}). «Vedi scheda» apre Jellyfin.`, demo_lecture: "Demo: sul vostro server il film parte qui, a schermo intero.", sous_titres: "Sottotitoli", ss_aucun: "No", retour: "Indietro", plein_ecran: "Schermo intero",
+  nav_films: "Film", nav_series: "Serie", nav_musique: "Musica", plus: "Altro", suivi: "Monitoraggio del server",
   films_recents: "Film aggiunti di recente", series_recentes: "Serie aggiunte di recente", albums_recents: "Album aggiunti di recente", vos_applis: "Guardare, ascoltare, leggere",
-  lecture: "Riproduci", reprendre_btn: "Riprendi", ouvrir_jf: "In Jellyfin", a_la_une: "In primo piano", a_reprendre: "Continua a guardare",
+  lecture: "Riproduci", reprendre_btn: "Riprendi", a_la_une: "In primo piano", a_reprendre: "Continua a guardare",
   a_jellyfin: "Film, serie e TV in diretta", a_navidrome: "Musica e radio", a_calibreweb: "Leggere libri", a_invidious: "YouTube senza pubblicità",
   a_metube: "Scaricare un video o il suo audio", a_seerr: "Richiedere un film o una serie", a_bindery: "Seguire un autore, trovare un libro", a_lidarr: "Seguire un artista, aggiungere la sua musica", demander_t: "Chiedere un contenuto", demander_s: "La nave lo cerca e lo sistema da sola: non c'è altro da fare.", soutien_t: "Sostenere ArrMada", soutien_s: "ArrMada è gratuito, senza pubblicità e fatto in casa. Se la nave ti è utile, una piccola donazione la aiuta ad andare avanti.", soutien_b: "Fai una donazione",
-  tri: "Ordina", tri_recent: "Recenti", tri_titre: "Dalla A alla Z", tri_annee: "Anno", tri_hasard: "Casuale", tri_artiste: "Artista",
+  tri: "Ordina", tri_recent: "Recenti", tri_titre: "Dalla A alla Z", tri_annee: "Anno", tri_hasard: "Casuale", tri_artiste: "Artisti",
   n_titres: n => `${n} titol${n > 1 ? "i" : "o"}`, bibli_vide: "Ancora niente qui.", bibli_vide_d: "Ciò che arriva sul server compare qui.",
   m_0: "Sereno", m_1: "Schiarite", m_3: "Coperto", m_45: "Nebbia", m_51: "Pioviggine", m_61: "Pioggia", m_71: "Neve", m_95: "Temporale" },
-"pt-BR": { nav_films: "Filmes", nav_series: "Séries", nav_musique: "Música", plus: "Mais", suivi: "Acompanhamento do servidor",
+"pt-BR": { ouvrir_jf: "Ver detalhes", nav_livres: "Livros", tri_auteur: "Autor", n_albums: n => n > 1 ? `${n} álbuns` : `${n} álbum`, tous_artistes: "Todos os artistas",
+  lecture_prep: "Preparando a reprodução…", lecture_err: e => `Não dá para reproduzir no navegador (${e}). “Ver detalhes” abre o Jellyfin.`, demo_lecture: "Demo: no seu servidor, o filme começa aqui, em tela cheia.", sous_titres: "Legendas", ss_aucun: "Desligadas", retour: "Voltar", plein_ecran: "Tela cheia",
+  nav_films: "Filmes", nav_series: "Séries", nav_musique: "Música", plus: "Mais", suivi: "Acompanhamento do servidor",
   films_recents: "Filmes adicionados recentemente", series_recentes: "Séries adicionadas recentemente", albums_recents: "Álbuns adicionados recentemente", vos_applis: "Assistir, ouvir, ler",
-  lecture: "Assistir", reprendre_btn: "Continuar", ouvrir_jf: "No Jellyfin", a_la_une: "Em destaque", a_reprendre: "Continuar assistindo",
+  lecture: "Assistir", reprendre_btn: "Continuar", a_la_une: "Em destaque", a_reprendre: "Continuar assistindo",
   a_jellyfin: "Filmes, séries e TV ao vivo", a_navidrome: "Música e rádios", a_calibreweb: "Ler livros", a_invidious: "YouTube sem anúncios",
   a_metube: "Baixar um vídeo ou o áudio dele", a_seerr: "Pedir um filme ou uma série", a_bindery: "Seguir um autor, achar um livro", a_lidarr: "Seguir um artista, adicionar suas músicas", demander_t: "Pedir conteúdo", demander_s: "O navio busca e organiza sozinho: não há mais nada a fazer.", soutien_t: "Apoiar o ArrMada", soutien_s: "O ArrMada é gratuito, sem anúncios e feito em casa. Se o navio te ajuda, uma pequena doação o faz avançar.", soutien_b: "Doar",
-  tri: "Ordenar", tri_recent: "Recentes", tri_titre: "A a Z", tri_annee: "Ano", tri_hasard: "Aleatório", tri_artiste: "Artista",
+  tri: "Ordenar", tri_recent: "Recentes", tri_titre: "A a Z", tri_annee: "Ano", tri_hasard: "Aleatório", tri_artiste: "Artistas",
   n_titres: n => `${n} título${n > 1 ? "s" : ""}`, bibli_vide: "Ainda não há nada aqui.", bibli_vide_d: "O que chega ao servidor aparece aqui.",
   m_0: "Céu limpo", m_1: "Sol entre nuvens", m_3: "Nublado", m_45: "Neblina", m_51: "Garoa", m_61: "Chuva", m_71: "Neve", m_95: "Tempestade" }
 };
@@ -350,6 +362,8 @@ function sansImage(el) {   // la couverture typographique porte déjà le titre 
 function carte(it, opts = {}) {
   const corps = [affiche(it, opts), h("div", { class: "nom" }, it.titre)];
   if (it.sous || it.annee) corps.push(h("div", { class: "meta" }, it.sous || it.annee));
+  if (opts.onclick) return sansImage(h("a", { class: "carte", href: it.lien || "#", onclick: e => { e.preventDefault(); opts.onclick(it); } }, corps));
+  if (jouable(it)) return sansImage(h("a", { class: "carte", href: it.lien || "#", onclick: e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); ouvrirFiche(it); } }, corps));
   return sansImage(it.lien ? h("a", { class: "carte", href: it.lien }, corps) : h("div", { class: "carte" }, corps));
 }
 const squelettes = (n, cls = "") => h("div", { class: "rang " + cls }, Array.from({ length: n }, () => h("div", {}, h("div", { class: "squelette affiche" }))));
@@ -368,7 +382,8 @@ async function api(chemin, corps) {
 let me = null, vueActive = null, minuteurs = [];
 /* Onglets : ce que la famille regarde et écoute. Le suivi du serveur (téléchargements, calendrier, état) reste à portée,
    rangé dans le menu « Plus ». */
-const ROUTES = [["accueil", "home", "nav_accueil"], ["films", "film", "nav_films"], ["series", "tv", "nav_series"], ["musique", "music", "nav_musique"], ["decouvrir", "compass", "nav_decouvrir"]];
+const ROUTES = [["accueil", "home", "nav_accueil"], ["films", "film", "nav_films"], ["series", "tv", "nav_series"], ["musique", "music", "nav_musique"], ["livres", "book", "nav_livres"], ["decouvrir", "compass", "nav_decouvrir"]];
+const routesVisibles = () => ROUTES.filter(r => r[0] !== "livres" || DEMO || (me.services || []).includes("calibreweb"));
 const ROUTES_PLUS = [["encours", "ship", "nav_encours"], ["calendrier", "calendar", "nav_calendrier"], ["etat", "pulse", "nav_etat"]];
 const TITRES = Object.fromEntries([...ROUTES, ...ROUTES_PLUS, ["reglages", "", "nav_reglages"]].map(([r, , k]) => [r, k]));
 
@@ -396,12 +411,12 @@ function coque() {
   const logo = me.logo ? h("img", { src: me.logo, alt: "" }) : mark();
   const haut = h("header", { class: "haut" },
     h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, "Le Pont"))),
-    h("nav", { class: "onglets", "aria-label": "Navigation" }, ROUTES.map(r => lien(...r))),
+    h("nav", { class: "onglets", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r))),
     h("form", { class: "recherche", role: "search", onsubmit: e => { e.preventDefault(); const q = $("#q").value.trim(); location.hash = "#/decouvrir" + (q ? "?q=" + encodeURIComponent(q) : ""); } },
       ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: t("chercher"), autocomplete: "off", enterkeyhint: "search" })),
     h("div", { class: "plus" }, bouton, menu),
     h("div", { class: "profil", title: nom }, h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())));
-  const bas = h("nav", { class: "bas", "aria-label": "Navigation" }, ROUTES.map(r => lien(...r)));
+  const bas = h("nav", { class: "bas", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r)));
   $("#app").replaceChildren(haut, h("main", { id: "vue" }), bas);
 }
 function marquerNav(route) {
@@ -463,9 +478,87 @@ function heros(it, reprise) {
     it.resume ? h("p", { class: "resume" }, it.resume) : null,
     p ? h("div", { class: "progres", role: "img", "aria-label": `${t("progression")} ${Math.round(p * 100)} %` }, h("i", { style: `width:${Math.round(p * 100)}%` })) : null,
     h("div", { class: "actions" },
-      it.lien ? h("a", { class: "btn lire", href: it.lien }, ico("play"), p ? t("reprendre_btn") : t("lecture")) : null,
-      it.lien ? h("a", { class: "btn verre", href: it.lien }, ico("external"), t("ouvrir_jf")) : null)));
+      boutonsLecture(it, p))));
   return el;
+}
+/* ───────── lecture intégrée : le film démarre ici, en plein écran ───────── */
+const jouable = it => !!it.id && ["movie", "episode", "series", "video"].includes(it.type);
+function boutonsLecture(it, p) {
+  return [jouable(it) ? h("button", { type: "button", class: "btn lire", onclick: () => jouer(it) }, ico("play"), p ? t("reprendre_btn") : t("lecture"))
+                      : it.lien ? h("a", { class: "btn lire", href: it.lien }, ico("play"), t("lecture")) : null,
+          it.lien ? h("a", { class: "btn verre", href: it.lien }, ico("external"), t("ouvrir_jf")) : null];
+}
+function ouvrirFiche(it) {
+  const p = it.progres > 0 && it.progres < 1 ? it.progres : 0;
+  feuille(fermer => [
+    h("div", { class: "tete" }, affiche(it), h("div", {}, h("h2", {}, it.titre), h("div", { class: "meta" }, it.sous || it.annee || ""))),
+    it.resume ? h("p", { class: "resume" }, it.resume) : null,
+    h("div", { class: "actions fiche" }, h("button", { type: "button", class: "btn discret", onclick: fermer }, t("fermer")),
+      boutonsLecture(it, p).map(b => { if (b && b.tagName === "BUTTON") b.addEventListener("click", fermer); return b; }))]);
+}
+let hlsPret = null;
+const chargerHls = () => hlsPret || (hlsPret = new Promise((ok, ko) => {
+  const sc = h("script", { src: "/vendor/hls.light.min.js" }); sc.onload = () => ok(window.Hls); sc.onerror = () => { hlsPret = null; ko(new Error("hls.js")); }; document.head.append(sc);
+}));
+function jouer(it) {
+  if (DEMO) return toast(t("demo_lecture"));
+  const video = h("video", { controls: true, autoplay: true, playsinline: true, preload: "auto" });
+  const titre = h("div", { class: "titre" }, h("b", {}, it.type === "episode" && it.sous ? it.sous.split(" · ")[0] : it.titre),
+    h("small", {}, it.type === "episode" ? [it.sous.split(" · ")[1], it.titre].filter(Boolean).join(" · ") : ""));
+  const attente = h("div", { class: "attente" }, h("div", { class: "rond" }), t("lecture_prep"));
+  const barre = h("div", { class: "barre" }, h("button", { type: "button", class: "btn verre", "aria-label": t("fermer"), onclick: () => fermer() }, ico("close")), titre);
+  const lecteur = h("div", { class: "lecteur", role: "dialog", "aria-modal": "true", "aria-label": it.titre }, video, attente, barre);
+  document.body.append(lecteur); document.body.classList.add("en-lecture");
+  video.play().catch(() => {});   // appelé pendant le clic : iPhone et iPad autorisent ensuite la lecture avec le son
+  // plein écran tout de suite (le geste « clic » ne vaut que quelques secondes) ; refusé (iPhone) : le lecteur couvre la page
+  if (lecteur.requestFullscreen) lecteur.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  let info = null, hls = null, fini = false, envoye = 0, cacheBarre = 0;
+  const position = () => (info && info.mode === "progressif" ? info.depart : 0) + (video.currentTime || 0);
+  const enregistrer = (force) => {
+    if (!info || (!force && Date.now() - envoye < 15000)) return;
+    envoye = Date.now();
+    const fin = info.duree && position() > info.duree * 0.92;
+    api("/api/lecture/progres", { id: info.id, position: Math.round(position()), fini: fin }).catch(() => {});
+  };
+  const montrer = () => { lecteur.classList.remove("calme"); clearTimeout(cacheBarre); cacheBarre = setTimeout(() => { if (!video.paused) lecteur.classList.add("calme"); }, 2500); };
+  const cle = e => { if (e.key === "Escape" && !document.fullscreenElement) fermer(); else if (e.key === " " && e.target === document.body) { e.preventDefault(); video.paused ? video.play() : video.pause(); } };
+  function fermer() {
+    if (fini) return; fini = true;
+    enregistrer(true);
+    if (info) api("/api/lecture/fin", { session: info.session }).catch(() => {});
+    if (hls) hls.destroy();
+    video.pause(); video.removeAttribute("src"); video.load();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    document.removeEventListener("keydown", cle);
+    lecteur.remove(); document.body.classList.remove("en-lecture"); clearTimeout(cacheBarre);
+    if (vueActive === "accueil") naviguer();   // la reprise de l'accueil suit la nouvelle position
+  }
+  document.addEventListener("keydown", cle);
+  lecteur.addEventListener("mousemove", montrer); lecteur.addEventListener("touchstart", montrer, { passive: true });
+  video.addEventListener("timeupdate", () => enregistrer(false));
+  video.addEventListener("pause", () => { enregistrer(true); lecteur.classList.remove("calme"); });
+  video.addEventListener("playing", () => { attente.remove(); montrer(); });
+  video.addEventListener("ended", () => { enregistrer(true); fermer(); });
+  const echec = e => { if (fini) return; toast(t("lecture_err", (e && e.message) || "?"), true); fermer(); };
+  video.addEventListener("error", () => echec(new Error(video.error ? "code " + video.error.code : "vidéo")));
+  api("/api/lecture?id=" + encodeURIComponent(it.id)).then(async r => {
+    if (fini) return;
+    info = r;
+    titre.firstChild.textContent = r.type === "episode" && r.sous ? r.sous.split(" · ")[0] : r.titre;
+    if (r.type === "episode") titre.lastChild.textContent = [r.sous.split(" · ")[1], r.titre].filter(Boolean).join(" · ");
+    for (const pi of r.pistes || []) video.append(h("track", { kind: "subtitles", src: pi.src, srclang: (pi.langue || "").slice(0, 3), label: pi.nom, default: pi.defaut }));
+    if (r.mode === "hls" && !video.canPlayType("application/vnd.apple.mpegurl")) {
+      const Hls = await chargerHls();
+      if (!Hls.isSupported()) throw new Error("HLS");
+      hls = new Hls({ startPosition: r.depart || -1, maxBufferLength: 40 });
+      hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) echec(new Error(d.details)); });
+      hls.loadSource(r.source); hls.attachMedia(video);
+    } else {
+      video.src = r.source;
+      if (r.mode !== "progressif" && r.depart) video.addEventListener("loadedmetadata", () => { video.currentTime = r.depart; }, { once: true });
+    }
+    video.play().catch(() => attente.remove());   // lecture auto refusée : le bouton ▶ du lecteur reste là
+  }).catch(echec);
 }
 function bandeauInfos(sante) {
   const ko = sante.filter(s => s.ok === false), m = me.meteo, infos = [];
@@ -514,26 +607,42 @@ VUES.accueil = async c => {
 
 /* — Films, séries, musique : la bibliothèque, triable, chargée par pages — */
 function vueBibliotheque(sorte) {
-  const tris = sorte === "albums" ? ["recent", "titre", "artiste", "hasard"] : ["recent", "titre", "annee", "hasard"];
-  const titre = { films: "nav_films", series: "nav_series", albums: "nav_musique" }[sorte];
+  const tris = sorte === "albums" ? ["recent", "titre", "artiste", "hasard"] : sorte === "livres" ? ["recent", "titre", "auteur", "hasard"] : ["recent", "titre", "annee", "hasard"];
+  const titre = { films: "nav_films", series: "nav_series", albums: "nav_musique", livres: "nav_livres" }[sorte];
+  const appli = { films: ["jellyfin", "Jellyfin"], series: ["jellyfin", "Jellyfin"], albums: ["navidrome", "Navidrome"], livres: ["calibreweb", "Calibre-Web"] }[sorte];
   return async c => {
     let tri = localStorageGet("pont_tri_" + sorte) || "recent", debut = 0, total = 0;
     if (!tris.includes(tri)) tri = "recent";
     const grille = h("div", { class: "grille" + (sorte === "albums" ? " carre" : "") }), plus = h("p", { style: "text-align:center;margin-top:26px" }), compte = h("div", { class: "compte" });
     const seg = h("div", { class: "segments", role: "radiogroup", "aria-label": t("tri") }, tris.map(k => h("button", { type: "button", role: "radio", "aria-checked": String(k === tri),
       onclick: e => { tri = k; localStorageSet("pont_tri_" + sorte, k); seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); charger(0); } }, t("tri_" + k))));
-    const lien = { films: "jellyfin", series: "jellyfin", albums: "navidrome" }[sorte];
-    c.append(h("div", { class: "tete-page" }, h("div", {}, h("h1", {}, t(titre)), compte), h("div", { style: "display:flex;gap:12px;align-items:center;flex-wrap:wrap" }, seg, ouvrirAppli(lien === "jellyfin" ? "Jellyfin" : "Navidrome", (me.liens || {})[lien]))), grille, plus);
+    const h1 = h("h1", {}, t(titre)), retour = h("div", { class: "fil" });
+    c.append(h("div", { class: "tete-page" }, h("div", {}, retour, h1, compte), h("div", { style: "display:flex;gap:12px;align-items:center;flex-wrap:wrap" }, seg, ouvrirAppli(appli[1], (me.liens || {})[appli[0]]))), grille, plus);
+    // un artiste : ses albums (« Tous les artistes » ramène à la liste)
+    const voirArtiste = async a => {
+      retour.replaceChildren(h("button", { type: "button", class: "lien-retour", onclick: () => charger(0) }, "← ", t("tous_artistes")));
+      h1.textContent = a.titre; compte.textContent = ""; grille.classList.remove("ronds"); plus.replaceChildren(); window.scrollTo(0, 0);
+      grille.replaceChildren(...Array.from({ length: 6 }, () => h("div", {}, h("div", { class: "squelette affiche carre" }))));
+      const r = await api("/api/artiste?id=" + encodeURIComponent(a.id));
+      if (r.erreur) return grille.replaceChildren(h("div", { style: "grid-column:1/-1" }, panne(appli[1], r)));
+      compte.textContent = t("n_albums", r.elements.length);
+      grille.replaceChildren(...r.elements.map(i => carte({ ...i, type: "album" }, { carre: true })));
+    };
     const charger = async d => {
       debut = d;
-      if (!d) grille.replaceChildren(...Array.from({ length: 12 }, () => h("div", {}, h("div", { class: "squelette affiche" + (sorte === "albums" ? " carre" : "") }))));
-      const r = await api(`/api/${sorte}?tri=${tri}&debut=${d}`);
-      if (r.erreur) { grille.replaceChildren(h("div", { style: "grid-column:1/-1" }, panne(lien === "jellyfin" ? "Jellyfin" : "Navidrome", r))); plus.replaceChildren(); return; }
+      const artistes = sorte === "albums" && tri === "artiste", carre = sorte === "albums";
+      if (!d) { retour.replaceChildren(); h1.textContent = t(titre); grille.classList.toggle("ronds", artistes);
+        grille.replaceChildren(...Array.from({ length: 12 }, () => h("div", {}, h("div", { class: "squelette affiche" + (carre ? " carre" : "") })))); }
+      const r = await api(artistes ? `/api/artistes?tri=titre&debut=${d}` : `/api/${sorte}?tri=${tri}&debut=${d}`);
+      if (r.erreur) { grille.replaceChildren(h("div", { style: "grid-column:1/-1" }, panne(appli[1], r))); plus.replaceChildren(); return; }
       if (r.lie === false) { grille.replaceChildren(h("div", { class: "vide", style: "grid-column:1/-1" }, h("b", {}, t("sans_lien_t")), t("sans_lien", me.nom || "?"))); return; }
-      const cartes = r.elements.map(i => { const k = carte(sorte === "albums" ? { ...i, type: "album" } : i, { carre: sorte === "albums" }); if (i.vu) $(".affiche", k).append(h("span", { class: "vu", title: "✓" }, ico("check"))); return k; });
+      const cartes = r.elements.map(i => {
+        if (artistes) return carte({ ...i, sous: t("n_albums", i.sous) }, { carre: true, onclick: voirArtiste });
+        const k = carte(sorte === "albums" ? { ...i, type: "album" } : sorte === "livres" ? { ...i, type: "livre" } : i, { carre });
+        if (i.vu) $(".affiche", k).append(h("span", { class: "vu", title: "✓" }, ico("check"))); return k; });
       if (!d) grille.replaceChildren(...cartes); else grille.append(...cartes);
       total = r.total ?? (r.elements.length === 60 ? debut + 61 : debut + r.elements.length);
-      if (r.total != null) compte.textContent = t("n_titres", r.total);
+      if (r.total != null) compte.textContent = artistes ? `${nf(r.total)} ${t("tri_artiste").toLowerCase()}` : t("n_titres", r.total);
       if (!d && !r.elements.length) grille.replaceChildren(h("div", { class: "vide", style: "grid-column:1/-1" }, h("b", {}, t("bibli_vide")), t("bibli_vide_d")));
       const encore = r.elements.length === 60 && debut + 60 < total;
       plus.replaceChildren(encore ? h("button", { class: "btn discret", onclick: e => { e.currentTarget.disabled = true; charger(debut + 60); } }, t("voir_plus")) : "");
@@ -544,6 +653,7 @@ function vueBibliotheque(sorte) {
 VUES.films = vueBibliotheque("films");
 VUES.series = vueBibliotheque("series");
 VUES.musique = vueBibliotheque("albums");
+VUES.livres = vueBibliotheque("livres");
 
 function listeDemandes(l) {
   if (!l.length) return h("div", { class: "vide" }, t("rien_demande"));
