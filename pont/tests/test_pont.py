@@ -18,6 +18,8 @@ os.environ["APPAREILS_TOKEN"] = "jeton-de-test"
 APP = None            # module app, chargé une fois les faux serveurs lancés
 HASH = "a" * 40
 JF_USER = "b" * 32
+FILM = "a1" * 16                   # titre que seule Alice peut voir
+FILM_TIRETS = "a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1"   # Jellyfin écrit souvent les id avec des tirets
 ENREG = []            # appels reçus par les faux serveurs : (service, méthode, chemin, en-têtes utiles, corps)
 
 
@@ -67,6 +69,24 @@ def f_jellyfin(h, m, p, b):
                                                          "BackdropImageTags": ["x"], "Overview": "Un film.", "UserData": {"Played": True}}]})
     if p.startswith("/Items/") and "/Images/Primary" in p:
         return h.rep(b"\xff\xd8\xff-jpeg", ctype="image/jpeg")
+    # lecture intégrée
+    if p.startswith(f"/Users/{JF_USER}/Items/{FILM}"):
+        return h.rep({"Id": FILM_TIRETS, "Name": "Metropolis", "Type": "Movie", "RunTimeTicks": 9_000 * 10**7,
+                      "UserData": {"PlaybackPositionTicks": 1_200 * 10**7}})
+    if p.startswith(f"/Users/{JF_USER}/Items/{'0' * 32}"):   # Jellyfin répond « dossier racine » à l'id nul
+        return h.rep({"Id": "e9" * 16, "Name": "Media Folders", "Type": "UserRootFolder"})
+    if p.startswith(f"/Items/{FILM}/PlaybackInfo") and m == "POST":
+        return h.rep({"PlaySessionId": "sess1234abcd", "MediaSources": [{
+            "Id": FILM, "SupportsDirectPlay": False, "SupportsDirectStream": False, "SupportsTranscoding": True,
+            "TranscodingUrl": f"/videos/{FILM_TIRETS}/master.m3u8?DeviceId=x&MediaSourceId={FILM}&ApiKey=CLE-JF&PlaySessionId=sess1234abcd",
+            "MediaStreams": [{"Type": "Subtitle", "Index": 2, "Language": "fre", "DisplayTitle": "Français", "DeliveryMethod": "External",
+                              "DeliveryUrl": f"/Videos/{FILM_TIRETS}/{FILM}/Subtitles/2/0/Stream.vtt?api_key=CLE-JF"}]}]})
+    if p.startswith(f"/Videos/{FILM}/master.m3u8"):
+        return h.rep(b"#EXTM3U\nmain.m3u8?DeviceId=x&api_key=CLE-JF&PlaySessionId=s\n", ctype="application/vnd.apple.mpegurl")
+    if p.startswith(f"/Videos/{FILM}/hls1/main/0.ts"):
+        return h.rep(b"TS" * 100, 206, "video/mp2t", {"Content-Range": "bytes 0-199/400", "Accept-Ranges": "bytes"})
+    if p.startswith(f"/UserItems/{FILM}/UserData") and m == "POST":
+        return h.rep({})
     h.rep({}, 404)
 
 
@@ -117,6 +137,14 @@ def f_navidrome(h, m, p, b):
         ENREG.append(("nd", "GET", p, q.get("u", [""])[0], q.get("t", [""])[0] + "/" + q.get("s", [""])[0]))
         return h.rep({"subsonic-response": {"status": "ok", "albumList2": {"album": [
             {"id": "al-1", "name": "Powerslave", "artist": "Iron Maiden", "year": 1984, "coverArt": "al-1"}]}}})
+    if p.startswith("/rest/getArtists"):
+        return h.rep({"subsonic-response": {"status": "ok", "artists": {"index": [
+            {"name": "I", "artist": [{"id": "ar-1", "name": "Iron Maiden", "albumCount": 2, "coverArt": "ar-1"}]},
+            {"name": "A", "artist": [{"id": "ar-2", "name": "ABBA", "albumCount": 5}]}]}}})
+    if p.startswith("/rest/getArtist"):
+        return h.rep({"subsonic-response": {"status": "ok", "artist": {"id": "ar-1", "name": "Iron Maiden", "album": [
+            {"id": "al-1", "name": "Powerslave", "artist": "Iron Maiden", "year": 1984, "coverArt": "al-1"},
+            {"id": "al-2", "name": "Fear of the Dark", "artist": "Iron Maiden", "year": 1992}]}}})
     if p.startswith("/rest/getCoverArt"):
         return h.rep(b"\x89PNG-fake", ctype="image/png")
     h.rep({}, 404)
@@ -499,6 +527,98 @@ class TestStatiqueEtConfig(Base):
                 self.assertIn("radarr", c["services"])
             finally:
                 APP.CONFIG_PATH = ancien
+
+
+class Lecture(Base):
+    """Lecture intégrée : le navigateur ne reçoit jamais la clé Jellyfin et ne lit que ce que le compte a le droit de voir."""
+
+    def test_preparer_puis_relayer_sans_cle(self):
+        c, r, _ = requete(self.base, f"/api/lecture?id={FILM}", identite=ALICE)
+        self.assertEqual(c, 200, r)
+        self.assertEqual((r["mode"], r["depart"], r["duree"]), ("hls", 1200.0, 9000.0))
+        self.assertTrue(r["source"].startswith(f"/lecture/{FILM}/master.m3u8?"))
+        self.assertEqual(r["pistes"][0]["src"], f"/lecture/{FILM}/{FILM}/Subtitles/2/0/Stream.vtt")
+        self.assertNotIn("CLE-JF", json.dumps(r))
+        appel = [e for e in ENREG if "PlaybackInfo" in e[2]][0]
+        self.assertIn(f"userId={JF_USER}", appel[2])          # les droits sont ceux d'Alice, pas de l'administrateur
+        c, liste, h = requete(self.base, r["source"], identite=ALICE)
+        self.assertEqual(c, 200)
+        self.assertNotIn(b"CLE-JF", liste)
+        self.assertIn(b"main.m3u8?DeviceId=x&PlaySessionId=s", liste)
+        c, seg, h = requete(self.base, f"/lecture/{FILM}/hls1/main/0.ts", identite=ALICE, extra={"Range": "bytes=0-199"})
+        self.assertEqual((c, len(seg), h.get("Content-Range")), (206, 200, "bytes 0-199/400"))
+        relais = [e for e in ENREG if e[2].startswith(f"/Videos/{FILM}/")]
+        self.assertTrue(relais and all('Token="CLE-JF"' in e[3] for e in relais))   # la clé voyage seulement côté serveur
+
+    def test_refus(self):
+        self.assertEqual(requete(self.base, f"/api/lecture?id={FILM}")[0], 403)            # anonyme : rien à lire
+        for qui in (None, ("enfant", False), ("inconnu", False)):     # anonyme, compte sans droit sur ce titre, compte sans Jellyfin
+            c, _, _ = requete(self.base, f"/lecture/{FILM}/master.m3u8", identite=qui)
+            self.assertIn(c, (403, 404), qui)
+        for chemin in (f"/lecture/{FILM}/../../Users", f"/lecture/{'0' * 32}/master.m3u8", "/lecture/zz/master.m3u8",
+                       f"/lecture/{FILM}/a%2Fb.ts", f"/lecture/{FILM}/" + "/".join(["a"] * 9)):
+            self.assertIn(requete(self.base, chemin, identite=ALICE)[0], (400, 403, 404), chemin)
+        self.assertEqual(requete(self.base, f"/api/lecture?id={'0' * 32}", identite=ALICE)[0], 400)
+        self.assertFalse([e for e in ENREG if e[2].startswith(f"/Videos/{'0' * 32}")])
+
+    def test_position_enregistree_pour_la_personne(self):
+        c, r, _ = requete(self.base, "/api/lecture/progres", "POST", {"id": FILM, "position": 1834.4}, ALICE, {"X-Pont": "1"})
+        self.assertEqual(c, 200, r)
+        appel = [e for e in ENREG if e[2].startswith(f"/UserItems/{FILM}/UserData")][-1]
+        self.assertIn(f"userId={JF_USER}", appel[2])
+        self.assertEqual(json.loads(appel[4])["PlaybackPositionTicks"], 18_344_000_000)
+        requete(self.base, "/api/lecture/progres", "POST", {"id": FILM, "position": 8900, "fini": True}, ALICE, {"X-Pont": "1"})
+        fin = json.loads([e for e in ENREG if e[2].startswith(f"/UserItems/{FILM}/UserData")][-1][4])
+        self.assertEqual((fin["Played"], fin["PlaybackPositionTicks"]), (True, 0))
+        self.assertNotEqual(requete(self.base, "/api/lecture/progres", "POST", {"id": "../x", "position": 1}, ALICE, {"X-Pont": "1"})[0], 200)
+
+
+class Livres(Base):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        import sqlite3
+        cls.dossier = tempfile.mkdtemp()
+        db = sqlite3.connect(os.path.join(cls.dossier, "metadata.db"))
+        db.executescript("""CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, sort TEXT, author_sort TEXT, timestamp TEXT, pubdate TEXT, path TEXT, has_cover BOOL);
+            CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE books_authors_link (id INTEGER PRIMARY KEY, book INTEGER, author INTEGER);
+            INSERT INTO books VALUES (1, 'Germinal', 'Germinal', 'Zola, Émile', '2026-01-02', '1885-01-01', 'Emile Zola/Germinal (1)', 1);
+            INSERT INTO books VALUES (2, 'Notre-Dame de Paris', 'Notre-Dame de Paris', 'Hugo, Victor', '2026-01-03', '0101-01-01', 'Victor Hugo/Notre-Dame (2)', 0);
+            INSERT INTO books VALUES (3, 'Piège', 'Piege', 'x', '2026-01-01', '', '../../etc', 1);
+            INSERT INTO authors VALUES (1, 'Émile Zola'), (2, 'Hugo| Victor');
+            INSERT INTO books_authors_link VALUES (1, 1, 1), (2, 2, 2);""")
+        db.commit(); db.close()
+        os.makedirs(os.path.join(cls.dossier, "Emile Zola", "Germinal (1)"))
+        with open(os.path.join(cls.dossier, "Emile Zola", "Germinal (1)", "cover.jpg"), "wb") as f:
+            f.write(b"\xff\xd8\xff-couverture")
+        APP.LIVRES = cls.dossier
+        APP.CFG["services"]["calibreweb"] = {"url": "http://cw", "public": "http://calibreweb.nav.home"}
+
+    def test_liste_et_tri(self):
+        c, r, _ = requete(self.base, "/api/livres?tri=recent", identite=ALICE)
+        self.assertEqual((c, r["total"], r["elements"][0]["titre"]), (200, 3, "Notre-Dame de Paris"))
+        nd = r["elements"][0]
+        self.assertEqual((nd["sous"], nd["annee"], nd["image"], nd["lien"]), ("Hugo, Victor", "", "", "http://calibreweb.nav.home/book/2"))
+        r = requete(self.base, "/api/livres?tri=auteur", identite=ALICE)[1]
+        self.assertEqual([e["titre"] for e in r["elements"]], ["Notre-Dame de Paris", "Piège", "Germinal"])
+        self.assertEqual(r["elements"][2]["annee"], "1885")
+
+    def test_couverture_et_chemins(self):
+        c, corps, h = requete(self.base, "/img/livre/1", identite=ALICE)
+        self.assertEqual((c, corps, h["Content-Type"]), (200, b"\xff\xd8\xff-couverture", "image/jpeg"))
+        for x in ("2", "3", "999", "../1", "1a", "-1"):          # sans couverture, chemin hors bibliothèque, inconnu, malformé
+            self.assertEqual(requete(self.base, f"/img/livre/{x}", identite=ALICE)[0], 404, x)
+
+
+class Artistes(Base):
+    def test_artistes_puis_leurs_albums(self):
+        c, r, _ = requete(self.base, "/api/artistes", identite=ALICE)
+        self.assertEqual((c, r["total"], [a["titre"] for a in r["elements"]]), (200, 2, ["ABBA", "Iron Maiden"]))
+        self.assertEqual(r["elements"][1]["image"], "/img/musique/ar-1")
+        self.assertEqual(r["elements"][0]["image"], "/img/musique/ar-ar-2")
+        c, r, _ = requete(self.base, "/api/artiste?id=ar-1", identite=ALICE)
+        self.assertEqual([a["titre"] for a in r["elements"]], ["Fear of the Dark", "Powerslave"])      # du plus récent au plus ancien
+        self.assertEqual(requete(self.base, "/api/artiste?id=../x", identite=ALICE)[0], 400)
 
 
 if __name__ == "__main__":
