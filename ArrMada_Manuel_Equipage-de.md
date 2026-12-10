@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Handbuch der Crew
 description: "Filme, Serien, Musik, Bücher: die Anleitung für die ganze Familie"
-version: 10. Dezember 2026 (v1.3.0)
+version: 10. Dezember 2026 (v1.3.1)
 contexte: Ein PC als selbstständiges Medienzentrum
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -131,7 +131,7 @@ Tabelle: Normaler Modus und Notmodus
 
 ![Der Reiter mit der Piratenflagge am linken Rand (hier in Navidrome): ein Klick bringt zurück zur Startseite.](ArrMada_Documentation_images/bouton-accueil.png "Der Knopf zurück zur Startseite")
 
-**Le Pont (« Die Brücke »): alles an einem Ort.** Die Karte **Le Pont** auf der Startseite (oder http://pont.jollyrogerNN.home) öffnet eine Oberfläche, die alles vereint: was man zuletzt geschaut hat und die Neuzugänge, neue Alben, die eigenen Wünsche, eine Suche, um einen Film oder eine Serie mit einem Tipp anzufragen (**Entdecken**), laufende Downloads (**Unterwegs**), den **Kalender** der Neuerscheinungen und den Zustand der Apps (**Zustand der Apps**). Ersetzt wird nichts: Die Schaltfläche **Ansehen** öffnet Jellyfin, und jede App behält ihre Karte. Hell oder dunkel, auf Deutsch oder in fünf anderen Sprachen: alles unter **Einstellungen**. Lieber die Karten? **Einstellungen → Oberfläche → Klassisch** oder der Link **Klassische Startseite öffnen** unten im Menü: Diese Wahl gilt nur für dieses Gerät.
+**Le Pont (« Die Brücke »): alles an einem Ort.** Die Karte **Le Pont** auf der Startseite (oder http://pont.jollyrogerNN.home) öffnet eine dunkle Oberfläche im Stil einer Streaming-Plattform. Oben auf der Startseite bietet ein großes Plakat an, den laufenden Film **fortzusetzen**; darunter folgen, was man zuletzt geschaut hat, neu hinzugefügte Filme, Serien und Alben, dann **Deine Apps** (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr…). Die Reiter **Filme**, **Serien** und **Musik** zeigen die ganze Bibliothek, beliebig sortiert; **Entdecken** dient zum Suchen und Anfragen eines Films oder einer Serie mit einem Tipp. Der Überblick über den Server bleibt im Menü **Mehr** griffbereit: **Unterwegs**, **Kalender**, **Zustand der Apps**, **Einstellungen**. Ersetzt wird nichts: Abgespielt wird in Jellyfin oder Navidrome, und jede App behält ihre Karte. Dunkel oder hell, auf Deutsch oder in fünf anderen Sprachen: alles unter **Einstellungen**. Lieber die Karten? **Einstellungen → Oberfläche → Klassisch** oder **Klassische Startseite öffnen** im Menü **Mehr**: Diese Wahl gilt nur für dieses Gerät.
 
 ## 3. Anmelden
 

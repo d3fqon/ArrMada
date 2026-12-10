@@ -1,6 +1,6 @@
 # Le Pont
 
-Interface unifiée d'ArrMada : un seul endroit pour les films, séries, musique, demandes, téléchargements et l'agenda, **par-dessus** les applications existantes. Rien n'est recodé : Le Pont les interroge par leurs API et ne remplace aucune d'elles. L'accueil classique (Homer, une carte par appli) reste disponible.
+Interface unifiée d'ArrMada, sombre et façon plateforme de streaming : un seul endroit pour les films, séries, musique et les applis de la maison, **par-dessus** les applications existantes ; téléchargements, agenda et état des applis restent à portée dans le menu « Plus ». Rien n'est recodé : Le Pont les interroge par leurs API et ne remplace aucune d'elles. L'accueil classique (Homer, une carte par appli) reste disponible.
 
 ## Choisir son interface
 
@@ -12,11 +12,12 @@ Interface unifiée d'ArrMada : un seul endroit pour les films, séries, musique,
 
 | Page | Source |
 |---|---|
-| Accueil | Jellyfin (reprendre, derniers ajouts), Navidrome (albums récents), Seerr (mes demandes), agenda Radarr/Sonarr/Lidarr |
-| Découvrir | Seerr (recherche, demande en un geste) |
-| En cours | Client torrent (qBittorrent, Transmission ou Deluge) croisé avec les files Radarr/Sonarr/Lidarr |
-| Calendrier | Radarr, Sonarr, Lidarr (14 jours) |
-| État | Une sonde par application |
+| Accueil | Jellyfin (grande affiche du film à reprendre, reprendre, films et séries récents), Navidrome (albums récents), applis de la maison (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr, Bindery), météo |
+| Films, Séries, Musique | Bibliothèque Jellyfin (avec le compte de chacun) et albums Navidrome, triés (récents, A à Z, année ou artiste, au hasard), par pages de 60 |
+| Découvrir | Seerr (recherche, demande en un geste), et mes demandes |
+| En cours (menu Plus) | Client torrent (qBittorrent, Transmission ou Deluge) croisé avec les files Radarr/Sonarr/Lidarr |
+| Calendrier (menu Plus) | Radarr, Sonarr, Lidarr (14 jours) |
+| État (menu Plus) | Une sonde par application |
 | Réglages | Catalogue des applications et alternatives, thème, langue, interface |
 
 ## Alternatives prises en charge
@@ -41,7 +42,7 @@ Le catalogue (page Réglages > Applications reliées) distingue quatre niveaux, 
 
 - `app.py` : serveur (bibliothèque standard de Python, aucun paquet à installer), exécuté dans `python:3.13-alpine`.
 - `web/` : page, styles, JavaScript, polices Bitter et DM Sans (SIL OFL 1.1, textes de licence joints).
-- `tests/` : 31 tests contre de fausses applications (`python3 -I -m unittest discover -s pont/tests`).
+- `tests/` : 37 tests contre de fausses applications (`python3 -I -m unittest discover -s pont/tests`).
 - `demo/` : aperçu autonome avec de fausses données du domaine public (`python3 -I pont/demo/build_demo.py`).
 
 Le dossier `pont/` doit être posé à côté du script (et donc inclus dans `ArrMada.tar.gz`). Sans lui, le script prévient et n'installe pas Le Pont.

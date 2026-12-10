@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 10 décembre 2026 (v1.3.0)
+version: 10 décembre 2026 (v1.3.1)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -186,7 +186,7 @@ Le manuel de l'équipage reste volontairement simple. Les détails qu'il passe s
 
 ### 1.3 Le Pont : l'interface unifiée
 
-À ne pas confondre avec le pont du navire : **Le Pont**, avec une majuscule, est une interface qui réunit en une seule page ce que la famille va chercher dans cinq applis. Il lit Jellyfin (reprendre, derniers ajouts), Navidrome (albums récents), Seerr (demandes, recherche), Radarr, Sonarr et Lidarr (agenda, files d'attente) et le client torrent, par leurs API. Il ne remplace rien : les applis restent là, avec leurs cartes, et l'équipage peut toujours revenir aux cartes.
+À ne pas confondre avec le pont du navire : **Le Pont**, avec une majuscule, est une interface sombre, façon plateforme de streaming, qui réunit ce que la famille regarde et écoute. L'accueil met en avant le film à reprendre (grande affiche), les films, séries et albums récents, puis les applis de la maison (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr, Bindery) ; les onglets Films, Séries et Musique parcourent toute la bibliothèque, Découvrir cherche et demande. Le suivi du serveur (téléchargements, agenda, état des applis) est rangé dans le menu « Plus ». Logo, titre du navire et météo sont ceux de l'accueil classique. Le Pont lit Jellyfin, Navidrome, Seerr, Radarr, Sonarr, Lidarr et le client torrent par leurs API, avec le compte Jellyfin de chacun (le contrôle parental s'applique). Il ne remplace rien : la lecture se fait dans Jellyfin ou Navidrome, et l'équipage peut toujours revenir aux cartes.
 
 Réglage `INTERFACE` (page Réglages, rubrique *Famille*) :
 
@@ -227,7 +227,7 @@ Tableau : Liste des services et de leurs adresses
 | Service | Adresse | Rôle |
 |---|---|---|
 | Homer | http://jollyrogerNN.local | Page d'accueil, état des services |
-| Le Pont | http://pont.jollyrogerNN.home | Interface unifiée : films, musique, demandes, téléchargements (1.3) |
+| Le Pont | http://pont.jollyrogerNN.home | Interface unifiée : films, séries, musique, applis de la maison ; suivi du serveur dans « Plus » (1.3) |
 | Authentik | http://auth.jollyrogerNN.home | Comptes et connexion unique |
 | Jellyfin | http://jellyfin.jollyrogerNN.home | Films, séries, TV en direct (Freebox ou Internet) |
 | Seerr | http://seerr.jollyrogerNN.home | Demandes de films et de séries |

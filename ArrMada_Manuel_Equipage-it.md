@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuale dell'equipaggio
 description: "Film, serie, musica, libri: la guida per tutta la famiglia"
-version: 10 dicembre 2026 (v1.3.0)
+version: 10 dicembre 2026 (v1.3.1)
 contexte: Un PC trasformato in centro multimediale autonomo
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -131,7 +131,7 @@ Apri **http://jollyrogerNN.local**. Ci trovi:
 
 ![La linguetta con la bandiera pirata sul bordo sinistro (qui in Navidrome): un clic riporta alla pagina iniziale.](ArrMada_Documentation_images/bouton-accueil.png "Il pulsante per tornare alla pagina iniziale")
 
-**Le Pont (« Il Ponte »): tutto in un solo posto.** La scheda **Le Pont** della pagina iniziale (oppure http://pont.jollyrogerNN.home) apre un'interfaccia che riunisce tutto: quello che stavi guardando e gli ultimi arrivi, gli album recenti, le tue richieste, una ricerca per chiedere un film o una serie con un tocco (**Scopri**), i download in corso (**In corso**), il **Calendario** delle uscite e lo stato delle app (**Stato delle app**). Non sostituisce niente: il pulsante **Guarda** apre Jellyfin e ogni app conserva la sua scheda. Chiaro o scuro, in italiano o in altre cinque lingue: tutto in **Impostazioni**. Preferisci le schede? **Impostazioni → Interfaccia → Classica**, oppure il link **Apri la home classica** in fondo al menu: la scelta vale solo per questo dispositivo.
+**Le Pont (« Il Ponte »): tutto in un solo posto.** La scheda **Le Pont** della pagina iniziale (oppure http://pont.jollyrogerNN.home) apre un'interfaccia scura, in stile piattaforma di streaming. In cima alla home, una grande locandina propone di **Riprendere** il film iniziato; sotto, quello che stavi guardando, i film, le serie e gli album aggiunti di recente, poi **Le tue app** (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr…). Le schede **Film**, **Serie** e **Musica** mostrano tutta la libreria, ordinata come preferisci; **Scopri** serve a cercare e chiedere un film o una serie con un tocco. Il monitoraggio del server resta a portata di mano nel menu **Altro**: **In corso**, **Calendario**, **Stato delle app**, **Impostazioni**. Non sostituisce niente: la riproduzione avviene in Jellyfin o Navidrome e ogni app conserva la sua scheda. Scuro o chiaro, in italiano o in altre cinque lingue: tutto in **Impostazioni**. Preferisci le schede? **Impostazioni → Interfaccia → Classica**, oppure **Apri la home classica** nel menu **Altro**: la scelta vale solo per questo dispositivo.
 
 ## 3. Accedere
 

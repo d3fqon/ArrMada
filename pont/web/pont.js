@@ -230,6 +230,58 @@ it: {
   admin_seul: "Só para administradores.", progression: "Progresso"
 }
 };
+/* Textes de la vue « salle de projection » (accueil centré sur la lecture, bibliothèque, applis, météo). */
+const TXT_PLUS = {
+fr: { nav_films: "Films", nav_series: "Séries", nav_musique: "Musique", plus: "Plus", suivi: "Suivi du serveur",
+  films_recents: "Films ajoutés récemment", series_recentes: "Séries ajoutées récemment", albums_recents: "Albums ajoutés récemment", vos_applis: "Vos applications",
+  lecture: "Lecture", reprendre_btn: "Reprendre", ouvrir_jf: "Dans Jellyfin", a_la_une: "À la une", a_reprendre: "À reprendre",
+  a_jellyfin: "Films, séries et TV en direct", a_navidrome: "Musique et radios", a_calibreweb: "Lire des livres", a_invidious: "YouTube sans publicité",
+  a_metube: "Télécharger une vidéo ou sa musique", a_seerr: "Demander un film ou une série", a_bindery: "Suivre un auteur, trouver un livre",
+  tri: "Trier", tri_recent: "Récents", tri_titre: "A à Z", tri_annee: "Année", tri_hasard: "Au hasard", tri_artiste: "Artiste",
+  n_titres: n => `${n} titre${n > 1 ? "s" : ""}`, bibli_vide: "Rien ici pour l'instant.", bibli_vide_d: "Ce qui est ajouté au serveur apparaît ici.",
+  m_0: "Ciel dégagé", m_1: "Éclaircies", m_3: "Couvert", m_45: "Brouillard", m_51: "Bruine", m_61: "Pluie", m_71: "Neige", m_95: "Orage" },
+en: { nav_films: "Movies", nav_series: "Shows", nav_musique: "Music", plus: "More", suivi: "Server tracking",
+  films_recents: "Recently added movies", series_recentes: "Recently added shows", albums_recents: "Recently added albums", vos_applis: "Your apps",
+  lecture: "Play", reprendre_btn: "Resume", ouvrir_jf: "In Jellyfin", a_la_une: "Featured", a_reprendre: "Continue watching",
+  a_jellyfin: "Movies, shows and live TV", a_navidrome: "Music and radio", a_calibreweb: "Read books", a_invidious: "YouTube without ads",
+  a_metube: "Download a video or its audio", a_seerr: "Request a movie or a show", a_bindery: "Follow an author, find a book",
+  tri: "Sort", tri_recent: "Recent", tri_titre: "A to Z", tri_annee: "Year", tri_hasard: "Shuffle", tri_artiste: "Artist",
+  n_titres: n => `${n} title${n > 1 ? "s" : ""}`, bibli_vide: "Nothing here yet.", bibli_vide_d: "What is added to the server shows up here.",
+  m_0: "Clear sky", m_1: "Sunny spells", m_3: "Overcast", m_45: "Fog", m_51: "Drizzle", m_61: "Rain", m_71: "Snow", m_95: "Thunderstorm" },
+de: { nav_films: "Filme", nav_series: "Serien", nav_musique: "Musik", plus: "Mehr", suivi: "Server-Überblick",
+  films_recents: "Neu hinzugefügte Filme", series_recentes: "Neu hinzugefügte Serien", albums_recents: "Neu hinzugefügte Alben", vos_applis: "Deine Apps",
+  lecture: "Abspielen", reprendre_btn: "Fortsetzen", ouvrir_jf: "In Jellyfin", a_la_une: "Empfohlen", a_reprendre: "Weiterschauen",
+  a_jellyfin: "Filme, Serien und Live-TV", a_navidrome: "Musik und Radio", a_calibreweb: "Bücher lesen", a_invidious: "YouTube ohne Werbung",
+  a_metube: "Ein Video oder seinen Ton herunterladen", a_seerr: "Einen Film oder eine Serie anfragen", a_bindery: "Autoren folgen, Bücher finden",
+  tri: "Sortieren", tri_recent: "Neueste", tri_titre: "A bis Z", tri_annee: "Jahr", tri_hasard: "Zufällig", tri_artiste: "Künstler",
+  n_titres: n => `${n} Titel`, bibli_vide: "Hier ist noch nichts.", bibli_vide_d: "Was auf den Server kommt, erscheint hier.",
+  m_0: "Klarer Himmel", m_1: "Heiter", m_3: "Bedeckt", m_45: "Nebel", m_51: "Nieselregen", m_61: "Regen", m_71: "Schnee", m_95: "Gewitter" },
+es: { nav_films: "Películas", nav_series: "Series", nav_musique: "Música", plus: "Más", suivi: "Seguimiento del servidor",
+  films_recents: "Películas añadidas recientemente", series_recentes: "Series añadidas recientemente", albums_recents: "Álbumes añadidos recientemente", vos_applis: "Tus aplicaciones",
+  lecture: "Reproducir", reprendre_btn: "Continuar", ouvrir_jf: "En Jellyfin", a_la_une: "Destacado", a_reprendre: "Seguir viendo",
+  a_jellyfin: "Películas, series y TV en directo", a_navidrome: "Música y radios", a_calibreweb: "Leer libros", a_invidious: "YouTube sin publicidad",
+  a_metube: "Descargar un vídeo o su audio", a_seerr: "Pedir una película o una serie", a_bindery: "Seguir a un autor, encontrar un libro",
+  tri: "Ordenar", tri_recent: "Recientes", tri_titre: "A a Z", tri_annee: "Año", tri_hasard: "Al azar", tri_artiste: "Artista",
+  n_titres: n => `${n} título${n > 1 ? "s" : ""}`, bibli_vide: "Aún no hay nada aquí.", bibli_vide_d: "Lo que se añade al servidor aparece aquí.",
+  m_0: "Despejado", m_1: "Claros", m_3: "Cubierto", m_45: "Niebla", m_51: "Llovizna", m_61: "Lluvia", m_71: "Nieve", m_95: "Tormenta" },
+it: { nav_films: "Film", nav_series: "Serie", nav_musique: "Musica", plus: "Altro", suivi: "Monitoraggio del server",
+  films_recents: "Film aggiunti di recente", series_recentes: "Serie aggiunte di recente", albums_recents: "Album aggiunti di recente", vos_applis: "Le tue app",
+  lecture: "Riproduci", reprendre_btn: "Riprendi", ouvrir_jf: "In Jellyfin", a_la_une: "In primo piano", a_reprendre: "Continua a guardare",
+  a_jellyfin: "Film, serie e TV in diretta", a_navidrome: "Musica e radio", a_calibreweb: "Leggere libri", a_invidious: "YouTube senza pubblicità",
+  a_metube: "Scaricare un video o il suo audio", a_seerr: "Richiedere un film o una serie", a_bindery: "Seguire un autore, trovare un libro",
+  tri: "Ordina", tri_recent: "Recenti", tri_titre: "Dalla A alla Z", tri_annee: "Anno", tri_hasard: "Casuale", tri_artiste: "Artista",
+  n_titres: n => `${n} titol${n > 1 ? "i" : "o"}`, bibli_vide: "Ancora niente qui.", bibli_vide_d: "Ciò che arriva sul server compare qui.",
+  m_0: "Sereno", m_1: "Schiarite", m_3: "Coperto", m_45: "Nebbia", m_51: "Pioviggine", m_61: "Pioggia", m_71: "Neve", m_95: "Temporale" },
+"pt-BR": { nav_films: "Filmes", nav_series: "Séries", nav_musique: "Música", plus: "Mais", suivi: "Acompanhamento do servidor",
+  films_recents: "Filmes adicionados recentemente", series_recentes: "Séries adicionadas recentemente", albums_recents: "Álbuns adicionados recentemente", vos_applis: "Seus aplicativos",
+  lecture: "Assistir", reprendre_btn: "Continuar", ouvrir_jf: "No Jellyfin", a_la_une: "Em destaque", a_reprendre: "Continuar assistindo",
+  a_jellyfin: "Filmes, séries e TV ao vivo", a_navidrome: "Música e rádios", a_calibreweb: "Ler livros", a_invidious: "YouTube sem anúncios",
+  a_metube: "Baixar um vídeo ou o áudio dele", a_seerr: "Pedir um filme ou uma série", a_bindery: "Seguir um autor, achar um livro",
+  tri: "Ordenar", tri_recent: "Recentes", tri_titre: "A a Z", tri_annee: "Ano", tri_hasard: "Aleatório", tri_artiste: "Artista",
+  n_titres: n => `${n} título${n > 1 ? "s" : ""}`, bibli_vide: "Ainda não há nada aqui.", bibli_vide_d: "O que chega ao servidor aparece aqui.",
+  m_0: "Céu limpo", m_1: "Sol entre nuvens", m_3: "Nublado", m_45: "Neblina", m_51: "Garoa", m_61: "Chuva", m_71: "Neve", m_95: "Tempestade" }
+};
+for (const [k, v] of Object.entries(TXT_PLUS)) Object.assign(TXT[k], v);
 /* Langues proposées : celles des préréglages d'ArrMada (LANGUE). Un texte absent retombe sur l'anglais, puis le français. */
 const LANGUES = [["fr", "FR", "Français"], ["en", "EN", "English"], ["de", "DE", "Deutsch"], ["es", "ES", "Español"], ["it", "IT", "Italiano"], ["pt-BR", "PT", "Português (Brasil)"]];
 const langueNavigateur = () => { const n = (navigator.language || "fr").toLowerCase(); return n.startsWith("pt") ? "pt-BR" : (LANGUES.find(([k]) => n.startsWith(k)) || ["en"])[0]; };
@@ -314,28 +366,42 @@ async function api(chemin, corps) {
 
 /* ───────── état et coque ───────── */
 let me = null, vueActive = null, minuteurs = [];
-const ROUTES = [["accueil", "home", "nav_accueil"], ["decouvrir", "compass", "nav_decouvrir"], ["encours", "ship", "nav_encours"], ["calendrier", "calendar", "nav_calendrier"], ["reglages", "sliders", "nav_reglages"]];
-const ROUTE_RAIL_PLUS = ["etat", "pulse", "nav_etat"];
+/* Onglets : ce que la famille regarde et écoute. Le suivi du serveur (téléchargements, calendrier, état) reste à portée,
+   rangé dans le menu « Plus ». */
+const ROUTES = [["accueil", "home", "nav_accueil"], ["films", "film", "nav_films"], ["series", "tv", "nav_series"], ["musique", "music", "nav_musique"], ["decouvrir", "compass", "nav_decouvrir"]];
+const ROUTES_PLUS = [["encours", "ship", "nav_encours"], ["calendrier", "calendar", "nav_calendrier"], ["etat", "pulse", "nav_etat"]];
+const TITRES = Object.fromEntries([...ROUTES, ...ROUTES_PLUS, ["reglages", "", "nav_reglages"]].map(([r, , k]) => [r, k]));
 
 function theme(v) {
   const r = document.documentElement;
-  if (v === "clair") r.dataset.theme = "light"; else if (v === "sombre") r.dataset.theme = "dark"; else delete r.dataset.theme;
+  if (v === "clair") r.dataset.theme = "light"; else delete r.dataset.theme;   // sombre par défaut, comme l'accueil classique
 }
-function lien(route, ic, cle, rail) {
-  return h("a", { class: "nav" + (rail === "plus" ? " seulement-rail" : ""), href: "#/" + route, "data-route": route }, ico(ic), h("span", {}, t(cle)));
+function lien(route, ic, cle) {
+  return h("a", { class: "nav", href: "#/" + route, "data-route": route }, ico(ic), h("span", {}, t(cle)));
 }
 function coque() {
-  const rail = h("nav", { class: "rail", "aria-label": "Navigation" },
-    h("a", { class: "marque", href: "#/accueil" }, mark(), h("div", {}, h("b", {}, "Le Pont"), h("small", {}, me.navire || "ArrMada"))),
-    ROUTES.slice(0, 4).map(r => lien(...r)), lien(...ROUTE_RAIL_PLUS, "plus"), lien(...ROUTES[4]),
-    h("div", { class: "pied" }, me.classique || DEMO ? h("a", { href: "#/reglages", onclick: e => { e.preventDefault(); allerClassique(); } }, t("classique_lien")) : null));
   const nom = me.affiche || me.nom || t("invite");
+  const menu = h("div", { class: "menu", id: "menu-plus", hidden: true, role: "menu" },
+    h("small", { style: "padding:6px 12px 2px;color:var(--sourdine);font-size:12px;font-weight:600" }, t("suivi")),
+    ROUTES_PLUS.map(r => lien(...r)), h("hr"), lien("reglages", "sliders", "nav_reglages"),
+    me.classique || DEMO ? h("a", { href: "#/reglages", onclick: e => { e.preventDefault(); allerClassique(); } }, ico("external"), h("span", {}, t("classique_lien"))) : null);
+  const bouton = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-plus", onclick: e => { e.stopPropagation(); basculerMenu(); } },
+    h("span", {}, t("plus")), ico("more"));
+  const fermerMenu = () => { menu.hidden = true; bouton.setAttribute("aria-expanded", "false"); };
+  const basculerMenu = () => { menu.hidden = !menu.hidden; bouton.setAttribute("aria-expanded", String(!menu.hidden)); };
+  menu.addEventListener("click", e => { if (e.target.closest("a")) fermerMenu(); });
+  document.addEventListener("click", e => { if (!e.target.closest(".plus")) fermerMenu(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fermerMenu(); });
+  const logo = me.logo ? h("img", { src: me.logo, alt: "" }) : mark();
   const haut = h("header", { class: "haut" },
+    h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, "Le Pont"))),
+    h("nav", { class: "onglets", "aria-label": "Navigation" }, ROUTES.map(r => lien(...r))),
     h("form", { class: "recherche", role: "search", onsubmit: e => { e.preventDefault(); const q = $("#q").value.trim(); location.hash = "#/decouvrir" + (q ? "?q=" + encodeURIComponent(q) : ""); } },
       ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: t("chercher"), autocomplete: "off", enterkeyhint: "search" })),
-    h("div", { class: "profil" }, h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())));
+    h("div", { class: "plus" }, bouton, menu),
+    h("div", { class: "profil", title: nom }, h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())));
   const bas = h("nav", { class: "bas", "aria-label": "Navigation" }, ROUTES.map(r => lien(...r)));
-  $("#app").replaceChildren(h("div", { class: "cadre" }, rail, h("main", {}, haut, h("div", { id: "vue" })), bas));
+  $("#app").replaceChildren(haut, h("main", { id: "vue" }), bas);
 }
 function marquerNav(route) {
   document.querySelectorAll("a.nav").forEach(a => { if (a.dataset.route === route) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -354,8 +420,10 @@ async function naviguer() {
   const { route, q } = parseHash();
   const vue = VUES[route] || VUES.accueil;
   marquerNav(VUES[route] ? route : "accueil");
-  document.title = "Le Pont" + (route !== "accueil" && VUES[route] ? " : " + t(({ decouvrir: "nav_decouvrir", encours: "nav_encours", calendrier: "nav_calendrier", etat: "nav_etat", reglages: "nav_reglages" })[route]) : "");
+  const titre = me.navire || "Le Pont";
+  document.title = route !== "accueil" && TITRES[route] ? `${t(TITRES[route])} · ${titre}` : titre;
   const conteneur = $("#vue"); conteneur.replaceChildren(); window.scrollTo(0, 0);
+  conteneur.classList.toggle("avec-heros", route === "accueil" || !VUES[route]);
   if (q && $("#q")) $("#q").value = q;
   vueActive = route;
   try { await vue(conteneur, q); } catch (e) { conteneur.replaceChildren(erreur(e)); }
@@ -380,41 +448,96 @@ function feuille(contenu, onFermer) {
 /* ───────── vues ───────── */
 const VUES = {};
 
+/* — Accueil : ce qu'on regarde et écoute, et les applis de la maison. Rien sur le suivi du serveur (menu « Plus »). — */
+const METEO_ICONES = c => c === 0 ? "☀️" : c <= 2 ? "⛅" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 || (c >= 80 && c <= 82) ? "🌧️" : c <= 86 ? "❄️" : "⛈️";
+const METEO_CLE = c => c === 0 ? "m_0" : c <= 2 ? "m_1" : c === 3 ? "m_3" : c <= 48 ? "m_45" : c <= 57 ? "m_51" : c <= 67 || (c >= 80 && c <= 82) ? "m_61" : c <= 86 ? "m_71" : "m_95";
+function heros(it, reprise) {
+  const el = h("section", { class: "heros" });
+  if (it.fond) { const img = h("img", { src: it.fond, alt: "", decoding: "async" }); img.addEventListener("error", () => img.remove()); el.append(img); }
+  const p = it.progres > 0 && it.progres < 1 ? it.progres : 0;
+  el.append(h("div", { class: "texte" },
+    h("div", { class: "surtitre" }, reprise ? t("a_reprendre") : t("a_la_une")),
+    h("h1", {}, it.type === "episode" && it.sous ? it.sous.split(" · ")[0] : it.titre),
+    h("div", { class: "meta" }, it.type === "episode" ? [it.sous.split(" · ")[1], it.titre].filter(Boolean).join(" · ") : it.sous || ""),
+    it.resume ? h("p", { class: "resume" }, it.resume) : null,
+    p ? h("div", { class: "progres", role: "img", "aria-label": `${t("progression")} ${Math.round(p * 100)} %` }, h("i", { style: `width:${Math.round(p * 100)}%` })) : null,
+    h("div", { class: "actions" },
+      it.lien ? h("a", { class: "btn lire", href: it.lien }, ico("play"), p ? t("reprendre_btn") : t("lecture")) : null,
+      it.lien ? h("a", { class: "btn verre", href: it.lien }, ico("external"), t("ouvrir_jf")) : null)));
+  return el;
+}
+function bandeauInfos(sante) {
+  const ko = sante.filter(s => s.ok === false), m = me.meteo, infos = [];
+  if (m) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, METEO_ICONES(m.code)), h("span", {}, `${m.ville} : `, h("b", {}, `${m.t} °C`), `, ${t(METEO_CLE(m.code))}` + (m.min != null ? ` (${m.min}° / ${m.max}°)` : ""))));
+  infos.push(h("a", { class: "info", href: "#/etat" }, h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? t("pannes", ko.length) : t("tout_ok")));
+  return h("div", { class: "bandeau-infos" }, infos);
+}
+function blocApplis() {
+  const l = me.applis || [];
+  if (!l.length) return null;
+  return bloc(t("vos_applis"), null, h("div", { class: "applis" }, l.map(a => h("a", { class: "appli", href: a.lien },
+    a.icone ? h("img", { src: a.icone, alt: "" }) : h("span", { class: "sans-icone", "aria-hidden": "true" }, a.nom.slice(0, 1)),
+    h("b", {}, a.nom), h("span", {}, t(a.role))))));
+}
 VUES.accueil = async c => {
-  const heure = new Date().getHours();
-  const nom = me.affiche || me.nom;
-  const titre = h("h1", {}, (heure < 18 ? t("bonjour") : t("bonsoir")) + (nom ? ", " + nom : ""));
-  const etat = h("p", { class: "sous-titre" }, h("span", { class: "point" }), h("span", {}, "…"));
-  c.append(titre, etat);
-  const zone = h("div", {}, bloc(t("reprendre"), null, squelettes(6)), bloc(t("recents"), null, squelettes(8)));
-  c.append(zone);
+  const tete = h("section", { class: "heros" }, h("div", { class: "texte" }, h("div", { class: "squelette", style: "height:54px;width:min(420px,70vw);margin-bottom:14px" }), h("div", { class: "squelette", style: "height:44px;width:180px" })));
+  const infos = h("div"), zone = h("div", {}, bloc(t("reprendre"), null, squelettes(7)), bloc(t("films_recents"), null, squelettes(8)));
+  c.append(tete, infos, zone);
   const [home, sante] = await Promise.all([api("/api/home"), api("/api/health").catch(() => [])]);
-  const ko = sante.filter(s => s.ok === false);
-  etat.replaceChildren(h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? h("a", { href: "#/etat" }, t("pannes", ko.length)) : h("span", {}, t("tout_ok")));
-  const L = me.liens || {};
-  const parts = [];
-  const jf = home.jellyfin, tel = home.telechargements;
-  const enCours = tel && !tel.erreur && tel.actifs ? blocEnCours(tel) : null;
-  if (jf) {
-    if (jf.erreur) parts.push(bloc("Jellyfin", null, panne("Jellyfin", jf)), enCours);
-    else if (!jf.lie) parts.push(bloc("Jellyfin", null, h("div", { class: "vide" }, h("b", {}, t("sans_lien_t")), t("sans_lien", me.nom || "?"))), enCours);
-    else parts.push(
-      bloc(t("reprendre"), ouvrirAppli("Jellyfin", L.jellyfin), jf.reprise.length ? h("div", { class: "rang" }, jf.reprise.map(i => carte(i))) : h("div", { class: "vide" }, t("rien_reprendre"))),
-      enCours,
-      bloc(t("recents"), null, h("div", { class: "rang" }, jf.recents.map(i => carte(i)))));
-  } else parts.push(enCours);
+  infos.replaceWith(bandeauInfos(sante));
+  const L = me.liens || {}, parts = [];
+  const jf = home.jellyfin;
+  let une = null, reprise = false;
+  if (jf && !jf.erreur && jf.lie) {
+    une = jf.reprise.find(i => i.fond) || jf.reprise[0]; reprise = !!une;
+    if (!une) une = (jf.films || jf.recents || []).find(i => i.fond) || (jf.series || []).find(i => i.fond) || (jf.recents || [])[0];
+    if (jf.reprise.length) parts.push(bloc(t("reprendre"), ouvrirAppli("Jellyfin", L.jellyfin), h("div", { class: "rang" }, jf.reprise.map(i => carte(i)))));
+    const films = jf.films || (jf.recents || []).filter(i => i.type === "movie"), series = jf.series || (jf.recents || []).filter(i => i.type === "series");
+    if (films.length) parts.push(bloc(t("films_recents"), h("a", { href: "#/films" }, t("tout_voir")), h("div", { class: "rang" }, films.map(i => carte(i)))));
+    if (series.length) parts.push(bloc(t("series_recentes"), h("a", { href: "#/series" }, t("tout_voir")), h("div", { class: "rang" }, series.map(i => carte(i)))));
+  } else if (jf && jf.erreur) parts.push(bloc("Jellyfin", null, panne("Jellyfin", jf)));
+  else if (jf) parts.push(bloc("Jellyfin", null, h("div", { class: "vide" }, h("b", {}, t("sans_lien_t")), t("sans_lien", me.nom || "?"))));
   const mu = home.musique;
-  if (mu) parts.push(bloc(t("musique"), ouvrirAppli("Navidrome", L.navidrome), mu.erreur ? panne("Navidrome", mu) : h("div", { class: "rang carre" }, mu.map(a => carte({ ...a, type: "album" }, { carre: true })))));
-  const colonnes = [];
-  if (home.calendrier) colonnes.push(bloc(t("prochainement"), h("a", { href: "#/calendrier" }, t("tout_voir")), home.calendrier.erreur ? panne("Radarr, Sonarr", home.calendrier) : listeAgenda(home.calendrier.slice(0, 5), true)));
-  if (home.demandes) colonnes.push(bloc(t("demandes"), ouvrirAppli("Seerr", L.seerr), home.demandes.erreur ? panne("Seerr", home.demandes) : listeDemandes(home.demandes.slice(0, 5))));
-  if (colonnes.length) parts.push(h("div", { class: "deux" }, colonnes));
+  if (mu) parts.push(bloc(t("albums_recents"), mu.erreur ? null : h("a", { href: "#/musique" }, t("tout_voir")), mu.erreur ? panne("Navidrome", mu) : h("div", { class: "rang carre" }, mu.map(a => carte({ ...a, type: "album" }, { carre: true })))));
+  parts.push(blocApplis());
+  if (une) tete.replaceWith(heros(une, reprise));
+  else { const nom = me.affiche || me.nom; tete.replaceWith(h("section", { class: "heros", style: "min-height:220px" }, h("div", { class: "texte" }, h("div", { class: "surtitre" }, me.navire || "ArrMada"), h("h1", {}, (new Date().getHours() < 18 ? t("bonjour") : t("bonsoir")) + (nom ? ", " + nom : ""))))); }
   zone.replaceChildren(...parts.filter(Boolean));
 };
 
-function blocEnCours(tel) {
-  return bloc(t("en_cours_titre"), h("a", { href: "#/encours" }, t("tout_voir")), h("div", { class: "routes" }, tel.elements.map(e => ligneRoute(e).el)));
+/* — Films, séries, musique : la bibliothèque, triable, chargée par pages — */
+function vueBibliotheque(sorte) {
+  const tris = sorte === "albums" ? ["recent", "titre", "artiste", "hasard"] : ["recent", "titre", "annee", "hasard"];
+  const titre = { films: "nav_films", series: "nav_series", albums: "nav_musique" }[sorte];
+  return async c => {
+    let tri = localStorageGet("pont_tri_" + sorte) || "recent", debut = 0, total = 0;
+    if (!tris.includes(tri)) tri = "recent";
+    const grille = h("div", { class: "grille" + (sorte === "albums" ? " carre" : "") }), plus = h("p", { style: "text-align:center;margin-top:26px" }), compte = h("div", { class: "compte" });
+    const seg = h("div", { class: "segments", role: "radiogroup", "aria-label": t("tri") }, tris.map(k => h("button", { type: "button", role: "radio", "aria-checked": String(k === tri),
+      onclick: e => { tri = k; localStorageSet("pont_tri_" + sorte, k); seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); charger(0); } }, t("tri_" + k))));
+    const lien = { films: "jellyfin", series: "jellyfin", albums: "navidrome" }[sorte];
+    c.append(h("div", { class: "tete-page" }, h("div", {}, h("h1", {}, t(titre)), compte), h("div", { style: "display:flex;gap:12px;align-items:center;flex-wrap:wrap" }, seg, ouvrirAppli(lien === "jellyfin" ? "Jellyfin" : "Navidrome", (me.liens || {})[lien]))), grille, plus);
+    const charger = async d => {
+      debut = d;
+      if (!d) grille.replaceChildren(...Array.from({ length: 12 }, () => h("div", {}, h("div", { class: "squelette affiche" + (sorte === "albums" ? " carre" : "") }))));
+      const r = await api(`/api/${sorte}?tri=${tri}&debut=${d}`);
+      if (r.erreur) { grille.replaceChildren(h("div", { style: "grid-column:1/-1" }, panne(lien === "jellyfin" ? "Jellyfin" : "Navidrome", r))); plus.replaceChildren(); return; }
+      if (r.lie === false) { grille.replaceChildren(h("div", { class: "vide", style: "grid-column:1/-1" }, h("b", {}, t("sans_lien_t")), t("sans_lien", me.nom || "?"))); return; }
+      const cartes = r.elements.map(i => { const k = carte(sorte === "albums" ? { ...i, type: "album" } : i, { carre: sorte === "albums" }); if (i.vu) $(".affiche", k).append(h("span", { class: "vu", title: "✓" }, ico("check"))); return k; });
+      if (!d) grille.replaceChildren(...cartes); else grille.append(...cartes);
+      total = r.total ?? (r.elements.length === 60 ? debut + 61 : debut + r.elements.length);
+      if (r.total != null) compte.textContent = t("n_titres", r.total);
+      if (!d && !r.elements.length) grille.replaceChildren(h("div", { class: "vide", style: "grid-column:1/-1" }, h("b", {}, t("bibli_vide")), t("bibli_vide_d")));
+      const encore = r.elements.length === 60 && debut + 60 < total;
+      plus.replaceChildren(encore ? h("button", { class: "btn discret", onclick: e => { e.currentTarget.disabled = true; charger(debut + 60); } }, t("voir_plus")) : "");
+    };
+    await charger(0);
+  };
 }
+VUES.films = vueBibliotheque("films");
+VUES.series = vueBibliotheque("series");
+VUES.musique = vueBibliotheque("albums");
+
 function listeDemandes(l) {
   if (!l.length) return h("div", { class: "vide" }, t("rien_demande"));
   return h("ul", { class: "liste" }, l.map(d => h("li", {},
@@ -463,6 +586,10 @@ VUES.decouvrir = async (c, q) => {
   c.append(h("h1", {}, q ? `« ${q} »` : t("nav_decouvrir")), h("p", { class: "sous-titre" }, t("decouvrir_sous")),
     ...(!me.authentifie && !DEMO ? [h("div", { class: "alerte", style: "margin-bottom:20px" }, t("invite_note"))] : []), h("div", { class: "barre-outils" }, seg), grille, plus);
   await charger(1);
+  if (!q && (me.authentifie || DEMO) && (me.services || []).includes("seerr")) {
+    const d = await api("/api/requests").catch(() => null);
+    if (d && !d.erreur && d.length) c.append(h("div", { style: "margin-top:44px;max-width:760px" }, bloc(t("demandes"), ouvrirAppli("Seerr", (me.liens || {}).seerr), listeDemandes(d.slice(0, 8)))));
+  }
 };
 function carteDecouvrir(it) {
   const act = it.statut === "dispo" && it.lien ? h("a", { class: "btn petit", href: it.lien }, ico("play"), t("regarder"))
@@ -576,13 +703,13 @@ VUES.reglages = async c => {
   const pref = cookie("pont_ui") || "";
   const interfaceActuelle = pref === "classique" ? "classique" : "unifiee";
   const segs = (valeurs, actuel, quand) => { const g = h("div", { class: "segments", role: "radiogroup" }, valeurs.map(([k, l]) => h("button", { type: "button", role: "radio", title: (LANGUES.find(x => x[0] === k) || [])[2] || null, "aria-checked": String(k === actuel), onclick: e => { g.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); quand(k); } }, l))); return g; };
-  const themeActuel = localStorageGet("pont_theme") || "auto";
+  const themeActuel = localStorageGet("pont_theme") === "clair" ? "clair" : "sombre";
   const ligne = (q, d, ctrl) => h("div", { class: "ligne-reglage" }, h("div", { class: "q" }, h("b", {}, q), d ? h("span", {}, d) : null), ctrl);
   c.append(h("h1", {}, t("nav_reglages")), h("p", { class: "sous-titre" }, t("reglages_sous")),
     h("div", { class: "panneau" }, h("h2", {}, t("affichage")), h("p", {}, t("affichage_d")),
       ligne(t("interface"), null, segs([["unifiee", t("unifiee")], ["classique", t("classique")]], interfaceActuelle, k => { if (k === "classique") allerClassique(); else { setCookie("pont_ui", "unifie"); toast(t("fait")); } })),
       ligne(t("langue"), null, segs(LANGUES.map(([k, court]) => [k, court]), lang, k => { lang = k; localStorageSet("pont_lang", k); document.documentElement.lang = k; coque(); naviguer(); })),
-      ligne(t("theme"), null, segs([["auto", t("auto")], ["clair", t("clair")], ["sombre", t("sombre")]], themeActuel, k => { localStorageSet("pont_theme", k); theme(k); })),
+      ligne(t("theme"), null, segs([["sombre", t("sombre")], ["clair", t("clair")]], themeActuel, k => { localStorageSet("pont_theme", k); theme(k); })),
       me.admin ? ligne(t("defaut_serveur"), t("defaut_serveur_d"), h("div", { style: "display:flex;gap:12px;align-items:center" }, h("span", { class: "puce" }, me.mode === "classique" ? t("classique") : t("unifiee")), me.reglages ? h("a", { class: "btn petit discret", href: me.reglages }, ico("external"), t("modifier_serveur")) : null)) : null),
     h("div", { class: "panneau", id: "apps" }, h("h2", {}, t("apps")), h("p", {}, t("apps_d")), h("div", { class: "squelette", style: "height:120px" })),
     h("p", {}, h("a", { href: "#/etat" }, t("voir_etat"))));
@@ -604,7 +731,7 @@ async function demarrer() {
   if (p.get("ui") === "unifie" || p.get("ui") === "classique") { setCookie("pont_ui", p.get("ui")); history.replaceState(null, "", location.pathname + location.hash); }
   lang = localStorageGet("pont_lang") || langueNavigateur();
   if (!TXT[lang]) lang = "en";
-  theme(localStorageGet("pont_theme") || "auto");
+  theme(localStorageGet("pont_theme") || "sombre");
   try { me = await api("/api/me"); } catch (e) { $("#app").replaceChildren(h("main", {}, erreur(e))); return; }
   if (!localStorageGet("pont_lang") && me.langue && TXT[me.langue]) lang = me.langue;
   document.documentElement.lang = lang;

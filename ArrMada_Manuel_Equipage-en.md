@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Crew manual
 description: "Movies, shows, music, books: the user guide for the whole family"
-version: 10 December 2026 (v1.3.0)
+version: 10 December 2026 (v1.3.1)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -131,7 +131,7 @@ Open **http://jollyrogerNN.local**. You will find:
 
 ![The pirate-flag tab, on the left edge (here in Navidrome): one click brings you back home.](ArrMada_Documentation_images/bouton-accueil.png "The back-to-home button")
 
-**Le Pont (« The Bridge »): everything in one place.** The **Le Pont** card on the home page (or http://pont.jollyrogerNN.home) opens an interface that gathers it all: what you were watching and the latest arrivals, recent albums, your requests, a search to request a movie or a show in one tap (**Discover**), downloads **In progress**, the release **Calendar** and the **App status**. Nothing is replaced: the **Watch** button opens Jellyfin, and each app keeps its card. Light or dark, in six languages: it is all in its **Settings**. Prefer the cards? **Settings → Interface → Classic**, or the **Open the classic home page** link at the bottom of the menu: this choice only applies to this device.
+**Le Pont (« The Bridge »): everything in one place.** The **Le Pont** card on the home page (or http://pont.jollyrogerNN.home) opens a dark interface, streaming-platform style. At the top of the home page, a large poster offers to **Resume** the movie in progress; below come what you were watching, recently added movies, shows and albums, then **Your apps** (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr…). The **Movies**, **Shows** and **Music** tabs show the whole library, sorted as you like; **Discover** is for searching and requesting a movie or a show in one tap. Server tracking stays at hand in the **More** menu: **In progress**, **Calendar**, **App status**, **Settings**. Nothing is replaced: playback happens in Jellyfin or Navidrome, and each app keeps its card. Dark or light, in six languages: it is all in **Settings**. Prefer the cards? **Settings → Interface → Classic**, or **Open the classic home page** in the **More** menu: this choice only applies to this device.
 
 ## 3. Signing in
 
