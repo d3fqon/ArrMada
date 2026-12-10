@@ -98,6 +98,9 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
   {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte en ligne, profils, contrôle parental et TV en direct réglés d'office. Plex est propriétaire et demande un compte plex.tv ; l'accélération matérielle et la lecture hors de la maison sont payantes (Plex Pass). Jellyfin reste installé en coulisses (demandes, ménage du disque). À la première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
   {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Non : Navidrome seul (conseillé)"], ["complement", "Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic-Advanced à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : plus léger, plus moderne, paroles, découvertes et radios réglées d'office. Airsonic-Advanced (interface classique, podcasts) est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste installé en coulisses (découvertes, ménage du disque)."},
+  {"cle": "INTERFACE", "type": "choix", "label": "Interface de la famille : Le Pont (unifiée) ou une carte par appli (classique)", "choix": [["unifie", "Unifiée : Le Pont, un seul endroit pour tout (conseillé)"], ["classique", "Classique : l'accueil Homer, une carte par application"], ["sans", "Sans Le Pont (rien d'installé)"]], "aide": "Le Pont réunit films, séries, musique, demandes, téléchargements et agenda dans une interface moderne, par-dessus tes applis (qui ne sont ni modifiées ni remplacées). Chacun peut aussi basculer sur l'accueil classique depuis son appareil. Pas en version légère (Authentik est nécessaire)."},
+  {"cle": "PONT_TORRENT_KIND", "type": "choix", "label": "Client torrent lu par Le Pont", "choix": [["qbittorrent", "qBittorrent (installé par ArrMada)"], ["transmission", "Transmission (installé à part)"], ["deluge", "Deluge (installé à part)"]], "aide": "ArrMada n'installe que qBittorrent. Si tu utilises Transmission ou Deluge ailleurs, Le Pont sait afficher ses téléchargements : indique aussi son adresse ci-dessous.", "expert": true},
+  {"cle": "PONT_TORRENT_URL", "type": "texte", "label": "Adresse du client torrent (autre que qBittorrent)", "motif": "^(https?://[A-Za-z0-9._:-]{1,80}(/[A-Za-z0-9._/-]{0,60})?)?$", "exemple": "http://192.168.1.20:9091", "aide": "Seulement pour Transmission ou Deluge. Vide = qBittorrent d'ArrMada.", "expert": true},
   {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis."},
   {"cle": "INVIDIOUS_INSCRIPTIONS", "type": "bool", "label": "Inscriptions ouvertes sur Invidious (YouTube sans pub)", "aide": "Chacun peut s'y créer un compte pour ses abonnements. À décocher une fois les comptes de la famille créés."},
   {"cle": "PARTAGE_LIVRES", "type": "bool", "label": "Dossiers réseau « Livres » (déposer des livres) et « Bibliothèque » (les lire)", "aide": "Depuis un ordinateur : \\\\machine.local\\Livres (Windows) ou smb://machine.local/Livres (Mac, Linux), identifiant admin et le même mot de passe. Tout livre glissé dedans arrive seul dans la Bibliothèque de bord. « Bibliothèque », à la même adresse : tous les livres par genre puis auteur, en lecture seule."},
@@ -297,6 +300,9 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "LANGUE": {"label": "Language of the presets", "aide": "Chosen at installation, it sets the language of the movies and shows searched for, of subtitles, of metadata (Jellyfin, Seerr, Radarr), of the apps, and the starting selection (radios, YouTube channels, authors, free books, search sites). ArrMada's own pages follow the browser's language. Changing it later applies to the next movies and settings: those already there keep theirs.", "choix": {"fr": "Français: French audio, radios, authors and channels", "de": "Deutsch: German dub, original with subtitles as a fallback", "es": "Español: Spanish dub, original with subtitles as a fallback", "it": "Italiano: Italian dub, original with subtitles as a fallback", "pt-BR": "Português (Brasil): Brazilian dub, original with subtitles as a fallback", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
   "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free software, no online account, profiles, parental control and live TV set up for you. Plex is proprietary and needs a plex.tv account; hardware acceleration and playback away from home are paid (Plex Pass). Jellyfin stays installed behind the scenes (requests, disk clean-up). On the first visit to Plex: sign in to your plex.tv account and claim the server.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
   "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: lighter, more modern, lyrics, discoveries and radios set up for you. Airsonic-Advanced (classic interface, podcasts) is heavier (~400 MB) and evolves slowly. Navidrome stays installed behind the scenes (discoveries, disk clean-up).", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
+  "INTERFACE": {"label": "Family interface: The Bridge (unified) or one card per app (classic)", "aide": "The Bridge (Le Pont) brings movies, shows, music, requests, downloads and the calendar together in one modern interface on top of your apps, which are neither changed nor replaced. Everyone can also switch to the classic home page from their own device. Not in the light version (Authentik is required).", "choix": {"unifie": "Unified: The Bridge, everything in one place (recommended)", "classique": "Classic: the Homer home page, one card per application", "sans": "No Bridge (nothing installed)"}},
+  "PONT_TORRENT_KIND": {"label": "Torrent client read by The Bridge", "aide": "ArrMada only installs qBittorrent. If you run Transmission or Deluge elsewhere, The Bridge can show its downloads: also give its address below.", "choix": {"qbittorrent": "qBittorrent (installed by ArrMada)", "transmission": "Transmission (installed separately)", "deluge": "Deluge (installed separately)"}},
+  "PONT_TORRENT_URL": {"label": "Torrent client address (other than qBittorrent)", "aide": "Only for Transmission or Deluge. Empty = ArrMada's qBittorrent."},
   "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too."},
   "INVIDIOUS_INSCRIPTIONS": {"label": "Open sign-ups on Invidious (YouTube without ads)", "aide": "Anyone can create an account there for their subscriptions. Untick once the family accounts exist."},
   "PARTAGE_LIVRES": {"label": "Network folders « Livres » (drop books in) and « Bibliothèque » (read them)", "aide": "From a computer: \\\\machine.local\\Livres (Windows) or smb://machine.local/Livres (Mac, Linux), user admin and the same password. Any book dropped in arrives in the ship's library on its own. « Bibliothèque », at the same address: every book by genre then author, read-only."},
@@ -933,6 +939,16 @@ AIRSONIC="${AIRSONIC:-non}"
 [[ "$AIRSONIC" =~ ^(non|complement|remplace)$ ]] || AIRSONIC=non
 PLEX_ACTIF=false; [[ "$PLEX" != non && "$LIGHT" != true ]] && PLEX_ACTIF=true
 AIRSONIC_ACTIF=false; [[ "$AIRSONIC" != non && "$LIGHT" != true ]] && AIRSONIC_ACTIF=true
+# INTERFACE : Le Pont, interface unifiée par-dessus les applis (dossier pont/, posé à côté du script). unifie (défaut) |
+#   classique (Le Pont installé mais chacun est renvoyé vers l'accueil Homer, qui reste là dans tous les cas) | sans.
+#   Chaque appareil peut ensuite choisir (cookie), et l'accueil classique reste joignable en un clic. Pas en version
+#   légère : l'identité des membres vient d'Authentik. Aucune appli n'est modifiée : Le Pont ne fait que les interroger.
+# PONT_TORRENT_KIND / PONT_TORRENT_URL : client torrent lu par Le Pont (qbittorrent, transmission, deluge). ArrMada
+#   n'installe que qBittorrent ; les deux autres sont seulement LUS, s'ils tournent ailleurs (adresse à donner).
+INTERFACE="${INTERFACE:-unifie}"; [[ "$INTERFACE" =~ ^(unifie|classique|sans)$ ]] || INTERFACE=unifie
+PONT_TORRENT_KIND="${PONT_TORRENT_KIND:-qbittorrent}"; [[ "$PONT_TORRENT_KIND" =~ ^(qbittorrent|transmission|deluge)$ ]] || PONT_TORRENT_KIND=qbittorrent
+PONT_TORRENT_URL="${PONT_TORRENT_URL:-}"
+PONT_ACTIF=false; [[ "$INTERFACE" != sans && "$LIGHT" != true && -f "${SCRIPT_DIR}/pont/app.py" ]] && PONT_ACTIF=true
 
 # Page Homer : ville de la météo (Open-Meteo, sans compte ; vide = pas de météo).
 # Le logo (cassette et os croisés, blanc sur noir façon Jolly Roger) est dessiné dans le script (SVG, section 4) :
@@ -1396,6 +1412,7 @@ case "$WHISPER_MODELE" in
 esac
 WHISPER_CPUS=$(( _am_coeurs > 4 ? _am_coeurs - 2 : (_am_coeurs > 2 ? _am_coeurs - 1 : 1) ))   # des cœurs restent libres pour la lecture
 [[ "$PLEX" != non && "$PLEX_ACTIF" != true ]] && warn "Plex non installé : la version légère n'a pas assez de mémoire (Jellyfin reste là)."
+[[ "$INTERFACE" != sans && "$LIGHT" != true && "$PONT_ACTIF" != true ]] && warn "Le Pont non installé : dossier pont/ introuvable à côté du script (${SCRIPT_DIR})."
 [[ "$AIRSONIC" != non && "$AIRSONIC_ACTIF" != true ]] && warn "Airsonic-Advanced non installé : la version légère n'a pas assez de mémoire (Navidrome reste là)."
 # Partage et ratio : valeurs hors bornes ramenées aux valeurs par défaut ; cross-seed et autobrr (auto) seulement avec
 # au moins un tracker privé renseigné.
@@ -3278,7 +3295,15 @@ fi
 # 3. ARBORESCENCE & SECRETS
 ###############################################################################
 step "Création de l'arborescence ${BASE_DIR}..."
-mkdir -p "$BASE_DIR"/{plex,airsonic,whisper,bazarr,portainer,pihole/etc-pihole,pihole/etc-dnsmasq,homer,jellyfin/config,jellyfin/cache,navidrome,cwa,gluetun,qbittorrent/qBittorrent,sonarr,radarr,bindery/config,bindery/books,crossseed,autobrr,lidarr,prowlarr,uptimekuma,seerr,scripts,authentik/postgresql,authentik/redis,authentik/media,authentik/certs,invidious/db,audiomuse/db,appareils/app,appareils/demandes,reglages/demandes}
+mkdir -p "$BASE_DIR"/{pont/app,pont/data,plex,airsonic,whisper,bazarr,portainer,pihole/etc-pihole,pihole/etc-dnsmasq,homer,jellyfin/config,jellyfin/cache,navidrome,cwa,gluetun,qbittorrent/qBittorrent,sonarr,radarr,bindery/config,bindery/books,crossseed,autobrr,lidarr,prowlarr,uptimekuma,seerr,scripts,authentik/postgresql,authentik/redis,authentik/media,authentik/certs,invidious/db,audiomuse/db,appareils/app,appareils/demandes,reglages/demandes}
+# Le Pont (service pont-web) : interface unifiée par-dessus les applis. Ses fichiers (pont/app.py et pont/web/) sont posés
+# à côté du script, comme les manuels : copiés ici, montés en lecture seule dans un conteneur Python sans rien d'autre.
+if [[ "$PONT_ACTIF" == true ]]; then
+  rm -rf "${BASE_DIR}/pont/app"; mkdir -p "${BASE_DIR}/pont/app" "${BASE_DIR}/pont/data"
+  cp -R "${SCRIPT_DIR}/pont/app.py" "${SCRIPT_DIR}/pont/web" "${BASE_DIR}/pont/app/"
+  chmod -R u=rwX,go=rX "${BASE_DIR}/pont/app"
+  chown -R "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont"
+fi
 # Interface web du pare-feu des appareils (service appareils-web, voir la commande « appareils » en section 1).
 cat > "${BASE_DIR}/appareils/app/app.py" <<'APPWEB_EOF'
 # Interface web de la commande « appareils » (Projet_ArrMada_deploy-stack.sh). Aucun droit sur la machine : elle lit etat.json et
@@ -7437,6 +7462,7 @@ STICON
 # Les identifiants ne sont pas sur les cartes (texte cliquable = pas copiable) : voir le bandeau d'état.
 PW="${AUTHENTIK_BOOTSTRAP_PASSWORD}"
 HOMER_ITEMS=$(cat <<EOF
+Multimédia|pont-web|Le Pont|pont|fas fa-compass|${SCHEMA}://pont.${SSO_DOMAIN}|Tout en un|Films, séries, musique, demandes et téléchargements au même endroit.
 Multimédia|jellyfin|Jellyfin|jellyfin|fas fa-play-circle|${SCHEMA}://jellyfin.${SSO_DOMAIN}|Films et séries|Films, séries et TV en direct, comme un Netflix maison.
 Multimédia|plex|Plex|plex|fas fa-play-circle|${SCHEMA}://plex.${SSO_DOMAIN}/web|Films et séries|Films et séries avec Plex (compte plex.tv).
 Multimédia|navidrome|Navidrome|navidrome|fas fa-music|${SCHEMA}://navidrome.${SSO_DOMAIN}|Musique|Écouter de la musique, comme sur Spotify, et les radios en direct.
@@ -7473,6 +7499,7 @@ fi
 # Jellyfin (ou Navidrome) sur l'accueil ; celui-ci, toujours là en coulisses, passe dans l'Administration.
 [[ "$PLEX_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|plex\|' <<<"$HOMER_ITEMS")
 [[ "$AIRSONIC_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|airsonic\|' <<<"$HOMER_ITEMS")
+[[ "$PONT_ACTIF" == true ]] || HOMER_ITEMS=$(grep -vE '^[^|]*\|pont-web\|' <<<"$HOMER_ITEMS")
 if [[ "$PLEX_ACTIF" == true && "$PLEX" == remplace ]]; then
   HOMER_ITEMS=$(sed -E -e 's/^Multimédia\|jellyfin\|([^|]*\|[^|]*\|[^|]*\|[^|]*)\|Films et séries\|.*/Admin:Pilotage|jellyfin|\1|Moteur|Le moteur des films : demandes, ménage, TV en direct/' <<<"$HOMER_ITEMS")
 fi
@@ -7494,7 +7521,7 @@ fi
 # Le pare-feu les réserve, comme le reste, aux appareils de confiance (et à Tailscale).
 declare -A SECOURS_PORT=([jellyfin]=8096 [plex]=32400 [airsonic]=8118 [navidrome]=8102 [calibreweb]=8103 [invidious]=8104 [seerr]=8105 [metube]=8106
   [radarr]=8107 [sonarr]=8108 [lidarr]=8109 [bindery]=8110 [bazarr]=8111 [reglages]=8112 [appareils]=8113 [kuma]=8114
-  [portainer]=8115 [pihole]=8116 [prowlarr]=8117 [qbittorrent]=8080)
+  [portainer]=8115 [pihole]=8116 [prowlarr]=8117 [pont]=8120 [qbittorrent]=8080)
 # qBittorrent sur 8080 : il refuse une adresse dont le port n'est pas le sien (8080), et sa protection contre les
 # requêtes forgées (CSRF) exige que l'adresse du navigateur et celle qu'il reçoit soient les mêmes. Dans Traefik, ce
 # point d'entrée écoute sur 8119 (8080 y est déjà pris).
@@ -9867,6 +9894,30 @@ __LIGHT_APPAREILS__
     cpu_shares: 256
     networks: [media_net]
 
+  # [Pont-web] Le Pont (INTERFACE, voir CONFIG) : interface unifiée, retirée du compose si elle n'est pas choisie. Derrière
+  # [Pont-web] Authentik ; le jeton ajouté par Traefik prouve que le nom et le groupe viennent bien d'Authentik. Les clés
+  # [Pont-web] des applis restent dans pont/data/services.json (lu ici), jamais envoyées au navigateur.
+  pont-web:
+    image: docker.io/library/python:3.13-alpine
+    container_name: pont-web
+    restart: unless-stopped
+    command: ["python", "-I", "/app/app.py"]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.pont.rule: Host(`pont.${SSO_DOMAIN}`)
+      traefik.http.routers.pont.entrypoints: web
+      traefik.http.routers.pont.middlewares: authentik@docker,appareils-jeton@docker
+      traefik.http.routers.pont.service: pont
+      traefik.http.services.pont.loadbalancer.server.port: "8080"
+    environment:
+      APPAREILS_TOKEN: ${APPAREILS_TOKEN}
+    volumes:
+      - ./pont/app:/app:ro
+      - ./pont/data:/data:ro
+    read_only: true
+    cpu_shares: 128
+    networks: [media_net]
+
   traefik:
     image: docker.io/library/traefik:v3   # tag majeur : reste en v3.x (la syntaxe des règles/labels cassera en v4)
     container_name: traefik
@@ -9999,7 +10050,7 @@ sed -i "s|__TARGET_UID__|${TARGET_UID}|g" "${BASE_DIR}/docker-compose.yml"
 # les applis qui ont une adresse de secours, sauf les pages Réglages et Appareils, qui ont déjà le leur ; plus
 # AudioMuse) et lien du menu Jellyfin (.local : marche dans les deux modes, et dans les applis Jellyfin).
 if [[ "$BOUTON_ACCUEIL" == true ]]; then
-  PAVILLON_SITES=$( { printf '%s\n' "${!SECOURS_PORT[@]}" audiomuse; } | grep -vxE 'reglages|appareils|plex' | sort -u | paste -sd, -)
+  PAVILLON_SITES=$( { printf '%s\n' "${!SECOURS_PORT[@]}" audiomuse; } | grep -vxE 'reglages|appareils|plex|pont' | sort -u | paste -sd, -)
   sed -i -e "s|__PAVILLON_WEB__|,pavillon@docker|" -e "s|__PAVILLON_SITES__|${PAVILLON_SITES}|" \
     -e "s|__LIEN_ACCUEIL__|{\"name\": \"Accueil ArrMada\", \"icon\": \"sailing\", \"url\": \"http://${NODE_NAME}.local/\"}|" \
     "${BASE_DIR}/docker-compose.yml"
@@ -10015,8 +10066,8 @@ if [[ -d /dev/dri ]]; then
 else
   sed -i '/^__JELLYFIN_DRI__$/d; /^__PLEX_DRI__$/d' "${BASE_DIR}/docker-compose.yml"
 fi
-# Autres lecteurs (PLEX, AIRSONIC) : blocs retirés du compose s'ils ne sont pas choisis (données gardées sur le disque)
-for _lecteur in plex:PLEX_ACTIF airsonic:AIRSONIC_ACTIF; do
+# Autres lecteurs (PLEX, AIRSONIC) et Le Pont (INTERFACE) : blocs retirés du compose s'ils ne sont pas choisis (données gardées sur le disque)
+for _lecteur in plex:PLEX_ACTIF airsonic:AIRSONIC_ACTIF pont-web:PONT_ACTIF; do
   _n=${_lecteur%%:*}; _v=${_lecteur#*:}
   [[ "${!_v}" == true ]] && continue
   awk -v svc="$_n" -v tag="[${_n^}]" '/^[a-z]/{skip=0} /^  [a-z0-9-]+:[ ]*$/{n=$1; sub(/:$/,"",n); skip=(n==svc)} index($0, "  # " tag)==1{next} !skip' \
@@ -13894,7 +13945,7 @@ label() {
     pihole) echo "Pi-hole" ;;           authentik-server) echo "Authentik" ;; authentik-worker) echo "Authentik worker" ;;
     authentik-redis) echo "Redis" ;;    postgresql) echo "PostgreSQL" ;;      gluetun) echo "VPN (Gluetun)" ;;
     invidious-companion) echo "Invidious companion" ;;                     invidious-db) echo "PostgreSQL (Invidious)" ;;
-    appareils-web) echo "Appareils (web)" ;;
+    appareils-web) echo "Appareils (web)" ;;   pont-web) echo "Le Pont" ;;
     *) echo "${1^}" ;;
   esac
 }
@@ -14763,7 +14814,7 @@ empreinte_stack() {   # une ligne « sha256  fichier » par fichier lu par les c
            "${BASE_DIR}/pihole/etc-dnsmasq/10-sso-wildcard.conf" "${BASE_DIR}/jellyfin/lien-accueil.sh" "${BASE_DIR}/authentik/bootstrap.yaml"; do
     [[ -f "$f" ]] && sha256sum "$f"
   done
-  find "${BASE_DIR}/appareils/app" "${BASE_DIR}/traefik/plugins-local" -type f ! -path '*/__pycache__/*' ! -name '*.pyc' -print0 2>/dev/null \
+  find "${BASE_DIR}/appareils/app" "${BASE_DIR}/pont/app" "${BASE_DIR}/traefik/plugins-local" -type f ! -path '*/__pycache__/*' ! -name '*.pyc' -print0 2>/dev/null \
     | sort -z | xargs -0r sha256sum   # sans les caches Python, recréés à chaque démarrage (faux « modifié »)
   return 0
 }
@@ -15966,6 +16017,40 @@ navidrome_membres() {
     fi
   done
   (( n )) && log "Navidrome : ${n} compte(s) de la famille créé(s) (identifiant = mot de passe = nom en minuscules, ex. profil1)."
+  return 0
+}
+
+navidrome_pont() {
+  # Compte « pont » de Navidrome, réservé au Pont (PONT_ACTIF) : pas administrateur, il ne sert qu'à lire les albums
+  # récents et les pochettes (API Subsonic, qui exige un compte). Mot de passe aléatoire, jamais celui d'ArrMada,
+  # gardé dans navidrome/.pont-mdp (droits 600) et relu par pont_ecrire_config. S'il a été perdu, le script le remet.
+  [[ "$PONT_ACTIF" == true ]] || return 0
+  local ip N t H users id pw f="${BASE_DIR}/navidrome/.pont-mdp"
+  ip=$(ct_ip navidrome) || ip=""
+  [[ -n "$ip" ]] || return 0
+  N="http://${ip}:4533"
+  t=$(netns_curl -sf -m 15 -X POST -H "Content-Type: application/json" -d "$(jq -n --arg p "$AUTHENTIK_BOOTSTRAP_PASSWORD" '{username:"admin",password:$p}')" \
+    "${N}/auth/login" 2>/dev/null | jq -r '.token // empty' 2>/dev/null) || t=""
+  [[ -n "$t" ]] || { warn "Navidrome : connexion admin impossible — compte du Pont non créé (relancer le script)."; return 0; }
+  H="x-nd-authorization: Bearer ${t}"
+  users=$(netns_curl -sf -m 15 -H "$H" "${N}/api/user") || users="[]"
+  id=$(jq -r '.[]? | select((.userName // "" | ascii_downcase) == "pont") | .id' <<<"$users")
+  pw=$(cat "$f" 2>/dev/null) || pw=""
+  if [[ -z "$id" ]]; then
+    pw=$(openssl rand -hex 16)
+    netns_curl -sf -m 15 -o /dev/null -X POST -H "$H" -H "Content-Type: application/json" \
+      -d "$(jq -n --arg p "$pw" '{userName:"pont", name:"Le Pont", password:$p, isAdmin:false}')" "${N}/api/user" \
+      || { warn "Navidrome : compte du Pont non créé."; return 0; }
+    log "Navidrome : compte « pont » créé (lecture seule, non administrateur)."
+  elif [[ -z "$pw" ]]; then   # compte déjà là mais mot de passe perdu : le remettre
+    pw=$(openssl rand -hex 16)
+    netns_curl -sf -m 15 -o /dev/null -X PUT -H "$H" -H "Content-Type: application/json" \
+      -d "$(jq -c --arg p "$pw" '. + {password:$p, changePassword:true}' <<<"$(netns_curl -sf -m 15 -H "$H" "${N}/api/user/${id}")")" "${N}/api/user/${id}" \
+      || { warn "Navidrome : mot de passe du compte du Pont non remis."; return 0; }
+  else
+    return 0
+  fi
+  ( umask 077; printf '%s\n' "$pw" > "$f" )
   return 0
 }
 
@@ -17907,6 +17992,7 @@ if [[ "$DL" == true ]]; then   # sans téléchargements : ni Seerr, ni *Arr à r
 fi
 navidrome_provision
 navidrome_membres
+navidrome_pont
 navidrome_radios
 audiomuse_provision
 navidrome_plugins
@@ -18989,6 +19075,46 @@ if [[ -n "$SHELLCHECK_PID" ]]; then
   fi
 fi
 
+# Le Pont : adresses (dans le réseau des conteneurs) et clés des applis, relues par lui à chaque changement du fichier.
+# Écrit tard, une fois les clés créées (Jellyfin, Seerr). Lisible par TARGET_USER seul : il contient des clés d'API.
+if [[ "$PONT_ACTIF" == true ]]; then
+  _seerr_cle=$(jq -r '.main.apiKey // empty' "${BASE_DIR}/seerr/settings.json" 2>/dev/null) || _seerr_cle=""
+  _pont_ndp=$(cat "${BASE_DIR}/navidrome/.pont-mdp" 2>/dev/null) || _pont_ndp=""
+  [[ -n "$_pont_ndp" ]] || warn "Le Pont : compte Navidrome « pont » absent, la musique n'apparaîtra pas (relancer le script)."
+  _pont_tor_url="${PONT_TORRENT_URL:-http://gluetun:8080}"; [[ "$PONT_TORRENT_KIND" == qbittorrent ]] && _pont_tor_url="http://gluetun:8080"
+  _pont_mode=$INTERFACE; _pont_lang=fr; [[ "$LANGUE" == en ]] && _pont_lang=en
+  _pont_svc=$(jq -n --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" --arg jk "$JELLYFIN_API_KEY" --arg sk "$_seerr_cle" \
+    --arg rk "$RADARR_API_KEY" --arg sok "$SONARR_API_KEY" --arg lk "$LIDARR_API_KEY" --arg pk "$PROWLARR_API_KEY" \
+    --arg ndp "$_pont_ndp" --arg tk "$PONT_TORRENT_KIND" --arg tu "$_pont_tor_url" \
+    --argjson dl "$([[ "$DL" == true ]] && echo true || echo false)" --argjson plex "$([[ "$PLEX_ACTIF" == true ]] && echo true || echo false)" \
+    --argjson airs "$([[ "$AIRSONIC_ACTIF" == true ]] && echo true || echo false)" '
+    def pub($n): "\($sch)://\($n).\($dom)";
+    {jellyfin: {url: "http://jellyfin:8096", key: $jk, public: pub("jellyfin")},
+     calibreweb: {url: "http://calibreweb:8083", public: pub("calibreweb")}}
+    + (if $ndp != "" then {navidrome: {url: "http://navidrome:4533", user: "pont", pass: $ndp, public: pub("navidrome")}} else {} end)
+    + (if $sk != "" and $dl then {seerr: {url: "http://seerr:5055", key: $sk, public: pub("seerr")}} else {} end)
+    + (if $dl then {radarr: {url: "http://radarr:7878", key: $rk, public: pub("radarr")},
+                    sonarr: {url: "http://sonarr:8989", key: $sok, public: pub("sonarr")},
+                    lidarr: {url: "http://lidarr:8686", key: $lk, public: pub("lidarr")},
+                    prowlarr: {url: "http://prowlarr:9696", key: $pk, public: pub("prowlarr")},
+                    torrent: {kind: $tk, url: $tu, public: pub("qbittorrent")}} else {} end)
+    + (if $plex then {plex: {public: (pub("plex") + "/web")}} else {} end)
+    + (if $airs then {airsonic: {public: pub("airsonic")}} else {} end)') || _pont_svc=""
+  if [[ -n "$_pont_svc" ]]; then
+    jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
+      --arg navire "$DISPLAY_NAME" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire,
+        url_classique: "\($sch)://\($dom)/", url_reglages: "\($sch)://reglages.\($dom)/", services: $services}' \
+      > "${BASE_DIR}/pont/data/services.json.tmp" \
+      && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \
+      && mv -f "${BASE_DIR}/pont/data/services.json.tmp" "${BASE_DIR}/pont/data/services.json" \
+      && log "Le Pont : configuration écrite (${SCHEMA}://pont.${SSO_DOMAIN}, mode ${_pont_mode})." \
+      || warn "Le Pont : configuration non écrite."
+  else
+    warn "Le Pont : configuration non écrite (jq a échoué)."
+  fi
+  unset _seerr_cle _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang
+fi
+
 # Premier bilan de santé avec la stack en marche (carte « Santé du navire » de la page Réglages)
 systemctl start --no-block arrmada-bilan.service 2>/dev/null || true
 
@@ -19028,6 +19154,7 @@ ${OL}  laisse le navigateur l'enregistrer. Ne fonctionne que si tes
   Portainer     : ${SCHEMA}://portainer.${SSO_DOMAIN}
   Pi-hole       : ${SCHEMA}://pihole.${SSO_DOMAIN}/admin/
   Appareils     : ${SCHEMA}://appareils.${SSO_DOMAIN}   (qui peut utiliser le serveur ; objets connectés bloqués)
+$( [[ "$PONT_ACTIF" == true ]] && echo "  Le Pont       : ${SCHEMA}://pont.${SSO_DOMAIN}   (interface unifiée ; mode ${INTERFACE}, à changer dans Réglages)" || echo "@@-@@" )
   Réglages      : ${SCHEMA}://reglages.${SSO_DOMAIN}   (modes et options en ligne, sans toucher au script)
 ${XL}  Uptime Kuma   : ${SCHEMA}://kuma.${SSO_DOMAIN}
   Jellyfin      : ${SCHEMA}://jellyfin.${SSO_DOMAIN}   (hors SSO ; ton profil puis « Se connecter », mot de passe vide)

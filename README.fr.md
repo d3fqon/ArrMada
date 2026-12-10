@@ -11,6 +11,8 @@
   <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i>
 </p>
 
+> 🧭 **Nouveau : Le Pont**, une interface unifiée optionnelle par-dessus les applications (films, musique, demandes, téléchargements au même endroit), avec retour possible à l'accueil classique. Voir [`pont/README.md`](pont/README.md).
+
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Télécharger la dernière version</b></a> ·
   <a href="ArrMada_Manuel_Equipage.md">Manuel de l'équipage</a> ·
