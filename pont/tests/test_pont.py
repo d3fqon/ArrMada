@@ -1,0 +1,502 @@
+# Tests du Pont : de FAUX Jellyfin, Seerr, Radarr, Navidrome, qBittorrent, Transmission et Deluge (serveurs locaux minimaux)
+# vérifient que chaque adaptateur parle bien l'API de l'appli et que les règles de sécurité tiennent.
+#   python3 -I -m unittest discover -s pont/tests -v
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+os.environ["APPAREILS_TOKEN"] = "jeton-de-test"
+
+APP = None            # module app, chargé une fois les faux serveurs lancés
+HASH = "a" * 40
+JF_USER = "b" * 32
+ENREG = []            # appels reçus par les faux serveurs : (service, méthode, chemin, en-têtes utiles, corps)
+
+
+def faux(handler_fn):
+    class Hd(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def rep(self, obj, code=200, ctype="application/json", extra=None):
+            corps = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(corps)))
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(corps)
+
+        def corps(self):
+            n = int(self.headers.get("Content-Length", "0"))
+            return self.rfile.read(n).decode() if n else ""
+
+        def do_GET(self):
+            handler_fn(self, "GET", self.path, "")
+
+        def do_POST(self):
+            handler_fn(self, "POST", self.path, self.corps())
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Hd)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_address[1]}"
+
+
+def f_jellyfin(h, m, p, b):
+    ENREG.append(("jf", m, p, h.headers.get("Authorization"), b))
+    if p == "/health":
+        return h.rep(b"Healthy", ctype="text/plain")
+    if p == "/Users":
+        return h.rep([{"Id": JF_USER, "Name": "Alice", "Policy": {"IsDisabled": False}},
+                      {"Id": "c" * 32, "Name": "Enfant", "Policy": {"IsDisabled": False}}])
+    if p.startswith(f"/Users/{JF_USER}/Items/Resume"):
+        return h.rep({"Items": [{"Id": "d" * 32, "Name": "Pilote", "Type": "Episode", "SeriesName": "Bref", "SeriesId": "e" * 32,
+                                 "ParentIndexNumber": 1, "IndexNumber": 2, "UserData": {"PlayedPercentage": 42.5}}]})
+    if p.startswith(f"/Users/{JF_USER}/Items/Latest"):
+        return h.rep([{"Id": "f" * 32, "Name": "Le Voyage", "Type": "Movie", "ProductionYear": 2001}])
+    if p.startswith("/Items/") and "/Images/Primary" in p:
+        return h.rep(b"\xff\xd8\xff-jpeg", ctype="image/jpeg")
+    h.rep({}, 404)
+
+
+def f_seerr(h, m, p, b):
+    ENREG.append(("sr", m, p, h.headers.get("X-Api-User"), b))
+    if p.startswith("/api/v1/status"):
+        return h.rep({"version": "x"})
+    if p.startswith("/api/v1/discover/trending") or p.startswith("/api/v1/search"):
+        return h.rep({"totalPages": 3, "results": [
+            {"id": 603, "mediaType": "movie", "title": "Matrix", "releaseDate": "1999-03-31", "voteAverage": 8.2, "posterPath": "/abcde.jpg",
+             "mediaInfo": {"status": 5, "mediaUrl": "http://jf/web/#/details?id=1"}},
+            {"id": 1399, "mediaType": "tv", "name": "GoT", "firstAirDate": "2011-04-17", "posterPath": "/fghij.jpg", "mediaInfo": {"status": 3}},
+            {"id": 9, "mediaType": "person", "name": "Quelqu'un"}]})
+    if p.startswith("/api/v1/user"):
+        return h.rep({"results": [{"id": 7, "username": "alice", "jellyfinUsername": "Alice"}, {"id": 1, "username": "admin"}]})
+    if p == "/api/v1/request" and m == "POST":
+        return h.rep({"id": 55})
+    if p.startswith("/api/v1/request"):
+        return h.rep({"results": [
+            {"id": 1, "status": 2, "createdAt": "2026-12-01T10:00:00Z", "requestedBy": {"id": 7, "displayName": "Alice"},
+             "media": {"mediaType": "movie", "tmdbId": 603, "status": 3}},
+            {"id": 2, "status": 1, "createdAt": "2026-12-02T10:00:00Z", "requestedBy": {"id": 99, "displayName": "Autre"},
+             "media": {"mediaType": "movie", "tmdbId": 11, "status": 1}}]})
+    if p.startswith("/api/v1/movie/") or p.startswith("/api/v1/tv/"):
+        return h.rep({"title": "Matrix", "posterPath": "/abcde.jpg"})
+    h.rep({}, 404)
+
+
+def f_radarr(h, m, p, b):
+    ENREG.append(("radarr", m, p, h.headers.get("X-Api-Key"), b))
+    if p == "/ping":
+        return h.rep({"status": "OK"})
+    if p.startswith("/api/v3/queue"):
+        return h.rep({"records": [{"downloadId": HASH.upper(), "movie": {"title": "Le Voyage"}, "trackedDownloadState": "downloading",
+                                   "trackedDownloadStatus": "ok"}]})
+    if p.startswith("/api/v3/calendar"):
+        import datetime as d
+        demain = (d.date.today() + d.timedelta(days=1)).isoformat()
+        return h.rep([{"title": "Sortie", "digitalRelease": demain + "T00:00:00Z", "hasFile": False}])
+    h.rep({}, 404)
+
+
+def f_navidrome(h, m, p, b):
+    if p.startswith("/rest/ping.view"):
+        return h.rep({"subsonic-response": {"status": "ok"}})
+    if p.startswith("/rest/getAlbumList2"):
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(p).query)
+        ENREG.append(("nd", "GET", p, q.get("u", [""])[0], q.get("t", [""])[0] + "/" + q.get("s", [""])[0]))
+        return h.rep({"subsonic-response": {"status": "ok", "albumList2": {"album": [
+            {"id": "al-1", "name": "Powerslave", "artist": "Iron Maiden", "year": 1984, "coverArt": "al-1"}]}}})
+    if p.startswith("/rest/getCoverArt"):
+        return h.rep(b"\x89PNG-fake", ctype="image/png")
+    h.rep({}, 404)
+
+
+QB = {"stopped": []}
+
+
+def f_qbit(h, m, p, b):
+    ENREG.append(("qb", m, p, "", b))
+    if p == "/api/v2/app/version":
+        return h.rep(b"v5.0.0", ctype="text/plain")
+    if p == "/api/v2/torrents/info":
+        return h.rep([{"hash": HASH, "name": "Le.Voyage.2001", "state": "downloading", "progress": 0.5, "size": 4_000_000_000,
+                       "dlspeed": 3_000_000, "upspeed": 100, "eta": 600, "category": "radarr"},
+                      {"hash": "9" * 40, "name": "Vieux", "state": "stoppedUP", "progress": 1, "size": 10, "dlspeed": 0, "upspeed": 0,
+                       "eta": 8640000, "category": ""}])
+    if p == "/api/v2/torrents/stop":
+        QB["stopped"].append(b)
+        return h.rep(b"", ctype="text/plain")
+    if p == "/api/v2/torrents/resume":
+        QB["resumed"] = b
+        return h.rep(b"", ctype="text/plain")
+    h.rep({}, 404)
+
+
+TR = {"sid": "SESSION-1", "stopped": None}
+
+
+def f_transmission(h, m, p, b):
+    if h.headers.get("X-Transmission-Session-Id") != TR["sid"]:
+        return h.rep(b"", 409, "text/plain", {"X-Transmission-Session-Id": TR["sid"]})
+    req = json.loads(b or "{}")
+    if req.get("method") == "torrent-get":
+        return h.rep({"result": "success", "arguments": {"torrents": [
+            {"id": 1, "hashString": "1" * 40, "name": "Debian", "status": 4, "percentDone": 0.25, "totalSize": 100, "rateDownload": 0,
+             "rateUpload": 0, "eta": -1, "labels": ["linux"], "error": 0}]}})
+    if req.get("method") == "torrent-stop":
+        TR["stopped"] = req["arguments"]
+        return h.rep({"result": "success", "arguments": {}})
+    if req.get("method") == "session-get":
+        return h.rep({"result": "success", "arguments": {"version": "4.0.6"}})
+    h.rep({"result": "erreur"})
+
+
+DL = {"logged": False}
+
+
+def f_deluge(h, m, p, b):
+    req = json.loads(b or "{}")
+    meth = req.get("method")
+    if meth == "auth.login":
+        DL["logged"] = req["params"] == ["secret"]
+        return h.rep({"result": DL["logged"], "error": None, "id": req["id"]}, extra={"Set-Cookie": "_session_id=abc; Path=/"})
+    if not DL["logged"] or "_session_id=abc" not in (h.headers.get("Cookie") or ""):
+        return h.rep({"result": None, "error": {"message": "Not authenticated", "code": 1}, "id": req["id"]})
+    if meth == "web.get_hosts":
+        return h.rep({"result": [["hostid", "127.0.0.1", 58846, "localclient"]], "error": None, "id": req["id"]})
+    if meth == "web.connected":
+        return h.rep({"result": True, "error": None, "id": req["id"]})
+    if meth == "web.update_ui":
+        return h.rep({"result": {"torrents": {"2" * 40: {"name": "Ubuntu", "state": "Downloading", "progress": 12.5, "total_size": 1000,
+                                                         "download_payload_rate": 500, "upload_payload_rate": 0, "eta": 90, "label": "linux"}}},
+                      "error": None, "id": req["id"]})
+    if meth == "core.pause_torrent":
+        DL["paused"] = req["params"]
+        return h.rep({"result": None, "error": None, "id": req["id"]})
+    h.rep({"result": None, "error": {"message": "?"}, "id": req["id"]})
+
+
+def requete(base, chemin, methode="GET", corps=None, identite=None, extra=None):
+    h = {"Accept": "application/json"}
+    if identite:
+        h.update({"X-Appareils-Token": "jeton-de-test", "X-authentik-username": identite[0],
+                  "X-authentik-groups": "authentik Admins|autre" if identite[1] else "autre"})
+    h.update(extra or {})
+    data = None
+    if corps is not None:
+        data, h["Content-Type"] = json.dumps(corps).encode(), "application/json"
+    req = urllib.request.Request(base + chemin, data=data, method=methode, headers=h)
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=10) as r:
+            c = r.read()
+            return r.status, (json.loads(c) if r.headers.get("Content-Type", "").startswith("application/json") else c), dict(r.headers)
+    except urllib.error.HTTPError as e:
+        c = e.read()
+        try:
+            c = json.loads(c)
+        except ValueError:
+            pass
+        return e.code, c, dict(e.headers)
+
+
+class Base(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        global APP
+        cls.fakes = {n: faux(f) for n, f in (("jf", f_jellyfin), ("sr", f_seerr), ("radarr", f_radarr), ("nd", f_navidrome),
+                                              ("qb", f_qbit), ("tr", f_transmission), ("dl", f_deluge))}
+        u = {n: v[1] for n, v in cls.fakes.items()}
+        cls.cfg = {"mode": "unifie", "langue": "fr", "groupe_admin": "authentik Admins", "url_classique": "http://nav.local/",
+                   "url_reglages": "http://reglages.nav.home/", "services": {
+                       "jellyfin": {"url": u["jf"], "key": "CLE-JF", "public": "http://jellyfin.nav.home"},
+                       "seerr": {"url": u["sr"], "key": "CLE-SR", "public": "http://seerr.nav.home"},
+                       "radarr": {"url": u["radarr"], "key": "CLE-RADARR"},
+                       "navidrome": {"url": u["nd"], "user": "admin", "pass": "mdp", "public": "http://navidrome.nav.home"},
+                       "torrent": {"kind": "qbittorrent", "url": u["qb"]}}}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(cls.cfg, f)
+        os.environ["PONT_CONFIG"] = f.name
+        os.environ["PONT_PORT"] = "0"
+        import importlib
+        import app as m
+        APP = importlib.reload(m)
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), APP.H)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+
+    def setUp(self):
+        ENREG.clear()
+        APP._cache.clear()
+        APP._images.clear()
+
+    def avec_client(self, kind, url, **plus):
+        APP.CFG["services"]["torrent"] = {"kind": kind, "url": url, **plus}
+        APP._client = None
+        APP._cache.clear()
+
+
+ALICE = ("alice", False)
+ADMIN = ("admin", True)
+
+
+class TestIdentite(Base):
+    def test_sans_jeton_anonyme(self):
+        _, moi, _ = requete(self.base, "/api/me", extra={"X-authentik-username": "alice", "X-authentik-groups": "authentik Admins"})
+        self.assertFalse(moi["authentifie"])
+        self.assertFalse(moi["admin"])
+        self.assertEqual(moi["nom"], "")
+
+    def test_avec_jeton(self):
+        _, moi, _ = requete(self.base, "/api/me", identite=ADMIN)
+        self.assertTrue(moi["admin"])
+        self.assertEqual(moi["mode"], "unifie")
+        self.assertEqual(moi["classique"], "http://nav.local/")
+        self.assertNotIn("CLE-JF", json.dumps(moi))    # aucune clé ne sort jamais
+
+    def test_en_tetes_de_securite_et_page(self):
+        code, page, h = requete(self.base, "/")
+        self.assertIn(code, (200, 404))
+        self.assertIn("frame-ancestors 'none'", h["Content-Security-Policy"])
+
+
+class TestAccueil(Base):
+    def test_jellyfin_lie_par_le_nom(self):
+        _, r, _ = requete(self.base, "/api/home", identite=ALICE)
+        self.assertTrue(r["jellyfin"]["lie"])
+        reprise = r["jellyfin"]["reprise"][0]
+        self.assertEqual(reprise["sous"], "Bref · S01E02")
+        self.assertAlmostEqual(reprise["progres"], 0.425)
+        self.assertEqual(reprise["image"], f"/img/jellyfin/{'e' * 32}")      # affiche de la série
+        self.assertTrue(r["jellyfin"]["recents"][0]["lien"].startswith("http://jellyfin.nav.home/web/#/details?id="))
+
+    def test_compte_sans_equivalent_jellyfin_ne_voit_rien_de_personnel(self):
+        _, r, _ = requete(self.base, "/api/home", identite=("inconnu", False))
+        self.assertFalse(r["jellyfin"]["lie"])
+        self.assertEqual(r["jellyfin"]["recents"], [])
+        self.assertFalse(any("Latest" in e[2] for e in ENREG if e[0] == "jf"))
+
+    def test_une_appli_en_panne_ne_casse_pas_la_page(self):
+        s = APP.CFG["services"]["radarr"]["url"]
+        APP.CFG["services"]["radarr"]["url"] = "http://127.0.0.1:9"
+        try:
+            _, r, _ = requete(self.base, "/api/home", identite=ALICE)
+        finally:
+            APP.CFG["services"]["radarr"]["url"] = s
+        self.assertIn("erreur", r["calendrier"])
+        self.assertTrue(r["jellyfin"]["lie"])
+
+    def test_musique_signee_subsonic(self):
+        _, r, _ = requete(self.base, "/api/home", identite=ALICE)
+        self.assertEqual(r["musique"][0]["titre"], "Powerslave")
+        self.assertEqual(r["musique"][0]["image"], "/img/musique/al-1")
+        u, ts = [e for e in ENREG if e[0] == "nd"][0][3:]
+        import hashlib
+        t, s = ts.split("/")
+        self.assertEqual(u, "admin")
+        self.assertEqual(t, hashlib.md5(("mdp" + s).encode()).hexdigest())
+
+    def test_calendrier(self):
+        _, r, _ = requete(self.base, "/api/calendar", identite=ALICE)
+        self.assertEqual(r[0]["titre"], "Sortie")
+        self.assertEqual(r[0]["type"], "film")
+
+    def test_demandes_filtrees_par_utilisateur(self):
+        _, r, _ = requete(self.base, "/api/requests", identite=ALICE)
+        self.assertEqual([x["titre"] for x in r], ["Matrix"])
+        self.assertEqual(r[0]["etat"], "encours")
+        _, r, _ = requete(self.base, "/api/requests", identite=ADMIN)
+        self.assertEqual(r, [])   # « Mes demandes » pour tous, administrateur compris : seulement les siennes
+
+
+class TestDecouvrir(Base):
+    def test_resultats_et_statuts(self):
+        _, r, _ = requete(self.base, "/api/discover?q=matrix", identite=ALICE)
+        self.assertEqual([x["statut"] for x in r["resultats"]], ["dispo", "demande"])      # la « personne » est écartée
+        self.assertEqual(r["resultats"][0]["image"], "/img/tmdb/w342/abcde.jpg")
+        self.assertEqual(r["resultats"][0]["annee"], "1999")
+        self.assertTrue(any("/api/v1/search?query=matrix" in e[2] for e in ENREG))
+
+    def test_requete_encodee(self):
+        requete(self.base, "/api/discover?q=" + urllib.parse.quote("l'été & co"), identite=ALICE)
+        self.assertTrue(any("query=l%27%C3%A9t%C3%A9%20%26%20co" in e[2] for e in ENREG))
+
+    def test_demander_au_nom_de_l_utilisateur(self):
+        c, r, _ = requete(self.base, "/api/request", "POST", {"type": "movie", "id": 603}, ALICE, {"X-Pont": "1"})
+        self.assertEqual(c, 200)
+        envoi = [e for e in ENREG if e[0] == "sr" and e[1] == "POST"][0]
+        self.assertEqual(envoi[3], "7")                                  # X-Api-User = compte Seerr d'Alice
+        self.assertEqual(json.loads(envoi[4]), {"mediaType": "movie", "mediaId": 603})
+
+    def test_demander_une_serie(self):
+        requete(self.base, "/api/request", "POST", {"type": "tv", "id": 1399, "saisons": [1, 2]}, ALICE, {"X-Pont": "1"})
+        envoi = [e for e in ENREG if e[0] == "sr" and e[1] == "POST"][0]
+        self.assertEqual(json.loads(envoi[4])["seasons"], [1, 2])
+
+    def test_compte_non_lie_refuse(self):
+        c, r, _ = requete(self.base, "/api/request", "POST", {"type": "movie", "id": 603}, ("inconnu", False), {"X-Pont": "1"})
+        self.assertEqual((c, r["erreur"]), (409, "compte-non-lie"))
+        self.assertFalse([e for e in ENREG if e[1] == "POST"])
+
+    def test_csrf(self):
+        c, _, _ = requete(self.base, "/api/request", "POST", {"type": "movie", "id": 603}, ALICE)                       # sans X-Pont
+        self.assertEqual(c, 403)
+        c, _, _ = requete(self.base, "/api/request", "POST", {"type": "movie", "id": 603}, ALICE,
+                          {"X-Pont": "1", "Origin": "http://mechant.example"})
+        self.assertEqual(c, 403)
+        c, _, _ = requete(self.base, "/api/request", "POST", {"type": "movie", "id": 603}, None, {"X-Pont": "1"})       # anonyme
+        self.assertEqual(c, 401)
+
+    def test_entrees_invalides(self):
+        for corps in ({"type": "movie", "id": "603"}, {"type": "person", "id": 1}, {}):
+            c, _, _ = requete(self.base, "/api/request", "POST", corps, ALICE, {"X-Pont": "1"})
+            self.assertEqual(c, 400)
+
+
+class TestImages(Base):
+    def test_jellyfin_cle_cote_serveur(self):
+        c, corps, h = requete(self.base, f"/img/jellyfin/{'f' * 32}")
+        self.assertEqual((c, h["Content-Type"]), (200, "image/jpeg"))
+        self.assertTrue(any(e[3] == 'MediaBrowser Token="CLE-JF"' for e in ENREG))
+
+    def test_identifiants_non_conformes_refuses(self):
+        for ch in ("/img/jellyfin/../../etc/passwd", "/img/jellyfin/zz", "/img/tmdb/w9999/abcde.jpg", "/img/tmdb/w342/..%2Fx.jpg",
+                   "/img/musique/a%2Fb", "/img/inconnu/x"):
+            self.assertEqual(requete(self.base, ch)[0], 404, ch)
+
+    def test_pochette_musique(self):
+        c, _, h = requete(self.base, "/img/musique/al-1")
+        self.assertEqual((c, h["Content-Type"]), (200, "image/png"))
+
+
+class TestClientsTorrent(Base):
+    def verifier_liste(self, nom):
+        _, r, _ = requete(self.base, "/api/downloads", identite=ALICE)
+        self.assertEqual(r["client"], nom)
+        return r
+
+    def test_qbittorrent_et_liens_radarr(self):
+        self.avec_client("qbittorrent", self.cfg["services"]["torrent"]["url"])
+        r = self.verifier_liste("qBittorrent")
+        t = r["elements"][0]
+        self.assertEqual((t["etat"], t["progres"], t["eta"]), ("telechargement", 0.5, 600))
+        self.assertEqual(t["arr"]["libelle"], "Le Voyage")          # empreinte reliée à la file de Radarr (casse ignorée)
+        self.assertEqual(r["elements"][1]["etat"], "pause")
+        self.assertIsNone(r["elements"][1]["eta"])
+        self.assertEqual(r["bas"], 3_000_000)
+
+    def test_pause_reservee_aux_administrateurs(self):
+        self.avec_client("qbittorrent", self.cfg["services"]["torrent"]["url"])
+        c, _, _ = requete(self.base, "/api/downloads/pause", "POST", {"id": HASH}, ALICE, {"X-Pont": "1"})
+        self.assertEqual(c, 403)
+        c, _, _ = requete(self.base, "/api/downloads/pause", "POST", {"id": HASH}, ADMIN, {"X-Pont": "1"})
+        self.assertEqual(c, 200)
+        self.assertIn(f"hashes={HASH}", QB["stopped"][-1])
+        c, _, _ = requete(self.base, "/api/downloads/pause", "POST", {"id": "x; rm -rf"}, ADMIN, {"X-Pont": "1"})
+        self.assertEqual(c, 400)
+
+    def test_qbittorrent_ancien_nom_pause_en_repli(self):
+        # qBittorrent 4 n'a pas /stop : le Pont retombe sur /pause (le faux serveur répond 404 à /pause : on vérifie l'essai)
+        self.avec_client("qbittorrent", self.cfg["services"]["torrent"]["url"])
+        requete(self.base, "/api/downloads/reprise", "POST", {"id": HASH}, ADMIN, {"X-Pont": "1"})
+        self.assertTrue(any(e[2] == "/api/v2/torrents/resume" for e in ENREG) or any(e[2] == "/api/v2/torrents/start" for e in ENREG))
+
+    def test_transmission_poignee_de_session(self):
+        self.avec_client("transmission", self.fakes["tr"][1])
+        r = self.verifier_liste("Transmission")
+        t = r["elements"][0]
+        self.assertEqual((t["nom"], t["etat"], t["progres"], t["categorie"]), ("Debian", "bloque", 0.25, "linux"))   # 0 octet/s = bloqué
+        self.assertIsNone(t["eta"])
+        c, _, _ = requete(self.base, "/api/downloads/pause", "POST", {"id": "1" * 40}, ADMIN, {"X-Pont": "1"})
+        self.assertEqual(c, 200)
+        self.assertEqual(TR["stopped"], {"ids": ["1" * 40]})
+
+    def test_deluge_session_et_pourcentage(self):
+        self.avec_client("deluge", self.fakes["dl"][1], **{"pass": "secret"})
+        r = self.verifier_liste("Deluge")
+        t = r["elements"][0]
+        self.assertEqual((t["nom"], t["etat"], t["progres"], t["eta"]), ("Ubuntu", "telechargement", 0.125, 90))
+        c, _, _ = requete(self.base, "/api/downloads/pause", "POST", {"id": "2" * 40}, ADMIN, {"X-Pont": "1"})
+        self.assertEqual(c, 200)
+        self.assertEqual(DL["paused"], [["2" * 40]])
+
+    def test_deluge_mauvais_mot_de_passe(self):
+        self.avec_client("deluge", self.fakes["dl"][1], **{"pass": "faux"})
+        _, r, _ = requete(self.base, "/api/downloads", identite=ALICE)
+        self.assertIn("erreur", r)
+
+
+class TestSanteEtCatalogue(Base):
+    def test_sante(self):
+        self.avec_client("qbittorrent", self.cfg["services"]["torrent"]["url"])
+        _, r, _ = requete(self.base, "/api/health", identite=ALICE)
+        par = {s["id"]: s for s in r}
+        self.assertTrue(par["jellyfin"]["ok"])
+        self.assertTrue(par["torrent"]["ok"])
+        self.assertEqual(par["torrent"]["nom"], "qBittorrent")
+
+    def test_catalogue_ne_promet_que_ce_qui_existe(self):
+        self.avec_client("transmission", self.fakes["tr"][1])
+        _, r, _ = requete(self.base, "/api/catalog", identite=ALICE)
+        dl = {c["id"]: c for cat in r if cat["id"] == "telechargement" for c in cat["choix"]}
+        self.assertEqual(dl["transmission"]["niveau"], "installe")
+        self.assertEqual(dl["qbittorrent"]["niveau"], "absent")
+        self.assertEqual(dl["deluge"]["niveau"], "pont")
+        self.assertEqual(dl["rtorrent"]["niveau"], "idee")
+        video = {c["id"]: c for cat in r if cat["id"] == "video" for c in cat["choix"]}
+        self.assertEqual((video["jellyfin"]["niveau"], video["plex"]["niveau"], video["emby"]["niveau"]), ("installe", "script", "idee"))
+
+
+class TestTitres(unittest.TestCase):
+    def test_nom_de_torrent_devient_un_titre(self):
+        cas = {
+            "Metropolis.1927.Restored.1080p.BluRay.x265-GRP": "Metropolis (1927)",
+            "Arsene.Lupin.1971.S01E05.FRENCH.720p": "Arsene Lupin · S01E05",
+            "The.Office.US.S03.COMPLETE.720p": "The Office US · S03",
+            "Blade.Runner.2049.2017.2160p.UHD.BluRay.x265": "Blade Runner 2049 (2017)",
+            "1917.2019.1080p.WEB-DL": "1917 (2019)",
+            "[YTS] Amelie (2001) [1080p]": "Amelie (2001)",
+            "Satie.Gnossiennes.FLAC": "Satie Gnossiennes",
+            "Film sans rien": "Film sans rien",
+        }
+        for brut, attendu in cas.items():
+            self.assertEqual(APP.titre_propre(brut), attendu, brut)
+
+    def test_api_donne_un_titre_sans_le_nom_brut(self):
+        self.assertEqual(APP.titre_propre(""), "")
+
+
+class TestStatiqueEtConfig(Base):
+    def test_polices_servies(self):
+        for nom in ("Bitter", "DMSans"):
+            st, corps, h = requete(self.base, f"/fonts/{nom}.woff2")
+            self.assertEqual(st, 200)
+            self.assertEqual(h.get("Content-Type"), "font/woff2")
+            self.assertGreater(len(corps), 1000)
+
+    def test_config_rechargee_quand_le_fichier_change(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            chemin = os.path.join(d, "services.json")
+            ancien = APP.CONFIG_PATH
+            APP.CONFIG_PATH = chemin
+            try:
+                c = APP.Config()
+                self.assertEqual(c.get("services"), {})          # fichier absent : rien, sans erreur
+                with open(chemin, "w") as f:
+                    json.dump({"mode": "classique", "services": {"radarr": {}}}, f)
+                self.assertEqual(c.get("mode"), "classique")     # écrit après le démarrage : relu
+                self.assertIn("radarr", c["services"])
+            finally:
+                APP.CONFIG_PATH = ancien
+
+
+if __name__ == "__main__":
+    unittest.main()

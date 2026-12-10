@@ -99,6 +99,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte en ligne, profils, contrôle parental et TV en direct réglés d'office. Plex est propriétaire et demande un compte plex.tv ; l'accélération matérielle et la lecture hors de la maison sont payantes (Plex Pass). Jellyfin reste installé en coulisses (demandes, ménage du disque). À la première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
   {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Non : Navidrome seul (conseillé)"], ["complement", "Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic-Advanced à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : plus léger, plus moderne, paroles, découvertes et radios réglées d'office. Airsonic-Advanced (interface classique, podcasts) est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste installé en coulisses (découvertes, ménage du disque)."},
   {"cle": "INTERFACE", "type": "choix", "label": "Interface de la famille : Le Pont (unifiée) ou une carte par appli (classique)", "choix": [["unifie", "Unifiée : Le Pont, un seul endroit pour tout (conseillé)"], ["classique", "Classique : l'accueil Homer, une carte par application"], ["sans", "Sans Le Pont (rien d'installé)"]], "aide": "Le Pont réunit films, séries, musique, demandes, téléchargements et agenda dans une interface moderne, par-dessus tes applis (qui ne sont ni modifiées ni remplacées). Chacun peut aussi basculer sur l'accueil classique depuis son appareil. Pas en version légère (Authentik est nécessaire)."},
+  {"cle": "THEME_CONNEXION", "type": "choix", "label": "Page de connexion : thème", "choix": [["navire", "Navire : carte au trésor (actuel)"], ["brume", "Brume : clair, doux, lanterne dorée"], ["lanterne", "Lanterne : sombre, verre fumé"], ["minuit", "Minuit : sombre, bleu nuit et violet doux"], ["braise", "Braise : sombre, charbon et orange braise"], ["foret", "Forêt : sombre, vert mousse et menthe"], ["oled", "OLED : noir profond, sans couleur"], ["epure", "Épure : sobre et neutre"]], "aide": "Aspect de la page où chacun saisit son nom et son mot de passe (Authentik). Le choix s'applique au prochain passage du script. Tant que tu n'as pas mis ta propre feuille de style dans Authentik, elle est remplacée par celle du thème ; Navire redonne l'aspect d'origine d'ArrMada."},
   {"cle": "PONT_TORRENT_KIND", "type": "choix", "label": "Client torrent lu par Le Pont", "choix": [["qbittorrent", "qBittorrent (installé par ArrMada)"], ["transmission", "Transmission (installé à part)"], ["deluge", "Deluge (installé à part)"]], "aide": "ArrMada n'installe que qBittorrent. Si tu utilises Transmission ou Deluge ailleurs, Le Pont sait afficher ses téléchargements : indique aussi son adresse ci-dessous.", "expert": true},
   {"cle": "PONT_TORRENT_URL", "type": "texte", "label": "Adresse du client torrent (autre que qBittorrent)", "motif": "^(https?://[A-Za-z0-9._:-]{1,80}(/[A-Za-z0-9._/-]{0,60})?)?$", "exemple": "http://192.168.1.20:9091", "aide": "Seulement pour Transmission ou Deluge. Vide = qBittorrent d'ArrMada.", "expert": true},
   {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis."},
@@ -301,6 +302,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free software, no online account, profiles, parental control and live TV set up for you. Plex is proprietary and needs a plex.tv account; hardware acceleration and playback away from home are paid (Plex Pass). Jellyfin stays installed behind the scenes (requests, disk clean-up). On the first visit to Plex: sign in to your plex.tv account and claim the server.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
   "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: lighter, more modern, lyrics, discoveries and radios set up for you. Airsonic-Advanced (classic interface, podcasts) is heavier (~400 MB) and evolves slowly. Navidrome stays installed behind the scenes (discoveries, disk clean-up).", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
   "INTERFACE": {"label": "Family interface: The Bridge (unified) or one card per app (classic)", "aide": "The Bridge (Le Pont) brings movies, shows, music, requests, downloads and the calendar together in one modern interface on top of your apps, which are neither changed nor replaced. Everyone can also switch to the classic home page from their own device. Not in the light version (Authentik is required).", "choix": {"unifie": "Unified: The Bridge, everything in one place (recommended)", "classique": "Classic: the Homer home page, one card per application", "sans": "No Bridge (nothing installed)"}},
+  "THEME_CONNEXION": {"label": "Sign-in page: theme", "aide": "Look of the page where everyone enters their name and password (Authentik). Applied the next time the script runs. Unless you added your own stylesheet in Authentik, it is replaced by the theme's; Ship brings back ArrMada's original look.", "choix": {"navire": "Ship: treasure map (current)", "brume": "Mist: light, soft, golden lantern", "lanterne": "Lantern: dark, smoked glass", "minuit": "Midnight: dark, night blue and soft violet", "braise": "Ember: dark, charcoal and ember orange", "foret": "Forest: dark, moss green and mint", "oled": "OLED: deep black, no color", "epure": "Clean: plain and neutral"}},
   "PONT_TORRENT_KIND": {"label": "Torrent client read by The Bridge", "aide": "ArrMada only installs qBittorrent. If you run Transmission or Deluge elsewhere, The Bridge can show its downloads: also give its address below.", "choix": {"qbittorrent": "qBittorrent (installed by ArrMada)", "transmission": "Transmission (installed separately)", "deluge": "Deluge (installed separately)"}},
   "PONT_TORRENT_URL": {"label": "Torrent client address (other than qBittorrent)", "aide": "Only for Transmission or Deluge. Empty = ArrMada's qBittorrent."},
   "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too."},
@@ -948,6 +950,10 @@ AIRSONIC_ACTIF=false; [[ "$AIRSONIC" != non && "$LIGHT" != true ]] && AIRSONIC_A
 INTERFACE="${INTERFACE:-unifie}"; [[ "$INTERFACE" =~ ^(unifie|classique|sans)$ ]] || INTERFACE=unifie
 PONT_TORRENT_KIND="${PONT_TORRENT_KIND:-qbittorrent}"; [[ "$PONT_TORRENT_KIND" =~ ^(qbittorrent|transmission|deluge)$ ]] || PONT_TORRENT_KIND=qbittorrent
 PONT_TORRENT_URL="${PONT_TORRENT_URL:-}"
+# THEME_CONNEXION : aspect de la page de connexion d'Authentik : navire (défaut, l'aspect d'ArrMada) | brume et epure (clairs) |
+#   lanterne, minuit, braise, foret, oled (sombres).
+#   Posé comme feuille de style de la marque d'Authentik (sa « Custom CSS »), seulement si tu n'y as pas mis la tienne.
+THEME_CONNEXION="${THEME_CONNEXION:-navire}"; [[ "$THEME_CONNEXION" =~ ^(navire|brume|lanterne|minuit|braise|foret|oled|epure)$ ]] || THEME_CONNEXION=navire
 PONT_ACTIF=false; [[ "$INTERFACE" != sans && "$LIGHT" != true && -f "${SCRIPT_DIR}/pont/app.py" ]] && PONT_ACTIF=true
 
 # Page Homer : ville de la météo (Open-Meteo, sans compte ; vide = pas de météo).
@@ -7402,7 +7408,8 @@ homer_logo() {
 # sans eux, l'onglet du navigateur n'a pas d'icône (404), le dossier assets étant remplacé par le nôtre.
 rm -f "${BASE_DIR}/scripts/.homer-logo-source" "${BASE_DIR}/homer/icons/logo.png"   # ancien logo téléchargé
 ecrire_logos "${BASE_DIR}/homer/icons"
-# Logo du bandeau choisi (HOMER_LOGO) ; favicon, icônes d'appli et page de connexion : toujours le logo fixe (logo.svg)
+# Logo du bandeau choisi (HOMER_LOGO) ; favicon et icônes d'appli : toujours le logo fixe (logo.svg). Page de connexion :
+# le pavillon animé (logo-anime.webp), voir authentik_provision_sso
 case "$HOMER_LOGO" in
   anime)     HOMER_LOGO_FILE="icons/logo-anime.webp" ;;
   anime-svg) HOMER_LOGO_FILE="icons/logo-anime.svg" ;;
@@ -9909,6 +9916,7 @@ __LIGHT_APPAREILS__
       traefik.http.routers.pont.middlewares: authentik@docker,appareils-jeton@docker
       traefik.http.routers.pont.service: pont
       traefik.http.services.pont.loadbalancer.server.port: "8080"
+__PONT_RACINE__
     environment:
       APPAREILS_TOKEN: ${APPAREILS_TOKEN}
     volumes:
@@ -10073,6 +10081,18 @@ for _lecteur in plex:PLEX_ACTIF airsonic:AIRSONIC_ACTIF pont-web:PONT_ACTIF; do
   awk -v svc="$_n" -v tag="[${_n^}]" '/^[a-z]/{skip=0} /^  [a-z0-9-]+:[ ]*$/{n=$1; sub(/:$/,"",n); skip=(n==svc)} index($0, "  # " tag)==1{next} !skip' \
     "${BASE_DIR}/docker-compose.yml" > "${BASE_DIR}/docker-compose.yml.tmp" && mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
 done
+# Le Pont à la place d'Homer sur l'adresse nue (http://<domaine>/), seulement en mode « unifie ». Homer reste la route par
+# défaut de Traefik (priorité 1) : il garde http://<IP du serveur>/ et http://<nom>.local/, qui ne sont pas ce domaine.
+if [[ "$PONT_ACTIF" == true && "$INTERFACE" == unifie ]]; then
+  PONT_RACINE_LABELS="      traefik.http.routers.pont-racine.rule: Host(\`${SSO_DOMAIN}\`)
+      traefik.http.routers.pont-racine.priority: \"10\"
+      traefik.http.routers.pont-racine.entrypoints: web
+      traefik.http.routers.pont-racine.middlewares: authentik@docker,appareils-jeton@docker
+      traefik.http.routers.pont-racine.service: pont" awk '$0 == "__PONT_RACINE__" { print ENVIRON["PONT_RACINE_LABELS"]; next } { print }' \
+    "${BASE_DIR}/docker-compose.yml" > "${BASE_DIR}/docker-compose.yml.tmp" && mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
+else
+  sed -i '/^__PONT_RACINE__$/d' "${BASE_DIR}/docker-compose.yml"
+fi
 # Plex : réglages de départ, posés une seule fois (ensuite, ceux de Plex font foi ; il complète lui-même le fichier).
 #   - accès sans compte depuis la maison et le réseau des conteneurs, le temps de « revendiquer » le serveur à la
 #     première visite : arrmada-plex le referme dès que le serveur est relié à un compte plex.tv ;
@@ -18045,6 +18065,232 @@ authentik_admin_account() {
   return 0
 }
 
+authentik_theme_css() {   # $1 = navire|brume|lanterne|minuit|braise|foret|oled|epure : feuille de style de la page de connexion (marque d'Authentik)
+  case "$1" in
+    brume) cat <<'THEME_EOF'
+/* ArrMada-theme:brume : clair, brume marine et lanterne */
+html, body, :host { --ak-accent: #b4690a; }
+body {
+  background: radial-gradient(1100px 520px at 12% -5%, #fbfdfd 0%, rgba(251,253,253,0) 62%),
+              radial-gradient(900px 520px at 100% 100%, #f3d9ac 0%, rgba(243,217,172,0) 58%),
+              linear-gradient(165deg, #e8eeee 0%, #cfdede 100%) fixed !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: rgba(250, 253, 253, 0.94) !important;
+  --ak-c-login__main--Color: #0e2b33 !important;
+  --ak-c-login__main--BoxShadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 24px 60px -24px rgba(14,43,51,.35), 0 2px 8px rgba(14,43,51,.08) !important;
+  --pf-global--Color--100: #0e2b33; --pf-global--Color--200: #3d5b63; --pf-global--Color--300: #5f7a80;
+  --pf-global--BackgroundColor--100: #ffffff; --pf-global--BackgroundColor--200: #eef4f4;
+  --pf-global--BorderColor--100: #c4d4d6; --pf-global--BorderColor--200: #d8e4e5;
+  --pf-global--primary-color--100: #d98a1e; --pf-global--primary-color--200: #b4690a;
+  --pf-global--active-color--100: #b4690a; --pf-global--link--Color: #8a4f06; --pf-global--link--Color--hover: #5f3503;
+  --pf-global--danger-color--100: #b5341f;
+  border-radius: 24px !important; overflow: hidden;
+  border: 1px solid rgba(196, 212, 214, .9);
+  backdrop-filter: blur(10px);
+}
+.pf-c-login__main-header { padding-bottom: 4px !important; }
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 72px !important; width: auto !important; }
+.pf-c-title, h1 { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif; letter-spacing: -.01em; font-weight: 600; }
+.pf-c-form-control { border-radius: 12px !important; min-height: 46px; background: #fff; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { --pf-c-form-control--focus--BorderBottomColor: #d98a1e; outline: 2px solid rgba(217,138,30,.45); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: #d98a1e !important; color: #0e2b33 !important; border-radius: 12px !important; min-height: 46px; font-weight: 650; border: 0 !important; box-shadow: 0 6px 16px -8px rgba(181,105,10,.7); }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: #c97a12 !important; }
+.pf-c-button.pf-m-secondary { border-radius: 12px !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #1d4350 !important; }
+THEME_EOF
+    ;;
+    lanterne) cat <<'THEME_EOF'
+/* ArrMada-theme:lanterne : sombre, verre fumé et lueur de lanterne */
+html, body, :host { --ak-accent: #f2ae48; }
+body {
+  background: radial-gradient(900px 480px at 50% -8%, rgba(242,174,72,.22) 0%, rgba(242,174,72,0) 62%),
+              radial-gradient(700px 500px at 0% 100%, rgba(40,110,120,.28) 0%, rgba(40,110,120,0) 60%),
+              #0a1b21 !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: rgba(15, 38, 46, 0.82) !important;
+  --ak-c-login__main--Color: #e8f1f1 !important;
+  --ak-c-login__main--BoxShadow: 0 0 0 1px rgba(242,174,72,.18), 0 30px 80px -30px rgba(0,0,0,.8), 0 0 60px -30px rgba(242,174,72,.45) !important;
+  --pf-global--Color--100: #e8f1f1; --pf-global--Color--200: #b4c9cc; --pf-global--Color--300: #8ca6aa;
+  --pf-global--BackgroundColor--100: #0f262e; --pf-global--BackgroundColor--200: #14333c;
+  --pf-global--BorderColor--100: #2d4f58; --pf-global--BorderColor--200: #22414a;
+  --pf-global--primary-color--100: #f2ae48; --pf-global--primary-color--200: #ffc56e;
+  --pf-global--active-color--100: #f2ae48; --pf-global--link--Color: #ffc56e; --pf-global--link--Color--hover: #ffe0a8;
+  --pf-global--danger-color--100: #ff7a66;
+  border-radius: 24px !important; overflow: hidden;
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+.pf-c-login__main-header { padding-bottom: 4px !important; }
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 72px !important; width: auto !important; }
+.pf-c-title, h1 { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif; letter-spacing: -.01em; font-weight: 600; color: #fff3dc; }
+.pf-c-form-control { border-radius: 12px !important; min-height: 46px; background: rgba(8, 24, 30, .7) !important; color: #e8f1f1 !important; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { outline: 2px solid rgba(242,174,72,.6); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: #f2ae48 !important; color: #1b1203 !important; border-radius: 12px !important; min-height: 46px; font-weight: 650; border: 0 !important; box-shadow: 0 8px 24px -10px rgba(242,174,72,.8); }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: #ffc56e !important; }
+.pf-c-button.pf-m-secondary { border-radius: 12px !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #b4c9cc !important; }
+THEME_EOF
+    ;;
+    minuit) cat <<'THEME_EOF'
+/* ArrMada-theme:minuit : sombre, bleu nuit et violet doux */
+html, body, :host { --ak-accent: #a99bff; }
+body {
+  background: radial-gradient(900px 520px at 80% -10%, rgba(120,100,255,.28) 0%, rgba(120,100,255,0) 60%), radial-gradient(700px 500px at 0% 100%, rgba(40,90,200,.25) 0%, rgba(40,90,200,0) 60%), #0b0d1f !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: rgba(20,22,48,.82) !important;
+  --ak-c-login__main--Color: #ecebff !important;
+  --ak-c-login__main--BoxShadow: 0 0 0 1px rgba(169,155,255,.2), 0 30px 80px -30px rgba(0,0,0,.85), 0 0 70px -34px rgba(120,100,255,.6) !important;
+  --pf-global--Color--100: #ecebff; --pf-global--Color--200: #b9b7e0; --pf-global--Color--300: #8e8bb8;
+  --pf-global--BackgroundColor--100: #14163a; --pf-global--BackgroundColor--200: #1b1e48;
+  --pf-global--BorderColor--100: #34386e; --pf-global--BorderColor--200: #272a58;
+  --pf-global--primary-color--100: #a99bff; --pf-global--primary-color--200: #c2b8ff;
+  --pf-global--active-color--100: #a99bff; --pf-global--link--Color: #c2b8ff; --pf-global--link--Color--hover: #e0daff;
+  --pf-global--danger-color--100: #ff7d8f;
+  border-radius: 24px !important; overflow: hidden;
+  backdrop-filter: blur(14px);
+}
+.pf-c-login__main-header { padding-bottom: 4px !important; }
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 72px !important; width: auto !important; }
+.pf-c-title, h1 {  font-weight: 650; letter-spacing: -.01em; color: #ffffff; }
+.pf-c-form-control { border-radius: 12px !important; min-height: 46px; background: rgba(10,12,34,.7) !important; color: #ecebff !important; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { outline: 2px solid rgba(169,155,255,.65); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: #a99bff !important; color: #12102b !important; border-radius: 12px !important; min-height: 46px; font-weight: 650; border: 0 !important; box-shadow: 0 8px 24px -10px rgba(169,155,255,.8); }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: #c2b8ff !important; }
+.pf-c-button.pf-m-secondary { border-radius: 12px !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #b9b7e0 !important; }
+THEME_EOF
+    ;;
+    braise) cat <<'THEME_EOF'
+/* ArrMada-theme:braise : sombre, charbon et braise orange */
+html, body, :host { --ak-accent: #ff8a3d; }
+body {
+  background: radial-gradient(900px 480px at 50% 115%, rgba(255,110,40,.32) 0%, rgba(255,110,40,0) 62%), radial-gradient(600px 400px at 100% 0%, rgba(190,50,30,.22) 0%, rgba(190,50,30,0) 60%), #140f0e !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: rgba(33,25,23,.86) !important;
+  --ak-c-login__main--Color: #f6ece6 !important;
+  --ak-c-login__main--BoxShadow: 0 0 0 1px rgba(255,138,61,.2), 0 30px 80px -30px rgba(0,0,0,.85), 0 0 60px -34px rgba(255,110,40,.6) !important;
+  --pf-global--Color--100: #f6ece6; --pf-global--Color--200: #cdb9ae; --pf-global--Color--300: #a08e84;
+  --pf-global--BackgroundColor--100: #2a201d; --pf-global--BackgroundColor--200: #332723;
+  --pf-global--BorderColor--100: #5a443b; --pf-global--BorderColor--200: #44332d;
+  --pf-global--primary-color--100: #ff8a3d; --pf-global--primary-color--200: #ffa566;
+  --pf-global--active-color--100: #ff8a3d; --pf-global--link--Color: #ffa566; --pf-global--link--Color--hover: #ffc79c;
+  --pf-global--danger-color--100: #ff7a66;
+  border-radius: 20px !important; overflow: hidden;
+}
+.pf-c-login__main-header { padding-bottom: 4px !important; }
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 72px !important; width: auto !important; }
+.pf-c-title, h1 { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-weight: 600; letter-spacing: -.01em; color: #fff1e4; }
+.pf-c-form-control { border-radius: 10px !important; min-height: 46px; background: rgba(20,15,14,.75) !important; color: #f6ece6 !important; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { outline: 2px solid rgba(255,138,61,.65); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: #ff8a3d !important; color: #1d0c02 !important; border-radius: 10px !important; min-height: 46px; font-weight: 650; border: 0 !important; box-shadow: 0 8px 22px -10px rgba(255,110,40,.8); }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: #ffa566 !important; }
+.pf-c-button.pf-m-secondary { border-radius: 10px !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #cdb9ae !important; }
+THEME_EOF
+    ;;
+    foret) cat <<'THEME_EOF'
+/* ArrMada-theme:foret : sombre, vert mousse et menthe */
+html, body, :host { --ak-accent: #5fd4a4; }
+body {
+  background: radial-gradient(900px 520px at 20% -10%, rgba(70,190,140,.24) 0%, rgba(70,190,140,0) 60%), radial-gradient(700px 480px at 100% 100%, rgba(40,100,70,.3) 0%, rgba(40,100,70,0) 60%), #0a1511 !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: rgba(16,32,26,.84) !important;
+  --ak-c-login__main--Color: #e8f5ee !important;
+  --ak-c-login__main--BoxShadow: 0 0 0 1px rgba(95,212,164,.18), 0 30px 80px -30px rgba(0,0,0,.85), 0 0 60px -34px rgba(95,212,164,.5) !important;
+  --pf-global--Color--100: #e8f5ee; --pf-global--Color--200: #b3cfc2; --pf-global--Color--300: #86a597;
+  --pf-global--BackgroundColor--100: #122820; --pf-global--BackgroundColor--200: #183329;
+  --pf-global--BorderColor--100: #2f5748; --pf-global--BorderColor--200: #24443a;
+  --pf-global--primary-color--100: #5fd4a4; --pf-global--primary-color--200: #86e6c0;
+  --pf-global--active-color--100: #5fd4a4; --pf-global--link--Color: #86e6c0; --pf-global--link--Color--hover: #b4f3da;
+  --pf-global--danger-color--100: #ff8a7a;
+  border-radius: 22px !important; overflow: hidden;
+  backdrop-filter: blur(12px);
+}
+.pf-c-login__main-header { padding-bottom: 4px !important; }
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 72px !important; width: auto !important; }
+.pf-c-title, h1 { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-weight: 600; letter-spacing: -.01em; color: #f2fff8; }
+.pf-c-form-control { border-radius: 12px !important; min-height: 46px; background: rgba(8,20,15,.72) !important; color: #e8f5ee !important; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { outline: 2px solid rgba(95,212,164,.6); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: #5fd4a4 !important; color: #04170f !important; border-radius: 12px !important; min-height: 46px; font-weight: 650; border: 0 !important; box-shadow: 0 8px 22px -10px rgba(95,212,164,.7); }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: #86e6c0 !important; }
+.pf-c-button.pf-m-secondary { border-radius: 12px !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #b3cfc2 !important; }
+THEME_EOF
+    ;;
+    oled) cat <<'THEME_EOF'
+/* ArrMada-theme:oled : noir profond, blanc cassé, sans couleur */
+html, body, :host { --ak-accent: #f2f2f2; }
+body {
+  background: #000000 !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: #0e0e0f !important;
+  --ak-c-login__main--Color: #f2f2f2 !important;
+  --ak-c-login__main--BoxShadow: 0 0 0 1px #2a2a2f, 0 30px 80px -30px rgba(255,255,255,.08) !important;
+  --pf-global--Color--100: #f2f2f2; --pf-global--Color--200: #b4b4b8; --pf-global--Color--300: #86868c;
+  --pf-global--BackgroundColor--100: #161618; --pf-global--BackgroundColor--200: #1d1d20;
+  --pf-global--BorderColor--100: #3a3a40; --pf-global--BorderColor--200: #2a2a2f;
+  --pf-global--primary-color--100: #f2f2f2; --pf-global--primary-color--200: #ffffff;
+  --pf-global--active-color--100: #f2f2f2; --pf-global--link--Color: #d8d8dc; --pf-global--link--Color--hover: #ffffff;
+  --pf-global--danger-color--100: #ff6b5e;
+  border-radius: 18px !important; overflow: hidden;
+}
+.pf-c-login__main-header { padding-bottom: 4px !important; }
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 72px !important; width: auto !important; }
+.pf-c-title, h1 {  font-weight: 650; letter-spacing: -.01em; color: #ffffff; }
+.pf-c-form-control { border-radius: 12px !important; min-height: 46px; background: #000000 !important; color: #f2f2f2 !important; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { outline: 2px solid rgba(255,255,255,.6); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: #f2f2f2 !important; color: #0a0a0a !important; border-radius: 12px !important; min-height: 46px; font-weight: 650; border: 0 !important; box-shadow: none; }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: #ffffff !important; }
+.pf-c-button.pf-m-secondary { border-radius: 12px !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #9a9aa0 !important; }
+THEME_EOF
+    ;;
+    epure) cat <<'THEME_EOF'
+/* ArrMada-theme:epure : sobre et neutre, une seule couleur d'accent */
+html, body, :host { --ak-accent: #2f5bea; }
+body { background: #f4f5f7 !important; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: #ffffff !important;
+  --ak-c-login__main--Color: #14161a !important;
+  --ak-c-login__main--BoxShadow: 0 1px 2px rgba(20,22,26,.06), 0 12px 32px -12px rgba(20,22,26,.18) !important;
+  --pf-global--Color--100: #14161a; --pf-global--Color--200: #4a505a; --pf-global--Color--300: #6b7280;
+  --pf-global--BackgroundColor--100: #ffffff; --pf-global--BackgroundColor--200: #f4f5f7;
+  --pf-global--BorderColor--100: #cfd4dc; --pf-global--BorderColor--200: #e3e6eb;
+  --pf-global--primary-color--100: #2f5bea; --pf-global--primary-color--200: #1f43c0;
+  --pf-global--active-color--100: #2f5bea; --pf-global--link--Color: #1f43c0; --pf-global--link--Color--hover: #14308a;
+  --pf-global--danger-color--100: #c0301f;
+  border-radius: 16px !important; overflow: hidden; border: 1px solid #e3e6eb;
+}
+.pf-c-login__main-header { padding-bottom: 4px !important; }
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 56px !important; width: auto !important; }
+.pf-c-title, h1 { font-weight: 650; letter-spacing: -.015em; }
+.pf-c-form-control { border-radius: 10px !important; min-height: 44px; background: #fff; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { outline: 2px solid rgba(47,91,234,.45); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: #2f5bea !important; color: #ffffff !important; border-radius: 10px !important; min-height: 44px; font-weight: 600; border: 0 !important; }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: #1f43c0 !important; }
+.pf-c-button.pf-m-secondary { border-radius: 10px !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #4a505a !important; }
+THEME_EOF
+    ;;
+    *) cat <<'THEME_EOF'
+/* ArrMada : logo carré du navire, en taille raisonnable */
+.pf-c-login__main-header .pf-c-brand, img.pf-c-brand, [part="branding"] img { max-height: 96px !important; width: auto !important; }
+THEME_EOF
+    ;;
+  esac
+}
+
 authentik_provision_sso() {
   wait_for_port 9100 "Authentik" 420 || { warn "Authentik indisponible — SSO non configuré, à faire à la main dans son UI."; return 0; }
   local AK="http://127.0.0.1:9100/api/v3"
@@ -18121,17 +18367,18 @@ authentik_provision_sso() {
   [[ -n "$brand_uuid" ]] && { curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" \
       -d "$(jq -n --arg t "$DISPLAY_NAME" '{branding_title:$t}')" "${AK}/core/brands/${brand_uuid}/" >/dev/null 2>&1 \
       || warn "Authentik: titre de la page de connexion non appliqué."; }
-  # Page de connexion aux couleurs du navire : logo d'ArrMada (servi par l'accueil) en taille raisonnable et titre
-  # « Bienvenue à bord ! ». Seulement tant que ce sont les réglages d'usine d'Authentik (ou les nôtres).
+  # Page de connexion aux couleurs du navire : logo d'ArrMada (servi par l'accueil), thème choisi (THEME_CONNEXION) et titre
+  # « Bienvenue à bord ! ». Seulement tant que ce sont les réglages d'usine d'Authentik (ou les nôtres : la feuille de
+  # style d'un thème contient « ArrMada » ; une feuille écrite à la main dans Authentik n'est jamais écrasée).
   if [[ -n "$brand_uuid" ]]; then
     local brand_cur
     brand_cur=$(curl -sf -H "$AUTH" "${AK}/core/brands/${brand_uuid}/" 2>/dev/null) || brand_cur=""
     if [[ -n "$brand_cur" ]] && jq -e '(.branding_logo | test("icon_left_brand|/assets/icons/logo")) and ((.branding_custom_css // "") == "" or ((.branding_custom_css // "") | contains("ArrMada")))' <<<"$brand_cur" >/dev/null 2>&1; then
       curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" "${AK}/core/brands/${brand_uuid}/" -d "$(jq -nc \
-        --arg l "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/logo.svg" \
-        --arg c '/* ArrMada : logo carré du navire, en taille raisonnable */
-.pf-c-login__main-header .pf-c-brand, img.pf-c-brand, [part="branding"] img { max-height: 96px !important; width: auto !important; }' \
-        '{branding_logo:$l, branding_favicon:$l, branding_custom_css:$c}')" >/dev/null 2>&1 || warn "Authentik : logo de la page de connexion non appliqué."
+        --arg l "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/$([[ -s "${BASE_DIR}/homer/icons/logo-anime.webp" ]] && echo logo-anime.webp || echo logo.svg)" \
+        --arg fav "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/logo.svg" \
+        --arg c "$(authentik_theme_css "$THEME_CONNEXION")" \
+        '{branding_logo:$l, branding_favicon:$fav, branding_custom_css:$c}')" >/dev/null 2>&1 || warn "Authentik : logo de la page de connexion non appliqué."
     fi
   fi
   # Fond des pages de connexion : la carte au trésor de l'accueil, tant que c'est le fond d'usine d'Authentik (ou le nôtre)
@@ -19082,6 +19329,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   _pont_ndp=$(cat "${BASE_DIR}/navidrome/.pont-mdp" 2>/dev/null) || _pont_ndp=""
   [[ -n "$_pont_ndp" ]] || warn "Le Pont : compte Navidrome « pont » absent, la musique n'apparaîtra pas (relancer le script)."
   _pont_tor_url="${PONT_TORRENT_URL:-http://gluetun:8080}"; [[ "$PONT_TORRENT_KIND" == qbittorrent ]] && _pont_tor_url="http://gluetun:8080"
+  _pont_classique="${SCHEMA}://${SSO_DOMAIN}/"; [[ "$INTERFACE" == unifie ]] && _pont_classique="${SCHEMA}://${NODE_IP}/"   # Homer garde l'IP du serveur
   _pont_mode=$INTERFACE; _pont_lang=fr; [[ "$LANGUE" == en ]] && _pont_lang=en
   _pont_svc=$(jq -n --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" --arg jk "$JELLYFIN_API_KEY" --arg sk "$_seerr_cle" \
     --arg rk "$RADARR_API_KEY" --arg sok "$SONARR_API_KEY" --arg lk "$LIDARR_API_KEY" --arg pk "$PROWLARR_API_KEY" \
@@ -19102,8 +19350,8 @@ if [[ "$PONT_ACTIF" == true ]]; then
     + (if $airs then {airsonic: {public: pub("airsonic")}} else {} end)') || _pont_svc=""
   if [[ -n "$_pont_svc" ]]; then
     jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
-      --arg navire "$DISPLAY_NAME" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire,
-        url_classique: "\($sch)://\($dom)/", url_reglages: "\($sch)://reglages.\($dom)/", services: $services}' \
+      --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire,
+        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", services: $services}' \
       > "${BASE_DIR}/pont/data/services.json.tmp" \
       && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \
       && mv -f "${BASE_DIR}/pont/data/services.json.tmp" "${BASE_DIR}/pont/data/services.json" \
@@ -19112,7 +19360,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   else
     warn "Le Pont : configuration non écrite (jq a échoué)."
   fi
-  unset _seerr_cle _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang
+  unset _seerr_cle _pont_classique _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang
 fi
 
 # Premier bilan de santé avec la stack en marche (carte « Santé du navire » de la page Réglages)
@@ -19154,7 +19402,7 @@ ${OL}  laisse le navigateur l'enregistrer. Ne fonctionne que si tes
   Portainer     : ${SCHEMA}://portainer.${SSO_DOMAIN}
   Pi-hole       : ${SCHEMA}://pihole.${SSO_DOMAIN}/admin/
   Appareils     : ${SCHEMA}://appareils.${SSO_DOMAIN}   (qui peut utiliser le serveur ; objets connectés bloqués)
-$( [[ "$PONT_ACTIF" == true ]] && echo "  Le Pont       : ${SCHEMA}://pont.${SSO_DOMAIN}   (interface unifiée ; mode ${INTERFACE}, à changer dans Réglages)" || echo "@@-@@" )
+$( [[ "$PONT_ACTIF" == true ]] && echo "  Le Pont       : ${SCHEMA}://pont.${SSO_DOMAIN}$( [[ "$INTERFACE" == unifie ]] && echo " et ${SCHEMA}://${SSO_DOMAIN}/ (à la place d'Homer, resté sur ${SCHEMA}://${NODE_IP}/)")   (interface unifiée ; mode ${INTERFACE}, à changer dans Réglages)" || echo "@@-@@" )
   Réglages      : ${SCHEMA}://reglages.${SSO_DOMAIN}   (modes et options en ligne, sans toucher au script)
 ${XL}  Uptime Kuma   : ${SCHEMA}://kuma.${SSO_DOMAIN}
   Jellyfin      : ${SCHEMA}://jellyfin.${SSO_DOMAIN}   (hors SSO ; ton profil puis « Se connecter », mot de passe vide)
