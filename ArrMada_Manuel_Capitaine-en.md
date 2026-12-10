@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 9 December 2026 (v1.2.1)
+version: 10 December 2026 (v1.3.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
