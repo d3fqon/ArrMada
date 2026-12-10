@@ -12,6 +12,8 @@
   <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
 
+> 🧭 **New: Le Pont ("The Bridge")**, an optional unified interface on top of the apps (movies, music, requests and downloads in one place), with a way back to the classic home page. See [`pont/README.md`](pont/README.md) (French).
+
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
   <a href="ArrMada_Manuel_Equipage-en.md">Crew manual</a> ·

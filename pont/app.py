@@ -1,0 +1,905 @@
+# Le Pont : l'interface unifiée d'ArrMada (Projet_ArrMada_deploy-stack.sh).
+#
+# Un petit serveur sans dépendance (bibliothèque standard de Python) qui se place AU-DESSUS des applis déjà installées
+# (Jellyfin, Seerr, Radarr, Sonarr, Lidarr, Navidrome, qBittorrent…) et leur parle par leurs API : aucune n'est
+# remplacée, aucune n'est modifiée. Il ne garde aucune base de données : tout vient des applis, quelques secondes en cache.
+#
+#   - L'identité vient d'Authentik (en-têtes X-authentik-*), crue seulement si Traefik a ajouté le jeton
+#     (même mécanisme que appareils-web : sans jeton, la requête est anonyme et ne peut rien demander ni piloter).
+#   - Les clés d'API restent ici, côté serveur : le navigateur ne les voit jamais.
+#   - Un service absent ou en panne ne casse pas la page : sa partie est simplement vide, avec le motif.
+#   - Les gestes (demander un film, mettre un torrent en pause) exigent un en-tête X-Pont et un Origin identique à l'hôte.
+#
+# Configuration : /data/services.json, écrit par le script (voir pont_ecrire_config dans Projet_ArrMada_deploy-stack.sh).
+import hashlib
+import json
+import os
+import re
+import secrets
+import socket
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from http import cookiejar
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WEB = os.path.join(HERE, "web")
+CONFIG_PATH = os.environ.get("PONT_CONFIG", "/data/services.json")
+TOKEN = os.environ.get("APPAREILS_TOKEN", "")      # ajouté par Traefik : prouve que la requête est passée par Authentik
+PORT = int(os.environ.get("PONT_PORT", "8080"))
+UA = "ArrMada-Pont/1"
+
+
+# ───────────────────────────── configuration ─────────────────────────────
+def charger_config():
+    try:
+        with open(CONFIG_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"services": {}}
+
+
+class Config:
+    """Relit services.json quand il change : le script l'écrit tard, une fois les applis prêtes."""
+    def __init__(self):
+        self._m = None
+        self._d = {"services": {}}
+
+    def get(self, cle, defaut=None):
+        try:
+            m = os.stat(CONFIG_PATH).st_mtime
+        except OSError:
+            m = None
+        if m != self._m:
+            self._m, self._d = m, charger_config()
+        return self._d.get(cle, defaut)
+
+    def __getitem__(self, cle):
+        self.get(cle)
+        return self._d[cle]
+
+
+CFG = Config()
+
+
+def svc(nom):
+    return (CFG.get("services") or {}).get(nom) or {}
+
+
+# ───────────────────────────── appels HTTP ─────────────────────────────
+class Upstream(Exception):
+    """Une appli ne répond pas (ou mal) : le motif est montré tel quel, sans jamais citer de clé."""
+
+
+_SANS_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def http(method, url, headers=None, body=None, timeout=6, opener=None, brut=False, limite=8_000_000):
+    h = {"User-Agent": UA, "Accept": "application/json"}
+    h.update(headers or {})
+    data = None
+    if body is not None:
+        if isinstance(body, (bytes, bytearray)):
+            data = bytes(body)
+        elif isinstance(body, str):
+            data = body.encode()
+        else:
+            data = json.dumps(body).encode()
+            h.setdefault("Content-Type", "application/json")
+    req = urllib.request.Request(url, data=data, method=method, headers=h)
+    try:
+        with (opener or _SANS_PROXY).open(req, timeout=timeout) as r:
+            contenu = r.read(limite)
+            if brut:
+                return r.status, dict(r.headers), contenu
+            if not contenu:
+                return None
+            try:
+                return json.loads(contenu)
+            except ValueError:
+                return contenu.decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        raise Upstream(f"HTTP {e.code}") from None
+    except (urllib.error.URLError, socket.timeout, TimeoutError, OSError) as e:
+        raison = getattr(e, "reason", e)
+        raise Upstream(f"injoignable ({type(raison).__name__})") from None
+
+
+_cache = {}
+
+
+def en_cache(cle, ttl, fn):
+    """Petit cache en mémoire : un vieux PC n'a pas à refaire la même question à Jellyfin vingt fois par minute."""
+    maintenant = time.time()
+    v = _cache.get(cle)
+    if v and maintenant - v[0] < ttl:
+        return v[1]
+    val = fn()
+    if len(_cache) > 600:
+        _cache.clear()
+    _cache[cle] = (maintenant, val)
+    return val
+
+
+def isole(fn):
+    """Exécute une section de page ; en cas de panne, renvoie {'erreur': motif} au lieu de casser toute la page."""
+    try:
+        return fn()
+    except Upstream as e:
+        return {"erreur": str(e)}
+    except Exception as e:  # noqa: BLE001 : une réponse inattendue d'une appli ne doit jamais faire tomber le Pont
+        return {"erreur": f"réponse inattendue ({type(e).__name__})"}
+
+
+# ───────────────────────────── Jellyfin ─────────────────────────────
+def jf(chemin):
+    s = svc("jellyfin")
+    if not s:
+        raise Upstream("non installé")
+    return http("GET", s["url"] + chemin, {"Authorization": f'MediaBrowser Token="{s.get("key", "")}"'})
+
+
+def jf_utilisateur(nom):
+    """Compte Jellyfin portant le même nom que le compte Authentik (sinon rien : jamais de repli sur un autre profil,
+    pour qu'un enfant ne voie pas les ajouts réservés aux adultes)."""
+    if not nom:
+        return None
+    for u in en_cache("jf-users", 120, lambda: jf("/Users")) or []:
+        if u.get("Name", "").lower() == nom.lower() and not (u.get("Policy") or {}).get("IsDisabled"):
+            return u["Id"]
+    return None
+
+
+def jf_item(i):
+    ud = i.get("UserData") or {}
+    img = i["Id"]
+    if i.get("Type") == "Episode" and i.get("SeriesId"):
+        img = i["SeriesId"]
+    sous = ""
+    if i.get("Type") == "Episode":
+        sous = f'{i.get("SeriesName", "")} · S{int(i.get("ParentIndexNumber") or 0):02d}E{int(i.get("IndexNumber") or 0):02d}'
+    elif i.get("ProductionYear"):
+        sous = str(i["ProductionYear"])
+    pub = svc("jellyfin").get("public", "")
+    return {"id": i["Id"], "titre": i.get("Name", ""), "sous": sous, "type": (i.get("Type") or "").lower(),
+            "progres": round((ud.get("PlayedPercentage") or 0) / 100, 3), "image": f"/img/jellyfin/{img}",
+            "lien": f'{pub}/web/#/details?id={i["Id"]}' if pub else ""}
+
+
+def accueil_jellyfin(utilisateur):
+    uid = jf_utilisateur(utilisateur)
+    if not uid:
+        return {"lie": False, "reprise": [], "recents": []}
+    reprise = jf(f"/Users/{uid}/Items/Resume?Limit=12&MediaTypes=Video&EnableTotalRecordCount=false")
+    recents = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&EnableImages=true")
+    return {"lie": True, "reprise": [jf_item(i) for i in (reprise or {}).get("Items", [])],
+            "recents": [jf_item(i) for i in recents or []]}
+
+
+# ───────────────────────────── Seerr ─────────────────────────────
+def sr(chemin, methode="GET", corps=None, utilisateur_id=None):
+    s = svc("seerr")
+    if not s:
+        raise Upstream("non installé")
+    h = {"X-Api-Key": s.get("key", "")}
+    if utilisateur_id:
+        h["X-Api-User"] = str(utilisateur_id)
+    return http(methode, s["url"] + chemin, h, corps)
+
+
+def sr_utilisateur(nom):
+    if not nom:
+        return None
+    r = en_cache("sr-users", 120, lambda: sr("/api/v1/user?take=200")) or {}
+    for u in r.get("results", []):
+        if nom.lower() in {str(u.get(k, "")).lower() for k in ("jellyfinUsername", "username", "displayName", "plexUsername")}:
+            return u["id"]
+    return None
+
+
+_STATUT_SEERR = {2: "demande", 3: "demande", 4: "partiel", 5: "dispo"}
+
+
+def sr_media(m):
+    t = m.get("mediaType")
+    if t not in ("movie", "tv"):
+        return None
+    info = m.get("mediaInfo") or {}
+    date_ = (m.get("releaseDate") or m.get("firstAirDate") or "")[:4]
+    pub = svc("seerr").get("public", "")
+    return {"id": m["id"], "type": t, "titre": m.get("title") or m.get("name") or "", "annee": date_,
+            "note": round(m.get("voteAverage") or 0, 1), "resume": (m.get("overview") or "")[:280],
+            "image": f'/img/tmdb/w342{m["posterPath"]}' if m.get("posterPath") else "",
+            "statut": _STATUT_SEERR.get(info.get("status"), "aucun"),
+            "lien": info.get("mediaUrl") or (f"{pub}/{t}/{m['id']}" if pub else "")}
+
+
+def decouvrir(requete, page=1):
+    langue = CFG.get("langue", "fr")
+    if requete:
+        r = sr(f"/api/v1/search?query={urllib.parse.quote(requete)}&page={page}&language={langue}")
+    else:
+        r = sr(f"/api/v1/discover/trending?page={page}&language={langue}")
+    return {"resultats": [x for x in (sr_media(m) for m in (r or {}).get("results", [])) if x],
+            "pages": (r or {}).get("totalPages", 1)}
+
+
+def demander(identite, corps):
+    t, mid = corps.get("type"), corps.get("id")
+    if t not in ("movie", "tv") or not isinstance(mid, int):
+        raise ValueError("demande invalide")
+    uid = sr_utilisateur(identite["nom"])
+    if not uid:
+        raise PermissionError("compte-non-lie")
+    envoi = {"mediaType": t, "mediaId": mid}
+    if t == "tv":
+        saisons = corps.get("saisons", "all")
+        envoi["seasons"] = "all" if saisons == "all" else [int(x) for x in saisons]
+    sr("/api/v1/request", "POST", envoi, uid)
+    _cache.pop("sr-req", None)
+    return {"ok": True}
+
+
+def titre_tmdb(t, tid):
+    def lire():
+        d = sr(f"/api/v1/{t}/{tid}?language={CFG.get('langue', 'fr')}") or {}
+        return {"titre": d.get("title") or d.get("name") or f"#{tid}",
+                "image": f'/img/tmdb/w185{d["posterPath"]}' if d.get("posterPath") else ""}
+    try:
+        return en_cache(f"tt-{t}-{tid}", 86400, lire)
+    except Upstream:
+        return {"titre": f"#{tid}", "image": ""}
+
+
+def mes_demandes(identite):
+    r = en_cache("sr-req", 20, lambda: sr("/api/v1/request?take=40&skip=0&sort=added&filter=all")) or {}
+    moi = sr_utilisateur(identite["nom"])
+    sortie = []
+    for q in r.get("results", []):
+        if moi is None or (q.get("requestedBy") or {}).get("id") != moi:
+            continue
+        m = q.get("media") or {}
+        t = m.get("mediaType")
+        if t not in ("movie", "tv") or not m.get("tmdbId"):
+            continue
+        info = titre_tmdb(t, m["tmdbId"])
+        etat = {1: "attente", 3: "refusee"}.get(q.get("status"), "acceptee")
+        if m.get("status") == 5:
+            etat = "dispo"
+        elif m.get("status") in (3, 4) and etat == "acceptee":
+            etat = "encours"
+        sortie.append({"id": q["id"], "type": t, "titre": info["titre"], "image": info["image"], "etat": etat,
+                       "par": (q.get("requestedBy") or {}).get("displayName", ""), "date": (q.get("createdAt") or "")[:10]})
+        if len(sortie) >= 12:
+            break
+    return sortie
+
+
+# ───────────────────────────── Radarr / Sonarr / Lidarr ─────────────────────────────
+def arr(nom, chemin):
+    s = svc(nom)
+    if not s:
+        raise Upstream("non installé")
+    return http("GET", s["url"] + chemin, {"X-Api-Key": s.get("key", "")})
+
+
+def file_arr():
+    """Files d'attente des trois applis, indexées par empreinte du torrent (pour les relier au client)."""
+    sortie = {}
+
+    def un(nom, version, extra, etiquette):
+        try:
+            r = arr(nom, f"/api/{version}/queue?page=1&pageSize=100{extra}") or {}
+        except Upstream:
+            return
+        for q in r.get("records", []):
+            sortie[str(q.get("downloadId", "")).lower()] = {"appli": nom, "libelle": etiquette(q),
+                                                             "statut": q.get("trackedDownloadState", ""),
+                                                             "avert": q.get("trackedDownloadStatus", "ok") != "ok"}
+    un("radarr", "v3", "&includeMovie=true", lambda q: (q.get("movie") or {}).get("title") or q.get("title", ""))
+    un("sonarr", "v3", "&includeSeries=true&includeEpisode=true",
+       lambda q: f'{(q.get("series") or {}).get("title", "")} · S{int((q.get("episode") or {}).get("seasonNumber") or 0):02d}'
+                 f'E{int((q.get("episode") or {}).get("episodeNumber") or 0):02d}')
+    un("lidarr", "v1", "&includeArtist=true&includeAlbum=true",
+       lambda q: f'{(q.get("artist") or {}).get("artistName", "")} — {(q.get("album") or {}).get("title", "")}')
+    return sortie
+
+
+def calendrier(jours=14):
+    debut = date.today()
+    fin = debut + timedelta(days=jours)
+    d, f = debut.isoformat(), fin.isoformat()
+    evts, pannes, essais = [], [], 0
+    for nom, v, lib in (("radarr", "v3", "film"), ("sonarr", "v3", "serie"), ("lidarr", "v1", "album")):
+        if not svc(nom):
+            continue
+        essais += 1
+        try:
+            extra = "&unmonitored=false" + ("&includeSeries=true" if nom == "sonarr" else "&includeArtist=true" if nom == "lidarr" else "")
+            for x in arr(nom, f"/api/{v}/calendar?start={d}&end={f}{extra}") or []:
+                if nom == "radarr":
+                    quand = x.get("digitalRelease") or x.get("physicalRelease") or x.get("inCinemas") or ""
+                    titre, sous, ok = x.get("title", ""), "", x.get("hasFile", False)
+                elif nom == "sonarr":
+                    quand = x.get("airDateUtc") or x.get("airDate") or ""
+                    titre = (x.get("series") or {}).get("title", "")
+                    sous = f'S{int(x.get("seasonNumber") or 0):02d}E{int(x.get("episodeNumber") or 0):02d} · {x.get("title", "")}'
+                    ok = x.get("hasFile", False)
+                else:
+                    quand = x.get("releaseDate") or ""
+                    titre, sous, ok = x.get("title", ""), (x.get("artist") or {}).get("artistName", ""), False
+                if quand[:10] and d <= quand[:10] <= f:
+                    evts.append({"date": quand[:10], "type": lib, "titre": titre, "sous": sous, "present": bool(ok)})
+        except Upstream as e:
+            pannes.append(f"{nom} : {e}")
+    if pannes and len(pannes) == essais:      # tout est en panne : le dire, plutôt que d'afficher un calendrier vide
+        raise Upstream("; ".join(pannes))
+    evts.sort(key=lambda e: (e["date"], e["titre"]))
+    return evts
+
+
+# ───────────────────────────── Navidrome (API Subsonic) ─────────────────────────────
+def nd_params():
+    s = svc("navidrome")
+    sel = secrets.token_hex(6)
+    jeton = hashlib.md5((s.get("pass", "") + sel).encode()).hexdigest()  # noqa: S324 : imposé par le protocole Subsonic
+    return urllib.parse.urlencode({"u": s.get("user", ""), "t": jeton, "s": sel, "v": "1.16.1", "c": "pont", "f": "json"})
+
+
+def albums_recents():
+    s = svc("navidrome")
+    if not s:
+        raise Upstream("non installé")
+    r = http("GET", f'{s["url"]}/rest/getAlbumList2?type=newest&size=12&{nd_params()}')
+    rep = (r or {}).get("subsonic-response", {})
+    if rep.get("status") != "ok":
+        raise Upstream("Navidrome a refusé la connexion")
+    pub = s.get("public", "")
+    return [{"id": a["id"], "titre": a.get("name", ""), "sous": a.get("artist", ""), "annee": a.get("year", ""),
+             "image": f'/img/musique/{a["coverArt"]}' if a.get("coverArt") else "",
+             "lien": f'{pub}/app/#/album/{a["id"]}/show' if pub else ""}
+            for a in (rep.get("albumList2") or {}).get("album", [])]
+
+
+# ───────────────────────────── clients de téléchargement (au choix) ─────────────────────────────
+class Torrents:
+    """Interface commune. Chaque client la remplit ; le reste du Pont ne sait pas lequel tourne.
+    Éléments rendus : id, nom, etat (telechargement|bloque|partage|pause|attente|verif|erreur), progres 0..1,
+    taille, bas, haut, eta (s ou None), categorie, hash."""
+    nom = "?"
+
+    def __init__(self, s):
+        self.s = s
+        self.url = s["url"].rstrip("/")
+
+    def liste(self):
+        raise NotImplementedError
+
+    def agir(self, action, ident, supprimer_fichiers=False):
+        raise NotImplementedError
+
+    def vitesses(self, items):
+        return sum(i["bas"] for i in items), sum(i["haut"] for i in items)
+
+    def version(self):
+        raise NotImplementedError
+
+
+class QBittorrent(Torrents):
+    nom = "qBittorrent"
+    _ETATS = {"downloading": "telechargement", "forcedDL": "telechargement", "metaDL": "telechargement", "forcedMetaDL": "telechargement",
+              "stalledDL": "bloque", "uploading": "partage", "forcedUP": "partage", "stalledUP": "partage",
+              "pausedDL": "pause", "pausedUP": "pause", "stoppedDL": "pause", "stoppedUP": "pause",
+              "queuedDL": "attente", "queuedUP": "attente", "checkingDL": "verif", "checkingUP": "verif",
+              "checkingResumeData": "verif", "moving": "verif", "allocating": "verif", "error": "erreur", "missingFiles": "erreur"}
+
+    def __init__(self, s):
+        super().__init__(s)
+        self.jar = cookiejar.CookieJar()
+        self.op = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(self.jar))
+
+    def _appel(self, methode, chemin, corps=None, nouvel_essai=True):
+        h = {"Referer": self.url}
+        if methode == "POST" and isinstance(corps, dict):
+            corps, h["Content-Type"] = urllib.parse.urlencode(corps), "application/x-www-form-urlencoded"
+        try:
+            return http(methode, self.url + chemin, h, corps, opener=self.op)
+        except Upstream as e:
+            if nouvel_essai and "403" in str(e) and self.s.get("user"):   # hors liste blanche du réseau : ouvrir une session
+                http("POST", self.url + "/api/v2/auth/login", {"Referer": self.url},
+                     urllib.parse.urlencode({"username": self.s["user"], "password": self.s.get("pass", "")}), opener=self.op)
+                return self._appel(methode, chemin, corps, False)
+            raise
+
+    def liste(self):
+        out = []
+        for t in self._appel("GET", "/api/v2/torrents/info") or []:
+            out.append({"id": t["hash"], "hash": t["hash"], "nom": t.get("name", ""), "etat": self._ETATS.get(t.get("state"), "attente"),
+                        "progres": round(t.get("progress", 0), 4), "taille": t.get("size", 0), "bas": t.get("dlspeed", 0),
+                        "haut": t.get("upspeed", 0), "eta": t.get("eta") if 0 <= t.get("eta", -1) < 8640000 else None,
+                        "categorie": t.get("category", "")})
+        return out
+
+    def agir(self, action, ident, supprimer_fichiers=False):
+        # qBittorrent 5 : stop/start (pause/resume avant) ; on essaie le nouveau nom puis l'ancien.
+        if action in ("pause", "reprise"):
+            nouveau, ancien = ("stop", "pause") if action == "pause" else ("start", "resume")
+            try:
+                self._appel("POST", f"/api/v2/torrents/{nouveau}", {"hashes": ident})
+            except Upstream:
+                self._appel("POST", f"/api/v2/torrents/{ancien}", {"hashes": ident})
+        elif action == "supprimer":
+            self._appel("POST", "/api/v2/torrents/delete", {"hashes": ident, "deleteFiles": "true" if supprimer_fichiers else "false"})
+
+    def version(self):
+        return self._appel("GET", "/api/v2/app/version")
+
+
+class Transmission(Torrents):
+    nom = "Transmission"
+    _ETATS = {0: "pause", 1: "attente", 2: "verif", 3: "attente", 4: "telechargement", 5: "attente", 6: "partage"}
+
+    def __init__(self, s):
+        super().__init__(s)
+        self.session = ""
+        self.rpc_url = self.url + ("" if self.url.endswith("/rpc") else "/transmission/rpc")
+
+    def _rpc(self, methode, args=None, essai=True):
+        h = {"X-Transmission-Session-Id": self.session}
+        if self.s.get("user"):
+            import base64
+            h["Authorization"] = "Basic " + base64.b64encode(f'{self.s["user"]}:{self.s.get("pass", "")}'.encode()).decode()
+        try:
+            r = http("POST", self.rpc_url, h, {"method": methode, "arguments": args or {}})
+        except Upstream as e:
+            if essai and "409" in str(e):     # Transmission demande d'abord un identifiant de session
+                req = urllib.request.Request(self.rpc_url, data=b"{}", method="POST", headers=h)
+                try:
+                    _SANS_PROXY.open(req, timeout=6)
+                except urllib.error.HTTPError as e2:
+                    self.session = e2.headers.get("X-Transmission-Session-Id", "")
+                except (urllib.error.URLError, OSError):
+                    raise Upstream("injoignable") from None
+                return self._rpc(methode, args, False)
+            raise
+        if not isinstance(r, dict) or r.get("result") != "success":
+            raise Upstream("Transmission a refusé la demande")
+        return r.get("arguments") or {}
+
+    def liste(self):
+        champs = ["id", "hashString", "name", "status", "percentDone", "totalSize", "rateDownload", "rateUpload", "eta", "labels", "error"]
+        out = []
+        for t in self._rpc("torrent-get", {"fields": champs}).get("torrents", []):
+            etat = self._ETATS.get(t.get("status"), "attente")
+            if t.get("error"):
+                etat = "erreur"
+            elif etat == "telechargement" and t.get("rateDownload", 0) == 0:
+                etat = "bloque"
+            out.append({"id": t["hashString"], "hash": t["hashString"], "nom": t.get("name", ""), "etat": etat,
+                        "progres": round(t.get("percentDone", 0), 4), "taille": t.get("totalSize", 0),
+                        "bas": t.get("rateDownload", 0), "haut": t.get("rateUpload", 0),
+                        "eta": t["eta"] if t.get("eta", -1) >= 0 else None, "categorie": (t.get("labels") or [""])[0]})
+        return out
+
+    def agir(self, action, ident, supprimer_fichiers=False):
+        if action == "pause":
+            self._rpc("torrent-stop", {"ids": [ident]})
+        elif action == "reprise":
+            self._rpc("torrent-start", {"ids": [ident]})
+        elif action == "supprimer":
+            self._rpc("torrent-remove", {"ids": [ident], "delete-local-data": bool(supprimer_fichiers)})
+
+    def version(self):
+        return self._rpc("session-get", {"fields": ["version"]}).get("version", "")
+
+
+class Deluge(Torrents):
+    nom = "Deluge"
+    _ETATS = {"Downloading": "telechargement", "Seeding": "partage", "Paused": "pause", "Checking": "verif", "Queued": "attente",
+              "Error": "erreur", "Moving": "verif", "Allocating": "verif"}
+
+    def __init__(self, s):
+        super().__init__(s)
+        self.jar = cookiejar.CookieJar()
+        self.op = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(self.jar))
+        self.n = 0
+        self.connecte = False
+
+    def _rpc(self, methode, params=None, essai=True):
+        self.n += 1
+        try:
+            r = http("POST", self.url + "/json", {}, {"method": methode, "params": params or [], "id": self.n}, opener=self.op)
+        except Upstream:
+            self.connecte = False
+            raise
+        if not isinstance(r, dict) or r.get("error"):
+            if essai and methode != "auth.login":
+                self._ouvrir()
+                return self._rpc(methode, params, False)
+            raise Upstream("Deluge a refusé la demande")
+        return r.get("result")
+
+    def _ouvrir(self):
+        if not self._rpc("auth.login", [self.s.get("pass", "deluge")], False):
+            raise Upstream("mot de passe Deluge refusé")
+        hotes = self._rpc("web.get_hosts", [], False) or []
+        if hotes and not self._rpc("web.connected", [], False):
+            self._rpc("web.connect", [hotes[0][0]], False)
+        self.connecte = True
+
+    def liste(self):
+        cles = ["name", "state", "progress", "total_size", "download_payload_rate", "upload_payload_rate", "eta", "label", "message"]
+        r = self._rpc("web.update_ui", [cles, {}]) or {}
+        out = []
+        for h, t in (r.get("torrents") or {}).items():
+            etat = self._ETATS.get(t.get("state"), "attente")
+            if etat == "telechargement" and t.get("download_payload_rate", 0) == 0:
+                etat = "bloque"
+            out.append({"id": h, "hash": h, "nom": t.get("name", ""), "etat": etat, "progres": round(t.get("progress", 0) / 100, 4),
+                        "taille": t.get("total_size", 0), "bas": t.get("download_payload_rate", 0), "haut": t.get("upload_payload_rate", 0),
+                        "eta": t["eta"] if t.get("eta", 0) > 0 else None, "categorie": t.get("label", "")})
+        return out
+
+    def agir(self, action, ident, supprimer_fichiers=False):
+        if action == "pause":
+            self._rpc("core.pause_torrent", [[ident]])
+        elif action == "reprise":
+            self._rpc("core.resume_torrent", [[ident]])
+        elif action == "supprimer":
+            self._rpc("core.remove_torrent", [ident, bool(supprimer_fichiers)])
+
+    def version(self):
+        return self._rpc("daemon.get_version") or ""
+
+
+CLIENTS = {"qbittorrent": QBittorrent, "transmission": Transmission, "deluge": Deluge}
+_client = None
+
+
+def client():
+    global _client
+    s = svc("torrent")
+    if not s:
+        raise Upstream("non installé")
+    if _client is None or _client.s is not s:
+        _client = CLIENTS.get(s.get("kind", "qbittorrent"), QBittorrent)(s)
+    return _client
+
+
+_ARRET = re.compile(r"^(?:480p|576p|720p|1080p|1080i|2160p|4k|uhd|hdr\d*|dv|bluray|blu-ray|bdrip|brrip|bdremux|remux|web-dl|webdl|webrip|web|hdtv|dvdrip|dvd|"
+                    r"x264|x265|h264|h265|h\.264|h\.265|hevc|avc|av1|xvid|truefrench|french|vff|vfq|vfi|vostfr|vo|multi|vf|subfrench|"
+                    r"flac|mp3|aac|ac3|eac3|dts|dd5|atmos|320|v0|repack|proper|extended|unrated|remastered|restored|integrale|complete|internal)$", re.I)
+_SAISON = re.compile(r"^s(\d{1,2})(?:e(\d{1,3}))?$", re.I)
+_AN = re.compile(r"^(?:19|20)\d\d$")
+
+
+def titre_propre(nom):
+    """« Metropolis.1927.Restored.1080p.BluRay.x265-GRP » -> « Metropolis (1927) » ; « Show.S01E05.720p » -> « Show · S01E05 »."""
+    t = re.sub(r"\[[^\]]*\]", " ", str(nom or ""))
+    t = re.sub(r"\.(mkv|mp4|avi|m4v|iso|zip|rar)$", "", t, flags=re.I)
+    if " " not in t.strip():
+        t = t.replace(".", " ").replace("_", " ")
+    mots = [m for m in re.split(r"[\s]+", t.replace("(", " ").replace(")", " ")) if m]
+    fin = len(mots)
+    saison = ""
+    for i, m in enumerate(mots):
+        if i == 0:
+            continue
+        sm = _SAISON.match(m)
+        if sm:
+            saison = f"S{int(sm.group(1)):02d}" + (f"E{int(sm.group(2)):02d}" if sm.group(2) else "")
+            fin = i
+            break
+        if _ARRET.match(m):
+            fin = i
+            break
+    avant = mots[:fin]
+    annee = ""
+    for i in range(len(avant) - 1, 0, -1):
+        if _AN.match(avant[i]):
+            annee = avant[i]
+            avant = avant[:i]
+            break
+    base = " ".join(avant).strip(" -._") or str(nom or "")
+    if saison:
+        return f"{base} · {saison}"
+    return f"{base} ({annee})" if annee else base
+
+
+def telechargements():
+    c = client()
+    items = c.liste()
+    liens = en_cache("file-arr", 10, file_arr)
+    for t in items:
+        t["arr"] = liens.get(str(t["hash"]).lower())
+        t["titre"] = (t["arr"] or {}).get("libelle") or titre_propre(t["nom"])
+    items.sort(key=lambda t: (t["etat"] not in ("telechargement", "bloque"), t["progres"] >= 1, -t["bas"], t["nom"].lower()))
+    bas, haut = c.vitesses(items)
+    return {"client": c.nom, "bas": bas, "haut": haut, "elements": items[:200]}
+
+
+# ───────────────────────────── état des services ─────────────────────────────
+def sonde(nom):
+    s = svc(nom)
+    t0 = time.time()
+    try:
+        if nom == "navidrome":
+            http("GET", f'{s["url"]}/rest/ping.view?{nd_params()}', timeout=4)
+        elif nom == "torrent":
+            client().version()
+        else:
+            chemin = {"jellyfin": "/health", "seerr": "/api/v1/status"}.get(nom, "/ping")
+            http("GET", s["url"] + chemin, timeout=4, brut=True)
+        return {"ok": True, "ms": int((time.time() - t0) * 1000)}
+    except Upstream as e:
+        return {"ok": False, "motif": str(e)}
+
+
+NOMS = {"jellyfin": "Jellyfin", "seerr": "Seerr", "radarr": "Radarr", "sonarr": "Sonarr", "lidarr": "Lidarr", "navidrome": "Navidrome",
+        "prowlarr": "Prowlarr", "torrent": None, "plex": "Plex", "airsonic": "Airsonic-Advanced", "calibreweb": "Calibre-Web"}
+ROLES = {"jellyfin": "video", "plex": "video", "seerr": "demandes", "radarr": "films", "sonarr": "series", "lidarr": "musique-auto",
+         "navidrome": "musique", "airsonic": "musique", "prowlarr": "sites", "torrent": "telechargement", "calibreweb": "livres"}
+
+
+def sante():
+    def un(nom):
+        s = svc(nom)
+        nom_aff = NOMS.get(nom) or (CLIENTS[s.get("kind", "qbittorrent")].nom if s else nom)
+        r = en_cache(f"sonde-{nom}", 15, lambda: sonde(nom)) if nom in ("jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "prowlarr", "torrent") \
+            else {"ok": None}
+        return {"id": nom, "nom": nom_aff, "role": ROLES.get(nom, ""), "ouvrir": s.get("public", ""), **r}
+    return [un(n) for n in (CFG.get("services") or {})]
+
+
+# ───────────────────────────── catalogue : le cœur et ses alternatives ─────────────────────────────
+# niveau : "installe" (dans le navire), "script" (déjà au choix dans Réglages), "pont" (le Pont sait lui parler : à installer
+# soi-même puis le déclarer), "idee" (une piste, rien n'est branché). Ce catalogue ne promet que ce qui existe.
+CATALOGUE = [
+    {"id": "video", "titre": {"fr": "Films et séries", "en": "Movies & shows"}, "choix": [
+        {"id": "jellyfin", "nom": "Jellyfin", "niveau": "installe", "tag": {"fr": "Conseillé", "en": "Recommended"},
+         "desc": {"fr": "Libre, sans compte en ligne, profils et contrôle parental.", "en": "Free software, no online account, profiles and parental controls."}},
+        {"id": "plex", "nom": "Plex", "niveau": "script", "tag": {"fr": "Le plus répandu", "en": "Most widespread"},
+         "desc": {"fr": "Applis sur tous les écrans ; compte plex.tv obligatoire, options payantes.", "en": "Apps on every screen; plex.tv account required, paid extras."}},
+        {"id": "emby", "nom": "Emby", "niveau": "idee",
+         "desc": {"fr": "Le cousin dont Jellyfin est né ; partiellement propriétaire.", "en": "The project Jellyfin forked from; partly proprietary."}}]},
+    {"id": "musique", "titre": {"fr": "Musique", "en": "Music"}, "choix": [
+        {"id": "navidrome", "nom": "Navidrome", "niveau": "installe", "tag": {"fr": "Conseillé", "en": "Recommended"},
+         "desc": {"fr": "Léger et rapide, compatible avec les applis Subsonic.", "en": "Light and fast, works with Subsonic apps."}},
+        {"id": "airsonic", "nom": "Airsonic-Advanced", "niveau": "script",
+         "desc": {"fr": "Interface classique, podcasts ; plus lourd (Java).", "en": "Classic interface, podcasts; heavier (Java)."}},
+        {"id": "gonic", "nom": "Gonic", "niveau": "idee",
+         "desc": {"fr": "Minimaliste, très léger, API Subsonic.", "en": "Minimal and very light, Subsonic API."}}]},
+    {"id": "telechargement", "titre": {"fr": "Client de téléchargement", "en": "Download client"}, "choix": [
+        {"id": "qbittorrent", "nom": "qBittorrent", "niveau": "installe", "tag": {"fr": "Conseillé", "en": "Recommended"},
+         "desc": {"fr": "Le plus complet, interface web soignée.", "en": "Most complete, polished web UI."}},
+        {"id": "transmission", "nom": "Transmission", "niveau": "pont",
+         "desc": {"fr": "Très léger et simple ; idéal sur un petit PC.", "en": "Very light and simple; ideal on a small PC."}},
+        {"id": "deluge", "nom": "Deluge", "niveau": "pont",
+         "desc": {"fr": "Léger, extensible par modules.", "en": "Light, extensible with plugins."}},
+        {"id": "rtorrent", "nom": "rTorrent / ruTorrent", "niveau": "idee",
+         "desc": {"fr": "Ultra léger, pour les habitués.", "en": "Ultra light, for power users."}}]},
+    {"id": "demandes", "titre": {"fr": "Demandes", "en": "Requests"}, "choix": [
+        {"id": "seerr", "nom": "Seerr", "niveau": "installe", "tag": {"fr": "Conseillé", "en": "Recommended"},
+         "desc": {"fr": "Fusion d'Overseerr et de Jellyseerr, pour Jellyfin, Plex et Emby.", "en": "Merger of Overseerr and Jellyseerr, for Jellyfin, Plex and Emby."}}]},
+    {"id": "sites", "titre": {"fr": "Sites de recherche", "en": "Indexers"}, "choix": [
+        {"id": "prowlarr", "nom": "Prowlarr", "niveau": "installe", "tag": {"fr": "Conseillé", "en": "Recommended"},
+         "desc": {"fr": "Se branche tout seul sur Radarr, Sonarr et Lidarr.", "en": "Plugs into Radarr, Sonarr and Lidarr by itself."}},
+        {"id": "jackett", "nom": "Jackett", "niveau": "idee",
+         "desc": {"fr": "L'ancêtre, encore très utilisé ; à brancher à la main.", "en": "The veteran, still widely used; wired by hand."}}]},
+    {"id": "livres", "titre": {"fr": "Livres", "en": "Books"}, "choix": [
+        {"id": "calibreweb", "nom": "Calibre-Web", "niveau": "installe", "tag": {"fr": "Conseillé", "en": "Recommended"},
+         "desc": {"fr": "Bibliothèque de livres, liseuses et OPDS.", "en": "Book library, e-readers and OPDS."}},
+        {"id": "kavita", "nom": "Kavita", "niveau": "idee",
+         "desc": {"fr": "Moderne, BD et mangas en plus des livres.", "en": "Modern, comics and manga as well as books."}},
+        {"id": "audiobookshelf", "nom": "Audiobookshelf", "niveau": "idee",
+         "desc": {"fr": "Livres audio et podcasts.", "en": "Audiobooks and podcasts."}}]},
+]
+
+
+def catalogue():
+    services = CFG.get("services") or {}
+    kind = (services.get("torrent") or {}).get("kind", "qbittorrent")
+    out = []
+    for cat in CATALOGUE:
+        choix = []
+        for c in cat["choix"]:
+            actif = c["id"] in services or (cat["id"] == "telechargement" and c["id"] == kind and "torrent" in services)
+            niveau = c["niveau"]
+            if actif:
+                niveau = "installe"
+            elif niveau == "installe":
+                niveau = "absent"          # prévu dans le navire mais pas actif (version légère, option coupée…)
+            choix.append({**c, "niveau": niveau, "actif": actif})
+        out.append({**cat, "choix": choix})
+    return out
+
+
+# ───────────────────────────── page, identité, routage ─────────────────────────────
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
+STATIQUES = {"/": "index.html", "/pont.css": "pont.css", "/pont.js": "pont.js", "/favicon.svg": "favicon.svg",
+             "/manifest.webmanifest": "manifest.webmanifest",
+             "/fonts/Bitter.woff2": "fonts/Bitter.woff2", "/fonts/DMSans.woff2": "fonts/DMSans.woff2"}
+RE_ID = re.compile(r"^[0-9a-fA-F]{32}$")
+RE_TMDB = re.compile(r"^/[A-Za-z0-9_-]{5,80}\.(jpg|png|webp)$")
+RE_MUSIQUE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
+_images = {}
+
+
+def image(cle, charge):
+    v = _images.get(cle)
+    if v is None:
+        if len(_images) > 400:
+            _images.clear()
+        v = _images[cle] = charge()
+    return v
+
+
+class H(BaseHTTPRequestHandler):
+    server_version = "pont"
+
+    def log_message(self, *a):
+        pass
+
+    def envoyer(self, code, corps, ctype="application/json; charset=utf-8", cache="no-store", extra=None):
+        if isinstance(corps, (dict, list)):
+            corps = json.dumps(corps, ensure_ascii=False).encode()
+        elif isinstance(corps, str):
+            corps = corps.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(corps)))
+        self.send_header("Cache-Control", cache)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "same-origin")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+                         "script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(corps)
+
+    def identite(self):
+        """Nom et rôle, crus seulement si Traefik a ajouté le jeton ; sinon anonyme (rien à demander ni à piloter)."""
+        passe = bool(TOKEN) and secrets.compare_digest(self.headers.get("X-Appareils-Token", ""), TOKEN)
+        if not passe:
+            return {"nom": "", "admin": False, "authentifie": False}
+        groupes = self.headers.get("X-authentik-groups", "").split("|")
+        return {"nom": self.headers.get("X-authentik-username", "").strip(),
+                "affiche": self.headers.get("X-authentik-name", "").strip(),
+                "admin": CFG.get("groupe_admin", "authentik Admins") in groupes, "authentifie": True}
+
+    # -- GET --
+    def do_GET(self):
+        chemin, _, qs = self.path.partition("?")
+        q = urllib.parse.parse_qs(qs)
+        if chemin == "/sante":
+            return self.envoyer(200, b"ok", "text/plain")
+        if chemin in STATIQUES:
+            nom = STATIQUES[chemin]
+            try:
+                with open(os.path.join(WEB, nom), "rb") as f:
+                    return self.envoyer(200, f.read(), TYPES.get(os.path.splitext(nom)[1], "application/octet-stream"), "no-cache")
+            except OSError:
+                return self.envoyer(404, b"", "text/plain")
+        if chemin.startswith("/img/"):
+            return self.route_image(chemin)
+        if not chemin.startswith("/api/"):
+            return self.envoyer(404, b"", "text/plain")
+        moi = self.identite()
+        if chemin == "/api/me":
+            return self.envoyer(200, self.moi(moi))
+        if chemin == "/api/home":
+            return self.envoyer(200, {
+                "jellyfin": isole(lambda: accueil_jellyfin(moi["nom"])) if svc("jellyfin") else None,
+                "musique": isole(lambda: en_cache("albums", 60, albums_recents)) if svc("navidrome") else None,
+                "demandes": isole(lambda: mes_demandes(moi)) if svc("seerr") and moi["authentifie"] else None,
+                "calendrier": isole(lambda: en_cache("cal", 300, calendrier)) if any(svc(n) for n in ("radarr", "sonarr", "lidarr")) else None,
+                "telechargements": isole(lambda: self.resume_tel()) if svc("torrent") else None})
+        if chemin == "/api/discover":
+            requete = (q.get("q") or [""])[0].strip()[:120]
+            brut = (q.get("page") or ["1"])[0]
+            page = max(1, min(20, int(brut))) if brut.isdigit() else 1
+            return self.envoyer(200, isole(lambda: en_cache(f"dec-{requete}-{page}", 30, lambda: decouvrir(requete, page))))
+        if chemin == "/api/downloads":
+            return self.envoyer(200, isole(telechargements) if svc("torrent") else {"erreur": "non installé"})
+        if chemin == "/api/calendar":
+            return self.envoyer(200, isole(lambda: en_cache("cal", 300, calendrier)))
+        if chemin == "/api/requests":
+            return self.envoyer(200, isole(lambda: mes_demandes(moi)))
+        if chemin == "/api/health":
+            return self.envoyer(200, sante())
+        if chemin == "/api/catalog":
+            return self.envoyer(200, catalogue())
+        return self.envoyer(404, {"erreur": "inconnu"})
+
+    def resume_tel(self):
+        t = en_cache("tel", 5, telechargements)
+        actifs = [e for e in t["elements"] if e["etat"] in ("telechargement", "bloque", "attente", "verif")]
+        return {"client": t["client"], "bas": t["bas"], "haut": t["haut"], "actifs": len(actifs), "elements": actifs[:5]}
+
+    def moi(self, moi):
+        liens = {n: s.get("public", "") for n, s in (CFG.get("services") or {}).items() if s.get("public")}
+        return {"nom": moi["nom"], "affiche": moi.get("affiche") or moi["nom"], "admin": moi["admin"], "authentifie": moi["authentifie"],
+                "mode": CFG.get("mode", "unifie"), "langue": CFG.get("langue", "fr"), "classique": CFG.get("url_classique", ""),
+                "reglages": CFG.get("url_reglages", ""), "navire": CFG.get("navire", "ArrMada"), "liens": liens,
+                "services": sorted((CFG.get("services") or {}).keys()),
+                "torrent": (svc("torrent") or {}).get("kind", "")}
+
+    def route_image(self, chemin):
+        parts = chemin.split("/")      # ['', 'img', type, ...]
+        try:
+            if len(parts) == 4 and parts[2] == "jellyfin" and RE_ID.match(parts[3]):
+                s = svc("jellyfin")
+                st, h, corps = image(("jf", parts[3]), lambda: http(
+                    "GET", f'{s["url"]}/Items/{parts[3]}/Images/Primary?maxWidth=400&quality=85',
+                    {"Authorization": f'MediaBrowser Token="{s.get("key", "")}"', "Accept": "image/*"}, brut=True, limite=3_000_000))
+            elif len(parts) >= 5 and parts[2] == "tmdb" and parts[3] in ("w185", "w342", "w500") and RE_TMDB.match("/" + "/".join(parts[4:])):
+                fichier = "/".join(parts[4:])
+                st, h, corps = image(("tm", parts[3], fichier), lambda: http(
+                    "GET", f"https://image.tmdb.org/t/p/{parts[3]}/{fichier}", {"Accept": "image/*"},
+                    opener=urllib.request.build_opener(), brut=True, limite=3_000_000))
+            elif len(parts) == 4 and parts[2] == "musique" and RE_MUSIQUE.match(parts[3]) and svc("navidrome"):
+                s = svc("navidrome")
+                st, h, corps = image(("nd", parts[3]), lambda: http(
+                    "GET", f'{s["url"]}/rest/getCoverArt?id={urllib.parse.quote(parts[3])}&size=300&{nd_params()}',
+                    {"Accept": "image/*"}, brut=True, limite=3_000_000))
+            else:
+                return self.envoyer(404, b"", "text/plain")
+        except Upstream:
+            return self.envoyer(404, b"", "text/plain")
+        ctype = h.get("Content-Type", "image/jpeg")
+        if not ctype.startswith("image/"):
+            return self.envoyer(404, b"", "text/plain")
+        return self.envoyer(200, corps, ctype, "private, max-age=86400")
+
+    # -- POST --
+    def do_POST(self):
+        moi = self.identite()
+        origine = self.headers.get("Origin", "")
+        if self.headers.get("X-Pont") != "1" or (origine and urllib.parse.urlsplit(origine).netloc != self.headers.get("Host", "")):
+            return self.envoyer(403, {"erreur": "requête refusée"})
+        if not moi["authentifie"] or not moi["nom"]:
+            return self.envoyer(401, {"erreur": "connexion-requise"})
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+            corps = json.loads(self.rfile.read(min(n, 20000)) or b"{}")
+        except ValueError:
+            return self.envoyer(400, {"erreur": "corps invalide"})
+        try:
+            if self.path == "/api/request":
+                return self.envoyer(200, demander(moi, corps))
+            if self.path in ("/api/downloads/pause", "/api/downloads/reprise", "/api/downloads/supprimer"):
+                if not moi["admin"]:
+                    return self.envoyer(403, {"erreur": "réservé-aux-administrateurs"})
+                ident = str(corps.get("id", ""))
+                if not re.fullmatch(r"[0-9A-Za-z]{8,64}", ident):
+                    return self.envoyer(400, {"erreur": "identifiant invalide"})
+                client().agir(self.path.rsplit("/", 1)[1], ident, bool(corps.get("fichiers")))
+                _cache.pop("tel", None)
+                return self.envoyer(200, {"ok": True})
+        except PermissionError as e:
+            return self.envoyer(409, {"erreur": str(e)})
+        except ValueError as e:
+            return self.envoyer(400, {"erreur": str(e)})
+        except Upstream as e:
+            return self.envoyer(502, {"erreur": str(e)})
+        return self.envoyer(404, {"erreur": "inconnu"})
+
+
+def main():
+    srv = ThreadingHTTPServer(("0.0.0.0", PORT), H)
+    srv.daemon_threads = True
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    sys.exit(main())

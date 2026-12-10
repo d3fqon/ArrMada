@@ -4,6 +4,7 @@
 !/.gitignore
 !/.gitattributes
 !/.github/
+!/pont/
 !/README.md
 !/README.fr.md
 !/README.de.md

@@ -1,0 +1,51 @@
+# Le Pont
+
+Interface unifiée d'ArrMada : un seul endroit pour les films, séries, musique, demandes, téléchargements et l'agenda, **par-dessus** les applications existantes. Rien n'est recodé : Le Pont les interroge par leurs API et ne remplace aucune d'elles. L'accueil classique (Homer, une carte par appli) reste disponible.
+
+## Choisir son interface
+
+- **Par défaut du serveur** : Réglages > Famille > « Interface » (`INTERFACE=unifie|classique|sans`). `sans` n'installe rien. Pas en version légère (l'identité des membres vient d'Authentik).
+- **Adresse** : en mode `unifie`, Le Pont répond aussi sur l'adresse nue du domaine (`http://<domaine>/`), à la place d'Homer. Homer reste joignable sur l'adresse IP du serveur (`http://<IP>/`) et sur `<nom>.local`, qui sont aussi le lien « accueil classique » du Pont. En mode `classique`, rien ne change : Homer garde l'adresse nue et Le Pont reste sur `pont.<domaine>`.
+- **Par appareil** : Réglages du Pont > Interface. Le choix est gardé dans un cookie (`pont_ui`) et vaut pour cet appareil seulement. `?ui=unifie` ou `?ui=classique` dans l'adresse le règle aussi.
+
+## Ce que Le Pont lit
+
+| Page | Source |
+|---|---|
+| Accueil | Jellyfin (reprendre, derniers ajouts), Navidrome (albums récents), Seerr (mes demandes), agenda Radarr/Sonarr/Lidarr |
+| Découvrir | Seerr (recherche, demande en un geste) |
+| En cours | Client torrent (qBittorrent, Transmission ou Deluge) croisé avec les files Radarr/Sonarr/Lidarr |
+| Calendrier | Radarr, Sonarr, Lidarr (14 jours) |
+| État | Une sonde par application |
+| Réglages | Catalogue des applications et alternatives, thème, langue, interface |
+
+## Alternatives prises en charge
+
+Le catalogue (page Réglages > Applications reliées) distingue quatre niveaux, pour ne rien promettre de plus que ce qui existe :
+
+- **installé** : déployé par ArrMada (Jellyfin, Navidrome, qBittorrent, Seerr, Prowlarr, Calibre-Web…).
+- **script** : déjà au choix dans les Réglages d'ArrMada (Plex, Airsonic-Advanced).
+- **pont** : Le Pont sait lire ce logiciel s'il tourne déjà quelque part (Transmission, Deluge). **Le script, lui, n'installe toujours que qBittorrent** : choisir un autre client demande de l'installer à part, puis de renseigner `PONT_TORRENT_KIND` et `PONT_TORRENT_URL`.
+- **idée** : piste, rien n'est branché (Emby, Gonic, rTorrent, Jackett, Kavita, Audiobookshelf).
+
+## Sécurité
+
+- Les clés d'API restent côté serveur, dans `pont/data/services.json` (droits 600, monté en lecture seule). Le navigateur ne les voit jamais ; les images passent par un relais aux identifiants strictement filtrés.
+- Le nom et le groupe viennent d'Authentik, et ne sont crus que si Traefik ajoute le jeton `X-Appareils-Token` (comme pour la page Appareils). Sans jeton, la requête est anonyme et ne voit rien de personnel.
+- Un membre sans compte Jellyfin du même nom ne voit aucun profil par défaut (pas de repli sur un autre compte, pour protéger les comptes enfants).
+- Toute action (POST) exige l'en-tête `X-Pont: 1` et une origine identique à l'hôte. Pause, reprise et suppression d'un téléchargement : administrateurs seulement.
+- Pas de ressource externe (polices, scripts et images embarqués) : la page ne contacte pas Internet, en-têtes CSP stricts, rendu par `textContent` uniquement.
+- Navidrome : Le Pont utilise un compte dédié `pont`, non administrateur, au mot de passe aléatoire (`navidrome/.pont-mdp`, droits 600), créé par le script.
+
+## Fichiers
+
+- `app.py` : serveur (bibliothèque standard de Python, aucun paquet à installer), exécuté dans `python:3.13-alpine`.
+- `web/` : page, styles, JavaScript, polices Bitter et DM Sans (SIL OFL 1.1, textes de licence joints).
+- `tests/` : 31 tests contre de fausses applications (`python3 -I -m unittest discover -s pont/tests`).
+- `demo/` : aperçu autonome avec de fausses données du domaine public (`python3 -I pont/demo/build_demo.py`).
+
+Le dossier `pont/` doit être posé à côté du script (et donc inclus dans `ArrMada.tar.gz`). Sans lui, le script prévient et n'installe pas Le Pont.
+
+## Suite possible
+
+Déployer d'autres clients torrent depuis le script (commande de port du VPN, étiquettes, branchement automatique dans les *Arr, ménage, bilan de santé), un compte Navidrome dédié, et brancher Emby, Gonic ou Kavita.
