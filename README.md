@@ -297,6 +297,7 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | [autobrr · cross-seed](https://github.com/autobrr/autobrr) | seeding | GPL-2.0 · Apache-2.0 |
 | [hls.js](https://github.com/video-dev/hls.js) *(shipped with Le Pont)* | movie playback in the browser | Apache-2.0 |
 | [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(shipped with Le Pont)* | Le Pont's fonts | OFL-1.1 |
+| [Inter](https://github.com/rsms/inter) · [Inconsolata](https://github.com/googlefonts/Inconsolata) *(shipped with ArrMada)* | the manuals' fonts | OFL-1.1 |
 
 Plus Podman, Debian, PostgreSQL and Redis, and the home page icons taken from Dashboard Icons at installation time.
 
