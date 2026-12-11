@@ -603,6 +603,14 @@ class Livres(Base):
         self.assertEqual([e["titre"] for e in r["elements"]], ["Notre-Dame de Paris", "Piège", "Germinal"])
         self.assertEqual(r["elements"][2]["annee"], "1885")
 
+    def test_bibliotheque_pas_encore_creee(self):
+        ancien, APP.LIVRES = APP.LIVRES, tempfile.mkdtemp()
+        try:
+            c, r, _ = requete(self.base, "/api/livres", identite=ALICE)
+            self.assertEqual((c, r), (200, {"total": 0, "elements": []}))        # écran « bibliothèque vide », pas une panne
+        finally:
+            APP.LIVRES = ancien
+
     def test_couverture_et_chemins(self):
         c, corps, h = requete(self.base, "/img/livre/1", identite=ALICE)
         self.assertEqual((c, corps, h["Content-Type"]), (200, b"\xff\xd8\xff-couverture", "image/jpeg"))
