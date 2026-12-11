@@ -547,6 +547,9 @@ class Lecture(Base):
         self.assertIn(b"main.m3u8?DeviceId=x&PlaySessionId=s", liste)
         c, seg, h = requete(self.base, f"/lecture/{FILM}/hls1/main/0.ts", identite=ALICE, extra={"Range": "bytes=0-199"})
         self.assertEqual((c, len(seg), h.get("Content-Range")), (206, 200, "bytes 0-199/400"))
+        requete(self.base, f"/lecture/{FILM}/hls1/main/0.ts?LiveStreamId=autre&UserId={'c' * 32}&api_key=x&PlaySessionId=s", identite=ALICE)
+        dernier = [e for e in ENREG if e[2].startswith(f"/Videos/{FILM}/hls1")][-1][2]
+        self.assertEqual(dernier, f"/Videos/{FILM}/hls1/main/0.ts?PlaySessionId=s")         # rien d'autre ne passe
         relais = [e for e in ENREG if e[2].startswith(f"/Videos/{FILM}/")]
         self.assertTrue(relais and all('Token="CLE-JF"' in e[3] for e in relais))   # la clé voyage seulement côté serveur
 
