@@ -55,8 +55,10 @@ ArrMada does not contain the code of the software it installs: it downloads each
 install time, plus icons from Dashboard Icons (Apache-2.0). Each remains under its own licence and belongs to
 its authors; see the list in the README. The additional terms above apply to ArrMada only.
 
-Seules exceptions, livrées avec Le Pont et gardant leur licence / Only exceptions, shipped with Le Pont and keeping
+Seules exceptions, livrées avec ArrMada et gardant leur licence / Only exceptions, shipped with ArrMada and keeping
 their own licence:
+- ArrMada_Documentation_fonts : polices Inter et Inconsolata des manuels, SIL OFL 1.1 (texte joint :
+  LICENSE-POLICES.txt) / Inter and Inconsolata fonts used by the manuals, SIL OFL 1.1 (license text included).
 - pont/web/fonts : polices Bitter et DM Sans, SIL OFL 1.1 (textes joints : OFL-Bitter.txt, OFL-DMSans.txt) /
   Bitter and DM Sans fonts, SIL OFL 1.1 (license texts included).
 - pont/web/vendor/hls.light.min.js : hls.js 1.7.5, (c) Dailymotion et contributeurs, Apache-2.0 (texte joint :
