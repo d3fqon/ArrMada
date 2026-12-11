@@ -46,7 +46,7 @@ Le catalogue (page Réglages > Applications reliées) distingue quatre niveaux, 
 - `app.py` : serveur (bibliothèque standard de Python, aucun paquet à installer), exécuté dans `python:3.13-alpine`.
 - `web/` : page, styles, JavaScript, polices Bitter et DM Sans (SIL OFL 1.1, textes de licence joints).
 - `tests/` : 37 tests contre de fausses applications (`python3 -I -m unittest discover -s pont/tests`).
-- `demo/` : aperçu autonome avec de fausses données du domaine public (`python3 -I pont/demo/build_demo.py`).
+- `demo/` : aperçu autonome avec de fausses données du domaine public (`python3 -I pont/demo/build_demo.py`). En ligne : https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html. Pour imiter au plus près une vraie installation, « Lecture » y joue la même œuvre depuis YouTube (sans cookie, `youtube-nocookie.com`) : domaine public ou licence libre, lecture intégrée vérifiée depuis la France. Hors ligne (ouverte comme simple fichier), YouTube refuse la lecture intégrée : la page doit être servie par un site web.
 
 Le dossier `pont/` doit être posé à côté du script (et donc inclus dans `ArrMada.tar.gz`). Sans lui, le script prévient et n'installe pas Le Pont.
 

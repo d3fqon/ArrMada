@@ -1,4 +1,7 @@
-/* Données fictives du Pont (films du domaine public, comme le catalogue libre d'ArrMada) : pour voir l'interface sans serveur. */
+/* Données fictives du Pont (films du domaine public, comme le catalogue libre d'ArrMada) : pour voir l'interface sans serveur.
+   « yt » : la même œuvre sur YouTube (domaine public ou licence libre CC BY de la Blender Foundation ; lecture intégrée vérifiée depuis la France le 2026-12-11 :
+   Metropolis et La Passion de Jeanne d'Arc, encore protégés en Europe, y sont bloqués, d'où leur absence),
+   lue dans le lecteur de la démo pour imiter au plus près une vraie installation. */
 (() => {
 const film = (id, titre, annee, extra = {}) => ({ id, titre, sous: String(annee), annee: String(annee), type: "movie", progres: 0, image: "", lien: "#", ...extra });
 const jour = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -7,7 +10,7 @@ const DL = [
   { id: "b2".repeat(10), nom: "Le.Voyage.dans.la.Lune.1902.Colorise.720p", etat: "telechargement", progres: 0.18, taille: 7.2e8, bas: 3.1e6, haut: 0, eta: 190, categorie: "radarr", arr: { appli: "radarr", libelle: "Le Voyage dans la Lune (1902)" } },
   { id: "c3".repeat(10), nom: "Arsene.Lupin.1971.S01E05.FRENCH.720p", etat: "bloque", progres: 0.91, taille: 1.1e9, bas: 0, haut: 0, eta: null, categorie: "tv-sonarr", arr: { appli: "sonarr", libelle: "Arsène Lupin, S01E05" } },
   { id: "d4".repeat(10), nom: "Satie.Gnossiennes.FLAC", etat: "partage", progres: 1, taille: 3.2e8, bas: 0, haut: 4.2e5, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Erik Satie, Gnossiennes" } },
-  { id: "e5".repeat(10), nom: "Nosferatu.1922.1080p.x265", etat: "pause", progres: 0.33, taille: 2.6e9, bas: 0, haut: 0, eta: null, categorie: "radarr", arr: { appli: "radarr", libelle: "Nosferatu (1922)" } },
+  { id: "e5".repeat(10), nom: "Le.Cuirasse.Potemkine.1925.1080p.x265", etat: "pause", progres: 0.33, taille: 2.6e9, bas: 0, haut: 0, eta: null, categorie: "radarr", arr: { appli: "radarr", libelle: "Le Cuirassé Potemkine (1925)" } },
   { id: "f6".repeat(10), nom: "Debussy.La.Mer.MP3.320", etat: "attente", progres: 0, taille: 1.1e8, bas: 0, haut: 0, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Claude Debussy, La Mer" } },
 ];
 const D = {
@@ -17,18 +20,19 @@ const D = {
         soutien: "#",
         applis: [["jellyfin", "Jellyfin", "a_jellyfin", "lire"], ["navidrome", "Navidrome", "a_navidrome", "lire"], ["calibreweb", "Calibre-Web", "a_calibreweb", "lire"], ["invidious", "Invidious", "a_invidious", "lire"],
                  ["seerr", "Seerr", "a_seerr", "demander"], ["lidarr", "Lidarr", "a_lidarr", "demander"], ["bindery", "Bindery", "a_bindery", "demander"], ["metube", "MeTube", "a_metube", "demander"]].map(([id, nom, role, sorte]) => ({ id, nom, role, sorte, lien: "#" })), services: ["jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "torrent"], torrent: "qbittorrent" },
-  reprise: [film("r1", "Metropolis", 1927, { progres: .62 }), film("r2", "Sherlock Jr.", 1924, { progres: .18 }), film("r3", "Arsène Lupin", 1971, { type: "episode", sous: "Arsène Lupin, S01E04", progres: .4 }),
-            film("r4", "Nosferatu", 1922, { progres: .85 }), film("r5", "La Passion de Jeanne d'Arc", 1928, { progres: .07 }), film("r6", "Le Cabinet du docteur Caligari", 1920, { progres: .5 })],
-  recents: [film("n1", "Le Voyage dans la Lune", 1902), film("n2", "Le Mécano de la General", 1926), film("n3", "Faust", 1926), film("n4", "L'Aurore", 1927), film("n5", "Les Temps modernes", 1936),
-            film("n6", "La Grève", 1925, { type: "movie" }), film("n7", "Le Kid", 1921), film("n8", "Au bonheur des dames", 1930)],
+  reprise: [film("r1", "Nosferatu", 1922, { progres: .62, yt: "8eFGkAEkgsM" }), film("r2", "Sherlock Jr.", 1924, { progres: .18, yt: "efydqBb5_Wc" }), film("r3", "Arsène Lupin", 1971, { type: "episode", sous: "Arsène Lupin, S01E04", progres: .4 }),
+            film("r4", "Le Cabinet du docteur Caligari", 1920, { progres: .85, yt: "tTVm9JH4Zyk" }), film("r5", "Cosmos Laundromat", 2015, { progres: .07, yt: "Y-rmzh0PI3c" }), film("r6", "Spring", 2019, { progres: .5, yt: "WhWc3b3KhnY" })],
+  recents: [film("n1", "Le Voyage dans la Lune", 1902, { yt: "ECtBjFRgHsQ" }), film("n2", "Le Mécano de la General", 1926, { yt: "beZmgLd1rB4" }), film("n3", "Faust", 1926, { yt: "4o692roU17s" }),
+            film("n4", "L'Aurore", 1927, { yt: "5kqZebUnA4o" }), film("n5", "Big Buck Bunny", 2008, { yt: "aqz-KE-bpKQ" }), film("n6", "La Grève", 1925, { yt: "hG_yM7We0C8" }),
+            film("n7", "Sintel", 2010, { yt: "eRsGyueVLvQ" }), film("n8", "Tears of Steel", 2012, { yt: "R6MlUcmOul8" })],
   musique: [["Gnossiennes", "Erik Satie", 1890], ["La Mer", "Claude Debussy", 1905], ["Variations Goldberg", "Jean-Sébastien Bach", 1741], ["Peer Gynt", "Edvard Grieg", 1875], ["Les Quatre Saisons", "Antonio Vivaldi", 1725], ["Boléro", "Maurice Ravel", 1928]]
     .map(([titre, sous, annee], i) => ({ id: "m" + i, titre, sous, annee, image: "", lien: "#" })),
-  demandes: [{ id: 1, type: "movie", titre: "Le Voyage dans la Lune", image: "", etat: "encours", par: "Jean-Marie", date: jour(-1) }, { id: 2, type: "movie", titre: "Nosferatu", image: "", etat: "attente", par: "Camille", date: jour(-2) },
+  demandes: [{ id: 1, type: "movie", titre: "Le Voyage dans la Lune", image: "", etat: "encours", par: "Jean-Marie", date: jour(-1) }, { id: 2, type: "movie", titre: "Metropolis", image: "", etat: "attente", par: "Camille", date: jour(-2) },
              { id: 3, type: "tv", titre: "Arsène Lupin", image: "", etat: "dispo", par: "Jean-Marie", date: jour(-6) }, { id: 4, type: "movie", titre: "Le Cabinet du docteur Caligari", image: "", etat: "refusee", par: "Camille", date: jour(-9) }],
   calendrier: [{ date: jour(0), type: "serie", titre: "Arsène Lupin", sous: "S01E06 : Le Collier de la reine", present: false }, { date: jour(1), type: "film", titre: "Le Kid", sous: "", present: false },
                { date: jour(1), type: "album", titre: "Gymnopédies", sous: "Erik Satie", present: true }, { date: jour(3), type: "serie", titre: "Arsène Lupin", sous: "S01E07 : L'Aiguille creuse", present: false }, { date: jour(6), type: "film", titre: "Faust", sous: "", present: false },
                { date: jour(9), type: "album", titre: "Préludes, livre 2", sous: "Claude Debussy", present: false }],
-  decouvrir: [["movie", 1, "Metropolis", 1927, 8.1, "dispo"], ["movie", 2, "Nosferatu", 1922, 7.9, "demande"], ["movie", 3, "Le Voyage dans la Lune", 1902, 8.0, "demande"], ["tv", 4, "Arsène Lupin", 1971, 7.6, "dispo"],
+  decouvrir: [["movie", 1, "Metropolis", 1927, 8.1, "demande"], ["movie", 2, "Nosferatu", 1922, 7.9, "dispo"], ["movie", 3, "Le Voyage dans la Lune", 1902, 8.0, "demande"], ["tv", 4, "Arsène Lupin", 1971, 7.6, "dispo"],
               ["movie", 5, "Sherlock Jr.", 1924, 8.2, "dispo"], ["movie", 6, "Les Temps modernes", 1936, 8.4, "aucun"], ["tv", 7, "Les Rois maudits", 1972, 8.3, "aucun"], ["movie", 8, "Le Kid", 1921, 8.2, "aucun"],
               ["movie", 9, "Le Dictateur", 1940, 8.4, "aucun"], ["tv", 10, "Thierry la Fronde", 1963, 7.4, "aucun"], ["movie", 11, "La Grande Illusion", 1937, 8.1, "aucun"], ["movie", 12, "Le Cuirassé Potemkine", 1925, 7.9, "partiel"]]
     .map(([type, id, titre, annee, note, statut]) => ({ type, id, titre, annee: String(annee), note, resume: "Un classique du domaine public, restauré et sous-titré en français.", image: "", statut, lien: "#" })),
@@ -37,13 +41,13 @@ const D = {
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // le résumé de la grande affiche suit la langue choisie (comme le ferait Jellyfin)
-const RESUME_METROPOLIS = {
-  fr: "Dans la mégapole de 2026, le fils du maître de la ville découvre les ouvriers qui font tourner les machines sous terre. Le chef-d'œuvre de Fritz Lang, restauré.",
-  en: "In the megacity of 2026, the son of the city's master discovers the workers who keep the machines running underground. Fritz Lang's masterpiece, restored.",
-  de: "In der Megastadt des Jahres 2026 entdeckt der Sohn des Herrschers die Arbeiter, die unter der Erde die Maschinen am Laufen halten. Fritz Langs Meisterwerk, restauriert.",
-  es: "En la megaciudad de 2026, el hijo del amo de la ciudad descubre a los obreros que mueven las máquinas bajo tierra. La obra maestra de Fritz Lang, restaurada.",
-  it: "Nella megalopoli del 2026, il figlio del padrone della città scopre gli operai che fanno girare le macchine sottoterra. Il capolavoro di Fritz Lang, restaurato.",
-  "pt-BR": "Na megalópole de 2026, o filho do senhor da cidade descobre os operários que fazem as máquinas funcionar debaixo da terra. A obra-prima de Fritz Lang, restaurada.",
+const RESUME_HEROS = {   // Nosferatu (1922, F. W. Murnau)
+  fr: "Un jeune clerc part en Transylvanie vendre une maison au mystérieux comte Orlok… qui le suit jusqu'à Wisborg. Le chef-d'œuvre muet de Murnau, restauré.",
+  en: "A young clerk travels to Transylvania to sell a house to the mysterious Count Orlok… who follows him back to Wisborg. Murnau's silent masterpiece, restored.",
+  de: "Ein junger Angestellter reist nach Transsilvanien, um dem geheimnisvollen Grafen Orlok ein Haus zu verkaufen … der ihm bis nach Wisborg folgt. Murnaus Stummfilm-Meisterwerk, restauriert.",
+  es: "Un joven empleado viaja a Transilvania para vender una casa al misterioso conde Orlok… que lo sigue hasta Wisborg. La obra maestra muda de Murnau, restaurada.",
+  it: "Un giovane impiegato va in Transilvania a vendere una casa al misterioso conte Orlok… che lo segue fino a Wisborg. Il capolavoro muto di Murnau, restaurato.",
+  "pt-BR": "Um jovem funcionário viaja à Transilvânia para vender uma casa ao misterioso conde Orlok… que o segue até Wisborg. A obra-prima muda de Murnau, restaurada.",
 };
 const langueDemo = () => {   // même règle que le Pont : choix enregistré, sinon langue du navigateur
   let l = null; try { l = localStorage.getItem("pont_lang"); } catch (_) { /* stockage indisponible */ }
@@ -74,7 +78,7 @@ window.PONT_DEMO_API = async (chemin, corps) => {
   if (p === "/api/home") {
     const actifs = DL.filter(d => ["telechargement", "bloque", "attente"].includes(d.etat));
     const series = [film("s1", "Arsène Lupin", 1971, { type: "series" }), film("s2", "Les Rois maudits", 1972, { type: "series" }), film("s3", "Thierry la Fronde", 1963, { type: "series" }), film("s4", "Belphégor", 1965, { type: "series" })];
-    return { jellyfin: { lie: true, reprise: D.reprise.map((r, i) => i ? r : { ...r, resume: RESUME_METROPOLIS[langueDemo()] || RESUME_METROPOLIS.en }), films: D.recents, series, recents: D.recents.concat(series) }, musique: D.musique, demandes: D.demandes, calendrier: D.calendrier,
+    return { jellyfin: { lie: true, reprise: D.reprise.map((r, i) => i ? r : { ...r, resume: RESUME_HEROS[langueDemo()] || RESUME_HEROS.en }), films: D.recents, series, recents: D.recents.concat(series) }, musique: D.musique, demandes: D.demandes, calendrier: D.calendrier,
              telechargements: { client: "qBittorrent", bas, haut: 2.3e5, actifs: actifs.length, elements: actifs.slice(0, 3) } };
   }
   if (p === "/api/discover") { const s = (q.get("q") || "").toLowerCase(); return { resultats: D.decouvrir.filter(d => !s || d.titre.toLowerCase().includes(s)), pages: 1 }; }

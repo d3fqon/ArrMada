@@ -365,6 +365,10 @@ body.en-lecture { overflow: hidden; }
 .lecteur .titre b { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lecteur .titre small { color: rgba(255,255,255,.75); font-size: 14px; }
 .lecteur.calme .barre { opacity: 0; }
+.lecteur iframe { width: 100%; height: 100%; border: 0; grid-area: 1 / 1; background: #000; }
+.lecteur.demo .barre { padding-right: 70px; }
+.lecteur .note-demo { grid-area: 1 / 1; align-self: end; justify-self: center; position: relative; z-index: 1; margin: 0 16px 70px; max-width: 720px; padding: 8px 14px; border-radius: 10px; background: rgba(0,0,0,.72); color: rgba(255,255,255,.9); font-size: 13px; line-height: 1.4; text-align: center; pointer-events: none; animation: note-demo 1s 9s forwards; }
+@keyframes note-demo { to { opacity: 0; } }
 .lecteur.calme { cursor: none; }
 .lecteur .attente { grid-area: 1 / 1; place-self: center; position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; color: rgba(255,255,255,.8); font-weight: 600; pointer-events: none; }
 .lecteur .rond { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255,255,255,.2); border-top-color: #fff; animation: tourne 0.9s linear infinite; }
