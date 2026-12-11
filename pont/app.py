@@ -218,7 +218,7 @@ PROFIL_NAVIGATEUR = {
     "SubtitleProfiles": [{"Format": "vtt", "Method": "External"}] + [{"Format": f, "Method": "Encode"}
                                                                      for f in ("ass", "ssa", "pgssub", "dvdsub", "dvbsub")]}
 RE_REL = re.compile(r"^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9]{1,6})?(/[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9]{1,6})?){0,5}$")
-CLES_INTERDITES = ("api_key", "apikey")
+CLES_INTERDITES = ("api_key", "apikey", "livestreamid", "userid")   # clé ; flux en direct d'autrui ; autre compte
 
 
 def jf_entete(uid=""):
