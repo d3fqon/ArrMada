@@ -566,6 +566,8 @@ def calibre():
 
 def livres(tri="recent", debut=0, nombre=60):
     pub = (svc("calibreweb") or {}).get("public", "")
+    if not os.path.isfile(os.path.join(LIVRES, "metadata.db")):   # installation neuve : Calibre-Web n'a pas encore créé sa base
+        return {"total": 0, "elements": []}
     with closing(calibre()) as c:
         total = c.execute("SELECT count(*) FROM books").fetchone()[0]
         lignes = c.execute(
