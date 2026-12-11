@@ -315,7 +315,7 @@ Les mêmes liens sont sur l'accueil, tout en bas : « Pour soutenir le projet Ar
 
 Les mots un peu techniques croisés dans ce manuel, en mots de tous les jours.
 
-- **Adresse IP** : le « numéro de rue » d'un appareil sur le réseau, par ex. `192.168.1.4`. Chaque appareil de la maison a le sien, donné par la box.
+- **Adresse IP** : le « numéro de rue » d'un appareil sur le réseau, par ex. `192.168.1.10`. Chaque appareil de la maison a le sien, donné par la box.
 - **Box** : le boîtier de votre fournisseur d'accès (Freebox, Livebox…). Il relie la maison à Internet et distribue les adresses IP.
 - **Capitaine** : dans ce manuel, la personne qui installe et entretient le serveur. L'**équipage**, c'est le reste de la famille.
 - **DNS** : l'annuaire du réseau. Il traduit un nom facile à retenir (`jellyfin.jollyrogerNN.home`) en adresse IP. Celui du serveur sait en plus refuser les adresses des publicités.

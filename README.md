@@ -26,7 +26,7 @@
   <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/languages-6-success" alt="6 languages">
-  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+  <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
 </p>
 
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
@@ -72,8 +72,8 @@ Everything is installed and configured by **a single Bash script**, with nothing
 ### 📸 On board
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: movies, shows and music in one place (demo data)" width="780"><br>
-  <sub>🧭 Le Pont: movies, shows and music in one place (demo data)</sub>
+  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)" width="780"><br>
+  <sub>🧭 Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)</sub>
 </p>
 
 <table>
@@ -126,7 +126,7 @@ ArrMada was born in France and is aimed first at French-speaking households. The
 - that language's radios (BBC, Deutschlandfunk, Cadena SER, Rai Radio, Antena 1…), live TV channels, YouTube channels, followed authors, book genres, free classics (Project Gutenberg) and search sites;
 - the country (Seerr and Invidious regions, Jellyfin metadata) is worked out from the machine's time zone.
 
-The home page, the settings page, the wizard and the manuals speak English and French; the crew manual is also in German, Spanish, Italian and Brazilian Portuguese. The script's own messages, comments and commands stay in French.
+**Le Pont**, the family's home page, speaks all six languages, and so does the crew manual; the classic home page (cards), the settings page, the wizard and the captain's manual speak English and French. The script's own messages, comments and commands stay in French.
 
 ### 🏠 Home-made, with a French accent
 

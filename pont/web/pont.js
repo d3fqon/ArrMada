@@ -562,7 +562,7 @@ function jouer(it) {
 }
 function bandeauInfos(sante) {
   const ko = sante.filter(s => s.ok === false), m = me.meteo, infos = [];
-  if (m) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, METEO_ICONES(m.code)), h("span", {}, `${m.ville} : `, h("b", {}, `${m.t} °C`), `, ${t(METEO_CLE(m.code))}` + (m.min != null ? ` (${m.min}° / ${m.max}°)` : ""))));
+  if (m) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, METEO_ICONES(m.code)), h("span", {}, `${m.ville}${lang === "fr" ? " :" : ":"} `, h("b", {}, `${m.t} °C`), `, ${t(METEO_CLE(m.code))}` + (m.min != null ? ` (${m.min}° / ${m.max}°)` : ""))));
   infos.push(h("a", { class: "info", href: "#/etat" }, h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? t("pannes", ko.length) : t("tout_ok")));
   return h("div", { class: "bandeau-infos" }, infos);
 }

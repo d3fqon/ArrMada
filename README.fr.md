@@ -25,7 +25,7 @@
   <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/langues-6-success" alt="6 langues">
-  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+  <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
 </p>
 
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
@@ -59,7 +59,7 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 - 📜 **Le mode libre de droits** : sans VPN ni compte, 100 % légal. Chaque nuit, le navire embarque des œuvres libres : films du domaine public (Chaplin, Keaton…), musique sous licence libre, grands classiques de la littérature ;
 - 🏴‍☠️ **Les téléchargements**, facultatifs et cumulables avec le mode libre : ils passent **toujours** par un VPN, jamais à découvert. Si le VPN tombe, ils s'arrêtent ;
 - 🔧 **Une page Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
-- 🌍 **Préréglages en six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle audio et sous-titres, radios, chaînes TV, genres des livres (les pages d'ArrMada elles-mêmes parlent français et anglais) ;
+- 🌍 **Préréglages en six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle audio et sous-titres, radios, chaînes TV, genres des livres (**Le Pont**, l'accueil de la famille, et le manuel de l'équipage parlent les six langues ; l'accueil classique, la page Réglages et le manuel du capitaine, français et anglais) ;
 - ⛵ **ArrMada se met à jour en un clic** : sauvegarde d'abord, téléchargement vérifié, et retour tout seul à la version d'avant si la nouvelle échoue.
 
 <p align="center">
@@ -71,8 +71,8 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 ### 📸 À bord
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont : films, séries et musique au même endroit (données de démonstration)" width="780"><br>
-  <sub>🧭 Le Pont : films, séries et musique au même endroit (données de démonstration)</sub>
+  <img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place (données de démonstration)" width="780"><br>
+  <sub>🧭 Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place (données de démonstration)</sub>
 </p>
 
 <table>

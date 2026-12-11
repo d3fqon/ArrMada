@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/lingue-6-success" alt="6 lingue">
-  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+  <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
 </p>
 
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
@@ -57,8 +57,8 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: film, serie e musica in un unico posto (dati dimostrativi)" width="780"><br>
-  <sub>🧭 Le Pont: film, serie e musica in un unico posto (dati dimostrativi)</sub>
+  <img src="ArrMada_Documentation_images/le-pont-it.png" alt="Le Pont: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso (dati dimostrativi)" width="780"><br>
+  <sub>🧭 Le Pont: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso (dati dimostrativi)</sub>
 </p>
 
 <table>
@@ -74,7 +74,7 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 
 ## 🌍 Lingua
 
-ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone. La **prima domanda dell'assistente** porta le preimpostazioni in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. La pagina iniziale e quella delle impostazioni sono in inglese, il manuale dell'equipaggio in italiano; i messaggi dello script restano in francese.
+ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone. La **prima domanda dell'assistente** porta le preimpostazioni in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. **Le Pont**, la pagina iniziale della famiglia, parla italiano, come il manuale dell'equipaggio; la pagina iniziale classica (schede) e quella delle impostazioni sono in inglese; i messaggi dello script restano in francese.
 
 ## 🧭 Cosa serve
 

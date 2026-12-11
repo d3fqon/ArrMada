@@ -443,7 +443,7 @@ Compter ensuite 20 à 40 minutes la première fois. Le script installe tout, rel
 
 ### 3.5 Réserver l'adresse IP du serveur dans la box
 
-La box prête au serveur une adresse (par exemple `192.168.1.4`), mais elle peut lui en donner **une autre** après une coupure de courant. Les adresses des services ne marcheraient plus jusqu'à la relance du script. Pour l'éviter, on demande à la box de **toujours lui donner la même**.
+La box prête au serveur une adresse (par exemple `192.168.1.10`), mais elle peut lui en donner **une autre** après une coupure de courant. Les adresses des services ne marcheraient plus jusqu'à la relance du script. Pour l'éviter, on demande à la box de **toujours lui donner la même**.
 
 1. Se connecter au serveur (écran ou SSH) : le message d'accueil affiche son **adresse IP** et son **adresse MAC**, avec un avertissement jaune tant que l'adresse n'est pas réservée.
 2. Dans l'interface de la box, chercher « bail statique », « réservation d'adresse » ou « IP fixe » (tableau du 3.6), et y ajouter l'adresse MAC et l'adresse IP du serveur.
@@ -1619,7 +1619,7 @@ Les termes techniques de ce manuel, en mots de tous les jours.
 **A – C**
 
 - **Adresse de secours** : une adresse de service qui marche sans DNS, de la forme `http://192.168.1.X:81xx`. L'accueil s'en sert tout seul quand un appareil n'utilise pas le serveur comme DNS.
-- **Adresse IP** : le « numéro de rue » d'un appareil sur le réseau (`192.168.1.4`), donné par la box.
+- **Adresse IP** : le « numéro de rue » d'un appareil sur le réseau (`192.168.1.10`), donné par la box.
 - **Adresse MAC** : le numéro de série de la carte réseau, gravé en usine. Le pare-feu s'en sert pour reconnaître un appareil dont l'adresse IP change.
 - **Apprise** : un facteur polyglotte : une adresse (`mailto://…`, `tgram://…`, `discord://…`), et il porte le message par e-mail, Telegram, Discord ou une centaine d'autres messageries.
 - **API** : la porte qu'un logiciel ouvre aux autres logiciels ; c'est par là que les services se parlent.
@@ -1642,7 +1642,7 @@ Les termes techniques de ce manuel, en mots de tous les jours.
 - **Homer** : la page d'accueil, avec ses cartes et leurs voyants vert, orange ou rouge.
 - **Hostname** : le nom de la machine (`jollyrogerNN`), dont dérivent toutes ses adresses.
 - **Indexeur** : un catalogue en ligne qui sait où trouver un film, une série ou un album ; Prowlarr les interroge pour les autres services.
-- **IPv4 / IPv6** : deux générations d'adresses IP (`192.168.1.4`, ou une longue suite de chiffres et de lettres). Elles cohabitent, et l'IPv6 fait parfois des siennes (3.6).
+- **IPv4 / IPv6** : deux générations d'adresses IP (`192.168.1.10`, ou une longue suite de chiffres et de lettres). Elles cohabitent, et l'IPv6 fait parfois des siennes (3.6).
 
 **L – P**
 

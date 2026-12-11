@@ -317,7 +317,7 @@ The same links are at the very bottom of the home page: « To support the ArrMad
 
 The slightly technical words met in this manual, in everyday words.
 
-- **IP address**: a device's « street number » on the network, e.g. `192.168.1.4`. Each device in the house has its own, given by the router.
+- **IP address**: a device's « street number » on the network, e.g. `192.168.1.10`. Each device in the house has its own, given by the router.
 - **Router** (« box » in France): your Internet provider's box (Freebox, Livebox…). It links the house to the Internet and hands out IP addresses.
 - **Captain**: in this manual, the person who installs and looks after the server. The **crew** is the rest of the family.
 - **DNS**: the network's directory. It translates an easy-to-remember name (`jellyfin.jollyrogerNN.home`) into an IP address. The server's one can also refuse ad addresses.
