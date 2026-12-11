@@ -73,7 +73,9 @@ Everything is installed and configured by **a single Bash script**, with nothing
 
 <p align="center">
   <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)" width="780"><br>
-  <sub>🧭 Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)</sub>
+  <sub>🧭 Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)</sub><br><br>
+  <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Try the online demo</b></a><br>
+  <sub><i>Demo: made-up data, no server, built to mimic a real install as closely as possible. The movies are free works (public domain or open licence) played from YouTube; at home they come from your own library.</i></sub>
 </p>
 
 <table>

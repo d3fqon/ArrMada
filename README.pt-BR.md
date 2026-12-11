@@ -58,7 +58,9 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 
 <p align="center">
   <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo (dados de demonstração)" width="780"><br>
-  <sub>🧭 Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo (dados de demonstração)</sub>
+  <sub>🧭 Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo (dados de demonstração)</sub><br><br>
+  <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Experimentar a demo online</b></a><br>
+  <sub><i>Demo: dados fictícios, sem servidor, para imitar ao máximo uma instalação real. Os filmes são obras livres (domínio público ou licença livre) tocadas do YouTube; na sua casa, eles vêm da sua própria biblioteca.</i></sub>
 </p>
 
 <table>
