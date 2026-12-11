@@ -36,6 +36,20 @@ const D = {
           ["torrent", "qBittorrent", "telechargement", 27]].map(([id, nom, role, ms]) => ({ id, nom, role, ok: true, ms, ouvrir: "#" })),
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// le résumé de la grande affiche suit la langue choisie (comme le ferait Jellyfin)
+const RESUME_METROPOLIS = {
+  fr: "Dans la mégapole de 2026, le fils du maître de la ville découvre les ouvriers qui font tourner les machines sous terre. Le chef-d'œuvre de Fritz Lang, restauré.",
+  en: "In the megacity of 2026, the son of the city's master discovers the workers who keep the machines running underground. Fritz Lang's masterpiece, restored.",
+  de: "In der Megastadt des Jahres 2026 entdeckt der Sohn des Herrschers die Arbeiter, die unter der Erde die Maschinen am Laufen halten. Fritz Langs Meisterwerk, restauriert.",
+  es: "En la megaciudad de 2026, el hijo del amo de la ciudad descubre a los obreros que mueven las máquinas bajo tierra. La obra maestra de Fritz Lang, restaurada.",
+  it: "Nella megalopoli del 2026, il figlio del padrone della città scopre gli operai che fanno girare le macchine sottoterra. Il capolavoro di Fritz Lang, restaurato.",
+  "pt-BR": "Na megalópole de 2026, o filho do senhor da cidade descobre os operários que fazem as máquinas funcionar debaixo da terra. A obra-prima de Fritz Lang, restaurada.",
+};
+const langueDemo = () => {   // même règle que le Pont : choix enregistré, sinon langue du navigateur
+  let l = null; try { l = localStorage.getItem("pont_lang"); } catch (_) { /* stockage indisponible */ }
+  const n = (l || navigator.language || "fr").toLowerCase();
+  return n.startsWith("pt") ? "pt-BR" : ["fr", "en", "de", "es", "it"].find(k => n.startsWith(k)) || "en";
+};
 // domaine public : de quoi remplir l'onglet « Livres »
 const LIVRES = [["Le tour du monde en quatre-vingts jours", "Jules Verne", "1872"], ["Vingt mille lieues sous les mers", "Jules Verne", "1870"],
   ["Les Trois Mousquetaires", "Alexandre Dumas", "1844"], ["Le Comte de Monte-Cristo", "Alexandre Dumas", "1844"], ["Les Misérables", "Victor Hugo", "1862"],
@@ -60,7 +74,7 @@ window.PONT_DEMO_API = async (chemin, corps) => {
   if (p === "/api/home") {
     const actifs = DL.filter(d => ["telechargement", "bloque", "attente"].includes(d.etat));
     const series = [film("s1", "Arsène Lupin", 1971, { type: "series" }), film("s2", "Les Rois maudits", 1972, { type: "series" }), film("s3", "Thierry la Fronde", 1963, { type: "series" }), film("s4", "Belphégor", 1965, { type: "series" })];
-    return { jellyfin: { lie: true, reprise: D.reprise.map((r, i) => i ? r : { ...r, resume: "Dans la mégapole de 2026, le fils du maître de la ville découvre les ouvriers qui font tourner les machines sous terre. Le chef-d'œuvre de Fritz Lang, restauré." }), films: D.recents, series, recents: D.recents.concat(series) }, musique: D.musique, demandes: D.demandes, calendrier: D.calendrier,
+    return { jellyfin: { lie: true, reprise: D.reprise.map((r, i) => i ? r : { ...r, resume: RESUME_METROPOLIS[langueDemo()] || RESUME_METROPOLIS.en }), films: D.recents, series, recents: D.recents.concat(series) }, musique: D.musique, demandes: D.demandes, calendrier: D.calendrier,
              telechargements: { client: "qBittorrent", bas, haut: 2.3e5, actifs: actifs.length, elements: actifs.slice(0, 3) } };
   }
   if (p === "/api/discover") { const s = (q.get("q") || "").toLowerCase(); return { resultats: D.decouvrir.filter(d => !s || d.titre.toLowerCase().includes(s)), pages: 1 }; }

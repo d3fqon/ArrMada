@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/idiomas-6-success" alt="6 idiomas">
-  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+  <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
 </p>
 
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
@@ -57,8 +57,8 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: filmes, séries e música num só lugar (dados de demonstração)" width="780"><br>
-  <sub>🧭 Le Pont: filmes, séries e música num só lugar (dados de demonstração)</sub>
+  <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo (dados de demonstração)" width="780"><br>
+  <sub>🧭 Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo (dados de demonstração)</sub>
 </p>
 
 <table>
@@ -74,7 +74,7 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 
 ## 🌍 Idioma
 
-O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **primeira pergunta do assistente** passa as predefinições para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. A página inicial e a de ajustes estão em inglês, o manual da tripulação em português; as mensagens do script continuam em francês.
+O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **primeira pergunta do assistente** passa as predefinições para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. **Le Pont**, a página inicial da família, fala português, assim como o manual da tripulação; a página inicial clássica (cartões) e a de ajustes estão em inglês; as mensagens do script continuam em francês.
 
 ## 🧭 O que é preciso
 

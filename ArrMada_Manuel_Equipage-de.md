@@ -322,7 +322,7 @@ Die etwas technischen Wörter dieses Handbuchs, in Alltagssprache.
 - **E-Reader**: ein Tablet mit elektronischer Tinte, gemacht zum Lesen von Büchern (Kobo, Kindle, tolino…).
 - **`.home`**: die Endung der Adressen der **Dienste** des Servers (`jellyfin.jollyrogerNN.home`…), beantwortet vom DNS des Servers. Das Gerät muss dieses DNS benutzen, und bekommt dafür: einen Namen pro Dienst und die einmalige Anmeldung.
 - **Homer**: die Startseite, mit ihren Karten und deren grünen, orangen oder roten Lampen.
-- **IP-Adresse**: die „Hausnummer“ eines Geräts im Netzwerk, z. B. `192.168.1.4`. Jedes Gerät im Haus hat seine eigene, vergeben vom Router.
+- **IP-Adresse**: die „Hausnummer“ eines Geräts im Netzwerk, z. B. `192.168.1.10`. Jedes Gerät im Haus hat seine eigene, vergeben vom Router.
 - **Kapitän**: in diesem Handbuch die Person, die den Server installiert und pflegt. Die **Crew**, das ist der Rest der Familie.
 - **`.local`**: die Adressendung für den Namen eines Geräts, das sich selbst im Heimnetz anmeldet (mDNS, auch Bonjour genannt). `jollyrogerNN.local` ist das Schiff persönlich: die Startseite, der Ordner Livres, SSH. Keine Einstellung nötig, aber nur ein Name pro Gerät.
 - **Metadaten**: alles, was ein Werk beschreibt, ohne dazuzugehören: Titel, Jahr, Plakat, Inhaltsangabe, Albumcover, Name des Autors.

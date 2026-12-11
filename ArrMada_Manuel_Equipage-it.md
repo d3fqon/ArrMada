@@ -322,7 +322,7 @@ Le parole un po' tecniche di questo manuale, in lingua di tutti i giorni.
 - **E-reader**: un tablet a inchiostro elettronico fatto per leggere libri (Kobo, Kindle…).
 - **`.home`**: la desinenza degli indirizzi dei **servizi** del server (`jellyfin.jollyrogerNN.home`…), a cui risponde il DNS del server. Il dispositivo deve usare quel DNS, e ci guadagna: un nome per servizio e l'accesso unico.
 - **Homer**: la pagina iniziale, con le sue schede e le spie verdi, arancioni o rosse.
-- **Indirizzo IP**: il «numero civico» di un dispositivo sulla rete, es. `192.168.1.4`. Ogni dispositivo di casa ha il suo, dato dal router.
+- **Indirizzo IP**: il «numero civico» di un dispositivo sulla rete, es. `192.168.1.10`. Ogni dispositivo di casa ha il suo, dato dal router.
 - **`.local`**: la desinenza degli indirizzi per il nome di un dispositivo che si annuncia da solo sulla rete di casa (mDNS, detto anche Bonjour). `jollyrogerNN.local` è la nave in persona: la pagina iniziale, la cartella Livres, SSH. Nessuna regolazione, ma un solo nome per dispositivo.
 - **Metadati**: tutto ciò che descrive un'opera senza farne parte: titolo, anno, locandina, trama, copertina dell'album, nome dell'autore.
 - **OPDS**: un catalogo di libri che e-reader e app di lettura sanno sfogliare, per scaricare un libro direttamente dalla biblioteca del server.

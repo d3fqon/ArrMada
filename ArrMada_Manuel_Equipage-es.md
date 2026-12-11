@@ -320,7 +320,7 @@ Las palabras un poco técnicas de este manual, en lenguaje de todos los días.
 - **Captura**: muchas imágenes de este manual vienen de un servidor francés: en tu caso, las palabras están en español.
 - **Capitán**: en este manual, la persona que instala y mantiene el servidor. La **tripulación** es el resto de la familia.
 - **DNS**: el listín de la red. Traduce un nombre fácil de recordar (`jellyfin.jollyrogerNN.home`) en una dirección IP. El del servidor puede además rechazar las direcciones de los anuncios.
-- **Dirección IP**: el «número de puerta» de un aparato en la red, p. ej. `192.168.1.4`. Cada aparato de la casa tiene la suya, dada por el router.
+- **Dirección IP**: el «número de puerta» de un aparato en la red, p. ej. `192.168.1.10`. Cada aparato de la casa tiene la suya, dada por el router.
 - **`.home`**: la terminación de las direcciones de los **servicios** del servidor (`jellyfin.jollyrogerNN.home`…), que responde el DNS del servidor. El aparato tiene que usar ese DNS, y a cambio obtiene: un nombre por servicio y la conexión única.
 - **Homer**: la página de inicio, con sus tarjetas y sus pilotos verdes, naranjas o rojos.
 - **`.local`**: la terminación de las direcciones para el nombre de un aparato que se anuncia solo en la red de casa (mDNS, también llamado Bonjour). `jollyrogerNN.local` es el barco en persona: la página de inicio, la carpeta Livres, SSH. Sin ningún ajuste, pero un solo nombre por aparato.

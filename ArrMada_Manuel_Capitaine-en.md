@@ -446,7 +446,7 @@ Then allow 20 to 40 minutes the first time. The script installs everything, link
 
 ### 3.5 Reserving the server's IP address in the router
 
-The router lends the server an address (for example `192.168.1.4`), but it may give it **another one** after a power cut. The service addresses would then stop working until the script is run again. To avoid that, ask the router to **always give it the same one**.
+The router lends the server an address (for example `192.168.1.10`), but it may give it **another one** after a power cut. The service addresses would then stop working until the script is run again. To avoid that, ask the router to **always give it the same one**.
 
 1. Log in to the server (screen or SSH): the welcome message shows its **IP address** and its **MAC address**, with a yellow warning as long as the address is not reserved.
 2. In the router's interface, look for « static lease », « address reservation » or « fixed IP » (table in 3.6), and add the server's MAC address and IP address.
@@ -1647,8 +1647,8 @@ This manual's technical terms, in everyday words.
 - **Homer**: the home page, with its cards and their green, orange or red lights.
 - **Hostname**: the machine's name (`jollyrogerNN`), from which all its addresses derive.
 - **Indexer**: an online catalogue that knows where to find a movie, a show or an album; Prowlarr queries them for the other services.
-- **IP address**: a device's « street number » on the network (`192.168.1.4`), given by the router.
-- **IPv4 / IPv6**: two generations of IP addresses (`192.168.1.4`, or a long string of digits and letters). They live side by side, and IPv6 sometimes acts up (3.6).
+- **IP address**: a device's « street number » on the network (`192.168.1.10`), given by the router.
+- **IPv4 / IPv6**: two generations of IP addresses (`192.168.1.10`, or a long string of digits and letters). They live side by side, and IPv6 sometimes acts up (3.6).
 
 **L – P**
 

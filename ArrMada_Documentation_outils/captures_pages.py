@@ -12,7 +12,7 @@ from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 
 OUT = sys.argv[1]
-NOM = os.uname().nodename                    # ex. jollyroger07
+NOM = os.uname().nodename                    # ex. jollyroger01
 PW = ""
 for l in open("/srv/containers/.env.generated", encoding="utf-8"):
     if l.startswith("AUTHENTIK_BOOTSTRAP_PASSWORD="): PW = l.split("=", 1)[1].strip().strip('"')

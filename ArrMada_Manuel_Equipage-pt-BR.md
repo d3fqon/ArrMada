@@ -320,7 +320,7 @@ As palavras um pouco técnicas deste manual, em linguagem do dia a dia.
 - **Captura de tela**: muitas imagens deste manual vêm de um servidor francês: na sua casa, as palavras estão em português.
 - **Capitão**: neste manual, a pessoa que instala e cuida do servidor. A **tripulação** é o resto da família.
 - **DNS**: a lista telefônica da rede. Traduz um nome fácil de lembrar (`jellyfin.jollyrogerNN.home`) num endereço IP. O do servidor também pode recusar os endereços dos anúncios.
-- **Endereço IP**: o «número da casa» de um aparelho na rede, ex. `192.168.1.4`. Cada aparelho da casa tem o seu, dado pelo roteador.
+- **Endereço IP**: o «número da casa» de um aparelho na rede, ex. `192.168.1.10`. Cada aparelho da casa tem o seu, dado pelo roteador.
 - **`.home`**: a terminação dos endereços dos **serviços** do servidor (`jellyfin.jollyrogerNN.home`…), respondidos pelo DNS do servidor. O aparelho precisa usar esse DNS, e ganha com isso: um nome por serviço e o login único.
 - **Homer**: a página inicial, com os seus cartões e as suas luzes verdes, laranja ou vermelhas.
 - **Legendas**: o texto dos diálogos embaixo da imagem. O Bazarr as procura sozinho, em português.

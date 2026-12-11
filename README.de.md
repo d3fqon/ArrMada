@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/Sprachen-6-success" alt="6 Sprachen">
-  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+  <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
 </p>
 
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
@@ -57,8 +57,8 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 ### 📸 An Bord
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: Filme, Serien und Musik an einem Ort (Demodaten)" width="780"><br>
-  <sub>🧭 Le Pont: Filme, Serien und Musik an einem Ort (Demodaten)</sub>
+  <img src="ArrMada_Documentation_images/le-pont-de.png" alt="Le Pont: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort (Demodaten)" width="780"><br>
+  <sub>🧭 Le Pont: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort (Demodaten)</sub>
 </p>
 
 <table>
@@ -74,7 +74,7 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 
 ## 🌍 Sprache
 
-ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige Haushalte. Die **erste Frage des Assistenten** stellt die Voreinstellungen auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. Startseite und Einstellungsseite sind auf Englisch, das Handbuch der Crew auf Deutsch; die Meldungen des Skripts bleiben auf Französisch.
+ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige Haushalte. Die **erste Frage des Assistenten** stellt die Voreinstellungen auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. **Le Pont**, die Startseite der Familie, spricht Deutsch, ebenso das Handbuch der Crew; die klassische Startseite (Karten) und die Einstellungsseite sind auf Englisch; die Meldungen des Skripts bleiben auf Französisch.
 
 ## 🧭 Was man braucht
 

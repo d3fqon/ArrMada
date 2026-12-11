@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/idiomas-6-success" alt="6 idiomas">
-  <a href="https://github.com/d3fqon/ArrMada/stargazers"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
+  <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
 </p>
 
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
@@ -57,8 +57,8 @@
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: películas, series y música en un solo lugar (datos de demostración)" width="780"><br>
-  <sub>🧭 Le Pont: películas, series y música en un solo lugar (datos de demostración)</sub>
+  <img src="ArrMada_Documentation_images/le-pont-es.png" alt="Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo (datos de demostración)" width="780"><br>
+  <sub>🧭 Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo (datos de demostración)</sub>
 </p>
 
 <table>
@@ -74,7 +74,7 @@
 
 ## 🌍 Idioma
 
-ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **primera pregunta del asistente** pasa los ajustes predefinidos al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. La página de inicio y la de ajustes están en inglés, el manual de la tripulación en español; los mensajes del script siguen en francés.
+ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **primera pregunta del asistente** pasa los ajustes predefinidos al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. **Le Pont**, la página de inicio de la familia, habla español, igual que el manual de la tripulación; la página de inicio clásica (tarjetas) y la de ajustes están en inglés; los mensajes del script siguen en francés.
 
 ## 🧭 Qué hace falta
 
