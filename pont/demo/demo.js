@@ -59,9 +59,9 @@ const RESUME_HEROS = {   // Nosferatu (1922, F. W. Murnau)
   it: "Un giovane impiegato va in Transilvania a vendere una casa al misterioso conte Orlok… che lo segue fino a Wisborg. Il capolavoro muto di Murnau, restaurato.",
   "pt-BR": "Um jovem funcionário viaja à Transilvânia para vender uma casa ao misterioso conde Orlok… que o segue até Wisborg. A obra-prima muda de Murnau, restaurada.",
 };
-const langueDemo = () => {   // même règle que le Pont : choix enregistré, sinon langue du navigateur
+const langueDemo = () => {   // même règle que le Pont : choix enregistré, sinon langue du compte (ici le français), sinon du navigateur
   let l = null; try { l = localStorage.getItem("pont_lang"); } catch (_) { /* stockage indisponible */ }
-  const n = (l || navigator.language || "fr").toLowerCase();
+  const n = (l || D.me.langue || navigator.language || "fr").toLowerCase();
   return n.startsWith("pt") ? "pt-BR" : ["fr", "en", "de", "es", "it"].find(k => n.startsWith(k)) || "en";
 };
 // domaine public : de quoi remplir l'onglet « Livres »
