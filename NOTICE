@@ -64,6 +64,11 @@ their own licence:
 - pont/web/vendor/hls.light.min.js : hls.js 1.7.5, (c) Dailymotion et contributeurs, Apache-2.0 (texte joint :
   LICENSE-hls.js.txt), fichier publié tel quel / hls.js 1.7.5, (c) Dailymotion and contributors, Apache-2.0
   (license text included), file shipped unmodified.
+- pont/demo/img : affiches, portraits et illustrations de la démo en ligne, tirés de Wikimedia Commons ; domaine
+  public, sauf les affiches des films de la Blender Foundation (CC BY 3.0 / 4.0). Auteurs, sources et licences :
+  pont/demo/img/CREDITS.md / posters, portraits and illustrations of the online demo, from Wikimedia Commons;
+  public domain, except the Blender Foundation film posters (CC BY 3.0 / 4.0). Authors, sources and licences:
+  pont/demo/img/CREDITS.md.
 
 CONTRÔLE DES EXPORTATIONS / EXPORT CONTROL
 ArrMada est un script d'installation publié en source ouverte et librement accessible au public. Il ne contient

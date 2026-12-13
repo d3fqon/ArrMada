@@ -74,7 +74,7 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
   <img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place (données de démonstration)" width="780"><br>
   <sub>🧭 Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place (données de démonstration)</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Essayer la démo en ligne</b></a><br>
-  <sub><i>Démo : données fictives, sans serveur, pour imiter au plus près une vraie installation. Les films sont des œuvres libres (domaine public ou licence libre) lues depuis YouTube ; chez vous, ils viennent de votre propre bibliothèque.</i></sub>
+  <sub><i>Démo : données fictives, sans serveur, pour imiter au plus près une vraie installation. Les films sont des œuvres libres (domaine public ou licence libre) lues depuis YouTube, avec les affiches et portraits d'époque de Wikimedia Commons ([crédits](pont/demo/img/CREDITS.md)) ; chez vous, ils viennent de votre propre bibliothèque.</i></sub>
 </p>
 
 <table>
@@ -289,6 +289,7 @@ ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : 
 | [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | passe-partout des indexeurs | MIT · GPL-3.0 |
 | [autobrr · cross-seed](https://github.com/autobrr/autobrr) | partage | GPL-2.0 · Apache-2.0 |
 | [hls.js](https://github.com/video-dev/hls.js) *(livré avec Le Pont)* | lecture des films dans le navigateur | Apache-2.0 |
+| Images de [Wikimedia Commons](https://commons.wikimedia.org/) *(démo en ligne seulement)* | affiches, portraits, illustrations de livres | domaine public, CC BY ([crédits](pont/demo/img/CREDITS.md)) |
 | [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(livrées avec Le Pont)* | polices du Pont | OFL-1.1 |
 | [Inter](https://github.com/rsms/inter) · [Inconsolata](https://github.com/googlefonts/Inconsolata) *(livrées avec ArrMada)* | polices des manuels | OFL-1.1 |
 

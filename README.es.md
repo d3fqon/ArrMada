@@ -32,7 +32,7 @@
   <sub><a href="https://youtu.be/Ac8xPj0bcf0">▶️ Vídeo de presentación (en inglés, 3 min)</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_es.mp4">🇪🇸 Descargar el vídeo en español</a></sub>
 </p>
 
-> 🗣️ Esta página se tradujo con ayuda de IA. El autor prueba sobre todo la versión francesa; las correcciones de hablantes nativos son bienvenidas ([abrir un issue](https://github.com/d3fqon/ArrMada/issues)).
+> 🗣️ Esta página se tradujo con ayuda de IA (Claude). El autor prueba sobre todo la versión francesa; las correcciones de hablantes nativos son bienvenidas ([abrir un issue](https://github.com/d3fqon/ArrMada/issues)).
 
 ---
 
@@ -60,7 +60,7 @@
   <img src="ArrMada_Documentation_images/le-pont-es.png" alt="Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo (datos de demostración)" width="780"><br>
   <sub>🧭 Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo (datos de demostración)</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Probar la demo en línea</b></a><br>
-  <sub><i>Demo: datos ficticios, sin servidor, para imitar lo más posible una instalación real. Las películas son obras libres (dominio público o licencia libre) reproducidas desde YouTube; en su casa vienen de su propia biblioteca.</i></sub>
+  <sub><i>Demo: datos ficticios, sin servidor, para imitar lo más posible una instalación real. Las películas son obras libres (dominio público o licencia libre) reproducidas desde YouTube, con carteles y retratos de época de Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); en su casa vienen de su propia biblioteca.</i></sub>
 </p>
 
 <table>

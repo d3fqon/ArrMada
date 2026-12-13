@@ -32,7 +32,7 @@
   <sub><a href="https://youtu.be/Ac8xPj0bcf0">▶️ Präsentationsvideo (auf Englisch, 3 Min.)</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_de.mp4">🇩🇪 Video auf Deutsch herunterladen</a></sub>
 </p>
 
-> 🗣️ Diese Seite wurde mit Hilfe von KI übersetzt. Der Autor testet vor allem die französische Version; Verbesserungen von Muttersprachlern sind willkommen ([Issue eröffnen](https://github.com/d3fqon/ArrMada/issues)).
+> 🗣️ Diese Seite wurde mit Hilfe von KI (Claude) übersetzt. Der Autor testet vor allem die französische Version; Verbesserungen von Muttersprachlern sind willkommen ([Issue eröffnen](https://github.com/d3fqon/ArrMada/issues)).
 
 ---
 
@@ -60,7 +60,7 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
   <img src="ArrMada_Documentation_images/le-pont-de.png" alt="Le Pont: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort (Demodaten)" width="780"><br>
   <sub>🧭 Le Pont: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort (Demodaten)</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Online-Demo ausprobieren</b></a><br>
-  <sub><i>Demo: erfundene Daten, ohne Server, so nah wie möglich an einer echten Installation. Die Filme sind freie Werke (gemeinfrei oder unter freier Lizenz), abgespielt von YouTube; bei Ihnen kommen sie aus Ihrer eigenen Bibliothek.</i></sub>
+  <sub><i>Demo: erfundene Daten, ohne Server, so nah wie möglich an einer echten Installation. Die Filme sind freie Werke (gemeinfrei oder unter freier Lizenz), abgespielt von YouTube, mit zeitgenössischen Plakaten und Porträts von Wikimedia Commons ([Nachweise](pont/demo/img/CREDITS.md)); bei Ihnen kommen sie aus Ihrer eigenen Bibliothek.</i></sub>
 </p>
 
 <table>

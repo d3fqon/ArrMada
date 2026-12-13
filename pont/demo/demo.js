@@ -1,18 +1,21 @@
-/* Données fictives du Pont (films du domaine public, comme le catalogue libre d'ArrMada) : pour voir l'interface sans serveur.
-   « yt » : la même œuvre sur YouTube (domaine public ou licence libre CC BY de la Blender Foundation ; lecture intégrée vérifiée depuis la France le 2026-12-11 :
-   Metropolis et La Passion de Jeanne d'Arc, encore protégés en Europe, y sont bloqués, d'où leur absence),
-   lue dans le lecteur de la démo pour imiter au plus près une vraie installation. */
+/* Données fictives du Pont : des œuvres du domaine public en Europe (auteurs morts depuis plus de 70 ans) ou sous licence libre
+   (CC BY, Blender Foundation), comme le catalogue libre d'ArrMada. Pour voir l'interface sans serveur.
+   Affiches, portraits et illustrations : Wikimedia Commons, recadrés dans img/ (auteurs et licences : img/CREDITS.md, refait par img/fabriquer.py).
+   « yt » : la même œuvre sur YouTube (lecture intégrée vérifiée depuis la France le 2026-12-11), lue dans le lecteur de la démo
+   pour imiter au plus près une vraie installation ; sans « yt », « Lecture » explique que la démo ne lit pas ce titre. */
 (() => {
-const film = (id, titre, annee, extra = {}) => ({ id, titre, sous: String(annee), annee: String(annee), type: "movie", progres: 0, image: "", lien: "#", ...extra });
+const IMG = n => "img/" + n + ".jpg";
+const film = (id, titre, annee, img, extra = {}) => ({ id, titre, sous: String(annee), annee: String(annee), type: "movie", progres: 0, image: img ? IMG(img) : "", lien: "#", ...extra });
 const jour = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const DL = [
-  { id: "a1".repeat(10), nom: "Metropolis.1927.Restored.1080p.BluRay.x265", etat: "telechargement", progres: 0.62, taille: 3.4e9, bas: 6.8e6, haut: 2.1e5, eta: 410, categorie: "radarr", arr: { appli: "radarr", libelle: "Metropolis (1927)" } },
-  { id: "b2".repeat(10), nom: "Le.Voyage.dans.la.Lune.1902.Colorise.720p", etat: "telechargement", progres: 0.18, taille: 7.2e8, bas: 3.1e6, haut: 0, eta: 190, categorie: "radarr", arr: { appli: "radarr", libelle: "Le Voyage dans la Lune (1902)" } },
-  { id: "c3".repeat(10), nom: "Arsene.Lupin.1971.S01E05.FRENCH.720p", etat: "bloque", progres: 0.91, taille: 1.1e9, bas: 0, haut: 0, eta: null, categorie: "tv-sonarr", arr: { appli: "sonarr", libelle: "Arsène Lupin, S01E05" } },
+  { id: "a1".repeat(10), nom: "Le.Dernier.des.hommes.1924.Restaure.1080p.x265", etat: "telechargement", progres: 0.62, taille: 3.4e9, bas: 6.8e6, haut: 2.1e5, eta: 410, categorie: "radarr", arr: { appli: "radarr", libelle: "Le Dernier des hommes (1924)" } },
+  { id: "b2".repeat(10), nom: "Le.Voyage.a.travers.l.impossible.1904.Colorise.720p", etat: "telechargement", progres: 0.18, taille: 7.2e8, bas: 3.1e6, haut: 0, eta: 190, categorie: "radarr", arr: { appli: "radarr", libelle: "Le Voyage à travers l'impossible (1904)" } },
+  { id: "c3".repeat(10), nom: "Les.Vampires.1915.E05.Restaure.720p", etat: "bloque", progres: 0.91, taille: 1.1e9, bas: 0, haut: 0, eta: null, categorie: "tv-sonarr", arr: { appli: "sonarr", libelle: "Les Vampires, épisode 5" } },
   { id: "d4".repeat(10), nom: "Satie.Gnossiennes.FLAC", etat: "partage", progres: 1, taille: 3.2e8, bas: 0, haut: 4.2e5, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Erik Satie, Gnossiennes" } },
   { id: "e5".repeat(10), nom: "Le.Cuirasse.Potemkine.1925.1080p.x265", etat: "pause", progres: 0.33, taille: 2.6e9, bas: 0, haut: 0, eta: null, categorie: "radarr", arr: { appli: "radarr", libelle: "Le Cuirassé Potemkine (1925)" } },
   { id: "f6".repeat(10), nom: "Faure.Requiem.MP3.320", etat: "attente", progres: 0, taille: 1.1e8, bas: 0, haut: 0, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Gabriel Fauré, Requiem" } },
 ];
+const SERIES = [film("s1", "Fantômas", 1913, "fantomas", { type: "series" }), film("s2", "Les Vampires", 1915, "vampires", { type: "series" }), film("s3", "Judex", 1916, "judex", { type: "series" })];
 const D = {
   me: { nom: "jeanmarie", affiche: "Jean-Marie", admin: true, authentifie: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
         liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#" }, logo: "",
@@ -20,22 +23,29 @@ const D = {
         soutien: "#",
         applis: [["jellyfin", "Jellyfin", "a_jellyfin", "lire"], ["navidrome", "Navidrome", "a_navidrome", "lire"], ["calibreweb", "Calibre-Web", "a_calibreweb", "lire"], ["invidious", "Invidious", "a_invidious", "lire"],
                  ["seerr", "Seerr", "a_seerr", "demander"], ["lidarr", "Lidarr", "a_lidarr", "demander"], ["bindery", "Bindery", "a_bindery", "demander"], ["metube", "MeTube", "a_metube", "demander"]].map(([id, nom, role, sorte]) => ({ id, nom, role, sorte, lien: "#" })), services: ["jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "torrent"], torrent: "qbittorrent" },
-  reprise: [film("r1", "Nosferatu", 1922, { progres: .62, yt: "8eFGkAEkgsM" }), film("r2", "Sherlock Jr.", 1924, { progres: .18, yt: "efydqBb5_Wc" }), film("r3", "Arsène Lupin", 1971, { type: "episode", sous: "Arsène Lupin, S01E04", progres: .4 }),
-            film("r4", "Le Cabinet du docteur Caligari", 1920, { progres: .85, yt: "tTVm9JH4Zyk" }), film("r5", "Cosmos Laundromat", 2015, { progres: .07, yt: "Y-rmzh0PI3c" }), film("r6", "Spring", 2019, { progres: .5, yt: "WhWc3b3KhnY" })],
-  recents: [film("n1", "Le Voyage dans la Lune", 1902, { yt: "ECtBjFRgHsQ" }), film("n2", "Le Mécano de la General", 1926, { yt: "beZmgLd1rB4" }), film("n3", "Faust", 1926, { yt: "4o692roU17s" }),
-            film("n4", "L'Aurore", 1927, { yt: "5kqZebUnA4o" }), film("n5", "Big Buck Bunny", 2008, { yt: "aqz-KE-bpKQ" }), film("n6", "La Grève", 1925, { yt: "hG_yM7We0C8" }),
-            film("n7", "Sintel", 2010, { yt: "eRsGyueVLvQ" }), film("n8", "Tears of Steel", 2012, { yt: "R6MlUcmOul8" })],
-  musique: [["Gnossiennes", "Erik Satie", 1890], ["Requiem", "Gabriel Fauré", 1890], ["Variations Goldberg", "Jean-Sébastien Bach", 1741], ["Peer Gynt", "Edvard Grieg", 1875], ["Les Quatre Saisons", "Antonio Vivaldi", 1725], ["Boléro", "Maurice Ravel", 1928]]
-    .map(([titre, sous, annee], i) => ({ id: "m" + i, titre, sous, annee, image: "", lien: "#" })),
-  demandes: [{ id: 1, type: "movie", titre: "Le Voyage dans la Lune", image: "", etat: "encours", par: "Jean-Marie", date: jour(-1) }, { id: 2, type: "movie", titre: "Metropolis", image: "", etat: "attente", par: "Camille", date: jour(-2) },
-             { id: 3, type: "tv", titre: "Arsène Lupin", image: "", etat: "dispo", par: "Jean-Marie", date: jour(-6) }, { id: 4, type: "movie", titre: "Le Cabinet du docteur Caligari", image: "", etat: "refusee", par: "Camille", date: jour(-9) }],
-  calendrier: [{ date: jour(0), type: "serie", titre: "Arsène Lupin", sous: "S01E06 : Le Collier de la reine", present: false }, { date: jour(1), type: "film", titre: "Le Kid", sous: "", present: false },
-               { date: jour(1), type: "album", titre: "Gymnopédies", sous: "Erik Satie", present: true }, { date: jour(3), type: "serie", titre: "Arsène Lupin", sous: "S01E07 : L'Aiguille creuse", present: false }, { date: jour(6), type: "film", titre: "Faust", sous: "", present: false },
-               { date: jour(9), type: "album", titre: "Nocturnes", sous: "Frédéric Chopin", present: false }],
-  decouvrir: [["movie", 1, "Metropolis", 1927, 8.1, "demande"], ["movie", 2, "Nosferatu", 1922, 7.9, "dispo"], ["movie", 3, "Le Voyage dans la Lune", 1902, 8.0, "demande"], ["tv", 4, "Arsène Lupin", 1971, 7.6, "dispo"],
-              ["movie", 5, "Sherlock Jr.", 1924, 8.2, "dispo"], ["movie", 6, "Les Temps modernes", 1936, 8.4, "aucun"], ["tv", 7, "Les Rois maudits", 1972, 8.3, "aucun"], ["movie", 8, "Le Kid", 1921, 8.2, "aucun"],
-              ["movie", 9, "Le Dictateur", 1940, 8.4, "aucun"], ["tv", 10, "Thierry la Fronde", 1963, 7.4, "aucun"], ["movie", 11, "La Grande Illusion", 1937, 8.1, "aucun"], ["movie", 12, "Le Cuirassé Potemkine", 1925, 7.9, "partiel"]]
-    .map(([type, id, titre, annee, note, statut]) => ({ type, id, titre, annee: String(annee), note, resume: "Un classique du domaine public, restauré et sous-titré en français.", image: "", statut, lien: "#" })),
+  reprise: [film("r1", "Nosferatu", 1922, "nosferatu", { progres: .62, yt: "8eFGkAEkgsM", fond: IMG("nosferatu-fond") }), film("r2", "Le Dernier des hommes", 1924, "dernier-des-hommes", { progres: .18 }),
+            film("r3", "Fantômas", 1913, "fantomas", { type: "episode", sous: "Fantômas, épisode 2 : Juve contre Fantômas", progres: .4 }),
+            film("r4", "Le Cabinet du docteur Caligari", 1920, "caligari", { progres: .85, yt: "tTVm9JH4Zyk" }), film("r5", "Cosmos Laundromat", 2015, "cosmos-laundromat", { progres: .07, yt: "Y-rmzh0PI3c" }),
+            film("r6", "Spring", 2019, "spring", { progres: .5, yt: "WhWc3b3KhnY" })],
+  recents: [film("n1", "Le Voyage dans la Lune", 1902, "voyage-lune", { yt: "ECtBjFRgHsQ" }), film("n2", "Nanouk l'Esquimau", 1922, "nanouk"), film("n3", "Faust", 1926, "faust", { yt: "4o692roU17s" }),
+            film("n4", "L'Aurore", 1927, "aurore", { yt: "5kqZebUnA4o" }), film("n5", "Big Buck Bunny", 2008, "big-buck-bunny", { yt: "aqz-KE-bpKQ" }), film("n6", "La Grève", 1925, "greve", { yt: "hG_yM7We0C8" }),
+            film("n7", "Sintel", 2010, "sintel", { yt: "eRsGyueVLvQ" }), film("n8", "Tears of Steel", 2012, "tears-of-steel", { yt: "R6MlUcmOul8" })],
+  musique: [["Gnossiennes", "Erik Satie", 1890, "satie"], ["Requiem", "Gabriel Fauré", 1890, "faure"], ["Variations Goldberg", "Jean-Sébastien Bach", 1741, "bach"], ["Peer Gynt", "Edvard Grieg", 1875, "grieg"],
+            ["Les Quatre Saisons", "Antonio Vivaldi", 1725, "vivaldi"], ["Boléro", "Maurice Ravel", 1928, "ravel"]]
+    .map(([titre, sous, annee, img], i) => ({ id: "m" + i, titre, sous, annee, image: IMG(img), lien: "#" })),
+  demandes: [{ id: 1, type: "movie", titre: "Le Voyage à travers l'impossible", image: IMG("voyage-impossible"), etat: "encours", par: "Jean-Marie", date: jour(-1) },
+             { id: 2, type: "movie", titre: "Le Dernier des hommes", image: IMG("dernier-des-hommes"), etat: "attente", par: "Camille", date: jour(-2) },
+             { id: 3, type: "tv", titre: "Les Vampires", image: IMG("vampires"), etat: "dispo", par: "Jean-Marie", date: jour(-6) },
+             { id: 4, type: "movie", titre: "Le Cabinet du docteur Caligari", image: IMG("caligari"), etat: "refusee", par: "Camille", date: jour(-9) }],
+  calendrier: [{ date: jour(0), type: "serie", titre: "Les Vampires", sous: "Épisode 6 : Les Yeux qui fascinent", present: false }, { date: jour(1), type: "film", titre: "Le Cuirassé Potemkine", sous: "", present: false },
+               { date: jour(1), type: "album", titre: "Gymnopédies", sous: "Erik Satie", present: true }, { date: jour(3), type: "serie", titre: "Les Vampires", sous: "Épisode 7 : Satanas", present: false },
+               { date: jour(6), type: "film", titre: "Le Voyage à travers l'impossible", sous: "", present: false }, { date: jour(9), type: "album", titre: "Nocturnes", sous: "Frédéric Chopin", present: false }],
+  decouvrir: [["movie", 1, "Le Voyage à travers l'impossible", 1904, 7.6, "demande", "voyage-impossible"], ["movie", 2, "Nosferatu", 1922, 7.9, "dispo", "nosferatu"],
+              ["movie", 3, "Le Dernier des hommes", 1924, 8.0, "demande", "dernier-des-hommes"], ["tv", 4, "Les Vampires", 1915, 7.4, "dispo", "vampires"],
+              ["movie", 5, "Le Cuirassé Potemkine", 1925, 7.9, "partiel", "potemkine"], ["tv", 6, "Judex", 1916, 7.2, "aucun", "judex"], ["movie", 7, "Nanouk l'Esquimau", 1922, 7.6, "aucun", "nanouk"],
+              ["movie", 8, "L'Aurore", 1927, 8.1, "dispo", "aurore"], ["movie", 9, "Faust", 1926, 8.1, "dispo", "faust"], ["tv", 10, "Fantômas", 1913, 7.0, "dispo", "fantomas"],
+              ["movie", 11, "La Grève", 1925, 7.4, "dispo", "greve"], ["movie", 12, "Sintel", 2010, 7.4, "dispo", "sintel"]]
+    .map(([type, id, titre, annee, note, statut, img]) => ({ type, id, titre, annee: String(annee), note, resume: "Un classique du domaine public, restauré et sous-titré en français.", image: IMG(img), statut, lien: "#" })),
   sante: [["jellyfin", "Jellyfin", "video", 42], ["seerr", "Seerr", "demandes", 88], ["radarr", "Radarr", "films", 31], ["sonarr", "Sonarr", "series", 35], ["lidarr", "Lidarr", "musique-auto", 38], ["navidrome", "Navidrome", "musique", 19],
           ["torrent", "qBittorrent", "telechargement", 27]].map(([id, nom, role, ms]) => ({ id, nom, role, ok: true, ms, ouvrir: "#" })),
 };
@@ -55,11 +65,9 @@ const langueDemo = () => {   // même règle que le Pont : choix enregistré, si
   return n.startsWith("pt") ? "pt-BR" : ["fr", "en", "de", "es", "it"].find(k => n.startsWith(k)) || "en";
 };
 // domaine public : de quoi remplir l'onglet « Livres »
-const LIVRES = [["Le tour du monde en quatre-vingts jours", "Jules Verne", "1872"], ["Vingt mille lieues sous les mers", "Jules Verne", "1870"],
-  ["Les Trois Mousquetaires", "Alexandre Dumas", "1844"], ["Le Comte de Monte-Cristo", "Alexandre Dumas", "1844"], ["Les Misérables", "Victor Hugo", "1862"],
-  ["Notre-Dame de Paris", "Victor Hugo", "1831"], ["Madame Bovary", "Gustave Flaubert", "1857"], ["Germinal", "Émile Zola", "1885"],
-  ["Le Rouge et le Noir", "Stendhal", "1830"], ["Arsène Lupin, gentleman-cambrioleur", "Maurice Leblanc", "1907"], ["Le Fantôme de l'Opéra", "Gaston Leroux", "1910"],
-  ["Les Fleurs du mal", "Charles Baudelaire", "1857"]];
+const LIVRES = [["Le Tour du monde en quatre-vingts jours", "Jules Verne", "1872", "livre-tour-du-monde"], ["Vingt mille lieues sous les mers", "Jules Verne", "1870", "livre-vingt-mille-lieues"],
+  ["Les Trois Mousquetaires", "Alexandre Dumas", "1844", "livre-trois-mousquetaires"], ["Les Misérables", "Victor Hugo", "1862", "livre-miserables"],
+  ["Madame Bovary", "Gustave Flaubert", "1857", "livre-bovary"], ["Germinal", "Émile Zola", "1885", "livre-germinal"], ["Le Fantôme de l'Opéra", "Gaston Leroux", "1910", "livre-fantome-opera"]];
 window.PONT_DEMO_API = async (chemin, corps) => {
   await sleep(110);
   const [p, qs] = chemin.split("?"); const q = new URLSearchParams(qs || "");
@@ -77,14 +85,14 @@ window.PONT_DEMO_API = async (chemin, corps) => {
   if (p === "/api/me") return D.me;
   if (p === "/api/home") {
     const actifs = DL.filter(d => ["telechargement", "bloque", "attente"].includes(d.etat));
-    const series = [film("s1", "Arsène Lupin", 1971, { type: "series" }), film("s2", "Les Rois maudits", 1972, { type: "series" }), film("s3", "Thierry la Fronde", 1963, { type: "series" }), film("s4", "Belphégor", 1965, { type: "series" })];
+    const series = SERIES;
     return { jellyfin: { lie: true, reprise: D.reprise.map((r, i) => i ? r : { ...r, resume: RESUME_HEROS[langueDemo()] || RESUME_HEROS.en }), films: D.recents, series, recents: D.recents.concat(series) }, musique: D.musique, demandes: D.demandes, calendrier: D.calendrier,
              telechargements: { client: "qBittorrent", bas, haut: 2.3e5, actifs: actifs.length, elements: actifs.slice(0, 3) } };
   }
   if (p === "/api/discover") { const s = (q.get("q") || "").toLowerCase(); return { resultats: D.decouvrir.filter(d => !s || d.titre.toLowerCase().includes(s)), pages: 1 }; }
   if (p === "/api/downloads") return { client: "qBittorrent", bas, haut: 2.3e5, elements: DL.map(d => ({ ...d })) };
   if (p === "/api/films" || p === "/api/series" || p === "/api/albums") {
-    const base = p === "/api/albums" ? D.musique : p === "/api/films" ? D.recents.concat(D.reprise.filter(r => r.type === "movie")) : [film("s1", "Arsène Lupin", 1971, { type: "series" }), film("s2", "Les Rois maudits", 1972, { type: "series" }), film("s3", "Thierry la Fronde", 1963, { type: "series" }), film("s4", "Belphégor", 1965, { type: "series" })];
+    const base = p === "/api/albums" ? D.musique : p === "/api/films" ? D.recents.concat(D.reprise.filter(r => r.type === "movie")) : SERIES;
     const tri = q.get("tri"), l = base.slice();
     if (tri === "titre" || tri === "artiste") l.sort((a, b) => (tri === "artiste" ? a.sous : a.titre).localeCompare(tri === "artiste" ? b.sous : b.titre));
     if (tri === "annee") l.sort((a, b) => String(b.annee).localeCompare(String(a.annee)));
@@ -92,7 +100,7 @@ window.PONT_DEMO_API = async (chemin, corps) => {
     return p === "/api/albums" ? { elements: l } : { lie: true, elements: l, total: l.length };
   }
   if (p === "/api/livres") {
-    const l = LIVRES.map(([titre, sous, annee], i) => ({ id: String(i + 1), titre, sous, annee, image: "", lien: "#" })), tri = q.get("tri");
+    const l = LIVRES.map(([titre, sous, annee, img], i) => ({ id: String(i + 1), titre, sous, annee, image: IMG(img), lien: "#" })), tri = q.get("tri");
     if (tri === "titre") l.sort((a, b) => a.titre.localeCompare(b.titre));
     if (tri === "auteur") l.sort((a, b) => a.sous.localeCompare(b.sous));
     if (tri === "hasard") l.sort(() => Math.random() - .5);
@@ -100,7 +108,7 @@ window.PONT_DEMO_API = async (chemin, corps) => {
   }
   if (p === "/api/artistes") {
     const noms = [...new Set(D.musique.map(m => m.sous))].sort((a, b) => a.localeCompare(b));
-    return { total: noms.length, elements: noms.map(n => ({ id: n, titre: n, sous: D.musique.filter(m => m.sous === n).length, image: "" })) };
+    return { total: noms.length, elements: noms.map(n => ({ id: n, titre: n, sous: D.musique.filter(m => m.sous === n).length, image: D.musique.find(m => m.sous === n).image })) };
   }
   if (p === "/api/artiste") { const n = q.get("id"); return { artiste: n, elements: D.musique.filter(m => m.sous === n) }; }
   if (p === "/api/calendar") return D.calendrier;

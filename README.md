@@ -75,7 +75,7 @@ Everything is installed and configured by **a single Bash script**, with nothing
   <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)" width="780"><br>
   <sub>🧭 Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Try the online demo</b></a><br>
-  <sub><i>Demo: made-up data, no server, built to mimic a real install as closely as possible. The movies are free works (public domain or open licence) played from YouTube; at home they come from your own library.</i></sub>
+  <sub><i>Demo: made-up data, no server, built to mimic a real install as closely as possible. The movies are free works (public domain or open licence) played from YouTube, with period posters and portraits from Wikimedia Commons ([credits](pont/demo/img/CREDITS.md)); at home they come from your own library.</i></sub>
 </p>
 
 <table>
@@ -120,7 +120,7 @@ Chapter 3 of the [captain's manual](ArrMada_Manuel_Capitaine-en.md) helps you ch
 
 ### 🌍 French by default, five more languages on request
 
-> 🗣️ **A word on languages.** The author speaks French and **mainly tests the French version**. Everything else, this page included, was **translated with the help of AI** and checked as well as possible, but some wording may sound odd and a few presets (radios, channels, sites) are less battle-tested than the French ones. Corrections from native speakers are very welcome: [open an issue](https://github.com/d3fqon/ArrMada/issues) or a pull request.
+> 🗣️ **A word on languages.** The author speaks French and **mainly tests the French version**. Everything else, this page included, was **translated with the help of AI (Claude)** and checked as well as possible, but some wording may sound odd and a few presets (radios, channels, sites) are less battle-tested than the French ones. Corrections from native speakers are very welcome: [open an issue](https://github.com/d3fqon/ArrMada/issues) or a pull request.
 
 ArrMada was born in France and is aimed first at French-speaking households. The **first question of the wizard** switches the presets to **English, German, Spanish, Italian or Brazilian Portuguese** (it suggests English on its own when your browser is in English; you can also change it later on the settings page):
 
@@ -298,6 +298,7 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | indexer skeleton key | MIT · GPL-3.0 |
 | [autobrr · cross-seed](https://github.com/autobrr/autobrr) | seeding | GPL-2.0 · Apache-2.0 |
 | [hls.js](https://github.com/video-dev/hls.js) *(shipped with Le Pont)* | movie playback in the browser | Apache-2.0 |
+| [Wikimedia Commons](https://commons.wikimedia.org/) images *(online demo only)* | posters, portraits, book illustrations | public domain, CC BY ([credits](pont/demo/img/CREDITS.md)) |
 | [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(shipped with Le Pont)* | Le Pont's fonts | OFL-1.1 |
 | [Inter](https://github.com/rsms/inter) · [Inconsolata](https://github.com/googlefonts/Inconsolata) *(shipped with ArrMada)* | the manuals' fonts | OFL-1.1 |
 

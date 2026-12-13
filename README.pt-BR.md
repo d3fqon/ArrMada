@@ -32,7 +32,7 @@
   <sub><a href="https://youtu.be/Ac8xPj0bcf0">▶️ Vídeo de apresentação (em inglês, 3 min)</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_pt-BR.mp4">🇧🇷 Baixar o vídeo em português</a></sub>
 </p>
 
-> 🗣️ Esta página foi traduzida com ajuda de IA. O autor testa principalmente a versão francesa; correções de falantes nativos são bem-vindas ([abrir uma issue](https://github.com/d3fqon/ArrMada/issues)).
+> 🗣️ Esta página foi traduzida com ajuda de IA (Claude). O autor testa principalmente a versão francesa; correções de falantes nativos são bem-vindas ([abrir uma issue](https://github.com/d3fqon/ArrMada/issues)).
 
 ---
 
@@ -60,7 +60,7 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
   <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo (dados de demonstração)" width="780"><br>
   <sub>🧭 Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo (dados de demonstração)</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Experimentar a demo online</b></a><br>
-  <sub><i>Demo: dados fictícios, sem servidor, para imitar ao máximo uma instalação real. Os filmes são obras livres (domínio público ou licença livre) tocadas do YouTube; na sua casa, eles vêm da sua própria biblioteca.</i></sub>
+  <sub><i>Demo: dados fictícios, sem servidor, para imitar ao máximo uma instalação real. Os filmes são obras livres (domínio público ou licença livre) tocadas do YouTube, com cartazes e retratos de época do Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); na sua casa, eles vêm da sua própria biblioteca.</i></sub>
 </p>
 
 <table>
