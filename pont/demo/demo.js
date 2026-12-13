@@ -18,11 +18,18 @@ const DL = [
 const SERIES = [film("s1", "Fantômas", 1913, "fantomas", { type: "series" }), film("s2", "Les Vampires", 1915, "vampires", { type: "series" }), film("s3", "Judex", 1916, "judex", { type: "series" })];
 const D = {
   me: { nom: "jeanmarie", affiche: "Jean-Marie", admin: true, authentifie: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
-        liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#" }, logo: "",
+        liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#", lidarr: "#", bindery: "#", metube: "#", invidious: "#", calibreweb: "#" }, logo: "",
+        // Manuels : en démo, le texte des manuels sur GitHub (sur un serveur, les pages et PDF de l'accueil classique)
+        manuels: Object.fromEntries([["equipage", "Equipage", ["fr", "en", "de", "es", "it", "pt-BR"]], ["capitaine", "Capitaine", ["fr", "en"]]].map(([k, f, ls]) =>
+          [k, Object.fromEntries(ls.map(l => [l, { html: `https://github.com/d3fqon/ArrMada/blob/main/ArrMada_Manuel_${f}${l === "fr" ? "" : "-" + l}.md` }]))])),
+        admin_liens: [["pilotage", "reglages", "Réglages"], ["pilotage", "appareils", "Appareils"], ["pilotage", "authentik", "Authentik"], ["pilotage", "pi-hole", "Pi-hole"],
+          ["surveillance", "bilan", "Bilan"], ["surveillance", "disques", "Disques"], ["surveillance", "uptime-kuma", "Uptime Kuma"], ["surveillance", "portainer", "Portainer"],
+          ["coulisses", "prowlarr", "Prowlarr"], ["coulisses", "qbittorrent", "qBittorrent"], ["coulisses", "bazarr", "Bazarr"], ["coulisses", "radarr", "Radarr"], ["coulisses", "sonarr", "Sonarr"]]
+          .map(([g, id, nom]) => ({ g, id, nom, url: "#" })),
         meteo: { ville: "Toulouse", t: 11, code: 3, jour: true, vent: 14, min: 7, max: 12 },
         soutien: "#",
         applis: [["jellyfin", "Jellyfin", "a_jellyfin", "lire"], ["navidrome", "Navidrome", "a_navidrome", "lire"], ["calibreweb", "Calibre-Web", "a_calibreweb", "lire"], ["invidious", "Invidious", "a_invidious", "lire"],
-                 ["seerr", "Seerr", "a_seerr", "demander"], ["lidarr", "Lidarr", "a_lidarr", "demander"], ["bindery", "Bindery", "a_bindery", "demander"], ["metube", "MeTube", "a_metube", "demander"]].map(([id, nom, role, sorte]) => ({ id, nom, role, sorte, lien: "#" })), services: ["jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "torrent"], torrent: "qbittorrent" },
+                 ["seerr", "Seerr", "a_seerr", "demander"], ["lidarr", "Lidarr", "a_lidarr", "demander"], ["bindery", "Bindery", "a_bindery", "demander"], ["metube", "MeTube", "a_metube", "demander"]].map(([id, nom, role, sorte]) => ({ id, nom, role, sorte, lien: "#" })), services: ["jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "torrent", "calibreweb", "bindery", "metube", "invidious"], torrent: "qbittorrent" },
   reprise: [film("r1", "Nosferatu", 1922, "nosferatu", { progres: .62, yt: "8eFGkAEkgsM", fond: IMG("nosferatu-fond") }), film("r2", "Le Dernier des hommes", 1924, "dernier-des-hommes", { progres: .18 }),
             film("r3", "Fantômas", 1913, "fantomas", { type: "episode", sous: "Fantômas, épisode 2 : Juve contre Fantômas", progres: .4 }),
             film("r4", "Le Cabinet du docteur Caligari", 1920, "caligari", { progres: .85, yt: "tTVm9JH4Zyk" }), film("r5", "Cosmos Laundromat", 2015, "cosmos-laundromat", { progres: .07, yt: "Y-rmzh0PI3c" }),

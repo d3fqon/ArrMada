@@ -1008,6 +1008,29 @@ def applis():
     return out
 
 
+def admin_liens():
+    """Cartes de la page Administration de l'accueil classique (Homer), écrites par le script dans services.json :
+    groupe, id (nom de l'icône), nom affiché, adresse. Icône : celle de Homer, copiée dans marque/, si elle existe."""
+    out = []
+    for c in CFG.get("admin") or []:
+        if not isinstance(c, dict) or not c.get("url") or not c.get("nom"):
+            continue
+        a = {"g": str(c.get("g", "")), "id": str(c.get("id", "")), "nom": str(c["nom"]), "url": str(c["url"])}
+        icone = a["id"] + ".svg"
+        if RE_MARQUE.match(icone) and os.path.isfile(os.path.join(MARQUE, icone)):
+            a["icone"] = "/marque/" + icone
+        out.append(a)
+    return out
+
+
+def manuels(admin):
+    """Manuels posés par le script (accueil classique, assets/doc) : {"equipage": {"fr": {"html": …, "pdf": …}, …},
+    "capitaine": {…}}. Le manuel du capitaine ne sert qu'à l'administrateur."""
+    m = CFG.get("manuels") or {}
+    out = {k: v for k, v in m.items() if isinstance(v, dict) and (k == "equipage" or (k == "capitaine" and admin))}
+    return out
+
+
 def logo():
     for nom in ("logo-anime.webp", "logo-anime.svg", "logo.svg"):
         if os.path.isfile(os.path.join(MARQUE, nom)):
@@ -1220,7 +1243,8 @@ class H(BaseHTTPRequestHandler):
                 "reglages": CFG.get("url_reglages", ""), "navire": CFG.get("navire", "ArrMada"), "liens": liens,
                 "applis": applis(), "logo": logo(), "meteo": meteo(), "soutien": CFG.get("soutien", ""),
                 "services": sorted((CFG.get("services") or {}).keys()),
-                "torrent": (svc("torrent") or {}).get("kind", "")}
+                "torrent": (svc("torrent") or {}).get("kind", ""), "manuels": manuels(moi["admin"]),
+                "admin_liens": admin_liens() if moi["admin"] else []}
 
     def relayer(self, chemin, qs):
         """Flux vidéo et sous-titres de Jellyfin, relayés pour une personne connectée qui a le droit de voir ce titre."""

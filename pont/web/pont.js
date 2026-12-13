@@ -294,6 +294,190 @@ it: { ouvrir_jf: "Vedi scheda", nav_livres: "Libri", tri_auteur: "Autore", n_alb
   m_0: "Céu limpo", m_1: "Sol entre nuvens", m_3: "Nublado", m_45: "Neblina", m_51: "Garoa", m_61: "Chuva", m_71: "Neve", m_95: "Tempestade" }
 };
 for (const [k, v] of Object.entries(TXT_PLUS)) Object.assign(TXT[k], v);
+/* Aide et Administration : ce que l'accueil classique (Homer) donnait dans « Aide rapide » et « Administration » */
+const TXT_AIDE = {
+fr: { nav_aide: "Aide", nav_admin: "Administration", chercher_court: "Chercher",
+  aide_sous: "L'essentiel pour bien démarrer, sur l'ordinateur comme sur le téléphone.", admin_sous: "Les coulisses du navire, réservées au capitaine.",
+  g_pilotage: "Pilotage", g_surveillance: "Surveillance", g_coulisses: "Coulisses des téléchargements",
+  n_reglages: "Réglages", n_appareils: "Appareils", n_bilan: "Bilan", n_disques: "Disques",
+  x_reglages: "Modes et options, sans toucher au script", x_appareils: "Autoriser ou bloquer un appareil", x_authentik: "Comptes et connexion unique",
+  "x_pi-hole": "DNS local et blocage des pubs", x_bilan: "Bilan du matin, mises à jour, sauvegarde", x_disques: "Place libre, ménage, disques USB et NAS",
+  "x_uptime-kuma": "Teste chaque service toutes les minutes", x_portainer: "Conteneurs : redémarrer, lire les journaux", x_prowlarr: "Sites de recherche, partagés aux *Arr",
+  x_qbittorrent: "Torrents, toujours par le VPN", x_autobrr: "Torrents gratuits des trackers privés", x_bazarr: "Sous-titres, réglés d'office",
+  x_radarr: "Coulisses des films", x_sonarr: "Coulisses des séries", x_jellyfin: "Le moteur des films et de la TV", x_navidrome: "Le moteur de la musique",
+  admin_vide: "Aucune page d'administration n'est déclarée : relancez le script d'installation.",
+  manuels_t: "Manuels", manuel_equipage: "Manuel de l'équipage", manuel_equipage_d: "Tout ArrMada expliqué simplement, pas à pas.",
+  manuel_capitaine: "Manuel du capitaine", manuel_capitaine_d: "Installation, réglages et dépannage du serveur.", lire_ligne: "Lire en ligne", autres_langues: "Autres langues",
+  aide_premiers: "Premiers pas", aide_mobiles: "Applis mobiles et liseuses", aide_bon: "Bon à savoir",
+  p_regarder: "Regarder", p_regarder_d: "Touchez une affiche, puis « Lecture ». La lecture reprend là où vous vous étiez arrêté, sur tous vos appareils.",
+  p_demander: "Demander un film ou une série", p_demander_d: n => `Onglet « ${n} » : cherchez un titre, puis « Demander ». Il est téléchargé et apparaît ici tout seul.`,
+  p_musique: "Ajouter de la musique", p_musique_d: "Dans Lidarr : suivez un artiste, ses albums arrivent seuls dans « Musique ».",
+  p_livres: "Demander un livre", p_livres_d: "Dans Bindery : suivez un auteur ou cherchez un titre ; le livre arrive seul dans « Livres ».",
+  p_youtube: "Garder une vidéo YouTube", p_youtube_d: "Dans MeTube : collez le lien, choisissez « Video » (ou « Audio » pour la musique seule), puis « Download ».",
+  p_suivi: "Suivre ce qui arrive", p_suivi_d: n => `Menu « Plus », puis « ${n} » : les téléchargements en route et le temps qu'il leur reste.`,
+  m_jellyfin: "Films et séries : Jellyfin", m_jellyfin_d: "Appli « Jellyfin » (Android, Android TV, Fire TV) ou Swiftfin (iPhone, Apple TV). Adresse du serveur :",
+  m_musique: "Musique : une appli Subsonic", m_musique_d: "Substreamer (Android, iPhone), Symfonium (Android) ou Amperfy (iPhone), avec votre compte Navidrome. Serveur :",
+  m_youtube: "YouTube sans pub : Invidious", m_youtube_d: "Dans un lien YouTube, remplacez www.youtube.com par l'adresse d'Invidious. Applis : Clipious (Android), Yattee (iPhone). Adresse :",
+  m_opds: "Livres : liseuse OPDS", m_opds_d: "KOReader, Moon+ Reader… ajoutez ce catalogue, avec votre compte Calibre-Web :",
+  m_kobo: "Livres : Kobo", m_kobo_d: "Dans Calibre-Web : Admin › Configuration › activer la synchro Kobo, puis copier l'adresse du profil dans Kobo eReader.conf.",
+  b_ecran: "Le Pont comme une appli", b_ecran_d: "Sur téléphone, menu du navigateur › « Ajouter à l'écran d'accueil » : le Pont s'ouvre en plein écran.",
+  b_etat: "Une appli ne répond pas ?", b_etat_d: n => `Menu « Plus », puis « ${n} » : vert, elle répond ; rouge, elle est en panne. Souvent, une minute de patience suffit.`,
+  b_vpn: "VPN", b_vpn_d: "Les téléchargements passent par le VPN, qui cache l'adresse de la maison. S'il est coupé, ils se mettent en pause tout seuls.",
+  b_maj: "Mises à jour", b_maj_d: "Automatiques le dimanche vers 4 h du matin : une courte coupure est possible.",
+  b_classique: "L'accueil classique", b_classique_d: "Toujours là, avec toutes les applis en cartes : menu « Plus ». Le choix est retenu sur cet appareil.",
+  copier: "Copier", copie: "Adresse copiée" },
+en: { nav_aide: "Help", nav_admin: "Administration", chercher_court: "Search",
+  aide_sous: "The essentials to get started, on the computer as well as on the phone.", admin_sous: "Behind the scenes of the ship, for the captain only.",
+  g_pilotage: "Helm", g_surveillance: "Monitoring", g_coulisses: "Download back office",
+  n_reglages: "Settings", n_appareils: "Devices", n_bilan: "Health check", n_disques: "Disks",
+  x_reglages: "Modes and options, without touching the script", x_appareils: "Allow or block a device", x_authentik: "Accounts and single sign-on",
+  "x_pi-hole": "Local DNS and ad blocking", x_bilan: "Morning check, updates, backup", x_disques: "Free space, clean-up, USB disks and NAS",
+  "x_uptime-kuma": "Tests every service every minute", x_portainer: "Containers: restart, read the logs", x_prowlarr: "Search sites, shared with the *Arrs",
+  x_qbittorrent: "Torrents, always through the VPN", x_autobrr: "Free torrents from private trackers", x_bazarr: "Subtitles, set up for you",
+  x_radarr: "Movies back office", x_sonarr: "Shows back office", x_jellyfin: "The engine behind movies and TV", x_navidrome: "The engine behind music",
+  admin_vide: "No administration page is declared: run the install script again.",
+  manuels_t: "Manuals", manuel_equipage: "Crew manual", manuel_equipage_d: "All of ArrMada, explained simply, step by step.",
+  manuel_capitaine: "Captain's manual", manuel_capitaine_d: "Installing, setting up and troubleshooting the server.", lire_ligne: "Read online", autres_langues: "Other languages",
+  aide_premiers: "First steps", aide_mobiles: "Mobile apps and e-readers", aide_bon: "Good to know",
+  p_regarder: "Watch", p_regarder_d: "Tap a poster, then “Play”. Playback resumes where you left off, on all your devices.",
+  p_demander: "Request a movie or a show", p_demander_d: n => `“${n}” tab: search for a title, then “Request”. It is downloaded and shows up here on its own.`,
+  p_musique: "Add music", p_musique_d: "In Lidarr: follow an artist, their albums land in “Music” on their own.",
+  p_livres: "Request a book", p_livres_d: "In Bindery: follow an author or search for a title; the book lands in “Books” on its own.",
+  p_youtube: "Keep a YouTube video", p_youtube_d: "In MeTube: paste the link, pick “Video” (or “Audio” for the music only), then “Download”.",
+  p_suivi: "Follow what's coming", p_suivi_d: n => `“More” menu, then “${n}”: downloads on their way and the time they have left.`,
+  m_jellyfin: "Movies and shows: Jellyfin", m_jellyfin_d: "“Jellyfin” app (Android, Android TV, Fire TV) or Swiftfin (iPhone, Apple TV). Server address:",
+  m_musique: "Music: a Subsonic app", m_musique_d: "Substreamer (Android, iPhone), Symfonium (Android) or Amperfy (iPhone), with your Navidrome account. Server:",
+  m_youtube: "Ad-free YouTube: Invidious", m_youtube_d: "In a YouTube link, replace www.youtube.com with the Invidious address. Apps: Clipious (Android), Yattee (iPhone). Address:",
+  m_opds: "Books: OPDS e-reader", m_opds_d: "KOReader, Moon+ Reader… add this catalogue, with your Calibre-Web account:",
+  m_kobo: "Books: Kobo", m_kobo_d: "In Calibre-Web: Admin › Configuration › enable Kobo sync, then copy the profile address into Kobo eReader.conf.",
+  b_ecran: "Le Pont as an app", b_ecran_d: "On a phone, browser menu › “Add to Home screen”: Le Pont opens full screen.",
+  b_etat: "An app isn't responding?", b_etat_d: n => `“More” menu, then “${n}”: green, it responds; red, it is down. Often, a minute of patience is enough.`,
+  b_vpn: "VPN", b_vpn_d: "Downloads go through the VPN, which hides the home address. If it drops, they pause on their own.",
+  b_maj: "Updates", b_maj_d: "Automatic on Sundays around 4 am: a short outage is possible.",
+  b_classique: "The classic home page", b_classique_d: "Still there, with every app as a card: “More” menu. The choice is remembered on this device.",
+  copier: "Copy", copie: "Address copied" },
+de: { nav_aide: "Hilfe", nav_admin: "Verwaltung", chercher_court: "Suchen",
+  aide_sous: "Das Wichtigste für den Start, am Computer wie am Telefon.", admin_sous: "Hinter den Kulissen des Schiffs, nur für den Kapitän.",
+  g_pilotage: "Steuerung", g_surveillance: "Überwachung", g_coulisses: "Downloads hinter den Kulissen",
+  n_reglages: "Einstellungen", n_appareils: "Geräte", n_bilan: "Bericht", n_disques: "Festplatten",
+  x_reglages: "Modi und Optionen, ohne das Skript anzufassen", x_appareils: "Ein Gerät erlauben oder sperren", x_authentik: "Konten und Single Sign-on",
+  "x_pi-hole": "Lokales DNS und Werbeblocker", x_bilan: "Morgenbericht, Updates, Sicherung", x_disques: "Freier Platz, Aufräumen, USB-Platten und NAS",
+  "x_uptime-kuma": "Prüft jeden Dienst jede Minute", x_portainer: "Container: neu starten, Protokolle lesen", x_prowlarr: "Suchseiten, für alle *Arr",
+  x_qbittorrent: "Torrents, immer über das VPN", x_autobrr: "Freie Torrents privater Tracker", x_bazarr: "Untertitel, schon eingerichtet",
+  x_radarr: "Filme hinter den Kulissen", x_sonarr: "Serien hinter den Kulissen", x_jellyfin: "Der Motor für Filme und TV", x_navidrome: "Der Motor für Musik",
+  admin_vide: "Keine Verwaltungsseite eingetragen: das Installationsskript erneut ausführen.",
+  manuels_t: "Handbücher", manuel_equipage: "Handbuch der Crew", manuel_equipage_d: "Ganz ArrMada, einfach und Schritt für Schritt erklärt.",
+  manuel_capitaine: "Handbuch des Kapitäns", manuel_capitaine_d: "Installation, Einstellungen und Fehlersuche am Server.", lire_ligne: "Online lesen", autres_langues: "Andere Sprachen",
+  aide_premiers: "Erste Schritte", aide_mobiles: "Mobile Apps und E-Reader", aide_bon: "Gut zu wissen",
+  p_regarder: "Schauen", p_regarder_d: "Ein Plakat antippen, dann „Abspielen“. Die Wiedergabe geht dort weiter, wo Sie aufgehört haben, auf allen Geräten.",
+  p_demander: "Einen Film oder eine Serie anfragen", p_demander_d: n => `Reiter „${n}“: Titel suchen, dann „Anfragen“. Er wird geladen und erscheint hier von selbst.`,
+  p_musique: "Musik hinzufügen", p_musique_d: "In Lidarr: einem Künstler folgen, seine Alben landen von selbst unter „Musik“.",
+  p_livres: "Ein Buch anfragen", p_livres_d: "In Bindery: einem Autor folgen oder einen Titel suchen; das Buch landet von selbst unter „Bücher“.",
+  p_youtube: "Ein YouTube-Video behalten", p_youtube_d: "In MeTube: Link einfügen, „Video“ wählen (oder „Audio“ nur für die Musik), dann „Download“.",
+  p_suivi: "Verfolgen, was kommt", p_suivi_d: n => `Menü „Mehr“, dann „${n}“: laufende Downloads und ihre Restzeit.`,
+  m_jellyfin: "Filme und Serien: Jellyfin", m_jellyfin_d: "App „Jellyfin“ (Android, Android TV, Fire TV) oder Swiftfin (iPhone, Apple TV). Serveradresse:",
+  m_musique: "Musik: eine Subsonic-App", m_musique_d: "Substreamer (Android, iPhone), Symfonium (Android) oder Amperfy (iPhone), mit Ihrem Navidrome-Konto. Server:",
+  m_youtube: "YouTube ohne Werbung: Invidious", m_youtube_d: "In einem YouTube-Link www.youtube.com durch die Invidious-Adresse ersetzen. Apps: Clipious (Android), Yattee (iPhone). Adresse:",
+  m_opds: "Bücher: OPDS-Reader", m_opds_d: "KOReader, Moon+ Reader… diesen Katalog mit Ihrem Calibre-Web-Konto hinzufügen:",
+  m_kobo: "Bücher: Kobo", m_kobo_d: "In Calibre-Web: Admin › Konfiguration › Kobo-Sync aktivieren, dann die Profiladresse in Kobo eReader.conf kopieren.",
+  b_ecran: "Le Pont als App", b_ecran_d: "Am Telefon, Browsermenü › „Zum Startbildschirm hinzufügen“: Le Pont öffnet sich im Vollbild.",
+  b_etat: "Eine App antwortet nicht?", b_etat_d: n => `Menü „Mehr“, dann „${n}“: grün, sie antwortet; rot, sie ist ausgefallen. Oft genügt eine Minute Geduld.`,
+  b_vpn: "VPN", b_vpn_d: "Downloads laufen über das VPN, das die Adresse des Hauses verbirgt. Fällt es aus, pausieren sie von selbst.",
+  b_maj: "Updates", b_maj_d: "Automatisch sonntags gegen 4 Uhr: eine kurze Unterbrechung ist möglich.",
+  b_classique: "Die klassische Startseite", b_classique_d: "Immer noch da, mit allen Apps als Karten: Menü „Mehr“. Die Wahl gilt für dieses Gerät.",
+  copier: "Kopieren", copie: "Adresse kopiert" },
+es: { nav_aide: "Ayuda", nav_admin: "Administración", chercher_court: "Buscar",
+  aide_sous: "Lo esencial para empezar, en el ordenador y en el teléfono.", admin_sous: "Entre bastidores del barco, solo para el capitán.",
+  g_pilotage: "Mando", g_surveillance: "Vigilancia", g_coulisses: "Descargas entre bastidores",
+  n_reglages: "Ajustes", n_appareils: "Dispositivos", n_bilan: "Informe", n_disques: "Discos",
+  x_reglages: "Modos y opciones, sin tocar el script", x_appareils: "Autorizar o bloquear un dispositivo", x_authentik: "Cuentas e inicio de sesión único",
+  "x_pi-hole": "DNS local y bloqueo de anuncios", x_bilan: "Informe matinal, actualizaciones, copia de seguridad", x_disques: "Espacio libre, limpieza, discos USB y NAS",
+  "x_uptime-kuma": "Prueba cada servicio cada minuto", x_portainer: "Contenedores: reiniciar, leer los registros", x_prowlarr: "Sitios de búsqueda, compartidos con los *Arr",
+  x_qbittorrent: "Torrents, siempre por la VPN", x_autobrr: "Torrents gratuitos de trackers privados", x_bazarr: "Subtítulos, ya configurados",
+  x_radarr: "Películas entre bastidores", x_sonarr: "Series entre bastidores", x_jellyfin: "El motor de películas y TV", x_navidrome: "El motor de la música",
+  admin_vide: "No hay ninguna página de administración declarada: vuelva a ejecutar el script de instalación.",
+  manuels_t: "Manuales", manuel_equipage: "Manual de la tripulación", manuel_equipage_d: "Todo ArrMada explicado de forma sencilla, paso a paso.",
+  manuel_capitaine: "Manual del capitán", manuel_capitaine_d: "Instalación, ajustes y solución de problemas del servidor.", lire_ligne: "Leer en línea", autres_langues: "Otros idiomas",
+  aide_premiers: "Primeros pasos", aide_mobiles: "Apps móviles y lectores", aide_bon: "Conviene saber",
+  p_regarder: "Ver", p_regarder_d: "Toque un póster y luego «Reproducir». La reproducción sigue donde la dejó, en todos sus dispositivos.",
+  p_demander: "Pedir una película o una serie", p_demander_d: n => `Pestaña «${n}»: busque un título y luego «Pedir». Se descarga y aparece aquí sola.`,
+  p_musique: "Añadir música", p_musique_d: "En Lidarr: siga a un artista y sus álbumes llegan solos a «Música».",
+  p_livres: "Pedir un libro", p_livres_d: "En Bindery: siga a un autor o busque un título; el libro llega solo a «Libros».",
+  p_youtube: "Guardar un vídeo de YouTube", p_youtube_d: "En MeTube: pegue el enlace, elija «Video» (o «Audio» solo para la música) y luego «Download».",
+  p_suivi: "Seguir lo que llega", p_suivi_d: n => `Menú «Más» y luego «${n}»: las descargas en camino y el tiempo que les queda.`,
+  m_jellyfin: "Películas y series: Jellyfin", m_jellyfin_d: "App «Jellyfin» (Android, Android TV, Fire TV) o Swiftfin (iPhone, Apple TV). Dirección del servidor:",
+  m_musique: "Música: una app Subsonic", m_musique_d: "Substreamer (Android, iPhone), Symfonium (Android) o Amperfy (iPhone), con su cuenta de Navidrome. Servidor:",
+  m_youtube: "YouTube sin anuncios: Invidious", m_youtube_d: "En un enlace de YouTube, cambie www.youtube.com por la dirección de Invidious. Apps: Clipious (Android), Yattee (iPhone). Dirección:",
+  m_opds: "Libros: lector OPDS", m_opds_d: "KOReader, Moon+ Reader… añada este catálogo con su cuenta de Calibre-Web:",
+  m_kobo: "Libros: Kobo", m_kobo_d: "En Calibre-Web: Admin › Configuración › activar la sincronización Kobo y copiar la dirección del perfil en Kobo eReader.conf.",
+  b_ecran: "Le Pont como una app", b_ecran_d: "En el teléfono, menú del navegador › «Añadir a pantalla de inicio»: Le Pont se abre a pantalla completa.",
+  b_etat: "¿Una app no responde?", b_etat_d: n => `Menú «Más» y luego «${n}»: verde, responde; rojo, está caída. A menudo basta con esperar un minuto.`,
+  b_vpn: "VPN", b_vpn_d: "Las descargas pasan por la VPN, que oculta la dirección de la casa. Si se corta, se pausan solas.",
+  b_maj: "Actualizaciones", b_maj_d: "Automáticas los domingos hacia las 4 de la mañana: puede haber un corte breve.",
+  b_classique: "El inicio clásico", b_classique_d: "Sigue ahí, con todas las apps en tarjetas: menú «Más». La elección se recuerda en este dispositivo.",
+  copier: "Copiar", copie: "Dirección copiada" },
+it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
+  aide_sous: "L'essenziale per iniziare, sul computer come sul telefono.", admin_sous: "Dietro le quinte della nave, solo per il capitano.",
+  g_pilotage: "Comando", g_surveillance: "Sorveglianza", g_coulisses: "Download dietro le quinte",
+  n_reglages: "Impostazioni", n_appareils: "Dispositivi", n_bilan: "Rapporto", n_disques: "Dischi",
+  x_reglages: "Modalità e opzioni, senza toccare lo script", x_appareils: "Autorizzare o bloccare un dispositivo", x_authentik: "Account e accesso unico",
+  "x_pi-hole": "DNS locale e blocco della pubblicità", x_bilan: "Rapporto del mattino, aggiornamenti, backup", x_disques: "Spazio libero, pulizia, dischi USB e NAS",
+  "x_uptime-kuma": "Prova ogni servizio ogni minuto", x_portainer: "Container: riavviare, leggere i log", x_prowlarr: "Siti di ricerca, condivisi con gli *Arr",
+  x_qbittorrent: "Torrent, sempre tramite la VPN", x_autobrr: "Torrent gratuiti dei tracker privati", x_bazarr: "Sottotitoli, già impostati",
+  x_radarr: "Film dietro le quinte", x_sonarr: "Serie dietro le quinte", x_jellyfin: "Il motore di film e TV", x_navidrome: "Il motore della musica",
+  admin_vide: "Nessuna pagina di amministrazione dichiarata: rilanciare lo script di installazione.",
+  manuels_t: "Manuali", manuel_equipage: "Manuale dell'equipaggio", manuel_equipage_d: "Tutto ArrMada spiegato semplicemente, passo dopo passo.",
+  manuel_capitaine: "Manuale del capitano", manuel_capitaine_d: "Installazione, impostazioni e risoluzione dei problemi del server.", lire_ligne: "Leggi online", autres_langues: "Altre lingue",
+  aide_premiers: "Primi passi", aide_mobiles: "App mobili ed e-reader", aide_bon: "Buono a sapersi",
+  p_regarder: "Guardare", p_regarder_d: "Toccate una locandina, poi «Riproduci». La riproduzione riprende da dove l'avevate lasciata, su tutti i dispositivi.",
+  p_demander: "Richiedere un film o una serie", p_demander_d: n => `Scheda «${n}»: cercate un titolo, poi «Richiedi». Viene scaricato e compare qui da solo.`,
+  p_musique: "Aggiungere musica", p_musique_d: "In Lidarr: seguite un artista, i suoi album arrivano da soli in «Musica».",
+  p_livres: "Richiedere un libro", p_livres_d: "In Bindery: seguite un autore o cercate un titolo; il libro arriva da solo in «Libri».",
+  p_youtube: "Tenere un video di YouTube", p_youtube_d: "In MeTube: incollate il link, scegliete «Video» (o «Audio» per la sola musica), poi «Download».",
+  p_suivi: "Seguire ciò che arriva", p_suivi_d: n => `Menu «Altro», poi «${n}»: i download in corso e il tempo che manca.`,
+  m_jellyfin: "Film e serie: Jellyfin", m_jellyfin_d: "App «Jellyfin» (Android, Android TV, Fire TV) o Swiftfin (iPhone, Apple TV). Indirizzo del server:",
+  m_musique: "Musica: un'app Subsonic", m_musique_d: "Substreamer (Android, iPhone), Symfonium (Android) o Amperfy (iPhone), con il vostro account Navidrome. Server:",
+  m_youtube: "YouTube senza pubblicità: Invidious", m_youtube_d: "In un link di YouTube, sostituite www.youtube.com con l'indirizzo di Invidious. App: Clipious (Android), Yattee (iPhone). Indirizzo:",
+  m_opds: "Libri: lettore OPDS", m_opds_d: "KOReader, Moon+ Reader… aggiungete questo catalogo con il vostro account Calibre-Web:",
+  m_kobo: "Libri: Kobo", m_kobo_d: "In Calibre-Web: Admin › Configurazione › attivare la sincronizzazione Kobo, poi copiare l'indirizzo del profilo in Kobo eReader.conf.",
+  b_ecran: "Le Pont come un'app", b_ecran_d: "Sul telefono, menu del browser › «Aggiungi a schermata Home»: Le Pont si apre a schermo intero.",
+  b_etat: "Un'app non risponde?", b_etat_d: n => `Menu «Altro», poi «${n}»: verde, risponde; rosso, è guasta. Spesso basta un minuto di pazienza.`,
+  b_vpn: "VPN", b_vpn_d: "I download passano dalla VPN, che nasconde l'indirizzo di casa. Se cade, si mettono in pausa da soli.",
+  b_maj: "Aggiornamenti", b_maj_d: "Automatici la domenica verso le 4 del mattino: è possibile una breve interruzione.",
+  b_classique: "La home classica", b_classique_d: "Sempre lì, con tutte le app in schede: menu «Altro». La scelta resta su questo dispositivo.",
+  copier: "Copia", copie: "Indirizzo copiato" },
+"pt-BR": { nav_aide: "Ajuda", nav_admin: "Administração", chercher_court: "Buscar",
+  aide_sous: "O essencial para começar, no computador e no celular.", admin_sous: "Os bastidores do navio, só para o capitão.",
+  g_pilotage: "Comando", g_surveillance: "Monitoramento", g_coulisses: "Bastidores dos downloads",
+  n_reglages: "Configurações", n_appareils: "Aparelhos", n_bilan: "Relatório", n_disques: "Discos",
+  x_reglages: "Modos e opções, sem mexer no script", x_appareils: "Autorizar ou bloquear um aparelho", x_authentik: "Contas e login único",
+  "x_pi-hole": "DNS local e bloqueio de anúncios", x_bilan: "Relatório da manhã, atualizações, backup", x_disques: "Espaço livre, limpeza, discos USB e NAS",
+  "x_uptime-kuma": "Testa cada serviço a cada minuto", x_portainer: "Contêineres: reiniciar, ler os logs", x_prowlarr: "Sites de busca, compartilhados com os *Arr",
+  x_qbittorrent: "Torrents, sempre pela VPN", x_autobrr: "Torrents gratuitos de trackers privados", x_bazarr: "Legendas, já configuradas",
+  x_radarr: "Bastidores dos filmes", x_sonarr: "Bastidores das séries", x_jellyfin: "O motor dos filmes e da TV", x_navidrome: "O motor da música",
+  admin_vide: "Nenhuma página de administração declarada: rode o script de instalação de novo.",
+  manuels_t: "Manuais", manuel_equipage: "Manual da tripulação", manuel_equipage_d: "Todo o ArrMada explicado de forma simples, passo a passo.",
+  manuel_capitaine: "Manual do capitão", manuel_capitaine_d: "Instalação, configurações e solução de problemas do servidor.", lire_ligne: "Ler on-line", autres_langues: "Outros idiomas",
+  aide_premiers: "Primeiros passos", aide_mobiles: "Apps de celular e leitores", aide_bon: "Bom saber",
+  p_regarder: "Assistir", p_regarder_d: "Toque num pôster e depois em “Assistir”. A reprodução continua de onde parou, em todos os seus aparelhos.",
+  p_demander: "Pedir um filme ou uma série", p_demander_d: n => `Aba “${n}”: busque um título e depois “Pedir”. Ele é baixado e aparece aqui sozinho.`,
+  p_musique: "Adicionar música", p_musique_d: "No Lidarr: siga um artista e os álbuns chegam sozinhos em “Música”.",
+  p_livres: "Pedir um livro", p_livres_d: "No Bindery: siga um autor ou busque um título; o livro chega sozinho em “Livros”.",
+  p_youtube: "Guardar um vídeo do YouTube", p_youtube_d: "No MeTube: cole o link, escolha “Video” (ou “Audio” só para a música) e depois “Download”.",
+  p_suivi: "Acompanhar o que está chegando", p_suivi_d: n => `Menu “Mais” e depois “${n}”: os downloads a caminho e o tempo que falta.`,
+  m_jellyfin: "Filmes e séries: Jellyfin", m_jellyfin_d: "App “Jellyfin” (Android, Android TV, Fire TV) ou Swiftfin (iPhone, Apple TV). Endereço do servidor:",
+  m_musique: "Música: um app Subsonic", m_musique_d: "Substreamer (Android, iPhone), Symfonium (Android) ou Amperfy (iPhone), com sua conta do Navidrome. Servidor:",
+  m_youtube: "YouTube sem anúncios: Invidious", m_youtube_d: "Num link do YouTube, troque www.youtube.com pelo endereço do Invidious. Apps: Clipious (Android), Yattee (iPhone). Endereço:",
+  m_opds: "Livros: leitor OPDS", m_opds_d: "KOReader, Moon+ Reader… adicione este catálogo com sua conta do Calibre-Web:",
+  m_kobo: "Livros: Kobo", m_kobo_d: "No Calibre-Web: Admin › Configuração › ativar a sincronização Kobo e copiar o endereço do perfil em Kobo eReader.conf.",
+  b_ecran: "Le Pont como um app", b_ecran_d: "No celular, menu do navegador › “Adicionar à tela inicial”: o Le Pont abre em tela cheia.",
+  b_etat: "Um app não responde?", b_etat_d: n => `Menu “Mais” e depois “${n}”: verde, responde; vermelho, está fora do ar. Muitas vezes, basta esperar um minuto.`,
+  b_vpn: "VPN", b_vpn_d: "Os downloads passam pela VPN, que esconde o endereço da casa. Se ela cair, eles pausam sozinhos.",
+  b_maj: "Atualizações", b_maj_d: "Automáticas aos domingos por volta das 4 da manhã: pode haver uma breve interrupção.",
+  b_classique: "O início clássico", b_classique_d: "Continua lá, com todos os apps em cartões: menu “Mais”. A escolha fica salva neste aparelho.",
+  copier: "Copiar", copie: "Endereço copiado" }
+};
+for (const [k, v] of Object.entries(TXT_AIDE)) Object.assign(TXT[k], v);
 /* Langues proposées : celles des préréglages d'ArrMada (LANGUE). Un texte absent retombe sur l'anglais, puis le français. */
 const LANGUES = [["fr", "FR", "Français"], ["en", "EN", "English"], ["de", "DE", "Deutsch"], ["es", "ES", "Español"], ["it", "IT", "Italiano"], ["pt-BR", "PT", "Português (Brasil)"]];
 const langueNavigateur = () => { const n = (navigator.language || "fr").toLowerCase(); return n.startsWith("pt") ? "pt-BR" : (LANGUES.find(([k]) => n.startsWith(k)) || ["en"])[0]; };
@@ -385,7 +569,7 @@ let me = null, vueActive = null, minuteurs = [];
 const ROUTES = [["accueil", "home", "nav_accueil"], ["films", "film", "nav_films"], ["series", "tv", "nav_series"], ["musique", "music", "nav_musique"], ["livres", "book", "nav_livres"], ["decouvrir", "compass", "nav_decouvrir"]];
 const routesVisibles = () => ROUTES.filter(r => r[0] !== "livres" || DEMO || (me.services || []).includes("calibreweb"));
 const ROUTES_PLUS = [["encours", "ship", "nav_encours"], ["calendrier", "calendar", "nav_calendrier"], ["etat", "pulse", "nav_etat"]];
-const TITRES = Object.fromEntries([...ROUTES, ...ROUTES_PLUS, ["reglages", "", "nav_reglages"]].map(([r, , k]) => [r, k]));
+const TITRES = Object.fromEntries([...ROUTES, ...ROUTES_PLUS, ["reglages", "", "nav_reglages"], ["aide", "", "nav_aide"], ["admin", "", "nav_admin"]].map(([r, , k]) => [r, k]));
 
 function theme(v) {
   const r = document.documentElement;
@@ -398,7 +582,7 @@ function coque() {
   const nom = me.affiche || me.nom || t("invite");
   const menu = h("div", { class: "menu", id: "menu-plus", hidden: true, role: "menu" },
     h("small", { style: "padding:6px 12px 2px;color:var(--sourdine);font-size:12px;font-weight:600" }, t("suivi")),
-    ROUTES_PLUS.map(r => lien(...r)), h("hr"), lien("reglages", "sliders", "nav_reglages"),
+    ROUTES_PLUS.map(r => lien(...r)), h("hr"), lien("aide", "help", "nav_aide"), me.admin ? lien("admin", "tool", "nav_admin") : null, lien("reglages", "sliders", "nav_reglages"),
     me.classique || DEMO ? h("a", { href: "#/reglages", onclick: e => { e.preventDefault(); allerClassique(); } }, ico("external"), h("span", {}, t("classique_lien"))) : null,
     me.soutien ? h("a", { href: me.soutien, target: "_blank", rel: "noopener" }, h("span", { class: "ico-texte", "aria-hidden": "true" }, "☕"), h("span", {}, t("soutien_t"))) : null);
   const bouton = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-plus", onclick: e => { e.stopPropagation(); basculerMenu(); } },
@@ -413,7 +597,7 @@ function coque() {
     h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, "Le Pont"))),
     h("nav", { class: "onglets", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r))),
     h("form", { class: "recherche", role: "search", onsubmit: e => { e.preventDefault(); const q = $("#q").value.trim(); location.hash = "#/decouvrir" + (q ? "?q=" + encodeURIComponent(q) : ""); } },
-      ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: t("chercher"), autocomplete: "off", enterkeyhint: "search" })),
+      ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: matchMedia("(max-width: 640px)").matches ? t("chercher_court") : t("chercher"), autocomplete: "off", enterkeyhint: "search" })),
     h("div", { class: "plus" }, bouton, menu),
     h("div", { class: "profil", title: nom }, h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())));
   const bas = h("nav", { class: "bas", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r)));
@@ -440,6 +624,7 @@ async function naviguer() {
   document.title = route !== "accueil" && TITRES[route] ? `${t(TITRES[route])} · ${titre}` : titre;
   const conteneur = $("#vue"); conteneur.replaceChildren(); window.scrollTo(0, 0);
   conteneur.classList.toggle("avec-heros", route === "accueil" || !VUES[route]);
+  conteneur.classList.toggle("page-texte", ["encours", "calendrier", "etat", "reglages", "aide", "admin"].includes(route));
   if (q && $("#q")) $("#q").value = q;
   vueActive = route;
   try { await vue(conteneur, q); } catch (e) { conteneur.replaceChildren(erreur(e)); }
@@ -631,7 +816,7 @@ function vueBibliotheque(sorte) {
     const seg = h("div", { class: "segments", role: "radiogroup", "aria-label": t("tri") }, tris.map(k => h("button", { type: "button", role: "radio", "aria-checked": String(k === tri),
       onclick: e => { tri = k; localStorageSet("pont_tri_" + sorte, k); seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); charger(0); } }, t("tri_" + k))));
     const h1 = h("h1", {}, t(titre)), retour = h("div", { class: "fil" });
-    c.append(h("div", { class: "tete-page" }, h("div", {}, retour, h1, compte), h("div", { style: "display:flex;gap:12px;align-items:center;flex-wrap:wrap" }, seg, ouvrirAppli(appli[1], (me.liens || {})[appli[0]]))), grille, plus);
+    c.append(h("div", { class: "tete-page" }, h("div", {}, retour, h1, compte), h("div", { class: "outils-page" }, seg, ouvrirAppli(appli[1], (me.liens || {})[appli[0]]))), grille, plus);
     // un artiste : ses albums (« Tous les artistes » ramène à la liste)
     const voirArtiste = async a => {
       retour.replaceChildren(h("button", { type: "button", class: "lien-retour", onclick: () => charger(0) }, "← ", t("tous_artistes")));
@@ -852,6 +1037,76 @@ VUES.reglages = async c => {
       h("div", { class: "d" }, loc(x.desc)),
       h("span", { class: "puce badge " + (x.niveau === "installe" ? "ok" : "") }, t("b_" + x.niveau)))))),
     h("div", { class: "legende" }, h("span", {}, t("l_pont")), h("span", {}, t("l_idee"))));
+};
+/* — Aide : l'« Aide rapide » de l'accueil classique, adaptée à ce qui est installé — */
+const fiche = (ic, titre, texte, ...plus) => h("article", { class: "fiche" }, h("div", { class: "fiche-ico", "aria-hidden": "true" }, ico(ic)),
+  h("div", { class: "fiche-corps" }, h("h3", {}, titre), h("p", {}, texte), plus));
+function adresse(url) {
+  const copier = async () => { try { await navigator.clipboard.writeText(url); toast(t("copie")); } catch (_) { toast(url); } };
+  return h("div", { class: "adresse" }, h("code", { title: url }, url), h("button", { type: "button", class: "btn petit discret", onclick: copier }, t("copier")));
+}
+const lienSur = u => /^https?:\/\//i.test(u || "") || (DEMO && u === "#") ? u : "";
+function blocManuels() {
+  const m = me.manuels || {}, cartes = [];
+  for (const [sorte, ic] of [["equipage", "book"], ["capitaine", "anchor"]]) {
+    const parLangue = m[sorte]; if (!parLangue) continue;
+    const ici = parLangue[lang] ? lang : parLangue.en && lang !== "fr" ? "en" : parLangue.fr ? "fr" : Object.keys(parLangue)[0];
+    if (!ici) continue;
+    const v = parLangue[ici], autres = LANGUES.filter(([k]) => k !== ici && parLangue[k] && lienSur(parLangue[k].html));
+    cartes.push(fiche(ic, t("manuel_" + sorte), t("manuel_" + sorte + "_d"),
+      h("div", { class: "fiche-actions" },
+        lienSur(v.html) ? h("a", { class: "btn petit", href: v.html, target: "_blank", rel: "noopener", hreflang: ici }, t("lire_ligne")) : null,
+        lienSur(v.pdf) ? h("a", { class: "btn petit discret", href: v.pdf, target: "_blank", rel: "noopener", hreflang: ici }, "PDF") : null),
+      autres.length ? h("p", { class: "fiche-langues" }, t("autres_langues") + " : ",
+        autres.map(([k, , nom], i) => [i ? " · " : "", h("a", { href: parLangue[k].html, target: "_blank", rel: "noopener", hreflang: k, lang: k }, nom)])) : null));
+  }
+  return cartes.length ? bloc(t("manuels_t"), null, h("div", { class: "fiches" }, cartes)) : null;
+}
+VUES.aide = async c => {
+  const S = new Set(me.services || []), L = me.liens || {}, dl = S.has("torrent");
+  const A = k => DEMO ? `https://${k}.exemple.fr` : L[k];   // adresse à taper dans une appli (démo : adresse d'exemple)
+  const section = (titre, fiches) => (fiches = fiches.filter(Boolean)).length ? bloc(titre, null, h("div", { class: "fiches" }, fiches)) : null;
+  c.append(h("h1", {}, t("nav_aide")), h("p", { class: "sous-titre" }, t("aide_sous")),
+    section(t("aide_premiers"), [
+      S.has("jellyfin") || DEMO ? fiche("play", t("p_regarder"), t("p_regarder_d"), h("a", { href: "#/films" }, t("nav_films"))) : null,
+      S.has("seerr") ? fiche("compass", t("p_demander"), t("p_demander_d", t("nav_decouvrir")), h("a", { href: "#/decouvrir" }, t("nav_decouvrir"))) : null,
+      S.has("lidarr") ? fiche("music", t("p_musique"), t("p_musique_d"), ouvrirAppli("Lidarr", L.lidarr)) : null,
+      S.has("bindery") ? fiche("book", t("p_livres"), t("p_livres_d"), ouvrirAppli("Bindery", L.bindery)) : null,
+      S.has("metube") ? fiche("film", t("p_youtube"), t("p_youtube_d"), ouvrirAppli("MeTube", L.metube)) : null,
+      dl ? fiche("ship", t("p_suivi"), t("p_suivi_d", t("nav_encours")), h("a", { href: "#/encours" }, t("nav_encours"))) : null]),
+    section(t("aide_mobiles"), [
+      L.jellyfin ? fiche("phone", t("m_jellyfin"), t("m_jellyfin_d"), adresse(A("jellyfin"))) : null,
+      L.navidrome ? fiche("music", t("m_musique"), t("m_musique_d"), adresse(A("navidrome"))) : null,
+      L.invidious ? fiche("play", t("m_youtube"), t("m_youtube_d"), adresse(A("invidious"))) : null,
+      L.calibreweb ? fiche("book", t("m_opds"), t("m_opds_d"), adresse(A("calibreweb").replace(/\/$/, "") + "/opds")) : null,
+      L.calibreweb ? fiche("book", t("m_kobo"), t("m_kobo_d"), ouvrirAppli("Calibre-Web", L.calibreweb)) : null]),
+    section(t("aide_bon"), [
+      fiche("home", t("b_ecran"), t("b_ecran_d")),
+      fiche("pulse", t("b_etat"), t("b_etat_d", t("nav_etat")), h("a", { href: "#/etat" }, t("nav_etat"))),
+      dl ? fiche("anchor", t("b_vpn"), t("b_vpn_d")) : null,
+      fiche("calendar", t("b_maj"), t("b_maj_d")),
+      me.classique || DEMO ? fiche("external", t("b_classique"), t("b_classique_d"), h("a", { href: "#/aide", onclick: e => { e.preventDefault(); allerClassique(); } }, t("classique_lien"))) : null]),
+    blocManuels());
+};
+
+const ICONE_ADMIN = { reglages: "sliders", appareils: "phone", bilan: "pulse", disques: "info", authentik: "anchor", "uptime-kuma": "pulse", portainer: "ship", radarr: "film", sonarr: "tv" };
+/* — Administration : la page « Administration » de l'accueil classique, pour le capitaine — */
+VUES.admin = async c => {
+  c.append(h("h1", {}, t("nav_admin")), h("p", { class: "sous-titre" }, t("admin_sous")));
+  if (!me.admin) { location.hash = "#/accueil"; return; }
+  const l = (me.admin_liens || []).filter(a => lienSur(a.url));
+  if (!l.length) c.append(h("div", { class: "alerte" }, t("admin_vide")));
+  const nom = a => TXT.fr["n_" + a.id] ? t("n_" + a.id) : a.nom;
+  for (const g of ["pilotage", "surveillance", "coulisses"]) {
+    const cartes = l.filter(a => a.g === g); if (!cartes.length) continue;
+    c.append(bloc(t("g_" + g), null, h("div", { class: "applis" }, cartes.map(a => h("a", { class: "appli", href: a.url, target: "_blank", rel: "noopener" },
+      a.icone ? h("img", { src: a.icone, alt: "" }) : ICONE_ADMIN[a.id] ? h("span", { class: "fiche-ico", "aria-hidden": "true" }, ico(ICONE_ADMIN[a.id])) : h("span", { class: "sans-icone", "aria-hidden": "true" }, nom(a).slice(0, 1)),
+      h("b", {}, nom(a)), h("span", {}, TXT.fr["x_" + a.id] ? t("x_" + a.id) : ""))))));
+  }
+  c.append(bloc(t("suivi"), null, h("div", { class: "fiches" },
+    fiche("pulse", t("nav_etat"), t("etat_sous"), h("a", { href: "#/etat" }, t("voir_etat"))),
+    me.reglages ? fiche("sliders", t("defaut_serveur"), t("defaut_serveur_d"), h("a", { href: me.reglages, target: "_blank", rel: "noopener" }, t("modifier_serveur"))) : null)),
+    blocManuels());
 };
 function localStorageGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
 function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* stockage indisponible : le choix vaut pour cette visite */ } }

@@ -389,3 +389,42 @@ body.en-lecture { overflow: hidden; }
 .segments { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .segments button { white-space: nowrap; flex: none; }
 @media (max-width: 640px) { .segments button { padding: 0 12px; } }
+
+/* ───────── tous formats : rien ne déborde, rien ne se perd ───────── */
+.tete-page > div { min-width: 0; max-width: 100%; }
+.outils-page { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.outils-page .segments { min-width: 0; }
+@media (max-width: 640px) {
+  .grille.carre { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+  .tete-page { align-items: flex-start; }
+}
+@media (max-width: 360px) {
+  .grille, .grille.carre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* pages de texte : une colonne lisible, même sur un très grand écran */
+main.page-texte > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+/* très grands écrans (télé, 4K) : tout grossit un peu, au lieu de rester minuscule */
+@media (min-width: 2000px) { html { zoom: 1.2; } }
+@media (min-width: 2800px) { html { zoom: 1.5; } }
+
+/* ───────── Aide et Administration : fiches ───────── */
+.fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.fiche { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border-radius: var(--rayon-panneau); background: var(--ecume); border: 1px solid var(--trait); }
+.fiche-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--action) 22%, transparent); color: var(--action-2); }
+.fiche-ico svg { width: 22px; height: 22px; }
+.fiche h3 { margin: 2px 0 4px; font-size: 16px; }
+.fiche p { margin: 0 0 8px; color: var(--encre-2); font-size: 14px; line-height: 1.5; }
+.fiche-corps > a { font-size: 14px; font-weight: 600; }
+.fiche-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.fiche-langues { font-size: 13px !important; color: var(--sourdine) !important; }
+.adresse { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.adresse code { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; padding: 6px 10px; border-radius: 8px; background: var(--ecume-2); font-size: 13px; }
+/* petits téléphones : les boutons de tri tiennent tous sur la ligne, la recherche garde son mot entier */
+@media (max-width: 420px) {
+  .outils-page { width: 100%; }
+  .outils-page .segments { width: 100%; }
+  .outils-page .segments button { flex: 1 1 auto; padding: 0 8px; font-size: 13.5px; }
+  .recherche input { padding: 0 6px 0 36px; }   /* 16 px gardés : sous cette taille, iPhone zoome au toucher */
+  .haut { gap: 8px; }
+}
+.appli .fiche-ico { width: 44px; height: 44px; grid-row: span 2; }

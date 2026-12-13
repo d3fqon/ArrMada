@@ -1,6 +1,6 @@
 # Le Pont
 
-Interface unifiée d'ArrMada, sombre et façon plateforme de streaming : un seul endroit pour les films, séries, musique et les applis de la maison, **par-dessus** les applications existantes ; téléchargements, agenda et état des applis restent à portée dans le menu « Plus ». Rien n'est recodé : Le Pont les interroge par leurs API et ne remplace aucune d'elles. L'accueil classique (Homer, une carte par appli) reste disponible.
+Interface unifiée d'ArrMada, sombre et façon plateforme de streaming : un seul endroit pour les films, séries, musique et les applis de la maison, **par-dessus** les applications existantes ; téléchargements, agenda et état des applis restent à portée dans le menu « Plus », avec l'**Aide** (l'« Aide rapide » de Homer, adaptée à ce qui est installé, et les manuels) et, pour l'administrateur, l'**Administration** (les cartes de la page Administration de Homer, écrites par le script dans `services.json`, clé `admin` ; manuels : clé `manuels`). Mise en page pensée de 320 px à la 4K. Rien n'est recodé : Le Pont les interroge par leurs API et ne remplace aucune d'elles. L'accueil classique (Homer, une carte par appli) reste disponible.
 
 ## Choisir son interface
 

@@ -251,7 +251,10 @@ class Base(unittest.TestCase):
                        "seerr": {"url": u["sr"], "key": "CLE-SR", "public": "http://seerr.nav.home"},
                        "radarr": {"url": u["radarr"], "key": "CLE-RADARR"},
                        "navidrome": {"url": u["nd"], "user": "admin", "pass": "mdp", "public": "http://navidrome.nav.home"},
-                       "torrent": {"kind": "qbittorrent", "url": u["qb"]}}}
+                       "torrent": {"kind": "qbittorrent", "url": u["qb"]}},
+                   "admin": [{"g": "surveillance", "id": "portainer", "nom": "Portainer", "url": "http://portainer.nav.home"}, {"g": "pilotage"}],
+                   "manuels": {"equipage": {"fr": {"html": "http://nav.local/assets/doc/ArrMada_Manuel_Equipage.html"}},
+                               "capitaine": {"fr": {"html": "http://nav.local/assets/doc/ArrMada_Manuel_Capitaine.html"}}}}
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             json.dump(cls.cfg, f)
         os.environ["PONT_CONFIG"] = f.name
@@ -291,6 +294,14 @@ class TestIdentite(Base):
         self.assertEqual(moi["mode"], "unifie")
         self.assertEqual(moi["classique"], "http://nav.local/")
         self.assertNotIn("CLE-JF", json.dumps(moi))    # aucune clé ne sort jamais
+
+    def test_administration_et_manuel_du_capitaine_reserves_a_l_admin(self):
+        _, moi, _ = requete(self.base, "/api/me", identite=ALICE)
+        self.assertEqual(moi["admin_liens"], [])
+        self.assertEqual(sorted(moi["manuels"]), ["equipage"])
+        _, moi, _ = requete(self.base, "/api/me", identite=ADMIN)
+        self.assertEqual([a["nom"] for a in moi["admin_liens"]], ["Portainer"])   # carte incomplète écartée
+        self.assertEqual(sorted(moi["manuels"]), ["capitaine", "equipage"])
 
     def test_en_tetes_de_securite_et_page(self):
         code, page, h = requete(self.base, "/")

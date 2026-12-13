@@ -19371,12 +19371,41 @@ if [[ "$PONT_ACTIF" == true ]]; then
                     torrent: {kind: $tk, url: $tu, public: pub("qbittorrent")}} else {} end)
     + (if $plex then {plex: {public: (pub("plex") + "/web")}} else {} end)
     + (if $airs then {airsonic: {public: pub("airsonic")}} else {} end)') || _pont_svc=""
+  # Page Administration du Pont : les cartes « Admin:… » de Homer (mêmes filtres : version légère, sans téléchargements…),
+  # plus Radarr et Sonarr (sur l'accueil de Homer, mais en coulisses pour le Pont). Icônes : celles de Homer, si présentes.
+  _pont_admin="[]"
+  while IFS='|' read -r _g _ _n _s _ _u _ _; do
+    case "$_g" in
+      Admin:Pilotage) _g=pilotage ;; Admin:Surveillance) _g=surveillance ;; Admin:*) _g=coulisses ;;
+      *) [[ "$_s" == radarr || "$_s" == sonarr ]] || continue; _g=coulisses ;;
+    esac
+    [[ "$_s" == bilan ]] && _u+="?v=bilan#sante"; [[ "$_s" == disques ]] && _u+="?v=disques#disques"
+    [[ -s "${BASE_DIR}/homer/icons/${_s}.svg" ]] && cp -f "${BASE_DIR}/homer/icons/${_s}.svg" "${_pont_marque}/"
+    _pont_admin=$(jq -c --arg g "$_g" --arg id "$_s" --arg n "$_n" --arg u "$_u" '. + [{g: $g, id: $id, nom: $n, url: $u}]' <<<"$_pont_admin")
+  done <<<"$HOMER_ITEMS"
+  # Manuels : ceux de l'accueil classique (assets/doc), dans toutes les langues posées à côté du script.
+  _pont_manuels="{}"
+  if [[ -d "${BASE_DIR}/homer/doc" ]]; then
+    for _m in Equipage Capitaine; do
+      for _l in fr en de es it pt-BR; do
+        for _x in html pdf; do
+          _f="ArrMada_Manuel_${_m}$([[ $_l == fr ]] || echo "-${_l}").${_x}"
+          [[ -f "${SCRIPT_DIR}/${_f}" ]] || continue
+          cp -f "${SCRIPT_DIR}/${_f}" "${BASE_DIR}/homer/doc/"
+          _pont_manuels=$(jq -c --arg m "${_m,,}" --arg l "$_l" --arg x "$_x" \
+            --arg u "${_pont_classique}assets/doc/${_f}?v=$(md5sum "${SCRIPT_DIR}/${_f}" | cut -c1-8)" '.[$m][$l][$x] = $u' <<<"$_pont_manuels")
+        done
+      done
+    done
+  fi
+  chown -R "${TARGET_USER}:${TARGET_USER}" "$_pont_marque"
   # Soutenir le projet : la page de dons de l'accueil classique (FR ou EN selon la langue), seulement si des liens existent.
   _pont_soutien=""; [[ "$SOUTIEN_ACTIF" == true && -n "$SOUTIEN_LIENS" ]] && _pont_soutien="${_pont_classique}assets/soutien.html"
   if [[ -n "$_pont_svc" ]]; then
     jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
-      --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" --arg soutien "$_pont_soutien" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
-        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", soutien: $soutien, services: $services}' \
+      --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" --arg soutien "$_pont_soutien" \
+      --argjson admin "$_pont_admin" --argjson manuels "$_pont_manuels" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
+        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", soutien: $soutien, services: $services, admin: $admin, manuels: $manuels}' \
       > "${BASE_DIR}/pont/data/services.json.tmp" \
       && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \
       && mv -f "${BASE_DIR}/pont/data/services.json.tmp" "${BASE_DIR}/pont/data/services.json" \
@@ -19385,7 +19414,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   else
     warn "Le Pont : configuration non écrite (jq a échoué)."
   fi
-  unset _seerr_cle _pont_classique _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang _pont_soutien
+  unset _seerr_cle _pont_classique _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang _pont_soutien _pont_admin _pont_manuels _g _n _s _u _m _l _x _f
 fi
 
 # Premier bilan de santé avec la stack en marche (carte « Santé du navire » de la page Réglages)
