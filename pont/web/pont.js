@@ -478,6 +478,46 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
   copier: "Copiar", copie: "Endereço copiado" }
 };
 for (const [k, v] of Object.entries(TXT_AIDE)) Object.assign(TXT[k], v);
+/* Invité (sans compte, rien n'est retenu), lecteur de musique et livres du Pont */
+const TXT_INVITE = {
+fr: { invite_nom: "Invité", mode_invite: "Mode invité", invite_bandeau: "Mode invité : films, séries, musique et livres, sans rien retenir de ce qui est regardé.", se_connecter: "Se connecter",
+  ecouter_album: "Écouter l'album", n_pistes: n => n > 1 ? `${n} titres` : `${n} titre`, piste_prec: "Titre précédent", piste_suiv: "Titre suivant", jouer: "Lecture", pause_t: "Pause",
+  musique_err: "Ce titre ne passe pas dans le navigateur : on passe au suivant.", lecteur_fermer: "Fermer le lecteur",
+  livre_lire: "Lire", livre_telecharger: f => `Télécharger (${f})`, livre_rien: "Aucun format lisible ici.",
+  livre_note: "PDF : s'ouvre dans le navigateur. EPUB et les autres : se téléchargent et s'ouvrent dans l'appli de lecture (Livres, Play Livres, KOReader…).",
+  demo_musique: "Démo : sur votre serveur, l'album se joue ici, même écran éteint.", demo_livre: "Démo : sur votre serveur, le livre s'ouvre ou se télécharge ici." },
+en: { invite_nom: "Guest", mode_invite: "Guest mode", invite_bandeau: "Guest mode: movies, shows, music and books, with nothing kept of what is watched.", se_connecter: "Sign in",
+  ecouter_album: "Play the album", n_pistes: n => n > 1 ? `${n} tracks` : `${n} track`, piste_prec: "Previous track", piste_suiv: "Next track", jouer: "Play", pause_t: "Pause",
+  musique_err: "This track does not play in the browser: skipping to the next one.", lecteur_fermer: "Close the player",
+  livre_lire: "Read", livre_telecharger: f => `Download (${f})`, livre_rien: "No readable format here.",
+  livre_note: "PDF: opens in the browser. EPUB and the others: download, then open in a reading app (Books, Play Books, KOReader…).",
+  demo_musique: "Demo: on your server, the album plays here, even with the screen off.", demo_livre: "Demo: on your server, the book opens or downloads here." },
+de: { invite_nom: "Gast", mode_invite: "Gastmodus", invite_bandeau: "Gastmodus: Filme, Serien, Musik und Bücher, ohne dass etwas vom Angesehenen gespeichert wird.", se_connecter: "Anmelden",
+  ecouter_album: "Album abspielen", n_pistes: n => n > 1 ? `${n} Titel` : `${n} Titel`, piste_prec: "Vorheriger Titel", piste_suiv: "Nächster Titel", jouer: "Abspielen", pause_t: "Pause",
+  musique_err: "Dieser Titel läuft nicht im Browser: weiter zum nächsten.", lecteur_fermer: "Player schließen",
+  livre_lire: "Lesen", livre_telecharger: f => `Herunterladen (${f})`, livre_rien: "Hier ist kein lesbares Format vorhanden.",
+  livre_note: "PDF: öffnet sich im Browser. EPUB und andere: herunterladen und in einer Lese-App öffnen (Bücher, Play Bücher, KOReader…).",
+  demo_musique: "Demo: Auf deinem Server läuft das Album hier, auch bei ausgeschaltetem Bildschirm.", demo_livre: "Demo: Auf deinem Server öffnet sich das Buch hier oder wird heruntergeladen." },
+es: { invite_nom: "Invitado", mode_invite: "Modo invitado", invite_bandeau: "Modo invitado: películas, series, música y libros, sin guardar nada de lo que se ve.", se_connecter: "Iniciar sesión",
+  ecouter_album: "Escuchar el álbum", n_pistes: n => n > 1 ? `${n} canciones` : `${n} canción`, piste_prec: "Canción anterior", piste_suiv: "Canción siguiente", jouer: "Reproducir", pause_t: "Pausa",
+  musique_err: "Esta canción no se reproduce en el navegador: pasamos a la siguiente.", lecteur_fermer: "Cerrar el reproductor",
+  livre_lire: "Leer", livre_telecharger: f => `Descargar (${f})`, livre_rien: "Ningún formato legible aquí.",
+  livre_note: "PDF: se abre en el navegador. EPUB y los demás: se descargan y se abren en una app de lectura (Libros, Play Libros, KOReader…).",
+  demo_musique: "Demo: en tu servidor, el álbum suena aquí, incluso con la pantalla apagada.", demo_livre: "Demo: en tu servidor, el libro se abre o se descarga aquí." },
+it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: "Modalità ospite: film, serie, musica e libri, senza conservare nulla di ciò che si guarda.", se_connecter: "Accedi",
+  ecouter_album: "Ascolta l'album", n_pistes: n => n > 1 ? `${n} brani` : `${n} brano`, piste_prec: "Brano precedente", piste_suiv: "Brano successivo", jouer: "Riproduci", pause_t: "Pausa",
+  musique_err: "Questo brano non si riproduce nel browser: si passa al successivo.", lecteur_fermer: "Chiudi il lettore",
+  livre_lire: "Leggi", livre_telecharger: f => `Scarica (${f})`, livre_rien: "Nessun formato leggibile qui.",
+  livre_note: "PDF: si apre nel browser. EPUB e gli altri: si scaricano e si aprono in un'app di lettura (Libri, Play Libri, KOReader…).",
+  demo_musique: "Demo: sul tuo server, l'album suona qui, anche a schermo spento.", demo_livre: "Demo: sul tuo server, il libro si apre o si scarica qui." },
+"pt-BR": { invite_nom: "Convidado", mode_invite: "Modo convidado", invite_bandeau: "Modo convidado: filmes, séries, música e livros, sem guardar nada do que é assistido.", se_connecter: "Entrar",
+  ecouter_album: "Ouvir o álbum", n_pistes: n => n > 1 ? `${n} faixas` : `${n} faixa`, piste_prec: "Faixa anterior", piste_suiv: "Próxima faixa", jouer: "Tocar", pause_t: "Pausar",
+  musique_err: "Esta faixa não toca no navegador: indo para a próxima.", lecteur_fermer: "Fechar o player",
+  livre_lire: "Ler", livre_telecharger: f => `Baixar (${f})`, livre_rien: "Nenhum formato legível aqui.",
+  livre_note: "PDF: abre no navegador. EPUB e os outros: são baixados e abertos num app de leitura (Livros, Play Livros, KOReader…).",
+  demo_musique: "Demo: no seu servidor, o álbum toca aqui, mesmo com a tela apagada.", demo_livre: "Demo: no seu servidor, o livro abre ou é baixado aqui." }
+};
+for (const [k, v] of Object.entries(TXT_INVITE)) Object.assign(TXT[k], v);
 /* Langues proposées : celles des préréglages d'ArrMada (LANGUE). Un texte absent retombe sur l'anglais, puis le français. */
 const LANGUES = [["fr", "FR", "Français"], ["en", "EN", "English"], ["de", "DE", "Deutsch"], ["es", "ES", "Español"], ["it", "IT", "Italiano"], ["pt-BR", "PT", "Português (Brasil)"]];
 const langueNavigateur = () => { const n = (navigator.language || "fr").toLowerCase(); return n.startsWith("pt") ? "pt-BR" : (LANGUES.find(([k]) => n.startsWith(k)) || ["en"])[0]; };
@@ -547,6 +587,8 @@ function carte(it, opts = {}) {
   const corps = [affiche(it, opts), h("div", { class: "nom" }, it.titre)];
   if (it.sous || it.annee) corps.push(h("div", { class: "meta" }, it.sous || it.annee));
   if (opts.onclick) return sansImage(h("a", { class: "carte", href: it.lien || "#", onclick: e => { e.preventDefault(); opts.onclick(it); } }, corps));
+  const ouvrir = it.type === "album" && it.id ? ouvrirAlbum : it.type === "livre" && it.id ? ouvrirLivre : null;
+  if (ouvrir) return sansImage(h("a", { class: "carte", href: (!me.invite && it.lien) || "#", onclick: e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); ouvrir(it); } }, corps));
   if (jouable(it)) return sansImage(h("a", { class: "carte", href: it.lien || "#", onclick: e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); ouvrirFiche(it); } }, corps));
   return sansImage(it.lien ? h("a", { class: "carte", href: it.lien }, corps) : h("div", { class: "carte" }, corps));
 }
@@ -567,7 +609,9 @@ let me = null, vueActive = null, minuteurs = [];
 /* Onglets : ce que la famille regarde et écoute. Le suivi du serveur (téléchargements, calendrier, état) reste à portée,
    rangé dans le menu « Plus ». */
 const ROUTES = [["accueil", "home", "nav_accueil"], ["films", "film", "nav_films"], ["series", "tv", "nav_series"], ["musique", "music", "nav_musique"], ["livres", "book", "nav_livres"], ["decouvrir", "compass", "nav_decouvrir"]];
-const routesVisibles = () => ROUTES.filter(r => r[0] !== "livres" || DEMO || (me.services || []).includes("calibreweb"));
+const routesVisibles = () => ROUTES.filter(r => (r[0] !== "livres" || DEMO || (me.services || []).includes("calibreweb")) && !(me.invite && !ROUTES_INVITE.includes(r[0])));
+/* L'Invité : regarder, écouter, lire. Rien d'autre (ni demandes, ni suivi du serveur, ni réglages, ni aide des applis). */
+const ROUTES_INVITE = ["accueil", "films", "series", "musique", "livres"];
 const ROUTES_PLUS = [["encours", "ship", "nav_encours"], ["calendrier", "calendar", "nav_calendrier"], ["etat", "pulse", "nav_etat"]];
 const TITRES = Object.fromEntries([...ROUTES, ...ROUTES_PLUS, ["reglages", "", "nav_reglages"], ["aide", "", "nav_aide"], ["admin", "", "nav_admin"]].map(([r, , k]) => [r, k]));
 
@@ -593,6 +637,15 @@ function coque() {
   document.addEventListener("click", e => { if (!e.target.closest(".plus")) fermerMenu(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") fermerMenu(); });
   const logo = me.logo ? h("img", { src: me.logo, alt: "" }) : mark();
+  if (me.invite) {
+    const haut = h("header", { class: "haut invite" },
+      h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, "Le Pont"))),
+      h("nav", { class: "onglets", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r))),
+      h("div", { class: "invite-coin" }, h("span", { class: "puce lanterne" }, t("mode_invite")),
+        h("a", { class: "btn petit discret", href: DEMO ? "#/accueil" : "/invite/sortir", onclick: DEMO ? e => { e.preventDefault(); toast(t("se_connecter")); } : null }, ico("login"), h("span", {}, t("se_connecter")))));
+    $("#app").replaceChildren(haut, h("main", { id: "vue" }), h("nav", { class: "bas", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r))));
+    return;
+  }
   const haut = h("header", { class: "haut" },
     h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, "Le Pont"))),
     h("nav", { class: "onglets", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r))),
@@ -617,7 +670,8 @@ function allerClassique() {
 }
 async function naviguer() {
   minuteurs.forEach(clearInterval); minuteurs = [];
-  const { route, q } = parseHash();
+  let { route, q } = parseHash();
+  if (me.invite && !ROUTES_INVITE.includes(route)) { route = "accueil"; q = ""; }
   const vue = VUES[route] || VUES.accueil;
   marquerNav(VUES[route] ? route : "accueil");
   const titre = me.navire || "Le Pont";
@@ -652,12 +706,14 @@ const VUES = {};
 /* — Accueil : ce qu'on regarde et écoute, et les applis de la maison. Rien sur le suivi du serveur (menu « Plus »). — */
 const METEO_ICONES = c => c === 0 ? "☀️" : c <= 2 ? "⛅" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 || (c >= 80 && c <= 82) ? "🌧️" : c <= 86 ? "❄️" : "⛈️";
 const METEO_CLE = c => c === 0 ? "m_0" : c <= 2 ? "m_1" : c === 3 ? "m_3" : c <= 48 ? "m_45" : c <= 57 ? "m_51" : c <= 67 || (c >= 80 && c <= 82) ? "m_61" : c <= 86 ? "m_71" : "m_95";
+/* « Bonjour, Marie » / « Bonsoir, Marie » : le nom affiché du compte (l'Invité s'appelle Invité, dans sa langue) */
+const salut = () => { const nom = me.invite ? t("invite_nom") : me.affiche || me.nom; return (new Date().getHours() < 18 ? t("bonjour") : t("bonsoir")) + (nom ? ", " + nom : ""); };
 function heros(it, reprise) {
   const el = h("section", { class: "heros" });
   if (it.fond) { const img = h("img", { src: it.fond, alt: "", decoding: "async" }); img.addEventListener("error", () => img.remove()); el.append(img); }
   const p = it.progres > 0 && it.progres < 1 ? it.progres : 0;
   el.append(h("div", { class: "texte" },
-    h("div", { class: "surtitre" }, reprise ? t("a_reprendre") : t("a_la_une")),
+    h("div", { class: "surtitre" }, `${salut()} · ${reprise ? t("a_reprendre") : t("a_la_une")}`),
     h("h1", {}, it.type === "episode" && it.sous ? it.sous.split(" · ")[0] : it.titre),
     h("div", { class: "meta" }, it.type === "episode" ? [it.sous.split(" · ")[1], it.titre].filter(Boolean).join(" · ") : it.sous || ""),
     it.resume ? h("p", { class: "resume" }, it.resume) : null,
@@ -670,8 +726,8 @@ function heros(it, reprise) {
 const jouable = it => !!it.id && ["movie", "episode", "series", "video"].includes(it.type);
 function boutonsLecture(it, p) {
   return [jouable(it) ? h("button", { type: "button", class: "btn lire", onclick: () => jouer(it) }, ico("play"), p ? t("reprendre_btn") : t("lecture"))
-                      : it.lien ? h("a", { class: "btn lire", href: it.lien }, ico("play"), t("lecture")) : null,
-          it.lien ? h("a", { class: "btn verre", href: it.lien }, ico("external"), t("ouvrir_jf")) : null];
+                      : it.lien && !me.invite ? h("a", { class: "btn lire", href: it.lien }, ico("play"), t("lecture")) : null,
+          it.lien && !me.invite ? h("a", { class: "btn verre", href: it.lien }, ico("external"), t("ouvrir_jf")) : null];
 }
 function ouvrirFiche(it) {
   const p = it.progres > 0 && it.progres < 1 ? it.progres : 0;
@@ -700,6 +756,7 @@ function jouerDemo(it) {
   if (lecteur.requestFullscreen) lecteur.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
 }
 function jouer(it) {
+  musique.pause();
   if (DEMO) return it.yt ? jouerDemo(it) : toast(t("demo_lecture"));
   const video = h("video", { controls: true, autoplay: true, playsinline: true, preload: "auto" });
   const titre = h("div", { class: "titre" }, h("b", {}, it.type === "episode" && it.sous ? it.sous.split(" · ")[0] : it.titre),
@@ -759,10 +816,117 @@ function jouer(it) {
     video.play().catch(() => attente.remove());   // lecture auto refusée : le bouton ▶ du lecteur reste là
   }).catch(echec);
 }
+/* ───────── musique : l'album se joue ici ; une petite barre en bas suit la navigation (et l'écran de verrouillage) ───────── */
+const minSec = s => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const musique = (() => {
+  let file = [], n = -1, album = null, audio = null, barre = null, el = {}, echecs = 0;
+  const source = p => `/musique/${encodeURIComponent(p.id)}` + (p.type && audio.canPlayType(p.type) ? "" : "?format=mp3");   // sinon : MP3 converti
+  function etat() {
+    if (!barre) return;
+    const p = file[n] || {}, joue = !audio.paused;
+    el.img.src = p.image || album.image || ""; el.img.hidden = !(p.image || album.image);
+    el.titre.textContent = p.titre || ""; el.sous.textContent = [p.artiste || album.sous, album.titre].filter(Boolean).join(" · ");
+    el.jouer.replaceChildren(ico(joue ? "pause" : "play")); el.jouer.setAttribute("aria-label", joue ? t("pause_t") : t("jouer"));
+    el.prec.disabled = n <= 0; el.suiv.disabled = n >= file.length - 1;
+    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = joue ? "playing" : "paused";
+  }
+  function temps() {
+    if (!barre) return;
+    const d = audio.duration || (file[n] || {}).duree || 0;
+    el.temps.textContent = `${minSec(audio.currentTime)} / ${minSec(d)}`;
+    if (!el.curseur.matches(":active")) { el.curseur.max = String(Math.max(1, Math.round(d))); el.curseur.value = String(Math.round(audio.currentTime || 0)); }
+  }
+  function creer() {
+    audio = new Audio(); audio.preload = "auto";
+    el = { img: h("img", { alt: "", hidden: true }), titre: h("b"), sous: h("small"), temps: h("span", { class: "temps" }),
+      prec: h("button", { type: "button", class: "icone-btn", "aria-label": t("piste_prec"), onclick: () => aller(n - 1) }, ico("prev")),
+      jouer: h("button", { type: "button", class: "icone-btn principal", onclick: () => audio.paused ? audio.play().catch(() => {}) : audio.pause() }, ico("play")),
+      suiv: h("button", { type: "button", class: "icone-btn", "aria-label": t("piste_suiv"), onclick: () => aller(n + 1) }, ico("next")),
+      curseur: h("input", { type: "range", min: "0", max: "1", value: "0", step: "1", "aria-label": t("progression"), oninput: e => { audio.currentTime = +e.target.value; } }) };
+    barre = h("div", { class: "lecteur-musique", role: "region", "aria-label": t("nav_musique") },
+      h("div", { class: "lm-titre" }, el.img, h("div", {}, el.titre, el.sous)),
+      h("div", { class: "lm-commandes" }, el.prec, el.jouer, el.suiv),
+      h("div", { class: "lm-temps" }, el.curseur, el.temps),
+      h("button", { type: "button", class: "icone-btn lm-fermer", "aria-label": t("lecteur_fermer"), onclick: fermer }, ico("close")));
+    document.body.append(barre); document.body.classList.add("avec-musique");
+    audio.addEventListener("play", etat); audio.addEventListener("pause", etat);
+    audio.addEventListener("playing", () => { echecs = 0; });
+    audio.addEventListener("timeupdate", temps); audio.addEventListener("loadedmetadata", temps);
+    audio.addEventListener("ended", () => { if (n < file.length - 1) aller(n + 1); else etat(); });
+    audio.addEventListener("error", () => { if (!barre || !audio.getAttribute("src")) return; toast(t("musique_err"), true);
+      if (++echecs < 3 && n < file.length - 1) aller(n + 1); else { echecs = 0; etat(); } });
+    if ("mediaSession" in navigator) {
+      const ms = navigator.mediaSession, act = (k, f) => { try { ms.setActionHandler(k, f); } catch (_) { /* action inconnue de ce navigateur */ } };
+      act("play", () => audio.play()); act("pause", () => audio.pause());
+      act("previoustrack", () => aller(n - 1)); act("nexttrack", () => aller(n + 1));
+      act("seekto", d => { audio.currentTime = d.seekTime; });
+    }
+  }
+  function aller(i) {
+    if (i < 0 || i >= file.length) return;
+    n = i; const p = file[n];
+    audio.src = source(p); audio.play().catch(() => {}); etat(); temps();
+    if ("mediaSession" in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titre, artist: p.artiste || album.sous, album: album.titre,
+      artwork: (p.image || album.image) ? [{ src: new URL(p.image || album.image, location.href).href, sizes: "300x300" }] : [] });
+  }
+  function fermer() {
+    if (!barre) return;
+    audio.pause(); audio.removeAttribute("src"); audio.load();
+    barre.remove(); barre = null; document.body.classList.remove("avec-musique");
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
+  }
+  return {
+    album(a, depart = 0) {
+      if (DEMO) return toast(t("demo_musique"));
+      if (!a.pistes || !a.pistes.length) return;
+      if (!barre) creer();
+      album = a; file = a.pistes; aller(depart);
+    },
+    pause() { if (audio) audio.pause(); }
+  };
+})();
+async function ouvrirAlbum(a) {
+  const liste = h("ol", { class: "pistes" }, Array.from({ length: 5 }, () => h("li", {}, h("div", { class: "squelette", style: "height:22px" }))));
+  const meta = h("div", { class: "meta" }, [a.sous, a.annee].filter(Boolean).join(" · "));
+  const ecouter = h("button", { type: "button", class: "btn", disabled: true }, ico("play"), t("ecouter_album"));
+  const fermer = feuille(f => [h("div", { class: "tete" }, affiche(a, { carre: true }), h("div", {}, h("h2", {}, a.titre), meta)), liste,
+    h("div", { class: "actions" }, h("button", { type: "button", class: "btn discret", onclick: f }, t("fermer")),
+      !me.invite && a.lien ? h("a", { class: "btn discret", href: a.lien }, ico("external"), "Navidrome") : null, ecouter)]);
+  let r;
+  try { r = await api("/api/album?id=" + encodeURIComponent(a.id)); } catch (e) { r = { erreur: e.message }; }
+  if (r.erreur) { liste.replaceWith(panne("Navidrome", r)); return; }
+  const pistes = r.pistes || [];
+  meta.textContent = [r.sous || a.sous, r.annee || a.annee, t("n_pistes", pistes.length)].filter(Boolean).join(" · ");
+  const lancer = i => { musique.album({ ...r, image: r.image || a.image }, i); fermer(); };
+  liste.replaceChildren(...pistes.map((p, i) => h("li", {}, h("button", { type: "button", onclick: () => lancer(i) },
+    h("span", { class: "no" }, String(p.piste || i + 1)), h("span", { class: "t" }, p.titre, p.artiste && p.artiste !== (r.sous || a.sous) ? h("small", {}, p.artiste) : null),
+    h("span", { class: "d" }, minSec(p.duree))))));
+  ecouter.disabled = !pistes.length; ecouter.addEventListener("click", () => lancer(0));
+}
+/* ───────── livres : la fiche, puis lire (PDF) ou télécharger pour l'appli de lecture ───────── */
+async function ouvrirLivre(b) {
+  const corps = h("div", { class: "livre-corps" }, h("div", { class: "squelette", style: "height:44px" }));
+  feuille(f => [h("div", { class: "tete" }, affiche(b), h("div", {}, h("h2", {}, b.titre), h("div", { class: "meta" }, [b.sous, b.annee].filter(Boolean).join(" · ")))), corps,
+    h("div", { class: "actions" }, h("button", { type: "button", class: "btn discret", onclick: f }, t("fermer")),
+      !me.invite && b.lien ? h("a", { class: "btn discret", href: b.lien }, ico("external"), "Calibre-Web") : null)]);
+  let r;
+  try { r = await api("/api/livre?id=" + encodeURIComponent(b.id)); } catch (e) { r = { erreur: e.message }; }
+  if (r.erreur) { corps.replaceChildren(panne("Calibre-Web", r)); return; }
+  const demo = e => { if (DEMO) { e.preventDefault(); toast(t("demo_livre")); } };
+  const formats = (r.formats || []).sort((x, y) => (x.format === "PDF") - (y.format === "PDF") || (x.format === "EPUB" ? -1 : y.format === "EPUB" ? 1 : 0));
+  const boutons = formats.map(x => x.format === "PDF" || x.format === "TXT"
+    ? h("a", { class: "btn" + (formats[0] === x ? "" : " discret"), href: `/livre/${encodeURIComponent(b.id)}/${x.format}`, target: "_blank", rel: "noopener", onclick: demo }, ico("book"), `${t("livre_lire")} (${x.format})`)
+    : h("a", { class: "btn" + (formats[0] === x ? "" : " discret"), href: `/livre/${encodeURIComponent(b.id)}/${x.format}`, download: "", onclick: demo }, ico("download"),
+        t("livre_telecharger", x.format) + (x.taille ? ` · ${octets(x.taille)}` : "")));
+  corps.replaceChildren(r.resume ? h("p", { class: "resume" }, r.resume) : "",
+    boutons.length ? h("div", { class: "formats" }, boutons) : h("div", { class: "vide" }, t("livre_rien")),
+    boutons.length ? h("p", { class: "note-livre" }, t("livre_note")) : "");
+}
 function bandeauInfos(sante) {
   const ko = sante.filter(s => s.ok === false), m = me.meteo, infos = [];
   if (m) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, METEO_ICONES(m.code)), h("span", {}, `${m.ville}${lang === "fr" ? " :" : ":"} `, h("b", {}, `${m.t} °C`), `, ${t(METEO_CLE(m.code))}` + (m.min != null ? ` (${m.min}° / ${m.max}°)` : ""))));
-  infos.push(h("a", { class: "info", href: "#/etat" }, h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? t("pannes", ko.length) : t("tout_ok")));
+  if (me.invite) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, "🧭"), h("span", {}, t("invite_bandeau"))));
+  else infos.push(h("a", { class: "info", href: "#/etat" }, h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? t("pannes", ko.length) : t("tout_ok")));
   return h("div", { class: "bandeau-infos" }, infos);
 }
 /* Applications : d'abord celles de tous les jours (regarder, écouter, lire), en grand ; puis celles qui servent à demander
@@ -782,7 +946,7 @@ VUES.accueil = async c => {
   const tete = h("section", { class: "heros" }, h("div", { class: "texte" }, h("div", { class: "squelette", style: "height:54px;width:min(420px,70vw);margin-bottom:14px" }), h("div", { class: "squelette", style: "height:44px;width:180px" })));
   const infos = h("div"), zone = h("div", {}, bloc(t("reprendre"), null, squelettes(7)), bloc(t("films_recents"), null, squelettes(8)));
   c.append(tete, infos, zone);
-  const [home, sante] = await Promise.all([api("/api/home"), api("/api/health").catch(() => [])]);
+  const [home, sante] = await Promise.all([api("/api/home"), me.invite ? [] : api("/api/health").catch(() => [])]);
   infos.replaceWith(bandeauInfos(sante));
   const L = me.liens || {}, parts = [];
   const jf = home.jellyfin;
@@ -800,7 +964,7 @@ VUES.accueil = async c => {
   if (mu) parts.push(bloc(t("albums_recents"), mu.erreur ? null : h("a", { href: "#/musique" }, t("tout_voir")), mu.erreur ? panne("Navidrome", mu) : h("div", { class: "rang carre" }, mu.map(a => carte({ ...a, type: "album" }, { carre: true })))));
   parts.push(...blocApplis());
   if (une) tete.replaceWith(heros(une, reprise));
-  else { const nom = me.affiche || me.nom; tete.replaceWith(h("section", { class: "heros", style: "min-height:220px" }, h("div", { class: "texte" }, h("div", { class: "surtitre" }, me.navire || "ArrMada"), h("h1", {}, (new Date().getHours() < 18 ? t("bonjour") : t("bonsoir")) + (nom ? ", " + nom : ""))))); }
+  else tete.replaceWith(h("section", { class: "heros", style: "min-height:220px" }, h("div", { class: "texte" }, h("div", { class: "surtitre" }, me.navire || "ArrMada"), h("h1", {}, salut()))));
   zone.replaceChildren(...parts.filter(Boolean));
 };
 
@@ -1134,7 +1298,7 @@ async function demarrer() {
   if (!localStorageGet("pont_lang") && me.langue && TXT[me.langue]) lang = me.langue;
   document.documentElement.lang = lang;
   const pref = cookie("pont_ui");
-  if (!DEMO && me.classique && (pref === "classique" || (!pref && me.mode === "classique"))) { location.replace(me.classique); return; }
+  if (!DEMO && !me.invite && me.classique && (pref === "classique" || (!pref && me.mode === "classique"))) { location.replace(me.classique); return; }
   coque(); addEventListener("hashchange", naviguer); naviguer();
 }
 demarrer();

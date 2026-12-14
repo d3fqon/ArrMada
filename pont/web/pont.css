@@ -428,3 +428,55 @@ main.page-texte > * { max-width: 1100px; margin-left: auto; margin-right: auto; 
   .haut { gap: 8px; }
 }
 .appli .fiche-ico { width: 44px; height: 44px; grid-row: span 2; }
+
+/* ───────── Invité : l'en-tête garde la marque, les onglets, et « Se connecter » ───────── */
+.haut.invite .invite-coin { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
+@media (max-width: 520px) { .haut.invite .invite-coin .puce { display: none; } .haut.invite .invite-coin .btn span { display: none; } .haut.invite .invite-coin .btn { padding: 0 10px; } }
+
+/* ───────── musique : liste des titres, petite barre de lecture en bas ───────── */
+.feuille ol.pistes { list-style: none; margin: 0; padding: 0; max-height: 46dvh; overflow: auto; border-top: 1px solid var(--trait); }
+.feuille ol.pistes li { border-bottom: 1px solid var(--trait); }
+.feuille ol.pistes li > .squelette { margin: 10px 0; }
+.feuille ol.pistes button { width: 100%; display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 4px;
+  border: 0; background: transparent; color: var(--encre); text-align: left; font: inherit; border-radius: 8px; cursor: pointer; }
+.feuille ol.pistes button:hover, .feuille ol.pistes button:focus-visible { background: var(--ecume-2); }
+.feuille ol.pistes .no { color: var(--sourdine); font-variant-numeric: tabular-nums; text-align: right; }
+.feuille ol.pistes .t { overflow-wrap: anywhere; }
+.feuille ol.pistes .t small { display: block; color: var(--sourdine); font-size: 13px; }
+.feuille ol.pistes .d { color: var(--sourdine); font-size: 13px; font-variant-numeric: tabular-nums; }
+.lecteur-musique {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 45; width: min(760px, calc(100% - 24px));
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(120px, 1.1fr) auto; gap: 14px; align-items: center; padding: 10px 12px 10px 10px;
+  background: color-mix(in srgb, var(--ecume) 94%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--trait); border-radius: 18px;
+  box-shadow: 0 18px 40px -18px rgba(0,0,0,.55); animation: monte .22s cubic-bezier(.2,.8,.2,1);
+}
+.lecteur-musique .lm-titre { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.lecteur-musique .lm-titre img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex: none; background: var(--ecume-2); }
+.lecteur-musique .lm-titre div { min-width: 0; display: grid; }
+.lecteur-musique .lm-titre b, .lecteur-musique .lm-titre small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lecteur-musique .lm-titre small { color: var(--sourdine); font-size: 13px; }
+.lecteur-musique .lm-commandes { display: flex; gap: 6px; align-items: center; }
+.lecteur-musique .icone-btn { color: var(--encre); }
+.lecteur-musique .icone-btn svg { width: 18px; height: 18px; }
+.lecteur-musique .icone-btn.principal { width: 44px; height: 44px; background: var(--encre); color: var(--sur-encre); border-color: var(--encre); }
+.lecteur-musique .icone-btn[disabled] { opacity: .35; cursor: default; }
+.lecteur-musique .lm-temps { display: grid; gap: 2px; min-width: 0; }
+.lecteur-musique .lm-temps input { width: 100%; accent-color: var(--action-2); margin: 0; }
+.lecteur-musique .lm-temps .temps { font-size: 12px; color: var(--sourdine); font-variant-numeric: tabular-nums; text-align: right; }
+.lecteur-musique .lm-fermer { width: 30px; height: 30px; border: 0; }
+body.avec-musique main { padding-bottom: 150px; }
+body.avec-musique .toasts { bottom: 108px; }
+body.en-lecture .lecteur-musique { display: none; }
+@media (max-width: 999px) {
+  .lecteur-musique { bottom: calc(68px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; row-gap: 6px; }
+  .lecteur-musique .lm-temps { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+  .lecteur-musique .lm-commandes .icone-btn:not(.principal) { width: 34px; height: 34px; }
+  body.avec-musique main { padding-bottom: 210px; }
+  body.avec-musique .toasts { bottom: 200px; }
+}
+@media (max-width: 380px) { .lecteur-musique .lm-titre img { display: none; } }
+
+/* ───────── livres : la fiche ───────── */
+.livre-corps { display: grid; gap: 14px; }
+.livre-corps .formats { display: flex; flex-wrap: wrap; gap: 10px; }
+.livre-corps .note-livre { margin: 0; font-size: 13px; color: var(--sourdine); }

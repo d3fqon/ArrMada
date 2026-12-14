@@ -58,7 +58,7 @@
 
 <p align="center">
   <img src="ArrMada_Documentation_images/le-pont-es.png" alt="Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo (datos de demostración)" width="780"><br>
-  <sub>🧭 Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo (datos de demostración)</sub><br><br>
+  <sub>🧭 Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los álbumes suenan y los libros se abren también aquí, y los invitados entran sin contraseña, sin que se guarde nada (datos de demostración)</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Probar la demo en línea</b></a><br>
   <sub><i>Demo: datos ficticios, sin servidor, para imitar lo más posible una instalación real. Las películas son obras libres (dominio público o licencia libre) reproducidas desde YouTube, con carteles y retratos de época de Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); en su casa vienen de su propia biblioteca.</i></sub>
 </p>

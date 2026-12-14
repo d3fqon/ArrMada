@@ -11,7 +11,7 @@
   <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i>
 </p>
 
-> 🧭 **Nouveau : Le Pont**, une interface unifiée par-dessus les applications (films, séries, musique et applis de la maison au même endroit, façon plateforme de streaming depuis la 1.3.1), installée par défaut depuis la 1.3.0. L'accueil classique reste à un clic, et le réglage `INTERFACE` le rend à tout le monde. Voir [`pont/README.md`](pont/README.md) et le chapitre 1.3 du manuel du capitaine.
+> 🧭 **Nouveau : Le Pont**, une interface unifiée par-dessus les applications (films, séries, musique et applis de la maison au même endroit, façon plateforme de streaming depuis la 1.3.1), installée par défaut depuis la 1.3.0. Les albums s'y écoutent et les livres s'y ouvrent sur place, et un bouton **Invité** sans mot de passe, sur la page de connexion, laisse les amis regarder, écouter et lire sans que rien ne soit retenu (`INVITE`, à la maison seulement). L'accueil classique reste à un clic, et le réglage `INTERFACE` le rend à tout le monde. Voir [`pont/README.md`](pont/README.md) et le chapitre 1.3 du manuel du capitaine.
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Télécharger la dernière version</b></a> ·

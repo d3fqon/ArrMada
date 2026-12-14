@@ -58,7 +58,7 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 
 <p align="center">
   <img src="ArrMada_Documentation_images/le-pont-it.png" alt="Le Pont: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso (dati dimostrativi)" width="780"><br>
-  <sub>🧭 Le Pont: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso (dati dimostrativi)</sub><br><br>
+  <sub>🧭 Le Pont: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; anche gli album suonano e i libri si aprono qui, e gli ospiti entrano senza password, senza che nulla venga conservato (dati dimostrativi)</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Prova la demo online</b></a><br>
   <sub><i>Demo: dati fittizi, senza server, per imitare il più possibile un'installazione reale. I film sono opere libere (pubblico dominio o licenza libera) riprodotte da YouTube, con manifesti e ritratti d'epoca da Wikimedia Commons ([crediti](pont/demo/img/CREDITS.md)); a casa vostra arrivano dalla vostra libreria.</i></sub>
 </p>

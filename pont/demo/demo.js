@@ -75,6 +75,14 @@ const langueDemo = () => {   // même règle que le Pont : choix enregistré, si
 const LIVRES = [["Le Tour du monde en quatre-vingts jours", "Jules Verne", "1872", "livre-tour-du-monde"], ["Vingt mille lieues sous les mers", "Jules Verne", "1870", "livre-vingt-mille-lieues"],
   ["Les Trois Mousquetaires", "Alexandre Dumas", "1844", "livre-trois-mousquetaires"], ["Les Misérables", "Victor Hugo", "1862", "livre-miserables"],
   ["Madame Bovary", "Gustave Flaubert", "1857", "livre-bovary"], ["Germinal", "Émile Zola", "1885", "livre-germinal"], ["Le Fantôme de l'Opéra", "Gaston Leroux", "1910", "livre-fantome-opera"]];
+/* Titres des albums de la démo (œuvres du domaine public ; durées indicatives) */
+const PISTES = {
+  "Gnossiennes": [["Gnossienne n° 1", 222], ["Gnossienne n° 2", 140], ["Gnossienne n° 3", 172], ["Gnossienne n° 4", 152], ["Gnossienne n° 5", 186], ["Gnossienne n° 6", 104]],
+  "Requiem": [["Introït et Kyrie", 368], ["Offertoire", 520], ["Sanctus", 194], ["Pie Jesu", 214], ["Agnus Dei", 336], ["Libera me", 302], ["In paradisum", 206]],
+  "Variations Goldberg": [["Aria", 233], ["Variatio 1", 112], ["Variatio 2", 98], ["Variatio 3. Canone all'Unisono", 124], ["Variatio 4", 54], ["Variatio 5", 86], ["Aria da capo", 186]],
+  "Peer Gynt": [["Au matin", 236], ["La Mort d'Åse", 286], ["Danse d'Anitra", 214], ["Dans l'antre du roi de la montagne", 152], ["Chanson de Solveig", 330]],
+  "Les Quatre Saisons": [["Le Printemps", 610], ["L'Été", 652], ["L'Automne", 668], ["L'Hiver", 548]],
+  "Boléro": [["Boléro", 948]] };
 window.PONT_DEMO_API = async (chemin, corps) => {
   await sleep(110);
   const [p, qs] = chemin.split("?"); const q = new URLSearchParams(qs || "");
@@ -89,10 +97,12 @@ window.PONT_DEMO_API = async (chemin, corps) => {
   const bas = DL.reduce((a, d) => a + (d.etat === "telechargement" ? d.bas : 0), 0);
   // les navires avancent un peu à chaque rafraîchissement
   DL.forEach(d => { if (d.etat === "telechargement") { d.progres = Math.min(0.995, d.progres + 0.004); d.eta = Math.max(5, d.eta - 5); } });
-  if (p === "/api/me") return D.me;
+  if (p === "/api/me") return /[?&]invite\b/.test(location.search)
+    ? { ...D.me, nom: "", affiche: "", admin: false, authentifie: false, invite: true, liens: {}, applis: D.me.applis.filter(a => a.id === "invidious"), soutien: "", manuels: {}, admin_liens: [], reglages: "", classique: "" } : D.me;
   if (p === "/api/home") {
     const actifs = DL.filter(d => ["telechargement", "bloque", "attente"].includes(d.etat));
     const series = SERIES;
+    if (/[?&]invite\b/.test(location.search)) return { jellyfin: { lie: true, reprise: [], films: D.recents, series: SERIES, recents: D.recents.concat(SERIES) }, musique: D.musique };
     return { jellyfin: { lie: true, reprise: D.reprise.map((r, i) => i ? r : { ...r, resume: RESUME_HEROS[langueDemo()] || RESUME_HEROS.en }), films: D.recents, series, recents: D.recents.concat(series) }, musique: D.musique, demandes: D.demandes, calendrier: D.calendrier,
              telechargements: { client: "qBittorrent", bas, haut: 2.3e5, actifs: actifs.length, elements: actifs.slice(0, 3) } };
   }
@@ -118,6 +128,14 @@ window.PONT_DEMO_API = async (chemin, corps) => {
     return { total: noms.length, elements: noms.map(n => ({ id: n, titre: n, sous: D.musique.filter(m => m.sous === n).length, image: D.musique.find(m => m.sous === n).image })) };
   }
   if (p === "/api/artiste") { const n = q.get("id"); return { artiste: n, elements: D.musique.filter(m => m.sous === n) }; }
+  if (p === "/api/album") {
+    const a = D.musique.find(m => m.id === q.get("id")); if (!a) throw new Error("introuvable");
+    return { ...a, pistes: (PISTES[a.titre] || [[a.titre, 300]]).map(([titre, duree], i) => ({ id: `${a.id}-${i}`, titre, artiste: a.sous, duree, piste: i + 1, type: "audio/flac", image: a.image })) };
+  }
+  if (p === "/api/livre") {
+    const i = +q.get("id") - 1, l = LIVRES[i]; if (!l) throw new Error("introuvable");
+    return { id: String(i + 1), titre: l[0], sous: l[1], annee: l[2], image: IMG(l[3]), resume: l[4] || "", formats: [{ format: "EPUB", taille: 6.1e5 + i * 9e4 }, { format: "PDF", taille: 2.4e6 + i * 3e5 }] };
+  }
   if (p === "/api/calendar") return D.calendrier;
   if (p === "/api/requests") return D.demandes;
   if (p === "/api/health") return D.sante;

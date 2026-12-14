@@ -157,6 +157,15 @@ def jf_utilisateur(nom):
     return None
 
 
+def jf_uid(moi):
+    """Compte Jellyfin de la personne : le sien (même nom qu'Authentik) ou, pour l'Invité, le compte « Invité » préparé par
+    le script (masqué, sans mot de passe connu : personne ne s'en sert directement dans Jellyfin)."""
+    if moi.get("invite"):
+        i = str((CFG.get("invite") or {}).get("jellyfin") or "")
+        return i if RE_ID.match(i) else None
+    return jf_utilisateur(moi.get("nom", ""))
+
+
 def jf_item(i):
     ud = i.get("UserData") or {}
     img = i["Id"]
@@ -176,12 +185,12 @@ def jf_item(i):
             "lien": f'{pub}/web/#/details?id={i["Id"]}' if pub else ""}
 
 
-def accueil_jellyfin(utilisateur):
-    uid = jf_utilisateur(utilisateur)
+def accueil_jellyfin(moi):
+    uid = jf_uid(moi)
     if not uid:
         return {"lie": False, "reprise": [], "recents": []}
     champs = "&Fields=Overview,ParentBackdropItemId,BackdropImageTags"
-    reprise = jf(f"/Users/{uid}/Items/Resume?Limit=12&MediaTypes=Video&EnableTotalRecordCount=false{champs}")
+    reprise = {} if moi.get("invite") else jf(f"/Users/{uid}/Items/Resume?Limit=12&MediaTypes=Video&EnableTotalRecordCount=false{champs}")
     films = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Movie&EnableImages=true{champs}")
     series = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Series&EnableImages=true{champs}")
     films, series = [jf_item(i) for i in films or []], [jf_item(i) for i in series or []]
@@ -193,9 +202,9 @@ BIBLI_TRIS = {"recent": "DateCreated&SortOrder=Descending", "titre": "SortName&S
               "annee": "ProductionYear,SortName&SortOrder=Descending", "hasard": "Random"}
 
 
-def bibliotheque(utilisateur, sorte, tri="recent", debut=0, nombre=60):
+def bibliotheque(moi, sorte, tri="recent", debut=0, nombre=60):
     """Films ou séries de la bibliothèque Jellyfin, vus avec les droits du compte de la personne (contrôle parental compris)."""
-    uid = jf_utilisateur(utilisateur)
+    uid = jf_uid(moi)
     if not uid:
         return {"lie": False, "elements": [], "total": 0}
     genre = {"films": "Movie", "series": "Series"}[sorte]
@@ -250,8 +259,8 @@ def rel_jf(url, item):
     return reste + ("?" + urllib.parse.urlencode(q) if q else "")
 
 
-def lecture(utilisateur, item, profondeur=0):
-    uid = jf_utilisateur(utilisateur)
+def lecture(moi, item, profondeur=0):
+    uid = jf_uid(moi)
     if not uid:
         raise PermissionError("compte-jellyfin-introuvable")
     i = jf(f"/Users/{uid}/Items/{item}") or {}   # sans cache : la position de reprise doit être fraîche
@@ -263,13 +272,13 @@ def lecture(utilisateur, item, profondeur=0):
         eps = (r or {}).get("Items") or (jf(f"/Shows/{item}/Episodes?UserId={uid}&Limit=1") or {}).get("Items") or []
         if not eps:
             raise ValueError("aucun-episode")
-        return lecture(utilisateur, eps[0]["Id"], 1)
+        return lecture(moi, eps[0]["Id"], 1)
     if genre not in ("Movie", "Episode", "Video", "MusicVideo"):
         raise ValueError("non-lisible")
     ud = i.get("UserData") or {}
     duree = (i.get("RunTimeTicks") or 0) / 1e7
     depart = (ud.get("PlaybackPositionTicks") or 0) / 1e7
-    if not duree or depart > duree * 0.95:
+    if not duree or depart > duree * 0.95 or moi.get("invite"):     # l'Invité repart toujours du début
         depart = 0
     s = svc("jellyfin")
     r = http("POST", f'{s["url"]}/Items/{item}/PlaybackInfo?userId={uid}', jf_entete(uid), timeout=30, body={
@@ -303,9 +312,12 @@ def lecture(utilisateur, item, profondeur=0):
             "pistes": pistes, "fiche": f["lien"]}
 
 
-def lecture_progres(utilisateur, corps):
-    """Position de lecture enregistrée dans Jellyfin (pour « Reprendre ») ; « fini » marque le titre comme vu."""
-    uid = jf_utilisateur(utilisateur)
+def lecture_progres(moi, corps):
+    """Position de lecture enregistrée dans Jellyfin (pour « Reprendre ») ; « fini » marque le titre comme vu.
+    L'Invité ne laisse aucune trace : rien n'est enregistré."""
+    if moi.get("invite"):
+        return {"ok": True}
+    uid = jf_uid(moi)
     item = str(corps.get("id", ""))
     if not uid or not RE_ID.match(item):
         raise ValueError("identifiant invalide")
@@ -323,9 +335,9 @@ def lecture_progres(utilisateur, corps):
     return {"ok": True}
 
 
-def lecture_fin(utilisateur, corps):
+def lecture_fin(moi, corps):
     """Fin de lecture : Jellyfin peut arrêter tout de suite la conversion en cours (sinon, il le fait seul un peu plus tard)."""
-    uid, session = jf_utilisateur(utilisateur), str(corps.get("session", ""))
+    uid, session = jf_uid(moi), str(corps.get("session", ""))
     if uid and re.fullmatch(r"[0-9A-Za-z-]{8,64}", session):
         try:
             http("DELETE", f'{svc("jellyfin")["url"]}/Videos/ActiveEncodings?deviceId=pont-{uid[:12]}&playSessionId={session}',
@@ -552,6 +564,19 @@ def albums_artiste(ident):
     return {"artiste": a.get("name", ""), "elements": [nd_album(x) for x in albums]}
 
 
+def album(ident):
+    """Un album et ses pistes, pour le lecteur de musique du Pont (le navigateur choisit : fichier d'origine s'il sait le
+    lire, sinon MP3 converti par Navidrome)."""
+    a = nd("getAlbum", urllib.parse.urlencode({"id": ident})).get("album") or {}
+    if not a:
+        raise Upstream("introuvable")
+    pistes = [{"id": p["id"], "titre": p.get("title", ""), "artiste": p.get("artist", "") or a.get("artist", ""),
+               "duree": p.get("duration") or 0, "piste": p.get("track") or 0, "disque": p.get("discNumber") or 0,
+               "type": p.get("contentType", ""), "image": f'/img/musique/{p.get("coverArt") or a.get("coverArt")}' if p.get("coverArt") or a.get("coverArt") else ""}
+              for p in a.get("song", []) if RE_MUSIQUE.match(str(p.get("id", "")))]
+    return {**nd_album(a), "pistes": pistes}
+
+
 # ───────────────────────────── Livres (bibliothèque Calibre, lecture seule) ─────────────────────────────
 LIVRE_TRIS = {"recent": "b.timestamp DESC", "titre": "b.sort COLLATE NOCASE", "auteur": "b.author_sort COLLATE NOCASE, b.sort COLLATE NOCASE",
               "hasard": "random()"}
@@ -591,6 +616,43 @@ def couverture(ident):
         return None
     with open(f, "rb") as fh:
         return fh.read(6_000_000)
+
+
+# Formats proposés au navigateur (les autres restent dans Calibre-Web) ; PDF s'ouvre dans l'onglet, le reste se télécharge
+# et s'ouvre dans l'appli de lecture du téléphone ou de l'ordinateur.
+FORMATS_LIVRE = {"EPUB": "application/epub+zip", "PDF": "application/pdf", "KEPUB": "application/kepub+zip", "AZW3": "application/vnd.amazon.ebook",
+                 "MOBI": "application/x-mobipocket-ebook", "CBZ": "application/vnd.comicbook+zip", "CBR": "application/vnd.comicbook-rar",
+                 "FB2": "application/x-fictionbook+xml", "TXT": "text/plain; charset=utf-8"}
+
+
+def livre(ident):
+    """Fiche d'un livre : auteurs, résumé, formats disponibles (taille)."""
+    with closing(calibre()) as c:
+        r = c.execute("SELECT b.title, (SELECT group_concat(replace(a.name, '|', ','), ', ') FROM books_authors_link l JOIN authors a ON a.id = l.author"
+                      " WHERE l.book = b.id), b.has_cover, substr(b.pubdate, 1, 4), (SELECT text FROM comments WHERE book = b.id) FROM books b WHERE b.id = ?",
+                      (int(ident),)).fetchone()
+        if not r:
+            raise Upstream("introuvable")
+        formats = c.execute("SELECT format, uncompressed_size FROM data WHERE book = ? ORDER BY format", (int(ident),)).fetchall()
+    titre, auteurs, couv, an, resume = r
+    resume = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", resume or "")).strip()   # Calibre garde le résumé en HTML
+    return {"id": str(ident), "titre": titre or "", "sous": auteurs or "", "annee": an if an and an > "1000" else "",
+            "image": f"/img/livre/{ident}" if couv else "", "resume": resume[:1200],
+            "formats": [{"format": f.upper(), "taille": t or 0} for f, t in formats if f.upper() in FORMATS_LIVRE]}
+
+
+def fichier_livre(ident, fmt):
+    """Chemin du fichier d'un livre dans ce format (dans la bibliothèque, jamais ailleurs) et son nom pour le téléchargement."""
+    with closing(calibre()) as c:
+        r = c.execute("SELECT b.path, d.name FROM books b JOIN data d ON d.book = b.id WHERE b.id = ? AND upper(d.format) = ?",
+                      (int(ident), fmt)).fetchone()
+    if not r:
+        return None, ""
+    racine = os.path.realpath(LIVRES)
+    f = os.path.realpath(os.path.join(racine, r[0], f"{r[1]}.{fmt.lower()}"))
+    if not f.startswith(racine + os.sep) or not os.path.isfile(f):
+        return None, ""
+    return f, f"{r[1]}.{fmt.lower()}"
 
 # ───────────────────────────── clients de téléchargement (au choix) ─────────────────────────────
 class Torrents:
@@ -1093,6 +1155,15 @@ STATIQUES = {"/": "index.html", "/pont.css": "pont.css", "/pont.js": "pont.js", 
 RE_ID = re.compile(r"^[0-9a-fA-F]{32}$")
 RE_TMDB = re.compile(r"^/[A-Za-z0-9_-]{5,80}\.(jpg|png|webp)$")
 RE_MUSIQUE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
+# Invité : porte ouverte par le script (INVITE, jamais sur un serveur exposé à Internet). Le cookie arrmada_invite fait passer
+# Traefik par une route SANS Authentik ; le Pont ne donne alors que la lecture (API_INVITE), sans rien enregistrer.
+RE_COOKIE_INVITE = re.compile(r"(?:^|;)\s*arrmada_invite=1(?:;|$)")
+API_INVITE = {"/api/me", "/api/home", "/api/films", "/api/series", "/api/albums", "/api/artistes", "/api/artiste", "/api/album",
+              "/api/livres", "/api/livre", "/api/lecture"}
+
+
+def invite_ouvert():
+    return bool((CFG.get("invite") or {}).get("actif"))
 _images = {}
 
 
@@ -1131,9 +1202,12 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(corps)
 
     def identite(self):
-        """Nom et rôle, crus seulement si Traefik a ajouté le jeton ; sinon anonyme (rien à demander ni à piloter)."""
+        """Nom et rôle, crus seulement si Traefik a ajouté le jeton ; sinon l'Invité (porte ouverte par le script, cookie posé
+        par /invite) ou anonyme (rien à demander ni à piloter)."""
         passe = bool(TOKEN) and secrets.compare_digest(self.headers.get("X-Appareils-Token", ""), TOKEN)
         if not passe:
+            if invite_ouvert() and RE_COOKIE_INVITE.search(self.headers.get("Cookie", "")):
+                return {"nom": "", "admin": False, "authentifie": False, "invite": True}
             return {"nom": "", "admin": False, "authentifie": False}
         groupes = self.headers.get("X-authentik-groups", "").split("|")
         return {"nom": self.headers.get("X-authentik-username", "").strip(),
@@ -1166,18 +1240,26 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(404, b"", "text/plain")
         if chemin.startswith("/lecture/"):
             return self.relayer(chemin, qs)
+        if chemin in ("/invite", "/invite/", "/invite/sortir"):
+            return self.porte_invite(chemin.endswith("sortir"))
+        if chemin.startswith("/musique/"):
+            return self.musique(chemin[9:], q)
+        if chemin.startswith("/livre/"):
+            return self.fichier_livre(chemin)
         if not chemin.startswith("/api/"):
             return self.envoyer(404, b"", "text/plain")
         moi = self.identite()
+        if moi.get("invite") and chemin not in API_INVITE:
+            return self.envoyer(403, {"erreur": "invite"})
         if chemin == "/api/me":
             return self.envoyer(200, self.moi(moi))
         if chemin == "/api/home":
             return self.envoyer(200, {
-                "jellyfin": isole(lambda: accueil_jellyfin(moi["nom"])) if svc("jellyfin") else None,
+                "jellyfin": isole(lambda: accueil_jellyfin(moi)) if svc("jellyfin") else None,
                 "musique": isole(lambda: en_cache("albums", 60, albums_recents)) if svc("navidrome") else None,
                 "demandes": isole(lambda: mes_demandes(moi)) if svc("seerr") and moi["authentifie"] else None,
-                "calendrier": isole(lambda: en_cache("cal", 300, calendrier)) if any(svc(n) for n in ("radarr", "sonarr", "lidarr")) else None,
-                "telechargements": isole(lambda: self.resume_tel()) if svc("torrent") else None})
+                "calendrier": isole(lambda: en_cache("cal", 300, calendrier)) if any(svc(n) for n in ("radarr", "sonarr", "lidarr")) and not moi.get("invite") else None,
+                "telechargements": isole(lambda: self.resume_tel()) if svc("torrent") and not moi.get("invite") else None})
         if chemin in ("/api/films", "/api/series", "/api/albums"):
             tri = (q.get("tri") or ["recent"])[0]
             brut = (q.get("debut") or ["0"])[0]
@@ -1189,13 +1271,13 @@ class H(BaseHTTPRequestHandler):
                                                                              lambda: albums_recents(tri, debut, 60))}))
             if not svc("jellyfin"):
                 return self.envoyer(200, {"erreur": "non installé"})
-            return self.envoyer(200, isole(lambda: bibliotheque(moi["nom"], chemin[5:], tri, debut)))
+            return self.envoyer(200, isole(lambda: bibliotheque(moi, chemin[5:], tri, debut)))
         if chemin == "/api/lecture":
             item = (q.get("id") or [""])[0]
             if not RE_ID.match(item) or not svc("jellyfin"):
                 return self.envoyer(400, {"erreur": "identifiant invalide"})
             try:
-                return self.envoyer(200, lecture(moi["nom"], item))
+                return self.envoyer(200, lecture(moi, item))
             except PermissionError as e:
                 return self.envoyer(403, {"erreur": str(e)})
             except ValueError as e:
@@ -1214,6 +1296,16 @@ class H(BaseHTTPRequestHandler):
             if not RE_MUSIQUE.match(ident) or not svc("navidrome"):
                 return self.envoyer(400, {"erreur": "identifiant invalide"})
             return self.envoyer(200, isole(lambda: albums_artiste(ident)))
+        if chemin == "/api/album":
+            ident = (q.get("id") or [""])[0]
+            if not RE_MUSIQUE.match(ident) or not svc("navidrome"):
+                return self.envoyer(400, {"erreur": "identifiant invalide"})
+            return self.envoyer(200, isole(lambda: album(ident)))
+        if chemin == "/api/livre":
+            ident = (q.get("id") or [""])[0]
+            if not ident.isdigit() or len(ident) > 9 or not svc("calibreweb"):
+                return self.envoyer(400, {"erreur": "identifiant invalide"})
+            return self.envoyer(200, isole(lambda: livre(ident)))
         if chemin == "/api/discover":
             requete = (q.get("q") or [""])[0].strip()[:120]
             brut = (q.get("page") or ["1"])[0]
@@ -1237,14 +1329,112 @@ class H(BaseHTTPRequestHandler):
         return {"client": t["client"], "bas": t["bas"], "haut": t["haut"], "actifs": len(actifs), "elements": actifs[:5]}
 
     def moi(self, moi):
+        if moi.get("invite"):     # l'Invité : regarder, écouter, lire ; ni réglages, ni coulisses, et des applis seulement
+        # Invidious (ouvert à la maison, sans compte) : Jellyfin, Navidrome, Calibre-Web… demanderaient un compte qu'il n'a pas
+            return {"nom": "", "affiche": "", "admin": False, "authentifie": False, "invite": True, "mode": "unifie",
+                    "langue": "", "classique": "", "reglages": "",  # langue vide : l'ami de passage garde celle de son navigateur
+                    "navire": CFG.get("navire", "ArrMada"),
+                    "liens": {}, "applis": [a for a in applis() if a["id"] == "invidious"], "logo": logo(), "meteo": meteo(), "soutien": "",
+                    "services": sorted(n for n in (CFG.get("services") or {}) if n in ("jellyfin", "navidrome", "calibreweb")),
+                    "torrent": "", "manuels": {}, "admin_liens": []}
         liens = {n: s.get("public", "") for n, s in (CFG.get("services") or {}).items() if s.get("public")}
         return {"nom": moi["nom"], "affiche": moi.get("affiche") or moi["nom"], "admin": moi["admin"], "authentifie": moi["authentifie"],
+                "invite": False, "invite_ouvert": invite_ouvert(),
                 "mode": CFG.get("mode", "unifie"), "langue": CFG.get("langue", "fr"), "classique": CFG.get("url_classique", ""),
                 "reglages": CFG.get("url_reglages", ""), "navire": CFG.get("navire", "ArrMada"), "liens": liens,
                 "applis": applis(), "logo": logo(), "meteo": meteo(), "soutien": CFG.get("soutien", ""),
                 "services": sorted((CFG.get("services") or {}).keys()),
                 "torrent": (svc("torrent") or {}).get("kind", ""), "manuels": manuels(moi["admin"]),
                 "admin_liens": admin_liens() if moi["admin"] else []}
+
+    def porte_invite(self, sortir):
+        """/invite : entrée de l'Invité (bouton de la page de connexion) ; /invite/sortir : retour à la connexion normale."""
+        if sortir or not invite_ouvert():
+            return self.envoyer(303, b"", "text/plain", extra={"Location": "/", "Set-Cookie": "arrmada_invite=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax"})
+        return self.envoyer(303, b"", "text/plain", extra={"Location": "/#/accueil",
+                                                          "Set-Cookie": "arrmada_invite=1; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax"})
+
+    def peut_lire(self):
+        moi = self.identite()
+        return moi["authentifie"] or moi.get("invite")
+
+    def musique(self, ident, q):
+        """Une piste, relayée depuis Navidrome : fichier d'origine (le navigateur sait le lire) ou MP3 converti."""
+        if not RE_MUSIQUE.match(ident) or not svc("navidrome"):
+            return self.envoyer(404, b"", "text/plain")
+        if not self.peut_lire():
+            return self.envoyer(403, b"", "text/plain")
+        conv = (q.get("format") or ["raw"])[0] == "mp3"
+        p = urllib.parse.urlencode({"id": ident, "format": "mp3" if conv else "raw", **({"maxBitRate": "192"} if conv else {})})
+        url = f'{svc("navidrome")["url"]}/rest/stream?{p}&{nd_params()}'
+        entetes = {"User-Agent": UA}
+        if self.headers.get("Range") and not conv:
+            entetes["Range"] = self.headers["Range"]
+        try:
+            r = _SANS_PROXY.open(urllib.request.Request(url, headers=entetes), timeout=60)
+        except urllib.error.HTTPError as e:
+            return self.envoyer(e.code if e.code in (404, 416) else 502, b"", "text/plain")
+        except (urllib.error.URLError, socket.timeout, TimeoutError, OSError):
+            return self.envoyer(502, b"", "text/plain")
+        with r:
+            ctype = r.headers.get("Content-Type", "")
+            if not ctype.startswith("audio/") and ctype not in ("application/ogg", "application/octet-stream"):
+                return self.envoyer(502, b"", "text/plain")     # Navidrome a répondu une erreur (en JSON) au lieu du son
+            self.transmettre(r, ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"))
+
+    def fichier_livre(self, chemin):
+        """/livre/<id>/<FORMAT> : le fichier du livre, lu dans la bibliothèque Calibre (lecture seule)."""
+        parts = chemin.split("/")       # ['', 'livre', id, FORMAT]
+        if len(parts) != 4 or not parts[2].isdigit() or len(parts[2]) > 9 or parts[3].upper() not in FORMATS_LIVRE or not svc("calibreweb"):
+            return self.envoyer(404, b"", "text/plain")
+        if not self.peut_lire():
+            return self.envoyer(403, b"", "text/plain")
+        fmt = parts[3].upper()
+        try:
+            f, nom = fichier_livre(parts[2], fmt)
+        except (OSError, sqlite3.Error, Upstream):
+            f, nom = None, ""
+        if not f:
+            return self.envoyer(404, b"", "text/plain")
+        dispo = "inline" if fmt in ("PDF", "TXT") else "attachment"
+        ascii_ = re.sub(r'[^A-Za-z0-9._ -]', "_", nom) or f"livre.{fmt.lower()}"
+        try:
+            with open(f, "rb") as fh:
+                taille = os.fstat(fh.fileno()).st_size
+                self.send_response(200)
+                self.send_header("Content-Type", FORMATS_LIVRE[fmt])
+                self.send_header("Content-Length", str(taille))
+                self.send_header("Content-Disposition", f'{dispo}; filename="{ascii_}"; filename*=UTF-8\'\'{urllib.parse.quote(nom)}')
+                self.send_header("Cache-Control", "private, max-age=3600")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                while True:
+                    bloc = fh.read(262144)
+                    if not bloc:
+                        break
+                    self.wfile.write(bloc)
+        except (BrokenPipeError, ConnectionResetError, socket.timeout, TimeoutError):
+            pass
+        except OSError:
+            return self.envoyer(404, b"", "text/plain")
+
+    def transmettre(self, r, entetes):
+        """Recopie une réponse en flux (son, vidéo) : la personne peut fermer ou sauter plus loin à tout moment."""
+        try:
+            self.send_response(r.status)
+            for k in entetes:
+                if r.headers.get(k):
+                    self.send_header(k, r.headers[k])
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            while True:
+                bloc = r.read(262144)
+                if not bloc:
+                    break
+                self.wfile.write(bloc)
+        except (BrokenPipeError, ConnectionResetError, socket.timeout, TimeoutError):
+            pass
 
     def relayer(self, chemin, qs):
         """Flux vidéo et sous-titres de Jellyfin, relayés pour une personne connectée qui a le droit de voir ce titre."""
@@ -1253,7 +1443,7 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(404, b"", "text/plain")
         item, reste = parts[2], parts[3]
         moi = self.identite()
-        uid = jf_utilisateur(moi["nom"]) if moi["authentifie"] else None
+        uid = jf_uid(moi) if moi["authentifie"] or moi.get("invite") else None
         if not uid:
             return self.envoyer(403, b"", "text/plain")
         try:
@@ -1339,7 +1529,10 @@ class H(BaseHTTPRequestHandler):
         origine = self.headers.get("Origin", "")
         if self.headers.get("X-Pont") != "1" or (origine and urllib.parse.urlsplit(origine).netloc != self.headers.get("Host", "")):
             return self.envoyer(403, {"erreur": "requête refusée"})
-        if not moi["authentifie"] or not moi["nom"]:
+        if moi.get("invite"):
+            if self.path not in ("/api/lecture/progres", "/api/lecture/fin"):   # l'Invité ne fait rien d'autre que lire
+                return self.envoyer(403, {"erreur": "invite"})
+        elif not moi["authentifie"] or not moi["nom"]:
             return self.envoyer(401, {"erreur": "connexion-requise"})
         try:
             n = int(self.headers.get("Content-Length", "0"))
@@ -1348,9 +1541,9 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(400, {"erreur": "corps invalide"})
         try:
             if self.path == "/api/lecture/progres":
-                return self.envoyer(200, lecture_progres(moi["nom"], corps))
+                return self.envoyer(200, lecture_progres(moi, corps))
             if self.path == "/api/lecture/fin":
-                return self.envoyer(200, lecture_fin(moi["nom"], corps))
+                return self.envoyer(200, lecture_fin(moi, corps))
             if self.path == "/api/request":
                 return self.envoyer(200, demander(moi, corps))
             if self.path in ("/api/downloads/pause", "/api/downloads/reprise", "/api/downloads/supprimer"):

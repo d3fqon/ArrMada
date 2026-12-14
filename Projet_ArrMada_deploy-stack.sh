@@ -99,10 +99,11 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte en ligne, profils, contrôle parental et TV en direct réglés d'office. Plex est propriétaire et demande un compte plex.tv ; l'accélération matérielle et la lecture hors de la maison sont payantes (Plex Pass). Jellyfin reste installé en coulisses (demandes, ménage du disque). À la première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
   {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Non : Navidrome seul (conseillé)"], ["complement", "Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic-Advanced à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : plus léger, plus moderne, paroles, découvertes et radios réglées d'office. Airsonic-Advanced (interface classique, podcasts) est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste installé en coulisses (découvertes, ménage du disque)."},
   {"cle": "INTERFACE", "type": "choix", "label": "Interface de la famille : Le Pont (unifiée) ou une carte par appli (classique)", "choix": [["unifie", "Unifiée : Le Pont, un seul endroit pour tout, à la place de l'accueil Homer (conseillé)"], ["classique", "Classique : l'accueil Homer, une carte par application (Le Pont reste disponible à part)"], ["sans", "Sans Le Pont (rien d'installé)"]], "aide": "Le Pont réunit films, séries, musique, demandes, téléchargements et agenda dans une interface moderne, par-dessus tes applis (qui ne sont ni modifiées ni remplacées). Chacun peut aussi basculer sur l'accueil classique depuis son appareil. ➕ Unifiée : tout au même endroit, demander un film en un geste, voir où en sont les téléchargements. ➕ Classique : l'accueil que la famille connaît déjà, une carte par appli ; ➖ il faut savoir quelle appli ouvrir. Pas en version légère (Authentik est nécessaire)."},
+  {"cle": "INVITE", "type": "bool", "label": "Compte Invité, sans mot de passe (Le Pont)", "aide": "Un bouton « Entrer comme invité » sur la page de connexion ouvre Le Pont pour regarder, écouter et lire ce qui est déjà là : ni demande, ni réglage, ni appli, et rien n'est retenu (pas de « Reprendre »). Pour les amis de passage. Seulement à la maison : jamais sur un serveur ouvert sur Internet.", "si": [{"INTERFACE": ["unifie", "classique"]}]},
   {"cle": "THEME_CONNEXION", "type": "choix", "label": "Page de connexion : thème", "choix": [["navire", "Navire : carte au trésor (actuel)"], ["brume", "Brume : clair, doux, lanterne dorée"], ["lanterne", "Lanterne : sombre, verre fumé"], ["minuit", "Minuit : sombre, bleu nuit et violet doux"], ["braise", "Braise : sombre, charbon et orange braise"], ["foret", "Forêt : sombre, vert mousse et menthe"], ["oled", "OLED : noir profond, sans couleur"], ["epure", "Épure : sobre et neutre"]], "aide": "Aspect de la page où chacun saisit son nom et son mot de passe (Authentik). Le choix s'applique au prochain passage du script. Tant que tu n'as pas mis ta propre feuille de style dans Authentik, elle est remplacée par celle du thème ; Navire redonne l'aspect d'origine d'ArrMada."},
   {"cle": "PONT_TORRENT_KIND", "type": "choix", "label": "Client torrent lu par Le Pont", "choix": [["qbittorrent", "qBittorrent : installé et réglé par ArrMada (conseillé)"], ["transmission", "Transmission : très léger, installé à part"], ["deluge", "Deluge : léger, extensible, installé à part"]], "aide": "ArrMada n'installe que qBittorrent : ➕ VPN, port, ménage, partage et *Arr réglés d'office. Transmission ou Deluge : ➕ plus légers ; ➖ à installer et brancher toi-même (VPN, Radarr, Sonarr…), Le Pont ne fait qu'afficher leurs téléchargements. Indique alors aussi son adresse ci-dessous.", "expert": true},
   {"cle": "PONT_TORRENT_URL", "type": "texte", "label": "Adresse du client torrent (autre que qBittorrent)", "motif": "^(https?://[A-Za-z0-9._:-]{1,80}(/[A-Za-z0-9._/-]{0,60})?)?$", "exemple": "http://192.168.1.20:9091", "aide": "Seulement pour Transmission ou Deluge. Vide = qBittorrent d'ArrMada.", "expert": true},
-  {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis."},
+  {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis. Interface classique seulement : avec Le Pont, elle n'a plus lieu d'être.", "si": [{"INTERFACE": ["classique", "sans"]}]},
   {"cle": "INVIDIOUS_INSCRIPTIONS", "type": "bool", "label": "Inscriptions ouvertes sur Invidious (YouTube sans pub)", "aide": "Chacun peut s'y créer un compte pour ses abonnements. À décocher une fois les comptes de la famille créés."},
   {"cle": "PARTAGE_LIVRES", "type": "bool", "label": "Dossiers réseau « Livres » (déposer des livres) et « Bibliothèque » (les lire)", "aide": "Depuis un ordinateur : \\\\machine.local\\Livres (Windows) ou smb://machine.local/Livres (Mac, Linux), identifiant admin et le même mot de passe. Tout livre glissé dedans arrive seul dans la Bibliothèque de bord. « Bibliothèque », à la même adresse : tous les livres par genre puis auteur, en lecture seule."},
   {"cle": "WEATHER_CITY", "type": "texte", "label": "Ville de la météo (accueil)", "motif": "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{0,40}$", "exemple": "Toulouse", "aide": "Vide = pas de météo."},
@@ -302,10 +303,11 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free software, no online account, profiles, parental control and live TV set up for you. Plex is proprietary and needs a plex.tv account; hardware acceleration and playback away from home are paid (Plex Pass). Jellyfin stays installed behind the scenes (requests, disk clean-up). On the first visit to Plex: sign in to your plex.tv account and claim the server.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
   "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: lighter, more modern, lyrics, discoveries and radios set up for you. Airsonic-Advanced (classic interface, podcasts) is heavier (~400 MB) and evolves slowly. Navidrome stays installed behind the scenes (discoveries, disk clean-up).", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
   "INTERFACE": {"label": "Family interface: The Bridge (unified) or one card per app (classic)", "aide": "The Bridge (Le Pont) brings movies, shows, music, requests, downloads and the calendar together in one modern interface on top of your apps, which are neither changed nor replaced. Everyone can also switch to the classic home page from their own device. ➕ Unified: everything in one place, request a movie in one tap, see how downloads are doing. ➕ Classic: the home page the family already knows, one card per app; ➖ you need to know which app to open. Not in the light version (Authentik is required).", "choix": {"unifie": "Unified: The Bridge, everything in one place, instead of the Homer home page (recommended)", "classique": "Classic: the Homer home page, one card per application (The Bridge stays available separately)", "sans": "No Bridge (nothing installed)"}},
+  "INVITE": {"label": "Guest account, no password (The Bridge)", "aide": "An « Enter as a guest » button on the sign-in page opens The Bridge to watch, listen to and read what is already there: no requests, no settings, no apps, and nothing is kept (no « Resume »). For friends passing by. At home only: never on a server open to the Internet."},
   "THEME_CONNEXION": {"label": "Sign-in page: theme", "aide": "Look of the page where everyone enters their name and password (Authentik). Applied the next time the script runs. Unless you added your own stylesheet in Authentik, it is replaced by the theme's; Ship brings back ArrMada's original look.", "choix": {"navire": "Ship: treasure map (current)", "brume": "Mist: light, soft, golden lantern", "lanterne": "Lantern: dark, smoked glass", "minuit": "Midnight: dark, night blue and soft violet", "braise": "Ember: dark, charcoal and ember orange", "foret": "Forest: dark, moss green and mint", "oled": "OLED: deep black, no color", "epure": "Clean: plain and neutral"}},
   "PONT_TORRENT_KIND": {"label": "Torrent client read by The Bridge", "aide": "ArrMada only installs qBittorrent: ➕ VPN, port, clean-up, seeding and *Arr set up for you. Transmission or Deluge: ➕ lighter; ➖ to install and wire yourself (VPN, Radarr, Sonarr…), The Bridge only shows their downloads. Then also give its address below.", "choix": {"qbittorrent": "qBittorrent: installed and set up by ArrMada (recommended)", "transmission": "Transmission: very light, installed separately", "deluge": "Deluge: light, extensible, installed separately"}},
   "PONT_TORRENT_URL": {"label": "Torrent client address (other than qBittorrent)", "aide": "Only for Transmission or Deluge. Empty = ArrMada's qBittorrent."},
-  "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too."},
+  "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too. Classic interface only: with Le Pont it is no longer needed."},
   "INVIDIOUS_INSCRIPTIONS": {"label": "Open sign-ups on Invidious (YouTube without ads)", "aide": "Anyone can create an account there for their subscriptions. Untick once the family accounts exist."},
   "PARTAGE_LIVRES": {"label": "Network folders « Livres » (drop books in) and « Bibliothèque » (read them)", "aide": "From a computer: \\\\machine.local\\Livres (Windows) or smb://machine.local/Livres (Mac, Linux), user admin and the same password. Any book dropped in arrives in the ship's library on its own. « Bibliothèque », at the same address: every book by genre then author, read-only."},
   "WEATHER_CITY": {"label": "Weather city (home page)", "aide": "Empty = no weather."},
@@ -661,7 +663,8 @@ WHISPER_MODELE="${WHISPER_MODELE:-auto}"
 NODE_NAME="$(hostname -s)"
 PROJECT_NAME="ArrMada"                  # nom du projet, affiché avec le nom du navire (Homer, Jellyfin, Authentik, services systemd)
 _node_num="${NODE_NAME//[!0-9]/}"
-DISPLAY_NAME="${PROJECT_NAME} project - Jolly Roger ${_node_num:-$NODE_NAME}"   # ex. "ArrMada project - Jolly Roger 01" (noms techniques : jollyroger01)
+NAVIRE_NOM="Jolly Roger ${_node_num:-$NODE_NAME}"     # ex. "Jolly Roger 01" (noms techniques : jollyroger01)
+DISPLAY_NAME="${PROJECT_NAME} - ${NAVIRE_NOM}"          # ex. "ArrMada - Jolly Roger 01" (« ArrMada project - … » jusqu'au 2026-12-14)
 # Compte qui fait tourner les services : par défaut le premier compte créé à l'installation de Debian (n° 1000).
 TARGET_USER="${TARGET_USER:-$(getent passwd 1000 | cut -d: -f1)}"; TARGET_USER="${TARGET_USER:-user}"
 TARGET_UID="$(id -u "$TARGET_USER" 2>/dev/null || echo 1000)"
@@ -960,6 +963,12 @@ PONT_TORRENT_URL="${PONT_TORRENT_URL:-}"
 #   Posé comme feuille de style de la marque d'Authentik (sa « Custom CSS »), seulement si tu n'y as pas mis la tienne.
 THEME_CONNEXION="${THEME_CONNEXION:-navire}"; [[ "$THEME_CONNEXION" =~ ^(navire|brume|lanterne|minuit|braise|foret|oled|epure)$ ]] || THEME_CONNEXION=navire
 PONT_ACTIF=false; [[ "$INTERFACE" != sans && "$LIGHT" != true && -f "${SCRIPT_DIR}/pont/app.py" ]] && PONT_ACTIF=true
+# INVITE : compte Invité du Pont. Bouton « Entrer comme invité » sur la page de connexion (Authentik), qui ouvre Le Pont
+#   SANS mot de passe, en lecture seule : films, séries, musique et livres déjà là ; ni demande, ni réglage, ni appli,
+#   ni historique (rien n'est noté dans Jellyfin). Passe par une route de Traefik à part, sans Authentik, propre au Pont :
+#   les autres applis restent fermées à l'Invité. Pour la maison seulement (ArrMageddOn le coupe s'il est exposé).
+INVITE="${INVITE:-true}"; [[ "$INVITE" =~ ^(true|false)$ ]] || INVITE=true
+INVITE_ACTIF=false; [[ "$INVITE" == true && "$PONT_ACTIF" == true ]] && INVITE_ACTIF=true
 
 # Page Homer : ville de la météo (Open-Meteo, sans compte ; vide = pas de météo).
 # Le logo (cassette et os croisés, blanc sur noir façon Jolly Roger) est dessiné dans le script (SVG, section 4) :
@@ -1175,6 +1184,8 @@ INVIDIOUS_INSCRIPTIONS="${INVIDIOUS_INSCRIPTIONS:-true}"
 # Bouton « retour à l'accueil » : languette au bord gauche des pages web des applis (ajoutée par Traefik, module local
 # « pavillon », simple lien sans JavaScript) et lien « Accueil ArrMada » dans le menu de Jellyfin. Page Réglages, Famille.
 BOUTON_ACCUEIL="${BOUTON_ACCUEIL:-true}"
+# Avec Le Pont (interface unifiée), la languette n'a plus d'intérêt : on navigue depuis Le Pont, pas depuis l'accueil Homer.
+PAVILLON_ACTIF=false; [[ "$BOUTON_ACCUEIL" == true && "${INTERFACE:-unifie}" != unifie ]] && PAVILLON_ACTIF=true
 # Logo du bandeau de l'accueil (Homer) : anime = le pavillon flotte au vent (image animée WebP calculée d'avance : léger) ;
 # fixe = la cassette et les tibias, immobiles ; anime-svg = le même drapeau en SVG animé (net à toute taille, mais le
 # navigateur recalcule chaque image : à éviter sur un vieux PC ou une télé). L'icône d'onglet, l'icône d'appli et la
@@ -7562,7 +7573,7 @@ while IFS='|' read -r _ _ _ _ _ _url _; do
     page)  _mw="secours-auth@docker,secours-propre@docker,secours-admin@docker,secours-hote-${_n}@docker,appareils-jeton@docker" ;;
   esac
   # Bouton « retour à l'accueil » (BOUTON_ACCUEIL), sauf sur les pages Réglages et Appareils
-  [[ "$BOUTON_ACCUEIL" == true && "$_n" != reglages && "$_n" != appareils ]] && _mw+=",pavillon-secours@docker"
+  [[ "$PAVILLON_ACTIF" == true && "$_n" != reglages && "$_n" != appareils ]] && _mw+=",pavillon-secours@docker"
   SECOURS_CMD+="      - \"--entrypoints.s-${_n}.address=:${SECOURS_INTERNE[$_n]:-$_p}\""$'\n'
   SECOURS_PORTS+="      - \"${_p}:${SECOURS_INTERNE[$_n]:-$_p}\"   # secours : ${_n}"$'\n'
   # shellcheck disable=SC1078,SC1079  # chaîne volontairement sur plusieurs lignes (bloc YAML)
@@ -7630,7 +7641,7 @@ LANGUE_CHARGEUR='<img hidden alt="" src="data:," onerror="this.remove();if(!wind
 {
   cat <<EOF
 title: "${DISPLAY_NAME}"
-documentTitle: "${PROJECT_NAME} - ${DISPLAY_NAME#"${PROJECT_NAME} project - "}"   # titre de l'onglet du navigateur : court
+documentTitle: "${DISPLAY_NAME}"   # titre de l'onglet du navigateur : court
 subtitle: "Films, musique, livres et bien plus encore"
 $([[ -n "$HOMER_LOGO_FILE" ]] && echo "logo: \"assets/${HOMER_LOGO_FILE}\"")
 theme: default
@@ -7677,7 +7688,7 @@ printf '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>\n' > "${B
 cat > "${BASE_DIR}/homer/relais.html" <<RELAIS
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${DISPLAY_NAME#"${PROJECT_NAME} project - "}</title>
+<title>${NAVIRE_NOM}</title>
 <style>body{margin:0;height:100vh;display:grid;place-items:center;background:#1a1a1a;color:#bbb;font:16px system-ui,sans-serif}</style>
 </head><body><p>Ouverture…</p>
 <script>
@@ -9929,6 +9940,7 @@ __LIGHT_APPAREILS__
       traefik.http.routers.pont.service: pont
       traefik.http.services.pont.loadbalancer.server.port: "8080"
 __PONT_RACINE__
+__PONT_INVITE__
     environment:
       APPAREILS_TOKEN: ${APPAREILS_TOKEN}
     volumes:
@@ -10070,7 +10082,7 @@ sed -i "s|__TARGET_UID__|${TARGET_UID}|g" "${BASE_DIR}/docker-compose.yml"
 # Bouton « retour à l'accueil » : middleware de l'entrée « web » (après la compression), sous-domaines décorés (toutes
 # les applis qui ont une adresse de secours, sauf les pages Réglages et Appareils, qui ont déjà le leur ; plus
 # AudioMuse) et lien du menu Jellyfin (.local : marche dans les deux modes, et dans les applis Jellyfin).
-if [[ "$BOUTON_ACCUEIL" == true ]]; then
+if [[ "$PAVILLON_ACTIF" == true ]]; then
   PAVILLON_SITES=$( { printf '%s\n' "${!SECOURS_PORT[@]}" audiomuse; } | grep -vxE 'reglages|appareils|plex|pont' | sort -u | paste -sd, -)
   sed -i -e "s|__PAVILLON_WEB__|,pavillon@docker|" -e "s|__PAVILLON_SITES__|${PAVILLON_SITES}|" \
     -e "s|__LIEN_ACCUEIL__|{\"name\": \"Accueil ArrMada\", \"icon\": \"sailing\", \"url\": \"http://${NODE_NAME}.local/\"}|" \
@@ -10105,6 +10117,22 @@ if [[ "$PONT_ACTIF" == true && "$INTERFACE" == unifie ]]; then
     "${BASE_DIR}/docker-compose.yml" > "${BASE_DIR}/docker-compose.yml.tmp" && mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
 else
   sed -i '/^__PONT_RACINE__$/d' "${BASE_DIR}/docker-compose.yml"
+fi
+# Invité (INVITE) : deux routes du Pont SANS Authentik. /invite pose le cookie (bouton de la page de connexion) ; avec ce
+# cookie, le Pont passe par la seconde route, sans le jeton d'Authentik : il n'y donne que la lecture (voir pont/app.py).
+# Les autres applis, elles, n'ont pas de telle route : l'Invité n'y entre pas.
+if [[ "$INVITE_ACTIF" == true ]]; then
+  PONT_INVITE_LABELS="      traefik.http.routers.pont-invite-porte.rule: Host(\`pont.${SSO_DOMAIN}\`) && PathPrefix(\`/invite\`)
+      traefik.http.routers.pont-invite-porte.priority: \"100\"
+      traefik.http.routers.pont-invite-porte.entrypoints: web
+      traefik.http.routers.pont-invite-porte.service: pont
+      traefik.http.routers.pont-invite.rule: Host(\`pont.${SSO_DOMAIN}\`) && HeaderRegexp(\`Cookie\`, \`arrmada_invite=1\`)
+      traefik.http.routers.pont-invite.priority: \"90\"
+      traefik.http.routers.pont-invite.entrypoints: web
+      traefik.http.routers.pont-invite.service: pont" awk '$0 == "__PONT_INVITE__" { print ENVIRON["PONT_INVITE_LABELS"]; next } { print }' \
+    "${BASE_DIR}/docker-compose.yml" > "${BASE_DIR}/docker-compose.yml.tmp" && mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
+else
+  sed -i '/^__PONT_INVITE__$/d' "${BASE_DIR}/docker-compose.yml"
 fi
 # Plex : réglages de départ, posés une seule fois (ensuite, ceux de Plex font foi ; il complète lui-même le fichier).
 #   - accès sans compte depuis la maison et le réseau des conteneurs, le temps de « revendiquer » le serveur à la
@@ -14218,7 +14246,7 @@ cat > "${BASE_DIR}/scripts/alerte.sh" <<ALERTESCRIPT
 # Usage : alerte.sh "Titre" "Message" [priorité 1-5, défaut 4]. Sans canal configuré : ne fait rien.
 # Code de retour 0 si au moins un canal a pris l'alerte (ou s'il n'y a aucun canal).
 SERVEUR="${NTFY_SERVEUR}"; SUJET="${NTFY_SUJET}"; APPRISE_CONF="${APPRISE_CONF}"
-titre="${DISPLAY_NAME#"${PROJECT_NAME} project - "} : \${1:-Alerte}"; prio=\${3:-4}; [[ "\$prio" =~ ^[1-5]\$ ]] || prio=4
+titre="${NAVIRE_NOM} : \${1:-Alerte}"; prio=\${3:-4}; [[ "\$prio" =~ ^[1-5]\$ ]] || prio=4
 [[ -n "\$SUJET" || -s "\$APPRISE_CONF" ]] || exit 0
 envoye=1
 if [[ -n "\$SUJET" ]]; then
@@ -16990,6 +17018,33 @@ jellyfin_provision() {
     else warn "Jellyfin: profil ${name} protégé par un mot de passe (non retiré)."; jf_ok=0; fi
   done
 
+  # Compte « Invité » du Pont (INVITE) : c'est par lui que Le Pont montre la bibliothèque à l'Invité (contrôle parental
+  # possible dans Jellyfin, comme pour un enfant). Masqué de l'écran de connexion, mot de passe aléatoire jeté aussitôt :
+  # personne ne s'y connecte dans Jellyfin. Le Pont ne lui écrit jamais de position de lecture (pas d'historique). Son id
+  # est gardé (renommer le compte dans Jellyfin ne le recrée pas) ; INVITE=false le désactive sans l'effacer.
+  local inv_f="${BASE_DIR}/jellyfin/.compte-invite" inv_id inv_nom
+  inv_id=$(cut -d'|' -f2 "$inv_f" 2>/dev/null) || inv_id=""
+  users=$(curl -sf -H "$A" "${JF}/Users") || users="[]"
+  [[ -n "$inv_id" ]] && ! jq -e --arg i "$inv_id" '.[]? | select(.Id==$i)' <<<"$users" >/dev/null 2>&1 && inv_id=""   # effacé à la main
+  if [[ "$INVITE_ACTIF" == true && -z "$inv_id" ]]; then
+    inv_nom=$(case "$LANGUE" in en) echo Guest ;; de) echo Gast ;; es) echo Invitado ;; it) echo Ospite ;; pt-BR) echo Convidado ;; *) echo Invité ;; esac)
+    inv_id=$(jq -r --arg n "$inv_nom" '.[]? | select(.Name==$n) | .Id' <<<"$users" | head -1)
+    [[ -n "$inv_id" ]] || inv_id=$(curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -n --arg n "$inv_nom" '{Name:$n}')" "${JF}/Users/New" | jq -r '.Id // empty' 2>/dev/null) || inv_id=""
+    if [[ -n "$inv_id" ]]; then
+      echo "${inv_nom}|${inv_id}" > "$inv_f"; chown "${TARGET_USER}:${TARGET_USER}" "$inv_f"; chmod 600 "$inv_f"
+      curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -n --arg p "$(openssl rand -hex 24)" '{NewPw:$p}')" "${JF}/Users/${inv_id}/Password" >/dev/null || true
+      log "Jellyfin : compte « ${inv_nom} » créé pour l'Invité du Pont (masqué, personne ne s'y connecte)."
+    else warn "Jellyfin: compte de l'Invité non créé — l'Invité du Pont ne verra ni films ni séries."; jf_ok=0; fi
+  fi
+  if [[ -n "$inv_id" ]]; then
+    # Toujours : masqué, sans droits ; actif seulement si INVITE l'est
+    pol=$(curl -sf -H "$A" "${JF}/Users/${inv_id}" | jq -c --argjson off "$([[ "$INVITE_ACTIF" == true ]] && echo false || echo true)" \
+      '.Policy | .IsHidden=true | .IsAdministrator=false | .IsDisabled=$off | .EnableContentDeletion=false | .EnableContentDownloading=false
+       | .EnableRemoteAccess=false | .EnableLiveTvManagement=false | .EnableCollectionManagement=false | .EnableSubtitleManagement=false
+       | .EnablePublicSharing=false | .EnableSharedDeviceControl=false | .EnableRemoteControlOfOtherUsers=false' 2>/dev/null) || pol=""
+    [[ -n "$pol" ]] && { curl -sf -X POST -H "$A" -H "$CT" -d "$pol" "${JF}/Users/${inv_id}/Policy" >/dev/null || warn "Jellyfin: droits du compte de l'Invité non appliqués."; }
+  fi
+
   # Comptes personnels de la famille (FAMILLE_MEMBRES) : créés UNE fois, PRÉPARÉS mais DÉSACTIVÉS (absents de l'écran
   # de connexion, connexion refusée). Les parents les activent eux-mêmes dans Jellyfin, en réglant mot de passe et
   # contrôle parental, quand ils le décident (doc 4.8) ; le script n'y retouche jamais (un compte activé le reste).
@@ -17017,12 +17072,12 @@ jellyfin_provision() {
   fi
 
   # Nom du serveur vu dans les applis et l'écran de connexion : sans lui, Jellyfin affiche
-  # le nom d'hôte du conteneur (un ID du type a49a06e9e195). Suit le nom du navire (« ArrMada project - … ») ; laissé
+  # le nom d'hôte du conteneur (un ID du type a49a06e9e195). Suit le nom du navire (« ArrMada - … », ou l'ancien « ArrMada project - … ») ; laissé
   # tel quel s'il a été changé à la main.
   local sys sn
   sys=$(curl -sf -H "$A" "${JF}/System/Configuration") || sys=""
   sn=$(jq -r '.ServerName // empty' <<<"$sys" 2>/dev/null) || sn=""
-  if [[ -n "$sys" && "$sn" != "$DISPLAY_NAME" && ( -z "$sn" || "$sn" == "${PROJECT_NAME} project - "* ) ]]; then
+  if [[ -n "$sys" && "$sn" != "$DISPLAY_NAME" && ( -z "$sn" || "$sn" == "${PROJECT_NAME} project - "* || "$sn" == "${PROJECT_NAME} - "* ) ]]; then
     curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c --arg n "$DISPLAY_NAME" '.ServerName=$n' <<<"$sys")" \
       "${JF}/System/Configuration" >/dev/null || warn "Jellyfin: nom du serveur non appliqué."
   fi
@@ -18081,6 +18136,23 @@ authentik_admin_account() {
   return 0
 }
 
+# Libellé du bouton de l'Invité (INVITE), dans la langue du navire
+invite_libelle() { case "$LANGUE" in en) echo "Enter as a guest" ;; de) echo "Als Gast eintreten" ;; es) echo "Entrar como invitado" ;; it) echo "Entra come ospite" ;; pt-BR) echo "Entrar como convidado" ;; *) echo "Entrer comme invité" ;; esac; }
+# Bouton « Entrer comme invité » (INVITE) : c'est la seule source mise en avant de la page de connexion. Authentik écrit
+# « Continue with <nom> » en anglais, quelle que soit la langue : la feuille de style remplace ce texte par le nôtre.
+authentik_css_invite() {
+  [[ "$INVITE_ACTIF" == true ]] || return 0
+  cat <<INVITE_CSS_EOF
+
+/* ArrMada : bouton de l'Invité (INVITE) — libellé « $(invite_libelle) » sans le « Continue with » d'Authentik */
+.pf-c-button.pf-m-primary.source-button-promoted { font-size: 0 !important; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 0;
+  background: transparent !important; color: var(--pf-global--primary-color--100, #06c) !important; border: 2px solid currentColor !important; box-shadow: none !important; }
+.pf-c-button.pf-m-primary.source-button-promoted:hover { background: rgba(127,127,127,.12) !important; }
+/* le ::after de PatternFly dessine le bord (position absolue en haut du bouton) : remis dans le flux pour être centré */
+.pf-c-button.pf-m-primary.source-button-promoted::after { content: "🧭 $(invite_libelle)"; font-size: 1rem; line-height: 1.5; font-weight: 600;
+  position: static !important; inset: auto !important; border: 0 !important; height: auto !important; }
+INVITE_CSS_EOF
+}
 authentik_theme_css() {   # $1 = navire|brume|lanterne|minuit|braise|foret|oled|epure : feuille de style de la page de connexion (marque d'Authentik)
   case "$1" in
     brume) cat <<'THEME_EOF'
@@ -18393,7 +18465,7 @@ authentik_provision_sso() {
       curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" "${AK}/core/brands/${brand_uuid}/" -d "$(jq -nc \
         --arg l "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/$([[ -s "${BASE_DIR}/homer/icons/logo-anime.webp" ]] && echo logo-anime.webp || echo logo.svg)" \
         --arg fav "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/logo.svg" \
-        --arg c "$(authentik_theme_css "$THEME_CONNEXION")" \
+        --arg c "$(authentik_theme_css "$THEME_CONNEXION")$(authentik_css_invite)" \
         '{branding_logo:$l, branding_favicon:$fav, branding_custom_css:$c}')" >/dev/null 2>&1 || warn "Authentik : logo de la page de connexion non appliqué."
     fi
   fi
@@ -18406,6 +18478,36 @@ authentik_provision_sso() {
         -d "$(jq -nc --arg f "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/carte-tresor.svg" '{branding_default_flow_background:$f}')" >/dev/null 2>&1 \
         || warn "Authentik : fond « carte au trésor » de la page de connexion non appliqué."
     fi
+  fi
+  # Invité (INVITE) : bouton « Entrer comme invité » sous le formulaire de connexion. Authentik n'a pas de lien libre sur
+  # cette page : c'est une source SAML (arrmada-invite) mise en avant, qui ne fait que renvoyer le navigateur vers
+  # pont.<domaine>/invite, où Le Pont pose le cookie de l'Invité. Elle ne connecte personne à Authentik (ni à aucune autre
+  # appli). INVITE=false (ou serveur exposé, ArrMageddOn) : bouton retiré, source effacée.
+  local ident_pk src_pk pre_pk inv_corps
+  ident_pk=$(curl -sf -H "$AUTH" "${AK}/stages/identification/" 2>/dev/null | jq -r '[.results[]? | select(.name=="default-authentication-identification")][0].pk // empty' 2>/dev/null) || ident_pk=""
+  src_pk=$(curl -sf -H "$AUTH" "${AK}/sources/saml/arrmada-invite/" 2>/dev/null | jq -r '.pk // empty' 2>/dev/null) || src_pk=""
+  if [[ "$INVITE_ACTIF" == true ]]; then
+    pre_pk=$(curl -sf -H "$AUTH" -G "${AK}/flows/instances/" --data-urlencode "slug=default-source-pre-authentication" 2>/dev/null | jq -r '.results[0].pk // empty' 2>/dev/null) || pre_pk=""
+    inv_corps=$(jq -nc --arg n "$(invite_libelle)" --arg u "${SCHEMA}://pont.${SSO_DOMAIN}/invite" --arg p "$pre_pk" \
+      '{name: $n, slug: "arrmada-invite", enabled: true, promoted: true, pre_authentication_flow: $p, sso_url: $u, binding_type: "REDIRECT", allow_idp_initiated: false}')
+    if [[ -n "$src_pk" ]]; then
+      curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" -d "$inv_corps" "${AK}/sources/saml/arrmada-invite/" >/dev/null 2>&1 || src_pk=""
+    elif [[ -n "$pre_pk" ]]; then
+      src_pk=$(curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" -d "$inv_corps" "${AK}/sources/saml/" 2>/dev/null | jq -r '.pk // empty' 2>/dev/null) || src_pk=""
+    fi
+    if [[ -n "$src_pk" && -n "$ident_pk" ]] && curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" \
+        -d "$(curl -sf -H "$AUTH" "${AK}/stages/identification/${ident_pk}/" | jq -c --arg s "$src_pk" '{sources: ((.sources // []) + [$s] | unique), show_source_labels: true}')" \
+        "${AK}/stages/identification/${ident_pk}/" >/dev/null 2>&1; then
+      log "Authentik : bouton « $(invite_libelle) » sur la page de connexion (Le Pont en lecture seule, sans mot de passe)."
+    else
+      warn "Authentik : bouton de l'Invité non posé sur la page de connexion (l'Invité peut entrer par ${SCHEMA}://pont.${SSO_DOMAIN}/invite)."
+    fi
+  elif [[ -n "$src_pk" ]]; then
+    [[ -n "$ident_pk" ]] && curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" \
+      -d "$(curl -sf -H "$AUTH" "${AK}/stages/identification/${ident_pk}/" | jq -c --arg s "$src_pk" '{sources: [(.sources // [])[] | select(. != $s)]}')" \
+      "${AK}/stages/identification/${ident_pk}/" >/dev/null 2>&1
+    curl -sf -X DELETE -H "$AUTH" "${AK}/sources/saml/arrmada-invite/" >/dev/null 2>&1 \
+      && log "Authentik : bouton de l'Invité retiré de la page de connexion." || warn "Authentik : bouton de l'Invité non retiré (Répertoire > Fédération et connexion sociale)."
   fi
   if [[ "$(curl -sf -H "$AUTH" "${AK}/flows/instances/default-authentication-flow/" 2>/dev/null | jq -r '.title // empty')" == "Welcome to authentik!" ]]; then
     curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" -d '{"title":"🏴‍☠️ Bienvenue à bord !"}' \
@@ -19406,11 +19508,16 @@ if [[ "$PONT_ACTIF" == true ]]; then
   chown -R "${TARGET_USER}:${TARGET_USER}" "$_pont_marque"
   # Soutenir le projet : la page de dons de l'accueil classique (FR ou EN selon la langue), seulement si des liens existent.
   _pont_soutien=""; [[ "$SOUTIEN_ACTIF" == true && -n "$SOUTIEN_LIENS" ]] && _pont_soutien="${_pont_classique}assets/soutien.html"
+  # Invité (INVITE) : la porte est ouverte et le compte Jellyfin par lequel il voit la bibliothèque (préparé plus haut)
+  _pont_inv=""; [[ "$INVITE_ACTIF" == true ]] && _pont_inv=$(cut -d'|' -f2 "${BASE_DIR}/jellyfin/.compte-invite" 2>/dev/null | tr -d '-')
+  [[ "$INVITE_ACTIF" == true && -z "$_pont_inv" ]] && warn "Le Pont : compte Jellyfin de l'Invité introuvable — l'Invité ne verra ni films ni séries (relancer le script)."
   if [[ -n "$_pont_svc" ]]; then
     jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
       --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" --arg soutien "$_pont_soutien" \
-      --argjson admin "$_pont_admin" --argjson manuels "$_pont_manuels" '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
-        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", soutien: $soutien, services: $services, admin: $admin, manuels: $manuels}' \
+      --argjson admin "$_pont_admin" --argjson manuels "$_pont_manuels" --argjson inv "$([[ "$INVITE_ACTIF" == true ]] && echo true || echo false)" --arg invjf "$_pont_inv" \
+      '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
+        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", soutien: $soutien, services: $services, admin: $admin, manuels: $manuels,
+        invite: {actif: $inv, jellyfin: $invjf}}' \
       > "${BASE_DIR}/pont/data/services.json.tmp" \
       && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \
       && mv -f "${BASE_DIR}/pont/data/services.json.tmp" "${BASE_DIR}/pont/data/services.json" \
@@ -19419,7 +19526,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   else
     warn "Le Pont : configuration non écrite (jq a échoué)."
   fi
-  unset _seerr_cle _pont_classique _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang _pont_soutien _pont_admin _pont_manuels _g _n _s _u _m _l _x _f
+  unset _seerr_cle _pont_classique _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang _pont_soutien _pont_admin _pont_manuels _pont_inv _g _n _s _u _m _l _x _f
 fi
 
 # Premier bilan de santé avec la stack en marche (carte « Santé du navire » de la page Réglages)
