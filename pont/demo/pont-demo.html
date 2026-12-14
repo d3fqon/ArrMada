@@ -1644,8 +1644,20 @@ VUES.reglages = async c => {
 /* — Aide : l'« Aide rapide » de l'accueil classique, adaptée à ce qui est installé — */
 const fiche = (ic, titre, texte, ...plus) => h("article", { class: "fiche" }, h("div", { class: "fiche-ico", "aria-hidden": "true" }, ico(ic)),
   h("div", { class: "fiche-corps" }, h("h3", {}, titre), h("p", {}, texte), plus));
+/* Copie : navigator.clipboard n'existe qu'en HTTPS ; en HTTP simple (le cas à la maison), zone de texte invisible +
+   execCommand, le texte étant aussi posé dans l'événement « copy » (Firefox Android ne copie pas toujours la sélection). */
+async function copierTexte(v) {
+  if (window.isSecureContext && navigator.clipboard) { try { await navigator.clipboard.writeText(v); return true; } catch (_) {} }
+  const z = document.createElement("textarea"), c = e => { e.clipboardData.setData("text/plain", v); e.preventDefault(); };
+  z.value = v; z.setAttribute("readonly", "");
+  z.style.cssText = "position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:0;outline:0;background:transparent;color:transparent;font-size:16px";
+  document.body.append(z); z.focus({ preventScroll: true }); z.select(); z.setSelectionRange(0, v.length);
+  document.addEventListener("copy", c); let ok = false;
+  try { ok = document.execCommand("copy"); } catch (_) {}
+  document.removeEventListener("copy", c); z.remove(); return ok;
+}
 function adresse(url) {
-  const copier = async () => { try { await navigator.clipboard.writeText(url); toast(t("copie")); } catch (_) { toast(url); } };
+  const copier = async () => { if (await copierTexte(url)) toast(t("copie")); else toast(url); };
   return h("div", { class: "adresse" }, h("code", { title: url }, url), h("button", { type: "button", class: "btn petit discret", onclick: copier }, t("copier")));
 }
 const lienSur = u => /^https?:\/\//i.test(u || "") || (DEMO && u === "#") ? u : "";

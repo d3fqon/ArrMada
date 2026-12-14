@@ -7651,6 +7651,9 @@ ${HOMER_MENU}${HOMER_DOC_LINKS}
 # qui colore aussi la LED de chaque carte (vert/orange/rouge).
 message:
   url: "assets/status.json"
+  # Homer (depuis 26.12) retire les onclick et <style> des messages distants : status.json est écrit par stack-status.sh
+  # lui-même (rien venant du web), et sans eux plus de copie des identifiants au clic ni de mise en page du bandeau.
+  sanitize: false
   refreshInterval: 10000   # 10 s : en changeant de page (Administration, Aide), Homer n'affiche le statut qu'au rafraîchissement suivant
   style: "is-dark"
   icon: "fas fa-heartbeat"
@@ -7789,7 +7792,7 @@ code.ok{outline:2px solid #3fb950}a.r{color:#aab3c0}.pied{margin:1em 0 0}
 ${_crypto}
 $( [[ -n "$ARRMADA_DEPOT" ]] && printf '<p>Une étoile sur <a class="r" href="%s" target="_blank" rel="noopener">le dépôt du projet</a>, un signalement de bug ou une idée : ça aide aussi.</p>' "$(html_esc "$ARRMADA_DEPOT")" )
 <p class="n pied">Aucun paiement n'est jamais fait par le serveur : ces liens ouvrent simplement la page du service choisi.</p>
-</main><script>function cp(e){var t=document.createElement('textarea');t.value=e.textContent;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();e.classList.add('ok');setTimeout(function(){e.classList.remove('ok')},1500)}</script></body></html>
+</main><script>function cp(e){var v=e.textContent,f=function(){e.classList.add('ok');setTimeout(function(){e.classList.remove('ok')},1500)},g=function(){var t=document.createElement('textarea'),o=false,c=function(x){x.clipboardData.setData('text/plain',v);x.preventDefault()};t.value=v;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:0;outline:0;background:transparent;color:transparent;font-size:16px';document.body.appendChild(t);t.focus({preventScroll:true});t.select();t.setSelectionRange(0,v.length);document.addEventListener('copy',c);try{o=document.execCommand('copy')}catch(x){}document.removeEventListener('copy',c);t.remove();o?f():window.prompt('📋',v)},n=window.isSecureContext?navigator.clipboard:null;n?n.writeText(v).then(f,g):g()}</script></body></html>
 SOUTIEN
   # Coffre au trésor animé (dessin original), image de secours : sans lien d'image, ou si le lien ne répond plus
   _coffre=$(cat <<'COFFRE'
@@ -7825,10 +7828,12 @@ fi
 # grise qu'un clic copie, et chaque ligne finit par « un clic pour copier » (l'infobulle "title" ne s'affiche pas sur
 # téléphone). Le mot de passe est masqué (•••, contre les regards par-dessus l'épaule) : sa pastille copie le vrai,
 # rangé dans data-v.
-# Copie via une zone de texte invisible + document.execCommand : navigator.clipboard n'existe pas en HTTP simple, et le
-# texte affiché (•••) n'est pas celui à copier. ${PW} ne contient jamais de guillemets, < > & (voir ADMIN_PASSWORD).
+# Copie : navigator.clipboard en HTTPS ; en HTTP simple (il n'y existe pas), zone de texte invisible + execCommand, le
+# texte étant AUSSI posé dans l'événement « copy » (Firefox Android ne copie pas toujours une sélection invisible) ; si
+# le navigateur refuse tout, une petite fenêtre montre la valeur à copier à la main (appui long). Le texte affiché
+# (•••) n'est pas celui à copier : la vraie valeur est dans data-v. ${PW} ne contient jamais de guillemets, < > & (voir ADMIN_PASSWORD).
 # Texte court pour des personnes non techniques : quoi taper sur une page de connexion, quel profil choisir.
-_cp="var e=event.target.closest('.st-cp');if(!e)return;var t=document.createElement('textarea');t.value=e.dataset.v||e.textContent;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();e.classList.add('st-copied');setTimeout(()=>e.classList.remove('st-copied'),1500)"
+_cp="var e=event.target.closest('.st-cp');if(!e)return;var v=e.dataset.v||e.textContent,f=function(){e.classList.add('st-copied');setTimeout(function(){e.classList.remove('st-copied')},1500)},g=function(){var t=document.createElement('textarea'),o=false,c=function(x){x.clipboardData.setData('text/plain',v);x.preventDefault()};t.value=v;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:0;outline:0;background:transparent;color:transparent;font-size:16px';document.body.appendChild(t);t.focus({preventScroll:true});t.select();t.setSelectionRange(0,v.length);document.addEventListener('copy',c);try{o=document.execCommand('copy')}catch(x){}document.removeEventListener('copy',c);t.remove();o?f():window.prompt('📋',v)},n=window.isSecureContext?navigator.clipboard:null;n?n.writeText(v).then(f,g):g()"
 _prof="${JELLYFIN_PROFILES%% *}"
 # Sans profil partagé (JELLYFIN_PROFILES vide, choix de l'assistant ou de la page Réglages) : chacun son compte personnel
 if [[ -n "$_prof" ]]; then
