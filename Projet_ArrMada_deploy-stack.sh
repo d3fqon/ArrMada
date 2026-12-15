@@ -2149,8 +2149,8 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
 #musique input{width:110px;accent-color:#e0b24a}
 #musique button{background:none;border:0;color:inherit;font-size:16px;cursor:pointer;padding:2px 4px}
 #musique[hidden]{display:none}
-#mus-bulle{position:absolute;right:0;bottom:calc(100% + 8px);width:min(320px,calc(100vw - 28px));box-sizing:border-box;padding:10px 12px;border-radius:10px;
-  background:rgba(20,26,36,.96);box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:13px;line-height:1.45}
+#mus-bulle{position:absolute;right:0;bottom:calc(100% + 8px);width:min(380px,calc(100vw - 28px));box-sizing:border-box;padding:10px 12px;border-radius:10px;
+  background:rgba(20,26,36,.96);box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:13px;line-height:1.45;white-space:pre-line}
 #mus-bulle[hidden]{display:none}
 </style>
 </head>
@@ -2181,8 +2181,8 @@ const en = () => LANGUE === "en";
 // Textes fixes de l'assistant en anglais (clé : le texte français)
 const UI_EN = {
   "Musique de l'abordage": "Boarding music", "À propos de cette chanson": "About this song",
-  "« Hissons nos couleurs » vient du film Pirates des Caraïbes. Mais à bord, la reine emprisonnée, c'est l'Arcom ; et le reste des paroles, c'est le reste du projet. 🏴‍☠️":
-    "“Hoist the Colours” comes from Pirates of the Caribbean. But aboard, the imprisoned queen stands for Arcom (France's anti-piracy watchdog), and the rest of the lyrics for the rest of the project. 🏴‍☠️", "Couper le son": "Mute", "Volume": "Volume", "Arrêter la musique": "Stop the music",
+  "« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).":
+    "“Hoist the Colours” comes from Pirates of the Caribbean, but aboard it reads differently:\n👑 the imprisoned queen is Arcom (France's anti-piracy watchdog);\n⏰ when the hour strikes: the script starts;\n🏴‍☠️ the colours we hoist: ArrMada's flag;\n🤝 the brothers: every other crew sailing under ArrMada;\n🕊️ freedom and the pirates' soul that shall never die: the VPN, torrents and the rest of the buccaneering (which the law frowns upon: see the warning).", "Couper le son": "Mute", "Volume": "Volume", "Arrêter la musique": "Stop the music",
   "ArrMada — premier lancement": "ArrMada — first launch",
   "Préparation du navire": "Getting the ship ready",
   "Chargement…": "Loading…",
@@ -2472,7 +2472,7 @@ function musiqueVPN(on) {
   if (m) return;
   const lang = ["fr", "en", "de", "es", "it", "pt-BR"].includes(vals.LANGUE) ? vals.LANGUE : (en() ? "en" : "fr");
   m = document.createElement("div"); m.id = "musique"; m.setAttribute("role", "region"); m.setAttribute("aria-label", t("Musique de l'abordage"));
-  const apropos = t("« Hissons nos couleurs » vient du film Pirates des Caraïbes. Mais à bord, la reine emprisonnée, c'est l'Arcom ; et le reste des paroles, c'est le reste du projet. 🏴‍☠️");
+  const apropos = t("« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).");
   m.innerHTML = `<button type="button" id="mus-info" title="${apropos}" aria-label="${t("À propos de cette chanson")}" aria-expanded="false" aria-controls="mus-bulle">🏴‍☠️🎵</button>
     <div id="mus-bulle" role="note" hidden>${apropos}</div>
     <button type="button" id="mus-son" title="${t("Couper le son")}" aria-label="${t("Couper le son")}">🔊</button>

@@ -417,7 +417,13 @@ Le mot de passe `admin`, commun à tout le navire, n'est pas demandé : le navir
 
 Les réponses sont rangées dans `/etc/arrmada/reglages.conf`, le même fichier que la page Réglages (4.10), lisible par root seul. Tout se change ensuite sur cette page, sans relancer l'assistant.
 
-**🎵 Clin d'œil.** Cocher les téléchargements (donc le VPN) hisse le pavillon : l'assistant joue en fond le refrain de « Hissons nos couleurs », avec un petit panneau en bas à droite pour régler le volume, couper le son ou arrêter. Le morceau (dans la langue choisie, s'il existe) n'est téléchargé que le temps de l'assistant, puis effacé. La chanson vient du film *Pirates des Caraïbes*, mais à bord elle se lit autrement : la reine emprisonnée, c'est l'Arcom ; et le reste des paroles, c'est le reste du projet. Jamais l'âme des pirates ne mourra.
+**🎵 Clin d'œil.** Cocher les téléchargements (donc le VPN) hisse le pavillon : l'assistant joue en fond le refrain de « Hissons nos couleurs », avec un petit panneau en bas à droite pour régler le volume, couper le son ou arrêter. Le morceau (dans la langue choisie, s'il existe) n'est téléchargé que le temps de l'assistant, puis effacé. La chanson vient du film *Pirates des Caraïbes*, mais à bord elle se lit autrement (le pavillon 🏴‍☠️🎵 du panneau le rappelle en infobulle) :
+
+- 👑 **la reine emprisonnée**, c'est l'Arcom ;
+- ⏰ **quand sonne l'heure** : le lancement du script ;
+- 🏴‍☠️ **les couleurs qu'on hisse** : le pavillon d'ArrMada ;
+- 🤝 **les frères** : tous les autres équipages qui naviguent sous ArrMada ;
+- 🕊️ **la liberté et l'âme des pirates qui jamais ne mourra** : le VPN, les torrents et toute la flibuste. Que la loi, elle, réprouve : relire l'avertissement de l'introduction avant de hisser le pavillon noir.
 
 **♻️ Déjà un navire ? (facultatif).** La première page de l'assistant propose de reprendre un navire existant :
 
