@@ -103,7 +103,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "THEME_CONNEXION", "type": "choix", "label": "Page de connexion : thème", "choix": [["navire", "Navire : carte au trésor (actuel)"], ["brume", "Brume : clair, doux, lanterne dorée"], ["lanterne", "Lanterne : sombre, verre fumé"], ["minuit", "Minuit : sombre, bleu nuit et violet doux"], ["braise", "Braise : sombre, charbon et orange braise"], ["foret", "Forêt : sombre, vert mousse et menthe"], ["oled", "OLED : noir profond, sans couleur"], ["epure", "Épure : sobre et neutre"]], "aide": "Aspect de la page où chacun saisit son nom et son mot de passe (Authentik). Le choix s'applique au prochain passage du script. Tant que tu n'as pas mis ta propre feuille de style dans Authentik, elle est remplacée par celle du thème ; Navire redonne l'aspect d'origine d'ArrMada."},
   {"cle": "PONT_TORRENT_KIND", "type": "choix", "label": "Client torrent lu par Le Pont", "choix": [["qbittorrent", "qBittorrent : installé et réglé par ArrMada (conseillé)"], ["transmission", "Transmission : très léger, installé à part"], ["deluge", "Deluge : léger, extensible, installé à part"]], "aide": "ArrMada n'installe que qBittorrent : ➕ VPN, port, ménage, partage et *Arr réglés d'office. Transmission ou Deluge : ➕ plus légers ; ➖ à installer et brancher toi-même (VPN, Radarr, Sonarr…), Le Pont ne fait qu'afficher leurs téléchargements. Indique alors aussi son adresse ci-dessous.", "expert": true},
   {"cle": "PONT_TORRENT_URL", "type": "texte", "label": "Adresse du client torrent (autre que qBittorrent)", "motif": "^(https?://[A-Za-z0-9._:-]{1,80}(/[A-Za-z0-9._/-]{0,60})?)?$", "exemple": "http://192.168.1.20:9091", "aide": "Seulement pour Transmission ou Deluge. Vide = qBittorrent d'ArrMada.", "expert": true},
-  {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis. Interface classique seulement : avec Le Pont, elle n'a plus lieu d'être.", "si": [{"INTERFACE": ["classique", "sans"]}]},
+  {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis. En interface unifiée, elle ramène au Pont (et n'apparaît pas sur Le Pont lui-même)."},
   {"cle": "INVIDIOUS_INSCRIPTIONS", "type": "bool", "label": "Inscriptions ouvertes sur Invidious (YouTube sans pub)", "aide": "Chacun peut s'y créer un compte pour ses abonnements. À décocher une fois les comptes de la famille créés."},
   {"cle": "PARTAGE_LIVRES", "type": "bool", "label": "Dossiers réseau « Livres » (déposer des livres) et « Bibliothèque » (les lire)", "aide": "Depuis un ordinateur : \\\\machine.local\\Livres (Windows) ou smb://machine.local/Livres (Mac, Linux), identifiant admin et le même mot de passe. Tout livre glissé dedans arrive seul dans la Bibliothèque de bord. « Bibliothèque », à la même adresse : tous les livres par genre puis auteur, en lecture seule."},
   {"cle": "WEATHER_CITY", "type": "texte", "label": "Ville de la météo (accueil)", "motif": "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{0,40}$", "exemple": "Toulouse", "aide": "Vide = pas de météo."},
@@ -307,7 +307,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "THEME_CONNEXION": {"label": "Sign-in page: theme", "aide": "Look of the page where everyone enters their name and password (Authentik). Applied the next time the script runs. Unless you added your own stylesheet in Authentik, it is replaced by the theme's; Ship brings back ArrMada's original look.", "choix": {"navire": "Ship: treasure map (current)", "brume": "Mist: light, soft, golden lantern", "lanterne": "Lantern: dark, smoked glass", "minuit": "Midnight: dark, night blue and soft violet", "braise": "Ember: dark, charcoal and ember orange", "foret": "Forest: dark, moss green and mint", "oled": "OLED: deep black, no color", "epure": "Clean: plain and neutral"}},
   "PONT_TORRENT_KIND": {"label": "Torrent client read by The Bridge", "aide": "ArrMada only installs qBittorrent: ➕ VPN, port, clean-up, seeding and *Arr set up for you. Transmission or Deluge: ➕ lighter; ➖ to install and wire yourself (VPN, Radarr, Sonarr…), The Bridge only shows their downloads. Then also give its address below.", "choix": {"qbittorrent": "qBittorrent: installed and set up by ArrMada (recommended)", "transmission": "Transmission: very light, installed separately", "deluge": "Deluge: light, extensible, installed separately"}},
   "PONT_TORRENT_URL": {"label": "Torrent client address (other than qBittorrent)", "aide": "Only for Transmission or Deluge. Empty = ArrMada's qBittorrent."},
-  "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too. Classic interface only: with Le Pont it is no longer needed."},
+  "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too. With the unified interface it leads to Le Pont (and is not shown on Le Pont itself)."},
   "INVIDIOUS_INSCRIPTIONS": {"label": "Open sign-ups on Invidious (YouTube without ads)", "aide": "Anyone can create an account there for their subscriptions. Untick once the family accounts exist."},
   "PARTAGE_LIVRES": {"label": "Network folders « Livres » (drop books in) and « Bibliothèque » (read them)", "aide": "From a computer: \\\\machine.local\\Livres (Windows) or smb://machine.local/Livres (Mac, Linux), user admin and the same password. Any book dropped in arrives in the ship's library on its own. « Bibliothèque », at the same address: every book by genre then author, read-only."},
   "WEATHER_CITY": {"label": "Weather city (home page)", "aide": "Empty = no weather."},
@@ -1184,8 +1184,6 @@ INVIDIOUS_INSCRIPTIONS="${INVIDIOUS_INSCRIPTIONS:-true}"
 # Bouton « retour à l'accueil » : languette au bord gauche des pages web des applis (ajoutée par Traefik, module local
 # « pavillon », simple lien sans JavaScript) et lien « Accueil ArrMada » dans le menu de Jellyfin. Page Réglages, Famille.
 BOUTON_ACCUEIL="${BOUTON_ACCUEIL:-true}"
-# Avec Le Pont (interface unifiée), la languette n'a plus d'intérêt : on navigue depuis Le Pont, pas depuis l'accueil Homer.
-PAVILLON_ACTIF=false; [[ "$BOUTON_ACCUEIL" == true && "${INTERFACE:-unifie}" != unifie ]] && PAVILLON_ACTIF=true
 # Logo du bandeau de l'accueil (Homer) : anime = le pavillon flotte au vent (image animée WebP calculée d'avance : léger) ;
 # fixe = la cassette et les tibias, immobiles ; anime-svg = le même drapeau en SVG animé (net à toute taille, mais le
 # navigateur recalcule chaque image : à éviter sur un vieux PC ou une télé). L'icône d'onglet, l'icône d'appli et la
@@ -1794,6 +1792,32 @@ LOGOANIME
 # /etc/arrmada/reglages.conf (le même fichier que la page Réglages) puis le script repart de zéro avec ces réglages.
 # ARRMADA_ASSISTANT=non : jamais d'assistant (installation automatisée : remplir reglages.conf avant) ;
 # ARRMADA_ASSISTANT=oui : assistant même si tout est déjà renseigné (refaire les premiers réglages).
+# Easter egg de l'assistant : cocher les téléchargements (le VPN) joue « Hoist the Colours » (Pirates des Caraïbes,
+# « Hissons nos couleurs » en français) dans la langue de l'équipage. Les pistes sont téléchargées ici en tâche de fond
+# avec yt-dlp (le moteur de MeTube, qui n'existe pas encore sur une machine neuve), une fois pour toutes : lues ensuite
+# par l'assistant lui-même, sans YouTube ni publicité. Rien ne bloque si YouTube ou GitHub ne répondent pas. Le temps de
+# l'assistant seulement : pistes et yt-dlp sont effacés dès qu'il se termine (rien n'est gardé sur le serveur).
+declare -A ABORDAGE_YT=([fr]=FXXUVW1x8mU [en]=ecRcT6TPuCs [de]=3Zf629oZARw [es]=vmjwR1mP23M [it]=VEMTu-FQAN0 [pt-BR]=pDxUtOJqtbY)
+abordage_telecharger() {   # $1 = langue à télécharger en premier
+  local d=/run/arrmada-abordage l x deja
+  install -d -m 755 -o nobody -g nogroup "$d" 2>/dev/null || return 0
+  # yt-dlp à jour (YouTube change souvent : celui de Debian prend vite du retard), rafraîchi au bout d'un mois
+  if [[ ! -s "${d}/yt-dlp" ]] || [[ -n "$(find "${d}/yt-dlp" -mtime +30 2>/dev/null)" ]]; then
+    curl -fsSL --max-time 120 -o "${d}/yt-dlp.tmp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
+      && mv -f "${d}/yt-dlp.tmp" "${d}/yt-dlp" || rm -f "${d}/yt-dlp.tmp"
+  fi
+  [[ -s "${d}/yt-dlp" ]] || return 0
+  for l in "$1" fr en de es it pt-BR; do
+    [[ -n "${ABORDAGE_YT[$l]:-}" ]] || continue
+    deja=false; for x in m4a webm opus mp3; do [[ -s "${d}/${l}.${x}" ]] && deja=true; done
+    [[ "$deja" == true ]] && continue
+    # sans les droits de root : yt-dlp n'écrit que dans ce dossier
+    timeout 300 setpriv --reuid=nobody --regid=nogroup --clear-groups -- env HOME="$d" python3 "${d}/yt-dlp" -q --no-warnings \
+      --no-playlist --no-cache-dir -f 'bestaudio[ext=m4a]/bestaudio' --max-filesize 25M -o "${d}/${l}.%(ext)s" \
+      "https://www.youtube.com/watch?v=${ABORDAGE_YT[$l]}" >/dev/null 2>&1 || true
+  done
+}
+
 assistant_premier_lancement() {
   local dir=/run/arrmada-assistant port=80 ip k v rc
   # Machine neuve (image « cloud » de Debian, installation minimale) : ni Python ni jq ne sont garantis.
@@ -1833,6 +1857,9 @@ except (OSError, ValueError): IMPORT = {"depots": [], "neuf": False, "script_dir
 # Propres à une machine : jamais repris pour un nouveau navire (deux serveurs ne partagent pas un dossier d'appoint)
 EXCLUS = {"STOCKAGE_NAS", "STOCKAGE_NAS_SEUL", "STOCKAGE_NAS_PLACE", "STOCKAGE_NAS_UTILISATEUR", "STOCKAGE_NAS_MOT_DE_PASSE", "SAUVEGARDE_DISTANTE"}
 INFOS = None
+# Easter egg (musique de l'abordage) : pistes téléchargées en tâche de fond par le script, voir abordage_telecharger
+ABORDAGE = "/run/arrmada-abordage"
+ABORDAGE_TYPES = {"m4a": "audio/mp4", "webm": "audio/webm", "opus": "audio/ogg", "mp3": "audio/mpeg"}
 LOGOS = {"/logos/logo.svg": "image/svg+xml", "/logos/logo-anime.webp": "image/webp", "/logos/logo-anime.svg": "image/svg+xml"}
 
 
@@ -1933,7 +1960,10 @@ class H(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD": self.wfile.write(body)
+
+    def do_HEAD(self):   # la page demande si la musique de l'abordage est arrivée
+        return self.do_GET()
 
     def do_GET(self):
         p = self.path.split("?")[0]
@@ -1941,6 +1971,13 @@ class H(BaseHTTPRequestHandler):
         if p in LOGOS:   # aperçus des logos de l'accueil
             try: return self.send(200, body=open(os.path.join(DOSSIER, "logos", p.rsplit("/", 1)[1]), "rb").read(), ctype=LOGOS[p])
             except OSError: return self.send(404, {"erreur": "introuvable"})
+        if p.startswith("/abordage/"):   # 404 tant que la piste n'est pas arrivée : la page réessaie
+            l = p[len("/abordage/"):]
+            if l in ("fr", "en", "de", "es", "it", "pt-BR"):
+                for ext, ty in ABORDAGE_TYPES.items():
+                    try: return self.send(200, body=open(os.path.join(ABORDAGE, l + "." + ext), "rb").read(), ctype=ty)
+                    except OSError: pass
+            return self.send(404, {"erreur": "pas encore là"})
         if p == "/api/sauvegardes":
             return self.send(200, {"depots": [{k: v for k, v in x.items() if k != "chemin"} for x in infos()], "neuf": IMPORT.get("neuf", False)})
         if p == "/api/schema":
@@ -2047,6 +2084,8 @@ header p{margin:0;color:var(--mut);font-size:13.5px}
 .pas i.fait{background:var(--acc)}
 .carte{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px}
 .carte h2{margin:0 0 4px;font-size:19px}
+.drapeau-cap{height:28px;width:auto;vertical-align:-7px;margin-right:2px;border-radius:3px}
+svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .carte .sous{color:var(--mut);margin:0 0 16px}
 .opt{padding:12px 0;border-top:1px solid var(--line)}
 .opt[hidden]{display:none}
@@ -2104,6 +2143,12 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
 #e-accord{color:var(--ko);font-size:13px;margin-top:4px}
 .accord{display:flex;gap:.6em;align-items:flex-start;margin-top:.8em;font-weight:600;cursor:pointer}.accord input{margin-top:.25em;width:1.1em;height:1.1em;flex:none}
 #langue{margin-left:auto;width:auto;padding:5px 8px;font-size:13.5px;background:var(--card)}
+/* Easter egg : la musique de l'abordage (VPN activé), avec son petit panneau de volume */
+#musique{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
+  background:rgba(20,26,36,.92);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px}
+#musique input{width:110px;accent-color:#e0b24a}
+#musique button{background:none;border:0;color:inherit;font-size:16px;cursor:pointer;padding:2px 4px}
+#musique[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -2132,6 +2177,7 @@ let LANGUE = (() => {
 const en = () => LANGUE === "en";
 // Textes fixes de l'assistant en anglais (clé : le texte français)
 const UI_EN = {
+  "Musique de l'abordage": "Boarding music", "Couper le son": "Mute", "Volume": "Volume", "Arrêter la musique": "Stop the music",
   "ArrMada — premier lancement": "ArrMada — first launch",
   "Préparation du navire": "Getting the ship ready",
   "Chargement…": "Loading…",
@@ -2394,8 +2440,64 @@ function champ(k) {
   return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}<div class="err" id="e-${k}"></div></div>`;
 }
 
+// Étape « Le cap » : le pavillon suit les choix. Œuvres libres seules = drapeau de la langue choisie (dessiné : les
+// drapeaux en emoji ne s'affichent pas sous Windows) ; téléchargements par torrents (pair-à-pair) = le Jolly Roger animé.
+const DRAPEAUX = {
+  fr: '<rect width="20" height="40" fill="#002654"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce1126"/>',
+  it: '<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce2b37"/>',
+  de: '<rect width="60" height="14" fill="#000"/><rect y="13.3" width="60" height="14" fill="#dd0000"/><rect y="26.6" width="60" height="13.4" fill="#ffce00"/>',
+  es: '<rect width="60" height="40" fill="#aa151b"/><rect y="10" width="60" height="20" fill="#f1bf00"/>',
+  "pt-BR": '<rect width="60" height="40" fill="#009c3b"/><path d="M30 4 56 20 30 36 4 20z" fill="#ffdf00"/><circle cx="30" cy="20" r="9" fill="#002776"/>',
+  en: '<rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/>'
+};
+function pavillonCap() {
+  if (vals.TELECHARGEMENTS === "true") return `<img class="drapeau-cap" src="/logos/logo-anime.webp" alt="Jolly Roger">`;
+  const d = DRAPEAUX[vals.LANGUE || "fr"];
+  if (vals.CATALOGUE_LIBRE === "true" && d) return `<svg class="drapeau-cap" viewBox="0 0 60 40" role="img" aria-label="${esc(vals.LANGUE || "fr")}">${d}</svg>`;
+  return "🧭";
+}
+
+// Easter egg : cocher les téléchargements (donc le VPN) lance la musique de l'abordage dans la langue de l'équipage, en
+// fond, avec un réglage du volume par-dessus la page. La piste est téléchargée d'avance par le serveur (yt-dlp, comme
+// MeTube) : lue d'ici, sans YouTube ni publicité. Pas encore arrivée : on réessaie un moment, puis on se tait.
+let musiqueVol = 0.4;
+function musiqueVPN(on) {
+  let m = document.getElementById("musique");
+  if (!on) { if (m) { m.querySelector("audio").pause(); m.remove(); } return; }
+  if (m) return;
+  const lang = ["fr", "en", "de", "es", "it", "pt-BR"].includes(vals.LANGUE) ? vals.LANGUE : (en() ? "en" : "fr");
+  m = document.createElement("div"); m.id = "musique"; m.setAttribute("role", "region"); m.setAttribute("aria-label", t("Musique de l'abordage"));
+  m.innerHTML = `<span aria-hidden="true">🏴‍☠️🎵</span>
+    <button type="button" id="mus-son" title="${t("Couper le son")}" aria-label="${t("Couper le son")}">🔊</button>
+    <input type="range" id="mus-vol" min="0" max="100" value="${Math.round(musiqueVol * 100)}" aria-label="${t("Volume")}">
+    <button type="button" id="mus-fin" title="${t("Arrêter la musique")}" aria-label="${t("Arrêter la musique")}">✕</button>
+    <audio loop preload="auto"></audio>`;
+  m.hidden = true;   // montré quand la musique joue vraiment
+  document.body.appendChild(m);
+  const a = m.querySelector("audio"), vol = m.querySelector("#mus-vol"), son = m.querySelector("#mus-son");
+  a.volume = musiqueVol;
+  a.addEventListener("playing", () => { m.hidden = false; });
+  let essais = 0;
+  const charger = () => {
+    if (!document.body.contains(m)) return;
+    fetch(`/abordage/${encodeURIComponent(lang)}`, {method: "HEAD"}).then(r => {
+      if (r.ok) { a.src = `/abordage/${encodeURIComponent(lang)}`; a.play().catch(() => { m.hidden = false; son.textContent = "▶️"; a.muted = false; }); }
+      else if (++essais < 40) setTimeout(charger, 3000);
+      else m.remove();
+    }).catch(() => m.remove());
+  };
+  charger();
+  vol.addEventListener("input", () => { musiqueVol = vol.value / 100; a.volume = musiqueVol; if (a.muted && musiqueVol > 0) { a.muted = false; son.textContent = "🔊"; } });
+  son.onclick = () => {
+    if (a.paused) { a.play().catch(() => {}); son.textContent = "🔊"; return; }
+    a.muted = !a.muted; son.textContent = a.muted ? "🔇" : "🔊";
+  };
+  m.querySelector("#mus-fin").onclick = () => { a.pause(); m.remove(); };
+}
+
 function rafraichir() {
   const e = ETAPES[pos];
+  const pav = document.getElementById("pav-cap"); if (pav) pav.innerHTML = pavillonCap();
   (e.cles || []).forEach(k => { const d = document.getElementById("o-" + k); if (d) d.hidden = !visible(k); });
 }
 
@@ -2478,7 +2580,7 @@ function afficher() {
       repris(r.j);
     });
   } else if (e.cles) {
-    c.innerHTML = `<h2>${e.icone} ${et(e, "titre")}</h2><p class="sous">${et(e, "sous")}</p>${typeof e.intro === "function" ? e.intro() : e.intro || ""}${e.cles.map(champ).join("")}
+    c.innerHTML = `<h2>${e.id === "cap" ? `<span id="pav-cap">${pavillonCap()}</span>` : e.icone} ${et(e, "titre")}</h2><p class="sous">${et(e, "sous")}</p>${typeof e.intro === "function" ? e.intro() : e.intro || ""}${e.cles.map(champ).join("")}
       ${e.id === "vpn" ? `<div class="encadre info">${t("Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port</b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.")}</div>` : ""}
       ${nav(true, true)}`;
     c.querySelectorAll("#f-\\@FAMILLE, #f-\\@PERSO").forEach(i => i.addEventListener("change", () => {
@@ -2491,7 +2593,8 @@ function afficher() {
       const p = FILMS.find(x => x.id === r.dataset.films); if (p) Object.assign(vals, p.v);
     });
     c.querySelectorAll("[data-k]").forEach(i => {
-      const maj = () => { vals[i.dataset.k] = i.type === "checkbox" ? String(i.checked) : i.value; rafraichir(); };
+      const maj = () => { vals[i.dataset.k] = i.type === "checkbox" ? String(i.checked) : i.value; rafraichir();
+        if (i.dataset.k === "TELECHARGEMENTS") musiqueVPN(i.checked); };
       i.addEventListener(i.type === "text" || i.type === "password" ? "input" : "change", maj);
     });
     rafraichir();
@@ -2663,7 +2766,12 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$
   jq -n --argjson d "$depots" --arg s "$SCRIPT_DIR" --argjson neuf "$([[ -f "${BASE_DIR}/.env.generated" ]] && echo false || echo true)" \
     '{depots: $d, script_dir: $s, neuf: $neuf}' > "${dir}/import.json"
   [[ "$depots" != "[]" ]] && log "Assistant : $(jq length <<<"$depots") sauvegarde(s) ArrMada trouvée(s), proposée(s) en page d'accueil de l'assistant."
+  setsid bash -c "$(declare -p ABORDAGE_YT; declare -f abordage_telecharger); abordage_telecharger $( [[ "${LANGUE:-fr}" =~ ^(fr|en|de|es|it|pt-BR)$ ]] && echo "${LANGUE:-fr}" || echo fr )" </dev/null >/dev/null 2>&1 &
+  local abordage_pid=$!
   rc=0; python3 -I "${dir}/assistant.py" "$dir" "$port" "$REGLAGES_CONF" "$NODE_NAME" || rc=$?
+  # Fin de l'assistant : la musique de l'abordage n'a plus rien à faire ici (téléchargement arrêté, pistes effacées)
+  kill -- "-${abordage_pid}" 2>/dev/null || true
+  rm -rf /run/arrmada-abordage
   for _mp in /run/arrmada-import/d*; do [[ -d "$_mp" ]] && { umount "$_mp" 2>/dev/null; rmdir "$_mp" 2>/dev/null; }; done
   if (( rc != 0 )); then
     rm -rf "$dir"
@@ -7572,8 +7680,8 @@ while IFS='|' read -r _ _ _ _ _ _url _; do
     hote)  _mw="secours-auth@docker,secours-propre@docker,secours-hote-${_n}@docker" ;;
     page)  _mw="secours-auth@docker,secours-propre@docker,secours-admin@docker,secours-hote-${_n}@docker,appareils-jeton@docker" ;;
   esac
-  # Bouton « retour à l'accueil » (BOUTON_ACCUEIL), sauf sur les pages Réglages et Appareils
-  [[ "$PAVILLON_ACTIF" == true && "$_n" != reglages && "$_n" != appareils ]] && _mw+=",pavillon-secours@docker"
+  # Bouton « retour à l'accueil » (BOUTON_ACCUEIL), sauf sur les pages Réglages et Appareils, et sur Le Pont (qui est l'accueil)
+  [[ "$BOUTON_ACCUEIL" == true && ! "$_n" =~ ^(reglages|appareils|pont)$ ]] && _mw+=",pavillon-secours@docker"
   SECOURS_CMD+="      - \"--entrypoints.s-${_n}.address=:${SECOURS_INTERNE[$_n]:-$_p}\""$'\n'
   SECOURS_PORTS+="      - \"${_p}:${SECOURS_INTERNE[$_n]:-$_p}\"   # secours : ${_n}"$'\n'
   # shellcheck disable=SC1078,SC1079  # chaîne volontairement sur plusieurs lignes (bloc YAML)
@@ -9985,7 +10093,7 @@ __SECOURS_CMD__
       traefik.http.middlewares.compression.compress.encodings: "zstd,br,gzip"
       # Bouton « retour à l'accueil » : sur les applis (liste des sous-domaines) à leur adresse habituelle, et sur toutes les
       # adresses de secours (http://IP:81xx), qui ramènent à l'accueil par l'adresse IP.
-      traefik.http.middlewares.pavillon.plugin.pavillon.accueil: ${SCHEMA}://accueil.${SSO_DOMAIN}/
+      traefik.http.middlewares.pavillon.plugin.pavillon.accueil: ${SCHEMA}://__PAVILLON_HOTE__${SSO_DOMAIN}/
       traefik.http.middlewares.pavillon.plugin.pavillon.domaine: ${SSO_DOMAIN}
       traefik.http.middlewares.pavillon.plugin.pavillon.sites: "__PAVILLON_SITES__"
       traefik.http.middlewares.pavillon-secours.plugin.pavillon.accueil: http://${NODE_IP}/
@@ -10082,14 +10190,19 @@ sed -i "s|__TARGET_UID__|${TARGET_UID}|g" "${BASE_DIR}/docker-compose.yml"
 # Bouton « retour à l'accueil » : middleware de l'entrée « web » (après la compression), sous-domaines décorés (toutes
 # les applis qui ont une adresse de secours, sauf les pages Réglages et Appareils, qui ont déjà le leur ; plus
 # AudioMuse) et lien du menu Jellyfin (.local : marche dans les deux modes, et dans les applis Jellyfin).
-if [[ "$PAVILLON_ACTIF" == true ]]; then
+if [[ "$BOUTON_ACCUEIL" == true ]]; then
   PAVILLON_SITES=$( { printf '%s\n' "${!SECOURS_PORT[@]}" audiomuse; } | grep -vxE 'reglages|appareils|plex|pont' | sort -u | paste -sd, -)
-  sed -i -e "s|__PAVILLON_WEB__|,pavillon@docker|" -e "s|__PAVILLON_SITES__|${PAVILLON_SITES}|" \
+  # Accueil de la languette : Le Pont (adresse nue du domaine) en interface unifiée, sinon l'accueil Homer
+  _pav_hote="accueil."; [[ "$PONT_ACTIF" == true && "$INTERFACE" == unifie ]] && _pav_hote=""
+  sed -i -e "s|__PAVILLON_WEB__|,pavillon@docker|" -e "s|__PAVILLON_SITES__|${PAVILLON_SITES}|" -e "s|__PAVILLON_HOTE__|${_pav_hote}|" \
     -e "s|__LIEN_ACCUEIL__|{\"name\": \"Accueil ArrMada\", \"icon\": \"sailing\", \"url\": \"http://${NODE_NAME}.local/\"}|" \
     "${BASE_DIR}/docker-compose.yml"
 else
-  sed -i -e "s|__PAVILLON_WEB__||" -e "s|__PAVILLON_SITES__||" -e "s|__LIEN_ACCUEIL__||" "${BASE_DIR}/docker-compose.yml"
+  sed -i -e "s|__PAVILLON_WEB__||" -e "s|__PAVILLON_SITES__||" -e "s|__PAVILLON_HOTE__|accueil.|" -e "s|__LIEN_ACCUEIL__||" "${BASE_DIR}/docker-compose.yml"
 fi
+# ${SCHEMA} n'est pas dans .env.generated : podman-compose le laissait vide (languette vers « ://… », public_url du
+# compagnon d'Invidious). Écrit en clair ici, comme les autres valeurs calculées par le script.
+sed -i "s|\${SCHEMA}|${SCHEMA}|g" "${BASE_DIR}/docker-compose.yml"
 # Accélération matérielle Intel/AMD : seulement si le GPU est présent (sinon le conteneur refuserait de démarrer)
 # Passe-Cloudflare choisi (Réglages > Sites de recherche) : Byparr prend la place de FlareSolverr, sous le même nom
 [[ "$PASSE_CF" == byparr ]] && sed -i 's|image: ghcr.io/flaresolverr/flaresolverr:latest|image: ghcr.io/thephaseless/byparr:latest|' "${BASE_DIR}/docker-compose.yml"

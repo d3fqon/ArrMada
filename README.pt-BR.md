@@ -108,7 +108,13 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/prox
 
 ## ⚠️ Aviso
 
-O ArrMada é uma ferramenta de instalação e organização. Ele não fornece, hospeda nem indexa **nenhuma obra**. Baixar ou compartilhar uma obra protegida sem autorização dos titulares é ilegal, com ou sem VPN: cada um responde pelos seus pedidos. O ArrMada foi pensado para a rede de casa e **não deve ficar exposto diretamente na Internet**.
+O ArrMada não é um programa de download: é um **script de instalação e configuração**. Ele não contém, hospeda nem indexa **nenhuma obra**, e não inventa nenhum programa: instala peças livres e legais, publicadas há anos pelos seus autores (Jellyfin, Navidrome, Sonarr, Radarr, Prowlarr, qBittorrent, Calibre…), pré-configura e faz elas trabalharem juntas. Como um canivete suíço, tudo depende do uso que se faz dele.
+
+- ✅ **Legal de cara**: o **modo livre de direitos** (sem VPN nem torrents) só traz a bordo obras em domínio público ou com licença livre (WikiFlix, Creative Commons, Projeto Gutenberg…), além dos seus próprios discos e arquivos.
+- 🏴‍☠️ **Sob sua responsabilidade**: os **downloads por torrent** são uma opção, marcada ou não na instalação. Ativados, trazem o que a família pede e, com os downloads automáticos, novidades que o navio busca sozinho (filmes de sucesso, artistas e autores seguidos): cabe a você deixar só o que tem o direito de baixar.
+- ⚖️ **O que diz a lei**: baixar ou compartilhar uma obra protegida sem autorização dos titulares é ilegal na França e na maioria dos países. Um torrent também compartilha o que recebe, o que conta como disponibilização. A cópia privada não cobre uma fonte ilícita, e uma VPN protege a privacidade: não torna legal o que não é.
+
+O software é fornecido «como está», sem garantia.
 
 ## 📜 Licença
 

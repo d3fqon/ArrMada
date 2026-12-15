@@ -191,7 +191,13 @@ Chaque service vit dans son conteneur (**Podman rootless** : aucune application 
 
 ## ⚠️ Avertissement
 
-ArrMada est un outil d'installation et d'organisation. Il ne fournit, n'héberge ni ne référence **aucune œuvre**. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France et dans la plupart des pays, VPN ou non : chacun choisit ce qu'il demande à son serveur et en porte seul la responsabilité. Le logiciel est fourni « tel quel », sans garantie.
+ArrMada n'est pas un logiciel de téléchargement : c'est un **script d'installation et de réglage**. Il ne contient, n'héberge ni ne référence **aucune œuvre**, et n'invente aucun logiciel : il installe des briques libres et légales, publiées depuis des années par leurs auteurs (Jellyfin, Navidrome, Sonarr, Radarr, Prowlarr, qBittorrent, Calibre…), les pré-règle et les fait travailler ensemble. Comme un couteau suisse, tout dépend de ce qu'on en fait.
+
+- ✅ **Légal d'office** : le **mode libre de droits** (sans VPN ni torrents) n'embarque que des œuvres du domaine public ou sous licence libre (WikiFlix, Creative Commons, Projet Gutenberg…), en plus de vos propres disques et fichiers.
+- 🏴‍☠️ **Sous votre responsabilité** : les **téléchargements par torrents** sont une option, cochée ou non à l'installation. Activés, ils récupèrent ce que la famille demande et, avec les téléchargements automatiques, des nouveautés que le navire va chercher seul (films à succès, artistes et auteurs suivis) : à vous de n'y laisser que ce que vous avez le droit de télécharger.
+- ⚖️ **Ce que dit la loi** : télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Code de la propriété intellectuelle, Arcom) comme dans la plupart des pays. Un torrent partage aussi ce qu'il reçoit, ce qui compte comme une mise à disposition. La copie privée ne couvre pas une source illicite, et un VPN protège la vie privée : il ne rend pas légal ce qui ne l'est pas.
+
+Le logiciel est fourni « tel quel », sans garantie.
 
 **Exportation et chiffrement (*export control*).** ArrMada est publié en source ouverte et n'invente aucun chiffrement : il installe des logiciels publics (VPN, authentification) qui utilisent des algorithmes standard. Il relève donc, à notre connaissance, des exemptions prévues pour les logiciels accessibles au public, en Europe comme aux États-Unis ([détails dans NOTICE](NOTICE)). Certains pays restreignent les VPN ou le chiffrement : à chacun de respecter les lois de son pays.
 

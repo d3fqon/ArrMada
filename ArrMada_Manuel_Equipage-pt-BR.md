@@ -18,6 +18,8 @@ ArrMada é o servidor de mídia da casa: filmes, séries, música, livros e YouT
 
 > 🇫🇷 **Um navio vindo da França.** O ArrMada nasceu na França. Configurado em português, ele traz os filmes dublados em português, com legendas em português, e os aplicativos falam português. Algumas coisas continuam em inglês ou em francês: a página inicial (em inglês), algumas capturas deste manual e os nomes das pastas de rede (*Livres*, *Bibliothèque*).
 
+> 🦜 **Uma palavrinha do papagaio sobre esta tradução.** O autor não é bilíngue, por mais que adorasse falar todas as línguas dos sete mares. Só os manuais em francês saíram da pena dele: este é uma tradução automática que ninguém a bordo revisou (o inglês foi revisado em parte, mas ali também o autor não domina totalmente o idioma). Se uma frase soar como papagaio repetindo o que ouviu no porto, é por isso: correções são muito bem-vindas no repositório do projeto.
+
 **Um só endereço para lembrar: http://jollyrogerNN.local.** Tudo começa aí: um clique num cartão da página inicial e pronto. O capítulo 1 explica como abri-la, o 11 o que fazer se algo der errado. Uma palavra desconhecida? O pequeno glossário no final explica em uma frase.
 
 > Neste manual, `jollyrogerNN` é o nome do servidor e `192.168.1.X` o seu endereço. Na sua casa, o capitão vai dizer os verdadeiros (por exemplo `jollyroger01`): é só substituir.
@@ -40,7 +42,7 @@ A palavra guardou um ar de aventura, da *Ilha do Tesouro* às rádios piratas. O
 
 **Os navios, por fim,** se chamam **Jolly Roger** com um número: é o nome da bandeira pirata (cada capitão tinha a sua), e também o do navio do Capitão Gancho em *Peter Pan*. O capitão do ArrMada não tem gancho nem crocodilo no seu encalço: só um tique-taque regular, o das atualizações, aos domingos às 4 da manhã. O número evita que dois navios da rede disputem o mesmo nome.
 
-> A bandeira é pirata, mas a tripulação respeita as regras. O servidor só baixa o que se pede a ele, e cada um é responsável pelos seus pedidos: baixar um filme, música ou um livro protegidos sem a permissão dos autores é ilegal, mesmo com uma VPN.
+> A bandeira é pirata, mas a tripulação respeita as regras. O ArrMada não fornece nenhuma obra: ele configura programas que já existem. Sem downloads, o navio só traz a bordo obras livres e os seus próprios arquivos. Com eles, busca o que a tripulação pede e as novidades que o capitão deixou ele acompanhar: cada um é responsável pelos seus pedidos, porque baixar ou compartilhar um filme, música ou um livro protegidos sem a permissão dos autores é ilegal, mesmo com uma VPN.
 
 ## A tripulação
 
@@ -127,7 +129,7 @@ Abra **http://jollyrogerNN.local**. Você vai encontrar:
 
 ![A página Quick help (aqui em francês): primeiros passos, os aplicativos para celular e leitor digital, e o que é bom saber.](ArrMada_Documentation_images/aide.png "A página Quick help da página inicial")
 
-**Voltar ao porto com um clique.** Em cada aplicativo aberto pela página inicial, uma pequena **aba com a bandeira pirata** na borda esquerda da tela leva de volta à página inicial (só na interface clássica: com Le Pont, a navegação é pelo Le Pont). No aplicativo Jellyfin (celular, TV), é a linha **Accueil ArrMada** do menu ☰.
+**Voltar ao porto com um clique.** Em cada aplicativo aberto pela página inicial, uma pequena **aba com a bandeira pirata** na borda esquerda da tela leva de volta à página inicial (com o Le Pont, leva de volta ao Le Pont). No aplicativo Jellyfin (celular, TV), é a linha **Accueil ArrMada** do menu ☰.
 
 ![A aba da bandeira pirata na borda esquerda (aqui no Navidrome): um clique leva de volta à página inicial.](ArrMada_Documentation_images/bouton-accueil.png "O botão de volta à página inicial")
 

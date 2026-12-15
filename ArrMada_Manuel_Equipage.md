@@ -38,7 +38,7 @@ Le mot a gardé un parfum d'aventure, de *L'Île au trésor* aux radios pirates.
 
 **Les navires, enfin**, s'appellent **Jolly Roger** suivi d'un numéro : c'est le nom du drapeau pirate (chaque capitaine avait le sien), et celui du bateau du capitaine Crochet dans *Peter Pan*. Le capitaine d'ArrMada n'a pas de crochet ni de crocodile à ses trousses : seulement un tic-tac régulier, celui des mises à jour du dimanche à 4 h. Le numéro évite que deux navires se disputent le même nom sur le réseau.
 
-> Le pavillon est pirate, mais l'équipage reste dans les clous. Le serveur ne télécharge que ce qu'on lui demande, et chacun reste responsable de ce qu'il demande : télécharger un film, une musique ou un livre protégé sans l'accord de ses auteurs est illégal, même avec un VPN.
+> Le pavillon est pirate, mais l'équipage reste dans les clous. ArrMada ne fournit aucune œuvre : il règle des logiciels existants. Sans téléchargements, le navire n'embarque que des œuvres libres et vos propres fichiers. Avec, il va chercher ce que l'équipage demande, et les nouveautés que le capitaine l'a autorisé à suivre : chacun reste responsable de ce qu'il demande, car télécharger ou partager un film, une musique ou un livre protégé sans l'accord de ses auteurs est illégal, même avec un VPN.
 
 ## L'équipage
 
@@ -125,7 +125,7 @@ Ouvrir **http://jollyrogerNN.local**. On y trouve :
 
 ![La page Aide rapide : les premiers pas, les applis pour téléphone et liseuse, et ce qui est bon à savoir.](ArrMada_Documentation_images/aide.png "La page Aide rapide de l’accueil")
 
-**Retour au port en un clic.** Dans chaque appli ouverte depuis l'accueil, une petite **languette au pavillon pirate**, au bord gauche de l'écran, ramène à l'accueil (interface classique seulement : avec Le Pont, on navigue depuis Le Pont). Dans l'appli Jellyfin (téléphone, TV), c'est la ligne **Accueil ArrMada** du menu ☰.
+**Retour au port en un clic.** Dans chaque appli ouverte depuis l'accueil, une petite **languette au pavillon pirate**, au bord gauche de l'écran, ramène à l'accueil (avec Le Pont, elle ramène au Pont). Dans l'appli Jellyfin (téléphone, TV), c'est la ligne **Accueil ArrMada** du menu ☰.
 
 ![La languette au pavillon pirate, au bord gauche (ici dans Navidrome) : un clic ramène à l'accueil.](ArrMada_Documentation_images/bouton-accueil.png "Le bouton de retour à l'accueil")
 

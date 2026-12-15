@@ -18,6 +18,8 @@ ArrMada ist der Medienserver des Hauses: Filme, Serien, Musik, Bücher und YouTu
 
 > 🇫🇷 **Ein Schiff aus Frankreich.** ArrMada stammt aus Frankreich. Auf Deutsch eingestellt, kommen Filme in der deutschen Fassung, mit deutschen Untertiteln, und die Apps sprechen Deutsch. Ein paar Dinge bleiben aber auf Englisch oder Französisch: die Startseite (auf Englisch), einige Bildschirmfotos dieses Handbuchs und die Namen der Netzwerkordner (*Livres*, *Bibliothèque*).
 
+> 🦜 **Ein Wort des Papageis zu dieser Übersetzung.** Der Autor ist nicht zweisprachig, so gern er auch alle Sprachen der sieben Weltmeere sprechen würde. Nur die französischen Handbücher stammen aus seiner eigenen Feder: Dieses hier ist eine maschinelle Übersetzung, die niemand an Bord gegengelesen hat (die englische wurde immerhin teilweise durchgesehen, aber auch dort ist der Autor nicht ganz sattelfest). Klingt ein Satz, als hätte ihn ein Papagei im Hafen aufgeschnappt und nachgeplappert: Daher kommt das. Korrekturen sind im Repository des Projekts herzlich willkommen.
+
 **Nur eine Adresse merken: http://jollyrogerNN.local.** Alles beginnt dort: ein Klick auf eine Karte der Startseite, und los geht's. Kapitel 1 erklärt, wie man sie öffnet, Kapitel 11, was zu tun ist, wenn etwas hakt. Ein unbekanntes Wort? Das kleine Wörterbuch am Ende erklärt es in einem Satz.
 
 > In diesem Handbuch ist `jollyrogerNN` der Name des Servers und `192.168.1.X` seine Adresse. Bei Ihnen zu Hause nennt der Kapitän die echten (zum Beispiel `jollyroger01`): Einfach ersetzen.
@@ -40,7 +42,7 @@ Das Wort hat einen Hauch von Abenteuer behalten, von der *Schatzinsel* bis zu de
 
 **Die Schiffe schließlich** heißen **Jolly Roger** mit einer Nummer: So heißt die Piratenflagge (jeder Kapitän hatte seine eigene), und so heißt auch das Schiff von Käpt'n Hook in *Peter Pan*. Der Kapitän von ArrMada hat weder Haken noch Krokodil auf den Fersen: nur ein regelmäßiges Ticktack, das der Updates sonntags um 4 Uhr. Die Nummer verhindert, dass sich zwei Schiffe im Netzwerk um denselben Namen streiten.
 
-> Die Flagge ist piratisch, aber die Crew hält sich an die Regeln. Der Server lädt nur herunter, was man von ihm verlangt, und jeder bleibt für seine Wünsche verantwortlich: Einen geschützten Film, Musik oder ein Buch ohne Zustimmung der Urheber herunterzuladen ist illegal, auch mit einem VPN.
+> Die Flagge ist piratisch, aber die Crew hält sich an die Regeln. ArrMada liefert keine Werke: Es richtet bestehende Software ein. Ohne Downloads nimmt das Schiff nur freie Werke und Ihre eigenen Dateien an Bord. Mit Downloads holt es, was die Crew verlangt, und die Neuheiten, die der Kapitän es verfolgen lässt: Jeder bleibt für seine Wünsche verantwortlich, denn einen geschützten Film, Musik oder ein Buch ohne Zustimmung der Urheber herunterzuladen oder zu teilen ist illegal, auch mit einem VPN.
 
 ## Die Crew
 
@@ -127,7 +129,7 @@ Tabelle: Normaler Modus und Notmodus
 
 ![Die Seite Quick help (hier auf Französisch): die ersten Schritte, die Apps für Handy und E-Reader und was man wissen sollte.](ArrMada_Documentation_images/aide.png "Die Seite Quick help der Startseite")
 
-**Mit einem Klick zurück in den Hafen.** In jeder App, die von der Startseite aus geöffnet wurde, bringt ein kleiner **Reiter mit Piratenflagge** am linken Bildschirmrand zurück zur Startseite (nur in der klassischen Oberfläche: mit Le Pont navigiert man von Le Pont aus). In der Jellyfin-App (Handy, Fernseher) ist es die Zeile **Accueil ArrMada** im Menü ☰.
+**Mit einem Klick zurück in den Hafen.** In jeder App, die von der Startseite aus geöffnet wurde, bringt ein kleiner **Reiter mit Piratenflagge** am linken Bildschirmrand zurück zur Startseite (mit Le Pont zurück zu Le Pont). In der Jellyfin-App (Handy, Fernseher) ist es die Zeile **Accueil ArrMada** im Menü ☰.
 
 ![Der Reiter mit der Piratenflagge am linken Rand (hier in Navidrome): ein Klick bringt zurück zur Startseite.](ArrMada_Documentation_images/bouton-accueil.png "Der Knopf zurück zur Startseite")
 

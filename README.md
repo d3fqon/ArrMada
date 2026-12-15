@@ -201,7 +201,13 @@ Each service lives in its own container (**rootless Podman**: no application run
 
 ## ⚠️ Disclaimer
 
-ArrMada is an installation and organisation tool. It provides, hosts and indexes **no content**. Downloading or sharing a copyrighted work without its rights holders' permission is illegal in France and in most countries, VPN or not: everyone chooses what they ask their server for and bears sole responsibility for it. The software is provided « as is », without warranty.
+ArrMada is not a download tool: it is an **installation and configuration script**. It contains, hosts and lists **no content**, and invents no software: it installs free and legal building blocks, published for years by their authors (Jellyfin, Navidrome, Sonarr, Radarr, Prowlarr, qBittorrent, Calibre…), presets them and makes them work together. Like a Swiss army knife, it all depends on what you do with it.
+
+- ✅ **Legal out of the box**: the **copyright-free mode** (no VPN, no torrents) only brings aboard public-domain or freely licensed works (WikiFlix, Creative Commons, Project Gutenberg…), on top of your own disks and files.
+- 🏴‍☠️ **Your responsibility**: **torrent downloads** are an option, ticked or not at installation. Turned on, they fetch what the family asks for and, with automatic downloads, new releases the ship goes after on its own (hit movies, followed artists and authors): it is up to you to keep only what you have the right to download.
+- ⚖️ **What the law says**: downloading or sharing a copyrighted work without its rights holders' permission is illegal in France (Intellectual Property Code, Arcom) and in most countries. A torrent also shares what it receives, which counts as making it available. Private copying does not cover an unlawful source, and a VPN protects privacy: it does not make legal what is not.
+
+The software is provided "as is", without warranty.
 
 **Export control and encryption.** ArrMada is published as open source and invents no cryptography: it installs public software (VPN, authentication) that uses standard algorithms. To our knowledge it therefore falls under the exemptions for publicly available software, in Europe as in the United States ([details in NOTICE](NOTICE)). Some countries restrict VPNs or encryption: comply with your local laws.
 

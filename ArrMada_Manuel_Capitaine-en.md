@@ -12,6 +12,8 @@ systeme: Debian 13 (Trixie) · rootless Podman
 
 ArrMada is a family media server: movies, shows, music, books and ad-free YouTube, with a single account, on a Debian 13 machine and with a single install script (`Projet_ArrMada_deploy-stack.sh`).
 
+> 🦜 **A word from the parrot about this translation.** The author is not bilingual, though dreaming of chatting in every language of the seven seas. Only the French manuals come from the author's own quill: this English one is mostly a machine translation, partly proofread by the author, who, once again, is not fluent enough to vouch for every word. If a sentence sounds like a parrot repeating what it overheard in port, now you know why: corrections are most welcome on the project's repository.
+
 > ⚓ **A manual that speaks sailor.** Like the crew's, this manual runs with the sea metaphor: the server is a **ship** (each machine a *Jolly Roger* of the fleet), the administrator its **captain**, the family the **crew**, the disk the **hold**, the VPN a **flag**, and breakdowns are **damage**.
 >
 > These images make technical notions easier to picture, without losing any precision: the exact term is always given alongside, and the glossary (appendix C) explains them. The origin of the word « pirate » is told just after.
@@ -74,7 +76,7 @@ The apps ArrMada installs (Jellyfin, Radarr, Traefik…) each keep their own lic
 
 **Supporting the project**: see chapter 8.
 
-**Warning.** ArrMada is an installation and organisation tool: it provides, hosts and lists no works. Downloading or sharing a copyrighted movie, show, piece of music or book without its rights holders' consent is **illegal** in France (Intellectual Property Code, checks by the Arcom) as in most countries, and the private-copy exception does not cover an unlawful source. A VPN does not make legal what is not. You alone choose what you ask the server for, and you are responsible for it. The intended uses: your own disks and files, public-domain or freely licensed works (Creative Commons, Project Gutenberg, Internet Archive…, which the free catalogue adds on its own, 4.7), content its authors share freely. The software is provided « as is », without warranty.
+**Warning.** ArrMada is not a download tool: it is an installation and configuration script. It provides, hosts and lists no works, and invents no software: it installs free and legal building blocks published by their authors (Jellyfin, Navidrome, Sonarr, Radarr, Prowlarr, qBittorrent, Calibre…), presets them and makes them work together. The **copyright-free mode** (no VPN, no torrents) is legal out of the box: your own disks and files, and public-domain or freely licensed works (Creative Commons, Project Gutenberg, Internet Archive…), which the free catalogue adds on its own (4.7). **Torrent downloads** are an option, under your sole responsibility: turned on, they fetch what the family asks for and, with automatic downloads, the new releases the ship goes after on its own (hit movies, followed artists and authors); it is up to you to keep only what you have the right to download. Downloading or sharing a copyrighted work without its rights holders' consent is **illegal** in France (Intellectual Property Code, checks by the Arcom) as in most countries; a torrent also shares what it receives (making available), the private-copy exception does not cover an unlawful source, and a VPN protects privacy without making legal what is not. The software is provided « as is », without warranty.
 
 ## The crew
 
@@ -770,7 +772,7 @@ Table: Music, profile and miscellaneous settings
 | `TV_FREEBOX` | `auto` | Live TV in Jellyfin if a Freebox is detected |
 | `TV_INTERNET` | `auto` | Live TV over the Internet: `auto` = without a Freebox, `true` = on top of the Freebox, `false` = never. See below |
 | `TV_INTERNET_TIERS` | `true` | … including third-party restreams, as a fallback |
-| `BOUTON_ACCUEIL` | `true` | « Back to home » tab on the edge of the apps' pages (crew manual, 2), added by a small local Traefik module (`pavillon`), without JavaScript, on HTML pages only, with the classic interface only (with Le Pont it is no longer needed). Jellyfin also gets an « Accueil ArrMada » link in its menu (`jellyfin/lien-accueil.sh`). `false` = original pages |
+| `BOUTON_ACCUEIL` | `true` | « Back to home » tab on the edge of the apps' pages (crew manual, 2), added by a small local Traefik module (`pavillon`), without JavaScript, on HTML pages only; with the unified interface it leads to Le Pont and is not added to Le Pont itself. Jellyfin also gets an « Accueil ArrMada » link in its menu (`jellyfin/lien-accueil.sh`). `false` = original pages |
 | `HOMER_LOGO` | `anime` | Home page logo: `anime` (flag in the wind, light animated image), `fixe` (still), or `anime-svg` (sharper when large, but CPU-hungry: avoid on an old PC or a TV) |
 | `JELLYFIN_PROFILES` | `famille` | Password-free Jellyfin profiles. The family's accounts get the ArrMada logo as profile picture once (a photo chosen later is kept) |
 | `FAMILLE_MEMBRES` | `Profil1:adulte … Profil4:enfant` | Personal accounts (4.8). Empty = none |

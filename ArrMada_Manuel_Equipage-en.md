@@ -18,6 +18,8 @@ ArrMada is the home's media server: movies, shows, music, books and ad-free YouT
 
 > 🇫🇷 **A French ship.** ArrMada was born in France: out of the box, movies arrive in their French version, subtitles are French, and some apps and screenshots in this manual are in French. The captain can change the preferred languages; the menus and buttons named here are given with their French label when the screen shows it in French.
 
+> 🦜 **A word from the parrot about this translation.** The author is not bilingual, though dreaming of chatting in every language of the seven seas. Only the French manuals come from the author's own quill: this English one is mostly a machine translation, partly proofread by the author, who, once again, is not fluent enough to vouch for every word. If a sentence sounds like a parrot repeating what it overheard in port, now you know why: corrections are most welcome on the project's repository.
+
 **Only one address to remember: http://jollyrogerNN.local.** Everything starts there: one click on a card of the home page, and off you go. Chapter 1 explains how to open it, chapter 11 what to do if something gets stuck. An unknown word? The small glossary at the end explains it in one sentence.
 
 > In this manual, `jollyrogerNN` is the server's name and `192.168.1.X` its address. At home, the captain gives you the real ones (for example `jollyroger01`): just replace them.
@@ -40,7 +42,7 @@ The word has kept a whiff of adventure, from *Treasure Island* to pirate radio s
 
 **The ships, finally**, are called **Jolly Roger** followed by a number: it is the name of the pirate flag (each captain had their own), and of Captain Hook's ship in *Peter Pan*. ArrMada's captain has no hook and no crocodile on their heels: only a regular tick-tock, the Sunday updates at 4 am. The number keeps two ships from fighting over the same name on the network.
 
-> The flag is pirate, but the crew stays within the law. The server only downloads what it is asked for, and everyone remains responsible for what they ask: downloading a copyrighted movie, piece of music or book without its authors' consent is illegal, even with a VPN.
+> The flag is pirate, but the crew stays within the law. ArrMada provides no works: it sets up existing software. Without downloads, the ship only takes aboard free works and your own files. With them, it fetches what the crew asks for, and the new releases the captain allowed it to follow: everyone remains responsible for what they ask, because downloading or sharing a copyrighted movie, piece of music or book without its authors' consent is illegal, even with a VPN.
 
 ## The crew
 
@@ -127,7 +129,7 @@ Open **http://jollyrogerNN.local**. You will find:
 
 ![The Quick help page: first steps, apps for phones and e-readers, and what is good to know.](ArrMada_Documentation_images/aide.png "The home page's Quick help page")
 
-**Back to port in one click.** In each app opened from the home page, a small **tab with the pirate flag**, on the left edge of the screen, brings you back home (classic interface only: with Le Pont, you navigate from Le Pont). In the Jellyfin app (phone, TV), it is the **Accueil ArrMada** line of the ☰ menu.
+**Back to port in one click.** In each app opened from the home page, a small **tab with the pirate flag**, on the left edge of the screen, brings you back home (with Le Pont, it brings you back to Le Pont). In the Jellyfin app (phone, TV), it is the **Accueil ArrMada** line of the ☰ menu.
 
 ![The pirate-flag tab, on the left edge (here in Navidrome): one click brings you back home.](ArrMada_Documentation_images/bouton-accueil.png "The back-to-home button")
 
