@@ -11107,6 +11107,83 @@ exit 0
 NAVIRE_EOF
 sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@DEPOT@|${ARRMADA_DEPOT%/}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|" /usr/local/sbin/arrmada-navire
 chmod 755 /usr/local/sbin/arrmada-navire
+
+# Mot de passe d'administration oublié : arrmada-mot-de-passe (root, par SSH ou à l'écran du serveur). L'affiche, ou en
+# pose un nouveau (choisi ou inventé) dans chaque appli en relançant le script. Manuel du capitaine, 5.4.
+cat > /usr/local/sbin/arrmada-mot-de-passe <<'MDP_EOF'
+#!/usr/bin/env bash
+# arrmada-mot-de-passe — mot de passe d'administration d'ArrMada, compte « admin » (généré par @SCRIPT_NAME@). En root.
+#   arrmada-mot-de-passe              affiche le mot de passe actuel (le même pour toutes les applis)
+#   arrmada-mot-de-passe changer      en demande un nouveau, puis le pose partout (le script repasse : 10 à 20 min)
+#   arrmada-mot-de-passe inventer     le navire en invente un (jeu de mots facile à retenir), puis le pose partout
+# Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter (le script le réécrit en tournant).
+{
+set -uo pipefail
+SCRIPT="@SCRIPT@" ENV="@BASE_DIR@/.env.generated" LOG=/var/log/arrmada-mot-de-passe.log VERROU=/run/arrmada-deploy.pid
+NOM=$(basename -- "$SCRIPT")
+[[ $EUID -eq 0 ]] || { echo "À lancer en root : su - (ou sudo -i), puis arrmada-mot-de-passe $*" >&2; exit 1; }
+[[ -f "$ENV" ]] || { echo "ArrMada n'est pas encore installé sur cette machine (${ENV} absent)." >&2; exit 1; }
+valeur() { sed -n "s/^$1=//p" "$ENV" | head -n1; }
+script_en_cours() { local p; p=$(cat "$VERROU" 2>/dev/null) && [[ -n "$p" ]] && grep -qaF "$NOM" "/proc/${p}/cmdline" 2>/dev/null; }
+etape() { sed 's/\x1b\[[0-9;]*m//g' "$LOG" 2>/dev/null | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-70; }
+afficher() {
+  echo "Identifiant : admin   (le même sur tous les services)"
+  echo "Mot de passe : $(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)"
+}
+# Relance le script avec ADMIN_PASSWORD (vide : le script en invente un), en montrant l'étape en cours
+relancer() {
+  local pid rc
+  script_en_cours && { echo "Le script tourne déjà : relancer cette commande quand il aura fini." >&2; exit 1; }
+  echo "Le script repasse dans chaque appli pour y poser le nouveau mot de passe (10 à 20 min, ne pas éteindre)."
+  echo "Journal complet : ${LOG}"
+  : > "$LOG"; chmod 600 "$LOG"
+  env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" \
+    ADMIN_PASSWORD="$1" bash "$SCRIPT" >> "$LOG" 2>&1 < /dev/null &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do [[ -t 1 ]] && printf '\r\033[K  %s' "$(etape)"; sleep 5; done
+  wait "$pid"; rc=$?
+  [[ -t 1 ]] && printf '\r\033[K'
+  if (( rc != 0 )); then
+    echo "⚠️ Le script s'est arrêté en erreur (voir ${LOG}). Le mot de passe valable reste celui-ci :"; afficher; exit 1
+  fi
+  if [[ -n "$(valeur ADMIN_PASSWORD_PREVIOUS)" ]]; then
+    echo "⚠️ Une appli n'a pas encore reçu le nouveau mot de passe (voir ${LOG}) : relancer le script pour finir."
+    echo "   Jusque-là, elle garde l'ancien : $(valeur ADMIN_PASSWORD_PREVIOUS)"
+  fi
+  echo "✅ Nouveau mot de passe posé partout."; afficher
+}
+
+case "${1:-afficher}" in
+  afficher) afficher ;;
+  changer)
+    if [[ -t 0 ]]; then
+      read -rsp "Nouveau mot de passe (12 caractères minimum) : " n1; echo
+      read -rsp "Encore une fois : " n2; echo
+      [[ "$n1" == "$n2" ]] || { echo "Les deux saisies diffèrent : rien n'a changé." >&2; exit 1; }
+    else read -r n1; fi
+    mauvais='[[:space:]'\''"`\\&<>{}]'
+    [[ ${#n1} -ge 12 && ! "$n1" =~ $mauvais ]] \
+      || { echo "12 caractères minimum, sans espace ni ' \" \` \\ & < > { } : rien n'a changé." >&2; exit 1; }
+    [[ "$n1" != "$(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)" ]] || { echo "C'est déjà le mot de passe actuel."; exit 0; }
+    relancer "$n1" ;;
+  inventer)
+    script_en_cours && { echo "Le script tourne déjà : relancer cette commande quand il aura fini." >&2; exit 1; }
+    [[ -z "$(valeur ADMIN_PASSWORD_PREVIOUS)" ]] \
+      || { echo "Un changement précédent n'est pas fini partout : relancer d'abord le script, puis cette commande." >&2; exit 1; }
+    # Mot de passe effacé et ancien gardé de côté : le script en invente un et le pose partout à la place de l'ancien
+    a=$(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)
+    cp -p "$ENV" "${ENV}.avant-mot-de-passe"
+    sed -i -e 's/^AUTHENTIK_BOOTSTRAP_PASSWORD=.*/AUTHENTIK_BOOTSTRAP_PASSWORD=/' "$ENV"
+    sed -i '/^ADMIN_PASSWORD_PREVIOUS=/d' "$ENV"; echo "ADMIN_PASSWORD_PREVIOUS=${a}" >> "$ENV"
+    relancer "" ;;
+  -h|--help|aide) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "Inconnu : $1. Choix : afficher, changer, inventer." >&2; exit 2 ;;
+esac
+exit
+}
+MDP_EOF
+sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|" /usr/local/sbin/arrmada-mot-de-passe
+chmod 755 /usr/local/sbin/arrmada-mot-de-passe
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/navire"
 cat > /etc/systemd/system/arrmada-navire.path <<EOF
 [Unit]
@@ -19676,7 +19753,7 @@ ${OL}  Connexion : fenêtre « identifiant / mot de passe » du navigateur sur c
     Identifiant : admin   (le même sur tous les services)
     Mot de passe : ${AUTHENTIK_BOOTSTRAP_PASSWORD}
     (aussi dans ${ENV_FILE}, variable AUTHENTIK_BOOTSTRAP_PASSWORD ;
-     pour le changer partout : ADMIN_PASSWORD='NouveauMotDePasse' ./${SCRIPT_NAME})
+     oublié ? en root sur le serveur : arrmada-mot-de-passe ; pour le changer partout : arrmada-mot-de-passe changer)
 
 ${XL}  Tous les services ci-dessous (sauf Jellyfin et Invidious, en accès libre
 ${XL}  depuis le LAN autorisé et Tailscale) passent par ce login, UNE fois par session

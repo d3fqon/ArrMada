@@ -1359,13 +1359,15 @@ Ces sauvegardes contiennent toute la configuration et les mots de passe : **à n
 ### 5.4 Comptes et mots de passe
 
 - **Un seul compte d'administration partout : `admin`**, avec le même mot de passe sur tous les services. Il est affiché sur le bandeau de l'accueil (un clic le copie).
-- **Changer ce mot de passe partout**, en root :
+- **Oublié ?** Pas de panique, la clé est dans la cale. En root sur le serveur (par SSH, ou clavier et écran branchés) :
 
 ```bash
-ADMIN_PASSWORD='MonNouveauMotDePasse' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
+arrmada-mot-de-passe              # affiche le mot de passe actuel
+arrmada-mot-de-passe changer      # en demande un nouveau, puis le pose partout
+arrmada-mot-de-passe inventer     # le navire en invente un nouveau (jeu de mots), puis le pose partout
 ```
 
-  12 caractères minimum, sans espace, guillemet, ni `` ` \ & < > { } ``. Le script le change dans chaque service.
+  Pour `changer` et `inventer`, le script repasse dans chaque service (10 à 20 min) en montrant l'étape en cours ; à la fin, la commande affiche le mot de passe en vigueur. 12 caractères minimum, sans espace, guillemet, ni `` ` \ & < > { } ``. Même chose à l'ancienne : `ADMIN_PASSWORD='MonNouveauMotDePasse' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh`.
 
 - Ne pas changer ce mot de passe **à la main dans une seule appli** : les tests du script échoueraient pour elle.
 

@@ -1366,13 +1366,15 @@ These backups hold the whole configuration and the passwords: **never publish th
 ### 5.4 Accounts and passwords
 
 - **A single administration account everywhere: `admin`**, with the same password on every service. It is shown in the home page's status bar (one click copies it).
-- **Changing this password everywhere**, as root:
+- **Forgotten it?** No panic, the key is in the hold. As root on the server (over SSH, or with a keyboard and screen plugged in):
 
 ```bash
-ADMIN_PASSWORD='MyNewPassword' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
+arrmada-mot-de-passe              # shows the current password
+arrmada-mot-de-passe changer      # asks for a new one, then sets it everywhere
+arrmada-mot-de-passe inventer     # the ship makes up a new one (a pun), then sets it everywhere
 ```
 
-  12 characters minimum, no space, quote, nor `` ` \ & < > { } ``. The script changes it in each service.
+  For `changer` (change) and `inventer` (make up), the script goes through every service again (10 to 20 min), showing the current step; at the end, the command shows the password now in force. 12 characters minimum, no space, quote, nor `` ` \ & < > { } ``. Same thing the old way: `ADMIN_PASSWORD='MyNewPassword' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh`.
 
 - Do not change this password **by hand in a single app**: the script's tests would fail for it.
 
