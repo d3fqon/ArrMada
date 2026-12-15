@@ -659,33 +659,33 @@ Les séries automatiques ont leur propre ménage (4.4). Les films très bien not
 
 > **Voir avant de supprimer** : page Réglages, onglet **🗄️ Disques**, rubrique **🧹 Ménage du disque** : en haut, bouton **🔍 Aperçu** ; les règles sont juste en dessous. Le ménage fait un passage à blanc et affiche la liste des films qui partiraient, la place gagnée pour chacun et au total, et le remplissage du disque face aux seuils. **Lancer le ménage** le fait pour de vrai, après confirmation (« Supprimer 12 films, environ 85 Go ? »), même en mode essai. Les ménages automatiques qui suppriment quelque chose s'y affichent aussi. Le **mode essai** (même rubrique) rend tous les passages automatiques « à blanc » : la liste s'affiche en haut de la rubrique, rien n'est supprimé.
 
-#### Partage de la place entre films, séries, musique et livres
+#### Quotas de place pour les films, les séries, la musique et les livres
 
-Chaque sorte de média a **sa part du disque**, réglée dans l'onglet **🗄️ Disques**, rubrique **🥧 Partage de la place**. Par défaut, en % du disque des médias, pour s'adapter seul à n'importe quelle taille de disque :
+Chaque sorte de média a **son quota de place sur le disque**, réglé dans l'onglet **🗄️ Disques**, rubrique **🥧 Quotas du disque**. Par défaut, en % du disque des médias, pour s'adapter seul à n'importe quelle taille de disque :
 
-Tableau : Parts du disque par défaut
+Tableau : Quotas du disque par défaut
 
-| Sorte | Part | Sur un disque de 500 Go | Sur un disque de 2 To |
+| Sorte | Quota | Sur un disque de 500 Go | Sur un disque de 2 To |
 |---|---|---|---|
 | 🎬 Films | 35 % | 175 Go | 700 Go |
 | 📺 Séries | 35 % | 175 Go | 700 Go |
 | 🎵 Musique | 13 % | 65 Go | 260 Go |
 | 📖 Livres | 2 % | 10 Go | 40 Go |
 
-Les séries ont autant que les films, car une série complète pèse vite 40 à 60 Go ; la musique a de quoi garder ~200 albums en FLAC (300 à 400 Mo chacun) sur 500 Go. Le total fait 85 %, le seuil du ménage : le reste sert de marge aux téléchargements en cours et aux œuvres libres. On peut aussi régler les parts en Go (réglage avancé *unité des parts*).
+Les séries ont autant que les films, car une série complète pèse vite 40 à 60 Go ; la musique a de quoi garder ~200 albums en FLAC (300 à 400 Mo chacun) sur 500 Go. Le total fait 85 %, le seuil du ménage : le reste sert de marge aux téléchargements en cours et aux œuvres libres. On peut aussi régler les quotas en Go (réglage avancé *unité des parts*).
 
-Les parts sont **souples** : rien n'est jamais bloqué. Une sorte peut dépasser sa part tant que le disque a de la place. Elles servent à deux moments :
+Les quotas sont **souples** : rien n'est jamais bloqué. Une sorte peut dépasser son quota tant que le disque a de la place. Ils servent à deux moments :
 
-- **À l'approche de sa part (90 %)**, ce qui n'est pas encore téléchargé arrive **plus léger** : films et séries en qualité DVD (profil « ArrMada Économe » dans Radarr et Sonarr, 720p à défaut), musique en MP3. Rien de déjà téléchargé n'est remplacé. Sous 75 %, la qualité normale revient. Réglage *Qualité plus légère à l'approche de la part*.
-- **Quand le disque se remplit** (au-delà du seuil du ménage), le ménage retire d'abord dans les sortes qui **dépassent leur part**, et laisse tranquilles celles qui sont dedans :
+- **À l'approche de son quota (90 %)**, ce qui n'est pas encore téléchargé arrive **plus léger** : films et séries en qualité DVD (profil « ArrMada Économe » dans Radarr et Sonarr, 720p à défaut), musique en MP3. Rien de déjà téléchargé n'est remplacé. Sous 75 %, la qualité normale revient. Réglage *Qualité plus légère à l'approche de la part*.
+- **Quand le disque se remplit** (au-delà du seuil du ménage), le ménage retire d'abord dans les sortes qui **dépassent leur quota**, et laisse tranquilles celles qui sont dedans :
   - **séries** : celles que personne n'a commencées (après le délai des films jamais regardés), puis les saisons entièrement vues depuis plus d'un mois, les plus anciennes d'abord. Jamais la saison en cours de diffusion. La saison n'est plus surveillée dans Sonarr, elle ne revient donc pas toute seule ;
   - **musique** : les albums que personne n'a jamais écoutés dans Navidrome, arrivés depuis plus de 90 jours. Jamais ceux des artistes suivis. L'album n'est plus surveillé dans Lidarr ;
-  - **films** : les règles habituelles (ci-dessus), mais seulement si les films dépassent leur part ;
-  - **livres** : jamais supprimés. Un millier de livres tient dans 1 à 3 Go, leur part ne sert que d'indication.
+  - **films** : les règles habituelles (ci-dessus), mais seulement si les films dépassent leur quota ;
+  - **livres** : jamais supprimés. Un millier de livres tient dans 1 à 3 Go, leur quota ne sert que d'indication.
 
-Si le disque devient **critique** (95 %), les films repassent au ménage habituel, quelle que soit leur part. Chaque sorte a son interrupteur (*Ménage des séries au-delà de leur part*, etc.), dans la rubrique **🧹 Ménage du disque** : ils n'agissent que si le ménage automatique est activé. L'étiquette **classique** protège aussi une série dans Sonarr, ou un artiste dans Lidarr.
+Si le disque devient **critique** (95 %), les films repassent au ménage habituel, quel que soit leur quota. Chaque sorte a son interrupteur (*Ménage des séries au-delà de leur quota*, etc.), dans la rubrique **🧹 Ménage du disque** : ils n'agissent que si le ménage automatique est activé. L'étiquette **classique** protège aussi une série dans Sonarr, ou un artiste dans Lidarr.
 
-En haut de la rubrique, un tableau montre la place de chaque sorte face à sa part, mise à jour toutes les deux heures. L'**🔍 Aperçu** du ménage liste aussi les séries et albums qui partiraient. En ligne de commande : `python3 scripts/quotas.py etat` (en `user`, dans le dossier de la pile).
+En haut de la rubrique, un tableau montre la place de chaque sorte face à son quota, mise à jour toutes les deux heures. L'**🔍 Aperçu** du ménage liste aussi les séries et albums qui partiraient. En ligne de commande : `python3 scripts/quotas.py etat` (en `user`, dans le dossier de la pile).
 
 ### 4.6 Torrents : partage et ménage
 
@@ -733,6 +733,7 @@ Tableau : Réglages musique, profils et divers
 | `JELLYFIN_PROFILES` | `famille` | Profils Jellyfin sans mot de passe. Les comptes de la famille reçoivent une fois le logo ArrMada en image de profil (une photo choisie ensuite est gardée) |
 | `FAMILLE_MEMBRES` | `Profil1:adulte … Profil4:enfant` | Comptes personnels (4.8). Vide = aucun |
 | `ALERTES_NTFY` | vide | Alertes sur les téléphones (5.5) |
+| `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | vide | E-mail du capitaine et serveur d'envoi : le lien « Mot de passe oublié ? » part aussi par e-mail (5.4) |
 | `AUTO_DOWNLOAD` | `true` | Téléchargements automatiques (blockbusters, séries à succès, discographies, découvertes, auteurs suivis). `false` = seulement ce qui est demandé |
 | `CATALOGUE_LIBRE` | `true` | Œuvres libres de droit ajoutées chaque nuit (2 h 40) : films et courts métrages du domaine public, les plus connus d'abord (catalogue de WikiFlix : Wikidata, vidéos de Wikimedia Commons et Internet Archive) dans la bibliothèque Jellyfin « Films libres » ; albums Creative Commons (Internet Archive) dans `musique/Libre` ; classiques français du Projet Gutenberg dans Calibre-Web. Jamais au-delà de `CATALOGUE_LIBRE_GO` (100 Go) ni du seuil du ménage moins 10 points : il ne fait jamais supprimer un film de la famille. Chaque œuvre porte sa source et sa licence (`.arrmada-libre`). `false` : plus rien n'arrive ; tout retirer, en `user` : `catalogue-libre.py retirer` ; état : `catalogue-libre.py etat` |
 | `TELECHARGEMENTS` | `true` | Téléchargements d'œuvres protégées : VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false` : rien de tout cela, ni VPN (leurs données restent sur le disque) ; restent vos fichiers, le NAS et les œuvres libres. Cumulable avec `CATALOGUE_LIBRE` |
@@ -895,7 +896,7 @@ Tableau : Rubriques de la page Réglages
 | 💬 Sous-titres | mode sourds et malentendants |
 | 🔔 Alertes | alertes sur les téléphones (ntfy), et en mode Expert : e-mail, Telegram, Discord… (5.5) |
 | 🧰 Entretien | vérifier chaque nouvelle version avant de l'installer, redémarrage de nuit (5.2), sauvegarde (5.3), tests complets à chaque installation |
-| 🥧 Partage de la place | part du disque de chaque sorte de média, qualité plus légère (4.5) |
+| 🥧 Quotas du disque | quota de place de chaque sorte de média, qualité plus légère (4.5) |
 | 🧹 Ménage du disque | aperçu et lancement à la main, interrupteur de chaque sorte (films, séries, musique), seuils et délais du ménage, films mal notés, classiques protégés, alerte disque plein (4.5) |
 | 🗄️ Plus de place | disques USB d'appoint, ordre de rangement, marge gardée libre (4.11) |
 | 📚 NAS | collection déjà rangée (lecture seule), dossier d'appoint (écriture), tout sur le NAS et place accordée au ménage, compte du NAS ; un autre compte pour le dossier d'appoint en mode Expert (4.11) |
@@ -912,7 +913,7 @@ Tableau : Rubriques de la page Réglages
 
 - **⚙️ Réglages** (carte *Réglages*) : les rubriques de tous les jours, de la famille aux modes ;
 - **🩺 Santé du navire** (carte *Bilan*) : le bilan, les gestes à la demande, l'arrêt du serveur, et les rubriques *Alertes* et *Entretien* ;
-- **🗄️ Disques** (carte *Disques*) : la place de chaque disque, et les rubriques *Partage de la place* (tableau de la place de chaque sorte), *Ménage du disque* (aperçu, lancement à la main et règles réunis), *Plus de place* et *NAS*.
+- **🗄️ Disques** (carte *Disques*) : la place de chaque disque, et les rubriques *Quotas du disque* (tableau de la place de chaque sorte), *Ménage du disque* (aperçu, lancement à la main et règles réunis), *Plus de place* et *NAS*.
 
 Les cartes pratiques de ces vues :
 
@@ -1359,7 +1360,9 @@ Ces sauvegardes contiennent toute la configuration et les mots de passe : **à n
 ### 5.4 Comptes et mots de passe
 
 - **Un seul compte d'administration partout : `admin`**, avec le même mot de passe sur tous les services. Il est affiché sur le bandeau de l'accueil (un clic le copie).
-- **Oublié ?** Pas de panique, la clé est dans la cale. En root sur le serveur (par SSH, ou clavier et écran branchés) :
+- **Oublié ?** Pas de panique, la clé est dans la cale. Deux chemins.
+- **Depuis la page de connexion** : le lien **« Mot de passe oublié ? »** mène à une page qui envoie au capitaine un **lien à usage unique**, valable 15 minutes, à ouvrir depuis la maison. Il arrive sur les téléphones abonnés aux alertes (appli ntfy, 5.5) et, si le serveur d'envoi est réglé (assistant, étape Équipage, ou page Réglages, rubrique Alertes : e-mail du capitaine, serveur SMTP, compte et « mot de passe d'application »), par e-mail. Le lien ouvert affiche le mot de passe une seule fois. Au plus un envoi toutes les 2 minutes et 5 par heure : un plaisantin de la maison ne peut pas inonder le téléphone du capitaine. ⚠️ Tous les téléphones abonnés aux alertes reçoivent le lien : n'y abonner que des personnes de confiance. Version légère (sans Authentik) : pas de lien sur la fenêtre de connexion du navigateur, ouvrir directement `http://reglages.<machine>.home/oubli`.
+- **En root sur le serveur** (par SSH, ou clavier et écran branchés) :
 
 ```bash
 arrmada-mot-de-passe              # affiche le mot de passe actuel

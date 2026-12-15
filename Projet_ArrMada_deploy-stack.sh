@@ -124,7 +124,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "SERIES_POPULAIRES_NOTE", "type": "decimal", "label": "Séries à succès : note minimum (sur 10)", "min": 0, "max": 10, "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_POPULAIRES_POPULARITE", "type": "entier", "label": "Séries à succès : popularité minimum (sur 100)", "min": 0, "max": 100, "aide": "Popularité mesurée par TVmaze. Plus haut = seulement les séries dont tout le monde parle.", "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_POPULAIRES_PAR_SEMAINE", "type": "entier", "label": "Séries à succès : nouvelles séries par semaine (au plus)", "min": 1, "max": 10, "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "SERIES_POPULAIRES_PLACE", "type": "entier", "label": "Séries à succès : place maximale", "min": 1, "max": 100000, "aide": "En % du disque des médias ou en Go, selon l'unité ci-dessous (en % : 90 au plus). Plafond propre aux séries ajoutées toutes seules, à l'intérieur de la part des séries (onglet Disques). Plafond atteint : plus de nouvelle série, et le ménage retire les moins regardées.", "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "SERIES_POPULAIRES_PLACE", "type": "entier", "label": "Séries à succès : place maximale", "min": 1, "max": 100000, "aide": "En % du disque des médias ou en Go, selon l'unité ci-dessous (en % : 90 au plus). Plafond propre aux séries ajoutées toutes seules, à l'intérieur du quota des séries (onglet Disques). Plafond atteint : plus de nouvelle série, et le ménage retire les moins regardées.", "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_POPULAIRES_PLACE_UNITE", "type": "choix", "label": "… unité", "choix": [["%", "% du disque des médias"], ["Go", "Go"]], "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_POPULAIRES_MENAGE", "type": "bool", "label": "Ménage des séries à succès", "aide": "Seulement les séries ajoutées toutes seules (jamais celles demandées). Une série jamais commencée repart au bout du délai ci-dessous ; plafond dépassé : les moins regardées partent d'abord. Une série regardée ces 14 derniers jours n'est jamais supprimée.", "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_POPULAIRES_JOURS", "type": "entier", "label": "… supprimer une série jamais commencée au bout de", "min": 7, "max": 365, "unite": "jours", "si": [{"AUTO_DOWNLOAD": ["true"], "SERIES_POPULAIRES": ["true"], "SERIES_POPULAIRES_MENAGE": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -151,9 +151,13 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "WHISPER", "type": "choix", "label": "Sous-titres écrits par le serveur (Whisper)", "choix": [["auto", "Automatique : si la machine en a les moyens (AVX2, 4 cœurs, 12 Go)"], ["true", "Toujours (très lent sur une petite machine)"], ["false", "Jamais"]], "aide": "En dernier recours, quand aucun site n'a de sous-titre : le serveur l'écrit lui-même en écoutant le film, dans la langue de ses dialogues. Long (de l'ordre de la durée du film), bridé pour ne pas gêner la lecture.", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "WHISPER_MODELE", "type": "choix", "label": "Modèle de Whisper", "choix": [["auto", "Automatique : selon la machine"], ["base", "base : rapide, approximatif"], ["small", "small : bon compromis"], ["medium", "medium : précis, 3 fois plus lent"]], "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
- {"groupe": "Alertes", "icone": "🔔", "resume": "prévenir les téléphones en cas de souci", "options": [
+ {"groupe": "Alertes", "icone": "🔔", "resume": "prévenir les téléphones en cas de souci, mot de passe oublié", "options": [
   {"cle": "ALERTES_NTFY", "type": "texte", "label": "Alertes sur les téléphones (sujet ntfy)", "motif": "^(?:(?:https?://[A-Za-z0-9.:-]+/)?[A-Za-z0-9_-]{1,64}/?)?$", "exemple": "arrmada-k7f2q9xw", "aide": "Installer l'appli ntfy (Android, iPhone) et s'abonner à ce sujet. Choisir un nom difficile à deviner : c'est la seule clé. Vide = pas d'alerte."},
-  {"cle": "ALERTES_AUTRES", "lie": "ALERTES_NTFY", "type": "secret", "label": "Autres canaux : e-mail, Telegram, Discord…", "motif": "^(?:[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}(?:\\s+[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}){0,4})?$", "exemple": "tgram://JETON_DU_BOT/ID_DU_CHAT", "aide": "Adresses Apprise séparées par des espaces, ex. mailto://moi:mot-de-passe-appli@gmail.com ou discord://ID/JETON (liste : github.com/caronc/apprise/wiki). Mêmes alertes que ntfy. Jamais réaffiché ; « remettre par défaut » pour tout retirer.", "expert": true}
+  {"cle": "ALERTES_AUTRES", "lie": "ALERTES_NTFY", "type": "secret", "label": "Autres canaux : e-mail, Telegram, Discord…", "motif": "^(?:[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}(?:\\s+[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}){0,4})?$", "exemple": "tgram://JETON_DU_BOT/ID_DU_CHAT", "aide": "Adresses Apprise séparées par des espaces, ex. mailto://moi:mot-de-passe-appli@gmail.com ou discord://ID/JETON (liste : github.com/caronc/apprise/wiki). Mêmes alertes que ntfy. Jamais réaffiché ; « remettre par défaut » pour tout retirer.", "expert": true},
+  {"cle": "CAPITAINE_EMAIL", "type": "texte", "label": "E-mail du capitaine (mot de passe oublié)", "motif": "^(?:[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,24})?$", "exemple": "capitaine@exemple.fr", "aide": "Le lien « Mot de passe oublié ? » de la page de connexion envoie un lien à usage unique (15 min, depuis la maison) aux téléphones abonnés aux alertes et, avec le serveur d'envoi ci-dessous, à cette adresse. Vide = téléphones seulement."},
+  {"cle": "SMTP_SERVEUR", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Serveur d'envoi des e-mails (SMTP)", "motif": "^(?:[A-Za-z0-9.-]{1,190}(?::[0-9]{2,5})?)?$", "exemple": "smtp.gmail.com:587", "aide": "Celui de la boîte du capitaine : smtp.gmail.com:587 (Gmail), smtp-mail.outlook.com:587 (Outlook), smtp.orange.fr:465, smtp.free.fr:587… Port 465 = SSL, sinon STARTTLS."},
+  {"cle": "SMTP_COMPTE", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Compte du serveur d'envoi", "motif": "^[^\\s\"'`$\\\\]{0,128}$", "exemple": "capitaine@gmail.com", "aide": "Le plus souvent l'adresse e-mail elle-même. Les e-mails partent de cette adresse, vers celle du capitaine."},
+  {"cle": "SMTP_MOT_DE_PASSE", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "secret", "label": "Mot de passe du serveur d'envoi", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "aide": "Gmail, Outlook, Yahoo : un « mot de passe d'application » (sécurité du compte, double authentification activée), pas le mot de passe habituel. Jamais réaffiché."}
  ]},
  {"groupe": "Entretien", "icone": "🧰", "resume": "mises à jour, redémarrage de nuit, sauvegarde, tests", "note": "Les gestes à la demande (sauvegarder maintenant, tests complets, changer de serveur VPN) sont juste au-dessus ; le ménage du disque, dans l'onglet Disques.", "options": [
   {"cle": "MAJ_SURVEILLEES", "type": "bool", "label": "Vérifier chaque nouvelle version avant de l'installer", "aide": "Mode normal : dernière version automatique. Version majeure, ports ou dossiers qui changent, « breaking change » dans les notes : l'appli passe en mode dégradé (elle garde sa version) et on décide d'un clic (Santé du navire, en haut de cette page). Décoché : tout s'installe. Une appli qui ne redémarre pas est toujours remise à sa version d'avant."},
@@ -164,23 +168,23 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "SAUVEGARDE_DISTANTE", "type": "secret", "label": "Seconde copie hors de la maison (facultatif)", "motif": "^(?:sftp:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]{0,200}|sftp://[A-Za-z0-9._-]+@[A-Za-z0-9.-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200}|rest:https://[A-Za-z0-9._~%:@-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200})?$", "exemple": "sftp://u123456@u123456.your-storagebox.de:23/arrmada", "aide": "Contre l'incendie ou le cambriolage. Dépôt restic en SFTP (Storage Box Hetzner, autre serveur : autoriser la clé donnée par arrmada-sauvegarde cle-ssh) ou rest:https://… ⚠️ Non chiffrée, comme celle de la maison : à envoyer seulement sur un espace qui t'appartient. Jamais réaffiché.", "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
   {"cle": "E2E_TESTS", "type": "bool", "label": "Tests complets à chaque installation (~5 min)", "aide": "Vérifie le VPN, un torrent, Jellyfin, Navidrome, Calibre-Web et Invidious avec de vraies œuvres libres, supprimées ensuite. À la demande : bouton « Tests complets » de la carte Santé du navire.", "expert": true}
  ]},
- {"groupe": "Partage de la place", "icone": "🥧", "resume": "part du disque de chaque sorte de média, qualité plus légère", "note": "La place prise par chaque sorte s'affiche juste en dessous, mise à jour toutes les 2 heures.", "options": [
-  {"cle": "QUOTAS_ACTIFS", "type": "bool", "label": "Partager la place entre films, séries, musique et livres", "aide": "Chaque sorte a sa part du disque. Rien n'est jamais bloqué : une sorte peut dépasser sa part tant que le disque a de la place. Quand il se remplit, le ménage retire d'abord dans celles qui dépassent."},
-  {"cle": "QUOTA_FILMS", "type": "entier", "label": "🎬 Part des films", "min": 0, "max": 100000, "aide": "En % du disque des médias (s'adapte seul à sa taille) ou en Go, selon l'unité plus bas.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
-  {"cle": "QUOTA_SERIES", "type": "entier", "label": "📺 Part des séries", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
-  {"cle": "QUOTA_MUSIQUE", "type": "entier", "label": "🎵 Part de la musique", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
-  {"cle": "QUOTA_LIVRES", "type": "entier", "label": "📖 Part des livres", "min": 0, "max": 100000, "aide": "Les livres pèsent très peu (un millier tient dans 1 à 3 Go) : jamais supprimés, leur part sert seulement d'indication.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
-  {"cle": "QUOTAS_UNITE", "type": "choix", "label": "… unité des parts", "choix": [["%", "% du disque des médias"], ["Go", "Go"]], "aide": "En % : 100 au plus en tout. Conseillé : % (films 35, séries 35, musique 13, livres 2), le reste servant de marge aux téléchargements en cours.", "si": [{"QUOTAS_ACTIFS": ["true"]}], "expert": true},
-  {"cle": "QUOTA_ECONOME", "type": "bool", "label": "Qualité plus légère à l'approche de la part", "aide": "À 90 % de sa part, ce qui n'est pas encore téléchargé arrive plus léger : films et séries en qualité DVD (720p à défaut), musique en MP3. Rien de déjà téléchargé n'est remplacé. Retour à la qualité normale sous 75 %.", "si": [{"QUOTAS_ACTIFS": ["true"], "TELECHARGEMENTS": ["true"]}]}
+ {"groupe": "Quotas du disque", "icone": "🥧", "resume": "quota de place de chaque sorte de média, qualité plus légère", "note": "La place prise par chaque sorte s'affiche juste en dessous, mise à jour toutes les 2 heures.", "options": [
+  {"cle": "QUOTAS_ACTIFS", "type": "bool", "label": "Quotas de place pour les films, les séries, la musique et les livres", "aide": "Chaque sorte a son quota de place sur le disque. Rien n'est jamais bloqué : une sorte peut dépasser son quota tant que le disque a de la place. Quand il se remplit, le ménage retire d'abord dans celles qui dépassent."},
+  {"cle": "QUOTA_FILMS", "type": "entier", "label": "🎬 Quota des films", "min": 0, "max": 100000, "aide": "En % du disque des médias (s'adapte seul à sa taille) ou en Go, selon l'unité plus bas.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
+  {"cle": "QUOTA_SERIES", "type": "entier", "label": "📺 Quota des séries", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
+  {"cle": "QUOTA_MUSIQUE", "type": "entier", "label": "🎵 Quota de la musique", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
+  {"cle": "QUOTA_LIVRES", "type": "entier", "label": "📖 Quota des livres", "min": 0, "max": 100000, "aide": "Les livres pèsent très peu (un millier tient dans 1 à 3 Go) : jamais supprimés, leur quota sert seulement d'indication.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
+  {"cle": "QUOTAS_UNITE", "type": "choix", "label": "… unité des quotas", "choix": [["%", "% du disque des médias"], ["Go", "Go"]], "aide": "En % : 100 au plus en tout. Conseillé : % (films 35, séries 35, musique 13, livres 2), le reste servant de marge aux téléchargements en cours.", "si": [{"QUOTAS_ACTIFS": ["true"]}], "expert": true},
+  {"cle": "QUOTA_ECONOME", "type": "bool", "label": "Qualité plus légère à l'approche du quota", "aide": "À 90 % de son quota, ce qui n'est pas encore téléchargé arrive plus léger : films et séries en qualité DVD (720p à défaut), musique en MP3. Rien de déjà téléchargé n'est remplacé. Retour à la qualité normale sous 75 %.", "si": [{"QUOTAS_ACTIFS": ["true"], "TELECHARGEMENTS": ["true"]}]}
  ]},
  {"groupe": "Ménage du disque", "icone": "🧹", "resume": "aperçu de ce qui partirait, lancement à la main, règles du ménage automatique par sorte", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
   {"cle": "CLEANUP_ENABLED", "type": "bool", "label": "Ménage automatique quand le disque se remplit", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "CLEANUP_DRY_RUN", "type": "bool", "label": "Mode essai (rien n'est supprimé : la liste s'affiche en haut de cette rubrique)", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CLEANUP_THRESHOLD_PERCENT", "type": "entier", "label": "Commencer le ménage au-delà de", "min": 50, "max": 98, "unite": "%", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CLEANUP_TARGET_PERCENT", "type": "entier", "label": "Arrêter une fois redescendu sous", "min": 30, "max": 95, "unite": "%", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "QUOTA_MENAGE_FILMS", "type": "bool", "label": "Ménage des films au-delà de leur part", "aide": "Disque plein : les films ne sont supprimés que s'ils dépassent leur part (règles ci-dessus). Désactivé : le ménage ne touche aux films qu'en cas de disque critique.", "si": [{"QUOTAS_ACTIFS": ["true"], "CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
-  {"cle": "QUOTA_MENAGE_SERIES", "type": "bool", "label": "Ménage des séries au-delà de leur part", "aide": "Disque plein : séries jamais commencées (après le délai des films jamais regardés), puis saisons entièrement vues depuis un mois, les plus anciennes d'abord. La saison n'est plus surveillée : elle ne revient pas toute seule. Étiquette « classique » dans Sonarr : jamais touchée.", "si": [{"QUOTAS_ACTIFS": ["true"], "CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
-  {"cle": "QUOTA_MENAGE_MUSIQUE", "type": "bool", "label": "Ménage de la musique au-delà de sa part", "aide": "Disque plein : albums jamais écoutés dans Navidrome (aucun profil), arrivés depuis plus de 90 jours, jamais ceux des artistes suivis. L'album n'est plus surveillé dans Lidarr.", "si": [{"QUOTAS_ACTIFS": ["true"], "CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
+  {"cle": "QUOTA_MENAGE_FILMS", "type": "bool", "label": "Ménage des films au-delà de leur quota", "aide": "Disque plein : les films ne sont supprimés que s'ils dépassent leur quota (règles ci-dessus). Désactivé : le ménage ne touche aux films qu'en cas de disque critique.", "si": [{"QUOTAS_ACTIFS": ["true"], "CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
+  {"cle": "QUOTA_MENAGE_SERIES", "type": "bool", "label": "Ménage des séries au-delà de leur quota", "aide": "Disque plein : séries jamais commencées (après le délai des films jamais regardés), puis saisons entièrement vues depuis un mois, les plus anciennes d'abord. La saison n'est plus surveillée : elle ne revient pas toute seule. Étiquette « classique » dans Sonarr : jamais touchée.", "si": [{"QUOTAS_ACTIFS": ["true"], "CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
+  {"cle": "QUOTA_MENAGE_MUSIQUE", "type": "bool", "label": "Ménage de la musique au-delà de son quota", "aide": "Disque plein : albums jamais écoutés dans Navidrome (aucun profil), arrivés depuis plus de 90 jours, jamais ceux des artistes suivis. L'album n'est plus surveillé dans Lidarr.", "si": [{"QUOTAS_ACTIFS": ["true"], "CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "CLEANUP_UNWATCHED_ENABLED", "type": "bool", "label": "Supprimer les films jamais regardés", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "CLEANUP_UNWATCHED_DAYS", "type": "entier", "label": "… au bout de", "min": 14, "max": 3650, "unite": "jours", "si": [{"CLEANUP_ENABLED": ["true"], "CLEANUP_UNWATCHED_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CLEANUP_BAD_ENABLED", "type": "bool", "label": "Supprimer les films mal notés jamais vus", "aide": "Indépendant de la place : un film mal noté que personne n'a regardé part au bout du délai ci-dessous.", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
@@ -281,9 +285,9 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "Musique": {"groupe": "Music", "resume": "followed artists, quality, discoveries"},
   "Livres": {"groupe": "Books", "resume": "authors followed in Bindery"},
   "Sous-titres": {"groupe": "Subtitles", "resume": "deaf and hard-of-hearing mode"},
-  "Alertes": {"groupe": "Alerts", "resume": "notify phones when something goes wrong"},
+  "Alertes": {"groupe": "Alerts", "resume": "notify phones when something goes wrong, forgotten password"},
   "Entretien": {"groupe": "Maintenance", "resume": "updates, night-time restart, backup, tests", "note": "On-demand actions (back up now, full tests, change VPN server) are just above; the disk clean-up, in the Disks tab."},
-  "Partage de la place": {"groupe": "Sharing the space", "resume": "each kind of media's share of the disk, lighter quality", "note": "The space taken by each kind is shown just below, updated every 2 hours."},
+  "Quotas du disque": {"groupe": "Disk quotas", "resume": "each kind of media's disk quota, lighter quality", "note": "The space taken by each kind is shown just below, updated every 2 hours."},
   "Ménage du disque": {"groupe": "Disk clean-up", "resume": "preview of what would go, run by hand, automatic clean-up rules by kind"},
   "Plus de place": {"groupe": "More space", "resume": "other internal disks, extra USB disks (the NAS: NAS section)", "note": "Extra room for new downloads, added to the server's own. The extra folder on a NAS is set in the NAS section, just below."},
   "NAS": {"groupe": "NAS", "resume": "collection already stored (read-only), extra folder (writable), account", "note": "Collection: to see in the apps movies, shows and music ALREADY stored on the NAS; nothing there is ever changed or deleted. Extra folder: a dedicated folder where new downloads go, on top of the server's disk."},
@@ -313,16 +317,16 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "WEATHER_CITY": {"label": "Weather city (home page)", "aide": "Empty = no weather."},
   "HOMER_LOGO": {"label": "Home page logo", "aide": "The logo at the top left of the home page. The tab and app icon stays the still logo.", "choix": {"anime": "🏴‍☠️ The flag waves in the wind (recommended)", "fixe": "Still logo: the cassette and crossbones", "anime-svg": "The flag waves, vector version: sharper when large, but CPU-hungry (avoid on an old PC or a TV)"}},
   "AUTO_DOWNLOAD": {"label": "Automatic downloads", "aide": "Popular movies of the moment, discographies of followed artists and books by followed authors. Off: only what is requested in Seerr arrives."},
-  "QUOTAS_ACTIFS": {"label": "Share the space between movies, TV shows, music and books", "aide": "Each kind has its share of the disk. Nothing is ever blocked: a kind may go over its share while the disk has room. When it fills up, the clean-up removes from the kinds that are over first."},
-  "QUOTA_FILMS": {"label": "🎬 Movies' share", "aide": "In % of the media disk (adapts to its size by itself) or in GB, depending on the unit below."},
-  "QUOTA_SERIES": {"label": "📺 TV shows' share"},
-  "QUOTA_MUSIQUE": {"label": "🎵 Music's share"},
-  "QUOTA_LIVRES": {"label": "📖 Books' share", "aide": "Books weigh very little (a thousand fit in 1 to 3 GB): never deleted, their share is only a guide."},
-  "QUOTAS_UNITE": {"label": "… unit of the shares", "aide": "In %: 100 at most in total. Advised: % (movies 35, TV shows 35, music 13, books 2), the rest being a margin for downloads in progress.", "choix": {"%": "% of the media disk", "Go": "GB"}},
-  "QUOTA_ECONOME": {"label": "Lighter quality when nearing the share", "aide": "At 90% of its share, what is not downloaded yet arrives lighter: movies and TV shows in DVD quality (720p if not found), music in MP3. Nothing already downloaded is replaced. Back to normal quality under 75%."},
-  "QUOTA_MENAGE_FILMS": {"label": "Clean up movies over their share", "aide": "Disk full: movies are deleted only if they are over their share (rules above). Off: the clean-up touches movies only when the disk is critical."},
-  "QUOTA_MENAGE_SERIES": {"label": "Clean up TV shows over their share", "aide": "Disk full: shows never started (after the delay for never-watched movies), then seasons fully watched over a month ago, oldest first. The season is no longer monitored: it does not come back on its own. « classique » tag in Sonarr: never touched."},
-  "QUOTA_MENAGE_MUSIQUE": {"label": "Clean up music over its share", "aide": "Disk full: albums never played in Navidrome (no profile), arrived over 90 days ago, never those of followed artists. The album is no longer monitored in Lidarr."},
+  "QUOTAS_ACTIFS": {"label": "Disk quotas for movies, TV shows, music and books", "aide": "Each kind has its own disk quota. Nothing is ever blocked: a kind may go over its quota while the disk has room. When it fills up, the clean-up removes from the kinds that are over first."},
+  "QUOTA_FILMS": {"label": "🎬 Movies' quota", "aide": "In % of the media disk (adapts to its size by itself) or in GB, depending on the unit below."},
+  "QUOTA_SERIES": {"label": "📺 TV shows' quota"},
+  "QUOTA_MUSIQUE": {"label": "🎵 Music's quota"},
+  "QUOTA_LIVRES": {"label": "📖 Books' quota", "aide": "Books weigh very little (a thousand fit in 1 to 3 GB): never deleted, their quota is only a guide."},
+  "QUOTAS_UNITE": {"label": "… unit of the quotas", "aide": "In %: 100 at most in total. Advised: % (movies 35, TV shows 35, music 13, books 2), the rest being a margin for downloads in progress.", "choix": {"%": "% of the media disk", "Go": "GB"}},
+  "QUOTA_ECONOME": {"label": "Lighter quality when nearing the quota", "aide": "At 90% of its quota, what is not downloaded yet arrives lighter: movies and TV shows in DVD quality (720p if not found), music in MP3. Nothing already downloaded is replaced. Back to normal quality under 75%."},
+  "QUOTA_MENAGE_FILMS": {"label": "Clean up movies over their quota", "aide": "Disk full: movies are deleted only if they are over their quota (rules above). Off: the clean-up touches movies only when the disk is critical."},
+  "QUOTA_MENAGE_SERIES": {"label": "Clean up TV shows over their quota", "aide": "Disk full: shows never started (after the delay for never-watched movies), then seasons fully watched over a month ago, oldest first. The season is no longer monitored: it does not come back on its own. « classique » tag in Sonarr: never touched."},
+  "QUOTA_MENAGE_MUSIQUE": {"label": "Clean up music over its quota", "aide": "Disk full: albums never played in Navidrome (no profile), arrived over 90 days ago, never those of followed artists. The album is no longer monitored in Lidarr."},
   "QUALITY_ALLOW_1080P": {"label": "Download quality", "aide": "Never 4K nor camera recordings from theatres. DVD quality is enough on an average TV, a tablet or a phone.", "choix": {"sd": "DVD quality, 480p-576p (~0.7-1.5 GB per movie; 720p if not found)", "false": "720p (~1.5-4 GB per movie; 1080p if not found)", "true": "Up to 1080p (~4-10 GB per movie)", "auto": "1080p if the disk is 1 TB or more"}},
   "VF_ONLY": {"label": "Dubbed versions only", "aide": "In the presets language: GERMAN, CASTELLANO, ITA, DUBLADO, MULTi… (VFF, TRUEFRENCH in French); original audio with subtitles only (VOSTFR, VOSE, SUBBED…) is refused."},
   "QUALITE_SECOURS_1080P": {"label": "1080p if not found in the chosen quality", "aide": "Last resort (~4-10 GB per movie), later replaced by the chosen quality if it comes out. Off: wait, even if nothing is ever downloaded."},
@@ -358,6 +362,10 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "WHISPER": {"label": "Subtitles written by the server (Whisper)", "aide": "As a last resort, when no website has a subtitle: the server writes it itself by listening to the movie, in the language of its dialogue. Slow (about as long as the movie), throttled so playback is not disturbed.", "choix": {"auto": "Automatic: if the machine can handle it (AVX2, 4 cores, 12 GB)", "true": "Always (very slow on a small machine)", "false": "Never"}},
   "WHISPER_MODELE": {"label": "Whisper model", "choix": {"auto": "Automatic: depending on the machine", "base": "base: fast, rough", "small": "small: good balance", "medium": "medium: accurate, 3 times slower"}},
   "ALERTES_NTFY": {"label": "Alerts on phones (ntfy topic)", "aide": "Install the ntfy app (Android, iPhone) and subscribe to this topic. Pick a name that is hard to guess: it is the only key. Empty = no alerts."},
+  "CAPITAINE_EMAIL": {"label": "Captain's e-mail (forgotten password)", "aide": "The login page's « Forgot password? » link sends a one-time link (15 min, from home) to the phones subscribed to the alerts and, with the sending server below, to this address. Empty = phones only."},
+  "SMTP_SERVEUR": {"label": "Outgoing mail server (SMTP)", "aide": "The one of the captain's mailbox: smtp.gmail.com:587 (Gmail), smtp-mail.outlook.com:587 (Outlook)… Port 465 = SSL, otherwise STARTTLS."},
+  "SMTP_COMPTE": {"label": "Outgoing mail server account", "aide": "Usually the e-mail address itself. E-mails are sent from this address to the captain's."},
+  "SMTP_MOT_DE_PASSE": {"label": "Outgoing mail server password", "aide": "Gmail, Outlook, Yahoo: an « app password » (account security, two-step verification on), not the usual password. Never shown again."},
   "ALERTES_AUTRES": {"label": "Other channels: e-mail, Telegram, Discord…", "aide": "Apprise addresses separated by spaces, e.g. mailto://me:app-password@gmail.com or discord://ID/TOKEN (list: github.com/caronc/apprise/wiki). Same alerts as ntfy. Never shown again; « reset to default » removes them all."},
   "MAJ_SURVEILLEES": {"label": "Check every new version before installing it", "aide": "Normal mode: latest version, automatically. Major version, changed ports or folders, « breaking change » in the notes: the app goes into degraded mode (it keeps its version) and you decide in one click (Ship's health, at the top of this page). Unticked: everything installs. An app that does not restart is always rolled back to its previous version."},
   "REDEMARRAGE_AUTO": {"label": "Restart at night when a system fix requires it", "aide": "Debian fixes install on their own every morning; kernel fixes only apply after a restart. It happens the following night (3 minutes of downtime), never during a movie nor during an installation."},
@@ -847,6 +855,14 @@ ALERTES_NTFY="${ALERTES_NTFY-}"
 # discord://ID_WEBHOOK/JETON_WEBHOOK · gotify://serveur/JETON · pover://CLE_UTILISATEUR@JETON (Pushover) ·
 # json://serveur/chemin (webhook). Liste complète : https://github.com/caronc/apprise/wiki. Vide = ntfy seul.
 ALERTES_AUTRES="${ALERTES_AUTRES-}"
+# Mot de passe d'administration oublié : le lien « Mot de passe oublié ? » de la page de connexion envoie un lien à usage
+# unique (15 min, réseau de la maison) aux téléphones abonnés aux alertes ci-dessus et, si tout est rempli ci-dessous,
+# par e-mail au capitaine. Serveur d'envoi (SMTP) : celui de sa boîte, ex. smtp.gmail.com:587 avec un « mot de passe
+# d'application » (Gmail, Outlook…), port 465 = SSL, sinon STARTTLS. Vide = pas d'e-mail.
+CAPITAINE_EMAIL="${CAPITAINE_EMAIL-}"
+SMTP_SERVEUR="${SMTP_SERVEUR-}"
+SMTP_COMPTE="${SMTP_COMPTE-}"
+SMTP_MOT_DE_PASSE="${SMTP_MOT_DE_PASSE-}"
 # Mises à jour du dimanche SURVEILLÉES. Mode normal : « dernière version automatique ». Avant d'installer la nouvelle
 # version d'une appli, le serveur la compare à celle en service (version majeure, ports, dossiers de données, compte
 # utilisateur de l'image, « breaking change » dans les notes de version). Au moindre doute, l'appli passe en MODE
@@ -881,14 +897,14 @@ CLEANUP_BAD_MAX_AGE_DAYS="${CLEANUP_BAD_MAX_AGE_DAYS:-21}"        # "quelques se
 # Purge des films jamais regardés depuis longtemps (par aucun profil Jellyfin).
 CLEANUP_UNWATCHED_ENABLED="${CLEANUP_UNWATCHED_ENABLED:-true}"
 CLEANUP_UNWATCHED_DAYS="${CLEANUP_UNWATCHED_DAYS:-90}"
-# Partage de la place (QUOTAS_ACTIFS) : chaque sorte de média a sa part du disque des médias (tout sur le NAS : de la
-# place accordée), en % (s'adapte seul à la taille du disque) ou en Go (QUOTAS_UNITE). Parts souples, jamais bloquantes :
-#   - à 90 % de sa part, une sorte passe en qualité plus légère pour ce qui n'est pas encore téléchargé (QUOTA_ECONOME :
+# Quotas du disque (QUOTAS_ACTIFS) : chaque sorte de média a son quota sur le disque des médias (tout sur le NAS : de la
+# place accordée), en % (s'adapte seul à la taille du disque) ou en Go (QUOTAS_UNITE). Quotas souples, jamais bloquants :
+#   - à 90 % de son quota, une sorte passe en qualité plus légère pour ce qui n'est pas encore téléchargé (QUOTA_ECONOME :
 #     films et séries en qualité DVD, profil « ArrMada Économe » ; musique en MP3) ; retour à la normale sous 75 % ;
 #   - quand le disque dépasse CLEANUP_THRESHOLD_PERCENT, le ménage retire d'abord dans les sortes qui dépassent leur
 #     part (QUOTA_MENAGE_*) : séries jamais commencées puis saisons entièrement vues, albums jamais écoutés d'artistes non
-#     suivis, films selon les règles du ménage. Une sorte sous sa part n'est jamais touchée (sauf disque critique).
-#   Les livres pèsent trop peu pour être supprimés : leur part ne sert qu'à l'affichage (carte Disques).
+#     suivis, films selon les règles du ménage. Une sorte sous son quota n'est jamais touchée (sauf disque critique).
+#   Les livres pèsent trop peu pour être supprimés : leur quota ne sert qu'à l'affichage (carte Disques).
 # Défauts : films 35 %, séries 35 % (une série complète pèse vite 40-60 Go), musique 13 % (~300-400 Mo par album FLAC),
 # livres 2 % = 85 %, le seuil du ménage. Le reste : téléchargements en
 # cours, œuvres libres, marge. Script : scripts/quotas.py (lancé par le ménage, toutes les 2 h ; « quotas.py etat »).
@@ -1848,7 +1864,7 @@ OPTS = {o["cle"]: o for g in SCHEMA for o in g["options"]}
 # Réglages que l'assistant peut écrire (les autres restent à la page Réglages) ; obligatoires : sans eux, pas de VPN
 CLES = ["LANGUE", "VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD", "JELLYFIN_PROFILES", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN",
         "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "PLEX", "AIRSONIC",
-        "ALERTES_NTFY", "AUTO_DOWNLOAD", "BLOCKBUSTERS_ENABLED", "BLOCKBUSTERS_MIN_VOTES", "BLOCKBUSTERS_MIN_RATING",
+        "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_SERVEUR", "SMTP_COMPTE", "SMTP_MOT_DE_PASSE", "AUTO_DOWNLOAD", "BLOCKBUSTERS_ENABLED", "BLOCKBUSTERS_MIN_VOTES", "BLOCKBUSTERS_MIN_RATING",
         "LIDARR_ARTISTS", "BINDERY_AUTEURS", "DEMO_MODE", "CATALOGUE_LIBRE", "TELECHARGEMENTS", "LIGHT_MODE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]
 REQUIS = ["VPN_USER", "VPN_PASSWORD"]
 # Reprise d'un navire existant (facultatif) : sauvegardes trouvées sur les disques USB (import.json, écrit par le script)
@@ -2247,7 +2263,7 @@ const ETAPES = [
      <ul class="liste"><li>🎬 <b>Jellyfin</b> : regarder les films et les séries ;</li>
      <li>🎵 <b>Navidrome</b> : écouter la musique${vals.TELECHARGEMENTS === "true" ? " ;</li>\n     <li>🙋 <b>Seerr</b> : demander un film ou une série qui manque, il arrive tout seul.</li>" : ".</li>"}</ul>
      Deux façons d'y entrer, à garder ensemble ou séparément :</div>`,
-   cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY", "PLEX", "AIRSONIC"]},
+   cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_SERVEUR", "SMTP_COMPTE", "SMTP_MOT_DE_PASSE", "PLEX", "AIRSONIC"]},
   {id: "cargaison", icone: "🎬", titre: "La cargaison",
    sous: "Ce qui arrive tout seul dans les cales, et l'accès depuis l'extérieur.",
    cles: ["LIGHT_MODE", "DEMO_MODE", "AUTO_DOWNLOAD", "@FILMS", "LIDARR_ARTISTS", "BINDERY_AUTEURS", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]},
@@ -2723,8 +2739,8 @@ function attendre() {
 ASSISTANT_HTML_EOF
   # Valeurs proposées : celles du script (ou déjà enregistrées) ; un secret n'est jamais renvoyé, seulement « déjà là »
   for k in LANGUE VPN_PROVIDER VPN_USER VPN_PASSWORD JELLYFIN_PROFILES FAMILLE_MEMBRES SOURDS_MALENTENDANTS SOURDS_PROFILS_JELLYFIN \
-           OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY PLEX AIRSONIC \
-           AUTO_DOWNLOAD BLOCKBUSTERS_ENABLED BLOCKBUSTERS_MIN_VOTES BLOCKBUSTERS_MIN_RATING LIDARR_ARTISTS BINDERY_AUTEURS \
+           OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY CAPITAINE_EMAIL SMTP_SERVEUR \
+           SMTP_COMPTE SMTP_MOT_DE_PASSE PLEX AIRSONIC AUTO_DOWNLOAD BLOCKBUSTERS_ENABLED BLOCKBUSTERS_MIN_VOTES BLOCKBUSTERS_MIN_RATING LIDARR_ARTISTS BINDERY_AUTEURS \
            DEMO_MODE CATALOGUE_LIBRE TELECHARGEMENTS LIGHT_MODE TAILSCALE_ENABLED TAILSCALE_AUTHKEY; do
     v=${!k-}; [[ "$v" == CHANGEME ]] && v=""
     [[ "$k" == LANGUE && -z "${REGLAGES_SOURCE[LANGUE]:-}" ]] && v="?${v}"   # jamais choisie : suivre le navigateur
@@ -3448,7 +3464,7 @@ fi
 cat > "${BASE_DIR}/appareils/app/app.py" <<'APPWEB_EOF'
 # Interface web de la commande « appareils » (Projet_ArrMada_deploy-stack.sh). Aucun droit sur la machine : elle lit etat.json et
 # dépose des demandes que le serveur revérifie avant de toucher au pare-feu (appareils traiter, déclenché par systemd).
-import json, os, re, secrets, signal, sys, time
+import hashlib, html, json, os, re, secrets, signal, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DATA = "/data"
@@ -3485,6 +3501,86 @@ def lire(chemin, defaut):
 ACTIONS = {"autorise", "bloque", "nommer", "oublier"}
 
 
+# ============ Mot de passe oublié (reglages.<domaine>/oubli) : SANS Authentik, par définition ============
+# La page de connexion (lien « Mot de passe oublié ? » d'Authentik) mène ici. Un bouton dépose une demande ; l'hôte
+# (arrmada-mot-de-passe lien, root) limite les envois, tire un jeton et envoie le lien aux téléphones abonnés aux
+# alertes et par e-mail au capitaine. Le jeton n'est rangé ici que sous forme d'empreinte (SHA-256), avec le mot de
+# passe, pour 15 minutes et une seule ouverture. Traefik ne laisse passer que /oubli sans Authentik.
+OUBLI = os.path.join(REGL, "oubli")
+JETON = re.compile(r"^/oubli/([A-Za-z0-9_-]{43})$")
+OUBLI_TXT = {
+    "fr": {"titre": "Mot de passe oublié", "intro": "Le mot de passe d'administration (compte <b>admin</b>) est le même partout. "
+           "Le bouton ci-dessous envoie au capitaine un lien à usage unique, valable 15 minutes, à ouvrir depuis la maison : "
+           "sur les téléphones abonnés aux alertes (appli ntfy) et, s'il est réglé, par e-mail.",
+           "bouton": "Envoyer le lien au capitaine", "envoi": "Envoi en cours…", "lent": "Pas de réponse du serveur : réessayer dans une minute.",
+           "ssh": "Autre chemin, en root sur le serveur (SSH, ou clavier et écran) : <code>arrmada-mot-de-passe</code>",
+           "retour": "Retour à la connexion", "mdp": "Le mot de passe d'administration", "ident": "Identifiant",
+           "copier": "Copier", "copie": "Copié ✓", "unique": "Ce lien ne sert qu'une fois : noter le mot de passe maintenant (un gestionnaire de mots de passe fait très bien l'affaire).",
+           "changer": "Pour en changer : en root sur le serveur, <code>arrmada-mot-de-passe changer</code> (ou <code>inventer</code>).",
+           "perime": "Ce lien a déjà servi ou a expiré (15 minutes). En demander un nouveau :", "nouveau": "Nouveau lien"},
+    "en": {"titre": "Forgotten password", "intro": "The administration password (<b>admin</b> account) is the same everywhere. "
+           "The button below sends the captain a one-time link, valid for 15 minutes, to open from home: "
+           "on the phones subscribed to the alerts (ntfy app) and, if set up, by e-mail.",
+           "bouton": "Send the link to the captain", "envoi": "Sending…", "lent": "No answer from the server: try again in a minute.",
+           "ssh": "Another way, as root on the server (SSH, or keyboard and screen): <code>arrmada-mot-de-passe</code>",
+           "retour": "Back to the login page", "mdp": "The administration password", "ident": "User name",
+           "copier": "Copy", "copie": "Copied ✓", "unique": "This link only works once: write the password down now (a password manager does the job nicely).",
+           "changer": "To change it: as root on the server, <code>arrmada-mot-de-passe changer</code> (or <code>inventer</code> to have one made up).",
+           "perime": "This link has already been used or has expired (15 minutes). Ask for a new one:", "nouveau": "New link"},
+}
+OUBLI_CSS = ("body{font:16px/1.5 system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}"
+             "main{max-width:520px;margin:20px;padding:26px 28px;background:#1e293b;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.4)}"
+             "h1{font-size:1.4em;margin:0 0 12px}button,a.b{font:inherit;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}"
+             "button:disabled{opacity:.6}#msg{margin:14px 0 0;min-height:1.5em}.mdp{font:600 1.25em ui-monospace,monospace;background:#0f172a;padding:10px 12px;border-radius:8px;word-break:break-all;margin:6px 0 10px}"
+             "small,.note{color:#94a3b8;font-size:.9em}code{background:#0f172a;padding:1px 5px;border-radius:4px}a{color:#93c5fd}")
+
+
+def oubli_langue(h):
+    c = h.get("Cookie", "")
+    m = re.search(r"arrmada_lang=([a-zA-Z-]+)", c)
+    lang = (m.group(1) if m else h.get("Accept-Language", "fr")).lower()
+    return "fr" if lang.startswith("fr") else "en"
+
+
+def oubli_page(lang, corps):
+    t = OUBLI_TXT[lang]
+    return (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">'
+            f'<title>{t["titre"]}</title><style>{OUBLI_CSS}</style></head><body><main><h1>🔑 {t["titre"]}</h1>{corps}</main></body></html>').encode()
+
+
+def oubli_accueil(lang):
+    t = OUBLI_TXT[lang]
+    js = ("const b=document.getElementById('b'),m=document.getElementById('msg');"
+          "b.onclick=async()=>{b.disabled=true;m.textContent=" + json.dumps(t["envoi"]) + ";const t0=Date.now()/1000-2;"
+          "try{await fetch('/oubli/demande',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'oubli'},body:'{}'});}catch(e){}"
+          "for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,1000));"
+          "try{const e=await (await fetch('/oubli/etat',{cache:'no-store'})).json();if(e.maj>=t0&&e.message){m.textContent=e.message;b.disabled=false;return;}}catch(e){}}"
+          "m.textContent=" + json.dumps(t["lent"]) + ";b.disabled=false;};")
+    return oubli_page(lang, f'<p>{t["intro"]}</p><button id="b">{t["bouton"]}</button><p id="msg" role="status"></p>'
+                            f'<p class="note">{t["ssh"]}</p><p><a href="/">{t["retour"]}</a></p><script>{js}</script>')
+
+
+def oubli_jeton(lang, jeton):
+    t = OUBLI_TXT[lang]
+    f = os.path.join(OUBLI, "jetons", hashlib.sha256(jeton.encode()).hexdigest() + ".json")
+    try:
+        d = json.load(open(f, encoding="utf-8"))
+        os.remove(f)   # une seule ouverture
+        ok = d.get("expire", 0) >= time.time() and d.get("mdp")
+    except (OSError, ValueError, AttributeError):
+        ok = False
+    if not ok:
+        return oubli_page(lang, f'<p>{t["perime"]}</p><p><a class="b" href="/oubli">{t["nouveau"]}</a></p>')
+    mdp = html.escape(d["mdp"])
+    js = ("document.getElementById('c').onclick=async e=>{const v=document.getElementById('v').textContent;"
+          "try{await navigator.clipboard.writeText(v);}catch(x){const r=document.createRange();r.selectNodeContents(document.getElementById('v'));"
+          "const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');}e.target.textContent=" + json.dumps(t["copie"]) + ";};")
+    return oubli_page(lang, f'<p>{t["ident"]} : <b>admin</b></p><p>{t["mdp"]} :</p><div class="mdp" id="v">{mdp}</div>'
+                            f'<button id="c">{t["copier"]}</button><p class="note">{t["unique"]}</p><p class="note">{t["changer"]}</p>'
+                            f'<p><a href="/">{t["retour"]}</a></p><script>{js}</script>')
+
+
 class H(BaseHTTPRequestHandler):
     server_version = "appareils"
 
@@ -3516,6 +3612,14 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, b"ok", "text/plain")
         if self.path in ICONES:   # icône d'onglet : rien de sensible, en cache 1 jour (sinon 8 requêtes par seconde)
             return self.send(200, ICONES[self.path], "image/svg+xml", "public, max-age=86400")
+        if self.reglages() and (self.path == "/oubli" or self.path.startswith("/oubli/")):   # mot de passe oublié : sans Authentik
+            lang = oubli_langue(self.headers)
+            if self.path == "/oubli":
+                return self.send(200, oubli_accueil(lang), "text/html; charset=utf-8")
+            if self.path == "/oubli/etat":
+                return self.send(200, lire(os.path.join(REGL, "oubli.json"), {"maj": 0, "message": ""}))
+            m = JETON.match(self.path)
+            return self.send(200, oubli_jeton(lang, m.group(1)), "text/html; charset=utf-8") if m else self.send(404, {"erreur": "introuvable"})
         if not self.admin():
             return self.send(403, "Réservé aux administrateurs (groupe « authentik Admins », ex. le compte admin).".encode(), "text/plain; charset=utf-8")
         if self.reglages():
@@ -3556,6 +3660,15 @@ class H(BaseHTTPRequestHandler):
         self.send(404, {"erreur": "introuvable"})
 
     def do_POST(self):
+        if self.reglages() and self.path == "/oubli/demande":   # mot de passe oublié : sans Authentik, l'hôte limite les envois
+            if self.headers.get("X-Requested-With") != "oubli" or not self.headers.get("Content-Type", "").startswith("application/json"):
+                return self.send(403, {"erreur": "refusé"})
+            os.makedirs(OUBLI, exist_ok=True)
+            tmp = os.path.join(OUBLI, secrets.token_hex(8))
+            with open(tmp + ".tmp", "w", encoding="utf-8") as f:
+                f.write("lien\n")
+            os.replace(tmp + ".tmp", tmp + ".req")
+            return self.send(202, {"ok": True})
         # En-tête maison + JSON : un autre site ne peut pas déclencher d'action avec la session de l'admin (CSRF).
         if not self.admin() or self.headers.get("X-Requested-With") != ("reglages" if self.reglages() else "appareils") \
                 or not self.headers.get("Content-Type", "").startswith("application/json"):
@@ -4057,9 +4170,9 @@ details.grp>summary .nav{font-size:12px;color:var(--mut);white-space:nowrap;bord
 /* Rubriques réparties : Alertes et Entretien avec la santé du navire ; Ménage, Plus de place et NAS avec les disques */
 body.vue-sante .intro,body.vue-sante #disques,body.vue-disques .intro,body.vue-disques #sante,body.vue-disques #serveur,
 body.vue-reglages #sante,body.vue-reglages #disques,body.vue-reglages #serveur,
-body.vue-reglages #groupes .grp:is([data-groupe="Alertes"],[data-groupe="Entretien"],[data-groupe="Partage de la place"],[data-groupe="Ménage du disque"],[data-groupe="Plus de place"],[data-groupe="NAS"]),
+body.vue-reglages #groupes .grp:is([data-groupe="Alertes"],[data-groupe="Entretien"],[data-groupe="Quotas du disque"],[data-groupe="Ménage du disque"],[data-groupe="Plus de place"],[data-groupe="NAS"]),
 body.vue-sante #groupes .grp:not([data-groupe="Alertes"],[data-groupe="Entretien"]),
-body.vue-disques #groupes .grp:not([data-groupe="Partage de la place"],[data-groupe="Ménage du disque"],[data-groupe="Plus de place"],[data-groupe="NAS"]){display:none!important}
+body.vue-disques #groupes .grp:not([data-groupe="Quotas du disque"],[data-groupe="Ménage du disque"],[data-groupe="Plus de place"],[data-groupe="NAS"]){display:none!important}
 .menage-act{padding:4px 0 8px;border-bottom:1px solid var(--line)}
 .quotas-act{padding:4px 0 8px;border-bottom:1px solid var(--line)}
 .quotas-act table{border-collapse:collapse;width:100%;margin:6px 0}
@@ -4261,7 +4374,7 @@ function controle(o, cur) {
   return el("span", {}, i, o.unite ? el("span", {class: "unite"}, o.unite) : null);
 }
 
-const ouverts = new Set(["Partage de la place", "Ménage du disque"]);   // ouverts d'emblée (vue Disques)
+const ouverts = new Set(["Quotas du disque", "Ménage du disque"]);   // ouverts d'emblée (vue Disques)
 function valeur(cle) {
   if (cle in modifs) return modifs[cle];
   const c = data.valeurs[cle] || {};
@@ -4592,7 +4705,7 @@ function rendreGestes() {
 // Rubrique « Ménage du disque » (vue Disques) : en tête, l'aperçu (ce qui partirait, place gagnée) et le lancement à la
 // main ; en dessous, les règles. Remplie à chaque rafraîchissement de la page.
 function rendreQuotas() {
-  const grp = document.querySelector('details.grp[data-groupe="Partage de la place"]');
+  const grp = document.querySelector('details.grp[data-groupe="Quotas du disque"]');
   if (!grp || !data) return;
   let box = grp.querySelector(".quotas-act");
   if (!box) { box = el("div", {class: "quotas-act"}); const n = grp.querySelector(".note") || grp.querySelector("summary"); n.after(box); }
@@ -4602,14 +4715,14 @@ function rendreQuotas() {
   const lignes = Object.keys(noms).filter(k => types[k]).map(k => {
     const x = types[k], r = x.quota > 0 && x.octets != null ? x.octets / x.quota : 0;
     const cls = r > 1 ? "ko" : r >= .9 ? "att" : "";
-    const etat = x.octets == null ? L("inconnu", "unknown") : r > 1 ? L("au-delà de sa part", "over its share") : r >= .9 ? L("proche de sa part", "near its share") : L("dans sa part", "within its share");
+    const etat = x.octets == null ? L("inconnu", "unknown") : r > 1 ? L("au-delà de son quota", "over its quota") : r >= .9 ? L("proche de son quota", "near its quota") : L("dans son quota", "within its quota");
     return el("tr", {}, el("td", {}, noms[k]), el("td", {}, x.octets == null ? "?" : go(x.octets)), el("td", {}, `${go(x.quota)} (${x.part} ${q.unite === "Go" ? L("Go", "GB") : "%"})`),
       el("td", {}, el("div", {class: "barre"}, el("i", {class: cls, style: `width:${Math.min(100, Math.round(r * 100))}%`}))),
       el("td", {}, etat + (x.econome ? L(" · qualité légère", " · lighter quality") : "")));
   });
   box.replaceChildren(el("div", {class: "det"}, el("b", {}, L("Place de chaque sorte", "Space of each kind")), " · "
       + L(`disque à ${q.usage} % (ménage au-delà de ${q.seuil} %), mesuré ${quand(q.date)}`, `disk at ${q.usage}% (clean-up above ${q.seuil}%), measured ${quand(q.date)}`)),
-    el("table", {}, el("tr", {}, ...[L("Sorte", "Kind"), L("Occupé", "Used"), L("Part", "Share"), "", L("État", "State")].map(h => el("th", {}, h))), ...lignes));
+    el("table", {}, el("tr", {}, ...[L("Sorte", "Kind"), L("Occupé", "Used"), L("Quota", "Quota"), "", L("État", "State")].map(h => el("th", {}, h))), ...lignes));
 }
 function rendreMenage() {
   const grp = document.querySelector('details.grp[data-groupe="Ménage du disque"]');
@@ -4923,7 +5036,7 @@ for f in sorted(demandes, key=os.path.getmtime):
 if int(cur.get("CLEANUP_TARGET_PERCENT", 0) or 0) and int(cur.get("CLEANUP_THRESHOLD_PERCENT", 100) or 100) <= int(cur["CLEANUP_TARGET_PERCENT"]):
     refus.append("CLEANUP_TARGET_PERCENT (doit rester sous le seuil de déclenchement)"); cur = avant
 if cur.get("QUOTAS_UNITE", "%") == "%" and sum(int(cur.get(k, d) or 0) for k, d in (("QUOTA_FILMS", 35), ("QUOTA_SERIES", 35), ("QUOTA_MUSIQUE", 13), ("QUOTA_LIVRES", 2))) > 100:
-    refus.append("parts du disque (100 % au plus en tout)"); cur = avant
+    refus.append("quotas du disque (100 % au plus en tout)"); cur = avant
 if cur.get("SERIES_POPULAIRES_PLACE_UNITE", "%") == "%" and int(cur.get("SERIES_POPULAIRES_PLACE", 0) or 0) > 90:
     refus.append("SERIES_POPULAIRES_PLACE (90 % du disque au plus)"); cur = avant
 if 0 < int(cur.get("PARTAGE_PRIVE_JOURS_MAX", 30) or 0) < int(cur.get("PARTAGE_PRIVE_JOURS", 14) or 14):
@@ -10029,6 +10142,10 @@ __PLEX_DRI__
       traefik.http.routers.reglages.entrypoints: web
       traefik.http.routers.reglages.middlewares: authentik@docker,appareils-jeton@docker
       traefik.http.routers.reglages.service: appareils
+      # Mot de passe oublié (lien de la page de connexion) : /oubli seulement, SANS Authentik (on ne peut plus s'y connecter)
+      traefik.http.routers.oubli.rule: Host(`reglages.${SSO_DOMAIN}`) && PathPrefix(`/oubli`)
+      traefik.http.routers.oubli.entrypoints: web
+      traefik.http.routers.oubli.service: appareils
       traefik.http.middlewares.appareils-jeton.headers.customrequestheaders.X-Appareils-Token: ${APPAREILS_TOKEN}
 __LIGHT_APPAREILS__
       traefik.http.services.appareils.loadbalancer.server.port: "8080"
@@ -11116,6 +11233,7 @@ cat > /usr/local/sbin/arrmada-mot-de-passe <<'MDP_EOF'
 #   arrmada-mot-de-passe              affiche le mot de passe actuel (le même pour toutes les applis)
 #   arrmada-mot-de-passe changer      en demande un nouveau, puis le pose partout (le script repasse : 10 à 20 min)
 #   arrmada-mot-de-passe inventer     le navire en invente un (jeu de mots facile à retenir), puis le pose partout
+#   arrmada-mot-de-passe lien         envoie au capitaine le lien « mot de passe oublié » (à usage unique, 15 min)
 # Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter (le script le réécrit en tournant).
 {
 set -uo pipefail
@@ -11126,6 +11244,64 @@ NOM=$(basename -- "$SCRIPT")
 valeur() { sed -n "s/^$1=//p" "$ENV" | head -n1; }
 script_en_cours() { local p; p=$(cat "$VERROU" 2>/dev/null) && [[ -n "$p" ]] && grep -qaF "$NOM" "/proc/${p}/cmdline" 2>/dev/null; }
 etape() { sed 's/\x1b\[[0-9;]*m//g' "$LOG" 2>/dev/null | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-70; }
+# Lien « mot de passe oublié » : demandé depuis la page de connexion (arrmada-mot-de-passe.path) ou à la main. Au plus
+# un envoi toutes les 2 min et 5 par heure ; jeton aléatoire dont seule l'empreinte est confiée à la page Réglages, avec
+# le mot de passe, pour 15 min et une seule ouverture. Envoi : alertes (ntfy, autres canaux) et e-mail du capitaine.
+lien() {
+  local D="@BASE_DIR@/reglages/oubli" W="@BASE_DIR@/reglages/oubli.json" HIST=/var/lib/arrmada/oubli.hist C=/etc/arrmada/oubli.conf
+  local f e n=0 now jeton h lien msg canaux=() h1=()
+  local ADRESSE="" NAVIRE="" ALERTE="" ALERTES=false EMAIL="" SMTP_SERVEUR="" SMTP_COMPTE="" SMTP_MOT_DE_PASSE=""
+  etat_web() { jq -n --arg m "$1" '{message:$m, maj:(now|floor)}' > "$W.tmp" && chown "@USER@:@USER@" "$W.tmp" && chmod 644 "$W.tmp" && mv -f "$W.tmp" "$W"; }
+  shopt -s nullglob
+  for f in "$D"/*.req "$D"/*.tmp; do rm -f "$f"; n=1; done
+  [[ "${1:-}" == web ]] && (( n == 0 )) && return 0
+  now=$(date +%s)
+  for f in "$D"/jetons/*.json; do e=$(jq -r '.expire // 0' "$f" 2>/dev/null); (( ${e:-0} < now )) && rm -f "$f"; done
+  mkdir -p /var/lib/arrmada; touch "$HIST"; chmod 600 "$HIST"
+  mapfile -t h1 < <(awk -v n="$now" '$1 > n - 3600' "$HIST")
+  if (( ${#h1[@]} >= 5 )) || { (( ${#h1[@]} )) && (( now - h1[-1] < 120 )); }; then
+    etat_web "⏳ Un lien vient déjà d'être envoyé au capitaine : le chercher sur son téléphone ou dans ses e-mails (nouvel envoi possible dans quelques minutes)."
+    echo "Un lien vient déjà d'être envoyé (au plus un toutes les 2 minutes, 5 par heure)."; return 0
+  fi
+  printf '%s\n' "${h1[@]}" "$now" > "$HIST"
+  # shellcheck disable=SC1090
+  [[ -r "$C" ]] && source "$C"
+  if [[ "$ALERTES" != true && ( -z "$EMAIL" || -z "$SMTP_SERVEUR" ) ]]; then
+    etat_web "⚠️ Aucun moyen de prévenir le capitaine : ni alertes (page Réglages, Alertes), ni e-mail réglé. En root sur le serveur : arrmada-mot-de-passe"
+    echo "Ni alertes ni e-mail réglés : rien envoyé."; return 1
+  fi
+  jeton=$(head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n')
+  h=$(printf '%s' "$jeton" | sha256sum | cut -c1-64)
+  install -d -o "@USER@" -g "@USER@" -m 700 "$D/jetons"
+  ( umask 077; jq -n --arg m "$(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)" --argjson e "$(( now + 900 ))" '{mdp:$m, expire:$e}' > "$D/jetons/$h.json" )
+  chown "@USER@:@USER@" "$D/jetons/$h.json"
+  lien="${ADRESSE}/${jeton}"
+  msg="Quelqu'un a demandé le mot de passe d'administration depuis la page de connexion. Lien à usage unique, valable 15 minutes, à ouvrir depuis la maison : ${lien} — Si ce n'est pas vous (ou quelqu'un de la maison), ignorez ce message."
+  if [[ "$ALERTES" == true ]] && bash "$ALERTE" "🔑 Mot de passe oublié" "$msg" 4; then canaux+=("les téléphones abonnés aux alertes"); fi
+  if [[ -n "$EMAIL" && -n "$SMTP_SERVEUR" ]] && SMTP_MDP="$SMTP_MOT_DE_PASSE" timeout 60 python3 -I -c '
+import os, smtplib, ssl, sys
+from email.message import EmailMessage
+serveur, compte, dest, navire, msg = sys.argv[1:6]
+hote, _, port = serveur.partition(":"); port = int(port or 587)
+m = EmailMessage(); m["Subject"] = navire + " : mot de passe oublié"; m["From"] = compte if "@" in compte else dest; m["To"] = dest
+m.set_content(msg + "\n\n-- \n" + navire + " (ArrMada)")
+ctx = ssl.create_default_context()
+s = smtplib.SMTP_SSL(hote, port, context=ctx, timeout=30) if port == 465 else smtplib.SMTP(hote, port, timeout=30)
+if port != 465: s.starttls(context=ctx)
+if compte: s.login(compte, os.environ.get("SMTP_MDP", ""))
+s.send_message(m); s.quit()' "$SMTP_SERVEUR" "$SMTP_COMPTE" "$EMAIL" "$NAVIRE" "$msg" 2>>/var/log/arrmada-mot-de-passe.log; then
+    canaux+=("l'e-mail du capitaine")
+  fi
+  logger -t arrmada-mot-de-passe "lien « mot de passe oublié » demandé ; envoyé : ${canaux[*]:-nulle part}"
+  if (( ${#canaux[@]} )); then
+    etat_web "✅ Lien envoyé : ${canaux[0]}${canaux[1]:+ et ${canaux[1]}}. Il sert une fois, pendant 15 minutes, depuis la maison."
+    echo "Lien envoyé : ${canaux[*]}."
+  else
+    rm -f "$D/jetons/$h.json"
+    etat_web "⚠️ L'envoi a échoué (réseau, ntfy ou serveur d'e-mail). Réessayer dans quelques minutes, ou en root sur le serveur : arrmada-mot-de-passe"
+    echo "Envoi impossible (journal : /var/log/arrmada-mot-de-passe.log)."; return 1
+  fi
+}
 afficher() {
   echo "Identifiant : admin   (le même sur tous les services)"
   echo "Mot de passe : $(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)"
@@ -11176,14 +11352,38 @@ case "${1:-afficher}" in
     sed -i -e 's/^AUTHENTIK_BOOTSTRAP_PASSWORD=.*/AUTHENTIK_BOOTSTRAP_PASSWORD=/' "$ENV"
     sed -i '/^ADMIN_PASSWORD_PREVIOUS=/d' "$ENV"; echo "ADMIN_PASSWORD_PREVIOUS=${a}" >> "$ENV"
     relancer "" ;;
-  -h|--help|aide) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "Inconnu : $1. Choix : afficher, changer, inventer." >&2; exit 2 ;;
+  lien) lien "${2:-}" ;;
+  -h|--help|aide) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "Inconnu : $1. Choix : afficher, changer, inventer, lien." >&2; exit 2 ;;
 esac
 exit
 }
 MDP_EOF
-sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|" /usr/local/sbin/arrmada-mot-de-passe
+sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|g; s|@USER@|${TARGET_USER}|g" /usr/local/sbin/arrmada-mot-de-passe
 chmod 755 /usr/local/sbin/arrmada-mot-de-passe
+# Lien « Mot de passe oublié ? » : la page (reglages.<domaine>/oubli, sans Authentik) dépose une demande, l'hôte envoie
+# le lien. Réglages d'envoi (e-mail du capitaine, serveur SMTP) : root seul, lus par arrmada-mot-de-passe lien.
+install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/oubli"
+( umask 077; { printf 'ADRESSE=%q\nNAVIRE=%q\nALERTE=%q\n' "${SCHEMA}://reglages.${SSO_DOMAIN}/oubli" "$NAVIRE_NOM" "${BASE_DIR}/scripts/alerte.sh"
+  printf 'EMAIL=%q\nSMTP_SERVEUR=%q\nSMTP_COMPTE=%q\nSMTP_MOT_DE_PASSE=%q\n' "$CAPITAINE_EMAIL" "$SMTP_SERVEUR" "$SMTP_COMPTE" "$SMTP_MOT_DE_PASSE"
+  [[ -n "${ALERTES_NTFY}${ALERTES_AUTRES}" ]] && echo "ALERTES=true" || echo "ALERTES=false"
+  } > /etc/arrmada/oubli.conf )
+cat > /etc/systemd/system/arrmada-mot-de-passe.path <<EOF
+[Unit]
+Description=Demandes « Mot de passe oublié ? » de la page de connexion
+[Path]
+PathExistsGlob=${BASE_DIR}/reglages/oubli/*.req
+[Install]
+WantedBy=paths.target
+EOF
+cat > /etc/systemd/system/arrmada-mot-de-passe.service <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : lien « mot de passe oublié » envoyé au capitaine
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-mot-de-passe lien web
+EOF
+systemctl daemon-reload; systemctl enable --now arrmada-mot-de-passe.path >/dev/null 2>&1 || warn "Lien « Mot de passe oublié ? » inactif (unité systemd)."
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/navire"
 cat > /etc/systemd/system/arrmada-navire.path <<EOF
 [Unit]
@@ -11550,15 +11750,15 @@ fi
 # on supprime via l'API Radarr. La clé API Jellyfin est créée automatiquement par le
 # provisioning (JELLYFIN_API_KEY dans .env.generated).
 step "Génération du script de ménage par espace disque..."
-# Partage de la place (QUOTAS_ACTIFS) : scripts/quotas.py, lancé par le ménage ci-dessous (voir CONFIG).
+# Quotas du disque (QUOTAS_ACTIFS) : scripts/quotas.py, lancé par le ménage ci-dessous (voir CONFIG).
 cat > "${BASE_DIR}/scripts/quotas.py" <<'QUOTASPY'
 #!/usr/bin/env python3
 # Généré par __SCRIPT__ : partage de la place entre films, séries, musique et livres (QUOTAS_ACTIFS).
 # Lancé par cleanup-by-space.sh (toutes les 2 h, et boutons « Aperçu » / « Lancer le ménage » de la carte Disques).
-#   1. mesure la place de chaque sorte (Radarr, Sonarr, dossiers musique et livres) et sa part permise : reglages/quotas.json ;
-#   2. QUOTA_ECONOME : à 90 % de sa part, ce qui n'est pas encore téléchargé passe en qualité légère (films, séries :
+#   1. mesure la place de chaque sorte (Radarr, Sonarr, dossiers musique et livres) et son quota permis : reglages/quotas.json ;
+#   2. QUOTA_ECONOME : à 90 % de son quota, ce qui n'est pas encore téléchargé passe en qualité légère (films, séries :
 #      profil « __ECO__ » ; musique : profil MP3) ; retour à la normale sous 75 %, seulement pour ce que ce script a changé ;
-#   3. --menage, disque au-delà du seuil du ménage : retire dans les séries et la musique qui dépassent leur part (les
+#   3. --menage, disque au-delà du seuil du ménage : retire dans les séries et la musique qui dépassent leur quota (les
 #      films : cleanup-by-space.sh, d'après quotas.json).
 # Options : --menage ; --essai (rien n'est supprimé) ; --apercu (ni suppression ni changement de profil) ;
 #   --candidats FICHIER (une ligne JSON par élément retenu) ; --deja OCTETS (déjà libéré par le ménage, en essai).
@@ -11678,7 +11878,7 @@ except (OSError, ValueError): etat = {}
 for t in ("films", "series", "musique"): etat.setdefault(t, {"actif": False, "ids": []})
 
 
-# ── 2. Qualité plus légère à l'approche de la part ───────────────────────────────────────────────────────────────
+# ── 2. Qualité plus légère à l'approche du quota ───────────────────────────────────────────────────────────────
 def profils(f):
     return {p["name"]: p["id"] for p in f("/qualityprofile")}
 
@@ -11723,7 +11923,7 @@ if not APERCU and not ETAT_SEUL:
             dire(f"{t} : {o / GO:.0f} Go pour {q / GO:.0f} Go permis, qualité {'légère' if voulu else 'normale'} pour la suite")
         e["actif"] = voulu
 
-# ── 3. Ménage dans les sortes qui dépassent leur part ────────────────────────────────────────────────────────────
+# ── 3. Ménage dans les sortes qui dépassent leur quota ────────────────────────────────────────────────────────────
 libere, partis, sans_issue = 0, [], []
 
 
@@ -11846,7 +12046,7 @@ if MENAGE and oui("QUOTAS_ACTIFS") and usage >= SEUIL:
         if not os.path.exists(rappel) or time.time() - os.path.getmtime(rappel) > 86400:   # une alerte par jour au plus
             open(rappel, "w").close()
             noms = " et ".join({"series": "les séries", "musique": "la musique"}[t] for t in sans_issue)
-            os.system(f'"{ALERTE}" "disque presque plein" "Disque à {usage} % : {noms} dépasse(nt) leur part, mais rien n\'est à retirer '
+            os.system(f'"{ALERTE}" "disque presque plein" "Disque à {usage} % : {noms} dépasse(nt) leur quota, mais rien n\'est à retirer '
                       f'(tout est regardé ou récent). Agrandir la place ou faire le tri à la main (page Réglages, onglet Disques)." 4 >/dev/null 2>&1')
 
 # ── Sorties ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -12041,7 +12241,7 @@ done <<<"\$(jq -c '.[] | select(.plays==0)' <<<"\$table")"
 # (STOCKAGE_NAS_PLACE) qu'occupent ses médias, mesurée une fois par passage (du), puis moins ce que le ménage a retiré ;
 # jamais le remplissage du NAS entier (photos, documents de la famille). Sans place accordée : jamais « plein ».
 NAS_SEUL="${STOCKAGE_NAS_SEUL}"; NAS_PLACE_GO="${STOCKAGE_NAS_PLACE:-0}"; NAS_DOSSIER="/srv/arrmada-disques/nas"
-# Partage de la place : d'abord les séries et la musique qui dépassent leur part (quotas.py), puis les films seulement
+# Quotas du disque : d'abord les séries et la musique qui dépassent leur quota (quotas.py), puis les films seulement
 # s'ils dépassent la leur (ou disque critique). Mesure et parts : reglages/quotas.json (carte Disques).
 films_quota=""
 if [[ "\${QUOTAS_ACTIFS:-true}" == "true" ]]; then
@@ -12074,14 +12274,14 @@ else lieu="\${MEDIA_ROOT}"; fi
 usage_pct=\$(occupation); usage_debut=\$usage_pct
 log "Phase 2 : utilisation de \${lieu} : \${usage_pct}%"
 
-films_part=false   # films sous leur part, disque pas critique : ils ne paient pas pour les autres sortes
+films_part=false   # films sous leur quota, disque pas critique : ils ne paient pas pour les autres sortes
 if [[ -n "\$films_quota" ]] && (( usage_pct < CLEANUP_CRITICAL_PERCENT )); then
   [[ "\${QUOTA_MENAGE_FILMS:-true}" != "true" ]] || (( films_total - films_libere <= films_quota )) && films_part=true
 fi
 if (( usage_pct < CLEANUP_THRESHOLD_PERCENT )); then
   log "Sous le seuil (\${CLEANUP_THRESHOLD_PERCENT}%), pas de ménage par espace disque."
 elif [[ "\$films_part" == true ]]; then
-  log "Films : \$(( (films_total - films_libere) / 1000000000 )) Go pour \$(( films_quota / 1000000000 )) Go permis, sous leur part (ou ménage des films désactivé) : pas de film supprimé pour la place."
+  log "Films : \$(( (films_total - films_libere) / 1000000000 )) Go pour \$(( films_quota / 1000000000 )) Go permis, sous leur quota (ou ménage des films désactivé) : pas de film supprimé pour la place."
 else
   # Mode urgence : au-delà du seuil critique, on relâche les garde-fous
   # (âge minimum, nombre max de suppressions) — mais DRY_RUN reste toujours
@@ -16141,7 +16341,7 @@ navidrome_radios() {
   tok=$(printf '%s' "${AUTHENTIK_BOOTSTRAP_PASSWORD}${salt}" | md5sum | cut -d' ' -f1)
   q="u=admin&t=${tok}&s=${salt}&v=1.16.1&c=ArrMada&f=json"
   nd_api() { curl -s -m 15 -H "Host: navidrome.${SSO_DOMAIN}" -G "http://127.0.0.1/rest/$1" --data "${q}" "${@:2}" 2>/dev/null; }
-  list=$(nd_api getInternetRadioStations.view | jq -c '.["subsonic-response"] | select(.status == "ok") | [.internetRadioStations.internetRadioStation[]?]' 2>/dev/null)
+  list=$(nd_api getInternetRadioStations.view | jq -c '.["subsonic-response"] | select(.status == "ok") | [.internetRadioStations.internetRadioStation[]?]' 2>/dev/null) || list=""   # Navidrome lent (délai dépassé) : radios remises à la prochaine fois
   [[ -n "$list" ]] || { warn "Navidrome : liste des radios illisible (compte admin ?) — radios à ajouter à la main (menu Radios)."; return 0; }
   for r in "${NAVIDROME_RADIOS[@]}"; do
     IFS='|' read -r name url home _ <<<"$r"
@@ -16978,7 +17178,7 @@ if [[ "$DL" == true ]]; then   # sans téléchargements : ni *Arr, ni Prowlarr, 
   [[ "$SERIES_VO_SECOURS" == true ]] && PROFIL_VO=true ARR_PROFILE_NAME="$ARR_PROFILE_VO" arr_quality_vf_profile 8989 "$SONARR_API_KEY" "Sonarr"
   arr_quality_vf_profile 7878 "$RADARR_API_KEY" "Radarr"
   # Profil « Économe » (QUOTA_ECONOME) : qualité DVD, 720p à défaut, jamais de 1080p. quotas.py y passe ce qui n'est pas
-  # encore téléchargé quand une sorte approche de sa part. Inutile si la qualité choisie est déjà la qualité DVD.
+  # encore téléchargé quand une sorte approche de son quota. Inutile si la qualité choisie est déjà la qualité DVD.
   _eco=false; [[ "$QUOTAS_ACTIFS" == true && "$QUOTA_ECONOME" == true && "$ARR_SD" != true ]] && _eco=true
   if [[ "$_eco" == true ]]; then
     for _a in 8989:Sonarr 7878:Radarr; do
@@ -18708,6 +18908,39 @@ authentik_provision_sso() {
       "${AK}/stages/identification/${ident_pk}/" >/dev/null 2>&1
     curl -sf -X DELETE -H "$AUTH" "${AK}/sources/saml/arrmada-invite/" >/dev/null 2>&1 \
       && log "Authentik : bouton de l'Invité retiré de la page de connexion." || warn "Authentik : bouton de l'Invité non retiré (Répertoire > Fédération et connexion sociale)."
+  fi
+  # Mot de passe oublié : lien « Mot de passe oublié ? » sous le formulaire. C'est le flux de récupération d'Authentik,
+  # réduit à une redirection vers reglages.<domaine>/oubli : le mot de passe admin est commun à toutes les applis, et la
+  # récupération d'Authentik ne le changerait que chez elle. Un flux de récupération choisi à la main n'est pas remplacé.
+  local oubli_st oubli_fl oubli_cur oubli_url="${SCHEMA}://reglages.${SSO_DOMAIN}/oubli"
+  if [[ -n "$ident_pk" ]]; then
+    oubli_st=$(curl -sf -H "$AUTH" -G "${AK}/stages/redirect/" --data-urlencode "name=arrmada-oubli-redirection" 2>/dev/null | jq -r '.results[0].pk // empty' 2>/dev/null) || oubli_st=""
+    if [[ -z "$oubli_st" ]]; then
+      oubli_st=$(curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "${AK}/stages/redirect/" \
+        -d "$(jq -nc --arg u "$oubli_url" '{name: "arrmada-oubli-redirection", mode: "static", target_static: $u, keep_context: false}')" 2>/dev/null | jq -r '.pk // empty' 2>/dev/null) || oubli_st=""
+    else
+      curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" "${AK}/stages/redirect/${oubli_st}/" \
+        -d "$(jq -nc --arg u "$oubli_url" '{target_static: $u}')" >/dev/null 2>&1 || true
+    fi
+    oubli_fl=$(curl -sf -H "$AUTH" "${AK}/flows/instances/arrmada-oubli/" 2>/dev/null | jq -r '.pk // empty' 2>/dev/null) || oubli_fl=""
+    [[ -z "$oubli_fl" ]] && oubli_fl=$(curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "${AK}/flows/instances/" \
+      -d '{"name": "Mot de passe oublié", "slug": "arrmada-oubli", "title": "Mot de passe oublié", "designation": "recovery", "authentication": "none"}' 2>/dev/null \
+      | jq -r '.pk // empty' 2>/dev/null)
+    if [[ -n "$oubli_st" && -n "$oubli_fl" ]] && ! curl -sf -H "$AUTH" -G "${AK}/flows/bindings/" --data-urlencode "target=${oubli_fl}" 2>/dev/null \
+        | jq -e --arg s "$oubli_st" '.results[]? | select(.stage == $s)' >/dev/null 2>&1; then
+      curl -sf -X POST -H "$AUTH" -H "Content-Type: application/json" "${AK}/flows/bindings/" \
+        -d "$(jq -nc --arg f "$oubli_fl" --arg s "$oubli_st" '{target: $f, stage: $s, order: 0}')" >/dev/null 2>&1 || oubli_fl=""
+    fi
+    oubli_cur=$(curl -sf -H "$AUTH" "${AK}/stages/identification/${ident_pk}/" 2>/dev/null | jq -r '.recovery_flow // empty' 2>/dev/null) || oubli_cur="?"
+    if [[ -n "$oubli_fl" && ( -z "$oubli_cur" || "$oubli_cur" == "$oubli_fl" ) ]]; then
+      # user_fields et sources renvoyés tels quels : Authentik revalide l'étape entière, même pour un seul champ
+      curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" "${AK}/stages/identification/${ident_pk}/" \
+        -d "$(curl -sf -H "$AUTH" "${AK}/stages/identification/${ident_pk}/" | jq -c --arg f "$oubli_fl" '{recovery_flow: $f, user_fields, sources}')" >/dev/null 2>&1 \
+        && log "Authentik : lien « Mot de passe oublié ? » sur la page de connexion (vers ${oubli_url})." \
+        || warn "Authentik : lien « Mot de passe oublié ? » non posé (adresse directe : ${oubli_url})."
+    elif [[ -z "$oubli_fl" ]]; then
+      warn "Authentik : flux « mot de passe oublié » non créé (adresse directe : ${oubli_url})."
+    fi
   fi
   if [[ "$(curl -sf -H "$AUTH" "${AK}/flows/instances/default-authentication-flow/" 2>/dev/null | jq -r '.title // empty')" == "Welcome to authentik!" ]]; then
     curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" -d '{"title":"🏴‍☠️ Bienvenue à bord !"}' \

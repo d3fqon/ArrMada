@@ -711,13 +711,13 @@ Automatic shows have their own clean-up (4.4). Very well-rated movies get the **
 
 > **See before deleting**: Settings page, **🗄️ Disks** tab, **🧹 Disk clean-up** section: at the top, **🔍 Preview** button; the rules are just below. The clean-up does a dry run and shows the list of movies that would go, the space gained for each and in total, and how full the disk is against the thresholds. **Run the clean-up** does it for real, after confirmation (« Delete 12 movies, about 85 GB? »), even in trial mode. Automatic clean-ups that delete something show there too. **Trial mode** (same section) makes every automatic run a dry run: the list shows at the top of the section, nothing is deleted.
 
-#### Sharing the space between movies, TV shows, music and books
+#### Disk quotas for movies, TV shows, music and books
 
-Each kind of media has **its share of the disk**, set in the **🗄️ Disks** tab, **🥧 Sharing the space** section. By default, in % of the media disk, so it adapts by itself to any disk size:
+Each kind of media has **its own disk quota**, set in the **🗄️ Disks** tab, **🥧 Disk quotas** section. By default, in % of the media disk, so it adapts by itself to any disk size:
 
-Table: Default disk shares
+Table: Default disk quotas
 
-| Kind | Share | On a 500 GB disk | On a 2 TB disk |
+| Kind | Quota | On a 500 GB disk | On a 2 TB disk |
 |---|---|---|---|
 | 🎬 Movies | 35% | 175 GB | 700 GB |
 | 📺 TV shows | 35% | 175 GB | 700 GB |
@@ -726,18 +726,18 @@ Table: Default disk shares
 
 TV shows get as much as movies, since a complete show quickly weighs 40 to 60 GB; music has room for ~200 FLAC albums (300 to 400 MB each) on 500 GB. The total is 85%, the clean-up threshold: the rest is a margin for downloads in progress and free works. Shares can also be set in GB (advanced setting *unit of the shares*).
 
-Shares are **soft**: nothing is ever blocked. A kind may go over its share while the disk has room. They are used at two moments:
+Quotas are **soft**: nothing is ever blocked. A kind may go over its quota while the disk has room. They are used at two moments:
 
-- **When nearing its share (90%)**, what is not downloaded yet arrives **lighter**: movies and TV shows in DVD quality (« ArrMada Économe » profile in Radarr and Sonarr, 720p if not found), music in MP3. Nothing already downloaded is replaced. Under 75%, normal quality comes back. Setting *Lighter quality when nearing the share*.
-- **When the disk fills up** (above the clean-up threshold), the clean-up first removes from the kinds that are **over their share**, and leaves alone those within it:
+- **When nearing its quota (90%)**, what is not downloaded yet arrives **lighter**: movies and TV shows in DVD quality (« ArrMada Économe » profile in Radarr and Sonarr, 720p if not found), music in MP3. Nothing already downloaded is replaced. Under 75%, normal quality comes back. Setting *Lighter quality when nearing the share*.
+- **When the disk fills up** (above the clean-up threshold), the clean-up first removes from the kinds that are **over their quota**, and leaves alone those within it:
   - **TV shows**: those nobody started (after the delay for never-watched movies), then seasons fully watched over a month ago, oldest first. Never the season being aired. The season is no longer monitored in Sonarr, so it does not come back on its own;
   - **music**: albums nobody ever played in Navidrome, arrived over 90 days ago. Never those of followed artists. The album is no longer monitored in Lidarr;
-  - **movies**: the usual rules (above), but only if movies are over their share;
-  - **books**: never deleted. A thousand books fit in 1 to 3 GB, their share is only a guide.
+  - **movies**: the usual rules (above), but only if movies are over their quota;
+  - **books**: never deleted. A thousand books fit in 1 to 3 GB, their quota is only a guide.
 
-If the disk becomes **critical** (95%), movies go back to the usual clean-up, whatever their share. Each kind has its own switch (*Clean up TV shows over their share*, etc.), in the **🧹 Disk clean-up** section: they only act when the automatic clean-up is on. The **classique** tag also protects a show in Sonarr, or an artist in Lidarr.
+If the disk becomes **critical** (95%), movies go back to the usual clean-up, whatever their quota. Each kind has its own switch (*Clean up TV shows over their quota*, etc.), in the **🧹 Disk clean-up** section: they only act when the automatic clean-up is on. The **classique** tag also protects a show in Sonarr, or an artist in Lidarr.
 
-At the top of the section, a table shows each kind's space against its share, updated every two hours. The clean-up **🔍 Preview** also lists the shows and albums that would go. On the command line: `python3 scripts/quotas.py etat` (as `user`, in the stack folder).
+At the top of the section, a table shows each kind's space against its quota, updated every two hours. The clean-up **🔍 Preview** also lists the shows and albums that would go. On the command line: `python3 scripts/quotas.py etat` (as `user`, in the stack folder).
 
 ### 4.6 Torrents: sharing and clean-up
 
@@ -785,6 +785,7 @@ Table: Music, profile and miscellaneous settings
 | `JELLYFIN_PROFILES` | `famille` | Password-free Jellyfin profiles. The family's accounts get the ArrMada logo as profile picture once (a photo chosen later is kept) |
 | `FAMILLE_MEMBRES` | `Profil1:adulte … Profil4:enfant` | Personal accounts (4.8). Empty = none |
 | `ALERTES_NTFY` | empty | Alerts on phones (5.5) |
+| `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | empty | Captain's e-mail and outgoing mail server: the « Forgot password? » link is also sent by e-mail (5.4) |
 | `AUTO_DOWNLOAD` | `true` | Automatic downloads (blockbusters, hit shows, discographies, discoveries, followed authors). `false` = only what is requested |
 | `CATALOGUE_LIBRE` | `true` | Copyright-free works added every night (2:40 am): public-domain movies and short films, the best known first (WikiFlix catalogue: Wikidata, Wikimedia Commons and Internet Archive videos) in the « Films libres » Jellyfin library; Creative Commons albums (Internet Archive) in `musique/Libre`; French classics from Project Gutenberg in Calibre-Web. Never beyond `CATALOGUE_LIBRE_GO` (100 GB) nor the clean-up threshold minus 10 points: it never gets a family movie deleted. Each work carries its source and licence (`.arrmada-libre`). `false`: nothing more arrives; to remove everything, as `user`: `catalogue-libre.py retirer`; status: `catalogue-libre.py etat` |
 | `TELECHARGEMENTS` | `true` | Downloads of copyrighted works: VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false`: none of that, nor VPN (their data stays on the disk); what remains is your files, the NAS and free works. Can be combined with `CATALOGUE_LIBRE` |
@@ -947,7 +948,7 @@ Table: Sections of the Settings page
 | 💬 Subtitles | deaf and hard-of-hearing mode |
 | 🔔 Alerts | alerts on phones (ntfy), and in Expert mode: e-mail, Telegram, Discord… (5.5) |
 | 🧰 Maintenance | check each new version before installing it, night-time restart (5.2), backup (5.3), full tests at every installation |
-| 🥧 Sharing the space | each kind of media's share of the disk, lighter quality (4.5) |
+| 🥧 Disk quotas | each kind of media's disk quota, lighter quality (4.5) |
 | 🧹 Disk clean-up | preview and run by hand, a switch for each kind (movies, shows, music), clean-up thresholds and delays, badly rated movies, protected classics, disk-full alert (4.5) |
 | 🗄️ More space | extra USB disks, filing order, margin kept free (4.11) |
 | 📚 NAS | collection already stored (read-only), extra folder (writable), everything on the NAS and space granted to the clean-up, NAS account; another account for the extra folder in Expert mode (4.11) |
@@ -964,7 +965,7 @@ Table: Sections of the Settings page
 
 - **⚙️ Settings** (*Réglages* card): the everyday sections, from the family to the modes;
 - **🩺 Ship's health** (*Check-up* card): the check-up, on-demand actions, shutting the server down, and the *Alerts* and *Maintenance* sections;
-- **🗄️ Disks** (*Disks* card): each disk's space, and the *Sharing the space* (table of each kind's space), *Disk clean-up* (preview, run by hand and rules together), *More space* and *NAS* sections.
+- **🗄️ Disks** (*Disks* card): each disk's space, and the *Disk quotas* (table of each kind's space), *Disk clean-up* (preview, run by hand and rules together), *More space* and *NAS* sections.
 
 The handy cards of these views:
 
@@ -1366,7 +1367,9 @@ These backups hold the whole configuration and the passwords: **never publish th
 ### 5.4 Accounts and passwords
 
 - **A single administration account everywhere: `admin`**, with the same password on every service. It is shown in the home page's status bar (one click copies it).
-- **Forgotten it?** No panic, the key is in the hold. As root on the server (over SSH, or with a keyboard and screen plugged in):
+- **Forgotten it?** No panic, the key is in the hold. Two ways.
+- **From the login page**: the **« Forgot password? »** link leads to a page that sends the captain a **one-time link**, valid for 15 minutes, to open from home. It arrives on the phones subscribed to the alerts (ntfy app, 5.5) and, if the outgoing mail server is set (wizard, Crew step, or Settings page, Alerts section: captain's e-mail, SMTP server, account and « app password »), by e-mail. Once opened, the link shows the password a single time. At most one sending every 2 minutes and 5 per hour: a prankster at home cannot flood the captain's phone. ⚠️ Every phone subscribed to the alerts gets the link: only subscribe people you trust. Light version (no Authentik): no link on the browser's login window, open `http://reglages.<machine>.home/oubli` directly.
+- **As root on the server** (over SSH, or with a keyboard and screen plugged in):
 
 ```bash
 arrmada-mot-de-passe              # shows the current password
