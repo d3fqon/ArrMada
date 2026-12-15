@@ -785,7 +785,7 @@ Table: Music, profile and miscellaneous settings
 | `JELLYFIN_PROFILES` | `famille` | Password-free Jellyfin profiles. The family's accounts get the ArrMada logo as profile picture once (a photo chosen later is kept) |
 | `FAMILLE_MEMBRES` | `Profil1:adulte … Profil4:enfant` | Personal accounts (4.8). Empty = none |
 | `ALERTES_NTFY` | empty | Alerts on phones (5.5) |
-| `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | empty | Captain's e-mail and outgoing mail server: the « Forgot password? » link is also sent by e-mail (5.4) |
+| `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | empty | Captain's e-mail and their mailbox's password: the « Forgot password? » link is also sent by e-mail (5.4). Server and account: found from the address, only needed for an unknown provider |
 | `AUTO_DOWNLOAD` | `true` | Automatic downloads (blockbusters, hit shows, discographies, discoveries, followed authors). `false` = only what is requested |
 | `CATALOGUE_LIBRE` | `true` | Copyright-free works added every night (2:40 am): public-domain movies and short films, the best known first (WikiFlix catalogue: Wikidata, Wikimedia Commons and Internet Archive videos) in the « Films libres » Jellyfin library; Creative Commons albums (Internet Archive) in `musique/Libre`; French classics from Project Gutenberg in Calibre-Web. Never beyond `CATALOGUE_LIBRE_GO` (100 GB) nor the clean-up threshold minus 10 points: it never gets a family movie deleted. Each work carries its source and licence (`.arrmada-libre`). `false`: nothing more arrives; to remove everything, as `user`: `catalogue-libre.py retirer`; status: `catalogue-libre.py etat` |
 | `TELECHARGEMENTS` | `true` | Downloads of copyrighted works: VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false`: none of that, nor VPN (their data stays on the disk); what remains is your files, the NAS and free works. Can be combined with `CATALOGUE_LIBRE` |
@@ -1368,13 +1368,29 @@ These backups hold the whole configuration and the passwords: **never publish th
 
 - **A single administration account everywhere: `admin`**, with the same password on every service. It is shown in the home page's status bar (one click copies it).
 - **Forgotten it?** No panic, the key is in the hold. Two ways.
-- **From the login page**: the **« Forgot password? »** link leads to a page that sends the captain a **one-time link**, valid for 15 minutes, to open from home. It arrives on the phones subscribed to the alerts (ntfy app, 5.5) and, if the outgoing mail server is set (wizard, Crew step, or Settings page, Alerts section: captain's e-mail, SMTP server, account and « app password »), by e-mail. Once opened, the link shows the password a single time. At most one sending every 2 minutes and 5 per hour: a prankster at home cannot flood the captain's phone. ⚠️ Every phone subscribed to the alerts gets the link: only subscribe people you trust. Light version (no Authentik): no link on the browser's login window, open `http://reglages.<machine>.home/oubli` directly.
+- **From the login page**: the **« Forgot password? »** link leads to a page that sends the captain a **one-time link**, valid for 15 minutes, to open from home. It arrives on the phones subscribed to the alerts (ntfy app, 5.5) and, if the captain's e-mail is set (wizard, Crew step, or Settings page, Alerts section), by e-mail. Once opened, the link shows the password a single time. At most one sending every 2 minutes and 5 per hour: a prankster at home cannot flood the captain's phone. ⚠️ Every phone subscribed to the alerts gets the link: only subscribe people you trust. Light version (no Authentik): no link on the browser's login window, open `http://reglages.<machine>.home/oubli` directly.
+- **E-mail, with no mail server to run**: the ship writes through the captain's mailbox itself, as their phone would. Just give the address and the password for sending; the server is found on its own. A test e-mail is sent after each change (the result is in the script's summary; by hand: `arrmada-password mail-test`).
+
+Table: Which password to give, by mailbox
+
+| Mailbox | Password to give |
+|---|---|
+| Gmail | an « app password »: myaccount.google.com/apppasswords (2-Step Verification must be on) |
+| Yahoo, AOL | an « app password »: account security |
+| iCloud | an « app-specific password »: account.apple.com, Sign-In and Security |
+| Orange, Free, SFR, La Poste, Libero | the usual password |
+| GMX, WEB.DE | the usual password, once POP3/IMAP access is allowed in their settings |
+| Outlook, Hotmail, Live | not possible: Microsoft no longer accepts sending with a password; use a Gmail address |
+| Proton | only with an SMTP token (paid plans): the token's server and account in the expert options |
+| Other | the outgoing (SMTP) server and the account, in the Settings page's expert options |
+
 - **As root on the server** (over SSH, or with a keyboard and screen plugged in):
 
 ```bash
 arrmada-password                  # shows the current password
 arrmada-password change           # asks for a new one, then sets it everywhere
 arrmada-password generate         # the ship makes up a new one (a pun), then sets it everywhere
+arrmada-password mail-test        # sends the captain a test e-mail
 arrmada-password help             # the help
 ```
 

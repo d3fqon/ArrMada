@@ -154,10 +154,10 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  {"groupe": "Alertes", "icone": "🔔", "resume": "prévenir les téléphones en cas de souci, mot de passe oublié", "options": [
   {"cle": "ALERTES_NTFY", "type": "texte", "label": "Alertes sur les téléphones (sujet ntfy)", "motif": "^(?:(?:https?://[A-Za-z0-9.:-]+/)?[A-Za-z0-9_-]{1,64}/?)?$", "exemple": "arrmada-k7f2q9xw", "aide": "Installer l'appli ntfy (Android, iPhone) et s'abonner à ce sujet. Choisir un nom difficile à deviner : c'est la seule clé. Vide = pas d'alerte."},
   {"cle": "ALERTES_AUTRES", "lie": "ALERTES_NTFY", "type": "secret", "label": "Autres canaux : e-mail, Telegram, Discord…", "motif": "^(?:[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}(?:\\s+[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}){0,4})?$", "exemple": "tgram://JETON_DU_BOT/ID_DU_CHAT", "aide": "Adresses Apprise séparées par des espaces, ex. mailto://moi:mot-de-passe-appli@gmail.com ou discord://ID/JETON (liste : github.com/caronc/apprise/wiki). Mêmes alertes que ntfy. Jamais réaffiché ; « remettre par défaut » pour tout retirer.", "expert": true},
-  {"cle": "CAPITAINE_EMAIL", "type": "texte", "label": "E-mail du capitaine (mot de passe oublié)", "motif": "^(?:[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,24})?$", "exemple": "capitaine@exemple.fr", "aide": "Le lien « Mot de passe oublié ? » de la page de connexion envoie un lien à usage unique (15 min, depuis la maison) aux téléphones abonnés aux alertes et, avec le serveur d'envoi ci-dessous, à cette adresse. Vide = téléphones seulement."},
-  {"cle": "SMTP_SERVEUR", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Serveur d'envoi des e-mails (SMTP)", "motif": "^(?:[A-Za-z0-9.-]{1,190}(?::[0-9]{2,5})?)?$", "exemple": "smtp.gmail.com:587", "aide": "Celui de la boîte du capitaine : smtp.gmail.com:587 (Gmail), smtp-mail.outlook.com:587 (Outlook), smtp.orange.fr:465, smtp.free.fr:587… Port 465 = SSL, sinon STARTTLS."},
-  {"cle": "SMTP_COMPTE", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Compte du serveur d'envoi", "motif": "^[^\\s\"'`$\\\\]{0,128}$", "exemple": "capitaine@gmail.com", "aide": "Le plus souvent l'adresse e-mail elle-même. Les e-mails partent de cette adresse, vers celle du capitaine."},
-  {"cle": "SMTP_MOT_DE_PASSE", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "secret", "label": "Mot de passe du serveur d'envoi", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "aide": "Gmail, Outlook, Yahoo : un « mot de passe d'application » (sécurité du compte, double authentification activée), pas le mot de passe habituel. Jamais réaffiché."}
+  {"cle": "CAPITAINE_EMAIL", "type": "texte", "label": "E-mail du capitaine (mot de passe oublié)", "motif": "^(?:[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,24})?$", "exemple": "capitaine@gmail.com", "aide": "Le lien « Mot de passe oublié ? » de la page de connexion envoie un lien à usage unique (15 min, depuis la maison) aux téléphones abonnés aux alertes et à cette adresse. Pas de serveur de messagerie à gérer : le navire écrit par la boîte elle-même (Gmail, Yahoo, iCloud, AOL, Orange, Free, SFR, La Poste, GMX, WEB.DE, Libero : reconnus tout seuls). Outlook/Hotmail et Proton ne le permettent pas : prendre une adresse Gmail. Vide = téléphones seulement."},
+  {"cle": "SMTP_SERVEUR", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Serveur d'envoi des e-mails (SMTP)", "motif": "^(?:[A-Za-z0-9.-]{1,190}(?::[0-9]{2,5})?)?$", "exemple": "smtp.exemple.fr:465", "aide": "Vide = trouvé d'après l'adresse (grands fournisseurs). À donner seulement pour un autre fournisseur : son serveur SMTP, port 465 = SSL, sinon STARTTLS.", "expert": true},
+  {"cle": "SMTP_COMPTE", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Compte du serveur d'envoi", "motif": "^[^\\s\"'`$\\\\]{0,128}$", "exemple": "capitaine@exemple.fr", "aide": "Vide = l'adresse du capitaine (le cas général). Les e-mails partent de ce compte, vers le capitaine.", "expert": true},
+  {"cle": "SMTP_MOT_DE_PASSE", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "secret", "label": "Mot de passe de la boîte, pour l'envoi", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "aide": "Gmail, Yahoo, AOL, iCloud : un « mot de passe d'application », pas le mot de passe habituel (Gmail : myaccount.google.com/apppasswords, double authentification activée ; Yahoo, AOL : Sécurité du compte ; iCloud : account.apple.com, mots de passe pour app). Orange, Free, SFR, La Poste, Libero : le mot de passe habituel ; GMX, WEB.DE : le mot de passe habituel, une fois l'accès POP3/IMAP autorisé dans leurs réglages. Un e-mail d'essai part à chaque changement. Jamais réaffiché."}
  ]},
  {"groupe": "Entretien", "icone": "🧰", "resume": "mises à jour, redémarrage de nuit, sauvegarde, tests", "note": "Les gestes à la demande (sauvegarder maintenant, tests complets, changer de serveur VPN) sont juste au-dessus ; le ménage du disque, dans l'onglet Disques.", "options": [
   {"cle": "MAJ_SURVEILLEES", "type": "bool", "label": "Vérifier chaque nouvelle version avant de l'installer", "aide": "Mode normal : dernière version automatique. Version majeure, ports ou dossiers qui changent, « breaking change » dans les notes : l'appli passe en mode dégradé (elle garde sa version) et on décide d'un clic (Santé du navire, en haut de cette page). Décoché : tout s'installe. Une appli qui ne redémarre pas est toujours remise à sa version d'avant."},
@@ -362,10 +362,10 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "WHISPER": {"label": "Subtitles written by the server (Whisper)", "aide": "As a last resort, when no website has a subtitle: the server writes it itself by listening to the movie, in the language of its dialogue. Slow (about as long as the movie), throttled so playback is not disturbed.", "choix": {"auto": "Automatic: if the machine can handle it (AVX2, 4 cores, 12 GB)", "true": "Always (very slow on a small machine)", "false": "Never"}},
   "WHISPER_MODELE": {"label": "Whisper model", "choix": {"auto": "Automatic: depending on the machine", "base": "base: fast, rough", "small": "small: good balance", "medium": "medium: accurate, 3 times slower"}},
   "ALERTES_NTFY": {"label": "Alerts on phones (ntfy topic)", "aide": "Install the ntfy app (Android, iPhone) and subscribe to this topic. Pick a name that is hard to guess: it is the only key. Empty = no alerts."},
-  "CAPITAINE_EMAIL": {"label": "Captain's e-mail (forgotten password)", "aide": "The login page's « Forgot password? » link sends a one-time link (15 min, from home) to the phones subscribed to the alerts and, with the sending server below, to this address. Empty = phones only."},
-  "SMTP_SERVEUR": {"label": "Outgoing mail server (SMTP)", "aide": "The one of the captain's mailbox: smtp.gmail.com:587 (Gmail), smtp-mail.outlook.com:587 (Outlook)… Port 465 = SSL, otherwise STARTTLS."},
-  "SMTP_COMPTE": {"label": "Outgoing mail server account", "aide": "Usually the e-mail address itself. E-mails are sent from this address to the captain's."},
-  "SMTP_MOT_DE_PASSE": {"label": "Outgoing mail server password", "aide": "Gmail, Outlook, Yahoo: an « app password » (account security, two-step verification on), not the usual password. Never shown again."},
+  "CAPITAINE_EMAIL": {"label": "Captain's e-mail (forgotten password)", "aide": "The login page's « Forgot password? » link sends a one-time link (15 min, from home) to the phones subscribed to the alerts and to this address. No mail server to run: the ship writes through the mailbox itself (Gmail, Yahoo, iCloud, AOL, Orange, Free, SFR, La Poste, GMX, WEB.DE, Libero: recognised on their own). Outlook/Hotmail and Proton do not allow it: use a Gmail address. Empty = phones only."},
+  "SMTP_SERVEUR": {"label": "Outgoing mail server (SMTP)", "aide": "Empty = found from the address (major providers). Only for another provider: its SMTP server, port 465 = SSL, otherwise STARTTLS."},
+  "SMTP_COMPTE": {"label": "Outgoing mail server account", "aide": "Empty = the captain's address (the usual case). E-mails are sent from this account to the captain."},
+  "SMTP_MOT_DE_PASSE": {"label": "Mailbox password, for sending", "aide": "Gmail, Yahoo, AOL, iCloud: an « app password », not the usual one (Gmail: myaccount.google.com/apppasswords, two-step verification on; Yahoo, AOL: account security; iCloud: account.apple.com, app-specific passwords). Orange, Free, SFR, La Poste, Libero: the usual password; GMX, WEB.DE: the usual password, once POP3/IMAP access is allowed in their settings. A test e-mail is sent after each change. Never shown again."},
   "ALERTES_AUTRES": {"label": "Other channels: e-mail, Telegram, Discord…", "aide": "Apprise addresses separated by spaces, e.g. mailto://me:app-password@gmail.com or discord://ID/TOKEN (list: github.com/caronc/apprise/wiki). Same alerts as ntfy. Never shown again; « reset to default » removes them all."},
   "MAJ_SURVEILLEES": {"label": "Check every new version before installing it", "aide": "Normal mode: latest version, automatically. Major version, changed ports or folders, « breaking change » in the notes: the app goes into degraded mode (it keeps its version) and you decide in one click (Ship's health, at the top of this page). Unticked: everything installs. An app that does not restart is always rolled back to its previous version."},
   "REDEMARRAGE_AUTO": {"label": "Restart at night when a system fix requires it", "aide": "Debian fixes install on their own every morning; kernel fixes only apply after a restart. It happens the following night (3 minutes of downtime), never during a movie nor during an installation."},
@@ -2263,7 +2263,7 @@ const ETAPES = [
      <ul class="liste"><li>🎬 <b>Jellyfin</b> : regarder les films et les séries ;</li>
      <li>🎵 <b>Navidrome</b> : écouter la musique${vals.TELECHARGEMENTS === "true" ? " ;</li>\n     <li>🙋 <b>Seerr</b> : demander un film ou une série qui manque, il arrive tout seul.</li>" : ".</li>"}</ul>
      Deux façons d'y entrer, à garder ensemble ou séparément :</div>`,
-   cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_SERVEUR", "SMTP_COMPTE", "SMTP_MOT_DE_PASSE", "PLEX", "AIRSONIC"]},
+   cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_MOT_DE_PASSE", "PLEX", "AIRSONIC"]},
   {id: "cargaison", icone: "🎬", titre: "La cargaison",
    sous: "Ce qui arrive tout seul dans les cales, et l'accès depuis l'extérieur.",
    cles: ["LIGHT_MODE", "DEMO_MODE", "AUTO_DOWNLOAD", "@FILMS", "LIDARR_ARTISTS", "BINDERY_AUTEURS", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]},
@@ -11242,6 +11242,7 @@ cat > /usr/local/sbin/arrmada-password <<'MDP_EOF'
 #   arrmada-password change       ask for a new one, then set it everywhere (the script runs again: 10 to 20 min)
 #   arrmada-password generate     let the ship make one up (an easy-to-remember pun), then set it everywhere
 #   arrmada-password link         send the captain the « forgot password » link (one-time, 15 min)
+#   arrmada-password mail-test    send the captain a test e-mail (checks the outgoing mail settings)
 # Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter (le script le réécrit en tournant).
 {
 set -uo pipefail
@@ -11300,18 +11301,7 @@ lien() {
   if [[ "$ALERTES" == true ]] && bash "$ALERTE" "$titre" "$msg" 4; then
     canaux+=("les téléphones abonnés aux alertes"); canaux_en+=("the phones subscribed to the alerts")
   fi
-  if [[ -n "$EMAIL" && -n "$SMTP_SERVEUR" ]] && SMTP_MDP="$SMTP_MOT_DE_PASSE" timeout 60 python3 -I -c '
-import os, smtplib, ssl, sys
-from email.message import EmailMessage
-serveur, compte, dest, navire, sujet, msg = sys.argv[1:7]
-hote, _, port = serveur.partition(":"); port = int(port or 587)
-m = EmailMessage(); m["Subject"] = sujet; m["From"] = compte if "@" in compte else dest; m["To"] = dest
-m.set_content(msg + "\n\n-- \n" + navire + " (ArrMada)")
-ctx = ssl.create_default_context()
-s = smtplib.SMTP_SSL(hote, port, context=ctx, timeout=30) if port == 465 else smtplib.SMTP(hote, port, timeout=30)
-if port != 465: s.starttls(context=ctx)
-if compte: s.login(compte, os.environ.get("SMTP_MDP", ""))
-s.send_message(m); s.quit()' "$SMTP_SERVEUR" "$SMTP_COMPTE" "$EMAIL" "$NAVIRE" "$sujet" "$msg" 2>>"$LOG"; then
+  if [[ -n "$EMAIL" && -n "$SMTP_SERVEUR" ]] && envoyer_mail "$sujet" "$msg" 2>>"$LOG"; then
     canaux+=("l'e-mail du capitaine"); canaux_en+=("the captain's e-mail")
   fi
   logger -t arrmada-password "« forgot password » link requested; sent to: ${canaux_en[*]:-nowhere}"
@@ -11325,6 +11315,44 @@ s.send_message(m); s.quit()' "$SMTP_SERVEUR" "$SMTP_COMPTE" "$EMAIL" "$NAVIRE" "
       "⚠️ Sending failed (network, ntfy or mail server). Try again in a few minutes, or as root on the server: arrmada-password"
     echo "Sending failed (log: ${LOG})."; return 1
   fi
+}
+# E-mail au capitaine par le serveur d'envoi de sa boîte (Gmail, Yahoo, Orange…) : pas de serveur de messagerie ici.
+# Serveur et compte déjà déduits de l'adresse par le script (/etc/arrmada/oubli.conf). $1 = sujet, $2 = texte.
+envoyer_mail() {
+  SMTP_MDP="$SMTP_MOT_DE_PASSE" timeout 60 python3 -I -c '
+import os, smtplib, ssl, sys
+from email.message import EmailMessage
+serveur, compte, dest, navire, sujet, msg = sys.argv[1:7]
+hote, _, port = serveur.partition(":"); port = int(port or 587)
+m = EmailMessage(); m["Subject"] = sujet; m["From"] = compte if "@" in compte else dest; m["To"] = dest
+m.set_content(msg + "\n\n-- \n" + navire + " (ArrMada)")
+ctx = ssl.create_default_context()
+s = smtplib.SMTP_SSL(hote, port, context=ctx, timeout=30) if port == 465 else smtplib.SMTP(hote, port, timeout=30)
+if port != 465: s.starttls(context=ctx)
+try:   # après un refus (535), smtplib essaie une autre méthode, que Gmail coupe : déconnexion = refus aussi
+    if compte: s.login(compte, os.environ.get("SMTP_MDP", ""))
+except (smtplib.SMTPAuthenticationError, smtplib.SMTPServerDisconnected) as e:
+    sys.exit("AUTH refused: " + (str(e) if isinstance(e, smtplib.SMTPAuthenticationError) else "the server closed the connection after the login"))
+s.send_message(m); s.quit()' "$SMTP_SERVEUR" "$SMTP_COMPTE" "$EMAIL" "$NAVIRE" "$1" "$2"
+}
+# Essai : e-mail de test au capitaine ; l'erreur du serveur est montrée telle quelle (mot de passe refusé, etc.)
+essai_mail() {
+  local C=/etc/arrmada/oubli.conf EMAIL="" SMTP_SERVEUR="" SMTP_COMPTE="" SMTP_MOT_DE_PASSE="" NAVIRE="" LANGUE=fr SMTP_NOTE="" SMTP_AIDE="" err
+  # shellcheck disable=SC1090
+  [[ -r "$C" ]] && source "$C"
+  [[ -n "$EMAIL" ]] || { echo "No captain's e-mail set (Settings page, Alerts section)." >&2; return 1; }
+  [[ -n "$SMTP_SERVEUR" ]] || { echo "No outgoing mail server for ${EMAIL}: ${SMTP_NOTE:-set one in the Settings page (expert options).}" >&2; return 1; }
+  echo "Sending a test e-mail to ${EMAIL} through ${SMTP_SERVEUR} (account ${SMTP_COMPTE})…"
+  if [[ "$LANGUE" == fr ]]; then
+    set -- "${NAVIRE} : e-mail d'essai" "Les e-mails du navire arrivent bien. Le lien « Mot de passe oublié ? » de la page de connexion passera aussi par ici."
+  else
+    set -- "${NAVIRE}: test e-mail" "The ship's e-mails get through. The « Forgot password? » link of the login page will come this way too."
+  fi
+  if err=$(envoyer_mail "$1" "$2" 2>&1); then echo "✅ Sent: look in ${EMAIL}'s inbox (and its spam folder)."; return 0; fi
+  echo "❌ Not sent. The server said:" >&2; tail -n 1 <<<"$err" >&2
+  [[ "$err" == *"AUTH refused"* ]] \
+    && echo "   Password refused: ${EMAIL##*@} expects ${SMTP_AIDE:-an « app password » here, not the usual one (Captain manual, 5.4)}. Settings page, Alerts." >&2
+  return 1
 }
 afficher() {
   echo "User name: admin   (the same on every service)"
@@ -11377,21 +11405,77 @@ case "${1:-show}" in
     sed -i '/^ADMIN_PASSWORD_PREVIOUS=/d' "$ENV"; echo "ADMIN_PASSWORD_PREVIOUS=${a}" >> "$ENV"
     relancer "" ;;
   link) lien "${2:-}" ;;
-  -h|--help|help) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "Unknown: $1. Choices: show, change, generate, link." >&2; exit 2 ;;
+  mail-test) essai_mail ;;
+  -h|--help|help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "Unknown: $1. Choices: show, change, generate, link, mail-test." >&2; exit 2 ;;
 esac
 exit
 }
 MDP_EOF
 sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|g; s|@USER@|${TARGET_USER}|g" /usr/local/sbin/arrmada-password
 chmod 755 /usr/local/sbin/arrmada-password
+# E-mails du navire : pas de serveur de messagerie ici, on passe par celui de la boîte du capitaine. Serveur et compte
+# vides = déduits de l'adresse (grands fournisseurs) ; seul le « mot de passe d'application » est à donner.
+# Outlook/Hotmail et Proton refusent l'envoi par mot de passe (OAuth, Bridge) : prévenu, pas d'e-mail.
+smtp_fournisseur() {   # $1 = adresse -> SMTP_EFFECTIF ; SMTP_NOTE (pourquoi rien), SMTP_AIDE (quel mot de passe) : en anglais
+  local dom=${1##*@} app="" hab="" pop=""   # pour l'outil, _FR pour le journal du script
+  dom=${dom,,}
+  SMTP_EFFECTIF="" SMTP_NOTE="" SMTP_AIDE="" SMTP_NOTE_FR="" SMTP_AIDE_FR=""
+  case "$dom" in
+    gmail.com|googlemail.com) SMTP_EFFECTIF=smtp.gmail.com:465; app="myaccount.google.com/apppasswords" ;;
+    yahoo.*|ymail.com|rocketmail.com) SMTP_EFFECTIF=smtp.mail.yahoo.com:465; app="Yahoo, Security" ;;
+    aol.com|aol.fr) SMTP_EFFECTIF=smtp.aol.com:465; app="AOL, Security" ;;
+    icloud.com|me.com|mac.com) SMTP_EFFECTIF=smtp.mail.me.com:587; app="account.apple.com" ;;
+    orange.fr|wanadoo.fr) SMTP_EFFECTIF=smtp.orange.fr:465; hab=1 ;;
+    free.fr) SMTP_EFFECTIF=smtp.free.fr:465; hab=1 ;;
+    sfr.fr|neuf.fr|cegetel.net) SMTP_EFFECTIF=smtp.sfr.fr:465; hab=1 ;;
+    laposte.net) SMTP_EFFECTIF=smtp.laposte.net:465; hab=1 ;;
+    libero.it) SMTP_EFFECTIF=smtp.libero.it:465; hab=1 ;;
+    gmx.com|gmx.us) SMTP_EFFECTIF=mail.gmx.com:587; pop=GMX ;;
+    gmx.*) SMTP_EFFECTIF=mail.gmx.net:587; pop=GMX ;;
+    web.de) SMTP_EFFECTIF=smtp.web.de:587; pop=WEB.DE ;;
+    outlook.*|hotmail.*|live.*|msn.com|windowslive.com)
+      SMTP_NOTE="Outlook/Hotmail no longer accepts e-mails sent with a password (OAuth only): use a Gmail address (or another) for the captain"
+      SMTP_NOTE_FR="Outlook/Hotmail n'accepte plus l'envoi par mot de passe (OAuth seulement) : prendre une adresse Gmail (ou autre) pour le capitaine" ;;
+    proton.me|protonmail.*|pm.me)
+      SMTP_NOTE="Proton only sends through its Bridge app or a paid SMTP token: give the token's server and account in the expert options, or use a Gmail address"
+      SMTP_NOTE_FR="Proton n'envoie que par son appli Bridge ou un jeton SMTP payant : donner le serveur et le compte du jeton (options expert), ou prendre une adresse Gmail" ;;
+    "") ;;
+    *) SMTP_NOTE="unknown provider (${dom}): give its outgoing server in the Settings page (expert options)"
+       SMTP_NOTE_FR="fournisseur inconnu (${dom}) : donner son serveur d'envoi dans la page Réglages (options expert)" ;;
+  esac
+  if [[ -n "$app" ]]; then SMTP_AIDE="an « app password » (${app})"; SMTP_AIDE_FR="un « mot de passe d'application » (${app})"
+  elif [[ -n "$hab" ]]; then SMTP_AIDE="the mailbox's usual password"; SMTP_AIDE_FR="le mot de passe habituel de la boîte"
+  elif [[ -n "$pop" ]]; then SMTP_AIDE="the usual password, once « POP3/IMAP access » is allowed in ${pop}'s settings"
+    SMTP_AIDE_FR="le mot de passe habituel, une fois l'accès POP3/IMAP autorisé dans les réglages de ${pop}"; fi
+  [[ -n "$SMTP_SERVEUR" ]] && SMTP_EFFECTIF=$SMTP_SERVEUR SMTP_NOTE="" SMTP_NOTE_FR=""   # serveur donné à la main : il l'emporte
+  return 0
+}
+smtp_fournisseur "$CAPITAINE_EMAIL"
+[[ -n "$CAPITAINE_EMAIL" && -n "$SMTP_NOTE" ]] && warn "E-mail du capitaine : pas d'envoi possible pour ${CAPITAINE_EMAIL} : ${SMTP_NOTE_FR}."
+[[ -n "$CAPITAINE_EMAIL" && -n "$SMTP_EFFECTIF" && -z "$SMTP_MOT_DE_PASSE" ]] \
+  && warn "E-mail du capitaine : il manque le mot de passe pour l'envoi, ${SMTP_AIDE_FR} : page Réglages, Alertes."
 # Lien « Mot de passe oublié ? » : la page (reglages.<domaine>/oubli, sans Authentik) dépose une demande, l'hôte envoie
 # le lien. Réglages d'envoi (e-mail du capitaine, serveur SMTP) : root seul, lus par arrmada-password link.
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/oubli"
 ( umask 077; { printf 'ADRESSE=%q\nNAVIRE=%q\nALERTE=%q\nLANGUE=%q\n' "${SCHEMA}://reglages.${SSO_DOMAIN}/oubli" "$NAVIRE_NOM" "${BASE_DIR}/scripts/alerte.sh" "$LANGUE"
-  printf 'EMAIL=%q\nSMTP_SERVEUR=%q\nSMTP_COMPTE=%q\nSMTP_MOT_DE_PASSE=%q\n' "$CAPITAINE_EMAIL" "$SMTP_SERVEUR" "$SMTP_COMPTE" "$SMTP_MOT_DE_PASSE"
+  printf 'EMAIL=%q\nSMTP_SERVEUR=%q\nSMTP_COMPTE=%q\nSMTP_MOT_DE_PASSE=%q\nSMTP_NOTE=%q\nSMTP_AIDE=%q\n' "$CAPITAINE_EMAIL" "$SMTP_EFFECTIF" \
+    "${SMTP_COMPTE:-$CAPITAINE_EMAIL}" "$SMTP_MOT_DE_PASSE" "$SMTP_NOTE" "$SMTP_AIDE"
   [[ -n "${ALERTES_NTFY}${ALERTES_AUTRES}" ]] && echo "ALERTES=true" || echo "ALERTES=false"
   } > /etc/arrmada/oubli.conf )
+# E-mail d'essai quand l'adresse, le serveur ou le mot de passe changent : une erreur de réglage se voit tout de suite,
+# pas le jour où le capitaine a oublié son mot de passe. Réussi = mémorisé (empreinte), pas renvoyé au déploiement suivant.
+if [[ -n "$CAPITAINE_EMAIL" && -n "$SMTP_EFFECTIF" && -n "$SMTP_MOT_DE_PASSE" ]]; then
+  _mail_h=$(printf '%s\n' "$CAPITAINE_EMAIL" "$SMTP_EFFECTIF" "${SMTP_COMPTE:-$CAPITAINE_EMAIL}" "$SMTP_MOT_DE_PASSE" | sha256sum | cut -c1-32)
+  if [[ "$(cat /var/lib/arrmada/mail-essai 2>/dev/null)" != "$_mail_h" ]]; then
+    if _mail_r=$(/usr/local/sbin/arrmada-password mail-test 2>&1); then
+      log "E-mail du capitaine : e-mail d'essai envoyé à ${CAPITAINE_EMAIL} (par ${SMTP_EFFECTIF})."
+      mkdir -p /var/lib/arrmada; echo "$_mail_h" > /var/lib/arrmada/mail-essai
+    else
+      warn "E-mail du capitaine : l'e-mail d'essai n'est pas parti ($(grep -v '^Sending' <<<"$_mail_r" | tr '\n' ' ')). Corriger dans Réglages, Alertes ; en root : arrmada-password mail-test"
+    fi
+  fi
+fi
 cat > /etc/systemd/system/arrmada-password.path <<EOF
 [Unit]
 Description=Demandes « Mot de passe oublié ? » de la page de connexion

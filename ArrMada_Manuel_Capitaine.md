@@ -733,7 +733,7 @@ Tableau : Réglages musique, profils et divers
 | `JELLYFIN_PROFILES` | `famille` | Profils Jellyfin sans mot de passe. Les comptes de la famille reçoivent une fois le logo ArrMada en image de profil (une photo choisie ensuite est gardée) |
 | `FAMILLE_MEMBRES` | `Profil1:adulte … Profil4:enfant` | Comptes personnels (4.8). Vide = aucun |
 | `ALERTES_NTFY` | vide | Alertes sur les téléphones (5.5) |
-| `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | vide | E-mail du capitaine et serveur d'envoi : le lien « Mot de passe oublié ? » part aussi par e-mail (5.4) |
+| `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | vide | E-mail du capitaine et mot de passe de sa boîte : le lien « Mot de passe oublié ? » part aussi par e-mail (5.4). Serveur et compte : trouvés d'après l'adresse, à donner seulement pour un fournisseur inconnu |
 | `AUTO_DOWNLOAD` | `true` | Téléchargements automatiques (blockbusters, séries à succès, discographies, découvertes, auteurs suivis). `false` = seulement ce qui est demandé |
 | `CATALOGUE_LIBRE` | `true` | Œuvres libres de droit ajoutées chaque nuit (2 h 40) : films et courts métrages du domaine public, les plus connus d'abord (catalogue de WikiFlix : Wikidata, vidéos de Wikimedia Commons et Internet Archive) dans la bibliothèque Jellyfin « Films libres » ; albums Creative Commons (Internet Archive) dans `musique/Libre` ; classiques français du Projet Gutenberg dans Calibre-Web. Jamais au-delà de `CATALOGUE_LIBRE_GO` (100 Go) ni du seuil du ménage moins 10 points : il ne fait jamais supprimer un film de la famille. Chaque œuvre porte sa source et sa licence (`.arrmada-libre`). `false` : plus rien n'arrive ; tout retirer, en `user` : `catalogue-libre.py retirer` ; état : `catalogue-libre.py etat` |
 | `TELECHARGEMENTS` | `true` | Téléchargements d'œuvres protégées : VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false` : rien de tout cela, ni VPN (leurs données restent sur le disque) ; restent vos fichiers, le NAS et les œuvres libres. Cumulable avec `CATALOGUE_LIBRE` |
@@ -1361,13 +1361,29 @@ Ces sauvegardes contiennent toute la configuration et les mots de passe : **à n
 
 - **Un seul compte d'administration partout : `admin`**, avec le même mot de passe sur tous les services. Il est affiché sur le bandeau de l'accueil (un clic le copie).
 - **Oublié ?** Pas de panique, la clé est dans la cale. Deux chemins.
-- **Depuis la page de connexion** : le lien **« Mot de passe oublié ? »** mène à une page qui envoie au capitaine un **lien à usage unique**, valable 15 minutes, à ouvrir depuis la maison. Il arrive sur les téléphones abonnés aux alertes (appli ntfy, 5.5) et, si le serveur d'envoi est réglé (assistant, étape Équipage, ou page Réglages, rubrique Alertes : e-mail du capitaine, serveur SMTP, compte et « mot de passe d'application »), par e-mail. Le lien ouvert affiche le mot de passe une seule fois. Au plus un envoi toutes les 2 minutes et 5 par heure : un plaisantin de la maison ne peut pas inonder le téléphone du capitaine. ⚠️ Tous les téléphones abonnés aux alertes reçoivent le lien : n'y abonner que des personnes de confiance. Version légère (sans Authentik) : pas de lien sur la fenêtre de connexion du navigateur, ouvrir directement `http://reglages.<machine>.home/oubli`.
+- **Depuis la page de connexion** : le lien **« Mot de passe oublié ? »** mène à une page qui envoie au capitaine un **lien à usage unique**, valable 15 minutes, à ouvrir depuis la maison. Il arrive sur les téléphones abonnés aux alertes (appli ntfy, 5.5) et, si l'e-mail du capitaine est réglé (assistant, étape Équipage, ou page Réglages, rubrique Alertes), par e-mail. Le lien ouvert affiche le mot de passe une seule fois. Au plus un envoi toutes les 2 minutes et 5 par heure : un plaisantin de la maison ne peut pas inonder le téléphone du capitaine. ⚠️ Tous les téléphones abonnés aux alertes reçoivent le lien : n'y abonner que des personnes de confiance. Version légère (sans Authentik) : pas de lien sur la fenêtre de connexion du navigateur, ouvrir directement `http://reglages.<machine>.home/oubli`.
+- **L'e-mail, sans serveur de messagerie à gérer** : le navire écrit par la boîte du capitaine elle-même, comme le ferait son téléphone. Il suffit de donner l'adresse et le mot de passe pour l'envoi ; le serveur est trouvé tout seul. Un e-mail d'essai part à chaque changement (le résultat est dans le résumé du script ; à la main : `arrmada-password mail-test`).
+
+Tableau : Quel mot de passe donner, selon la boîte
+
+| Boîte | Mot de passe à donner |
+|---|---|
+| Gmail | un « mot de passe d'application » : myaccount.google.com/apppasswords (la validation en deux étapes doit être activée) |
+| Yahoo, AOL | un « mot de passe d'application » : Sécurité du compte |
+| iCloud | un « mot de passe pour app » : account.apple.com, Connexion et sécurité |
+| Orange, Free, SFR, La Poste, Libero | le mot de passe habituel |
+| GMX, WEB.DE | le mot de passe habituel, une fois l'accès POP3/IMAP autorisé dans leurs réglages |
+| Outlook, Hotmail, Live | impossible : Microsoft n'accepte plus l'envoi par mot de passe ; prendre une adresse Gmail |
+| Proton | seulement avec un jeton SMTP (offres payantes) : serveur et compte du jeton dans les options expert |
+| Autre | le serveur d'envoi (SMTP) et le compte, dans les options expert de la page Réglages |
+
 - **En root sur le serveur** (par SSH, ou clavier et écran branchés) :
 
 ```bash
 arrmada-password                  # affiche le mot de passe actuel
 arrmada-password change           # en demande un nouveau, puis le pose partout
 arrmada-password generate         # le navire en invente un nouveau (jeu de mots), puis le pose partout
+arrmada-password mail-test        # envoie un e-mail d'essai au capitaine
 arrmada-password help             # l'aide (l'outil parle anglais, comme les commandes)
 ```
 
