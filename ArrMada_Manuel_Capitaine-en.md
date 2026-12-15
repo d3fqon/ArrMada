@@ -1372,12 +1372,13 @@ These backups hold the whole configuration and the passwords: **never publish th
 - **As root on the server** (over SSH, or with a keyboard and screen plugged in):
 
 ```bash
-arrmada-mot-de-passe              # shows the current password
-arrmada-mot-de-passe changer      # asks for a new one, then sets it everywhere
-arrmada-mot-de-passe inventer     # the ship makes up a new one (a pun), then sets it everywhere
+arrmada-password                  # shows the current password
+arrmada-password change           # asks for a new one, then sets it everywhere
+arrmada-password generate         # the ship makes up a new one (a pun), then sets it everywhere
+arrmada-password help             # the help
 ```
 
-  For `changer` (change) and `inventer` (make up), the script goes through every service again (10 to 20 min), showing the current step; at the end, the command shows the password now in force. 12 characters minimum, no space, quote, nor `` ` \ & < > { } ``. Same thing the old way: `ADMIN_PASSWORD='MyNewPassword' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh`.
+  For `change` and `generate`, the script goes through every service again (10 to 20 min), showing the current step; at the end, the command shows the password now in force. 12 characters minimum, no space, quote, nor `` ` \ & < > { } ``. Same thing the old way: `ADMIN_PASSWORD='MyNewPassword' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh`.
 
 - Do not change this password **by hand in a single app**: the script's tests would fail for it.
 

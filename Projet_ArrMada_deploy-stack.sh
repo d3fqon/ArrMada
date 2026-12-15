@@ -3455,7 +3455,9 @@ mkdir -p "$BASE_DIR"/{pont/app,pont/data,plex,airsonic,whisper,bazarr,portainer,
 # Le Pont (service pont-web) : interface unifiée par-dessus les applis. Ses fichiers (pont/app.py et pont/web/) sont posés
 # à côté du script, comme les manuels : copiés ici, montés en lecture seule dans un conteneur Python sans rien d'autre.
 if [[ "$PONT_ACTIF" == true ]]; then
-  rm -rf "${BASE_DIR}/pont/app"; mkdir -p "${BASE_DIR}/pont/app" "${BASE_DIR}/pont/data"
+  # On vide le dossier sans le supprimer : pont-web le monte tel quel (bind mount). Un dossier supprimé puis recréé
+  # laisserait au conteneur, s'il n'est pas redémarré (rien de changé), l'ancien dossier vide -> Le Pont en 404.
+  mkdir -p "${BASE_DIR}/pont/app" "${BASE_DIR}/pont/data"; find "${BASE_DIR}/pont/app" -mindepth 1 -delete
   cp -R "${SCRIPT_DIR}/pont/app.py" "${SCRIPT_DIR}/pont/web" "${BASE_DIR}/pont/app/"
   chmod -R u=rwX,go=rX "${BASE_DIR}/pont/app"
   chown -R "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont"
@@ -3503,7 +3505,7 @@ ACTIONS = {"autorise", "bloque", "nommer", "oublier"}
 
 # ============ Mot de passe oublié (reglages.<domaine>/oubli) : SANS Authentik, par définition ============
 # La page de connexion (lien « Mot de passe oublié ? » d'Authentik) mène ici. Un bouton dépose une demande ; l'hôte
-# (arrmada-mot-de-passe lien, root) limite les envois, tire un jeton et envoie le lien aux téléphones abonnés aux
+# (arrmada-password link, root) limite les envois, tire un jeton et envoie le lien aux téléphones abonnés aux
 # alertes et par e-mail au capitaine. Le jeton n'est rangé ici que sous forme d'empreinte (SHA-256), avec le mot de
 # passe, pour 15 minutes et une seule ouverture. Traefik ne laisse passer que /oubli sans Authentik.
 OUBLI = os.path.join(REGL, "oubli")
@@ -3513,19 +3515,19 @@ OUBLI_TXT = {
            "Le bouton ci-dessous envoie au capitaine un lien à usage unique, valable 15 minutes, à ouvrir depuis la maison : "
            "sur les téléphones abonnés aux alertes (appli ntfy) et, s'il est réglé, par e-mail.",
            "bouton": "Envoyer le lien au capitaine", "envoi": "Envoi en cours…", "lent": "Pas de réponse du serveur : réessayer dans une minute.",
-           "ssh": "Autre chemin, en root sur le serveur (SSH, ou clavier et écran) : <code>arrmada-mot-de-passe</code>",
+           "ssh": "Autre chemin, en root sur le serveur (SSH, ou clavier et écran) : <code>arrmada-password</code>",
            "retour": "Retour à la connexion", "mdp": "Le mot de passe d'administration", "ident": "Identifiant",
            "copier": "Copier", "copie": "Copié ✓", "unique": "Ce lien ne sert qu'une fois : noter le mot de passe maintenant (un gestionnaire de mots de passe fait très bien l'affaire).",
-           "changer": "Pour en changer : en root sur le serveur, <code>arrmada-mot-de-passe changer</code> (ou <code>inventer</code>).",
+           "changer": "Pour en changer : en root sur le serveur, <code>arrmada-password change</code> (ou <code>generate</code> pour en faire inventer un).",
            "perime": "Ce lien a déjà servi ou a expiré (15 minutes). En demander un nouveau :", "nouveau": "Nouveau lien"},
     "en": {"titre": "Forgotten password", "intro": "The administration password (<b>admin</b> account) is the same everywhere. "
            "The button below sends the captain a one-time link, valid for 15 minutes, to open from home: "
            "on the phones subscribed to the alerts (ntfy app) and, if set up, by e-mail.",
            "bouton": "Send the link to the captain", "envoi": "Sending…", "lent": "No answer from the server: try again in a minute.",
-           "ssh": "Another way, as root on the server (SSH, or keyboard and screen): <code>arrmada-mot-de-passe</code>",
+           "ssh": "Another way, as root on the server (SSH, or keyboard and screen): <code>arrmada-password</code>",
            "retour": "Back to the login page", "mdp": "The administration password", "ident": "User name",
            "copier": "Copy", "copie": "Copied ✓", "unique": "This link only works once: write the password down now (a password manager does the job nicely).",
-           "changer": "To change it: as root on the server, <code>arrmada-mot-de-passe changer</code> (or <code>inventer</code> to have one made up).",
+           "changer": "To change it: as root on the server, <code>arrmada-password change</code> (or <code>generate</code> to have one made up).",
            "perime": "This link has already been used or has expired (15 minutes). Ask for a new one:", "nouveau": "New link"},
 }
 OUBLI_CSS = ("body{font:16px/1.5 system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}"
@@ -3555,7 +3557,7 @@ def oubli_accueil(lang):
           "b.onclick=async()=>{b.disabled=true;m.textContent=" + json.dumps(t["envoi"]) + ";const t0=Date.now()/1000-2;"
           "try{await fetch('/oubli/demande',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'oubli'},body:'{}'});}catch(e){}"
           "for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,1000));"
-          "try{const e=await (await fetch('/oubli/etat',{cache:'no-store'})).json();if(e.maj>=t0&&e.message){m.textContent=e.message;b.disabled=false;return;}}catch(e){}}"
+          "try{const e=await (await fetch('/oubli/etat',{cache:'no-store'})).json();if(e.maj>=t0&&e.message){m.textContent=" + ("(e.message_en||e.message)" if lang == "en" else "e.message") + ";b.disabled=false;return;}}catch(e){}}"
           "m.textContent=" + json.dumps(t["lent"]) + ";b.disabled=false;};")
     return oubli_page(lang, f'<p>{t["intro"]}</p><button id="b">{t["bouton"]}</button><p id="msg" role="status"></p>'
                             f'<p class="note">{t["ssh"]}</p><p><a href="/">{t["retour"]}</a></p><script>{js}</script>')
@@ -11225,33 +11227,43 @@ NAVIRE_EOF
 sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@DEPOT@|${ARRMADA_DEPOT%/}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|" /usr/local/sbin/arrmada-navire
 chmod 755 /usr/local/sbin/arrmada-navire
 
-# Mot de passe d'administration oublié : arrmada-mot-de-passe (root, par SSH ou à l'écran du serveur). L'affiche, ou en
-# pose un nouveau (choisi ou inventé) dans chaque appli en relançant le script. Manuel du capitaine, 5.4.
-cat > /usr/local/sbin/arrmada-mot-de-passe <<'MDP_EOF'
+# Mot de passe d'administration oublié : arrmada-password (root, par SSH ou à l'écran du serveur ; commande et messages
+# en anglais, à la demande du capitaine). L'affiche, ou en pose un nouveau (choisi ou inventé) dans chaque appli en
+# relançant le script. Manuel du capitaine, 5.4. L'ancien nom (arrmada-mot-de-passe, décembre 2026) est retiré.
+rm -f /usr/local/sbin/arrmada-mot-de-passe
+if [[ -e /etc/systemd/system/arrmada-mot-de-passe.path ]]; then
+  systemctl disable --now arrmada-mot-de-passe.path >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/arrmada-mot-de-passe.path /etc/systemd/system/arrmada-mot-de-passe.service
+fi
+cat > /usr/local/sbin/arrmada-password <<'MDP_EOF'
 #!/usr/bin/env bash
-# arrmada-mot-de-passe — mot de passe d'administration d'ArrMada, compte « admin » (généré par @SCRIPT_NAME@). En root.
-#   arrmada-mot-de-passe              affiche le mot de passe actuel (le même pour toutes les applis)
-#   arrmada-mot-de-passe changer      en demande un nouveau, puis le pose partout (le script repasse : 10 à 20 min)
-#   arrmada-mot-de-passe inventer     le navire en invente un (jeu de mots facile à retenir), puis le pose partout
-#   arrmada-mot-de-passe lien         envoie au capitaine le lien « mot de passe oublié » (à usage unique, 15 min)
+# arrmada-password — ArrMada's administration password, « admin » account (generated by @SCRIPT_NAME@). As root.
+#   arrmada-password              show the current password (the same for every app)
+#   arrmada-password change       ask for a new one, then set it everywhere (the script runs again: 10 to 20 min)
+#   arrmada-password generate     let the ship make one up (an easy-to-remember pun), then set it everywhere
+#   arrmada-password link         send the captain the « forgot password » link (one-time, 15 min)
 # Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter (le script le réécrit en tournant).
 {
 set -uo pipefail
-SCRIPT="@SCRIPT@" ENV="@BASE_DIR@/.env.generated" LOG=/var/log/arrmada-mot-de-passe.log VERROU=/run/arrmada-deploy.pid
+SCRIPT="@SCRIPT@" ENV="@BASE_DIR@/.env.generated" LOG=/var/log/arrmada-password.log VERROU=/run/arrmada-deploy.pid
 NOM=$(basename -- "$SCRIPT")
-[[ $EUID -eq 0 ]] || { echo "À lancer en root : su - (ou sudo -i), puis arrmada-mot-de-passe $*" >&2; exit 1; }
-[[ -f "$ENV" ]] || { echo "ArrMada n'est pas encore installé sur cette machine (${ENV} absent)." >&2; exit 1; }
+[[ $EUID -eq 0 ]] || { echo "Run as root: su - (or sudo -i), then arrmada-password $*" >&2; exit 1; }
+[[ -f "$ENV" ]] || { echo "ArrMada is not installed on this machine yet (${ENV} missing)." >&2; exit 1; }
 valeur() { sed -n "s/^$1=//p" "$ENV" | head -n1; }
 script_en_cours() { local p; p=$(cat "$VERROU" 2>/dev/null) && [[ -n "$p" ]] && grep -qaF "$NOM" "/proc/${p}/cmdline" 2>/dev/null; }
 etape() { sed 's/\x1b\[[0-9;]*m//g' "$LOG" 2>/dev/null | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-70; }
-# Lien « mot de passe oublié » : demandé depuis la page de connexion (arrmada-mot-de-passe.path) ou à la main. Au plus
-# un envoi toutes les 2 min et 5 par heure ; jeton aléatoire dont seule l'empreinte est confiée à la page Réglages, avec
-# le mot de passe, pour 15 min et une seule ouverture. Envoi : alertes (ntfy, autres canaux) et e-mail du capitaine.
+# Lien « mot de passe oublié » : demandé depuis la page de connexion (arrmada-password.path) ou à la main. Au plus un
+# envoi toutes les 2 min et 5 par heure ; jeton aléatoire dont seule l'empreinte est confiée à la page Réglages, avec
+# le mot de passe, pour 15 min et une seule ouverture. Envoi : alertes (ntfy, autres canaux) et e-mail du capitaine,
+# dans la langue du navire (LANGUE : français si fr, anglais sinon). État pour la page : en français et en anglais.
 lien() {
   local D="@BASE_DIR@/reglages/oubli" W="@BASE_DIR@/reglages/oubli.json" HIST=/var/lib/arrmada/oubli.hist C=/etc/arrmada/oubli.conf
-  local f e n=0 now jeton h lien msg canaux=() h1=()
-  local ADRESSE="" NAVIRE="" ALERTE="" ALERTES=false EMAIL="" SMTP_SERVEUR="" SMTP_COMPTE="" SMTP_MOT_DE_PASSE=""
-  etat_web() { jq -n --arg m "$1" '{message:$m, maj:(now|floor)}' > "$W.tmp" && chown "@USER@:@USER@" "$W.tmp" && chmod 644 "$W.tmp" && mv -f "$W.tmp" "$W"; }
+  local f e n=0 now jeton h lien msg titre sujet canaux=() canaux_en=() h1=()
+  local ADRESSE="" NAVIRE="" ALERTE="" ALERTES=false LANGUE=fr EMAIL="" SMTP_SERVEUR="" SMTP_COMPTE="" SMTP_MOT_DE_PASSE=""
+  etat_web() {   # $1 = français, $2 = anglais
+    jq -n --arg m "$1" --arg e "$2" '{message:$m, message_en:$e, maj:(now|floor)}' > "$W.tmp" \
+      && chown "@USER@:@USER@" "$W.tmp" && chmod 644 "$W.tmp" && mv -f "$W.tmp" "$W"
+  }
   shopt -s nullglob
   for f in "$D"/*.req "$D"/*.tmp; do rm -f "$f"; n=1; done
   [[ "${1:-}" == web ]] && (( n == 0 )) && return 0
@@ -11260,15 +11272,17 @@ lien() {
   mkdir -p /var/lib/arrmada; touch "$HIST"; chmod 600 "$HIST"
   mapfile -t h1 < <(awk -v n="$now" '$1 > n - 3600' "$HIST")
   if (( ${#h1[@]} >= 5 )) || { (( ${#h1[@]} )) && (( now - h1[-1] < 120 )); }; then
-    etat_web "⏳ Un lien vient déjà d'être envoyé au capitaine : le chercher sur son téléphone ou dans ses e-mails (nouvel envoi possible dans quelques minutes)."
-    echo "Un lien vient déjà d'être envoyé (au plus un toutes les 2 minutes, 5 par heure)."; return 0
+    etat_web "⏳ Un lien vient déjà d'être envoyé au capitaine : le chercher sur son téléphone ou dans ses e-mails (nouvel envoi possible dans quelques minutes)." \
+      "⏳ A link was just sent to the captain: look for it on their phone or in their e-mails (a new one can be sent in a few minutes)."
+    echo "A link was just sent (at most one every 2 minutes, 5 per hour)."; return 0
   fi
   printf '%s\n' "${h1[@]}" "$now" > "$HIST"
   # shellcheck disable=SC1090
   [[ -r "$C" ]] && source "$C"
   if [[ "$ALERTES" != true && ( -z "$EMAIL" || -z "$SMTP_SERVEUR" ) ]]; then
-    etat_web "⚠️ Aucun moyen de prévenir le capitaine : ni alertes (page Réglages, Alertes), ni e-mail réglé. En root sur le serveur : arrmada-mot-de-passe"
-    echo "Ni alertes ni e-mail réglés : rien envoyé."; return 1
+    etat_web "⚠️ Aucun moyen de prévenir le capitaine : ni alertes (page Réglages, Alertes), ni e-mail réglé. En root sur le serveur : arrmada-password" \
+      "⚠️ No way to reach the captain: neither alerts (Settings page, Alerts) nor e-mail are set up. As root on the server: arrmada-password"
+    echo "Neither alerts nor e-mail are set up: nothing sent."; return 1
   fi
   jeton=$(head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n')
   h=$(printf '%s' "$jeton" | sha256sum | cut -c1-64)
@@ -11276,42 +11290,52 @@ lien() {
   ( umask 077; jq -n --arg m "$(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)" --argjson e "$(( now + 900 ))" '{mdp:$m, expire:$e}' > "$D/jetons/$h.json" )
   chown "@USER@:@USER@" "$D/jetons/$h.json"
   lien="${ADRESSE}/${jeton}"
-  msg="Quelqu'un a demandé le mot de passe d'administration depuis la page de connexion. Lien à usage unique, valable 15 minutes, à ouvrir depuis la maison : ${lien} — Si ce n'est pas vous (ou quelqu'un de la maison), ignorez ce message."
-  if [[ "$ALERTES" == true ]] && bash "$ALERTE" "🔑 Mot de passe oublié" "$msg" 4; then canaux+=("les téléphones abonnés aux alertes"); fi
+  if [[ "$LANGUE" == fr ]]; then
+    titre="🔑 Mot de passe oublié"; sujet="${NAVIRE} : mot de passe oublié"
+    msg="Quelqu'un a demandé le mot de passe d'administration depuis la page de connexion. Lien à usage unique, valable 15 minutes, à ouvrir depuis la maison : ${lien} — Si ce n'est pas vous (ou quelqu'un de la maison), ignorez ce message."
+  else
+    titre="🔑 Forgotten password"; sujet="${NAVIRE}: forgotten password"
+    msg="Someone asked for the administration password from the login page. One-time link, valid for 15 minutes, to open from home: ${lien} — If it was not you (or someone at home), ignore this message."
+  fi
+  if [[ "$ALERTES" == true ]] && bash "$ALERTE" "$titre" "$msg" 4; then
+    canaux+=("les téléphones abonnés aux alertes"); canaux_en+=("the phones subscribed to the alerts")
+  fi
   if [[ -n "$EMAIL" && -n "$SMTP_SERVEUR" ]] && SMTP_MDP="$SMTP_MOT_DE_PASSE" timeout 60 python3 -I -c '
 import os, smtplib, ssl, sys
 from email.message import EmailMessage
-serveur, compte, dest, navire, msg = sys.argv[1:6]
+serveur, compte, dest, navire, sujet, msg = sys.argv[1:7]
 hote, _, port = serveur.partition(":"); port = int(port or 587)
-m = EmailMessage(); m["Subject"] = navire + " : mot de passe oublié"; m["From"] = compte if "@" in compte else dest; m["To"] = dest
+m = EmailMessage(); m["Subject"] = sujet; m["From"] = compte if "@" in compte else dest; m["To"] = dest
 m.set_content(msg + "\n\n-- \n" + navire + " (ArrMada)")
 ctx = ssl.create_default_context()
 s = smtplib.SMTP_SSL(hote, port, context=ctx, timeout=30) if port == 465 else smtplib.SMTP(hote, port, timeout=30)
 if port != 465: s.starttls(context=ctx)
 if compte: s.login(compte, os.environ.get("SMTP_MDP", ""))
-s.send_message(m); s.quit()' "$SMTP_SERVEUR" "$SMTP_COMPTE" "$EMAIL" "$NAVIRE" "$msg" 2>>/var/log/arrmada-mot-de-passe.log; then
-    canaux+=("l'e-mail du capitaine")
+s.send_message(m); s.quit()' "$SMTP_SERVEUR" "$SMTP_COMPTE" "$EMAIL" "$NAVIRE" "$sujet" "$msg" 2>>"$LOG"; then
+    canaux+=("l'e-mail du capitaine"); canaux_en+=("the captain's e-mail")
   fi
-  logger -t arrmada-mot-de-passe "lien « mot de passe oublié » demandé ; envoyé : ${canaux[*]:-nulle part}"
+  logger -t arrmada-password "« forgot password » link requested; sent to: ${canaux_en[*]:-nowhere}"
   if (( ${#canaux[@]} )); then
-    etat_web "✅ Lien envoyé : ${canaux[0]}${canaux[1]:+ et ${canaux[1]}}. Il sert une fois, pendant 15 minutes, depuis la maison."
-    echo "Lien envoyé : ${canaux[*]}."
+    etat_web "✅ Lien envoyé : ${canaux[0]}${canaux[1]:+ et ${canaux[1]}}. Il sert une fois, pendant 15 minutes, depuis la maison." \
+      "✅ Link sent: ${canaux_en[0]}${canaux_en[1]:+ and ${canaux_en[1]}}. It works once, for 15 minutes, from home."
+    echo "Link sent: ${canaux_en[0]}${canaux_en[1]:+ and ${canaux_en[1]}}."
   else
     rm -f "$D/jetons/$h.json"
-    etat_web "⚠️ L'envoi a échoué (réseau, ntfy ou serveur d'e-mail). Réessayer dans quelques minutes, ou en root sur le serveur : arrmada-mot-de-passe"
-    echo "Envoi impossible (journal : /var/log/arrmada-mot-de-passe.log)."; return 1
+    etat_web "⚠️ L'envoi a échoué (réseau, ntfy ou serveur d'e-mail). Réessayer dans quelques minutes, ou en root sur le serveur : arrmada-password" \
+      "⚠️ Sending failed (network, ntfy or mail server). Try again in a few minutes, or as root on the server: arrmada-password"
+    echo "Sending failed (log: ${LOG})."; return 1
   fi
 }
 afficher() {
-  echo "Identifiant : admin   (le même sur tous les services)"
-  echo "Mot de passe : $(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)"
+  echo "User name: admin   (the same on every service)"
+  echo "Password:  $(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)"
 }
 # Relance le script avec ADMIN_PASSWORD (vide : le script en invente un), en montrant l'étape en cours
 relancer() {
   local pid rc
-  script_en_cours && { echo "Le script tourne déjà : relancer cette commande quand il aura fini." >&2; exit 1; }
-  echo "Le script repasse dans chaque appli pour y poser le nouveau mot de passe (10 à 20 min, ne pas éteindre)."
-  echo "Journal complet : ${LOG}"
+  script_en_cours && { echo "The script is already running: run this command again once it is done." >&2; exit 1; }
+  echo "The script goes through every app to set the new password (10 to 20 min, do not switch off)."
+  echo "Full log: ${LOG}"
   : > "$LOG"; chmod 600 "$LOG"
   env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" \
     ADMIN_PASSWORD="$1" bash "$SCRIPT" >> "$LOG" 2>&1 < /dev/null &
@@ -11320,55 +11344,55 @@ relancer() {
   wait "$pid"; rc=$?
   [[ -t 1 ]] && printf '\r\033[K'
   if (( rc != 0 )); then
-    echo "⚠️ Le script s'est arrêté en erreur (voir ${LOG}). Le mot de passe valable reste celui-ci :"; afficher; exit 1
+    echo "⚠️ The script stopped on an error (see ${LOG}). The valid password is still:"; afficher; exit 1
   fi
   if [[ -n "$(valeur ADMIN_PASSWORD_PREVIOUS)" ]]; then
-    echo "⚠️ Une appli n'a pas encore reçu le nouveau mot de passe (voir ${LOG}) : relancer le script pour finir."
-    echo "   Jusque-là, elle garde l'ancien : $(valeur ADMIN_PASSWORD_PREVIOUS)"
+    echo "⚠️ An app has not received the new password yet (see ${LOG}): run the script again to finish."
+    echo "   Until then, it keeps the old one: $(valeur ADMIN_PASSWORD_PREVIOUS)"
   fi
-  echo "✅ Nouveau mot de passe posé partout."; afficher
+  echo "✅ New password set everywhere."; afficher
 }
 
-case "${1:-afficher}" in
-  afficher) afficher ;;
-  changer)
+case "${1:-show}" in
+  show) afficher ;;
+  change)
     if [[ -t 0 ]]; then
-      read -rsp "Nouveau mot de passe (12 caractères minimum) : " n1; echo
-      read -rsp "Encore une fois : " n2; echo
-      [[ "$n1" == "$n2" ]] || { echo "Les deux saisies diffèrent : rien n'a changé." >&2; exit 1; }
+      read -rsp "New password (12 characters minimum): " n1; echo
+      read -rsp "Once more: " n2; echo
+      [[ "$n1" == "$n2" ]] || { echo "The two entries differ: nothing changed." >&2; exit 1; }
     else read -r n1; fi
     mauvais='[[:space:]'\''"`\\&<>{}]'
     [[ ${#n1} -ge 12 && ! "$n1" =~ $mauvais ]] \
-      || { echo "12 caractères minimum, sans espace ni ' \" \` \\ & < > { } : rien n'a changé." >&2; exit 1; }
-    [[ "$n1" != "$(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)" ]] || { echo "C'est déjà le mot de passe actuel."; exit 0; }
+      || { echo "12 characters minimum, no space nor ' \" \` \\ & < > { }: nothing changed." >&2; exit 1; }
+    [[ "$n1" != "$(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)" ]] || { echo "That is already the current password."; exit 0; }
     relancer "$n1" ;;
-  inventer)
-    script_en_cours && { echo "Le script tourne déjà : relancer cette commande quand il aura fini." >&2; exit 1; }
+  generate)
+    script_en_cours && { echo "The script is already running: run this command again once it is done." >&2; exit 1; }
     [[ -z "$(valeur ADMIN_PASSWORD_PREVIOUS)" ]] \
-      || { echo "Un changement précédent n'est pas fini partout : relancer d'abord le script, puis cette commande." >&2; exit 1; }
+      || { echo "A previous change is not finished everywhere: run the script first, then this command." >&2; exit 1; }
     # Mot de passe effacé et ancien gardé de côté : le script en invente un et le pose partout à la place de l'ancien
     a=$(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)
-    cp -p "$ENV" "${ENV}.avant-mot-de-passe"
+    cp -p "$ENV" "${ENV}.before-password"
     sed -i -e 's/^AUTHENTIK_BOOTSTRAP_PASSWORD=.*/AUTHENTIK_BOOTSTRAP_PASSWORD=/' "$ENV"
     sed -i '/^ADMIN_PASSWORD_PREVIOUS=/d' "$ENV"; echo "ADMIN_PASSWORD_PREVIOUS=${a}" >> "$ENV"
     relancer "" ;;
-  lien) lien "${2:-}" ;;
-  -h|--help|aide) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) echo "Inconnu : $1. Choix : afficher, changer, inventer, lien." >&2; exit 2 ;;
+  link) lien "${2:-}" ;;
+  -h|--help|help) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "Unknown: $1. Choices: show, change, generate, link." >&2; exit 2 ;;
 esac
 exit
 }
 MDP_EOF
-sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|g; s|@USER@|${TARGET_USER}|g" /usr/local/sbin/arrmada-mot-de-passe
-chmod 755 /usr/local/sbin/arrmada-mot-de-passe
+sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|g; s|@USER@|${TARGET_USER}|g" /usr/local/sbin/arrmada-password
+chmod 755 /usr/local/sbin/arrmada-password
 # Lien « Mot de passe oublié ? » : la page (reglages.<domaine>/oubli, sans Authentik) dépose une demande, l'hôte envoie
-# le lien. Réglages d'envoi (e-mail du capitaine, serveur SMTP) : root seul, lus par arrmada-mot-de-passe lien.
+# le lien. Réglages d'envoi (e-mail du capitaine, serveur SMTP) : root seul, lus par arrmada-password link.
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/oubli"
-( umask 077; { printf 'ADRESSE=%q\nNAVIRE=%q\nALERTE=%q\n' "${SCHEMA}://reglages.${SSO_DOMAIN}/oubli" "$NAVIRE_NOM" "${BASE_DIR}/scripts/alerte.sh"
+( umask 077; { printf 'ADRESSE=%q\nNAVIRE=%q\nALERTE=%q\nLANGUE=%q\n' "${SCHEMA}://reglages.${SSO_DOMAIN}/oubli" "$NAVIRE_NOM" "${BASE_DIR}/scripts/alerte.sh" "$LANGUE"
   printf 'EMAIL=%q\nSMTP_SERVEUR=%q\nSMTP_COMPTE=%q\nSMTP_MOT_DE_PASSE=%q\n' "$CAPITAINE_EMAIL" "$SMTP_SERVEUR" "$SMTP_COMPTE" "$SMTP_MOT_DE_PASSE"
   [[ -n "${ALERTES_NTFY}${ALERTES_AUTRES}" ]] && echo "ALERTES=true" || echo "ALERTES=false"
   } > /etc/arrmada/oubli.conf )
-cat > /etc/systemd/system/arrmada-mot-de-passe.path <<EOF
+cat > /etc/systemd/system/arrmada-password.path <<EOF
 [Unit]
 Description=Demandes « Mot de passe oublié ? » de la page de connexion
 [Path]
@@ -11376,14 +11400,14 @@ PathExistsGlob=${BASE_DIR}/reglages/oubli/*.req
 [Install]
 WantedBy=paths.target
 EOF
-cat > /etc/systemd/system/arrmada-mot-de-passe.service <<EOF
+cat > /etc/systemd/system/arrmada-password.service <<EOF
 [Unit]
 Description=${DISPLAY_NAME} : lien « mot de passe oublié » envoyé au capitaine
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/arrmada-mot-de-passe lien web
+ExecStart=/usr/local/sbin/arrmada-password link web
 EOF
-systemctl daemon-reload; systemctl enable --now arrmada-mot-de-passe.path >/dev/null 2>&1 || warn "Lien « Mot de passe oublié ? » inactif (unité systemd)."
+systemctl daemon-reload; systemctl enable --now arrmada-password.path >/dev/null 2>&1 || warn "Lien « Mot de passe oublié ? » inactif (unité systemd)."
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/navire"
 cat > /etc/systemd/system/arrmada-navire.path <<EOF
 [Unit]
@@ -19986,7 +20010,7 @@ ${OL}  Connexion : fenêtre « identifiant / mot de passe » du navigateur sur c
     Identifiant : admin   (le même sur tous les services)
     Mot de passe : ${AUTHENTIK_BOOTSTRAP_PASSWORD}
     (aussi dans ${ENV_FILE}, variable AUTHENTIK_BOOTSTRAP_PASSWORD ;
-     oublié ? en root sur le serveur : arrmada-mot-de-passe ; pour le changer partout : arrmada-mot-de-passe changer)
+     oublié ? en root sur le serveur : arrmada-password ; pour le changer partout : arrmada-password change)
 
 ${XL}  Tous les services ci-dessous (sauf Jellyfin et Invidious, en accès libre
 ${XL}  depuis le LAN autorisé et Tailscale) passent par ce login, UNE fois par session

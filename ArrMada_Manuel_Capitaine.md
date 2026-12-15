@@ -1365,12 +1365,13 @@ Ces sauvegardes contiennent toute la configuration et les mots de passe : **à n
 - **En root sur le serveur** (par SSH, ou clavier et écran branchés) :
 
 ```bash
-arrmada-mot-de-passe              # affiche le mot de passe actuel
-arrmada-mot-de-passe changer      # en demande un nouveau, puis le pose partout
-arrmada-mot-de-passe inventer     # le navire en invente un nouveau (jeu de mots), puis le pose partout
+arrmada-password                  # affiche le mot de passe actuel
+arrmada-password change           # en demande un nouveau, puis le pose partout
+arrmada-password generate         # le navire en invente un nouveau (jeu de mots), puis le pose partout
+arrmada-password help             # l'aide (l'outil parle anglais, comme les commandes)
 ```
 
-  Pour `changer` et `inventer`, le script repasse dans chaque service (10 à 20 min) en montrant l'étape en cours ; à la fin, la commande affiche le mot de passe en vigueur. 12 caractères minimum, sans espace, guillemet, ni `` ` \ & < > { } ``. Même chose à l'ancienne : `ADMIN_PASSWORD='MonNouveauMotDePasse' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh`.
+  Pour `change` et `generate`, le script repasse dans chaque service (10 à 20 min) en montrant l'étape en cours ; à la fin, la commande affiche le mot de passe en vigueur. 12 caractères minimum, sans espace, guillemet, ni `` ` \ & < > { } ``. Même chose à l'ancienne : `ADMIN_PASSWORD='MonNouveauMotDePasse' bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh`.
 
 - Ne pas changer ce mot de passe **à la main dans une seule appli** : les tests du script échoueraient pour elle.
 
