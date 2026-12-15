@@ -422,6 +422,8 @@ The `admin` password, shared by the whole ship, is not asked for: the ship makes
 
 The answers are stored in `/etc/arrmada/reglages.conf`, the same file as the Settings page (4.10), readable by root only. Everything can then be changed on that page, without running the wizard again.
 
+**🎵 A little wink.** Ticking downloads (and so the VPN) hoists the colours: the wizard plays the chorus of “Hoist the Colours” in the background, with a small panel at the bottom right to set the volume, mute or stop it. The track (in the chosen language, when one exists) is only downloaded for the duration of the wizard, then deleted. The song comes from *Pirates of the Caribbean*, but aboard it reads differently: the imprisoned queen stands for Arcom (France's anti-piracy watchdog), and the rest of the lyrics for the rest of the project. The pirates' soul will never die.
+
 **♻️ Already have a ship? (optional).** The wizard's first page offers to take over an existing ship:
 
 - **A backup on a USB disk** (5.3): plugged in before running the script, it is found on its own (machine and date shown). Two choices:

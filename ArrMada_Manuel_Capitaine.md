@@ -417,6 +417,8 @@ Le mot de passe `admin`, commun à tout le navire, n'est pas demandé : le navir
 
 Les réponses sont rangées dans `/etc/arrmada/reglages.conf`, le même fichier que la page Réglages (4.10), lisible par root seul. Tout se change ensuite sur cette page, sans relancer l'assistant.
 
+**🎵 Clin d'œil.** Cocher les téléchargements (donc le VPN) hisse le pavillon : l'assistant joue en fond le refrain de « Hissons nos couleurs », avec un petit panneau en bas à droite pour régler le volume, couper le son ou arrêter. Le morceau (dans la langue choisie, s'il existe) n'est téléchargé que le temps de l'assistant, puis effacé. La chanson vient du film *Pirates des Caraïbes*, mais à bord elle se lit autrement : la reine emprisonnée, c'est l'Arcom ; et le reste des paroles, c'est le reste du projet. Jamais l'âme des pirates ne mourra.
+
 **♻️ Déjà un navire ? (facultatif).** La première page de l'assistant propose de reprendre un navire existant :
 
 - **Une sauvegarde sur un disque USB** (5.3) : branchée avant de lancer le script, elle est trouvée toute seule (machine et date affichées). Deux choix :
