@@ -251,6 +251,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "PARTAGE_PRIVE_JOURS", "type": "entier", "label": "Partage minimum (trackers privés)", "min": 1, "max": 365, "unite": "jours", "aide": "Chaque torrent d'un tracker privé reste en partage au moins ce temps, même ratio atteint : c'est la règle « hit and run » de la plupart des trackers (de 3 à 14 jours selon le site : voir ses règles).", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PARTAGE_PRIVE_RATIO", "type": "choix", "label": "Puis partage jusqu'au ratio", "choix": [["1", "1 (autant envoyé que reçu)"], ["1.5", "1,5"], ["2", "2 (conseillé)"], ["3", "3"]], "aide": "Après le partage minimum, le torrent continue jusqu'à avoir envoyé ce multiple de sa taille.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PARTAGE_PRIVE_JOURS_MAX", "type": "entier", "label": "Partage au plus", "min": 0, "max": 365, "unite": "jours", "aide": "Arrêt au bout de ce temps, même ratio non atteint. 0 = sans fin tant que le fichier est dans la bibliothèque (il ne prend alors aucune place en plus) : le mieux pour le ratio et les points de partage ; une copie qui n'est plus dans la bibliothèque s'arrête au bout de 30 jours.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "C411_ZEN", "type": "choix", "label": "C411 : partage permanent pour les Zen", "choix": [["auto", "Automatique : si C411 est renseigné (conseillé)"], ["true", "Toujours"], ["false", "Jamais : règles communes"]], "aide": "C411 paie chaque nuit des Zen (1 Zen = 1 Go de crédit de téléchargement en boutique) selon le nombre de torrents seedés, la part de la journée où ils l'ont été, leur taille et la durée de seed. Avec ce réglage, tout torrent C411 dont le fichier est encore dans la bibliothèque reste en partage sans fin et démarré de force (toute la journée compte), même si « Partage au plus » est réglé autrement ; ses doublons du partage croisé aussi. Aucune place en plus : c'est le même fichier sur le disque.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "RATIO_GARDE", "type": "choix", "label": "Protection du ratio", "choix": [["auto", "Automatique : s'il y a un tracker privé (conseillé)"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Quand un tracker privé bloque le téléchargement (« marge épuisée », ratio trop bas), le navire arrête d'y chercher de nouveaux fichiers (recherches automatiques coupées dans Prowlarr), rend les téléchargements bloqués qui n'ont encore rien reçu pour que Radarr, Sonarr… les trouvent ailleurs, et garde en partage sans limite tout ce qui vient de ce tracker, pour remonter la marge. Les recherches y reprennent un jour après le déblocage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "RATIO_GARDE_ABANDON_H", "type": "entier", "label": "Téléchargement bloqué rendu au bout de", "min": 1, "max": 720, "unite": "heures", "aide": "Un téléchargement bloqué par le tracker qui n'a encore rien reçu est retiré au bout de ce délai, pour être cherché sur un autre site. Ceux déjà commencés restent en pause et reprennent au déblocage (un seul est gardé par tracker, pour savoir quand il accepte de nouveau).", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "RATIO_GARDE_REPRISE_H", "type": "entier", "label": "Reprise des recherches après le déblocage", "min": 0, "max": 720, "unite": "heures", "aide": "Délai entre le déblocage par le tracker et la reprise des recherches automatiques sur ce site : une petite réserve de marge avant de retélécharger.", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -434,6 +435,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "PARTAGE_PRIVE_JOURS": {"label": "Minimum seeding (private trackers)", "aide": "Every torrent from a private tracker keeps seeding at least this long, even once the ratio is reached: the « hit and run » rule of most trackers (3 to 14 days depending on the site: see its rules).", "unite": "days"},
   "PARTAGE_PRIVE_RATIO": {"label": "Then seed up to ratio", "aide": "After the minimum seeding time, the torrent goes on until it has sent this multiple of its size.", "choix": {"1": "1 (as much sent as received)", "1.5": "1.5", "2": "2 (recommended)", "3": "3"}},
   "PARTAGE_PRIVE_JOURS_MAX": {"label": "Seed at most", "aide": "Stops after this time, even if the ratio is not reached. 0 = endless as long as the file is in the library (it then takes no extra space): best for the ratio and seeding points; a copy no longer in the library stops after 30 days.", "unite": "days"},
+  "C411_ZEN": {"label": "C411: permanent seeding for Zen", "choix": {"auto": "Automatic: if C411 is filled in (recommended)", "true": "Always", "false": "Never: common rules"}, "aide": "Every night C411 pays Zen (1 Zen = 1 GB of download credit in its shop) based on how many torrents you seed, the share of the day they were seeded, their size and how long you have seeded them. With this setting, every C411 torrent whose file is still in the library keeps seeding forever and force-started (the whole day counts), even if « Seed at most » is set otherwise; so do its cross-seed twins. No extra space: it is the same file on disk."},
   "RATIO_GARDE": {"label": "Ratio protection", "choix": {"auto": "Automatic: if there is a private tracker (recommended)", "true": "Always", "false": "Never"}, "aide": "When a private tracker blocks downloading (« buffer exhausted », ratio too low), the ship stops looking for new files there (automatic searches switched off in Prowlarr), hands back blocked downloads that have received nothing yet so that Radarr, Sonarr… find them elsewhere, and keeps everything from that tracker seeding without limit to rebuild the buffer. Searches resume there one day after it unblocks."},
   "RATIO_GARDE_ABANDON_H": {"label": "Blocked download handed back after", "aide": "A download blocked by the tracker that has received nothing yet is removed after this delay, to be looked for on another site. Started ones stay paused and resume once unblocked (one is kept per tracker, to know when it accepts again).", "unite": "hours"},
   "RATIO_GARDE_REPRISE_H": {"label": "Searches resume after unblocking", "aide": "Delay between the tracker unblocking and automatic searches resuming on that site: a small buffer reserve before downloading again.", "unite": "hours"},
@@ -1288,6 +1290,8 @@ Redacted|TRACKER_REDACTED|apikey
 #     épuisée) : recherches automatiques coupées sur ce site (profil Prowlarr « ArrMada ratio en pause »), téléchargements
 #     bloqués vides rendus au bout de RATIO_GARDE_ABANDON_H heures (cherchés ailleurs), tout ce qui vient de ce tracker
 #     en partage sans limite ; recherches reprises RATIO_GARDE_REPRISE_H heures après le déblocage.
+#   C411_ZEN : partage permanent des torrents C411 encore dans la bibliothèque (auto = si C411_API_KEY), pour les Zen
+#     de C411 (versés chaque nuit selon les torrents seedés, la part de la journée, leur taille ; 1 Zen = 1 Go de crédit).
 #   CROSS_SEED : partage croisé (cross-seed). Cherche sur les trackers privés les mêmes fichiers que ceux déjà
 #     téléchargés et les y partage aussi, sans rien retélécharger (liens physiques dans downloads/cross-seed : aucune
 #     place en plus). auto = s'il y a au moins un tracker privé.
@@ -1300,6 +1304,7 @@ PARTAGE_PRIVE_JOURS="${PARTAGE_PRIVE_JOURS:-14}"
 PARTAGE_PRIVE_RATIO="${PARTAGE_PRIVE_RATIO:-2}"
 PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-30}"
 RATIO_GARDE="${RATIO_GARDE:-auto}"
+C411_ZEN="${C411_ZEN:-auto}"
 RATIO_GARDE_ABANDON_H="${RATIO_GARDE_ABANDON_H:-12}"
 RATIO_GARDE_REPRISE_H="${RATIO_GARDE_REPRISE_H:-24}"
 CROSS_SEED="${CROSS_SEED:-auto}"
@@ -1474,9 +1479,10 @@ done
 [[ "$RATIO_GARDE_REPRISE_H" =~ ^[0-9]{1,3}$ ]] || RATIO_GARDE_REPRISE_H=24
 _prive=false; [[ -n "$C411_API_KEY" ]] && _prive=true
 while IFS='|' read -r _ _v _; do [[ -n "$_v" && -n "${!_v-}" ]] && _prive=true; done <<<"$TRACKERS_PRIVES"
-CROSS_SEED_ACTIF=false FREELEECH_ACTIF=false RATIO_GARDE_ACTIF=false
+CROSS_SEED_ACTIF=false FREELEECH_ACTIF=false RATIO_GARDE_ACTIF=false C411_ZEN_ACTIF=false
 if [[ "$DL" == true ]]; then
   [[ "$RATIO_GARDE" == true || ( "$RATIO_GARDE" == auto && "$_prive" == true ) ]] && RATIO_GARDE_ACTIF=true
+  [[ "$C411_ZEN" == true || ( "$C411_ZEN" == auto && -n "$C411_API_KEY" ) ]] && C411_ZEN_ACTIF=true
   [[ "$CROSS_SEED" == true || ( "$CROSS_SEED" == auto && "$_prive" == true ) ]] && CROSS_SEED_ACTIF=true
   [[ "$FREELEECH" == true || ( "$FREELEECH" == auto && "$_prive" == true ) ]] && FREELEECH_ACTIF=true
 fi
@@ -13928,7 +13934,7 @@ cat > "${BASE_DIR}/scripts/partage-ratio.sh" <<'RATIOSCRIPT'
 set -uo pipefail
 log() { echo "[partage-ratio] $*"; }
 MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__
-GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__
+GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__
 REFUS="__BASE__/debit/trackers-refus.txt" GARDE_ETAT="__BASE__/debit/ratio-garde.txt"
 ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null)
 [[ -n "$ip" ]] || exit 0
@@ -13944,10 +13950,14 @@ lie() {   # $1 = chemin vu par qBittorrent : vrai si le plus gros fichier a un a
   [[ -n "$f" ]] && (( $(stat -c %h "$f" 2>/dev/null || echo 1) > 1 ))
 }
 sf="|"
-if (( MAX_J == 0 )); then
-  maxm=$(( 30 * 1440 ))
+# ZEN=true (C411_ZEN) : même partage sans fin pour les torrents C411 de la bibliothèque, quel que soit MAX_J (les Zen
+# de C411 se gagnent chaque nuit par torrent seedé, au prorata de la journée : démarrés de force, ils comptent en entier).
+(( MAX_J == 0 )) && maxm=$(( 30 * 1440 ))
+if (( MAX_J == 0 )) || [[ "$ZEN" == true ]]; then
+  tous=false; (( MAX_J == 0 )) && tous=true
   while IFS=$'\t' read -r h p; do lie "$p" && sf+="${h}|"; done \
-    < <(jq -r --argjson m "$min" '.[] | select(.private == true and .progress == 1 and .seeding_time >= $m and .category != "freeleech") | "\(.hash)\t\(.content_path)"' <<<"$list")
+    < <(jq -r --argjson m "$min" --argjson tous "$tous" '.[] | select(.private == true and .progress == 1 and .seeding_time >= $m and .category != "freeleech"
+         and ($tous or (((.tracker // "") + " " + (.magnet_uri // "")) | test("c411"; "i")))) | "\(.hash)\t\(.content_path)"' <<<"$list")
 fi
 garde='(.hash as $h | $sf | contains("|" + $h + "|"))'   # .hash lu avant le « | » (sinon lu sur $sf : erreur)
 fini='(.state == "pausedUP" or .state == "stoppedUP")'
@@ -14110,7 +14120,7 @@ RATIOSCRIPT
 _fl=false; [[ "$FREELEECH_ACTIF" == true ]] && _fl=true
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${MEDIA_ROOT}/downloads|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|g;
   s|^MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__$|MIN_J=${PARTAGE_PRIVE_JOURS} RATIO=${PARTAGE_PRIVE_RATIO} MAX_J=${PARTAGE_PRIVE_JOURS_MAX} FL=${_fl} FL_GO=${FREELEECH_GO} SEUIL=${CLEANUP_THRESHOLD_PERCENT}|;
-  s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H}|" \
+  s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H} ZEN=${C411_ZEN_ACTIF}|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"
 cat > "${USER_SYSTEMD_DIR}/partage-ratio.service" <<EOF
