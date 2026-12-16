@@ -8,7 +8,7 @@ const DEMO = !!window.PONT_DEMO;
 /* ───────── textes ───────── */
 const TXT = {
 fr: {
-  nav_accueil: "Accueil", nav_decouvrir: "Découvrir", nav_encours: "En cours", nav_calendrier: "Calendrier", nav_etat: "État des applications", nav_reglages: "Réglages",
+  nav_accueil: "Accueil", nav_decouvrir: "Découvrir", nav_encours: "En cours", nav_calendrier: "Calendrier", nav_etat: "État des applications", nav_reglages: "Mes préférences", compte_t: "Mon compte et mot de passe", deconnexion: "Se déconnecter", profil_menu: "Mon profil",
   chercher: "Chercher un film ou une série", invite: "Invité", classique_lien: "Ouvrir l'accueil classique",
   bonjour: "Bonjour", bonsoir: "Bonsoir", tout_ok: "Tout est en ordre", pannes: n => `${n} application${n > 1 ? "s ne répondent" : " ne répond"} pas`,
   sys_vpn_ok: "VPN actif", sys_vpn_ko: "VPN coupé", sys_disque: "Disque", sys_libres: "libres", sys_disque_att: "Disque à surveiller", sys_disque_panne: "Disque en panne", sys_cpu: "Processeur", sys_ram: "Mémoire",
@@ -46,7 +46,7 @@ fr: {
   admin_seul: "Réservé aux administrateurs.", progression: "Avancement"
 },
 en: {
-  nav_accueil: "Home", nav_decouvrir: "Discover", nav_encours: "In progress", nav_calendrier: "Calendar", nav_etat: "App status", nav_reglages: "Settings",
+  nav_accueil: "Home", nav_decouvrir: "Discover", nav_encours: "In progress", nav_calendrier: "Calendar", nav_etat: "App status", nav_reglages: "My preferences", compte_t: "My account and password", deconnexion: "Sign out", profil_menu: "My profile",
   chercher: "Search movies and shows", invite: "Guest", classique_lien: "Open the classic home page",
   bonjour: "Good morning", bonsoir: "Good evening", tout_ok: "Everything is running", pannes: n => `${n} app${n > 1 ? "s are" : " is"} not responding`,
   sys_vpn_ok: "VPN on", sys_vpn_ko: "VPN down", sys_disque: "Disk", sys_libres: "free", sys_disque_att: "Disk needs attention", sys_disque_panne: "Disk failing", sys_cpu: "Processor", sys_ram: "Memory",
@@ -84,7 +84,7 @@ en: {
   admin_seul: "Administrators only.", progression: "Progress"
 },
 de: {
-  nav_accueil: "Start", nav_decouvrir: "Entdecken", nav_encours: "Unterwegs", nav_calendrier: "Kalender", nav_etat: "Zustand der Apps", nav_reglages: "Einstellungen",
+  nav_accueil: "Start", nav_decouvrir: "Entdecken", nav_encours: "Unterwegs", nav_calendrier: "Kalender", nav_etat: "Zustand der Apps", nav_reglages: "Meine Einstellungen", compte_t: "Mein Konto und Passwort", deconnexion: "Abmelden", profil_menu: "Mein Profil",
   chercher: "Film oder Serie suchen", invite: "Gast", classique_lien: "Klassische Startseite öffnen",
   bonjour: "Guten Tag", bonsoir: "Guten Abend", tout_ok: "Alles läuft", pannes: n => `${n} App${n > 1 ? "s antworten" : " antwortet"} nicht`,
   sys_vpn_ok: "VPN aktiv", sys_vpn_ko: "VPN getrennt", sys_disque: "Festplatte", sys_libres: "frei", sys_disque_att: "Festplatte prüfen", sys_disque_panne: "Festplatte defekt", sys_cpu: "Prozessor", sys_ram: "Arbeitsspeicher",
@@ -122,7 +122,7 @@ de: {
   admin_seul: "Nur für Administratoren.", progression: "Fortschritt"
 },
 es: {
-  nav_accueil: "Inicio", nav_decouvrir: "Descubrir", nav_encours: "En curso", nav_calendrier: "Calendario", nav_etat: "Estado de las aplicaciones", nav_reglages: "Ajustes",
+  nav_accueil: "Inicio", nav_decouvrir: "Descubrir", nav_encours: "En curso", nav_calendrier: "Calendario", nav_etat: "Estado de las aplicaciones", nav_reglages: "Mis preferencias", compte_t: "Mi cuenta y contraseña", deconnexion: "Cerrar sesión", profil_menu: "Mi perfil",
   chercher: "Buscar una película o una serie", invite: "Invitado", classique_lien: "Abrir el inicio clásico",
   bonjour: "Buenos días", bonsoir: "Buenas noches", tout_ok: "Todo en orden", pannes: n => `${n} aplicaci${n > 1 ? "ones no responden" : "ón no responde"}`,
   sys_vpn_ok: "VPN activa", sys_vpn_ko: "VPN cortada", sys_disque: "Disco", sys_libres: "libres", sys_disque_att: "Disco a vigilar", sys_disque_panne: "Disco averiado", sys_cpu: "Procesador", sys_ram: "Memoria",
@@ -160,7 +160,7 @@ es: {
   admin_seul: "Solo para administradores.", progression: "Progreso"
 },
 it: {
-  nav_accueil: "Home", nav_decouvrir: "Scopri", nav_encours: "In corso", nav_calendrier: "Calendario", nav_etat: "Stato delle app", nav_reglages: "Impostazioni",
+  nav_accueil: "Home", nav_decouvrir: "Scopri", nav_encours: "In corso", nav_calendrier: "Calendario", nav_etat: "Stato delle app", nav_reglages: "Le mie preferenze", compte_t: "Il mio account e password", deconnexion: "Esci", profil_menu: "Il mio profilo",
   chercher: "Cerca un film o una serie", invite: "Ospite", classique_lien: "Apri la home classica",
   bonjour: "Buongiorno", bonsoir: "Buonasera", tout_ok: "Tutto in ordine", pannes: n => `${n} app non ${n > 1 ? "rispondono" : "risponde"}`,
   sys_vpn_ok: "VPN attiva", sys_vpn_ko: "VPN interrotta", sys_disque: "Disco", sys_libres: "liberi", sys_disque_att: "Disco da controllare", sys_disque_panne: "Disco guasto", sys_cpu: "Processore", sys_ram: "Memoria",
@@ -198,7 +198,7 @@ it: {
   admin_seul: "Solo per gli amministratori.", progression: "Avanzamento"
 },
 "pt-BR": {
-  nav_accueil: "Início", nav_decouvrir: "Descobrir", nav_encours: "Em andamento", nav_calendrier: "Calendário", nav_etat: "Estado dos aplicativos", nav_reglages: "Ajustes",
+  nav_accueil: "Início", nav_decouvrir: "Descobrir", nav_encours: "Em andamento", nav_calendrier: "Calendário", nav_etat: "Estado dos aplicativos", nav_reglages: "Minhas preferências", compte_t: "Minha conta e senha", deconnexion: "Sair", profil_menu: "Meu perfil",
   chercher: "Buscar um filme ou uma série", invite: "Convidado", classique_lien: "Abrir o início clássico",
   bonjour: "Bom dia", bonsoir: "Boa noite", tout_ok: "Tudo em ordem", pannes: n => `${n} aplicativo${n > 1 ? "s não respondem" : " não responde"}`,
   sys_vpn_ok: "VPN ativa", sys_vpn_ko: "VPN caída", sys_disque: "Disco", sys_libres: "livres", sys_disque_att: "Disco a vigiar", sys_disque_panne: "Disco com defeito", sys_cpu: "Processador", sys_ram: "Memória",
@@ -658,9 +658,26 @@ function coque() {
     h("form", { class: "recherche", role: "search", onsubmit: e => { e.preventDefault(); const q = $("#q").value.trim(); location.hash = "#/decouvrir" + (q ? "?q=" + encodeURIComponent(q) : ""); } },
       ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: matchMedia("(max-width: 640px)").matches ? t("chercher_court") : t("chercher"), autocomplete: "off", enterkeyhint: "search" })),
     h("div", { class: "plus" }, bouton, menu),
-    h("div", { class: "profil", title: nom }, h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())));
+    profil(nom));
   const bas = h("nav", { class: "bas", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r)));
   $("#app").replaceChildren(haut, h("main", { id: "vue" }), bas);
+}
+// Profil : un clic ouvre « Mon compte et mot de passe » (Authentik) et « Se déconnecter » (fin de la session Authentik,
+// donc de toutes les applis). Par l'adresse de secours (IP:8120, mot de passe du navigateur), il n'y a rien à fermer.
+function profil(nom) {
+  const pastille = [h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())];
+  const secours = /^[\d.]+$|^\[/.test(location.hostname) || location.port === "8120";
+  if (DEMO || !me.authentifie || secours) return h("div", { class: "profil", title: nom }, ...pastille);
+  const menu = h("div", { class: "menu", id: "menu-profil", hidden: true, role: "menu" },
+    h("small", { style: "padding:6px 12px 2px;color:var(--sourdine);font-size:12px;font-weight:600" }, nom),
+    me.compte ? h("a", { href: me.compte }, ico("key"), h("span", {}, t("compte_t"))) : null,
+    h("a", { href: "/outpost.goauthentik.io/sign_out" }, ico("logout"), h("span", {}, t("deconnexion"))));
+  const bouton = h("button", { type: "button", class: "profil", title: t("profil_menu"), "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-profil",
+    onclick: e => { e.stopPropagation(); menu.hidden = !menu.hidden; bouton.setAttribute("aria-expanded", String(!menu.hidden)); } }, ...pastille);
+  const fermer = () => { menu.hidden = true; bouton.setAttribute("aria-expanded", "false"); };
+  document.addEventListener("click", e => { if (!e.target.closest(".plus-profil")) fermer(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fermer(); });
+  return h("div", { class: "plus-profil" }, bouton, menu);
 }
 function marquerNav(route) {
   document.querySelectorAll("a.nav").forEach(a => { if (a.dataset.route === route) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });

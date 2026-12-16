@@ -6,7 +6,7 @@ Interface unifiée d'ArrMada, sombre et façon plateforme de streaming : un seul
 
 - **Par défaut du serveur** : Réglages > Famille > « Interface » (`INTERFACE=classique|unifie|sans`). `unifie` est le défaut : Le Pont prend aussi la place d'Homer sur l'adresse nue. `classique` : l'accueil ne change pas et Le Pont est joignable à part sur `pont.<domaine>`. `sans` n'installe rien. Pas en version légère (l'identité des membres vient d'Authentik).
 - **Adresse** : en mode `unifie`, Le Pont répond aussi sur l'adresse nue du domaine (`http://<domaine>/`), à la place d'Homer. Homer reste joignable sur l'adresse IP du serveur (`http://<IP>/`) et sur `<nom>.local`, qui sont aussi le lien « accueil classique » du Pont. En mode `classique`, rien ne change : Homer garde l'adresse nue et Le Pont reste sur `pont.<domaine>`.
-- **Par appareil** : Réglages du Pont > Interface. Le choix est gardé dans un cookie (`pont_ui`) et vaut pour cet appareil seulement. `?ui=unifie` ou `?ui=classique` dans l'adresse le règle aussi.
+- **Par appareil** : Mes préférences (menu Plus du Pont) > Interface. Le choix est gardé dans un cookie (`pont_ui`) et vaut pour cet appareil seulement. `?ui=unifie` ou `?ui=classique` dans l'adresse le règle aussi.
 
 ## Ce que Le Pont lit
 
@@ -21,7 +21,7 @@ Interface unifiée d'ArrMada, sombre et façon plateforme de streaming : un seul
 | En cours (menu Plus) | Client torrent (qBittorrent, Transmission ou Deluge) croisé avec les files Radarr/Sonarr/Lidarr |
 | Calendrier (menu Plus) | Radarr, Sonarr, Lidarr (14 jours) |
 | État (menu Plus) | Une sonde par application |
-| Réglages | Catalogue des applications et alternatives, thème, langue, interface |
+| Mes préférences | Catalogue des applications et alternatives, thème, langue, interface |
 
 ## Alternatives prises en charge
 

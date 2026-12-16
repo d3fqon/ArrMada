@@ -19111,7 +19111,9 @@ authentik_provision_sso() {
   for (( _w=0; _w<240; _w+=5 )); do
     flow_pk=$(curl -sf -H "$AUTH" -G "${AK}/flows/instances/" --data-urlencode "slug=default-provider-authorization-implicit-consent" \
       2>/dev/null | jq -r '.results[0].pk // empty' 2>/dev/null) || flow_pk=""
-    inv_pk=$(curl -sf -H "$AUTH" -G "${AK}/flows/instances/" --data-urlencode "slug=default-provider-invalidation-flow" \
+    # Déconnexion (menu du profil du Pont) : flow complet, qui ferme aussi la session Authentik (le flow « provider » ne
+    # fermait que celle de l'appli : on était reconnecté aussitôt), puis ramène à la page de connexion
+    inv_pk=$(curl -sf -H "$AUTH" -G "${AK}/flows/instances/" --data-urlencode "slug=default-invalidation-flow" \
       2>/dev/null | jq -r '.results[0].pk // empty' 2>/dev/null) || inv_pk=""
     [[ -n "$flow_pk" && -n "$inv_pk" ]] && break
     sleep 5
@@ -19141,7 +19143,7 @@ authentik_provision_sso() {
     local _e _ok=false
     for _e in 1 2 3; do
       curl -sf -m 30 -X PATCH -H "$AUTH" -H "Content-Type: application/json" \
-        -d "$(jq -n --arg host "${SCHEMA}://auth.${SSO_DOMAIN}" --arg cookie "${SSO_DOMAIN}" '{mode: "forward_domain", external_host: $host, cookie_domain: $cookie}')" \
+        -d "$(jq -n --arg host "${SCHEMA}://auth.${SSO_DOMAIN}" --arg cookie "${SSO_DOMAIN}" --arg inv "$inv_pk" '{mode: "forward_domain", external_host: $host, cookie_domain: $cookie, invalidation_flow: $inv}')" \
         "${AK}/providers/proxy/${provider_pk}/" >/dev/null 2>&1 && { _ok=true; break; }
       sleep 10
     done
@@ -20270,7 +20272,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
       --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" --arg soutien "$_pont_soutien" \
       --argjson admin "$_pont_admin" --argjson manuels "$_pont_manuels" --argjson inv "$([[ "$INVITE_ACTIF" == true ]] && echo true || echo false)" --arg invjf "$_pont_inv" \
       '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
-        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", soutien: $soutien, services: $services, admin: $admin, manuels: $manuels,
+        url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", url_compte: "\($sch)://auth.\($dom)/if/user/#/settings", soutien: $soutien, services: $services, admin: $admin, manuels: $manuels,
         invite: {actif: $inv, jellyfin: $invjf}}' \
       > "${BASE_DIR}/pont/data/services.json.tmp" \
       && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \

@@ -1384,7 +1384,7 @@ class H(BaseHTTPRequestHandler):
         return {"nom": moi["nom"], "affiche": moi.get("affiche") or moi["nom"], "admin": moi["admin"], "authentifie": moi["authentifie"],
                 "invite": False, "invite_ouvert": invite_ouvert(),
                 "mode": CFG.get("mode", "unifie"), "langue": CFG.get("langue", "fr"), "classique": CFG.get("url_classique", ""),
-                "reglages": CFG.get("url_reglages", ""), "navire": CFG.get("navire", "ArrMada"), "liens": liens,
+                "reglages": CFG.get("url_reglages", ""), "compte": CFG.get("url_compte", "") if moi["authentifie"] else "", "navire": CFG.get("navire", "ArrMada"), "liens": liens,
                 "applis": applis(), "logo": logo(), "meteo": meteo(), "soutien": CFG.get("soutien", ""),
                 "services": sorted((CFG.get("services") or {}).keys()),
                 "torrent": (svc("torrent") or {}).get("kind", ""), "manuels": manuels(moi["admin"]),

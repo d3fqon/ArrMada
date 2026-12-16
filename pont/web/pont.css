@@ -92,6 +92,10 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .menu a:hover, .menu a[aria-current="page"] { background: var(--ecume-2); color: var(--encre); }
 .menu hr { border: 0; border-top: 1px solid var(--trait); margin: 4px 6px; }
 .profil { display: flex; align-items: center; gap: 10px; font-weight: 600; flex: none; }
+button.profil { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: 4px; border-radius: 999px; }
+button.profil:hover .pastille, button.profil[aria-expanded="true"] .pastille { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #3b82f6) 45%, transparent); }
+.plus-profil { position: relative; flex: none; }
+.plus-profil .menu { right: 0; left: auto; }
 .profil .pastille {
   width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--action); color: var(--sur-action);
   font: 700 15px var(--titre);
