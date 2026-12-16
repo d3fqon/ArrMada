@@ -251,6 +251,9 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "PARTAGE_PRIVE_JOURS", "type": "entier", "label": "Partage minimum (trackers privés)", "min": 1, "max": 365, "unite": "jours", "aide": "Chaque torrent d'un tracker privé reste en partage au moins ce temps, même ratio atteint : c'est la règle « hit and run » de la plupart des trackers (de 3 à 14 jours selon le site : voir ses règles).", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PARTAGE_PRIVE_RATIO", "type": "choix", "label": "Puis partage jusqu'au ratio", "choix": [["1", "1 (autant envoyé que reçu)"], ["1.5", "1,5"], ["2", "2 (conseillé)"], ["3", "3"]], "aide": "Après le partage minimum, le torrent continue jusqu'à avoir envoyé ce multiple de sa taille.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PARTAGE_PRIVE_JOURS_MAX", "type": "entier", "label": "Partage au plus", "min": 0, "max": 365, "unite": "jours", "aide": "Arrêt au bout de ce temps, même ratio non atteint. 0 = sans fin tant que le fichier est dans la bibliothèque (il ne prend alors aucune place en plus) : le mieux pour le ratio et les points de partage ; une copie qui n'est plus dans la bibliothèque s'arrête au bout de 30 jours.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "RATIO_GARDE", "type": "choix", "label": "Protection du ratio", "choix": [["auto", "Automatique : s'il y a un tracker privé (conseillé)"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Quand un tracker privé bloque le téléchargement (« marge épuisée », ratio trop bas), le navire arrête d'y chercher de nouveaux fichiers (recherches automatiques coupées dans Prowlarr), rend les téléchargements bloqués qui n'ont encore rien reçu pour que Radarr, Sonarr… les trouvent ailleurs, et garde en partage sans limite tout ce qui vient de ce tracker, pour remonter la marge. Les recherches y reprennent un jour après le déblocage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "RATIO_GARDE_ABANDON_H", "type": "entier", "label": "Téléchargement bloqué rendu au bout de", "min": 1, "max": 720, "unite": "heures", "aide": "Un téléchargement bloqué par le tracker qui n'a encore rien reçu est retiré au bout de ce délai, pour être cherché sur un autre site. Ceux déjà commencés restent en pause et reprennent au déblocage (un seul est gardé par tracker, pour savoir quand il accepte de nouveau).", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "RATIO_GARDE_REPRISE_H", "type": "entier", "label": "Reprise des recherches après le déblocage", "min": 0, "max": 720, "unite": "heures", "aide": "Délai entre le déblocage par le tracker et la reprise des recherches automatiques sur ce site : une petite réserve de marge avant de retélécharger.", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CROSS_SEED", "type": "choix", "label": "Partage croisé (cross-seed)", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Retrouve sur vos trackers privés les fichiers déjà téléchargés, et les y partage aussi : de l'envoi en plus, sans rien retélécharger ni prendre de place (liens physiques).", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "FREELEECH", "type": "choix", "label": "Torrents gratuits pour le ratio (autobrr)", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Prend dès leur sortie les torrents « freeleech » des trackers privés (téléchargement non compté, envoi compté) : c'est au début qu'il y a le plus de monde à qui envoyer. Rangés à part, hors bibliothèque, retirés après leur partage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "FREELEECH_GO", "type": "entier", "label": "Place pour les torrents gratuits", "min": 5, "max": 5000, "unite": "Go", "aide": "Au-delà, plus aucun ajout. Pause aussi quand le disque approche du seuil du ménage.", "si": [{"FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -431,6 +434,9 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "PARTAGE_PRIVE_JOURS": {"label": "Minimum seeding (private trackers)", "aide": "Every torrent from a private tracker keeps seeding at least this long, even once the ratio is reached: the « hit and run » rule of most trackers (3 to 14 days depending on the site: see its rules).", "unite": "days"},
   "PARTAGE_PRIVE_RATIO": {"label": "Then seed up to ratio", "aide": "After the minimum seeding time, the torrent goes on until it has sent this multiple of its size.", "choix": {"1": "1 (as much sent as received)", "1.5": "1.5", "2": "2 (recommended)", "3": "3"}},
   "PARTAGE_PRIVE_JOURS_MAX": {"label": "Seed at most", "aide": "Stops after this time, even if the ratio is not reached. 0 = endless as long as the file is in the library (it then takes no extra space): best for the ratio and seeding points; a copy no longer in the library stops after 30 days.", "unite": "days"},
+  "RATIO_GARDE": {"label": "Ratio protection", "choix": {"auto": "Automatic: if there is a private tracker (recommended)", "true": "Always", "false": "Never"}, "aide": "When a private tracker blocks downloading (« buffer exhausted », ratio too low), the ship stops looking for new files there (automatic searches switched off in Prowlarr), hands back blocked downloads that have received nothing yet so that Radarr, Sonarr… find them elsewhere, and keeps everything from that tracker seeding without limit to rebuild the buffer. Searches resume there one day after it unblocks."},
+  "RATIO_GARDE_ABANDON_H": {"label": "Blocked download handed back after", "aide": "A download blocked by the tracker that has received nothing yet is removed after this delay, to be looked for on another site. Started ones stay paused and resume once unblocked (one is kept per tracker, to know when it accepts again).", "unite": "hours"},
+  "RATIO_GARDE_REPRISE_H": {"label": "Searches resume after unblocking", "aide": "Delay between the tracker unblocking and automatic searches resuming on that site: a small buffer reserve before downloading again.", "unite": "hours"},
   "CROSS_SEED": {"label": "Cross-seeding (cross-seed)", "aide": "Finds on your private trackers the files you already downloaded, and seeds them there too: more upload, nothing downloaded again, no extra space (hard links).", "choix": {"auto": "Automatic: if there is a private tracker", "true": "Always", "false": "Never"}},
   "FREELEECH": {"label": "Free torrents for the ratio (autobrr)", "aide": "Grabs « freeleech » torrents from private trackers as soon as they come out (download not counted, upload counted): early on is when the most people need them. Kept apart, outside the library, removed after seeding.", "choix": {"auto": "Automatic: if there is a private tracker", "true": "Always", "false": "Never"}},
   "FREELEECH_GO": {"label": "Space for free torrents", "aide": "Beyond that, nothing new is added. Also paused when the disk nears the clean-up threshold.", "unite": "GB"},
@@ -1278,6 +1284,10 @@ Redacted|TRACKER_REDACTED|apikey
 #     les points de partage (bonus au temps de partage) ; une copie sortie de la bibliothèque reprend la règle des 30
 #     jours. Les trackers privés passent aussi après les sites publics à qualité égale (priorité 40 dans Prowlarr, au
 #     lieu de 25) : un film trouvable ailleurs n'entame pas la marge. Les torrents publics gardent ratio 1 ou 7 jours.
+#   RATIO_GARDE : protection du ratio (auto = s'il y a un tracker privé). Tracker qui bloque le téléchargement (marge
+#     épuisée) : recherches automatiques coupées sur ce site (profil Prowlarr « ArrMada ratio en pause »), téléchargements
+#     bloqués vides rendus au bout de RATIO_GARDE_ABANDON_H heures (cherchés ailleurs), tout ce qui vient de ce tracker
+#     en partage sans limite ; recherches reprises RATIO_GARDE_REPRISE_H heures après le déblocage.
 #   CROSS_SEED : partage croisé (cross-seed). Cherche sur les trackers privés les mêmes fichiers que ceux déjà
 #     téléchargés et les y partage aussi, sans rien retélécharger (liens physiques dans downloads/cross-seed : aucune
 #     place en plus). auto = s'il y a au moins un tracker privé.
@@ -1289,6 +1299,9 @@ Redacted|TRACKER_REDACTED|apikey
 PARTAGE_PRIVE_JOURS="${PARTAGE_PRIVE_JOURS:-14}"
 PARTAGE_PRIVE_RATIO="${PARTAGE_PRIVE_RATIO:-2}"
 PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-30}"
+RATIO_GARDE="${RATIO_GARDE:-auto}"
+RATIO_GARDE_ABANDON_H="${RATIO_GARDE_ABANDON_H:-12}"
+RATIO_GARDE_REPRISE_H="${RATIO_GARDE_REPRISE_H:-24}"
 CROSS_SEED="${CROSS_SEED:-auto}"
 FREELEECH="${FREELEECH:-auto}"
 FREELEECH_GO="${FREELEECH_GO:-50}"
@@ -1455,13 +1468,15 @@ WHISPER_CPUS=$(( _am_coeurs > 4 ? _am_coeurs - 2 : (_am_coeurs > 2 ? _am_coeurs 
 [[ "$PARTAGE_PRIVE_JOURS" =~ ^[1-9][0-9]{0,2}$ ]] || PARTAGE_PRIVE_JOURS=14
 [[ "$PARTAGE_PRIVE_JOURS_MAX" == 0 ]] || { [[ "$PARTAGE_PRIVE_JOURS_MAX" =~ ^[1-9][0-9]{0,2}$ ]] && (( PARTAGE_PRIVE_JOURS_MAX >= PARTAGE_PRIVE_JOURS )); } || PARTAGE_PRIVE_JOURS_MAX=$(( PARTAGE_PRIVE_JOURS > 30 ? PARTAGE_PRIVE_JOURS : 30 ))
 [[ "$PARTAGE_PRIVE_RATIO" =~ ^[0-9]{1,2}(\.[0-9]{1,2})?$ ]] || PARTAGE_PRIVE_RATIO=2
-for _v in FREELEECH_GO:50 FREELEECH_PAR_JOUR:4 FREELEECH_TAILLE_MAX:15; do
+for _v in FREELEECH_GO:50 FREELEECH_PAR_JOUR:4 FREELEECH_TAILLE_MAX:15 RATIO_GARDE_ABANDON_H:12; do
   _n=${_v%%:*}; [[ "${!_n}" =~ ^[1-9][0-9]{0,4}$ ]] || printf -v "$_n" '%s' "${_v#*:}"
 done
+[[ "$RATIO_GARDE_REPRISE_H" =~ ^[0-9]{1,3}$ ]] || RATIO_GARDE_REPRISE_H=24
 _prive=false; [[ -n "$C411_API_KEY" ]] && _prive=true
 while IFS='|' read -r _ _v _; do [[ -n "$_v" && -n "${!_v-}" ]] && _prive=true; done <<<"$TRACKERS_PRIVES"
-CROSS_SEED_ACTIF=false FREELEECH_ACTIF=false
+CROSS_SEED_ACTIF=false FREELEECH_ACTIF=false RATIO_GARDE_ACTIF=false
 if [[ "$DL" == true ]]; then
+  [[ "$RATIO_GARDE" == true || ( "$RATIO_GARDE" == auto && "$_prive" == true ) ]] && RATIO_GARDE_ACTIF=true
   [[ "$CROSS_SEED" == true || ( "$CROSS_SEED" == auto && "$_prive" == true ) ]] && CROSS_SEED_ACTIF=true
   [[ "$FREELEECH" == true || ( "$FREELEECH" == auto && "$_prive" == true ) ]] && FREELEECH_ACTIF=true
 fi
@@ -13913,6 +13928,8 @@ cat > "${BASE_DIR}/scripts/partage-ratio.sh" <<'RATIOSCRIPT'
 set -uo pipefail
 log() { echo "[partage-ratio] $*"; }
 MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__
+GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__
+REFUS="__BASE__/debit/trackers-refus.txt" GARDE_ETAT="__BASE__/debit/ratio-garde.txt"
 ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null)
 [[ -n "$ip" ]] || exit 0
 QB="http://${ip}:8080/api/v2"
@@ -13932,9 +13949,24 @@ if (( MAX_J == 0 )); then
   while IFS=$'\t' read -r h p; do lie "$p" && sf+="${h}|"; done \
     < <(jq -r --argjson m "$min" '.[] | select(.private == true and .progress == 1 and .seeding_time >= $m and .category != "freeleech") | "\(.hash)\t\(.content_path)"' <<<"$list")
 fi
-garde='($sf | contains("|" + .hash + "|"))'
+garde='(.hash as $h | $sf | contains("|" + $h + "|"))'   # .hash lu avant le « | » (sinon lu sur $sf : erreur)
 fini='(.state == "pausedUP" or .state == "stoppedUP")'
 demarrer() { qb -o /dev/null --data "hashes=$1" "${QB}/torrents/start" || qb -o /dev/null --data "hashes=$1" "${QB}/torrents/resume"; }
+# Protection du ratio (RATIO_GARDE) : trackers qui refusent le téléchargement (relevés au point 5 d'un passage
+# précédent). Tout torrent fini venant d'eux reste en partage sans limite, démarré de force, même arrêté : c'est
+# l'envoi qui rend la marge. « tronc » = nom du site sans sous-domaine ni extension (tk.c411.tw et c411.org : c411).
+tronc() { awk -F. '{print (NF >= 2 ? $(NF-1) : $1)}' <<<"$1"; }
+troncs=""
+if [[ "$GARDE" == true && -s "$REFUS" ]]; then
+  troncs=$(cut -f1 "$REFUS" | while IFS= read -r x; do [[ -n "$x" ]] && tronc "$x"; done | sort -u | paste -sd'|')
+fi
+if [[ -n "$troncs" ]]; then
+  vise=$(jq -r --arg t "$troncs" '($t | split("|")) as $ts | .[] | select(.private == true and .progress == 1
+         and (((.tracker // "") + " " + (.magnet_uri // "")) as $x | any($ts[]; . as $y | $x | contains($y)))) | .hash' <<<"$list")
+  for h in $vise; do sf+="${h}|"; done
+  h=$(jq -r --arg sf "$sf" "[.[] | select(${garde} and ${fini}) | .hash] | join(\"|\")" <<<"$list")
+  [[ -n "$h" ]] && demarrer "$h" && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) relancé(s) : leur tracker bloque le téléchargement, le partage remonte la marge."
+fi
 # 1. Partage minimum : sans limite, démarrés de force (le temps de partage ne compte que torrent actif)
 h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .progress == 1 and (.seeding_time < \$m or ${garde}) and (.ratio_limit != -1 or .seeding_time_limit != -1)) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&ratioLimit=-1&seedingTimeLimit=-1&inactiveSeedingTimeLimit=-1&shareLimitAction=Default&shareLimitsMode=Default" "${QB}/torrents/setShareLimits" \
@@ -14023,11 +14055,62 @@ if [[ -n "$h" ]]; then
   demarrer "$h" && qb -o /dev/null --data "hashes=${h}&tags=tracker-bloque" "${QB}/torrents/removeTags" \
     && log "$(tr '|' '\n' <<<"$h" | wc -l) téléchargement(s) repris : le tracker accepte de nouveau."
 fi
+# 7. Protection du ratio (RATIO_GARDE) : tant qu'un tracker refuse, ses recherches automatiques sont coupées dans
+#    Prowlarr (profil « ArrMada ratio en pause » : ni veille ni recherche automatique, recherche manuelle possible),
+#    ses téléchargements bloqués encore vides sont rendus au bout de ABANDON_H heures (Radarr, Sonarr… les cherchent
+#    ailleurs ; un seul est gardé pour savoir quand il accepte de nouveau), et le profil d'avant revient REPRISE_H heures
+#    après le déblocage. État : GARDE_ETAT (id, tronc, profil d'avant, coupé le, débloqué le).
+K=$(awk -F= '$1=="PROWLARR_API_KEY"{print $2}' "__ENV__" 2>/dev/null) P="http://127.0.0.1:9696/api/v1" NOM_PAUSE="ArrMada ratio en pause"
+papi() { curl -sf -m 60 -H "X-Api-Key: ${K}" "${P}/$1"; }
+penvoi() { curl -sf -m 60 -X "$1" -H "X-Api-Key: ${K}" -H "Content-Type: application/json" -d "$3" "${P}/$2"; }
+touch "$GARDE_ETAT"; now=$(date +%s)
+if [[ -n "$K" ]] && idx=$(papi indexer); then
+  if [[ -n "$troncs" ]]; then
+    pause=$(papi appprofile | jq -r --arg n "$NOM_PAUSE" '[.[] | select(.name == $n)][0].id // empty')
+    [[ -n "$pause" ]] || pause=$(penvoi POST appprofile "$(jq -nc --arg n "$NOM_PAUSE" '{name:$n, enableRss:false, enableAutomaticSearch:false, enableInteractiveSearch:true, minimumSeeders:1}')" | jq -r '.id // empty')
+    while IFS=$'\t' read -r id tr ap nom; do
+      [[ -n "$id" && -n "$pause" && "$ap" != "$pause" ]] || continue
+      ij=$(papi "indexer/${id}") || continue
+      if penvoi PUT "indexer/${id}?forceSave=true" "$(jq -c --argjson p "$pause" '.appProfileId = $p' <<<"$ij")" >/dev/null; then
+        awk -F'\t' -v i="$id" '$1 != i' "$GARDE_ETAT" > "${GARDE_ETAT}.tmp"; printf '%s\t%s\t%s\t%s\t0\n' "$id" "$tr" "$ap" "$now" >> "${GARDE_ETAT}.tmp"
+        mv -f "${GARDE_ETAT}.tmp" "$GARDE_ETAT"; log "${nom} : recherches automatiques coupées (le tracker bloque le téléchargement)."
+      fi
+    done < <(jq -r --arg t "$troncs" '($t | split("|")) as $ts | .[] | (((.name // "") + " " + ((.indexerUrls // []) | join(" ")))
+             | ascii_downcase) as $x | ([$ts[] | select(. as $y | $x | contains($y))][0] // empty) as $tr | "\(.id)\t\($tr)\t\(.appProfileId)\t\(.name)"' <<<"$idx")
+  fi
+  # Reprise : tracker débloqué depuis REPRISE_H heures (ou protection coupée) -> profil d'avant
+  while IFS=$'\t' read -r id tr ap coupe libre; do
+    [[ -n "$id" ]] || continue
+    if [[ "$GARDE" == true && "|${troncs}|" == *"|${tr}|"* ]]; then libre=0
+    elif [[ "$GARDE" == true ]] && (( libre == 0 )); then libre=$now
+    fi
+    if [[ "$GARDE" != true ]] || (( libre > 0 && now - libre >= REPRISE_H * 3600 )); then
+      ij=$(papi "indexer/${id}") || { printf '%s\t%s\t%s\t%s\t%s\n' "$id" "$tr" "$ap" "$coupe" "$libre"; continue; }
+      if penvoi PUT "indexer/${id}?forceSave=true" "$(jq -c --argjson p "$ap" '.appProfileId = $p' <<<"$ij")" >/dev/null; then
+        log "$(jq -r .name <<<"$ij") : recherches automatiques reprises (tracker débloqué)." >&2; continue
+      fi
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$id" "$tr" "$ap" "$coupe" "$libre"
+  done < "$GARDE_ETAT" > "${GARDE_ETAT}.tmp" && mv -f "${GARDE_ETAT}.tmp" "$GARDE_ETAT"
+fi
+# Téléchargements bloqués encore vides : rendus (le plus récent gardé comme témoin du blocage)
+if [[ -n "$troncs" ]]; then
+  for tr in ${troncs//|/ }; do
+    depuis=$(awk -F'\t' -v t="$tr" '$2 == t {print $4; exit}' "$GARDE_ETAT"); [[ -n "$depuis" ]] || continue
+    (( now - depuis >= ABANDON_H * 3600 )) || continue
+    h=$(jq -r --arg t "$tr" '[.[] | select(.private == true and .progress < 1 and .downloaded == 0 and ((.tags // "") | split(", ") | index("tracker-bloque"))
+         and (((.tracker // "") + " " + (.magnet_uri // "")) | contains($t)))] | sort_by(.added_on) | .[:-1] | map(.hash) | join("|")' <<<"$list")
+    [[ -n "$h" ]] || continue
+    qb -o /dev/null --data "hashes=${h}&deleteFiles=true" "${QB}/torrents/delete" \
+      && log "$(tr '|' '\n' <<<"$h" | wc -l) téléchargement(s) bloqué(s) sur ${tr} rendu(s) : Radarr, Sonarr… les chercheront ailleurs."
+  done
+fi
 exit 0
 RATIOSCRIPT
 _fl=false; [[ "$FREELEECH_ACTIF" == true ]] && _fl=true
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${MEDIA_ROOT}/downloads|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|g;
-  s|^MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__$|MIN_J=${PARTAGE_PRIVE_JOURS} RATIO=${PARTAGE_PRIVE_RATIO} MAX_J=${PARTAGE_PRIVE_JOURS_MAX} FL=${_fl} FL_GO=${FREELEECH_GO} SEUIL=${CLEANUP_THRESHOLD_PERCENT}|" \
+  s|^MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__$|MIN_J=${PARTAGE_PRIVE_JOURS} RATIO=${PARTAGE_PRIVE_RATIO} MAX_J=${PARTAGE_PRIVE_JOURS_MAX} FL=${_fl} FL_GO=${FREELEECH_GO} SEUIL=${CLEANUP_THRESHOLD_PERCENT}|;
+  s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H}|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"
 cat > "${USER_SYSTEMD_DIR}/partage-ratio.service" <<EOF
@@ -20004,7 +20087,8 @@ if [[ "$PONT_ACTIF" == true ]]; then
   # Logo et icônes : ceux de l'accueil classique (Homer), copiés dans pont/data/marque, lus par le Pont sous /marque/.
   _pont_marque="${BASE_DIR}/pont/data/marque"; mkdir -p "$_pont_marque"; rm -f "${_pont_marque}"/logo*
   case "$HOMER_LOGO" in anime) _pont_logo="logo-anime.webp" ;; anime-svg) _pont_logo="logo-anime.svg" ;; *) _pont_logo="logo.svg" ;; esac
-  for _ic in "$_pont_logo" jellyfin.svg navidrome.svg calibre-web.svg invidious.svg metube.svg jellyseerr.svg bindery.svg lidarr.svg; do
+  # + logo fixe et icônes d'appli de Homer : même icône d'onglet et d'appli installée que l'accueil classique
+  for _ic in "$_pont_logo" logo.svg apple-touch-icon.png pwa-192x192.png pwa-512x512.png jellyfin.svg navidrome.svg calibre-web.svg invidious.svg metube.svg jellyseerr.svg bindery.svg lidarr.svg; do
     cp -f "${BASE_DIR}/homer/icons/${_ic}" "${_pont_marque}/" 2>/dev/null || true
   done
   chown -R "${TARGET_USER}:${TARGET_USER}" "$_pont_marque"

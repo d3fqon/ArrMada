@@ -1230,6 +1230,12 @@ class H(BaseHTTPRequestHandler):
         q = urllib.parse.parse_qs(qs)
         if chemin == "/sante":
             return self.envoyer(200, b"ok", "text/plain")
+        if chemin == "/favicon.svg":   # icône d'onglet : celle de l'accueil classique (logo fixe), copiée dans /marque
+            try:
+                with open(os.path.join(MARQUE, "logo.svg"), "rb") as f:
+                    return self.envoyer(200, f.read(), "image/svg+xml", "no-cache")
+            except OSError:
+                pass   # Pont lancé sans le script : icône par défaut, plus bas
         if chemin in STATIQUES:
             nom = STATIQUES[chemin]
             try:
