@@ -10427,7 +10427,22 @@ if [[ "$INVITE_ACTIF" == true ]]; then
       traefik.http.routers.pont-invite.rule: Host(\`pont.${SSO_DOMAIN}\`) && HeaderRegexp(\`Cookie\`, \`arrmada_invite=1\`)
       traefik.http.routers.pont-invite.priority: \"90\"
       traefik.http.routers.pont-invite.entrypoints: web
-      traefik.http.routers.pont-invite.service: pont" awk '$0 == "__PONT_INVITE__" { print ENVIRON["PONT_INVITE_LABELS"]; next } { print }' \
+      traefik.http.routers.pont-invite.service: pont"
+  # Même porte sur l'adresse de secours (http://IP:8120/invite, pour un appareil qui ne connaît pas le domaine) : sans
+  # mot de passe, mais sans jeton non plus, donc en lecture seule comme ci-dessus. Le mot de passe commun, lui, reste
+  # exigé pour tout le reste du port 8120 (et vaut alors connexion admin).
+  [[ -n "${SECOURS_URL[pont]:-}" ]] && PONT_INVITE_LABELS+="
+      traefik.http.routers.s-pont-invite-porte.rule: PathPrefix(\`/invite\`)
+      traefik.http.routers.s-pont-invite-porte.priority: \"100\"
+      traefik.http.routers.s-pont-invite-porte.entrypoints: s-pont
+      traefik.http.routers.s-pont-invite-porte.middlewares: secours-propre@docker
+      traefik.http.routers.s-pont-invite-porte.service: pont
+      traefik.http.routers.s-pont-invite.rule: HeaderRegexp(\`Cookie\`, \`arrmada_invite=1\`)
+      traefik.http.routers.s-pont-invite.priority: \"90\"
+      traefik.http.routers.s-pont-invite.entrypoints: s-pont
+      traefik.http.routers.s-pont-invite.middlewares: secours-propre@docker
+      traefik.http.routers.s-pont-invite.service: pont"
+  PONT_INVITE_LABELS="$PONT_INVITE_LABELS" awk '$0 == "__PONT_INVITE__" { print ENVIRON["PONT_INVITE_LABELS"]; next } { print }' \
     "${BASE_DIR}/docker-compose.yml" > "${BASE_DIR}/docker-compose.yml.tmp" && mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
 else
   sed -i '/^__PONT_INVITE__$/d' "${BASE_DIR}/docker-compose.yml"
