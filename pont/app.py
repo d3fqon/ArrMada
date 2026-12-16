@@ -929,19 +929,44 @@ def sonde(nom):
 
 
 NOMS = {"jellyfin": "Jellyfin", "seerr": "Seerr", "radarr": "Radarr", "sonarr": "Sonarr", "lidarr": "Lidarr", "navidrome": "Navidrome",
-        "prowlarr": "Prowlarr", "torrent": None, "plex": "Plex", "airsonic": "Airsonic-Advanced", "calibreweb": "Calibre-Web"}
+        "prowlarr": "Prowlarr", "torrent": None, "plex": "Plex", "airsonic": "Airsonic-Advanced", "calibreweb": "Calibre-Web",
+        "metube": "MeTube", "invidious": "Invidious", "bindery": "Bindery"}
 ROLES = {"jellyfin": "video", "plex": "video", "seerr": "demandes", "radarr": "films", "sonarr": "series", "lidarr": "musique-auto",
-         "navidrome": "musique", "airsonic": "musique", "prowlarr": "sites", "torrent": "telechargement", "calibreweb": "livres"}
+         "navidrome": "musique", "airsonic": "musique", "prowlarr": "sites", "torrent": "telechargement", "calibreweb": "livres",
+         "metube": "metube", "invidious": "youtube", "bindery": "livres-auto"}
+SONDES = ("jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "prowlarr", "torrent")
+# Conteneur de chaque service (état relevé chaque minute par stack-status.sh, comme les voyants de l'accueil classique)
+CONTENEUR = {"torrent": "qbittorrent", "airsonic": "airsonic"}
+# Coulisses (admin seulement) : tout le reste du navire, sous un nom lisible ; les conteneurs inconnus gardent le leur
+COULISSES = {"gluetun": "VPN (Gluetun)", "bazarr": "Bazarr", "pihole": "Pi-hole", "authentik-server": "Authentik", "authentik-worker": "Authentik (tâches)",
+             "authentik-redis": "Redis (Authentik)", "postgresql": "PostgreSQL", "uptimekuma": "Uptime Kuma", "portainer": "Portainer",
+             "flaresolverr": "FlareSolverr", "crossseed": "cross-seed", "autobrr": "autobrr", "invidious-db": "PostgreSQL (Invidious)",
+             "invidious-companion": "Invidious companion", "appareils-web": "Réglages et Appareils", "pont-web": "Le Pont",
+             "traefik": "Traefik", "homer": "Accueil classique (Homer)", "plex": "Plex", "whisper": "Whisper"}
 
 
-def sante():
+def sante(admin=False):
+    applis = {a.get("id"): a for a in (systeme() or {}).get("applis", []) if isinstance(a, dict)}
+
+    def par_conteneur(c):
+        a = applis.get(c)
+        if not a:
+            return {"ok": None}
+        return {"ok": True} if a.get("etat") == "ok" else {"ok": None, "demarre": True} if a.get("etat") == "wait" \
+            else {"ok": False, "motif": str(a.get("statut") or "arrêté")[:60]}
+
     def un(nom):
         s = svc(nom)
-        nom_aff = NOMS.get(nom) or (CLIENTS[s.get("kind", "qbittorrent")].nom if s else nom)
-        r = en_cache(f"sonde-{nom}", 15, lambda: sonde(nom)) if nom in ("jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "prowlarr", "torrent") \
-            else {"ok": None}
+        nom_aff = NOMS.get(nom) or (CLIENTS[s.get("kind", "qbittorrent")].nom if nom == "torrent" and s else nom)
+        r = en_cache(f"sonde-{nom}", 15, lambda: sonde(nom)) if nom in SONDES and s.get("url") else par_conteneur(CONTENEUR.get(nom, nom))
         return {"id": nom, "nom": nom_aff, "role": ROLES.get(nom, ""), "ouvrir": s.get("public", ""), **r}
-    return [un(n) for n in (CFG.get("services") or {})]
+    services = list(CFG.get("services") or {})
+    liste = [un(n) for n in services]
+    if admin:
+        vus = {CONTENEUR.get(n, n) for n in services}
+        liste += [{"id": c, "nom": COULISSES.get(c, c), "role": "", "ouvrir": "", "coulisses": True, **par_conteneur(c)}
+                  for c in applis if c not in vus]
+    return liste
 
 
 # ───────────────────────────── catalogue : le cœur et ses alternatives ─────────────────────────────
@@ -1334,7 +1359,7 @@ class H(BaseHTTPRequestHandler):
         if chemin == "/api/requests":
             return self.envoyer(200, isole(lambda: mes_demandes(moi)))
         if chemin == "/api/health":
-            return self.envoyer(200, sante())
+            return self.envoyer(200, sante(moi.get("admin")))
         if chemin == "/api/systeme":
             return self.envoyer(200, systeme())
         if chemin == "/api/catalog":

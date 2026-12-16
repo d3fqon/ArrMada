@@ -3631,6 +3631,8 @@ class H(BaseHTTPRequestHandler):
         return self.headers.get("Host", "").split(":")[0].startswith("reglages.")
 
     def do_GET(self):
+        # Paramètres d'adresse ignorés (?v=bilan des cartes Bilan et Disques du Pont et de l'accueil) : la page les lit elle-même
+        self.path = self.path.split("?", 1)[0]
         if self.path == "/sante":
             return self.send(200, b"ok", "text/plain")
         if self.path in ICONES:   # icône d'onglet : rien de sensible, en cache 1 jour (sinon 8 requêtes par seconde)
@@ -4337,7 +4339,9 @@ document.documentElement.lang = LANGUE;
 if (LANGUE !== "fr") { document.title = t(document.title); for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.textContent.trim()); }
 // Trois vues de la même page, chacune avec sa carte sur l'accueil : réglages (par défaut), santé du navire, disques
 function vue() {
-  const v = ["sante", "disques"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "reglages";
+  // #sante / #disques ; à défaut ?v=bilan / ?v=disques (l'ancre se perd parfois en passant par la connexion Authentik)
+  const q = {bilan: "sante", disques: "disques"}[new URLSearchParams(location.search).get("v")] || "";
+  const h = location.hash.slice(1), v = ["sante", "disques"].includes(h) ? h : !h && q ? q : "reglages";
   document.body.className = "vue-" + v;
   const T = {reglages: t("⚙️ Réglages du navire"), sante: t("🩺 Santé du navire"), disques: t("🗄️ Disques")};
   $("header h1").textContent = T[v];
@@ -14675,14 +14679,14 @@ while IFS='|' read -r cts _; do for n in $cts; do oncard[$n]=1; done; done < "${
 declare -A hidden=([traefik]=1)
 
 declare -A emo=([ok]="🟢" [wait]="🟠" [ko]="🔴")
-ok=0 total=0 wait=0 down=() dots=""
+ok=0 total=0 wait=0 down=() dots="" applis=""
 while IFS= read -r n; do
   [[ -z "$n" || -n "${hidden[$n]:-}" ]] && continue
   total=$((total+1)); s="${st[$n]:-absent}"
   if [[ "$s" == Up* && "$s" != *unhealthy* && "$s" != *starting* ]]; then c=ok; ok=$((ok+1))
   elif [[ "$s" == Up*starting* ]]; then c='wait'; wait=$((wait+1))
   else c=ko; down+=("$(label "$n")"); fi
-  state[$n]=$c
+  state[$n]=$c; applis+="${n}"$'\t'"${c}"$'\t'"${s}"$'\n'   # pour le Pont (État des applications)
   [[ -n "${oncard[$n]:-}" ]] || dots+="<span title=\"${s//\"/}\">${emo[$c]} $(label "$n")</span>"
 done < <(awk '$1=="container_name:"{print $2}' "${BASE_DIR}/docker-compose.yml")
 
@@ -14817,8 +14821,9 @@ if [[ -d "${BASE_DIR}/pont/data" ]]; then
   if [[ -z "$vpn" ]]; then vetat=""; elif [[ "$vpn" == *st-alert* ]]; then vetat=coupe; else vetat=ok; fi
   dlibre=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}')
   jq -n --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
-    --arg load "$load" --argjson mpct "${mpct:-0}" --arg mem "$mem" --argjson maj "$(date +%s)" \
-    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj}' \
+    --arg load "$load" --argjson mpct "${mpct:-0}" --arg mem "$mem" --argjson maj "$(date +%s)" --arg applis "$applis" \
+    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj,
+      applis:[$applis | split("\n")[] | select(length > 0) | split("\t") | {id:.[0], etat:.[1], statut:.[2]}]}' \
     > "${BASE_DIR}/pont/data/systeme.json.tmp" 2>/dev/null && mv -f "${BASE_DIR}/pont/data/systeme.json.tmp" "${BASE_DIR}/pont/data/systeme.json" \
     || rm -f "${BASE_DIR}/pont/data/systeme.json.tmp"
 fi

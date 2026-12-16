@@ -33,7 +33,7 @@ fr: {
   t_film: "Film", t_serie: "Série", t_album: "Album",
   etat_sous: "Chaque application, en direct", ouvrir_origine: "Ouvrir l'interface d'origine", repond: ms => `répond en ${ms} ms`, ne_repond_pas: "ne répond pas", non_sondee: "non surveillée ici",
   r_video: "Films et séries", r_demandes: "Demandes", r_films: "Films", r_series: "Séries", "r_musique-auto": "Musique (suivi des artistes)", r_musique: "Musique",
-  r_sites: "Sites de recherche", r_telechargement: "Téléchargement", r_livres: "Livres",
+  r_sites: "Sites de recherche", r_telechargement: "Téléchargement", r_livres: "Livres", r_metube: "Vidéos YouTube à garder", r_youtube: "YouTube sans pub", "r_livres-auto": "Livres (suivi des auteurs)", tourne: "tourne", demarre: "démarre…", etat_coulisses: "Coulisses (administrateur)",
   reglages_sous: "Comment le Pont s'affiche sur cet appareil, et ce qu'il relie.", affichage: "Affichage",
   affichage_d: "L'interface unifiée réunit tout au même endroit. La classique ouvre l'accueil habituel, avec une carte par application. Ce choix ne concerne que cet appareil.",
   interface: "Interface", unifiee: "Unifiée", classique: "Classique", langue: "Langue", theme: "Thème", auto: "Auto", clair: "Clair", sombre: "Sombre",
@@ -71,7 +71,7 @@ en: {
   t_film: "Movie", t_serie: "Show", t_album: "Album",
   etat_sous: "Every app, live", ouvrir_origine: "Open the original interface", repond: ms => `responds in ${ms} ms`, ne_repond_pas: "not responding", non_sondee: "not monitored here",
   r_video: "Movies and shows", r_demandes: "Requests", r_films: "Movies", r_series: "Shows", "r_musique-auto": "Music (artist tracking)", r_musique: "Music",
-  r_sites: "Indexers", r_telechargement: "Downloads", r_livres: "Books",
+  r_sites: "Indexers", r_telechargement: "Downloads", r_livres: "Books", r_metube: "YouTube videos to keep", r_youtube: "Ad-free YouTube", "r_livres-auto": "Books (author tracking)", tourne: "running", demarre: "starting…", etat_coulisses: "Behind the scenes (administrator)",
   reglages_sous: "How the Pont looks on this device, and what it connects to.", affichage: "Display",
   affichage_d: "The unified interface brings everything together. The classic one opens the usual home page, with one card per app. This choice only applies to this device.",
   interface: "Interface", unifiee: "Unified", classique: "Classic", langue: "Language", theme: "Theme", auto: "Auto", clair: "Light", sombre: "Dark",
@@ -109,7 +109,7 @@ de: {
   t_film: "Film", t_serie: "Serie", t_album: "Album",
   etat_sous: "Jede App, live", ouvrir_origine: "Originaloberfläche öffnen", repond: ms => `antwortet in ${ms} ms`, ne_repond_pas: "antwortet nicht", non_sondee: "hier nicht überwacht",
   r_video: "Filme und Serien", r_demandes: "Wünsche", r_films: "Filme", r_series: "Serien", "r_musique-auto": "Musik (Künstler verfolgen)", r_musique: "Musik",
-  r_sites: "Suchseiten", r_telechargement: "Download", r_livres: "Bücher",
+  r_sites: "Suchseiten", r_telechargement: "Download", r_livres: "Bücher", r_metube: "YouTube-Videos speichern", r_youtube: "YouTube ohne Werbung", "r_livres-auto": "Bücher (Autoren verfolgen)", tourne: "läuft", demarre: "startet…", etat_coulisses: "Hinter den Kulissen (Administrator)",
   reglages_sous: "Wie der Pont auf diesem Gerät aussieht und womit er verbunden ist.", affichage: "Anzeige",
   affichage_d: "Die vereinte Oberfläche bringt alles an einen Ort. Die klassische öffnet die gewohnte Startseite mit einer Karte pro App. Diese Wahl gilt nur für dieses Gerät.",
   interface: "Oberfläche", unifiee: "Vereint", classique: "Klassisch", langue: "Sprache", theme: "Design", auto: "Auto", clair: "Hell", sombre: "Dunkel",
@@ -147,7 +147,7 @@ es: {
   t_film: "Película", t_serie: "Serie", t_album: "Álbum",
   etat_sous: "Cada aplicación, en directo", ouvrir_origine: "Abrir la interfaz original", repond: ms => `responde en ${ms} ms`, ne_repond_pas: "no responde", non_sondee: "no vigilada aquí",
   r_video: "Películas y series", r_demandes: "Peticiones", r_films: "Películas", r_series: "Series", "r_musique-auto": "Música (seguimiento de artistas)", r_musique: "Música",
-  r_sites: "Sitios de búsqueda", r_telechargement: "Descargas", r_livres: "Libros",
+  r_sites: "Sitios de búsqueda", r_telechargement: "Descargas", r_livres: "Libros", r_metube: "Vídeos de YouTube para guardar", r_youtube: "YouTube sin anuncios", "r_livres-auto": "Libros (seguimiento de autores)", tourne: "en marcha", demarre: "arrancando…", etat_coulisses: "Entre bastidores (administrador)",
   reglages_sous: "Cómo se ve el Pont en este dispositivo y con qué se conecta.", affichage: "Visualización",
   affichage_d: "La interfaz unificada lo reúne todo en un solo lugar. La clásica abre el inicio de siempre, con una tarjeta por aplicación. Esta elección solo vale para este dispositivo.",
   interface: "Interfaz", unifiee: "Unificada", classique: "Clásica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Oscuro",
@@ -185,7 +185,7 @@ it: {
   t_film: "Film", t_serie: "Serie", t_album: "Album",
   etat_sous: "Ogni app, in diretta", ouvrir_origine: "Apri l'interfaccia originale", repond: ms => `risponde in ${ms} ms`, ne_repond_pas: "non risponde", non_sondee: "non monitorata qui",
   r_video: "Film e serie", r_demandes: "Richieste", r_films: "Film", r_series: "Serie", "r_musique-auto": "Musica (artisti seguiti)", r_musique: "Musica",
-  r_sites: "Siti di ricerca", r_telechargement: "Download", r_livres: "Libri",
+  r_sites: "Siti di ricerca", r_telechargement: "Download", r_livres: "Libri", r_metube: "Video di YouTube da conservare", r_youtube: "YouTube senza pubblicità", "r_livres-auto": "Libri (autori seguiti)", tourne: "attivo", demarre: "in avvio…", etat_coulisses: "Dietro le quinte (amministratore)",
   reglages_sous: "Come appare il Pont su questo dispositivo, e a cosa è collegato.", affichage: "Aspetto",
   affichage_d: "L'interfaccia unificata riunisce tutto in un solo posto. Quella classica apre la home di sempre, con una scheda per app. La scelta vale solo per questo dispositivo.",
   interface: "Interfaccia", unifiee: "Unificata", classique: "Classica", langue: "Lingua", theme: "Tema", auto: "Auto", clair: "Chiaro", sombre: "Scuro",
@@ -223,7 +223,7 @@ it: {
   t_film: "Filme", t_serie: "Série", t_album: "Álbum",
   etat_sous: "Cada aplicativo, ao vivo", ouvrir_origine: "Abrir a interface original", repond: ms => `responde em ${ms} ms`, ne_repond_pas: "não responde", non_sondee: "não monitorado aqui",
   r_video: "Filmes e séries", r_demandes: "Pedidos", r_films: "Filmes", r_series: "Séries", "r_musique-auto": "Música (artistas seguidos)", r_musique: "Música",
-  r_sites: "Sites de busca", r_telechargement: "Downloads", r_livres: "Livros",
+  r_sites: "Sites de busca", r_telechargement: "Downloads", r_livres: "Livros", r_metube: "Vídeos do YouTube para guardar", r_youtube: "YouTube sem anúncios", "r_livres-auto": "Livros (autores seguidos)", tourne: "rodando", demarre: "iniciando…", etat_coulisses: "Bastidores (administrador)",
   reglages_sous: "Como o Pont aparece neste aparelho, e ao que ele se conecta.", affichage: "Exibição",
   affichage_d: "A interface unificada reúne tudo num só lugar. A clássica abre o início de sempre, com um cartão por aplicativo. Essa escolha vale só para este aparelho.",
   interface: "Interface", unifiee: "Unificada", classique: "Clássica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Escuro",
@@ -1191,10 +1191,16 @@ VUES.calendrier = async c => {
 VUES.etat = async c => {
   c.append(h("h1", {}, t("nav_etat")), h("p", { class: "sous-titre" }, t("etat_sous")));
   const r = await api("/api/health");
-  c.append(h("div", { class: "services" }, r.map(s => h("div", { class: "service" },
-    h("div", { class: "l1" }, h("span", { class: "point " + (s.ok === true ? "ok" : s.ok === false ? "ko" : "") }), s.nom, s.ok ? h("span", { class: "ms" }, t("repond", s.ms)) : null),
-    h("div", { class: "role" }, (s.role ? t("r_" + s.role) : "") + (s.ok === false ? `, ${t("ne_repond_pas")} (${s.motif})` : s.ok === null ? `, ${t("non_sondee")}` : "")),
-    s.ouvrir ? h("a", { href: s.ouvrir, style: "font-size:14px" }, t("ouvrir_origine")) : null))));
+  // Applis de la maison (sondées, ou d'après leur conteneur), puis les coulisses du navire (administrateur seulement)
+  const carte = s => h("div", { class: "service" },
+    h("div", { class: "l1" }, h("span", { class: "point " + (s.ok === true ? "ok" : s.ok === false ? "ko" : s.demarre ? "mid" : "") }), s.nom,
+      s.ok ? h("span", { class: "ms" }, s.ms != null ? t("repond", s.ms) : t("tourne")) : null),
+    h("div", { class: "role" }, [s.role ? t("r_" + s.role) : "", s.ok === false ? `${t("ne_repond_pas")} (${s.motif})` : s.demarre ? t("demarre")
+      : s.ok === null ? t("non_sondee") : ""].filter(Boolean).join(", ")),
+    s.ouvrir ? h("a", { href: s.ouvrir, style: "font-size:14px" }, t("ouvrir_origine")) : null);
+  c.append(h("div", { class: "services" }, r.filter(s => !s.coulisses).map(carte)));
+  const coulisses = r.filter(s => s.coulisses);
+  if (coulisses.length) c.append(h("h2", { style: "margin-top:28px" }, t("etat_coulisses")), h("div", { class: "services" }, coulisses.map(carte)));
 };
 
 /* — Réglages du Pont — */
