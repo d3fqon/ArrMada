@@ -308,7 +308,7 @@ section.bloc { margin: 0 0 40px; }
   border-radius: var(--rayon-panneau); border: 1px solid var(--trait); background: linear-gradient(120deg, rgba(47,98,207,.22), rgba(112,176,237,.08) 60%, transparent); }
 .soutien-ico { font-size: 34px; line-height: 1; }
 .soutien h2 { margin: 0 0 4px; font-size: 18px; }
-.soutien p { margin: 0; color: var(--encre-2); max-width: 70ch; }
+.soutien p { margin: 0; color: var(--encre-2); }
 .ico-texte { width: 18px; text-align: center; }
 @media (max-width: 640px) { .soutien { grid-template-columns: auto minmax(0, 1fr); } .soutien .btn { grid-column: 1 / -1; justify-self: start; } }
 
