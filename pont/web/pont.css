@@ -140,6 +140,7 @@ section.bloc { margin: 0 0 40px; }
   isolation: isolate; transition: transform var(--rapide);
 }
 .carre .affiche, .affiche.carre { aspect-ratio: 1; border-radius: 8px; }
+.large .affiche { aspect-ratio: 16 / 9; border-radius: 10px; }
 .carte:hover .affiche { transform: scale(1.04); box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 0 2px var(--action-2); }
 .affiche img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .affiche .art { position: absolute; inset: 0; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; z-index: 0; }

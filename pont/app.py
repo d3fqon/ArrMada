@@ -193,9 +193,11 @@ def accueil_jellyfin(moi):
     reprise = {} if moi.get("invite") else jf(f"/Users/{uid}/Items/Resume?Limit=12&MediaTypes=Video&EnableTotalRecordCount=false{champs}")
     films = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Movie&EnableImages=true{champs}")
     series = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Series&EnableImages=true{champs}")
+    # Vidéos maison (bibliothèques « Vidéos personnelles » de Jellyfin, ex. la présentation d'ArrMada)
+    videos = jf(f"/Users/{uid}/Items/Latest?Limit=20&IncludeItemTypes=Video&EnableImages=true{champs}")
     films, series = [jf_item(i) for i in films or []], [jf_item(i) for i in series or []]
     return {"lie": True, "reprise": [jf_item(i) for i in (reprise or {}).get("Items", [])],
-            "films": films, "series": series, "recents": films + series}
+            "films": films, "series": series, "videos": [jf_item(i) for i in videos or []], "recents": films + series}
 
 
 BIBLI_TRIS = {"recent": "DateCreated&SortOrder=Descending", "titre": "SortName&SortOrder=Ascending",
