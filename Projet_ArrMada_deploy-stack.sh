@@ -7839,7 +7839,7 @@ declare -A SECOURS_PORT=([jellyfin]=8096 [plex]=32400 [airsonic]=8118 [navidrome
 declare -A SECOURS_INTERNE=([qbittorrent]=8119)
 # hote : l'appli n'accepte que son nom habituel (*Arr : « Invalid Hostname » ; Pi-hole : 403) -> Traefik le lui présente.
 declare -A SECOURS_MODE=([navidrome]=libre [airsonic]=libre [calibreweb]=libre [invidious]=libre [seerr]=libre [portainer]=libre
-  [reglages]=page [appareils]=page [pihole]=hote [radarr]=hote [sonarr]=hote [lidarr]=hote [prowlarr]=hote
+  [reglages]=page [appareils]=page [pont]=page [pihole]=hote [radarr]=hote [sonarr]=hote [lidarr]=hote [prowlarr]=hote
   [bazarr]=hote)   # les autres : admin (fenêtre du navigateur)
 declare -A SECOURS_SVC=([kuma]=uptimekuma [reglages]=appareils [appareils]=appareils)   # service Traefik, si autre nom
 declare -A SECOURS_URL=() SECOURS_NORMAL=()   # nom court (1re partie de l'adresse) -> adresses de secours / habituelle
@@ -7858,6 +7858,9 @@ while IFS='|' read -r _ _ _ _ _ _url _; do
     hote)  _mw="secours-auth@docker,secours-propre@docker,secours-hote-${_n}@docker" ;;
     page)  _mw="secours-auth@docker,secours-propre@docker,secours-admin@docker,secours-hote-${_n}@docker,appareils-jeton@docker" ;;
   esac
+  # Le Pont en secours : le mot de passe commun vaut connexion « admin » (son compte Jellyfin, ses reprises), sinon il
+  # verrait un anonyme, sans bibliothèque (« Aucun compte Jellyfin à ton nom »)
+  [[ "$_n" == pont ]] && _mw="${_mw/secours-admin@docker/secours-admin@docker,secours-nom-admin@docker}"
   # Bouton « retour à l'accueil » (BOUTON_ACCUEIL), sauf sur les pages Réglages et Appareils, et sur Le Pont (qui est l'accueil)
   [[ "$BOUTON_ACCUEIL" == true && ! "$_n" =~ ^(reglages|appareils|pont)$ ]] && _mw+=",pavillon-secours@docker"
   SECOURS_CMD+="      - \"--entrypoints.s-${_n}.address=:${SECOURS_INTERNE[$_n]:-$_p}\""$'\n'
@@ -10618,6 +10621,7 @@ SECOURS_LABELS="      # Liens de secours (sans DNS) : http://${NODE_IP}:81xx, vo
       traefik.http.middlewares.secours-propre.headers.customrequestheaders.X-authentik-name: \"\"
       traefik.http.middlewares.secours-propre.headers.customrequestheaders.X-authentik-uid: \"\"
       traefik.http.middlewares.secours-admin.headers.customrequestheaders.X-authentik-groups: authentik Admins
+      traefik.http.middlewares.secours-nom-admin.headers.customrequestheaders.X-authentik-username: admin
 ${SECOURS_LABELS%$'\n'}"
 SECOURS_CMD="${SECOURS_CMD%$'\n'}" SECOURS_PORTS="${SECOURS_PORTS%$'\n'}" SECOURS_LABELS="$SECOURS_LABELS" awk '
   $0 == "__SECOURS_CMD__"    { if (ENVIRON["SECOURS_CMD"] != "") print ENVIRON["SECOURS_CMD"]; next }
