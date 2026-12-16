@@ -917,7 +917,7 @@ Tableau : Rubriques de la page Réglages
 
 Les cartes pratiques de ces vues :
 
-- **🩺 Santé du navire** : le dernier bilan de santé, avec un remède pour chaque point à revoir ; les applis en mode dégradé et leur bouton **Installer** ; le redémarrage de nuit prévu ; le bouton **Refaire le bilan** (5.2, 5.5) ; et les **🧰 gestes à la demande** : *Sauvegarder maintenant* (5.3), *Changer de serveur VPN* (4.12), *Lancer les tests* (le script se relance avec ses tests de bout en bout), *Exporter les réglages*, pour monter un autre navire sur la même base (3.3). La carte **Bilan** de la page Administration y mène directement ;
+- **🩺 Santé du navire** : le dernier bilan de santé, avec un remède pour chaque point à revoir (et un bouton **🔧 Réparer** quand la réparation peut se faire toute seule, 5.5) ; les applis en mode dégradé et leur bouton **Installer** ; le redémarrage de nuit prévu ; le bouton **Refaire le bilan** (5.2, 5.5) ; et les **🧰 gestes à la demande** : *Sauvegarder maintenant* (5.3), *Changer de serveur VPN* (4.12), *Lancer les tests* (le script se relance avec ses tests de bout en bout), *Exporter les réglages*, pour monter un autre navire sur la même base (3.3). La carte **Bilan** de la page Administration y mène directement ;
 - **🗄️ Disques** : la place libre de chaque disque, et le bouton **⏏️ Éjecter** des disques USB (4.11) ;
 - **⏻ Serveur** (vue Santé) : **Éteindre** et **Redémarrer**. Pour rallumer : un appui bref sur le bouton marche ; tout revient en trois minutes. Astuce : l'option du BIOS « Restore on AC power loss » sur *Power On* le rallume seul après une coupure de courant.
 
@@ -1426,7 +1426,7 @@ Ces adresses contiennent des jetons : elles ne sont jamais réaffichées et rest
 
 #### Le bilan de santé : la visite du médecin de bord
 
-Le bandeau et Uptime Kuma disent **si** un service tourne ; le **bilan de santé** dit **ce qui cloche et quoi faire**. Il passe chaque matin vers 7 h, au démarrage, et à la demande (bouton **Refaire le bilan** de la carte 🩺 Santé du navire, ou `arrmada-doctor-doctor` en root). Il ne change rien : il regarde.
+Le bandeau et Uptime Kuma disent **si** un service tourne ; le **bilan de santé** dit **ce qui cloche et quoi faire**. Il passe chaque matin vers 7 h, au démarrage, et à la demande (bouton **Refaire le bilan** de la carte 🩺 Santé du navire, ou `arrmada-doctor-doctor` en root). Il ne change rien : il regarde. Chaque point à revoir porte un **code** stable (`APP-ARRET`, `VPN-COUPE`, `DNS-KO`, `PLACE-HAUTE`…), pratique pour chercher de l'aide ou noter une panne. Quand la panne a un remède sûr, un bouton **🔧 Réparer** apparaît sur sa ligne : relancer l'appli arrêtée, rebrancher le VPN ou changer de serveur, relancer une tâche de fond, remettre l'heure à l'heure, faire une sauvegarde, préparer un aperçu du ménage (rien n'est effacé sans votre accord). Le navire ne fait que des gestes connus d'avance, sur une liste fermée ; la page n'envoie que le code, et le médecin de bord relit lui-même le remède dans son propre bilan, puis refait le bilan pour montrer le résultat. Pas de bouton ? C'est que la décision vous revient (tracker qui bloque, disque qui s'use, alertes à régler) : suivre le conseil de la ligne. En ligne de commande : `arrmada-doctor-doctor reparer CODE` (root).
 
 > 🎸 *Doctor Doctor*, la chanson d'UFO que la sono joue avant chaque concert d'Iron Maiden : quand elle retentit, l'équipage sait que le spectacle commence. Ici, c'est le médecin de bord qui passe dans les coursives.
 

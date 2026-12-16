@@ -973,7 +973,7 @@ Table: Sections of the Settings page
 
 The handy cards of these views:
 
-- **🩺 Ship's health**: the latest health check, with a remedy for each point to review; apps in degraded mode and their **Install** button; the planned night-time restart; the **Run the check-up again** button (5.2, 5.5); and the **🧰 on-demand actions**: *Back up now* (5.3), *Change VPN server* (4.12), *Run the tests* (the script runs again with its end-to-end tests), *Export the settings*, to set up another ship on the same basis (3.3). The **Check-up** card of the Administration page leads straight there;
+- **🩺 Ship's health**: the latest health check, with a remedy for each point to review (and a **🔧 Repair** button when the fix can be done automatically, 5.5); apps in degraded mode and their **Install** button; the planned night-time restart; the **Run the check-up again** button (5.2, 5.5); and the **🧰 on-demand actions**: *Back up now* (5.3), *Change VPN server* (4.12), *Run the tests* (the script runs again with its end-to-end tests), *Export the settings*, to set up another ship on the same basis (3.3). The **Check-up** card of the Administration page leads straight there;
 - **🗄️ Disks**: each disk's free space, and the **⏏️ Eject** button of USB disks (4.11);
 - **⏻ Server** (Health view): **Shut down** and **Restart**. To turn it back on: a short press on the power button; everything comes back in three minutes. Tip: the BIOS option « Restore on AC power loss » set to *Power On* turns it back on by itself after a power cut.
 
@@ -1433,7 +1433,7 @@ These addresses contain tokens: they are never shown again and stay in a file re
 
 #### The health check: the ship's doctor's round
 
-The status bar and Uptime Kuma tell **whether** a service is running; the **health check** tells **what is wrong and what to do**. It runs every morning around 7 am, at start-up, and on demand (**Run the check-up again** button of the 🩺 Ship's health card, or `arrmada-doctor-doctor` as root). It changes nothing: it looks.
+The status bar and Uptime Kuma tell **whether** a service is running; the **health check** tells **what is wrong and what to do**. It runs every morning around 7 am, at start-up, and on demand (**Run the check-up again** button of the 🩺 Ship's health card, or `arrmada-doctor-doctor` as root). It changes nothing: it looks. Every point to review carries a stable **code** (`APP-ARRET`, `VPN-COUPE`, `DNS-KO`, `PLACE-HAUTE`…), handy to look for help or to note a failure. When the failure has a safe remedy, a **🔧 Repair** button appears on its line: restart the stopped app, reconnect the VPN or switch servers, restart a background task, set the clock right, run a backup, prepare a clean-up preview (nothing is deleted without your consent). The ship only performs actions known in advance, from a closed list; the page only sends the code, and the ship's doctor reads the remedy back from its own check-up, then runs the check-up again to show the result. No button? Then the decision is yours (tracker blocking, disk wearing out, alerts to set up): follow the advice on the line. From the command line: `arrmada-doctor-doctor reparer CODE` (root).
 
 > 🎸 *Doctor Doctor*, the UFO song the PA plays before every Iron Maiden concert: when it rings out, the crew knows the show is starting. Here, it is the ship's doctor walking the gangways.
 
