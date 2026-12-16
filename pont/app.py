@@ -1117,6 +1117,16 @@ def meteo():
         return None
 
 
+def systeme():
+    """Disque, CPU, RAM et VPN : les mesures du bandeau de Homer, écrites chaque minute par stack-status.sh (systeme.json)."""
+    try:
+        with open(os.path.join(os.path.dirname(CONFIG_PATH), "systeme.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if time.time() - d.get("maj", 0) < 600 else None   # plus de 10 min : relevé périmé, rien d'affiché
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def _traduire_catalogue():
     for cat in CATALOGUE:
         for bloc in [cat["titre"]] + [c[k] for c in cat["choix"] for k in ("tag", "desc") if k in c]:
@@ -1319,6 +1329,8 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(200, isole(lambda: mes_demandes(moi)))
         if chemin == "/api/health":
             return self.envoyer(200, sante())
+        if chemin == "/api/systeme":
+            return self.envoyer(200, systeme())
         if chemin == "/api/catalog":
             return self.envoyer(200, catalogue())
         return self.envoyer(404, {"erreur": "inconnu"})

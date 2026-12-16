@@ -14668,6 +14668,16 @@ content="<style>${css}</style>"
 # Identifiants (homer-creds.html) : la 1re ligne (« Se connecter ») partage la ligne des métriques, à gauche
 creds=$(cat "${BASE_DIR}/scripts/homer-creds.html" 2>/dev/null) || creds=""
 login=${creds%%$'\n'*}; rest=""; [[ "$creds" == *$'\n'* ]] && rest=${creds#*$'\n'}
+# Mêmes mesures pour le Pont (accueil unifié) : pont/data/systeme.json, lu par /api/systeme (hors invités)
+if [[ -d "${BASE_DIR}/pont/data" ]]; then
+  if [[ -z "$vpn" ]]; then vetat=""; elif [[ "$vpn" == *st-alert* ]]; then vetat=coupe; else vetat=ok; fi
+  dlibre=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}')
+  jq -n --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
+    --arg load "$load" --argjson mpct "${mpct:-0}" --arg mem "$mem" --argjson maj "$(date +%s)" \
+    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj}' \
+    > "${BASE_DIR}/pont/data/systeme.json.tmp" 2>/dev/null && mv -f "${BASE_DIR}/pont/data/systeme.json.tmp" "${BASE_DIR}/pont/data/systeme.json" \
+    || rm -f "${BASE_DIR}/pont/data/systeme.json.tmp"
+fi
 content+="<div class=\"st-line st-split\">${login}<div class=\"st-metrics\">${vpn:+<span>${vpn}</span>}<span class=\"${dcls}\" title=\"Disque : ${disk:-?}${dsante_txt:+ — santé : ${dsante_txt}}\">${dicon}${dlib}</span><span class=\"${ccls}\" title=\"Processeur (charge moyenne 1/5/15 min : ${load})\">${cicon}<span class=\"st-mot\">CPU </span>${cpu} %</span><span class=\"${mcls}\" title=\"Mémoire : ${mem}\">${micon}<span class=\"st-mot\">RAM </span>${mpct} %</span></div></div>"
 [[ -n "$dots" ]] && content+="<div class=\"st-line\">${dots}</div>"
 content+="${rest}"

@@ -285,6 +285,7 @@ section.bloc { margin: 0 0 40px; }
 .bandeau-infos { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 30px; color: var(--encre-2); font-size: 14px; }
 .bandeau-infos .info { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--ecume); border: 1px solid var(--trait); text-decoration: none; }
 .bandeau-infos a.info:hover { border-color: var(--encre-2); color: var(--encre); }
+.bandeau-infos .info.alerte { color: var(--pavillon); border-color: var(--pavillon); font-weight: 700; }
 
 /* ───────── vos applis ───────── */
 .applis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
