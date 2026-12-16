@@ -71,8 +71,8 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 ### 📸 À bord
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place (données de démonstration)" width="780"><br>
-  <sub>🧭 Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place (données de démonstration)</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place" width="780"><br>
+  <sub>🧭 Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Essayer la démo en ligne</b></a><br>
   <sub><i>Démo : données fictives, sans serveur, pour imiter au plus près une vraie installation. Les films sont des œuvres libres (domaine public ou licence libre) lues depuis YouTube, avec les affiches et portraits d'époque de Wikimedia Commons ([crédits](pont/demo/img/CREDITS.md)) ; chez vous, ils viennent de votre propre bibliothèque.</i></sub>
 </p>
@@ -93,9 +93,10 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets le font. ArrMada, lui, **fait vivre le navire tout seul**, jour après jour, avec ce qu'un capitaine ferait à la main s'il avait le temps :
 
 - 🛃 **La douane du dimanche** : avant d'installer une nouvelle version d'une appli, le serveur lit ses notes de version et compare ses ports, ses dossiers, sa version majeure. Au moindre doute, il la met de côté et attend votre accord. Une appli qui ne redémarre pas revient **toute seule** à sa version d'avant, réglages compris.
-- 🩺 **Un bilan de santé chaque matin** (`arrmada-doctor-doctor`, clin d'œil à Iron Maiden) : VPN, disques, sauvegardes, mises à jour, chaque point avec quoi faire ; alertes sur le téléphone (ntfy, e-mail, Telegram, Discord…).
+- 🩺 **Un bilan de santé chaque matin** (`arrmada-doctor-doctor`, clin d'œil à Iron Maiden) : VPN, disques, sauvegardes, mises à jour, chaque point avec quoi faire et un code d'erreur ; bouton **🔧 Réparer** quand le remède est sûr (relancer une appli, rebrancher le VPN…) ; alertes sur le téléphone (ntfy, e-mail, Telegram, Discord…).
 - 💾 **Une sauvegarde chaque nuit**, applis figées une minute pour une copie cohérente, jamais pendant un film ; copie hors de la maison en option ; tout remettre d'une seule commande.
-- 🧹 **Un ménage intelligent** : quand le disque se remplit, les films **les moins regardés** partent en premier (Jellyfin sait qui a vu quoi), avec une part du disque pour chaque type de média.
+- 🧹 **Un ménage intelligent** : quand le disque se remplit, les films **les moins regardés** partent en premier (Jellyfin sait qui a vu quoi), avec un quota par type de média.
+- 🎟️ **Les trackers privés ménagés** : quand un tracker bloque le téléchargement pour cause de ratio, le navire coupe ses recherches automatiques, rend les téléchargements bloqués et laisse partager sans limite tout ce qui vient de lui, jusqu'au retour à la normale. Pour C411, le partage reste permanent : ses Zen se gagnent à la journée seedée.
 - 🚦 **La maison d'abord** : sur une petite connexion, les téléchargements se font discrets aux heures où la famille est en ligne et se rattrapent la nuit. Le VPN est surveillé : serveur lent remplacé, redirection de port réparée.
 - 💽 **Plus de place sans rien changer** : les autres disques internes de la machine, les disques USB et le NAS rejoignent la bibliothèque comme un seul grand disque (un disque interne vide est préparé tout seul, un disque qui contient des données n'est jamais touché sans votre accord) ; bouton « Éjecter » sur la page Réglages. La longue-vue trouve les partages du réseau et dit pourquoi l'un d'eux refuse l'accès ; le NAS de la maison peut même servir à un autre navire, par Tailscale.
 - 🎬 **Une cale bien rangée** : films classés par genre sous leur titre français, séries passées en VO sous-titrée si la VF tarde, films du moment qui montent à bord tout seuls, découvertes musicales, paroles qui défilent en rythme.

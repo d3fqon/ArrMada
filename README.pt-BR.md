@@ -48,7 +48,7 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 - 📺 **Invidious**: YouTube sem anúncios nem rastreamento;
 - 🔑 **Uma só conta** para todos os apps, 🛡️ **menos anúncios** em todos os aparelhos (Pi-hole);
 - 📜 **Modo livre de direitos**: sem VPN nem conta, 100% legal (filmes de domínio público, música livre, clássicos). Os downloads são opcionais e passam **sempre** por uma VPN;
-- 🔧 **Uma página de ajustes** no navegador, atualizações verificadas, backup toda noite, check-up toda manhã, atualização com um clique.
+- 🔧 **Uma página de ajustes** no navegador, atualizações verificadas, backup toda noite, check-up toda manhã (com botão de reparo), atualização com um clique.
 
 <p align="center">
   <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
@@ -57,8 +57,8 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo (dados de demonstração)" width="780"><br>
-  <sub>🧭 Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; os álbuns tocam e os livros abrem aqui também, e convidados entram sem senha, sem que nada fique guardado (dados de demonstração)</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo" width="780"><br>
+  <sub>🧭 Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; os álbuns tocam e os livros abrem aqui também, e convidados entram sem senha, sem que nada fique guardado</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Experimentar a demo online</b></a><br>
   <sub><i>Demo: dados fictícios, sem servidor, para imitar ao máximo uma instalação real. Os filmes são obras livres (domínio público ou licença livre) tocadas do YouTube, com cartazes e retratos de época do Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); na sua casa, eles vêm da sua própria biblioteca.</i></sub>
 </p>

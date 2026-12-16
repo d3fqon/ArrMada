@@ -48,7 +48,7 @@
 - 📺 **Invidious**: YouTube sin anuncios ni rastreo;
 - 🔑 **Una sola cuenta** para todas las apps, 🛡️ **menos anuncios** en todos los aparatos (Pi-hole);
 - 📜 **Modo libre de derechos**: sin VPN ni cuenta, 100 % legal (películas de dominio público, música libre, clásicos). Las descargas son opcionales y pasan **siempre** por un VPN;
-- 🔧 **Una página de ajustes** en el navegador, actualizaciones comprobadas, copia de seguridad cada noche, revisión de salud cada mañana, actualización en un clic.
+- 🔧 **Una página de ajustes** en el navegador, actualizaciones comprobadas, copia de seguridad cada noche, revisión de salud cada mañana (con botón de reparación), actualización en un clic.
 
 <p align="center">
   <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
@@ -57,8 +57,8 @@
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-es.png" alt="Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo (datos de demostración)" width="780"><br>
-  <sub>🧭 Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los álbumes suenan y los libros se abren también aquí, y los invitados entran sin contraseña, sin que se guarde nada (datos de demostración)</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont-es.png" alt="Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo" width="780"><br>
+  <sub>🧭 Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los álbumes suenan y los libros se abren también aquí, y los invitados entran sin contraseña, sin que se guarde nada</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Probar la demo en línea</b></a><br>
   <sub><i>Demo: datos ficticios, sin servidor, para imitar lo más posible una instalación real. Las películas son obras libres (dominio público o licencia libre) reproducidas desde YouTube, con carteles y retratos de época de Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); en su casa vienen de su propia biblioteca.</i></sub>
 </p>

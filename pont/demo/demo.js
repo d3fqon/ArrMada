@@ -17,7 +17,7 @@ const DL = [
 ];
 const SERIES = [film("s1", "Fantômas", 1913, "fantomas", { type: "series" }), film("s2", "Les Vampires", 1915, "vampires", { type: "series" }), film("s3", "Judex", 1916, "judex", { type: "series" })];
 const D = {
-  me: { nom: "jeanmarie", affiche: "Jean-Marie", admin: true, authentifie: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
+  me: { nom: "camille", affiche: "Camille", admin: true, authentifie: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
         liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#", lidarr: "#", bindery: "#", metube: "#", invidious: "#", calibreweb: "#" }, logo: "",
         // Manuels : en démo, le texte des manuels sur GitHub (sur un serveur, les pages et PDF de l'accueil classique)
         manuels: Object.fromEntries([["equipage", "Equipage", ["fr", "en", "de", "es", "it", "pt-BR"]], ["capitaine", "Capitaine", ["fr", "en"]]].map(([k, f, ls]) =>
@@ -40,9 +40,9 @@ const D = {
   musique: [["Gnossiennes", "Erik Satie", 1890, "satie"], ["Requiem", "Gabriel Fauré", 1890, "faure"], ["Variations Goldberg", "Jean-Sébastien Bach", 1741, "bach"], ["Peer Gynt", "Edvard Grieg", 1875, "grieg"],
             ["Les Quatre Saisons", "Antonio Vivaldi", 1725, "vivaldi"], ["Boléro", "Maurice Ravel", 1928, "ravel"]]
     .map(([titre, sous, annee, img], i) => ({ id: "m" + i, titre, sous, annee, image: IMG(img), lien: "#" })),
-  demandes: [{ id: 1, type: "movie", titre: "Le Voyage à travers l'impossible", image: IMG("voyage-impossible"), etat: "encours", par: "Jean-Marie", date: jour(-1) },
+  demandes: [{ id: 1, type: "movie", titre: "Le Voyage à travers l'impossible", image: IMG("voyage-impossible"), etat: "encours", par: "Camille", date: jour(-1) },
              { id: 2, type: "movie", titre: "Le Dernier des hommes", image: IMG("dernier-des-hommes"), etat: "attente", par: "Camille", date: jour(-2) },
-             { id: 3, type: "tv", titre: "Les Vampires", image: IMG("vampires"), etat: "dispo", par: "Jean-Marie", date: jour(-6) },
+             { id: 3, type: "tv", titre: "Les Vampires", image: IMG("vampires"), etat: "dispo", par: "Camille", date: jour(-6) },
              { id: 4, type: "movie", titre: "Le Cabinet du docteur Caligari", image: IMG("caligari"), etat: "refusee", par: "Camille", date: jour(-9) }],
   calendrier: [{ date: jour(0), type: "serie", titre: "Les Vampires", sous: "Épisode 6 : Les Yeux qui fascinent", present: false }, { date: jour(1), type: "film", titre: "Le Cuirassé Potemkine", sous: "", present: false },
                { date: jour(1), type: "album", titre: "Gymnopédies", sous: "Erik Satie", present: true }, { date: jour(3), type: "serie", titre: "Les Vampires", sous: "Épisode 7 : Satanas", present: false },

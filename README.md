@@ -72,8 +72,8 @@ Everything is installed and configured by **a single Bash script**, with nothing
 ### 📸 On board
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)" width="780"><br>
-  <sub>🧭 Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there (demo data)</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there" width="780"><br>
+  <sub>🧭 Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Try the online demo</b></a><br>
   <sub><i>Demo: made-up data, no server, built to mimic a real install as closely as possible. The movies are free works (public domain or open licence) played from YouTube, with period posters and portraits from Wikimedia Commons ([credits](pont/demo/img/CREDITS.md)); at home they come from your own library.</i></sub>
 </p>
@@ -94,9 +94,10 @@ Everything is installed and configured by **a single Bash script**, with nothing
 Plugging Radarr into qBittorrent and copying API keys around, many projects do that. ArrMada **keeps the ship sailing on its own**, day after day, doing what a captain would do by hand if they had the time:
 
 - 🛃 **Sunday customs**: before installing an app's new version, the server reads its release notes and compares its ports, folders and major version. At the slightest doubt, it sets it aside and waits for your go-ahead. An app that does not restart goes back **on its own** to its previous version, settings included.
-- 🩺 **A health check every morning** (`arrmada-doctor-doctor`, a nod to Iron Maiden): VPN, disks, backups, updates, each item with what to do; alerts on your phone (ntfy, e-mail, Telegram, Discord…).
+- 🩺 **A health check every morning** (`arrmada-doctor-doctor`, a nod to Iron Maiden): VPN, disks, backups, updates, each item with what to do and an error code; a **🔧 Repair** button when the remedy is safe (restart an app, reconnect the VPN…); alerts on your phone (ntfy, e-mail, Telegram, Discord…).
 - 💾 **A backup every night**, apps frozen for a minute for a consistent copy, never during a movie; optional off-site copy; everything put back with a single command.
-- 🧹 **Smart clean-up**: when the disk fills up, the **least-watched** movies go first (Jellyfin knows who watched what), with a share of the disk for each kind of media.
+- 🧹 **Smart clean-up**: when the disk fills up, the **least-watched** movies go first (Jellyfin knows who watched what), with a quota for each type of media.
+- 🎟️ **Private trackers looked after**: when a tracker blocks downloads over ratio, the ship stops its automatic searches, hands back the stuck downloads and seeds everything from that tracker without limit, until things are back to normal. For C411, seeding stays permanent: its Zen are earned per day seeded.
 - 🚦 **The household comes first**: on a small connection, downloads keep a low profile when the family is online and catch up at night. The VPN is watched: slow server replaced, port forwarding repaired.
 - 💽 **More space without changing anything**: the machine's other internal disks, USB disks and a NAS join the library as one big disk (an empty internal disk is prepared on its own, one that already holds data is never touched without your go-ahead); « Eject » button on the settings page. The spyglass finds the network shares and says why one refuses access; the home NAS can even serve another ship, over Tailscale.
 - 🎬 **A tidy hold**: movies sorted by genre, shows switched to subtitled original audio if the dub is late, this week's hits coming aboard on their own, music discoveries, lyrics scrolling in time.
