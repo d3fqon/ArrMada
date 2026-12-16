@@ -935,12 +935,15 @@ function bandeauInfos(sante, sys) {
   else infos.push(h("a", { class: "info", href: "#/etat" }, h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? t("pannes", ko.length) : t("tout_ok")));
   const y = me.invite ? null : sys;   // disque, CPU, RAM, VPN : comme le bandeau de l'accueil classique (stack-status.sh)
   if (y) {
-    const puce = (alerte, titre, ico, ...txt) => h("span", { class: "info" + (alerte ? " alerte" : ""), title: titre }, h("span", { "aria-hidden": "true" }, ico), h("span", {}, ...txt));
-    if (y.vpn) infos.push(puce(y.vpn !== "ok", "", "🛡️", t(y.vpn === "ok" ? "sys_vpn_ok" : "sys_vpn_ko")));
+    // Icônes colorées de l'accueil classique (homer/icons/st-*.svg, copiées dans /marque) ; emoji si l'image manque
+    const icone = (nom, emoji) => h("img", { class: "ico-st", src: `/marque/st-${nom}.svg`, alt: "", "aria-hidden": "true",
+      onerror: e => e.target.replaceWith(h("span", { "aria-hidden": "true" }, emoji)) });
+    const puce = (alerte, titre, ico, ...txt) => h("span", { class: "info" + (alerte ? " alerte" : ""), title: titre }, ico, h("span", {}, ...txt));
+    if (y.vpn) infos.push(puce(y.vpn !== "ok", "", y.vpn === "ok" ? icone("vpn", "🛡️") : icone("vpn-off", "🔓"), t(y.vpn === "ok" ? "sys_vpn_ok" : "sys_vpn_ko")));
     const d = y.disque || {}, ds = d.sante === "attention" ? "sys_disque_att" : d.sante === "panne" ? "sys_disque_panne" : "";
-    infos.push(puce(!!ds || d.pct >= 90, d.libre ? `${d.libre} ${t("sys_libres")}` : "", "💾", ds ? t(ds) : `${t("sys_disque")} ${d.pct} %`));
-    infos.push(puce(y.cpu >= 90, `${t("sys_cpu")} · ${y.charge || ""}`, "⚙️", `CPU ${y.cpu} %`));
-    infos.push(puce((y.ram || {}).pct >= 90, `${t("sys_ram")} : ${(y.ram || {}).detail || ""}`, "🧠", `RAM ${(y.ram || {}).pct} %`));
+    infos.push(puce(!!ds || d.pct >= 90, d.libre ? `${d.libre} ${t("sys_libres")}` : "", icone("disque", "📂"), ds ? t(ds) : `${t("sys_disque")} ${d.pct} %`));
+    infos.push(puce(y.cpu >= 90, `${t("sys_cpu")} · ${y.charge || ""}`, icone("cpu", "⚡"), `CPU ${y.cpu} %`));
+    infos.push(puce((y.ram || {}).pct >= 90, `${t("sys_ram")} : ${(y.ram || {}).detail || ""}`, icone("ram", "📊"), `RAM ${(y.ram || {}).pct} %`));
   }
   return h("div", { class: "bandeau-infos" }, infos);
 }
