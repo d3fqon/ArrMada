@@ -36,8 +36,9 @@ write_files:
     content: |
       # ✏️ Language of the presets: en, fr, de, es, it or pt-BR
       LANGUE=en
-      # ✏️ Downloads (movies, series… through a VPN). false = copyleft mode only, no VPN.
-      TELECHARGEMENTS=true
+      # ✏️ Torrent downloads of copyrighted works. false (default) = free works only, no VPN.
+      #    true = requires your own VPN subscription (not provided); you alone are responsible for what you download.
+      TELECHARGEMENTS=false
       # ✏️ VPN for the downloads (required if TELECHARGEMENTS=true): private internet access, protonvpn,
       #    surfshark, nordvpn, expressvpn, windscribe… The provider's OpenVPN credentials (PIA: p1234567).
       VPN_PROVIDER=private internet access

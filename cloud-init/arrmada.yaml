@@ -36,8 +36,9 @@ write_files:
     content: |
       # ✏️ Langue des préréglages : fr, en, de, es, it ou pt-BR
       LANGUE=fr
-      # ✏️ Téléchargements (films, séries… par VPN). false = mode libre de droits seulement, sans VPN.
-      TELECHARGEMENTS=true
+      # ✏️ Téléchargements d'œuvres protégées par torrents. false (défaut) = œuvres libres de droit seules, sans VPN.
+      #    true = exige votre propre abonnement VPN (non fourni) ; vous seul êtes responsable de ce que vous téléchargez.
+      TELECHARGEMENTS=false
       # ✏️ VPN des téléchargements (obligatoire si TELECHARGEMENTS=true) : private internet access, protonvpn,
       #    surfshark, nordvpn, expressvpn, windscribe… Identifiants OpenVPN du fournisseur (PIA : p1234567).
       VPN_PROVIDER=private internet access

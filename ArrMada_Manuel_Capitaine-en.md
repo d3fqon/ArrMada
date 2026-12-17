@@ -413,7 +413,7 @@ Table: The wizard's questions
 
 | Step | What you set there |
 |---|---|
-| 🧭 Course | The two sources, which can be combined: copyright-free works and downloads of copyrighted works (torrents). Without downloads, the VPN step is skipped |
+| 🧭 Course | The two sources, which can be combined and are compared on the page: copyright-free works (ticked by default) and downloads of copyrighted works (torrents, optional). Ticking torrents shows a warning: a VPN subscription to get yourself (ArrMada provides none), and the user's sole responsibility, to confirm with a box before going on. Without downloads, the VPN step is skipped |
 | 🔒 VPN | With downloads only. Provider (4 offered, the others on the Settings page), **OpenVPN** user name and password (for PIA: `p1234567`, not the e-mail). Exit country: Settings page (4.12) |
 | 🏠 Crew | Shared « famille » profile and personal accounts, each with its benefit and its trade-off (at least one of the two, 4.8); deaf and hard-of-hearing mode; weather; home page logo (with preview); ntfy topic for alerts, drawn at random in advance (5.5) |
 | 🎬 Cargo | Stack version (full or light), demo mode, automatic downloads (hit movies, followed artists and authors), Tailscale (3.7) |
@@ -439,7 +439,7 @@ The answers are stored in `/etc/arrmada/reglages.conf`, the same file as the Set
 
 What belongs to one machine is never taken over: a NAS extra folder (two ships must not share it) and the copy away from home.
 
-> No browser at hand, or installing a whole fleet? `Ctrl+C`, write `/etc/arrmada/reglages.conf` yourself (one `NAME=value` line per setting, at least `VPN_USER=` and `VPN_PASSWORD=`), then run again: the wizard only shows up if the VPN credentials are missing. `ARRMADA_ASSISTANT=non` forbids it, `ARRMADA_ASSISTANT=oui` forces it (to redo the first settings).
+> No browser at hand, or installing a whole fleet? `Ctrl+C`, write `/etc/arrmada/reglages.conf` yourself (one `NAME=value` line per setting; `LANGUE=en` is enough for free works only, the default; for torrents, `TELECHARGEMENTS=true`, `VPN_USER=` and `VPN_PASSWORD=`), then run again: the wizard only shows up on a new machine without this file, or if the VPN credentials are missing. `ARRMADA_ASSISTANT=non` forbids it, `ARRMADA_ASSISTANT=oui` forces it (to redo the first settings).
 
 #### Fully automatic install (cloud-init)
 
@@ -792,7 +792,7 @@ Table: Music, profile and miscellaneous settings
 | `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | empty | Captain's e-mail and their mailbox's password: the « Forgot password? » link is also sent by e-mail (5.4). Server and account: found from the address, only needed for an unknown provider |
 | `AUTO_DOWNLOAD` | `true` | Automatic downloads (blockbusters, hit shows, discographies, discoveries, followed authors). `false` = only what is requested |
 | `CATALOGUE_LIBRE` | `true` | Copyright-free works added every night (2:40 am): public-domain movies and short films, the best known first (WikiFlix catalogue: Wikidata, Wikimedia Commons and Internet Archive videos) in the « Films libres » Jellyfin library; Creative Commons albums (Internet Archive) in `musique/Libre`; French classics from Project Gutenberg in Calibre-Web. Never beyond `CATALOGUE_LIBRE_GO` (100 GB) nor the clean-up threshold minus 10 points: it never gets a family movie deleted. Each work carries its source and licence (`.arrmada-libre`). `false`: nothing more arrives; to remove everything, as `user`: `catalogue-libre.py retirer`; status: `catalogue-libre.py etat` |
-| `TELECHARGEMENTS` | `true` | Downloads of copyrighted works: VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false`: none of that, nor VPN (their data stays on the disk); what remains is your files, the NAS and free works. Can be combined with `CATALOGUE_LIBRE` |
+| `TELECHARGEMENTS` | `false` | Downloads of copyrighted works (requires your own VPN subscription, not provided): VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false`: none of that, nor VPN (their data stays on the disk); what remains is your files, the NAS and free works. Can be combined with `CATALOGUE_LIBRE` |
 | `DEMO_MODE` | `true` | Copyright-free movies, music and books for demonstration (~1.7 GB). `false` removes them. Outside demo mode, ArrMada provides no works: you choose what comes aboard, and you are responsible for it (warning: « The pirates' code ») |
 | `LIGHT_MODE` | `auto` | Light version for PCs with less than ~5.5 GB of memory: without Authentik, Le Pont, Invidious or Uptime Kuma, and Byparr instead of FlareSolverr |
 | `DEBIT_PRIORITE` | `auto` | On a small connection, torrents leave room for the house at the hours when everyone is online, and catch up at night |

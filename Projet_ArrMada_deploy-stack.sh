@@ -571,11 +571,17 @@ CATALOGUE_LIBRE_GO="${CATALOGUE_LIBRE_GO:-100}"
 #   true / false = forcé. Passer de l'un à l'autre est possible à tout moment (relancer le script) : les données des
 #   services retirés sont gardées sur le disque et retrouvées si on revient à la version complète.
 # TELECHARGEMENTS : téléchargements d'œuvres protégées par le droit d'auteur (torrents). Cumulable avec CATALOGUE_LIBRE
-#   (les deux à la fois = la stack complète). true (défaut) = VPN (Gluetun), qBittorrent, Prowlarr, FlareSolverr, Radarr,
+#   (les deux à la fois = la stack complète). true = VPN (Gluetun), qBittorrent, Prowlarr, FlareSolverr, Radarr,
 #   Sonarr, Lidarr, Bindery, Seerr et Bazarr ; le VPN est alors OBLIGATOIRE. false = rien de tout cela, ni VPN : Jellyfin,
 #   Navidrome, Calibre-Web, YouTube et le reste gardés, nourris par vos propres fichiers et le catalogue libre (qui ne
 #   passe pas par le VPN : sites légaux). Données des services retirés gardées sur le disque. ⚖️ Voir l'avertissement.
-TELECHARGEMENTS="${TELECHARGEMENTS:-true}"
+#   Défaut : false (œuvres libres seules) sur une machine neuve ; un navire déjà installé garde sa valeur en vigueur
+#   (true avant ce changement de défaut, quand la clé n'était écrite nulle part).
+if [[ -z "${TELECHARGEMENTS:-}" ]]; then
+  TELECHARGEMENTS=$(sed -n 's/^TELECHARGEMENTS=//p' /etc/arrmada/reglages-en-vigueur.conf 2>/dev/null | tail -n1)
+  [[ -z "$TELECHARGEMENTS" && -e /etc/arrmada/reglages-en-vigueur.conf ]] && TELECHARGEMENTS=true
+fi
+TELECHARGEMENTS="${TELECHARGEMENTS:-false}"
 [[ "$TELECHARGEMENTS" == true ]] && DL=true || DL=false
 # Passe-Cloudflare de Prowlarr : auto (défaut : byparr en version légère, flaresolverr sinon), flaresolverr ou byparr. Mesuré le 30/11/2026 sur 9 sites, 2 tours :
 # FlareSolverr 18/18 en ~47 s ; Byparr 16/18 (TorrentByte refusé à chaque fois), ~25 s, ~120 Mo au repos au lieu de
@@ -2177,7 +2183,7 @@ table.recap tr.grp td{font-weight:600;color:var(--txt);padding-top:14px;border-t
 .gros{font-size:44px;line-height:1;margin:6px 0 10px}
 code{font-family:ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
-#e-accord{color:var(--ko);font-size:13px;margin-top:4px}
+#e-accord,#e-accord-vpn{color:var(--ko);font-size:13px;margin-top:4px}
 .accord{display:flex;gap:.6em;align-items:flex-start;margin-top:.8em;font-weight:600;cursor:pointer}.accord input{margin-top:.25em;width:1.1em;height:1.1em;flex:none}
 #langue{margin-left:auto;width:auto;padding:5px 8px;font-size:13.5px;background:var(--card)}
 /* Easter egg : la musique de l'abordage (VPN activé), avec son petit panneau de volume */
@@ -2270,7 +2276,7 @@ const couper = l => l.split(en() ? /:\s/ : " : ");   // « Nom : détail » (ang
 const ETAPES = [
   {id: "bienvenue"},
   {id: "cap", icone: "🧭", titre: "Le cap : quelle langue, et d'où vient la cargaison ?",
-   sous: "D'abord la langue de l'équipage. Puis deux sources, à cocher ensemble ou séparément. Dans tous les cas, vos propres fichiers (disques, NAS) sont aussi de la partie.",
+   sous: "D'abord la langue de l'équipage. Puis d'où viennent les œuvres : les œuvres libres sont cochées d'office, les torrents sont en option.",
    cles: ["LANGUE", "CATALOGUE_LIBRE", "TELECHARGEMENTS"]},
   {id: "vpn", icone: "🔒", titre: "Le VPN des téléchargements", si: () => vals.TELECHARGEMENTS === "true",
    sous: "Les téléchargements sortent uniquement par ce VPN, jamais par la connexion de la maison. Il faut un abonnement chez l'un de ces fournisseurs.",
@@ -2293,7 +2299,7 @@ const ETAPES = [
 ];
 const ETAPES_EN = {
   cap: {titre: "The course: which language, and where does the cargo come from?",
-    sous: "First the crew's language. Then two sources, to tick together or separately. Either way, your own files (disks, NAS) are part of the voyage too."},
+    sous: "First the crew's language. Then where the works come from: free works are ticked by default, torrents are optional."},
   vpn: {titre: "The downloads VPN",
     sous: "Downloads only go out through this VPN, never through the home connection. You need a subscription with one of these providers."},
   equipage: {titre: "The crew", sous: "The family accounts, the home-page weather and the alerts. Everything is optional and can be changed later."},
@@ -2542,8 +2548,34 @@ function musiqueVPN(on) {
   info.onclick = () => { bulle.hidden = !bulle.hidden; info.setAttribute("aria-expanded", String(!bulle.hidden)); };
 }
 
+// Étape « Le cap » : les deux sources comparées, puis, si les torrents sont cochés, l'avertissement (abonnement VPN non
+// fourni, responsabilité de l'utilisateur seul) avec une case à cocher obligatoire pour continuer.
+function capEncadres() {
+  const F = !en(), ok = `<label class="accord"><input type="checkbox" id="f-accord-vpn"${vals["@ACCORD_VPN"] ? " checked" : ""}>`;
+  const cmp = F ? `<div class="encadre info"><b>🧭 Les deux sources, en bref</b>
+    <ul class="liste"><li>🕊️ <b>Œuvres libres</b> (conseillé) : films du domaine public, musique sous Creative Commons, grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.</li>
+    <li>🏴‍☠️ <b>Téléchargements par torrents</b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni</b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).</li></ul>
+    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.</div>`
+  : `<div class="encadre info"><b>🧭 The two sources, in short</b>
+    <ul class="liste"><li>🕊️ <b>Free works</b> (recommended): public-domain movies, Creative Commons music, great literary classics. 100 % legal and free, no account, no VPN.</li>
+    <li>🏴‍☠️ <b>Torrent downloads</b>: what the family asks for or follows (recent movies, shows, discographies, books). Requires a <b>paid VPN subscription, not provided</b> by ArrMada: get one yourself from a provider (a few euros a month).</li></ul>
+    Either way, your own files (disks, NAS) are sorted and played the same way.</div>`;
+  const att = F ? `<div class="encadre att" id="avert-vpn"${vals.TELECHARGEMENTS === "true" ? "" : " hidden"}><b>⚠️ Vous activez les téléchargements par torrents.</b>
+    <ul class="liste"><li>Il vous faut <b>votre propre abonnement VPN</b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.</li>
+    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Arcom) et dans la plupart des pays.</li>
+    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.</li></ul>
+    ${ok} J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.</label><div class="err" id="e-accord-vpn"></div></div>`
+  : `<div class="encadre att" id="avert-vpn"${vals.TELECHARGEMENTS === "true" ? "" : " hidden"}><b>⚠️ You are turning on torrent downloads.</b>
+    <ul class="liste"><li>You need <b>your own VPN subscription</b> (next step): ArrMada does not provide one, and starts no torrent without it.</li>
+    <li>A VPN hides your address; it does not make legal what is not. Downloading or sharing a copyrighted work without its rights holders' consent is illegal in France and in most countries.</li>
+    <li>ArrMada is a tool to organise and play media: it contains, hosts and offers no work and no link to any work, and adds nothing to what an ordinary torrent client and a commercial VPN already allow. Its authors do not see, choose or control what you download: that choice, and its consequences, are entirely yours.</li></ul>
+    ${ok} I have my own VPN subscription, and I alone am responsible for what I download.</label><div class="err" id="e-accord-vpn"></div></div>`;
+  return cmp + att;
+}
+
 function rafraichir() {
   const e = ETAPES[pos];
+  const av = document.getElementById("avert-vpn"); if (av) av.hidden = vals.TELECHARGEMENTS !== "true";
   const pav = document.getElementById("pav-cap"); if (pav) pav.innerHTML = pavillonCap();
   (e.cles || []).forEach(k => { const d = document.getElementById("o-" + k); if (d) d.hidden = !visible(k); });
 }
@@ -2628,6 +2660,7 @@ function afficher() {
     });
   } else if (e.cles) {
     c.innerHTML = `<h2>${e.id === "cap" ? `<span id="pav-cap">${pavillonCap()}</span>` : e.icone} ${et(e, "titre")}</h2><p class="sous">${et(e, "sous")}</p>${typeof e.intro === "function" ? e.intro() : e.intro || ""}${e.cles.map(champ).join("")}
+      ${e.id === "cap" ? capEncadres() : ""}
       ${e.id === "vpn" ? `<div class="encadre info">${t("Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port</b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.")}</div>` : ""}
       ${nav(true, true)}`;
     c.querySelectorAll("#f-\\@FAMILLE, #f-\\@PERSO").forEach(i => i.addEventListener("change", () => {
@@ -2636,6 +2669,7 @@ function afficher() {
       const f = $("#f-FAMILLE_MEMBRES"); if (f && i.id === "f-@PERSO") f.value = vals.FAMILLE_MEMBRES;
       document.getElementById("e-@FAMILLE").textContent = "";
     }));
+    const av = $("#f-accord-vpn"); if (av) av.addEventListener("change", ev => { vals["@ACCORD_VPN"] = ev.target.checked; $("#e-accord-vpn").textContent = ""; });
     c.querySelectorAll("[data-films]").forEach(r => r.onchange = () => {
       const p = FILMS.find(x => x.id === r.dataset.films); if (p) Object.assign(vals, p.v);
     });
@@ -2689,6 +2723,7 @@ async function post(url, corps) {
 async function suivant() {
   const e = ETAPES[pos], s = $("#suiv");
   if (e.id === "bienvenue" && !vals["@ACCORD"]) { $("#e-accord").textContent = t("Cochez la case pour continuer."); return; }
+  if (e.id === "cap" && vals.TELECHARGEMENTS === "true" && !vals["@ACCORD_VPN"]) { $("#e-accord-vpn").textContent = t("Cochez la case pour continuer."); return; }
   if (e.cles) {
     let bon = true;
     if (e.id === "equipage" && vals["@FAMILLE"] !== "true" && vals["@PERSO"] !== "true") {
@@ -2787,8 +2822,8 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$
   echo -e "   Depuis un ordinateur ou un téléphone de la maison, ouvrez :"
   echo -e "      \e[1;32m${url}\e[0m"
   echo -e "   L'installation démarre toute seule dès la dernière étape validée."
-  echo -e "   Sans navigateur : Ctrl+C, puis écrire VPN_USER=… et VPN_PASSWORD=… (ou TELECHARGEMENTS=false : sans VPN ni torrents) dans ${REGLAGES_CONF}"
-  echo -e "   (une ligne chacun) et relancer. Liste des réglages possibles : manuel du capitaine, 4.10."
+  echo -e "   Sans navigateur : Ctrl+C, puis créer ${REGLAGES_CONF} (une ligne LANGUE=fr suffit : œuvres libres seules ;"
+  echo -e "   torrents : TELECHARGEMENTS=true, VPN_USER=… et VPN_PASSWORD=…, une ligne chacun) et relancer. Liste des réglages : manuel du capitaine, 4.10."
   echo -e "   \e[2mEnglish: open the address above from a computer or phone at home (language list at the top right).\e[0m"
   echo
   # Reprise d'un navire (facultatif) : sauvegardes ArrMada (dépôt .arrmada-sauvegarde) sur les disques USB branchés,
@@ -2832,7 +2867,9 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$
   # demandé : inventé par le script (ADMIN_PASSWORD vide), il s'affiche dans le résumé final.
   exec env ARRMADA_ASSISTANT=non bash "${SCRIPT_DIR}/${SCRIPT_NAME}" "$@"
 }
-if [[ "${ARRMADA_ASSISTANT:-}" == oui ]] || { [[ -n "$_vpn_manque" && "${ARRMADA_ASSISTANT:-}" != non && ! -f "${BASE_DIR}/.env.generated" ]]; }; then
+# Machine neuve (pas encore de .env.generated) : assistant si des identifiants VPN manquent ou si rien n'a encore été réglé
+# (pas de reglages.conf : par défaut, œuvres libres seules, sans VPN, mais la langue et la famille restent à choisir).
+if [[ "${ARRMADA_ASSISTANT:-}" == oui ]] || { [[ ( -n "$_vpn_manque" || ! -s "$REGLAGES_CONF" ) && "${ARRMADA_ASSISTANT:-}" != non && ! -f "${BASE_DIR}/.env.generated" ]]; }; then
   assistant_premier_lancement "$@"
 fi
 if [[ -n "$_vpn_manque" ]]; then

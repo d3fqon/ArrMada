@@ -408,7 +408,7 @@ Tableau : Les questions de l'assistant
 
 | Étape | Ce qu'on y règle |
 |---|---|
-| 🧭 Cap | Les deux sources, cumulables : œuvres libres de droit et téléchargements d'œuvres protégées (torrents). Sans téléchargements, l'étape VPN est sautée |
+| 🧭 Cap | Les deux sources, cumulables et comparées sur la page : œuvres libres de droit (cochées d'office) et téléchargements d'œuvres protégées (torrents, en option). Cocher les torrents affiche un avertissement : abonnement VPN à prendre soi-même (ArrMada n'en fournit pas), et responsabilité de l'utilisateur seul, à confirmer par une case pour continuer. Sans téléchargements, l'étape VPN est sautée |
 | 🔒 VPN | Avec les téléchargements seulement. Fournisseur (4 proposés, les autres sur la page Réglages), identifiant et mot de passe **OpenVPN** (pour PIA : `p1234567`, pas l'e-mail). Pays de sortie : page Réglages (4.12) |
 | 🏠 Équipage | Profil partagé « famille » et comptes personnels, chacun avec son intérêt et son impact (au moins l'un des deux, 4.8) ; mode sourds et malentendants ; météo ; logo de l'accueil (avec aperçu) ; sujet ntfy des alertes, tiré au sort d'avance (5.5) |
 | 🎬 Cargaison | Version de la stack (complète ou légère), mode démo, téléchargements automatiques (films à succès, artistes et auteurs suivis), Tailscale (3.7) |
@@ -434,7 +434,7 @@ Les réponses sont rangées dans `/etc/arrmada/reglages.conf`, le même fichier 
 
 Ce qui est propre à une machine n'est jamais repris : le dossier d'appoint d'un NAS (deux navires ne doivent pas le partager) et la copie hors de la maison.
 
-> Pas de navigateur sous la main, ou installation de toute une flotte ? `Ctrl+C`, écrire soi-même `/etc/arrmada/reglages.conf` (une ligne `NOM=valeur` par réglage, au minimum `VPN_USER=` et `VPN_PASSWORD=`), puis relancer : l'assistant ne se montre que s'il manque les identifiants du VPN. `ARRMADA_ASSISTANT=non` l'interdit, `ARRMADA_ASSISTANT=oui` le force (refaire les premiers réglages).
+> Pas de navigateur sous la main, ou installation de toute une flotte ? `Ctrl+C`, écrire soi-même `/etc/arrmada/reglages.conf` (une ligne `NOM=valeur` par réglage ; `LANGUE=fr` suffit pour les œuvres libres seules, qui sont le défaut ; pour les torrents, `TELECHARGEMENTS=true`, `VPN_USER=` et `VPN_PASSWORD=`), puis relancer : l'assistant ne se montre que sur une machine neuve sans ce fichier, ou s'il manque les identifiants du VPN. `ARRMADA_ASSISTANT=non` l'interdit, `ARRMADA_ASSISTANT=oui` le force (refaire les premiers réglages).
 
 #### Installation 100 % automatique (cloud-init)
 
@@ -736,7 +736,7 @@ Tableau : Réglages musique, profils et divers
 | `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | vide | E-mail du capitaine et mot de passe de sa boîte : le lien « Mot de passe oublié ? » part aussi par e-mail (5.4). Serveur et compte : trouvés d'après l'adresse, à donner seulement pour un fournisseur inconnu |
 | `AUTO_DOWNLOAD` | `true` | Téléchargements automatiques (blockbusters, séries à succès, discographies, découvertes, auteurs suivis). `false` = seulement ce qui est demandé |
 | `CATALOGUE_LIBRE` | `true` | Œuvres libres de droit ajoutées chaque nuit (2 h 40) : films et courts métrages du domaine public, les plus connus d'abord (catalogue de WikiFlix : Wikidata, vidéos de Wikimedia Commons et Internet Archive) dans la bibliothèque Jellyfin « Films libres » ; albums Creative Commons (Internet Archive) dans `musique/Libre` ; classiques français du Projet Gutenberg dans Calibre-Web. Jamais au-delà de `CATALOGUE_LIBRE_GO` (100 Go) ni du seuil du ménage moins 10 points : il ne fait jamais supprimer un film de la famille. Chaque œuvre porte sa source et sa licence (`.arrmada-libre`). `false` : plus rien n'arrive ; tout retirer, en `user` : `catalogue-libre.py retirer` ; état : `catalogue-libre.py etat` |
-| `TELECHARGEMENTS` | `true` | Téléchargements d'œuvres protégées : VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false` : rien de tout cela, ni VPN (leurs données restent sur le disque) ; restent vos fichiers, le NAS et les œuvres libres. Cumulable avec `CATALOGUE_LIBRE` |
+| `TELECHARGEMENTS` | `false` | Téléchargements d'œuvres protégées (exige votre propre abonnement VPN, non fourni) : VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false` : rien de tout cela, ni VPN (leurs données restent sur le disque) ; restent vos fichiers, le NAS et les œuvres libres. Cumulable avec `CATALOGUE_LIBRE` |
 | `DEMO_MODE` | `true` | Films, musique et livres libres de droit pour la démonstration (~1,7 Go). `false` les retire. Hors démo, ArrMada ne fournit aucune œuvre : vous choisissez ce qui entre à bord, et en êtes responsable (avertissement : « Le code des pirates ») |
 | `LIGHT_MODE` | `auto` | Version légère pour les PC à moins de ~5,5 Go de mémoire : sans Authentik, Le Pont, Invidious ni Uptime Kuma, et Byparr au lieu de FlareSolverr |
 | `DEBIT_PRIORITE` | `auto` | Sur une petite connexion, les torrents laissent la place à la maison aux heures où tout le monde est en ligne, et se rattrapent la nuit |
