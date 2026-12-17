@@ -47,7 +47,7 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 - 📚 **Calibre-Web**: libri, online o sull'e-reader, con i generi in italiano;
 - 📺 **Invidious**: YouTube senza pubblicità né tracciamento;
 - 🔑 **Un solo account** per tutte le app, 🛡️ **meno pubblicità** su tutti i dispositivi (Pi-hole);
-- 📜 **Modalità libera da diritti**: senza VPN né account, 100% legale (film di pubblico dominio, musica libera, classici). I download sono facoltativi e passano **sempre** da una VPN;
+- 📜 **Modalità libera da diritti**, predefinita: senza VPN né account, 100% legale (film di pubblico dominio, musica libera, classici). I download sono facoltativi, disattivati di default, richiedono **il tuo abbonamento VPN a pagamento** (non incluso) e passano **sempre** da lì;
 - 🔧 **Una pagina di impostazioni** nel browser, aggiornamenti verificati, backup ogni notte, check-up ogni mattina (con pulsante di riparazione), aggiornamento con un clic.
 
 <p align="center">

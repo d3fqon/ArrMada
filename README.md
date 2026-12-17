@@ -55,10 +55,10 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 
 **Under the hood**
 
-- 🔑 **One account (SSO)**: one login and one password for every app;
+- 🔑 **One account (SSO)**: one login and one password for every app; click your name in Le Pont to change your password or sign out of everything at once;
 - 🛡️ **Fewer ads** on every device in the house (Pi-hole);
-- 📜 **Copyright-free mode**: no VPN, no account, 100% legal. Every night, the ship takes free works aboard: public-domain movies (Chaplin, Keaton…), freely licensed music, great literary classics;
-- 🏴‍☠️ **Downloads**, optional and combinable with copyright-free mode: they **always** go through a VPN, never in the open. If the VPN drops, they stop;
+- 📜 **Copyright-free mode**, the default: no VPN, no account, 100% legal. Every night, the ship takes free works aboard: public-domain movies (Chaplin, Keaton…), freely licensed music, great literary classics;
+- 🏴‍☠️ **Downloads**, off by default, optional and combinable with copyright-free mode: they need **your own paid VPN subscription** (not provided) and **always** go through it, never in the open. If the VPN drops, they stop;
 - 🔧 **A settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
 - 🌍 **Presets in six languages**: French, English, German, Spanish, Italian and Brazilian Portuguese. One wizard question sets audio and subtitles, radios, TV channels, book genres (ArrMada's own pages speak English and French: [details](#-french-by-default-five-more-languages-on-request));
 - ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
@@ -94,6 +94,7 @@ Everything is installed and configured by **a single Bash script**, with nothing
 Plugging Radarr into qBittorrent and copying API keys around, many projects do that. ArrMada **keeps the ship sailing on its own**, day after day, doing what a captain would do by hand if they had the time:
 
 - 🛃 **Sunday customs**: before installing an app's new version, the server reads its release notes and compares its ports, folders and major version. At the slightest doubt, it sets it aside and waits for your go-ahead. An app that does not restart goes back **on its own** to its previous version, settings included.
+- 🔐 **Forgotten password?** A one-time link from the sign-in page, sent to the captain (alerts and e-mail), and `arrmada-mot-de-passe` on the server.
 - 🩺 **A health check every morning** (`arrmada-doctor-doctor`, a nod to Iron Maiden): VPN, disks, backups, updates, each item with what to do and an error code; a **🔧 Repair** button when the remedy is safe (restart an app, reconnect the VPN…); alerts on your phone (ntfy, e-mail, Telegram, Discord…).
 - 💾 **A backup every night**, apps frozen for a minute for a consistent copy, never during a movie; optional off-site copy; everything put back with a single command.
 - 🧹 **Smart clean-up**: when the disk fills up, the **least-watched** movies go first (Jellyfin knows who watched what), with a quota for each type of media.
@@ -205,7 +206,7 @@ Each service lives in its own container (**rootless Podman**: no application run
 ArrMada is not a download tool: it is an **installation and configuration script**. It contains, hosts and lists **no content**, and invents no software: it installs free and legal building blocks, published for years by their authors (Jellyfin, Navidrome, Sonarr, Radarr, Prowlarr, qBittorrent, Calibre…), presets them and makes them work together. Like a Swiss army knife, it all depends on what you do with it.
 
 - ✅ **Legal out of the box**: the **copyright-free mode** (no VPN, no torrents) only brings aboard public-domain or freely licensed works (WikiFlix, Creative Commons, Project Gutenberg…), on top of your own disks and files.
-- 🏴‍☠️ **Your responsibility**: **torrent downloads** are an option, ticked or not at installation. Turned on, they fetch what the family asks for and, with automatic downloads, new releases the ship goes after on its own (hit movies, followed artists and authors): it is up to you to keep only what you have the right to download.
+- 🏴‍☠️ **Your responsibility**: **torrent downloads** are an option, off by default. Ticking them in the wizard shows a warning and asks you to confirm that you have your own VPN subscription and alone answer for what you download. Turned on, they fetch what the family asks for and, with automatic downloads, new releases the ship goes after on its own (hit movies, followed artists and authors): it is up to you to keep only what you have the right to download.
 - ⚖️ **What the law says**: downloading or sharing a copyrighted work without its rights holders' permission is illegal in France (Intellectual Property Code, Arcom) and in most countries. A torrent also shares what it receives, which counts as making it available. Private copying does not cover an unlawful source, and a VPN protects privacy: it does not make legal what is not.
 
 The software is provided "as is", without warranty.

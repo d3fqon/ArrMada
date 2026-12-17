@@ -54,10 +54,10 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 
 **Sous le capot**
 
-- 🔑 **Un seul compte (SSO)** : un identifiant et un mot de passe pour toutes les applis ;
+- 🔑 **Un seul compte (SSO)** : un identifiant et un mot de passe pour toutes les applis ; un clic sur son nom, dans Le Pont, pour changer de mot de passe ou se déconnecter de tout d'un coup ;
 - 🛡️ **Moins de pubs** sur tous les appareils de la maison (Pi-hole) ;
-- 📜 **Le mode libre de droits** : sans VPN ni compte, 100 % légal. Chaque nuit, le navire embarque des œuvres libres : films du domaine public (Chaplin, Keaton…), musique sous licence libre, grands classiques de la littérature ;
-- 🏴‍☠️ **Les téléchargements**, facultatifs et cumulables avec le mode libre : ils passent **toujours** par un VPN, jamais à découvert. Si le VPN tombe, ils s'arrêtent ;
+- 📜 **Le mode libre de droits**, par défaut : sans VPN ni compte, 100 % légal. Chaque nuit, le navire embarque des œuvres libres : films du domaine public (Chaplin, Keaton…), musique sous licence libre, grands classiques de la littérature ;
+- 🏴‍☠️ **Les téléchargements**, désactivés par défaut, facultatifs et cumulables avec le mode libre : ils exigent **votre propre abonnement VPN payant** (non fourni) et passent **toujours** par lui, jamais à découvert. Si le VPN tombe, ils s'arrêtent ;
 - 🔧 **Une page Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
 - 🌍 **Préréglages en six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle audio et sous-titres, radios, chaînes TV, genres des livres (**Le Pont**, l'accueil de la famille, et le manuel de l'équipage parlent les six langues ; l'accueil classique, la page Réglages et le manuel du capitaine, français et anglais) ;
 - ⛵ **ArrMada se met à jour en un clic** : sauvegarde d'abord, téléchargement vérifié, et retour tout seul à la version d'avant si la nouvelle échoue.
@@ -93,6 +93,7 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets le font. ArrMada, lui, **fait vivre le navire tout seul**, jour après jour, avec ce qu'un capitaine ferait à la main s'il avait le temps :
 
 - 🛃 **La douane du dimanche** : avant d'installer une nouvelle version d'une appli, le serveur lit ses notes de version et compare ses ports, ses dossiers, sa version majeure. Au moindre doute, il la met de côté et attend votre accord. Une appli qui ne redémarre pas revient **toute seule** à sa version d'avant, réglages compris.
+- 🔐 **Mot de passe oublié ?** Un lien à usage unique depuis la page de connexion, envoyé au capitaine (alertes et e-mail), et `arrmada-mot-de-passe` sur le serveur.
 - 🩺 **Un bilan de santé chaque matin** (`arrmada-doctor-doctor`, clin d'œil à Iron Maiden) : VPN, disques, sauvegardes, mises à jour, chaque point avec quoi faire et un code d'erreur ; bouton **🔧 Réparer** quand le remède est sûr (relancer une appli, rebrancher le VPN…) ; alertes sur le téléphone (ntfy, e-mail, Telegram, Discord…).
 - 💾 **Une sauvegarde chaque nuit**, applis figées une minute pour une copie cohérente, jamais pendant un film ; copie hors de la maison en option ; tout remettre d'une seule commande.
 - 🧹 **Un ménage intelligent** : quand le disque se remplit, les films **les moins regardés** partent en premier (Jellyfin sait qui a vu quoi), avec un quota par type de média.
@@ -195,7 +196,7 @@ Chaque service vit dans son conteneur (**Podman rootless** : aucune application 
 ArrMada n'est pas un logiciel de téléchargement : c'est un **script d'installation et de réglage**. Il ne contient, n'héberge ni ne référence **aucune œuvre**, et n'invente aucun logiciel : il installe des briques libres et légales, publiées depuis des années par leurs auteurs (Jellyfin, Navidrome, Sonarr, Radarr, Prowlarr, qBittorrent, Calibre…), les pré-règle et les fait travailler ensemble. Comme un couteau suisse, tout dépend de ce qu'on en fait.
 
 - ✅ **Légal d'office** : le **mode libre de droits** (sans VPN ni torrents) n'embarque que des œuvres du domaine public ou sous licence libre (WikiFlix, Creative Commons, Projet Gutenberg…), en plus de vos propres disques et fichiers.
-- 🏴‍☠️ **Sous votre responsabilité** : les **téléchargements par torrents** sont une option, cochée ou non à l'installation. Activés, ils récupèrent ce que la famille demande et, avec les téléchargements automatiques, des nouveautés que le navire va chercher seul (films à succès, artistes et auteurs suivis) : à vous de n'y laisser que ce que vous avez le droit de télécharger.
+- 🏴‍☠️ **Sous votre responsabilité** : les **téléchargements par torrents** sont une option, désactivée par défaut. Les cocher dans l'assistant affiche un avertissement et demande de confirmer que vous avez votre propre abonnement VPN et répondez seul de ce que vous téléchargez. Activés, ils récupèrent ce que la famille demande et, avec les téléchargements automatiques, des nouveautés que le navire va chercher seul (films à succès, artistes et auteurs suivis) : à vous de n'y laisser que ce que vous avez le droit de télécharger.
 - ⚖️ **Ce que dit la loi** : télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Code de la propriété intellectuelle, Arcom) comme dans la plupart des pays. Un torrent partage aussi ce qu'il reçoit, ce qui compte comme une mise à disposition. La copie privée ne couvre pas une source illicite, et un VPN protège la vie privée : il ne rend pas légal ce qui ne l'est pas.
 
 Le logiciel est fourni « tel quel », sans garantie.

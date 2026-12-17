@@ -47,7 +47,7 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 - 📚 **Calibre-Web**: Bücher, online oder auf dem E-Reader, Genres auf Deutsch;
 - 📺 **Invidious**: YouTube ohne Werbung und ohne Tracking;
 - 🔑 **Ein einziges Konto** für alle Apps, 🛡️ **weniger Werbung** auf allen Geräten (Pi-hole);
-- 📜 **Lizenzfreier Modus**: ohne VPN und ohne Konto, 100 % legal (gemeinfreie Filme, freie Musik, Klassiker). Downloads sind freiwillig und laufen **immer** über ein VPN;
+- 📜 **Lizenzfreier Modus**, voreingestellt: ohne VPN und ohne Konto, 100 % legal (gemeinfreie Filme, freie Musik, Klassiker). Downloads sind freiwillig, ab Werk aus, brauchen **Ihr eigenes kostenpflichtiges VPN-Abo** (nicht enthalten) und laufen **immer** darüber;
 - 🔧 **Eine Einstellungsseite** im Browser, geprüfte Updates, nächtliches Backup, Gesundheitscheck jeden Morgen (mit Reparatur-Knopf), Update mit einem Klick.
 
 <p align="center">

@@ -47,7 +47,7 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 - 📚 **Calibre-Web**: livros, on-line ou no leitor digital, com gêneros em português;
 - 📺 **Invidious**: YouTube sem anúncios nem rastreamento;
 - 🔑 **Uma só conta** para todos os apps, 🛡️ **menos anúncios** em todos os aparelhos (Pi-hole);
-- 📜 **Modo livre de direitos**: sem VPN nem conta, 100% legal (filmes de domínio público, música livre, clássicos). Os downloads são opcionais e passam **sempre** por uma VPN;
+- 📜 **Modo livre de direitos**, padrão: sem VPN nem conta, 100% legal (filmes de domínio público, música livre, clássicos). Os downloads são opcionais, desligados por padrão, exigem **sua própria assinatura de VPN paga** (não incluída) e passam **sempre** por ela;
 - 🔧 **Uma página de ajustes** no navegador, atualizações verificadas, backup toda noite, check-up toda manhã (com botão de reparo), atualização com um clique.
 
 <p align="center">

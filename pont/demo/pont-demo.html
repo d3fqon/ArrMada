@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le Pont</title>
 <meta name="theme-color" content="#0e0f10">
-<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="/marque/apple-touch-icon.png">
 <style>
 /* Le Pont : feuille de style. Aucune ressource extérieure (le serveur reste sur le réseau de la maison).
    Style « salle de projection » : fond sombre comme l'interface classique (Homer) d'ArrMada, bleu ArrMada pour agir,
@@ -101,6 +101,10 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .menu a:hover, .menu a[aria-current="page"] { background: var(--ecume-2); color: var(--encre); }
 .menu hr { border: 0; border-top: 1px solid var(--trait); margin: 4px 6px; }
 .profil { display: flex; align-items: center; gap: 10px; font-weight: 600; flex: none; }
+button.profil { background: none; border: 0; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: 4px; border-radius: 999px; }
+button.profil:hover .pastille, button.profil[aria-expanded="true"] .pastille { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #3b82f6) 45%, transparent); }
+.plus-profil { position: relative; flex: none; }
+.plus-profil .menu { right: 0; left: auto; }
 .profil .pastille {
   width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--action); color: var(--sur-action);
   font: 700 15px var(--titre);
@@ -294,6 +298,8 @@ section.bloc { margin: 0 0 40px; }
 .bandeau-infos { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 30px; color: var(--encre-2); font-size: 14px; }
 .bandeau-infos .info { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--ecume); border: 1px solid var(--trait); text-decoration: none; }
 .bandeau-infos a.info:hover { border-color: var(--encre-2); color: var(--encre); }
+.bandeau-infos .ico-st { width: 20px; height: 20px; flex: none; }
+.bandeau-infos .info.alerte { color: var(--pavillon); border-color: var(--pavillon); font-weight: 700; }
 
 /* ───────── vos applis ───────── */
 .applis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
@@ -316,7 +322,7 @@ section.bloc { margin: 0 0 40px; }
   border-radius: var(--rayon-panneau); border: 1px solid var(--trait); background: linear-gradient(120deg, rgba(47,98,207,.22), rgba(112,176,237,.08) 60%, transparent); }
 .soutien-ico { font-size: 34px; line-height: 1; }
 .soutien h2 { margin: 0 0 4px; font-size: 18px; }
-.soutien p { margin: 0; color: var(--encre-2); max-width: 70ch; }
+.soutien p { margin: 0; color: var(--encre-2); }
 .ico-texte { width: 18px; text-align: center; }
 @media (max-width: 640px) { .soutien { grid-template-columns: auto minmax(0, 1fr); } .soutien .btn { grid-column: 1 / -1; justify-self: start; } }
 
@@ -517,6 +523,8 @@ body.en-lecture .lecteur-musique { display: none; }
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M6 5.5L15 12l-9 6.5z"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-login" viewBox="0 0 24 24"><path d="M10 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8M4 12h11M11 8l4 4-4 4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8M10 12h11M17 8l4 4-4 4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
@@ -686,9 +694,10 @@ const DEMO = !!window.PONT_DEMO;
 /* ───────── textes ───────── */
 const TXT = {
 fr: {
-  nav_accueil: "Accueil", nav_decouvrir: "Découvrir", nav_encours: "En cours", nav_calendrier: "Calendrier", nav_etat: "État des applications", nav_reglages: "Réglages",
+  nav_accueil: "Accueil", nav_decouvrir: "Découvrir", nav_encours: "En cours", nav_calendrier: "Calendrier", nav_etat: "État des applications", nav_reglages: "Mes préférences", compte_t: "Mon compte et mot de passe", deconnexion: "Se déconnecter", profil_menu: "Mon profil",
   chercher: "Chercher un film ou une série", invite: "Invité", classique_lien: "Ouvrir l'accueil classique",
   bonjour: "Bonjour", bonsoir: "Bonsoir", tout_ok: "Tout est en ordre", pannes: n => `${n} application${n > 1 ? "s ne répondent" : " ne répond"} pas`,
+  sys_vpn_ok: "VPN actif", sys_vpn_ko: "VPN coupé", sys_disque: "Disque", sys_libres: "libres", sys_disque_att: "Disque à surveiller", sys_disque_panne: "Disque en panne", sys_cpu: "Processeur", sys_ram: "Mémoire",
   reprendre: "Reprendre", recents: "Ajouts récents", musique: "Musique récente", prochainement: "Prochainement", demandes: "Mes demandes",
   en_cours_titre: "En cours", en_cours_sous: "Ce qui arrive sur le serveur", via: "via", tout_voir: "Tout voir", ouvrir: n => `Ouvrir ${n}`,
   sans_lien_t: "Aucun compte Jellyfin à ton nom", sans_lien: n => `Demande à l'administrateur de créer le compte « ${n} » dans Jellyfin : tes reprises et les nouveautés apparaîtront ici.`,
@@ -710,7 +719,7 @@ fr: {
   t_film: "Film", t_serie: "Série", t_album: "Album",
   etat_sous: "Chaque application, en direct", ouvrir_origine: "Ouvrir l'interface d'origine", repond: ms => `répond en ${ms} ms`, ne_repond_pas: "ne répond pas", non_sondee: "non surveillée ici",
   r_video: "Films et séries", r_demandes: "Demandes", r_films: "Films", r_series: "Séries", "r_musique-auto": "Musique (suivi des artistes)", r_musique: "Musique",
-  r_sites: "Sites de recherche", r_telechargement: "Téléchargement", r_livres: "Livres",
+  r_sites: "Sites de recherche", r_telechargement: "Téléchargement", r_livres: "Livres", r_metube: "Vidéos YouTube à garder", r_youtube: "YouTube sans pub", "r_livres-auto": "Livres (suivi des auteurs)", tourne: "tourne", demarre: "démarre…", etat_coulisses: "Coulisses (administrateur)",
   reglages_sous: "Comment le Pont s'affiche sur cet appareil, et ce qu'il relie.", affichage: "Affichage",
   affichage_d: "L'interface unifiée réunit tout au même endroit. La classique ouvre l'accueil habituel, avec une carte par application. Ce choix ne concerne que cet appareil.",
   interface: "Interface", unifiee: "Unifiée", classique: "Classique", langue: "Langue", theme: "Thème", auto: "Auto", clair: "Clair", sombre: "Sombre",
@@ -723,9 +732,10 @@ fr: {
   admin_seul: "Réservé aux administrateurs.", progression: "Avancement"
 },
 en: {
-  nav_accueil: "Home", nav_decouvrir: "Discover", nav_encours: "In progress", nav_calendrier: "Calendar", nav_etat: "App status", nav_reglages: "Settings",
+  nav_accueil: "Home", nav_decouvrir: "Discover", nav_encours: "In progress", nav_calendrier: "Calendar", nav_etat: "App status", nav_reglages: "My preferences", compte_t: "My account and password", deconnexion: "Sign out", profil_menu: "My profile",
   chercher: "Search movies and shows", invite: "Guest", classique_lien: "Open the classic home page",
   bonjour: "Good morning", bonsoir: "Good evening", tout_ok: "Everything is running", pannes: n => `${n} app${n > 1 ? "s are" : " is"} not responding`,
+  sys_vpn_ok: "VPN on", sys_vpn_ko: "VPN down", sys_disque: "Disk", sys_libres: "free", sys_disque_att: "Disk needs attention", sys_disque_panne: "Disk failing", sys_cpu: "Processor", sys_ram: "Memory",
   reprendre: "Continue watching", recents: "Recently added", musique: "New music", prochainement: "Coming up", demandes: "My requests",
   en_cours_titre: "In progress", en_cours_sous: "What is arriving on the server", via: "via", tout_voir: "See all", ouvrir: n => `Open ${n}`,
   sans_lien_t: "No Jellyfin account in your name", sans_lien: n => `Ask the administrator to create the account “${n}” in Jellyfin: your resume list and new releases will show up here.`,
@@ -747,7 +757,7 @@ en: {
   t_film: "Movie", t_serie: "Show", t_album: "Album",
   etat_sous: "Every app, live", ouvrir_origine: "Open the original interface", repond: ms => `responds in ${ms} ms`, ne_repond_pas: "not responding", non_sondee: "not monitored here",
   r_video: "Movies and shows", r_demandes: "Requests", r_films: "Movies", r_series: "Shows", "r_musique-auto": "Music (artist tracking)", r_musique: "Music",
-  r_sites: "Indexers", r_telechargement: "Downloads", r_livres: "Books",
+  r_sites: "Indexers", r_telechargement: "Downloads", r_livres: "Books", r_metube: "YouTube videos to keep", r_youtube: "Ad-free YouTube", "r_livres-auto": "Books (author tracking)", tourne: "running", demarre: "starting…", etat_coulisses: "Behind the scenes (administrator)",
   reglages_sous: "How the Pont looks on this device, and what it connects to.", affichage: "Display",
   affichage_d: "The unified interface brings everything together. The classic one opens the usual home page, with one card per app. This choice only applies to this device.",
   interface: "Interface", unifiee: "Unified", classique: "Classic", langue: "Language", theme: "Theme", auto: "Auto", clair: "Light", sombre: "Dark",
@@ -760,9 +770,10 @@ en: {
   admin_seul: "Administrators only.", progression: "Progress"
 },
 de: {
-  nav_accueil: "Start", nav_decouvrir: "Entdecken", nav_encours: "Unterwegs", nav_calendrier: "Kalender", nav_etat: "Zustand der Apps", nav_reglages: "Einstellungen",
+  nav_accueil: "Start", nav_decouvrir: "Entdecken", nav_encours: "Unterwegs", nav_calendrier: "Kalender", nav_etat: "Zustand der Apps", nav_reglages: "Meine Einstellungen", compte_t: "Mein Konto und Passwort", deconnexion: "Abmelden", profil_menu: "Mein Profil",
   chercher: "Film oder Serie suchen", invite: "Gast", classique_lien: "Klassische Startseite öffnen",
   bonjour: "Guten Tag", bonsoir: "Guten Abend", tout_ok: "Alles läuft", pannes: n => `${n} App${n > 1 ? "s antworten" : " antwortet"} nicht`,
+  sys_vpn_ok: "VPN aktiv", sys_vpn_ko: "VPN getrennt", sys_disque: "Festplatte", sys_libres: "frei", sys_disque_att: "Festplatte prüfen", sys_disque_panne: "Festplatte defekt", sys_cpu: "Prozessor", sys_ram: "Arbeitsspeicher",
   reprendre: "Weiterschauen", recents: "Neu hinzugefügt", musique: "Neue Musik", prochainement: "Demnächst", demandes: "Meine Wünsche",
   en_cours_titre: "Unterwegs", en_cours_sous: "Was gerade auf den Server kommt", via: "über", tout_voir: "Alle anzeigen", ouvrir: n => `${n} öffnen`,
   sans_lien_t: "Kein Jellyfin-Konto auf deinen Namen", sans_lien: n => `Bitte den Administrator, das Konto „${n}“ in Jellyfin anzulegen: Weiterschauen und Neuheiten erscheinen dann hier.`,
@@ -784,7 +795,7 @@ de: {
   t_film: "Film", t_serie: "Serie", t_album: "Album",
   etat_sous: "Jede App, live", ouvrir_origine: "Originaloberfläche öffnen", repond: ms => `antwortet in ${ms} ms`, ne_repond_pas: "antwortet nicht", non_sondee: "hier nicht überwacht",
   r_video: "Filme und Serien", r_demandes: "Wünsche", r_films: "Filme", r_series: "Serien", "r_musique-auto": "Musik (Künstler verfolgen)", r_musique: "Musik",
-  r_sites: "Suchseiten", r_telechargement: "Download", r_livres: "Bücher",
+  r_sites: "Suchseiten", r_telechargement: "Download", r_livres: "Bücher", r_metube: "YouTube-Videos speichern", r_youtube: "YouTube ohne Werbung", "r_livres-auto": "Bücher (Autoren verfolgen)", tourne: "läuft", demarre: "startet…", etat_coulisses: "Hinter den Kulissen (Administrator)",
   reglages_sous: "Wie der Pont auf diesem Gerät aussieht und womit er verbunden ist.", affichage: "Anzeige",
   affichage_d: "Die vereinte Oberfläche bringt alles an einen Ort. Die klassische öffnet die gewohnte Startseite mit einer Karte pro App. Diese Wahl gilt nur für dieses Gerät.",
   interface: "Oberfläche", unifiee: "Vereint", classique: "Klassisch", langue: "Sprache", theme: "Design", auto: "Auto", clair: "Hell", sombre: "Dunkel",
@@ -797,9 +808,10 @@ de: {
   admin_seul: "Nur für Administratoren.", progression: "Fortschritt"
 },
 es: {
-  nav_accueil: "Inicio", nav_decouvrir: "Descubrir", nav_encours: "En curso", nav_calendrier: "Calendario", nav_etat: "Estado de las aplicaciones", nav_reglages: "Ajustes",
+  nav_accueil: "Inicio", nav_decouvrir: "Descubrir", nav_encours: "En curso", nav_calendrier: "Calendario", nav_etat: "Estado de las aplicaciones", nav_reglages: "Mis preferencias", compte_t: "Mi cuenta y contraseña", deconnexion: "Cerrar sesión", profil_menu: "Mi perfil",
   chercher: "Buscar una película o una serie", invite: "Invitado", classique_lien: "Abrir el inicio clásico",
   bonjour: "Buenos días", bonsoir: "Buenas noches", tout_ok: "Todo en orden", pannes: n => `${n} aplicaci${n > 1 ? "ones no responden" : "ón no responde"}`,
+  sys_vpn_ok: "VPN activa", sys_vpn_ko: "VPN cortada", sys_disque: "Disco", sys_libres: "libres", sys_disque_att: "Disco a vigilar", sys_disque_panne: "Disco averiado", sys_cpu: "Procesador", sys_ram: "Memoria",
   reprendre: "Seguir viendo", recents: "Añadidos recientemente", musique: "Música reciente", prochainement: "Próximamente", demandes: "Mis peticiones",
   en_cours_titre: "En curso", en_cours_sous: "Lo que está llegando al servidor", via: "vía", tout_voir: "Ver todo", ouvrir: n => `Abrir ${n}`,
   sans_lien_t: "No hay ninguna cuenta de Jellyfin a tu nombre", sans_lien: n => `Pide al administrador que cree la cuenta «${n}» en Jellyfin: lo que estés viendo y las novedades aparecerán aquí.`,
@@ -821,7 +833,7 @@ es: {
   t_film: "Película", t_serie: "Serie", t_album: "Álbum",
   etat_sous: "Cada aplicación, en directo", ouvrir_origine: "Abrir la interfaz original", repond: ms => `responde en ${ms} ms`, ne_repond_pas: "no responde", non_sondee: "no vigilada aquí",
   r_video: "Películas y series", r_demandes: "Peticiones", r_films: "Películas", r_series: "Series", "r_musique-auto": "Música (seguimiento de artistas)", r_musique: "Música",
-  r_sites: "Sitios de búsqueda", r_telechargement: "Descargas", r_livres: "Libros",
+  r_sites: "Sitios de búsqueda", r_telechargement: "Descargas", r_livres: "Libros", r_metube: "Vídeos de YouTube para guardar", r_youtube: "YouTube sin anuncios", "r_livres-auto": "Libros (seguimiento de autores)", tourne: "en marcha", demarre: "arrancando…", etat_coulisses: "Entre bastidores (administrador)",
   reglages_sous: "Cómo se ve el Pont en este dispositivo y con qué se conecta.", affichage: "Visualización",
   affichage_d: "La interfaz unificada lo reúne todo en un solo lugar. La clásica abre el inicio de siempre, con una tarjeta por aplicación. Esta elección solo vale para este dispositivo.",
   interface: "Interfaz", unifiee: "Unificada", classique: "Clásica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Oscuro",
@@ -834,9 +846,10 @@ es: {
   admin_seul: "Solo para administradores.", progression: "Progreso"
 },
 it: {
-  nav_accueil: "Home", nav_decouvrir: "Scopri", nav_encours: "In corso", nav_calendrier: "Calendario", nav_etat: "Stato delle app", nav_reglages: "Impostazioni",
+  nav_accueil: "Home", nav_decouvrir: "Scopri", nav_encours: "In corso", nav_calendrier: "Calendario", nav_etat: "Stato delle app", nav_reglages: "Le mie preferenze", compte_t: "Il mio account e password", deconnexion: "Esci", profil_menu: "Il mio profilo",
   chercher: "Cerca un film o una serie", invite: "Ospite", classique_lien: "Apri la home classica",
   bonjour: "Buongiorno", bonsoir: "Buonasera", tout_ok: "Tutto in ordine", pannes: n => `${n} app non ${n > 1 ? "rispondono" : "risponde"}`,
+  sys_vpn_ok: "VPN attiva", sys_vpn_ko: "VPN interrotta", sys_disque: "Disco", sys_libres: "liberi", sys_disque_att: "Disco da controllare", sys_disque_panne: "Disco guasto", sys_cpu: "Processore", sys_ram: "Memoria",
   reprendre: "Continua a guardare", recents: "Aggiunti di recente", musique: "Musica recente", prochainement: "Prossimamente", demandes: "Le mie richieste",
   en_cours_titre: "In corso", en_cours_sous: "Quello che sta arrivando sul server", via: "tramite", tout_voir: "Vedi tutto", ouvrir: n => `Apri ${n}`,
   sans_lien_t: "Nessun account Jellyfin a tuo nome", sans_lien: n => `Chiedi all'amministratore di creare l'account «${n}» in Jellyfin: quello che stai guardando e le novità compariranno qui.`,
@@ -858,7 +871,7 @@ it: {
   t_film: "Film", t_serie: "Serie", t_album: "Album",
   etat_sous: "Ogni app, in diretta", ouvrir_origine: "Apri l'interfaccia originale", repond: ms => `risponde in ${ms} ms`, ne_repond_pas: "non risponde", non_sondee: "non monitorata qui",
   r_video: "Film e serie", r_demandes: "Richieste", r_films: "Film", r_series: "Serie", "r_musique-auto": "Musica (artisti seguiti)", r_musique: "Musica",
-  r_sites: "Siti di ricerca", r_telechargement: "Download", r_livres: "Libri",
+  r_sites: "Siti di ricerca", r_telechargement: "Download", r_livres: "Libri", r_metube: "Video di YouTube da conservare", r_youtube: "YouTube senza pubblicità", "r_livres-auto": "Libri (autori seguiti)", tourne: "attivo", demarre: "in avvio…", etat_coulisses: "Dietro le quinte (amministratore)",
   reglages_sous: "Come appare il Pont su questo dispositivo, e a cosa è collegato.", affichage: "Aspetto",
   affichage_d: "L'interfaccia unificata riunisce tutto in un solo posto. Quella classica apre la home di sempre, con una scheda per app. La scelta vale solo per questo dispositivo.",
   interface: "Interfaccia", unifiee: "Unificata", classique: "Classica", langue: "Lingua", theme: "Tema", auto: "Auto", clair: "Chiaro", sombre: "Scuro",
@@ -871,9 +884,10 @@ it: {
   admin_seul: "Solo per gli amministratori.", progression: "Avanzamento"
 },
 "pt-BR": {
-  nav_accueil: "Início", nav_decouvrir: "Descobrir", nav_encours: "Em andamento", nav_calendrier: "Calendário", nav_etat: "Estado dos aplicativos", nav_reglages: "Ajustes",
+  nav_accueil: "Início", nav_decouvrir: "Descobrir", nav_encours: "Em andamento", nav_calendrier: "Calendário", nav_etat: "Estado dos aplicativos", nav_reglages: "Minhas preferências", compte_t: "Minha conta e senha", deconnexion: "Sair", profil_menu: "Meu perfil",
   chercher: "Buscar um filme ou uma série", invite: "Convidado", classique_lien: "Abrir o início clássico",
   bonjour: "Bom dia", bonsoir: "Boa noite", tout_ok: "Tudo em ordem", pannes: n => `${n} aplicativo${n > 1 ? "s não respondem" : " não responde"}`,
+  sys_vpn_ok: "VPN ativa", sys_vpn_ko: "VPN caída", sys_disque: "Disco", sys_libres: "livres", sys_disque_att: "Disco a vigiar", sys_disque_panne: "Disco com defeito", sys_cpu: "Processador", sys_ram: "Memória",
   reprendre: "Continuar assistindo", recents: "Adicionados recentemente", musique: "Música recente", prochainement: "Em breve", demandes: "Meus pedidos",
   en_cours_titre: "Em andamento", en_cours_sous: "O que está chegando ao servidor", via: "via", tout_voir: "Ver tudo", ouvrir: n => `Abrir ${n}`,
   sans_lien_t: "Nenhuma conta do Jellyfin no seu nome", sans_lien: n => `Peça ao administrador para criar a conta “${n}” no Jellyfin: o que você está assistindo e as novidades vão aparecer aqui.`,
@@ -895,7 +909,7 @@ it: {
   t_film: "Filme", t_serie: "Série", t_album: "Álbum",
   etat_sous: "Cada aplicativo, ao vivo", ouvrir_origine: "Abrir a interface original", repond: ms => `responde em ${ms} ms`, ne_repond_pas: "não responde", non_sondee: "não monitorado aqui",
   r_video: "Filmes e séries", r_demandes: "Pedidos", r_films: "Filmes", r_series: "Séries", "r_musique-auto": "Música (artistas seguidos)", r_musique: "Música",
-  r_sites: "Sites de busca", r_telechargement: "Downloads", r_livres: "Livros",
+  r_sites: "Sites de busca", r_telechargement: "Downloads", r_livres: "Livros", r_metube: "Vídeos do YouTube para guardar", r_youtube: "YouTube sem anúncios", "r_livres-auto": "Livros (autores seguidos)", tourne: "rodando", demarre: "iniciando…", etat_coulisses: "Bastidores (administrador)",
   reglages_sous: "Como o Pont aparece neste aparelho, e ao que ele se conecta.", affichage: "Exibição",
   affichage_d: "A interface unificada reúne tudo num só lugar. A clássica abre o início de sempre, com um cartão por aplicativo. Essa escolha vale só para este aparelho.",
   interface: "Interface", unifiee: "Unificada", classique: "Clássica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Escuro",
@@ -1330,9 +1344,26 @@ function coque() {
     h("form", { class: "recherche", role: "search", onsubmit: e => { e.preventDefault(); const q = $("#q").value.trim(); location.hash = "#/decouvrir" + (q ? "?q=" + encodeURIComponent(q) : ""); } },
       ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: matchMedia("(max-width: 640px)").matches ? t("chercher_court") : t("chercher"), autocomplete: "off", enterkeyhint: "search" })),
     h("div", { class: "plus" }, bouton, menu),
-    h("div", { class: "profil", title: nom }, h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())));
+    profil(nom));
   const bas = h("nav", { class: "bas", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r)));
   $("#app").replaceChildren(haut, h("main", { id: "vue" }), bas);
+}
+// Profil : un clic ouvre « Mon compte et mot de passe » (Authentik) et « Se déconnecter » (fin de la session Authentik,
+// donc de toutes les applis). Par l'adresse de secours (IP:8120, mot de passe du navigateur), il n'y a rien à fermer.
+function profil(nom) {
+  const pastille = [h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())];
+  const secours = /^[\d.]+$|^\[/.test(location.hostname) || location.port === "8120";
+  if (DEMO || !me.authentifie || secours) return h("div", { class: "profil", title: nom }, ...pastille);
+  const menu = h("div", { class: "menu", id: "menu-profil", hidden: true, role: "menu" },
+    h("small", { style: "padding:6px 12px 2px;color:var(--sourdine);font-size:12px;font-weight:600" }, nom),
+    me.compte ? h("a", { href: me.compte }, ico("key"), h("span", {}, t("compte_t"))) : null,
+    h("a", { href: "/outpost.goauthentik.io/sign_out" }, ico("logout"), h("span", {}, t("deconnexion"))));
+  const bouton = h("button", { type: "button", class: "profil", title: t("profil_menu"), "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-profil",
+    onclick: e => { e.stopPropagation(); menu.hidden = !menu.hidden; bouton.setAttribute("aria-expanded", String(!menu.hidden)); } }, ...pastille);
+  const fermer = () => { menu.hidden = true; bouton.setAttribute("aria-expanded", "false"); };
+  document.addEventListener("click", e => { if (!e.target.closest(".plus-profil")) fermer(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fermer(); });
+  return h("div", { class: "plus-profil" }, bouton, menu);
 }
 function marquerNav(route) {
   document.querySelectorAll("a.nav").forEach(a => { if (a.dataset.route === route) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -1600,11 +1631,23 @@ async function ouvrirLivre(b) {
     boutons.length ? h("div", { class: "formats" }, boutons) : h("div", { class: "vide" }, t("livre_rien")),
     boutons.length ? h("p", { class: "note-livre" }, t("livre_note")) : "");
 }
-function bandeauInfos(sante) {
+function bandeauInfos(sante, sys) {
   const ko = sante.filter(s => s.ok === false), m = me.meteo, infos = [];
   if (m) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, METEO_ICONES(m.code)), h("span", {}, `${m.ville}${lang === "fr" ? " :" : ":"} `, h("b", {}, `${m.t} °C`), `, ${t(METEO_CLE(m.code))}` + (m.min != null ? ` (${m.min}° / ${m.max}°)` : ""))));
   if (me.invite) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, "🧭"), h("span", {}, t("invite_bandeau"))));
   else infos.push(h("a", { class: "info", href: "#/etat" }, h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? t("pannes", ko.length) : t("tout_ok")));
+  const y = me.invite ? null : sys;   // disque, CPU, RAM, VPN : comme le bandeau de l'accueil classique (stack-status.sh)
+  if (y) {
+    // Icônes colorées de l'accueil classique (homer/icons/st-*.svg, copiées dans /marque) ; emoji si l'image manque
+    const icone = (nom, emoji) => h("img", { class: "ico-st", src: `/marque/st-${nom}.svg`, alt: "", "aria-hidden": "true",
+      onerror: e => e.target.replaceWith(h("span", { "aria-hidden": "true" }, emoji)) });
+    const puce = (alerte, titre, ico, ...txt) => h("span", { class: "info" + (alerte ? " alerte" : ""), title: titre }, ico, h("span", {}, ...txt));
+    if (y.vpn) infos.push(puce(y.vpn !== "ok", "", y.vpn === "ok" ? icone("vpn", "🛡️") : icone("vpn-off", "🔓"), t(y.vpn === "ok" ? "sys_vpn_ok" : "sys_vpn_ko")));
+    const d = y.disque || {}, ds = d.sante === "attention" ? "sys_disque_att" : d.sante === "panne" ? "sys_disque_panne" : "";
+    infos.push(puce(!!ds || d.pct >= 90, d.libre ? `${d.libre} ${t("sys_libres")}` : "", icone("disque", "📂"), ds ? t(ds) : `${t("sys_disque")} ${d.pct} %`));
+    infos.push(puce(y.cpu >= 90, `${t("sys_cpu")} · ${y.charge || ""}`, icone("cpu", "⚡"), `CPU ${y.cpu} %`));
+    infos.push(puce((y.ram || {}).pct >= 90, `${t("sys_ram")} : ${(y.ram || {}).detail || ""}`, icone("ram", "📊"), `RAM ${(y.ram || {}).pct} %`));
+  }
   return h("div", { class: "bandeau-infos" }, infos);
 }
 /* Applications : d'abord celles de tous les jours (regarder, écouter, lire), en grand ; puis celles qui servent à demander
@@ -1624,8 +1667,9 @@ VUES.accueil = async c => {
   const tete = h("section", { class: "heros" }, h("div", { class: "texte" }, h("div", { class: "squelette", style: "height:54px;width:min(420px,70vw);margin-bottom:14px" }), h("div", { class: "squelette", style: "height:44px;width:180px" })));
   const infos = h("div"), zone = h("div", {}, bloc(t("reprendre"), null, squelettes(7)), bloc(t("films_recents"), null, squelettes(8)));
   c.append(tete, infos, zone);
-  const [home, sante] = await Promise.all([api("/api/home"), me.invite ? [] : api("/api/health").catch(() => [])]);
-  infos.replaceWith(bandeauInfos(sante));
+  const [home, sante, sys] = await Promise.all([api("/api/home"), me.invite ? [] : api("/api/health").catch(() => []),
+    me.invite ? null : api("/api/systeme").catch(() => null)]);
+  infos.replaceWith(bandeauInfos(sante, sys));
   const L = me.liens || {}, parts = [];
   const jf = home.jellyfin;
   let une = null, reprise = false;
@@ -1850,10 +1894,16 @@ VUES.calendrier = async c => {
 VUES.etat = async c => {
   c.append(h("h1", {}, t("nav_etat")), h("p", { class: "sous-titre" }, t("etat_sous")));
   const r = await api("/api/health");
-  c.append(h("div", { class: "services" }, r.map(s => h("div", { class: "service" },
-    h("div", { class: "l1" }, h("span", { class: "point " + (s.ok === true ? "ok" : s.ok === false ? "ko" : "") }), s.nom, s.ok ? h("span", { class: "ms" }, t("repond", s.ms)) : null),
-    h("div", { class: "role" }, (s.role ? t("r_" + s.role) : "") + (s.ok === false ? `, ${t("ne_repond_pas")} (${s.motif})` : s.ok === null ? `, ${t("non_sondee")}` : "")),
-    s.ouvrir ? h("a", { href: s.ouvrir, style: "font-size:14px" }, t("ouvrir_origine")) : null))));
+  // Applis de la maison (sondées, ou d'après leur conteneur), puis les coulisses du navire (administrateur seulement)
+  const carte = s => h("div", { class: "service" },
+    h("div", { class: "l1" }, h("span", { class: "point " + (s.ok === true ? "ok" : s.ok === false ? "ko" : s.demarre ? "mid" : "") }), s.nom,
+      s.ok ? h("span", { class: "ms" }, s.ms != null ? t("repond", s.ms) : t("tourne")) : null),
+    h("div", { class: "role" }, [s.role ? t("r_" + s.role) : "", s.ok === false ? `${t("ne_repond_pas")} (${s.motif})` : s.demarre ? t("demarre")
+      : s.ok === null ? t("non_sondee") : ""].filter(Boolean).join(", ")),
+    s.ouvrir ? h("a", { href: s.ouvrir, style: "font-size:14px" }, t("ouvrir_origine")) : null);
+  c.append(h("div", { class: "services" }, r.filter(s => !s.coulisses).map(carte)));
+  const coulisses = r.filter(s => s.coulisses);
+  if (coulisses.length) c.append(h("h2", { style: "margin-top:28px" }, t("etat_coulisses")), h("div", { class: "services" }, coulisses.map(carte)));
 };
 
 /* — Réglages du Pont — */

@@ -47,7 +47,7 @@
 - 📚 **Calibre-Web**: libros, en línea o en el lector, con géneros en español;
 - 📺 **Invidious**: YouTube sin anuncios ni rastreo;
 - 🔑 **Una sola cuenta** para todas las apps, 🛡️ **menos anuncios** en todos los aparatos (Pi-hole);
-- 📜 **Modo libre de derechos**: sin VPN ni cuenta, 100 % legal (películas de dominio público, música libre, clásicos). Las descargas son opcionales y pasan **siempre** por un VPN;
+- 📜 **Modo libre de derechos**, por defecto: sin VPN ni cuenta, 100 % legal (películas de dominio público, música libre, clásicos). Las descargas son opcionales, desactivadas por defecto, requieren **tu propia suscripción VPN de pago** (no incluida) y pasan **siempre** por ella;
 - 🔧 **Una página de ajustes** en el navegador, actualizaciones comprobadas, copia de seguridad cada noche, revisión de salud cada mañana (con botón de reparación), actualización en un clic.
 
 <p align="center">
