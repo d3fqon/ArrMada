@@ -93,7 +93,7 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets le font. ArrMada, lui, **fait vivre le navire tout seul**, jour après jour, avec ce qu'un capitaine ferait à la main s'il avait le temps :
 
 - 🛃 **La douane du dimanche** : avant d'installer une nouvelle version d'une appli, le serveur lit ses notes de version et compare ses ports, ses dossiers, sa version majeure. Au moindre doute, il la met de côté et attend votre accord. Une appli qui ne redémarre pas revient **toute seule** à sa version d'avant, réglages compris.
-- 🔐 **Mot de passe oublié ?** Un lien à usage unique depuis la page de connexion, envoyé au capitaine (alertes et e-mail), et `arrmada-mot-de-passe` sur le serveur.
+- 🔐 **Mot de passe oublié ?** Un lien à usage unique depuis la page de connexion, envoyé au capitaine (alertes et e-mail), et `arrmada-password` sur le serveur.
 - 🩺 **Un bilan de santé chaque matin** (`arrmada-doctor-doctor`, clin d'œil à Iron Maiden) : VPN, disques, sauvegardes, mises à jour, chaque point avec quoi faire et un code d'erreur ; bouton **🔧 Réparer** quand le remède est sûr (relancer une appli, rebrancher le VPN…) ; alertes sur le téléphone (ntfy, e-mail, Telegram, Discord…).
 - 💾 **Une sauvegarde chaque nuit**, applis figées une minute pour une copie cohérente, jamais pendant un film ; copie hors de la maison en option ; tout remettre d'une seule commande.
 - 🧹 **Un ménage intelligent** : quand le disque se remplit, les films **les moins regardés** partent en premier (Jellyfin sait qui a vu quoi), avec un quota par type de média.
