@@ -28,8 +28,8 @@
 <p align="center"><sub><a href="README.md">🇬🇧 English</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a></sub></p>
 
 <p align="center">
-  <a href="https://youtu.be/bcIf04qg7aU"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="ArrMada" width="780"></a><br>
-  <sub><a href="https://youtu.be/bcIf04qg7aU">▶️ Präsentationsvideo (auf Englisch, 3 Min.)</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_de.mp4">🇩🇪 Video auf Deutsch herunterladen</a></sub>
+  <a href="https://youtu.be/v7aw276vRY4"><img src="ArrMada_Documentation_images/video-presentation.jpg" alt="ArrMada" width="780"></a><br>
+  <sub><a href="https://youtu.be/v7aw276vRY4">▶️ Präsentationsvideo auf YouTube ansehen (3 Min.)</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_de.mp4">herunterladen</a> · <a href="https://youtu.be/bcIf04qg7aU">🇬🇧 English version</a></sub>
 </p>
 
 > 🗣️ Diese Seite wurde mit Hilfe von KI (Claude) übersetzt. Der Autor testet vor allem die französische Version; Verbesserungen von Muttersprachlern sind willkommen ([Issue eröffnen](https://github.com/d3fqon/ArrMada/issues)).
