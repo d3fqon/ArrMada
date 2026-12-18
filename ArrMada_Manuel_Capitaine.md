@@ -412,6 +412,7 @@ Tableau : Les questions de l'assistant
 | 🔒 VPN | Avec les téléchargements seulement. Fournisseur (4 proposés, les autres sur la page Réglages), identifiant et mot de passe **OpenVPN** (pour PIA : `p1234567`, pas l'e-mail). Pays de sortie : page Réglages (4.12) |
 | 🏠 Équipage | Profil partagé « famille » et comptes personnels, chacun avec son intérêt et son impact (au moins l'un des deux, 4.8) ; mode sourds et malentendants ; météo ; logo de l'accueil (avec aperçu) ; sujet ntfy des alertes, tiré au sort d'avance (5.5) |
 | 🎬 Cargaison | Version de la stack (complète ou légère), mode démo, téléchargements automatiques (films à succès, artistes et auteurs suivis), Tailscale (3.7) |
+| 📍 Adresse du navire | Adresse prêtée par la box (DHCP, le défaut) ou **fixe** (conseillé : le navire sert d'annuaire DNS à la maison). L'assistant explique pourquoi et propose une adresse fixe calculée d'après celle que la box a prêtée ; on peut en taper une autre. Une case « J'ai compris » fait taire l'avertissement pour de bon (3.5) |
 
 Le mot de passe `admin`, commun à tout le navire, n'est pas demandé : le navire l'invente (un jeu de mots solide et facile à retenir) et l'affiche à la fin de l'installation. Une fois la dernière étape validée, la page se ferme, le script reprend tout seul, et la page prévient quand l'accueil répond.
 
@@ -448,26 +449,48 @@ Compter ensuite 20 à 40 minutes la première fois. Le script installe tout, rel
 
 ### 3.4 Après l'installation (une seule fois)
 
-1. **Réserver l'adresse du serveur** dans la box (3.5).
+1. **Garder une adresse qui ne change jamais** : adresse fixe (assistant, ou page Réglages, rubrique 📍 Réseau) ou réservation dans la box (3.5).
 2. **Régler l'annuaire (DNS) dans la box**, si elle le permet (3.6) : toute la maison passe alors en mode normal (manuel de l'équipage, 1).
 3. **Créer les comptes de la famille** dans Authentik (http://auth.jollyrogerNN.home → *Annuaire → Utilisateurs*), et activer les profils Jellyfin (4.8).
 4. **Recevoir les alertes** sur son téléphone : installer l'appli ntfy et s'abonner au sujet tiré au sort par l'assistant (5.5), rappelé sur la page Réglages, rubrique 🔔 Alertes.
 5. **Tailscale** : avec la clé permanente (3.7), il reste juste à ajouter le serveur comme DNS dans la console Tailscale (*DNS → Nameservers → Custom* : l'adresse du serveur, limitée au domaine `jollyrogerNN.home`). Si le serveur a été réinstallé, supprimer l'ancienne machine du même nom dans la console.
 6. **Fermer les inscriptions d'Invidious**, une fois les comptes de la famille créés : page Réglages, rubrique *Famille*.
 
-### 3.5 Réserver l'adresse IP du serveur dans la box
+### 3.5 Une adresse qui ne change jamais : fixe, ou réservée dans la box
 
-La box prête au serveur une adresse (par exemple `192.168.1.10`), mais elle peut lui en donner **une autre** après une coupure de courant. Les adresses des services ne marcheraient plus jusqu'à la relance du script. Pour l'éviter, on demande à la box de **toujours lui donner la même**.
+Un navire qui change de mouillage à chaque marée, plus personne ne le retrouve. La box prête au serveur une adresse (par exemple `192.168.1.10`), mais elle peut lui en donner **une autre** après une coupure de courant ou un changement de box. Or le navire sert aussi d'**annuaire (DNS)** à la maison : les adresses des services, l'annuaire réglé dans la box (3.6) et les applis des téléviseurs ne le trouveraient plus, jusqu'à la relance du script. Deux façons de jeter l'ancre, au choix.
+
+#### Adresse fixe, posée par ArrMada (conseillé)
+
+Dans l'assistant (étape 📍 *L'adresse du navire*) ou sur la page Réglages (rubrique 📍 **Réseau**), choisir **Fixe**. ArrMada propose une adresse :
+
+- dans le **même réseau** que celle prêtée par la box (par exemple `192.168.1.240` quand la box a prêté `192.168.1.4`) ;
+- **en haut de la plage** (…240, ou juste en dessous), là où les box ne distribuent presque jamais d'adresses ;
+- **libre** : personne ne répond à cette adresse au moment du choix.
+
+On peut en taper une autre ; une adresse déjà prise par un autre appareil est refusée. En mode Expert, la passerelle (la box) et les annuaires du serveur lui-même se changent aussi (vides : ceux d'aujourd'hui).
+
+**Sans coupure.** La nouvelle adresse répond dès la fin du script ; l'ancienne reste active jusqu'au prochain redémarrage, pour ne couper ni la session SSH ni la page ouverte. Si l'annuaire (DNS) de la box ou d'appareils a déjà été réglé sur l'ancienne adresse, le changer ensuite. Le mieux est donc de choisir l'adresse fixe **dès l'assistant**, avant de régler la box.
+
+Le réglage est écrit là où le système l'attend (NetworkManager, netplan, `/etc/network/interfaces` ou systemd-networkd), avec une copie des fichiers d'origine dans `/etc/arrmada/reseau-avant/`. Revenir à **Donnée par la box (DHCP)** remet tout comme avant, au prochain redémarrage. En ligne de commande (root) : `arrmada-adresse etat`, `arrmada-adresse fixe 192.168.1.240`, `arrmada-adresse dhcp`.
+
+> Une adresse déjà fixée à la main sur le serveur n'est jamais touchée : la rubrique Réseau l'affiche, sans avertissement.
+
+#### Réserver l'adresse dans la box
+
+On garde l'adresse prêtée par la box, et on lui demande de **toujours donner la même** au serveur :
 
 1. Se connecter au serveur (écran ou SSH) : le message d'accueil affiche son **adresse IP** et son **adresse MAC**, avec un avertissement jaune tant que l'adresse n'est pas réservée.
 2. Dans l'interface de la box, chercher « bail statique », « réservation d'adresse » ou « IP fixe » (tableau du 3.6), et y ajouter l'adresse MAC et l'adresse IP du serveur.
 3. Sur le serveur, taper en root `ip-reservee` : l'avertissement devient un ✓ vert.
 
+**L'avertissement.** Tant que l'adresse vient de la box, l'assistant et la rubrique Réseau de la page Réglages le rappellent, avec un bouton **📌 Passer en adresse fixe** (adresse conseillée préremplie). Une fois la réservation faite, ou le risque assumé, **J'ai compris, ne plus afficher** le fait taire pour de bon, sans relancer le script. Pour le faire revenir : réglage avancé *Avertissement sur l'adresse donnée par la box : lu*, à décocher.
+
 Si un jour l'adresse change malgré tout, le message d'accueil l'affiche en rouge : relancer le script, il remet tout à jour.
 
 ### 3.6 Réglages selon votre box (Free, Orange, SFR, Bouygues)
 
-Deux réglages de la box comptent : **réserver l'adresse du serveur** (3.5) et **donner le serveur comme annuaire (DNS)** à tous les appareils, pour que toute la maison soit en mode normal (manuel de l'équipage, 1).
+Deux réglages de la box comptent : **réserver l'adresse du serveur** (3.5, sauf si elle est fixe) et **donner le serveur comme annuaire (DNS)** à tous les appareils, pour que toute la maison soit en mode normal (manuel de l'équipage, 1).
 
 Tableau : Box des principaux opérateurs et aide officielle
 
@@ -490,7 +513,7 @@ Tableau : Box des principaux opérateurs et aide officielle
   > ⚠️ **Attention aux ordinateurs portables.** Réglé à la main, le DNS les suit partout : au travail, à l'hôtel ou chez des amis, plus aucun site ne s'ouvrirait. Il faut alors le remettre en « automatique ». Dans le doute, ne touchez à rien : le mode de secours marche très bien. Sur un téléphone, le réglage ne concerne que le Wi-Fi de la maison.
 - **ajouter son propre routeur Wi-Fi** derrière la box : la plupart laissent choisir le DNS qu'ils distribuent.
 
-Si la box ne sait même pas réserver une adresse, on peut fixer l'adresse sur le serveur lui-même : choisir une adresse que la box ne distribue jamais (par exemple `192.168.1.250`), la régler sur la carte réseau du serveur, puis relancer le script.
+Si la box ne sait même pas réserver une adresse : adresse fixe posée par ArrMada (3.5).
 
 ### 3.7 Tailscale : la clé permanente
 
@@ -905,6 +928,7 @@ Tableau : Rubriques de la page Réglages
 | 🎟️ Trackers privés | comptes C411, The Old School, MyAnonamouse, RuTracker… : chacun avec sa note d'accès (4.13) |
 | 🔁 Partage et ratio | partage minimum et ratio visé sur les trackers privés, partage croisé, torrents gratuits (4.13) |
 | 📶 Connexion Internet | priorité à la maison sur une petite connexion |
+| 📍 Réseau | adresse du serveur : prêtée par la box (DHCP) ou fixe, adresse conseillée, avertissement et « J'ai compris » (3.5) |
 | 🛰️ Accès à distance | Tailscale oui ou non, et sa clé (3.7) |
 
 **Mode d'emploi.** On ouvre une rubrique, on change ce qu'on veut, puis **Appliquer** : la page relance le script et affiche l'avancement (quelques minutes). Les services ne sont coupés que si le changement les touche (VPN, comptes, applis ajoutées ou retirées) : évitez alors la séance de cinéma familiale. Un réglage des tâches de fond (ménage, alertes…) ne coupe rien. Les options sans objet restent cachées ; une valeur changée porte la mention **modifié ici**, que **remettre par défaut** efface.
@@ -1462,7 +1486,7 @@ Tableau : Avaries : services, réseau et accès (administrateur)
 | Problème | Que faire |
 |---|---|
 | « Homme à la mer » : un service en rouge | Attendre 3 minutes (démarrage lent). Sinon, relancer le script. Pour voir l'erreur : `podman logs --tail 50 <service>` (en `user`). |
-| Les adresses `.home` ne marchent plus, d'un coup | L'adresse du serveur a changé après une coupure : le message d'accueil l'affiche en rouge. Réserver l'adresse dans la box (3.5), puis relancer le script. |
+| Les adresses `.home` ne marchent plus, d'un coup | L'adresse du serveur a changé après une coupure : le message d'accueil l'affiche en rouge. Relancer le script, puis passer en adresse fixe ou la réserver dans la box (3.5). |
 | Les adresses `.home` ne marchent pas sur un appareil | Il n'utilise pas le serveur comme DNS : normal, il passe en mode de secours (manuel de l'équipage, 1). |
 | « Le VPN hisse les voiles » (ou « Bad Gateway ») sur qBittorrent, Prowlarr ou Bindery ; bandeau « VPN (Gluetun), qBittorrent… en panne » | Le VPN a redémarré sans ses passagers, ou ils se sont arrêtés. Le garde-fou `vpn-voisins` les relance en une minute, puis relance les recherches. Sinon, en `user` : `podman start gluetun`, puis `podman restart qbittorrent prowlarr flaresolverr bindery`. |
 | Demandes Seerr « en cours » mais qBittorrent vide | Les recherches ont échoué pendant une coupure du VPN. Les relancer, en `user` : `/srv/containers/scripts/vpn-voisins.sh recherche` (ou Radarr/Sonarr → *Manquant → Tout rechercher*). |

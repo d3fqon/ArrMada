@@ -417,6 +417,7 @@ Table: The wizard's questions
 | 🔒 VPN | With downloads only. Provider (4 offered, the others on the Settings page), **OpenVPN** user name and password (for PIA: `p1234567`, not the e-mail). Exit country: Settings page (4.12) |
 | 🏠 Crew | Shared « famille » profile and personal accounts, each with its benefit and its trade-off (at least one of the two, 4.8); deaf and hard-of-hearing mode; weather; home page logo (with preview); ntfy topic for alerts, drawn at random in advance (5.5) |
 | 🎬 Cargo | Stack version (full or light), demo mode, automatic downloads (hit movies, followed artists and authors), Tailscale (3.7) |
+| 📍 Ship's address | Address lent by the router (DHCP, the default) or **fixed** (recommended: the ship is the home's DNS directory). The wizard explains why and suggests a fixed address worked out from the one the router lent; you can type another one. A « Got it » box silences the warning for good (3.5) |
 
 The `admin` password, shared by the whole ship, is not asked for: the ship makes it up (a strong pun, easy to remember) and shows it at the end of the installation. Once the last step is confirmed, the page closes, the script carries on by itself, and the page tells you when the home page answers.
 
@@ -453,26 +454,48 @@ Then allow 20 to 40 minutes the first time. The script installs everything, link
 
 ### 3.4 After installation (only once)
 
-1. **Reserve the server's address** in the router (3.5).
+1. **Keep an address that never changes**: fixed address (wizard, or Settings page, 📍 Network section) or reservation in the router (3.5).
 2. **Set the directory (DNS) in the router**, if it allows it (3.6): the whole house then switches to normal mode (crew manual, 1).
 3. **Create the family's accounts** in Authentik (http://auth.jollyrogerNN.home → *Directory → Users*), and switch on the Jellyfin profiles (4.8).
 4. **Receive the alerts** on your phone: install the ntfy app and subscribe to the topic drawn at random by the wizard (5.5), recalled on the Settings page, 🔔 Alerts section.
 5. **Tailscale**: with the permanent key (3.7), all that is left is to add the server as DNS in the Tailscale console (*DNS → Nameservers → Custom*: the server's address, restricted to the `jollyrogerNN.home` domain). If the server was reinstalled, delete the old machine with the same name in the console.
 6. **Close Invidious sign-ups**, once the family's accounts are created: Settings page, *Family* section.
 
-### 3.5 Reserving the server's IP address in the router
+### 3.5 An address that never changes: fixed, or reserved in the router
 
-The router lends the server an address (for example `192.168.1.10`), but it may give it **another one** after a power cut. The service addresses would then stop working until the script is run again. To avoid that, ask the router to **always give it the same one**.
+A ship that changes anchorage with every tide, nobody finds it any more. The router lends the server an address (for example `192.168.1.10`), but it may give it **another one** after a power cut or a new router. But the ship is also the home's **directory (DNS)**: the services' addresses, the directory set in the router (3.6) and the TV apps would no longer find it, until the script runs again. Two ways to drop anchor, your pick.
+
+#### Fixed address, set by ArrMada (recommended)
+
+In the wizard (step 📍 *The ship's address*) or on the Settings page (📍 **Network** section), choose **Fixed**. ArrMada suggests an address:
+
+- in the **same network** as the one lent by the router (for example `192.168.1.240` when the router lent `192.168.1.4`);
+- **at the top of the range** (…240, or just below), where routers almost never hand out addresses;
+- **free**: nobody answers at that address when it is chosen.
+
+You can type another one; an address already taken by another device is refused. In Expert mode, the gateway (the router) and the server's own directories can be changed too (empty: today's).
+
+**No cut.** The new address answers as soon as the script ends; the old one stays active until the next restart, so neither the SSH session nor the open page drops. If the directory (DNS) of the router or of devices was already set to the old address, change it afterwards. Best, then, is to choose the fixed address **in the wizard**, before setting up the router.
+
+The setting is written where the system expects it (NetworkManager, netplan, `/etc/network/interfaces` or systemd-networkd), with a copy of the original files in `/etc/arrmada/reseau-avant/`. Going back to **Given by the router (DHCP)** puts everything back as before, at the next restart. On the command line (root): `arrmada-adresse etat`, `arrmada-adresse fixe 192.168.1.240`, `arrmada-adresse dhcp`.
+
+> An address already fixed by hand on the server is never touched: the Network section shows it, with no warning.
+
+#### Reserving the address in the router
+
+Keep the address lent by the router, and ask it to **always give the same one** to the server:
 
 1. Log in to the server (screen or SSH): the welcome message shows its **IP address** and its **MAC address**, with a yellow warning as long as the address is not reserved.
 2. In the router's interface, look for « static lease », « address reservation » or « fixed IP » (table in 3.6), and add the server's MAC address and IP address.
 3. On the server, type `ip-reservee` as root: the warning turns into a green ✓.
 
+**The warning.** As long as the address comes from the router, the wizard and the Network section of the Settings page say so, with a **📌 Switch to a fixed address** button (recommended address filled in). Once the reservation is done, or the risk accepted, **Got it, don't show again** silences it for good, without running the script again. To bring it back: advanced setting *Warning about the address given by the router: read*, to untick.
+
 If one day the address changes anyway, the welcome message shows it in red: run the script again, it updates everything.
 
 ### 3.6 Settings for your router (Free, Orange, SFR, Bouygues)
 
-Two router settings matter: **reserving the server's address** (3.5) and **giving the server as directory (DNS)** to every device, so that the whole house is in normal mode (crew manual, 1).
+Two router settings matter: **reserving the server's address** (3.5, unless it is fixed) and **giving the server as directory (DNS)** to every device, so that the whole house is in normal mode (crew manual, 1).
 
 Table: Routers of the main French providers and official help
 
@@ -497,7 +520,7 @@ Outside France, look in your router's help for « DHCP reservation » (or « sta
   > ⚠️ **Careful with laptops.** Set by hand, the DNS follows them everywhere: at work, at the hotel or at friends', no website would open any more. It then has to be set back to « automatic ». When in doubt, touch nothing: fallback mode works very well. On a phone, the setting only applies to the home Wi-Fi.
 - **add your own Wi-Fi router** behind the provider's box: most let you choose the DNS they hand out.
 
-If the router cannot even reserve an address, the address can be fixed on the server itself: choose an address the router never hands out (for example `192.168.1.250`), set it on the server's network card, then run the script again.
+If the router cannot even reserve an address: fixed address set by ArrMada (3.5).
 
 ### 3.7 Tailscale: the permanent key
 
@@ -961,6 +984,7 @@ Table: Sections of the Settings page
 | 🎟️ Private trackers | C411, The Old School, MyAnonamouse, RuTracker accounts…: each with its access note (4.13) |
 | 🔁 Sharing and ratio | minimum seeding and target ratio on private trackers, cross-seeding, free torrents (4.13) |
 | 📶 Internet connection | priority to the house on a small connection |
+| 📍 Network | server address: lent by the router (DHCP) or fixed, recommended address, warning and « Got it » (3.5) |
 | 🛰️ Remote access | Tailscale yes or no, and its key (3.7) |
 
 **How to use it.** Open a section, change what you want, then **Apply**: the page runs the script again and shows its progress (a few minutes). Services are only cut if the change affects them (VPN, accounts, apps added or removed): avoid the family movie night then. A setting of the background tasks (clean-up, alerts…) cuts nothing. Options that do not apply stay hidden; a changed value is marked **changed here**, which **reset to default** clears.
@@ -1469,7 +1493,7 @@ Table: Damage: services, network and access (administrator)
 | Problem | What to do |
 |---|---|
 | « Man overboard »: a service in red | Wait 3 minutes (slow start). Otherwise, run the script again. To see the error: `podman logs --tail 50 <service>` (as `user`). |
-| The `.home` addresses suddenly stop working | The server's address changed after an outage: the welcome message shows it in red. Reserve the address in the router (3.5), then run the script again. |
+| The `.home` addresses suddenly stop working | The server's address changed after an outage: the welcome message shows it in red. Run the script again, then switch to a fixed address or reserve it in the router (3.5). |
 | The `.home` addresses do not work on one device | It does not use the server as DNS: normal, it switches to fallback mode (crew manual, 1). |
 | « Le VPN hisse les voiles » (the VPN is setting sail) or « Bad Gateway » on qBittorrent, Prowlarr or Bindery; status bar « VPN (Gluetun), qBittorrent… en panne » | The VPN restarted without its passengers, or they stopped. The `vpn-voisins` safeguard restarts them within a minute, then restarts the searches. Otherwise, as `user`: `podman start gluetun`, then `podman restart qbittorrent prowlarr flaresolverr bindery`. |
 | Seerr requests « processing » but qBittorrent empty | The searches failed during a VPN outage. Restart them, as `user`: `/srv/containers/scripts/vpn-voisins.sh recherche` (or Radarr/Sonarr → *Wanted → Search All*). |

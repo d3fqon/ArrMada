@@ -271,6 +271,13 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "DEBIT_PART_CHARGEES", "type": "entier", "label": "Part des torrents aux heures chargées", "min": 5, "max": 100, "unite": "%", "si": [{"DEBIT_PRIORITE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "DEBIT_PART_NORMALES", "type": "entier", "label": "Part des torrents le reste du temps", "min": 5, "max": 100, "unite": "%", "si": [{"DEBIT_PRIORITE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
+ {"groupe": "Réseau", "icone": "📍", "resume": "adresse du serveur sur le réseau de la maison : donnée par la box (DHCP) ou fixe", "options": [
+  {"cle": "ADRESSAGE_IP", "type": "choix", "label": "Adresse du serveur", "choix": [["dhcp", "Donnée par la box (DHCP) : elle peut changer après une coupure"], ["fixe", "Fixe : toujours la même (conseillé, le navire sert d'annuaire DNS)"]], "aide": "Le navire sert d'annuaire (DNS, Pi-hole) à la maison : si son adresse change, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus. Fixe : la nouvelle adresse marche dès la fin du script, l'ancienne reste active jusqu'au prochain redémarrage. Autre solution : garder le DHCP et réserver l'adresse dans la box (manuel du capitaine, 3.5)."},
+  {"cle": "IP_FIXE", "type": "texte", "label": "Adresse fixe du serveur", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}(?:/(?:[89]|[12][0-9]|3[0-2]))?)?$", "exemple": "192.168.1.240", "aide": "Vide : l'adresse conseillée, rappelée plus haut (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse, et libre au moment du choix). Une adresse déjà prise par un autre appareil est refusée.", "si": [{"ADRESSAGE_IP": ["fixe"]}]},
+  {"cle": "IP_PASSERELLE", "type": "texte", "label": "Passerelle (la box)", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})?$", "exemple": "192.168.1.254", "aide": "Vide : celle d'aujourd'hui, la box.", "si": [{"ADRESSAGE_IP": ["fixe"]}], "expert": true},
+  {"cle": "IP_DNS", "type": "texte", "label": "Annuaires (DNS) du serveur lui-même", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}(?: +(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}){0,2})?$", "exemple": "192.168.1.254", "aide": "Vide : ceux que donne la box aujourd'hui. Séparés par des espaces, 3 au plus. Le serveur ne passe pas par son propre Pi-hole : il doit pouvoir démarrer sans lui.", "si": [{"ADRESSAGE_IP": ["fixe"]}], "expert": true},
+  {"cle": "AVERT_IP_VU", "type": "bool", "label": "Avertissement sur l'adresse donnée par la box : lu", "aide": "Coché (bouton « J'ai compris » de l'avertissement) : il ne s'affiche plus. Décoché : il revient.", "expert": true}
+ ]},
  {"groupe": "Accès à distance", "icone": "🛰️", "resume": "Tailscale, hors de la maison", "options": [
   {"cle": "TAILSCALE_ENABLED", "type": "bool", "label": "Accès à distance (Tailscale)", "aide": "Ouvrir les pages du serveur hors de la maison, depuis les appareils de son compte Tailscale, sans ouvrir de port sur la box."},
   {"cle": "TAILSCALE_AUTHKEY", "type": "secret", "label": "Clé Tailscale", "motif": "^(?:tskey-(?:auth|client)-[A-Za-z0-9_-]{10,200})?$", "aide": "Clé permanente conseillée (tskey-client-…, voir doc 3.7). Jamais réaffichée.", "si": [{"TAILSCALE_ENABLED": ["true"]}]},
@@ -301,6 +308,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "Partage et ratio": {"groupe": "Sharing and ratio", "resume": "seeding on private trackers, cross-seeding, free torrents", "note": "A good ratio without cheating: everything counted was really sent. ⚠️ Never fake uploads (RatioMaster and the like): trackers spot it by cross-checking everyone's stats, and ban."},
   "Connexion Internet": {"groupe": "Internet connection", "resume": "give the house priority"},
   "Accès à distance": {"groupe": "Remote access", "resume": "Tailscale, away from home"},
+  "Réseau": {"groupe": "Network", "resume": "the server's address on the home network: given by the router (DHCP) or fixed"},
   "Modes": {"groupe": "Modes", "resume": "language, downloads, free works, full or light version"}
  },
  "options": {
@@ -452,6 +460,11 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "DEBIT_HEURES_CHARGEES_WEEKEND": {"label": "Busy hours at weekends"},
   "DEBIT_PART_CHARGEES": {"label": "Torrents' share at busy hours", "unite": "%"},
   "DEBIT_PART_NORMALES": {"label": "Torrents' share the rest of the time", "unite": "%"},
+  "ADRESSAGE_IP": {"label": "Server address", "aide": "The ship is the home's directory (DNS, Pi-hole): if its address changes, the services' addresses, the directory set in the router and the TV apps can no longer find it. Fixed: the new address works as soon as the script ends, the old one stays active until the next restart. Other way: keep DHCP and reserve the address in the router (captain's manual, 3.5).", "choix": {"dhcp": "Given by the router (DHCP): it may change after a power cut", "fixe": "Fixed: always the same (recommended, the ship is the DNS directory)"}},
+  "IP_FIXE": {"label": "Server's fixed address", "aide": "Empty: the recommended address, shown above (same network as the router, at the top of the range, where routers almost never hand out addresses, and free when chosen). An address already taken by another device is refused."},
+  "IP_PASSERELLE": {"label": "Gateway (the router)", "aide": "Empty: today's, the router."},
+  "IP_DNS": {"label": "The server's own directories (DNS)", "aide": "Empty: those the router gives today. Separated by spaces, 3 at most. The server does not use its own Pi-hole: it must be able to start without it."},
+  "AVERT_IP_VU": {"label": "Warning about the address given by the router: read", "aide": "Ticked (« Got it » button of the warning): it is no longer shown. Unticked: it comes back."},
   "TAILSCALE_ENABLED": {"label": "Remote access (Tailscale)", "aide": "Open the server's pages away from home, from the devices on your Tailscale account, without opening any port on the router."},
   "TAILSCALE_PASSERELLE_NAS": {"label": "Lend the NAS to another ship (addresses)", "aide": "IP addresses of the home NAS (e.g. 192.168.1.20), separated by spaces. An ArrMageddOn on a rented server, or the ArrMada of another home, then stores its movies there through Tailscale: the NAS's disk rather than online storage. Only the sharing ports go through (SMB, NFS, SFTP). Route to approve once in the Tailscale console (doc 3.7). Empty = nothing lent."},
   "TAILSCALE_AUTHKEY": {"label": "Tailscale key", "aide": "Permanent key recommended (tskey-client-…, see doc 3.7). Never shown again."},
@@ -843,6 +856,20 @@ TAILSCALE_AUTHKEY="${TAILSCALE_AUTHKEY-}"
 # approuver une fois dans la console Tailscale (doc 3.7). L'autre navire n'a rien à régler de plus : il met l'adresse
 # du NAS dans son dossier d'appoint (ex. //192.168.1.20/arrmageddon) et accepte la route tout seul.
 TAILSCALE_PASSERELLE_NAS="${TAILSCALE_PASSERELLE_NAS-}"
+
+# ── Adresse du serveur sur le réseau de la maison (page Réglages, rubrique Réseau ; assistant de premier lancement).
+# dhcp (défaut) : celle que prête la box. fixe : arrmada-adresse la pose sur la carte réseau (NetworkManager, netplan,
+# ifupdown ou systemd-networkd), sans coupure : l'ancienne reste active jusqu'au prochain redémarrage. Le navire servant
+# d'annuaire (Pi-hole), une adresse qui change casse les adresses *.domaine : fixe conseillée, ou réservation dans la box
+# (doc 3.5). IP_FIXE vide = adresse conseillée (même réseau que la box, en haut de la plage, libre) ; IP_PASSERELLE et
+# IP_DNS vides = ceux d'aujourd'hui. AVERT_IP_VU=true : l'avertissement sur le DHCP n'est plus affiché.
+ADRESSAGE_IP="${ADRESSAGE_IP:-dhcp}"; [[ "$ADRESSAGE_IP" =~ ^(dhcp|fixe)$ ]] || ADRESSAGE_IP=dhcp
+IP_FIXE="${IP_FIXE-}"
+IP_PASSERELLE="${IP_PASSERELLE-}"
+IP_DNS="${IP_DNS-}"
+AVERT_IP_VU="${AVERT_IP_VU:-false}"
+# false : ni avertissement ni réglage de l'adresse (ArrMageddOn sur un serveur loué : l'adresse est celle de l'hébergeur)
+ADRESSE_PERMISE=true
 
 # Auto-protection générale des "classiques/blockbusters" — au-delà des
 # exemples explicitement tagués au provisioning (Matrix, Jurassic Park,
@@ -1861,16 +1888,373 @@ abordage_telecharger() {   # $1 = langue à télécharger en premier
   done
 }
 
+# arrmada-adresse : état de l'adresse du serveur, adresse fixe conseillée, passage en adresse fixe ou retour au DHCP.
+# Écrit tôt : l'assistant de premier lancement s'en sert déjà.
+ecrire_arrmada_adresse() {
+  cat > /usr/local/sbin/arrmada-adresse <<'ADRESSE_EOF'
+#!/usr/bin/env python3
+# arrmada-adresse — adresse IP du serveur : état, adresse fixe conseillée, passage en adresse fixe ou retour au DHCP
+# (généré par @SCRIPT_NAME@ ; réglages ADRESSAGE_IP, IP_FIXE, IP_PASSERELLE, IP_DNS de la page Réglages).
+#   arrmada-adresse etat                              JSON : carte, adresse, passerelle, DNS, gestionnaire, conseil
+#   arrmada-adresse fixe ADRESSE/PREFIXE [PASSERELLE [DNS…]]
+#   arrmada-adresse dhcp                              revient à l'adresse donnée par la box (prochain démarrage)
+# Sans coupure : la nouvelle adresse fixe est ajoutée tout de suite à la carte, l'ancienne (bail DHCP) reste active
+# jusqu'au prochain redémarrage ; une session SSH ou la page Réglages ouvertes sur l'ancienne adresse ne tombent pas.
+# Gestionnaires pris en charge : NetworkManager, netplan (Ubuntu, images « cloud »), ifupdown (/etc/network/interfaces,
+# Debian), systemd-networkd. Ce qu'ArrMada a changé est noté dans MARQUE, avec de quoi revenir en arrière.
+import ipaddress, json, os, re, shutil, subprocess, sys, time
+
+MARQUE = "/etc/arrmada/adresse-fixe.json"
+RESOLV_FIXE = "/etc/arrmada/resolv.conf.fixe"
+NETPLAN = "/etc/netplan/90-arrmada.yaml"
+DEBUT, FIN = "# >>> ArrMada : adresse fixe", "# <<< ArrMada"
+
+
+def run(*cmd, timeout=30):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return subprocess.CompletedProcess(cmd, 127, "", str(e))
+
+
+def ipj(*args):
+    r = run("ip", "-j", *args)
+    try: return json.loads(r.stdout or "[]")
+    except ValueError: return []
+
+
+def lire_json(f, defaut=None):
+    try: return json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError): return defaut
+
+
+def actif(service):
+    return run("systemctl", "is-active", "--quiet", service).returncode == 0
+
+
+def route():
+    for r in ipj("-4", "route", "show", "default"):
+        if r.get("gateway") and r.get("dev"): return r
+    return {}
+
+
+def dns_actuels():
+    l = []
+    try:
+        for x in open("/etc/resolv.conf", encoding="utf-8"):
+            m = re.match(r"\s*nameserver\s+(\S+)", x)
+            if m and not m[1].startswith("127."): l.append(m[1])
+    except OSError: pass
+    if not l:   # systemd-resolved : les serveurs réels sont derrière 127.0.0.53
+        r = run("resolvectl", "dns")
+        l = [a for a in re.findall(r"[0-9a-fA-F:.]{3,}", r.stdout) if ":" in a or a.count(".") == 3]
+        l = [a for a in l if not a.startswith("127.")]
+    return [a for a in dict.fromkeys(l)][:3]
+
+
+def gestionnaire(dev):
+    if shutil.which("nmcli") and actif("NetworkManager"):
+        c = run("nmcli", "-g", "GENERAL.CONNECTION", "device", "show", dev).stdout.strip()
+        if c: return "networkmanager", c
+    if shutil.which("netplan") and any(f.endswith((".yaml", ".yml")) for f in os.listdir("/etc/netplan") if os.path.isdir("/etc/netplan")):
+        return "netplan", ""
+    f = stanza_ifupdown(dev)
+    if f: return "ifupdown", f
+    if actif("systemd-networkd"): return "networkd", ""
+    return "inconnu", ""
+
+
+def fichiers_ifupdown():
+    l = ["/etc/network/interfaces"]
+    if os.path.isdir("/etc/network/interfaces.d"):
+        l += sorted(os.path.join("/etc/network/interfaces.d", f) for f in os.listdir("/etc/network/interfaces.d"))
+    return [f for f in l if os.path.isfile(f)]
+
+
+def stanza_ifupdown(dev):
+    for f in fichiers_ifupdown():
+        t = open(f, encoding="utf-8").read()
+        if DEBUT in t or re.search(rf"^\s*iface\s+{re.escape(dev)}\s+inet\s+(dhcp|static)\b", t, re.M): return f
+    return ""
+
+
+def libre(a, dev):
+    """Personne ne répond à cette adresse (ping, puis table ARP : un appareil qui ignore le ping répond quand même à l'ARP)."""
+    run("ping", "-c", "1", "-W", "1", "-I", dev, a, timeout=5)
+    for n in ipj("neigh", "show", a, "dev", dev):
+        if n.get("lladdr") and "FAILED" not in n.get("state", []) and "INCOMPLETE" not in n.get("state", []): return False
+    return True
+
+
+def conseil(ip, prefixe, gw, dev):
+    """Adresse fixe conseillée : même réseau que le bail de la box, mais en haut de la plage (…240 et en dessous), là où
+    les box ne distribuent presque jamais d'adresses (Freebox, Livebox, Bbox, SFR, Fritz!Box, TP-Link…), et libre."""
+    net = ipaddress.ip_interface(f"{ip}/{prefixe}").network
+    if net.num_addresses < 16: return f"{ip}/{prefixe}"
+    haut = int(net.broadcast_address)
+    pris = {ip, gw}
+    essais = 0
+    for n in range(haut - 15, max(int(net.network_address) + 1, haut - 80), -1):
+        a = str(ipaddress.ip_address(n))
+        if a in pris: continue
+        essais += 1
+        if libre(a, dev): return f"{a}/{prefixe}"
+        if essais >= 10: break
+    return f"{ip}/{prefixe}"
+
+
+def etat(avec_conseil=True):
+    r = route()
+    dev, gw = r.get("dev", ""), r.get("gateway", "")
+    adr = [a for x in ipj("-4", "addr", "show", "dev", dev) for a in x.get("addr_info", []) if a.get("scope") == "global"] if dev else []
+    prim = next((a for a in adr if a.get("local") == r.get("prefsrc")), adr[0] if adr else {})
+    marque = lire_json(MARQUE)
+    g, _ = gestionnaire(dev) if dev else ("inconnu", "")
+    try: mac = open(f"/sys/class/net/{dev}/address").read().strip() if dev else ""
+    except OSError: mac = ""
+    e = {"interface": dev, "mac": mac, "ip": prim.get("local", ""), "prefixe": prim.get("prefixlen", 24), "passerelle": gw,
+         "dns": dns_actuels(), "dynamique": bool(prim.get("dynamic")), "adresses": [f"{a['local']}/{a['prefixlen']}" for a in adr],
+         "gestionnaire": g, "arrmada": marque, "maj": int(time.time())}
+    # Mode actuel : « arrmada » (adresse fixe posée par ArrMada), « fixe » (réglée à la main), « dhcp » (donnée par la box)
+    e["mode"] = "arrmada" if marque else ("dhcp" if e["dynamique"] else "fixe")
+    if marque:
+        e["conseillee"] = f"{marque['ip']}/{marque['prefixe']}"
+        e["active"] = marque["ip"] in [x.split("/")[0] for x in e["adresses"]]
+    elif avec_conseil and e["ip"] and gw:
+        e["conseillee"] = conseil(e["ip"], e["prefixe"], gw, dev)
+    return e
+
+
+def ecrire(f, texte, mode=0o644):
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    tmp = f + ".arrmada-tmp"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode), "w", encoding="utf-8") as h: h.write(texte)
+    os.replace(tmp, f)
+
+
+# ── Gestionnaires : poser (fixe) et retirer (dhcp). Chacun rend un dict « avant » pour le retour en arrière.
+def ifupdown_poser(dev, cidr, gw, dns, f):
+    t = open(f, encoding="utf-8").read()
+    bloc = (f"{DEBUT} (arrmada-adresse ; « arrmada-adresse dhcp » pour revenir à la box)\n"
+            f"iface {dev} inet static\n    address {cidr}\n    gateway {gw}\n")
+    if dns: bloc += f"    dns-nameservers {' '.join(dns)}\n"
+    # Sans le paquet resolvconf, dns-nameservers est ignoré : /etc/resolv.conf est alors réécrit à la montée de la carte
+    if not os.path.islink("/etc/resolv.conf"):
+        bloc += f"    post-up [ -x /sbin/resolvconf ] || cp {RESOLV_FIXE} /etc/resolv.conf\n"
+    if DEBUT in t:
+        m = re.search(rf"^{re.escape(DEBUT)}.*?^{re.escape(FIN)} \(avant : (.*?)\)$", t, re.M | re.S)
+        if not m: raise RuntimeError(f"bloc ArrMada abîmé dans {f}")
+        avant = m[1]; t = t[:m.start()] + bloc + f"{FIN} (avant : {avant})" + t[m.end():]
+    else:
+        m = re.search(rf"^[ \t]*iface\s+{re.escape(dev)}\s+inet\s+dhcp[^\n]*$", t, re.M)
+        if not m: raise RuntimeError(f"{dev} n'est pas en DHCP dans {f} : adresse déjà réglée à la main, rien changé")
+        avant = m[0].strip(); t = t[:m.start()] + bloc + f"{FIN} (avant : {avant})" + t[m.end():]
+    if dns and not os.path.islink("/etc/resolv.conf"):
+        dom = re.findall(r"^\s*(?:search|domain)\s.*$", open("/etc/resolv.conf", encoding="utf-8").read(), re.M)
+        ecrire(RESOLV_FIXE, "# Écrit par arrmada-adresse (adresse fixe) : DNS de la box.\n" + "".join(x.strip() + "\n" for x in dom[:1])
+               + "".join(f"nameserver {d}\n" for d in dns))
+    sauver(f)
+    ecrire(f, t)
+    return {"fichier": f}
+
+
+def ifupdown_retirer(av):
+    f = av["fichier"]; t = open(f, encoding="utf-8").read()
+    m = re.search(rf"^{re.escape(DEBUT)}.*?^{re.escape(FIN)} \(avant : (.*?)\)$", t, re.M | re.S)
+    if m:
+        sauver(f); ecrire(f, t[:m.start()] + m[1] + t[m.end():])
+    try: os.remove(RESOLV_FIXE)
+    except OSError: pass
+
+
+def nm_poser(dev, cidr, gw, dns, con):
+    champs = ["ipv4.method", "ipv4.addresses", "ipv4.gateway", "ipv4.dns", "ipv4.ignore-auto-dns"]
+    m = lire_json(MARQUE) or {}
+    avant = (m.get("avant") or {}).get("nm") or dict(zip(champs, run("nmcli", "-g", ",".join(champs), "connection", "show", con).stdout.splitlines()))
+    r = run("nmcli", "connection", "modify", con, "ipv4.method", "manual", "ipv4.addresses", cidr, "ipv4.gateway", gw,
+            "ipv4.dns", ",".join(dns), "ipv4.ignore-auto-dns", "yes" if dns else "no")
+    if r.returncode: raise RuntimeError("nmcli : " + (r.stderr.strip() or "refus"))
+    return {"connexion": con, "nm": avant}
+
+
+def nm_retirer(av):
+    a = av.get("nm") or {}
+    meth = a.get("ipv4.method") or "auto"
+    args = ["ipv4.method", meth, "ipv4.addresses", a.get("ipv4.addresses", "") if meth == "manual" else "",
+            "ipv4.gateway", a.get("ipv4.gateway", "") if meth == "manual" else "",
+            "ipv4.dns", (a.get("ipv4.dns") or "").replace(" ", ""), "ipv4.ignore-auto-dns", a.get("ipv4.ignore-auto-dns") or "no"]
+    r = run("nmcli", "connection", "modify", av["connexion"], *args)
+    if r.returncode: raise RuntimeError("nmcli : " + (r.stderr.strip() or "refus"))
+
+
+def netplan_id(dev, mac):
+    """Identifiant de la carte dans netplan : son nom, ou l'entrée qui la désigne par set-name ou par adresse MAC."""
+    r = run("netplan", "get", "ethernets")
+    ids = re.findall(r"^([A-Za-z0-9_.:-]+):\s*$", r.stdout, re.M)
+    if dev in ids: return dev
+    for i in ids:
+        if run("netplan", "get", f"ethernets.{i}.set-name").stdout.strip() == dev: return i
+        if mac and run("netplan", "get", f"ethernets.{i}.match.macaddress").stdout.strip().strip('"').lower() == mac.lower(): return i
+    return dev
+
+
+def netplan_poser(dev, cidr, gw, dns, mac):
+    i = netplan_id(dev, mac)
+    y = (f"# Écrit par arrmada-adresse : adresse fixe d'ArrMada (prioritaire sur les autres fichiers). Retour à la box :\n"
+         f"# « arrmada-adresse dhcp », ou page Réglages > Réseau.\nnetwork:\n  version: 2\n  ethernets:\n    {json.dumps(i)}:\n"
+         f"      dhcp4: false\n      addresses: [{json.dumps(cidr)}]\n      routes:\n        - to: default\n          via: {json.dumps(gw)}\n")
+    if dns: y += f"      nameservers:\n        addresses: [{', '.join(json.dumps(d) for d in dns)}]\n"
+    if os.path.exists(NETPLAN): sauver(NETPLAN)
+    ecrire(NETPLAN, y, 0o600)
+    r = run("netplan", "generate", timeout=60)   # vérifie la configuration entière, sans rien appliquer
+    if r.returncode:
+        os.remove(NETPLAN); run("netplan", "generate", timeout=60)
+        raise RuntimeError("netplan refuse la configuration : " + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
+    return {"fichier": NETPLAN}
+
+
+def netplan_retirer(av):
+    try: os.remove(NETPLAN)
+    except OSError: pass
+    run("netplan", "generate", timeout=60)
+
+
+def networkd_poser(dev, cidr, gw, dns):
+    f = f"/etc/systemd/network/05-arrmada-{dev}.network"
+    t = (f"# Écrit par arrmada-adresse : adresse fixe d'ArrMada (« arrmada-adresse dhcp » pour revenir à la box).\n"
+         f"[Match]\nName={dev}\n\n[Network]\nAddress={cidr}\nGateway={gw}\n" + "".join(f"DNS={d}\n" for d in dns))
+    os.makedirs("/etc/systemd/network", exist_ok=True)
+    ecrire(f, t)
+    return {"fichier": f}
+
+
+def networkd_retirer(av):
+    try: os.remove(av["fichier"])
+    except OSError: pass
+
+
+def sauver(f):
+    d = "/etc/arrmada/reseau-avant"
+    os.makedirs(d, exist_ok=True)
+    b = os.path.join(d, f.strip("/").replace("/", "_"))
+    if not os.path.exists(b): shutil.copy2(f, b)   # la toute première version, avant ArrMada
+
+
+def retirer(m):
+    av = m.get("avant") or {}
+    {"ifupdown": ifupdown_retirer, "networkmanager": nm_retirer, "netplan": netplan_retirer, "networkd": networkd_retirer}[m["gestionnaire"]](av)
+
+
+def fixe(cidr, gw=None, dns=None):
+    try:
+        itf = ipaddress.ip_interface(cidr)
+    except ValueError:
+        return {"ok": False, "message": f"adresse non valable : {cidr}"}
+    e = etat(avec_conseil=False)
+    dev = e["interface"]
+    if not dev: return {"ok": False, "message": "pas de route vers Internet : carte réseau introuvable"}
+    if "/" not in cidr: itf = ipaddress.ip_interface(f"{cidr}/{e['prefixe']}")
+    ip, cidr = str(itf.ip), itf.with_prefixlen
+    gw = gw or (e["arrmada"] or {}).get("passerelle") or e["passerelle"]
+    dns = dns or (e["arrmada"] or {}).get("dns") or e["dns"] or [gw]
+    dns = [d for d in dns if ":" not in d][:3] or [gw]   # IPv6 : laissé à l'autoconfiguration (SLAAC), comme avant
+    try:
+        if ipaddress.ip_address(gw) not in itf.network: return {"ok": False, "message": f"la passerelle {gw} n'est pas dans le réseau {itf.network}"}
+    except ValueError:
+        return {"ok": False, "message": f"passerelle non valable : {gw}"}
+    if ip in (gw, str(itf.network.network_address), str(itf.network.broadcast_address)):
+        return {"ok": False, "message": f"{ip} ne peut pas être l'adresse du serveur dans {itf.network}"}
+    m = e["arrmada"]
+    if m and (m["ip"], m["prefixe"], m["passerelle"], m["dns"]) == (ip, itf.network.prefixlen, gw, dns) and ip in [a.split("/")[0] for a in e["adresses"]]:
+        return {"ok": True, "change": False, "ip": ip, "message": f"adresse fixe {cidr} déjà en place"}
+    deja = ip in [a.split("/")[0] for a in e["adresses"]]
+    if not deja and not libre(ip, dev):
+        return {"ok": False, "message": f"{ip} est déjà prise par un autre appareil du réseau : en choisir une autre"}
+    g, ref = gestionnaire(dev)
+    if m and m["gestionnaire"] != g: g = m["gestionnaire"]   # garder celui de la première fois
+    if g == "inconnu": return {"ok": False, "message": "gestionnaire du réseau non reconnu : régler l'adresse fixe à la main (ou réserver l'adresse dans la box)"}
+    try:
+        if g == "ifupdown": av = ifupdown_poser(dev, cidr, gw, dns, (m or {}).get("avant", {}).get("fichier") or ref)
+        elif g == "networkmanager": av = nm_poser(dev, cidr, gw, dns, (m or {}).get("avant", {}).get("connexion") or ref)
+        elif g == "netplan": av = netplan_poser(dev, cidr, gw, dns, e["mac"])
+        else: av = networkd_poser(dev, cidr, gw, dns)
+    except (OSError, RuntimeError) as x:
+        return {"ok": False, "message": str(x)}
+    # Tout de suite, sans couper l'adresse actuelle : la nouvelle s'ajoute à la carte, puis on vérifie qu'elle joint la box
+    ajoutee = False
+    if not deja:
+        r = run("ip", "addr", "add", cidr, "dev", dev, "noprefixroute")
+        ajoutee = r.returncode == 0
+        ok = ajoutee and any(run("ping", "-c", "1", "-W", "2", "-I", ip, gw, timeout=6).returncode == 0 for _ in range(5))
+        if not ok:
+            if ajoutee: run("ip", "addr", "del", cidr, "dev", dev)
+            try: retirer({"gestionnaire": g, "avant": av})
+            except Exception: pass
+            if m:   # remettre l'ancienne adresse fixe d'ArrMada
+                try: fixe_reposer(m)
+                except Exception: pass
+            return {"ok": False, "message": f"{ip} ne joint pas la box ({gw}) : rien changé"}
+    # Adresse fixe précédente d'ArrMada retirée de la carte, sauf si c'est celle par laquelle le serveur sort (après un
+    # redémarrage) : elle reste alors jusqu'au prochain
+    if m and m["ip"] != ip and m["ip"] != e["ip"] and m["ip"] in [a.split("/")[0] for a in e["adresses"]]:
+        run("ip", "addr", "del", f"{m['ip']}/{m['prefixe']}", "dev", dev)
+    ecrire(MARQUE, json.dumps({"ip": ip, "prefixe": itf.network.prefixlen, "passerelle": gw, "dns": dns, "interface": dev, "mac": e["mac"],
+                               "gestionnaire": g, "avant": av, "ancienne": e["ip"], "date": int(time.time())}, ensure_ascii=False, indent=1) + "\n")
+    return {"ok": True, "change": True, "ip": ip, "ancienne": e["ip"],
+            "message": f"adresse fixe {cidr} (passerelle {gw}, DNS {' '.join(dns)}) : active tout de suite"
+                       + (f" ; {e['ip']} reste active jusqu'au prochain redémarrage" if e["ip"] and e["ip"] != ip else "")}
+
+
+def fixe_reposer(m):
+    dev, cidr = m["interface"], f"{m['ip']}/{m['prefixe']}"
+    {"ifupdown": lambda: ifupdown_poser(dev, cidr, m["passerelle"], m["dns"], m["avant"]["fichier"]),
+     "networkmanager": lambda: nm_poser(dev, cidr, m["passerelle"], m["dns"], m["avant"]["connexion"]),
+     "netplan": lambda: netplan_poser(dev, cidr, m["passerelle"], m["dns"], m.get("mac", "")),
+     "networkd": lambda: networkd_poser(dev, cidr, m["passerelle"], m["dns"])}[m["gestionnaire"]]()
+
+
+def dhcp():
+    m = lire_json(MARQUE)
+    if not m: return {"ok": True, "change": False, "message": "rien à faire : ArrMada n'a pas posé d'adresse fixe"}
+    try:
+        retirer(m)
+    except (OSError, RuntimeError, KeyError) as x:
+        return {"ok": False, "message": f"retour au DHCP impossible : {x}"}
+    os.remove(MARQUE)
+    return {"ok": True, "change": True, "message": f"retour à l'adresse donnée par la box au prochain redémarrage ({m['ip']} reste active d'ici là)"}
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["etat"]: res = etat()
+    elif a[:1] == ["fixe"] and len(a) >= 2 and os.geteuid() == 0: res = fixe(a[1], a[2] if len(a) > 2 and a[2] else None, a[3:] or None)
+    elif a[:1] == ["dhcp"] and os.geteuid() == 0: res = dhcp()
+    else:
+        print(__doc__ or "usage : arrmada-adresse etat | fixe ADRESSE/PREFIXE [PASSERELLE [DNS…]] | dhcp (en root)", file=sys.stderr); sys.exit(2)
+    print(json.dumps(res, ensure_ascii=False))
+    sys.exit(0 if res.get("ok", True) else 1)
+ADRESSE_EOF
+  sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|" /usr/local/sbin/arrmada-adresse
+  chmod 755 /usr/local/sbin/arrmada-adresse
+}
+# État de l'adresse pour l'assistant et la page Réglages (JSON) ; « permis » faux : rien à proposer
+etat_adresse_json() {
+  if [[ "$ADRESSE_PERMISE" == true ]]; then
+    /usr/local/sbin/arrmada-adresse etat 2>/dev/null | jq -c '. + {permis: true}' 2>/dev/null || echo '{"permis": true}'
+  else echo '{"permis": false}'; fi
+}
+
 assistant_premier_lancement() {
   local dir=/run/arrmada-assistant port=80 ip k v rc
   # Machine neuve (image « cloud » de Debian, installation minimale) : ni Python ni jq ne sont garantis.
-  if ! command -v python3 >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
-    log "Assistant : installation de Python et jq…"; apt-get update -qq && apt-get install -y -qq python3 jq >/dev/null
+  if ! command -v python3 >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1 || ! command -v ping >/dev/null 2>&1; then
+    log "Assistant : installation de Python, jq et ping…"; apt-get update -qq && apt-get install -y -qq python3 jq iputils-ping >/dev/null
   fi
   rm -rf "$dir"; install -d -m 700 "$dir"
   printf '%s\n' "$REGLAGES_SCHEMA" > "${dir}/schema.json"
   printf '%s\n' "$REGLAGES_EN" > "${dir}/en.json"   # page en anglais : mêmes traductions que la page Réglages
   ecrire_logos "${dir}/logos"   # aperçus du logo de l'accueil
+  ecrire_arrmada_adresse; etat_adresse_json > "${dir}/reseau.json"   # étape « L'adresse du navire »
   cat > "${dir}/assistant.py" <<'ASSISTANT_PY_EOF'
 #!/usr/bin/env python3
 # Assistant de premier lancement d'ArrMada : petite page web temporaire, servie le temps de répondre aux questions
@@ -1887,12 +2271,15 @@ SCHEMA = json.load(open(os.path.join(DOSSIER, "schema.json"), encoding="utf-8"))
 VALEURS = json.load(open(os.path.join(DOSSIER, "valeurs.json"), encoding="utf-8"))
 try: EN = json.load(open(os.path.join(DOSSIER, "en.json"), encoding="utf-8"))   # libellés anglais des réglages
 except (OSError, ValueError): EN = {}
+try: RESEAU = json.load(open(os.path.join(DOSSIER, "reseau.json"), encoding="utf-8"))   # adresse actuelle, conseillée
+except (OSError, ValueError): RESEAU = {}
 OPTS = {o["cle"]: o for g in SCHEMA for o in g["options"]}
 # Réglages que l'assistant peut écrire (les autres restent à la page Réglages) ; obligatoires : sans eux, pas de VPN
 CLES = ["LANGUE", "VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD", "JELLYFIN_PROFILES", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN",
         "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "PLEX", "AIRSONIC",
         "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_SERVEUR", "SMTP_COMPTE", "SMTP_MOT_DE_PASSE", "AUTO_DOWNLOAD", "BLOCKBUSTERS_ENABLED", "BLOCKBUSTERS_MIN_VOTES", "BLOCKBUSTERS_MIN_RATING",
-        "LIDARR_ARTISTS", "BINDERY_AUTEURS", "DEMO_MODE", "CATALOGUE_LIBRE", "TELECHARGEMENTS", "LIGHT_MODE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]
+        "LIDARR_ARTISTS", "BINDERY_AUTEURS", "DEMO_MODE", "CATALOGUE_LIBRE", "TELECHARGEMENTS", "LIGHT_MODE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY",
+        "ADRESSAGE_IP", "IP_FIXE", "AVERT_IP_VU"]
 REQUIS = ["VPN_USER", "VPN_PASSWORD"]
 # Reprise d'un navire existant (facultatif) : sauvegardes trouvées sur les disques USB (import.json, écrit par le script)
 try: IMPORT = json.load(open(os.path.join(DOSSIER, "import.json"), encoding="utf-8"))
@@ -2025,7 +2412,7 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"depots": [{k: v for k, v in x.items() if k != "chemin"} for x in infos()], "neuf": IMPORT.get("neuf", False)})
         if p == "/api/schema":
             return self.send(200, {"schema": [g for g in SCHEMA if any(o["cle"] in CLES for o in g["options"])],
-                                   "cles": CLES, "requis": REQUIS, "valeurs": VALEURS, "nom": NOM, "machine": os.uname().nodename,
+                                   "cles": CLES, "requis": REQUIS, "valeurs": VALEURS, "nom": NOM, "machine": os.uname().nodename, "reseau": RESEAU,
                                    "en": {"options": {k: v for k, v in EN.get("options", {}).items() if k in CLES}}})
         self.send(404, {"erreur": "introuvable"})
 
@@ -2269,6 +2656,8 @@ const UI_EN = {
   "Le navire est à flot !": "The ship is afloat!",
   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine</b> et le résumé.": "The home page answers. The installation finishes its last settings and tests (a few more minutes, see the terminal), then shows the <b>captain's password</b> and the summary there.",
   "Ouvrir l'accueil": "Open the home page",
+  "J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Got it: keep the router's address and never show this warning again (here or on the Settings page).",
+  " (conseillée)": " (recommended)",
   "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Next: set up the home's devices so they find the services by name (router or DNS, « captain's manual », chapter 2), and give the family its manual, online from the home page."
 };
 const t = s => (en() && UI_EN[s]) || s;
@@ -2294,6 +2683,11 @@ const ETAPES = [
   {id: "cargaison", icone: "🎬", titre: "La cargaison",
    sous: "Ce qui arrive tout seul dans les cales, et l'accès depuis l'extérieur.",
    cles: ["LIGHT_MODE", "DEMO_MODE", "AUTO_DOWNLOAD", "@FILMS", "LIDARR_ARTISTS", "BINDERY_AUTEURS", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]},
+  // Adresse du serveur : proposée seulement si la box la prête (DHCP) ou si ArrMada l'a déjà fixée ; jamais sur une
+  // adresse réglée à la main, ni chez un hébergeur (ArrMageddOn)
+  {id: "adresse", icone: "📍", titre: "L'adresse du navire", si: () => !!(S && S.reseau && S.reseau.permis && S.reseau.ip && S.reseau.mode !== "fixe"),
+   sous: "Comment les appareils de la maison retrouvent le serveur. Modifiable plus tard : page Réglages, rubrique Réseau.",
+   intro: () => avertAdresse(), cles: ["ADRESSAGE_IP", "IP_FIXE", "@AVERT_IP"]},
   {id: "recap", icone: "⚓", titre: "Prêt à lever l'ancre ?"},
   {id: "fin"}
 ];
@@ -2304,6 +2698,7 @@ const ETAPES_EN = {
     sous: "Downloads only go out through this VPN, never through the home connection. You need a subscription with one of these providers."},
   equipage: {titre: "The crew", sous: "The family accounts, the home-page weather and the alerts. Everything is optional and can be changed later."},
   cargaison: {titre: "The cargo", sous: "What arrives in the hold on its own, and access from outside."},
+  adresse: {titre: "The ship's address", sous: "How the home's devices find the server. Can be changed later: Settings page, Network section."},
   recap: {titre: "Ready to weigh anchor?"}
 };
 const et = (e, f) => (en() && (ETAPES_EN[e.id] || {})[f]) || e[f];
@@ -2393,6 +2788,21 @@ function filmsActuel() {
   return f ? f.id : (vals.BLOCKBUSTERS_ENABLED === "false" ? "non" : "perso");
 }
 const opt = k => S.opts[k];
+// Étape « L'adresse du navire » : pourquoi une adresse fixe, et celle qui est conseillée
+function avertAdresse() {
+  const r = S.reseau || {}, ip = esc(r.ip || "?"), c = esc((r.conseillee || "").split("/")[0]);
+  if (r.mode === "arrmada") return `<div class="encadre info">${en() ? `✓ Fixed address already set by ArrMada: <b>${esc(r.arrmada.ip)}</b>.` : `✓ Adresse fixe déjà posée par ArrMada : <b>${esc(r.arrmada.ip)}</b>.`}</div>`;
+  return en() ? `<div class="encadre att"><b>📍 The router lends the server its address: it may change</b>
+    <ul class="liste"><li>Today the router lends the server the address <b>${ip}</b> (DHCP). After a power cut or a new router, it may give it another one.</li>
+    <li>But the ship is also the home's <b>directory (DNS)</b>: with another address, the services' addresses, the directory set in the router and the TV apps can no longer find it.</li>
+    <li><b>Recommended: a fixed address, right now</b>, before setting up the router and the devices. Suggested: <b>${c}</b> (same network as the router, at the top of the range, where routers almost never hand out addresses; free right now). You can type another one.</li>
+    <li>Other way: keep DHCP and <b>reserve the address in the router</b> (« static lease », captain's manual, 3.5).</li></ul></div>`
+  : `<div class="encadre att"><b>📍 La box prête son adresse au serveur : elle peut changer</b>
+    <ul class="liste"><li>Aujourd'hui, la box prête au serveur l'adresse <b>${ip}</b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.</li>
+    <li>Or le navire sert aussi d'<b>annuaire (DNS)</b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.</li>
+    <li><b>Conseillé : une adresse fixe, dès maintenant</b>, avant de régler la box et les appareils. Proposée : <b>${c}</b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.</li>
+    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box</b> (« bail statique », manuel du capitaine, 3.5).</li></ul></div>`;
+}
 const etapeOk = e => !e.si || e.si();   // étape sautée si sa condition est fausse (VPN : seulement avec les téléchargements)
 
 // Schéma des réglages dans la langue choisie : libellés, aides et choix anglais de la page Réglages (S.en)
@@ -2429,6 +2839,7 @@ textesFixes();
 function visible(k) {
   if (k === "@FILMS") return vals.AUTO_DOWNLOAD === "true" && vals.TELECHARGEMENTS === "true";
   if (k === "@FAMILLE" || k === "@PERSO") return true;
+  if (k === "@AVERT_IP") return vals.ADRESSAGE_IP !== "fixe" && (S.reseau || {}).mode === "dhcp";
   if (k === "FAMILLE_MEMBRES") return vals["@PERSO"] === "true";
   const si = opt(k).si; if (!si) return true;
   return si.some(alt => Object.entries(alt).every(([c, att]) => att === "*" ? (vals[c] || "") !== "" : att.includes(vals[c] || "")));
@@ -2442,6 +2853,10 @@ function valide(k) {
 }
 
 function champ(k) {
+  if (k === "@AVERT_IP") {   // acquittement définitif de l'avertissement (gardé dans AVERT_IP_VU)
+    return `<div class="opt" id="o-@AVERT_IP"><label class="accord"><input type="checkbox" id="f-@AVERT_IP" data-k="AVERT_IP_VU" ${vals.AVERT_IP_VU === "true" ? "checked" : ""}>` +
+      ` ${t("J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).")}</label></div>`;
+  }
   if (k === "@FAMILLE" || k === "@PERSO") {
     const c = compte(k);
     return `<div class="opt" id="o-${k}"><div class="ligne"><label class="lab" for="f-${k}">${c.icone} ${esc(c.nom)}</label>` +
@@ -2686,6 +3101,8 @@ function afficher() {
       h += `<tr class="grp"><td colspan="2">${x.icone} ${esc(et(x, "titre"))}</td></tr>`;
       x.cles.filter(visible).forEach(k => {
         if (k === "@FAMILLE" || k === "@PERSO") { h += ligne(compte(k).nom, t(vals[k] === "true" ? "oui" : "non")); return; }
+        if (k === "@AVERT_IP") return;
+        if (k === "IP_FIXE" && !vals.IP_FIXE) { h += ligne(opt(k).label, esc(((S.reseau || {}).conseillee || "").split("/")[0]) + t(" (conseillée)")); return; }
         if (k === "@FILMS") {
           const f = FILMS.find(p => p.id === filmsActuel());
           h += ligne(t("Films à succès"), f ? esc(nomFilm(f).replace(/ \((conseillé|recommended)\)/, "")) : t("réglages actuels gardés")); return;
@@ -2777,6 +3194,8 @@ function attendre() {
     const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
     vals.LANGUE = nav.startsWith("pt-br") || nav === "pt" ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || (en() ? "en" : "fr"));
   }
+  // Adresse fixe : l'adresse conseillée d'office (modifiable)
+  if (!vals.IP_FIXE && S.reseau && S.reseau.conseillee) vals.IP_FIXE = S.reseau.conseillee.split("/")[0];
   // Comptes : valeurs du script gardées pour le retour en arrière d'un interrupteur
   DEFAUT = {JELLYFIN_PROFILES: vals.JELLYFIN_PROFILES, FAMILLE_MEMBRES: vals.FAMILLE_MEMBRES};
   vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
@@ -2797,7 +3216,7 @@ ASSISTANT_HTML_EOF
   for k in LANGUE VPN_PROVIDER VPN_USER VPN_PASSWORD JELLYFIN_PROFILES FAMILLE_MEMBRES SOURDS_MALENTENDANTS SOURDS_PROFILS_JELLYFIN \
            OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY CAPITAINE_EMAIL SMTP_SERVEUR \
            SMTP_COMPTE SMTP_MOT_DE_PASSE PLEX AIRSONIC AUTO_DOWNLOAD BLOCKBUSTERS_ENABLED BLOCKBUSTERS_MIN_VOTES BLOCKBUSTERS_MIN_RATING LIDARR_ARTISTS BINDERY_AUTEURS \
-           DEMO_MODE CATALOGUE_LIBRE TELECHARGEMENTS LIGHT_MODE TAILSCALE_ENABLED TAILSCALE_AUTHKEY; do
+           DEMO_MODE CATALOGUE_LIBRE TELECHARGEMENTS LIGHT_MODE TAILSCALE_ENABLED TAILSCALE_AUTHKEY ADRESSAGE_IP IP_FIXE AVERT_IP_VU; do
     v=${!k-}; [[ "$v" == CHANGEME ]] && v=""
     [[ "$k" == LANGUE && -z "${REGLAGES_SOURCE[LANGUE]:-}" ]] && v="?${v}"   # jamais choisie : suivre le navigateur
     printf '%s\t%s\n' "$k" "$v"
@@ -2883,7 +3302,31 @@ apt-get update -qq
 apt-get install -y -qq podman podman-compose netavark aardvark-dns avahi-daemon uidmap slirp4netns \
   procps iproute2 dnsutils \
   fuse-overlayfs openssl jq curl sqlite3 dbus-user-session librsvg2-bin nftables arp-scan zram-tools unattended-upgrades smartmontools shellcheck \
-  qrencode >/dev/null
+  qrencode python3 iputils-ping >/dev/null
+# Adresse du serveur (page Réglages, rubrique Réseau) : fixe, ou celle que prête la box. Avant le reste : Pi-hole,
+# Tailscale et les adresses *.${SSO_DOMAIN} prennent l'adresse retenue ici. Sans coupure (voir arrmada-adresse).
+ecrire_arrmada_adresse
+ADRESSE_FIXE=""
+if [[ "$ADRESSE_PERMISE" == true && "$ADRESSAGE_IP" == fixe ]]; then
+  _cible=$IP_FIXE   # vide : celle déjà posée par ArrMada, sinon l'adresse conseillée
+  [[ -n "$_cible" ]] || _cible=$(jq -r '"\(.ip)/\(.prefixe)"' /etc/arrmada/adresse-fixe.json 2>/dev/null) || _cible=""
+  [[ -n "$_cible" ]] || _cible=$(/usr/local/sbin/arrmada-adresse etat 2>/dev/null | jq -r '.conseillee // empty') || _cible=""
+  read -ra _dns <<<"$IP_DNS"
+  _r=$(/usr/local/sbin/arrmada-adresse fixe "$_cible" "$IP_PASSERELLE" "${_dns[@]}" 2>&1) || true
+  if [[ "$(jq -r '.ok // false' <<<"$_r" 2>/dev/null)" == true ]]; then
+    ADRESSE_FIXE=$(jq -r .ip <<<"$_r")
+    [[ "$(jq -r .change <<<"$_r")" == true ]] && log "Adresse du serveur : $(jq -r .message <<<"$_r")."
+  else
+    warn "Adresse fixe non changée : $(jq -r '.message // empty' <<<"$_r" 2>/dev/null || echo "$_r"). Rien n'a été touché."
+    # L'adresse fixe déjà posée (s'il y en a une) reste celle du navire
+    _ip=$(jq -r '.ip // empty' /etc/arrmada/adresse-fixe.json 2>/dev/null) || _ip=""
+    [[ -n "$_ip" ]] && ip -4 -o addr show 2>/dev/null | grep -qF "inet ${_ip}/" && ADRESSE_FIXE=$_ip
+  fi
+elif [[ "$ADRESSE_PERMISE" == true && -f /etc/arrmada/adresse-fixe.json ]]; then
+  _r=$(/usr/local/sbin/arrmada-adresse dhcp 2>&1) || true
+  if [[ "$(jq -r '.ok // false' <<<"$_r" 2>/dev/null)" == true ]]; then log "Adresse du serveur : $(jq -r .message <<<"$_r")."
+  else warn "Adresse du serveur : $(jq -r '.message // empty' <<<"$_r" 2>/dev/null || echo "$_r")."; fi
+fi
 # Relecture automatique du script par shellcheck (les pièges classiques du Bash : guillemets oubliés, variables mal
 # découpées, erreurs masquées), en arrière-plan pendant l'installation ; le résultat s'affiche dans le bilan de fin.
 # Avertissement seulement, jamais bloquant. Les scripts générés sont relus à la fin. Détail : /var/log/arrmada-shellcheck.log
@@ -3707,6 +4150,7 @@ class H(BaseHTTPRequestHandler):
                 d["sauvegarde"] = lire(os.path.join(REGL, "sauvegarde.json"), {})
                 d["navire"] = lire(os.path.join(REGL, "navire.json"), {})
                 d["nas"] = lire(os.path.join(REGL, "nas.json"), {})
+                d["reseau"] = lire(os.path.join(REGL, "reseau.json"), {})
                 d["export"] = os.path.exists(os.path.join(REGL, "export", "arrmada-reglages.conf"))
                 return self.send(200, d)
             return self.send(404, {"erreur": "introuvable"})
@@ -4306,6 +4750,9 @@ details.dsq .det{padding:3px 0 0 20px}
 .msg{padding:10px 16px;background:var(--accbg);font-size:14px}
 .note{padding:10px 16px;background:var(--accbg);font-size:13.5px;border-bottom:1px solid var(--line)}
 .avert{padding:10px 16px;background:var(--warnbg);color:var(--warn);font-size:13.5px;border-top:1px solid var(--line)}
+.reseau-act .det{padding:8px 16px 0;font-size:13.5px}
+.reseau-act .avert{margin-top:8px}
+.gestes-ip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .srv{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .srv p{margin:0;flex:1 1 300px;color:var(--mut);font-size:13.5px}
 .btn.d{border-color:var(--ko);color:var(--ko)}
@@ -4580,7 +5027,7 @@ function rendre(tout = true) {
   $("#annuler").disabled = !n;
   $("#appliquer").textContent = occupe ? t("Installation en cours…") : t("Appliquer");
   $("#bar").classList.toggle("show", n > 0);
-  rendreNas();
+  rendreNas(); rendreReseau();
 }
 
 function rendreEtat() {
@@ -4813,6 +5260,52 @@ function rendreQuotas() {
       + L(`disque à ${q.usage} % (ménage au-delà de ${q.seuil} %), mesuré ${quand(q.date)}`, `disk at ${q.usage}% (clean-up above ${q.seuil}%), measured ${quand(q.date)}`)),
     el("table", {}, el("tr", {}, ...[L("Type de média", "Media type"), L("Occupé", "Used"), L("Quota", "Quota"), "", L("État", "State")].map(h => el("th", {}, h))), ...lignes));
 }
+// ── Rubrique Réseau : adresse actuelle, adresse conseillée ; avertissement tant que la box prête l'adresse (DHCP),
+// jusqu'au « J'ai compris » (AVERT_IP_VU, enregistré tout de suite, sans relancer le script)
+let reseauOuvert = false;
+function rendreReseau() {
+  const grp = document.querySelector('details.grp[data-groupe="Réseau"]');
+  if (!grp || !data) return;
+  const r = data.reseau || {};
+  if (r.permis === false) { grp.hidden = true; return; }
+  let box = grp.querySelector(".reseau-act");
+  if (!box) { box = el("div", {class: "reseau-act"}); grp.querySelector("summary").after(box); }
+  if (!r.ip) { box.replaceChildren(el("div", {class: "det"}, L("Adresse relevée au prochain passage du script.", "Address read at the next script run."))); return; }
+  const val = k => k in modifs ? modifs[k] : (data.valeurs[k] || {}).v;
+  const conseil = (r.conseillee || "").split("/")[0], fixeArr = r.mode === "arrmada" && r.arrmada;
+  const actuelle = fixeArr ? r.arrmada.ip : r.ip;
+  const mode = {dhcp: L("prêtée par la box (DHCP)", "lent by the router (DHCP)"), arrmada: L("fixe, posée par ArrMada", "fixed, set by ArrMada"),
+    fixe: L("fixe, réglée à la main", "fixed, set by hand")}[r.mode] || r.mode;
+  const kids = [el("div", {class: "det"}, el("b", {}, L(`Adresse du serveur : ${actuelle}`, `Server address: ${actuelle}`)),
+    ` · ${mode} · ${L("box", "router")} ${r.passerelle || "?"} · ${L("carte", "card")} ${r.interface || "?"}`)];
+  if (fixeArr && r.ip && r.ip !== r.arrmada.ip)
+    kids.push(el("div", {class: "det"}, L(`L'ancienne adresse ${r.ip} répond encore, jusqu'au prochain redémarrage.`, `The old address ${r.ip} still answers, until the next restart.`)));
+  if (r.mode === "dhcp" && val("AVERT_IP_VU") !== "true" && val("ADRESSAGE_IP") !== "fixe") {
+    const passer = el("button", {class: "btn petit", type: "button", onclick: () => {
+      modifs.ADRESSAGE_IP = "fixe"; if (!val("IP_FIXE")) modifs.IP_FIXE = conseil; grp.open = true; ouverts.add("Réseau"); rendre(true); }},
+      L(`📌 Passer en adresse fixe : ${conseil}`, `📌 Switch to a fixed address: ${conseil}`));
+    const vu = el("button", {class: "btn petit", type: "button", onclick: async () => {
+      vu.disabled = true;
+      try {
+        const q = await fetch("api/reglages", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"},
+          body: JSON.stringify({changer: {AVERT_IP_VU: "true"}, retirer: []})});
+        if (!q.ok) throw new Error("HTTP " + q.status);
+        data.valeurs.AVERT_IP_VU = {v: "true", source: "page"}; delete modifs.AVERT_IP_VU;
+        rendre(true); setTimeout(charger, 3000);
+      } catch (err) { vu.disabled = false; alert(t("Non envoyé : ") + err.message); }
+    }}, L("J'ai compris, ne plus afficher", "Got it, don't show again"));
+    kids.push(el("div", {class: "avert"},
+      el("b", {}, L("⚠️ La box prête son adresse au serveur : elle peut changer.", "⚠️ The router lends the server its address: it may change.")), " ",
+      L(`Après une coupure de courant ou un changement de box, le serveur peut recevoir une autre adresse que ${r.ip}. Or il sert d'annuaire (DNS) à la maison : les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouveraient plus. Conseillé : une adresse fixe${conseil ? ` (proposée : ${conseil}, même réseau que la box, en haut de la plage, libre au dernier passage du script ; modifiable)` : ""}, ou réserver ${r.ip} dans la box (manuel du capitaine, 3.5).`,
+        `After a power cut or a new router, the server may get another address than ${r.ip}. But it is the home's directory (DNS): the services' addresses, the directory set in the router and the TV apps would no longer find it. Recommended: a fixed address${conseil ? ` (suggested: ${conseil}, same network as the router, at the top of the range, free at the last script run; can be changed)` : ""}, or reserve ${r.ip} in the router (captain's manual, 3.5).`),
+      el("div", {class: "gestes-ip"}, ...(conseil ? [passer] : []), vu)));
+    if (!reseauOuvert) { reseauOuvert = true; grp.open = true; ouverts.add("Réseau"); }   // ouverte une fois d'office
+  }
+  box.replaceChildren(...kids);
+  // Valeurs d'aujourd'hui en grisé dans les champs vides (vide = elles)
+  const ph = {IP_FIXE: conseil, IP_PASSERELLE: r.passerelle || "", IP_DNS: (r.dns || []).filter(d => !d.includes(":")).join(" ")};
+  for (const [k, v] of Object.entries(ph)) { const i = grp.querySelector(`.opt[data-cle="${k}"] input`); if (i && v) i.placeholder = v; }
+}
 function rendreMenage() {
   const grp = document.querySelector('details.grp[data-groupe="Ménage du disque"]');
   if (!grp || !data) return;
@@ -4924,8 +5417,11 @@ $("#redemarrer").onclick = () => alimentation("redemarrer");
 $("#annuler").onclick = () => { modifs = {}; retraits.clear(); rendre(true); };
 $("#appliquer").onclick = async () => {
   const n = Object.keys(modifs).length + retraits.size;
-  if (!n || !confirm(LANGUE === "en" ? `Apply ${n} change${n > 1 ? "s" : ""}? The installation script will run again (a few minutes; services only restart if the change affects them).`
-    : `Appliquer ${n} modification${n > 1 ? "s" : ""} ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).`)) return;
+  const reseau = ["ADRESSAGE_IP", "IP_FIXE", "IP_PASSERELLE", "IP_DNS"].some(k => k in modifs || retraits.has(k))
+    ? "\n\n" + L("Adresse du serveur : la nouvelle répond dès la fin du script, l'actuelle jusqu'au prochain redémarrage. Si l'annuaire (DNS) de la box ou d'appareils est réglé sur l'adresse actuelle, le changer ensuite.",
+      "Server address: the new one answers as soon as the script ends, the current one until the next restart. If the directory (DNS) of the router or of devices is set to the current address, change it afterwards.") : "";
+  if (!n || !confirm((LANGUE === "en" ? `Apply ${n} change${n > 1 ? "s" : ""}? The installation script will run again (a few minutes; services only restart if the change affects them).`
+    : `Appliquer ${n} modification${n > 1 ? "s" : ""} ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).`) + reseau)) return;
   envoi = true; rendre(false);
   try {
     const r = await fetch("api/reglages", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"},
@@ -5039,6 +5535,9 @@ printf '%s\n' "$REGLAGES_SCHEMA" > /etc/arrmada/reglages-schema.json; chmod 644 
       | split("\t") | {key: .[0], value: {v: .[1], source: .[2], defini: (.[3] == "true")}}) | from_entries)}' \
   > "${BASE_DIR}/reglages/reglages.json" || warn "Page Réglages : valeurs non exportées."
 chmod 644 "${BASE_DIR}/reglages/reglages.json" 2>/dev/null || true
+# Rubrique Réseau : adresse actuelle, adresse fixe conseillée (lue par la page, rafraîchie à chaque passage)
+etat_adresse_json > "${BASE_DIR}/reglages/reseau.json.tmp" && chmod 644 "${BASE_DIR}/reglages/reseau.json.tmp" \
+  && mv -f "${BASE_DIR}/reglages/reseau.json.tmp" "${BASE_DIR}/reglages/reseau.json"
 # Réglages en vigueur, secrets compris (root seul) : ceux de la page ET ceux écrits dans le script. Servent à l'export
 # (« Exporter les réglages ») et à la reprise depuis une sauvegarde : un nouveau navire repart des mêmes valeurs.
 ( umask 077; { echo "# Réglages en vigueur au dernier passage du script ($(date '+%F %H:%M')), secrets compris. Root seul."
@@ -5138,7 +5637,10 @@ if cur != avant:
         for k in sorted(cur): fh.write(f"{k}={cur[k]}\n")
     os.replace(tmp, conf)
 lib = lambda k: "« " + opts[k]["label"] + " »" if k in opts else k
-print(json.dumps({"change": cur != avant, "tests": tests, "cles": [lib(k) for k in sorted(k for k in set(cur) | set(avant) if cur.get(k) != avant.get(k))],
+changes = sorted(k for k in set(cur) | set(avant) if cur.get(k) != avant.get(k))
+SANS_RELANCE = {"AVERT_IP_VU"}   # n'agit que sur les pages : pas besoin de relancer le script
+print(json.dumps({"change": cur != avant, "tests": tests, "cles": [lib(k) for k in changes],
+                  "sans_relance": bool(changes) and set(changes) <= SANS_RELANCE, "valeurs": {k: cur.get(k) for k in changes if k in SANS_RELANCE},
                   "refus": [lib(k) for k in refus]}, ensure_ascii=False))
 PY
 ) || res='{"change":false,"cles":[],"refus":["vérification impossible"]}'
@@ -5150,6 +5652,14 @@ if [[ "$(jq -r .change <<<"$res")" != true && "$tests" != true ]]; then
   exit 0
 fi
 cles=$(jq -r '.cles | join(", ")' <<<"$res")
+if [[ "$(jq -r '.sans_relance // false' <<<"$res")" == true && "$tests" != true ]]; then
+  # Valeur reportée dans reglages.json (lu par la page) ; la page Réglages et l'assistant la prennent aussitôt
+  jq --argjson v "$(jq -c '.valeurs' <<<"$res")" '.valeurs += ($v | with_entries(.value = (if .value == null then {v: "", source: "script", defini: false} else {v: .value, source: "page", defini: false} end))) | .maj = (now | floor)' \
+    "$DIR/reglages.json" > "$DIR/reglages.json.tmp" && chmod 644 "$DIR/reglages.json.tmp" && mv -f "$DIR/reglages.json.tmp" "$DIR/reglages.json"
+  etat ok "Enregistré : ${cles} (sans relance du script)."
+  logger -t arrmada-reglages "page web : ${cles} modifié(s), sans relance"
+  exit 0
+fi
 [[ "$tests" == true ]] && cles="${cles:+${cles}, }tests complets"
 logger -t arrmada-reglages "page web : ${cles} modifié(s)${refus:+ ; refusé : ${refus}}"
 
@@ -5532,6 +6042,9 @@ JELLYFIN_API_KEY=$(load_or_gen JELLYFIN_API_KEY 'true')   # créée automatiquem
 # IP LAN de la machine, pour le DNS wildcard Pi-hole (*.${SSO_DOMAIN} -> cette IP)
 NODE_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '/src/{for(i=1;i<=NF;i++) if ($i=="src") print $(i+1)}')
 [[ -z "$NODE_IP" ]] && die "Impossible de détecter l'IP LAN de la machine (nécessaire pour le SSO)."
+# Adresse fixe posée par ArrMada : c'est elle qui compte, même si l'ancienne (prêtée par la box) sert encore de source
+# jusqu'au prochain redémarrage
+[[ -n "${ADRESSE_FIXE:-}" ]] && NODE_IP=$ADRESSE_FIXE
 
 # Tailscale : installé tôt (avant la stack) pour que l'accès de secours marche même si la suite échoue.
 # --advertise-routes=${NODE_IP}/32 : seule l'IP du serveur est joignable à distance (pas le reste du LAN), donc les
@@ -7627,6 +8140,8 @@ dev=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev") 
 ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1)
 mac=$(cat "/sys/class/net/${dev}/address" 2>/dev/null)
 want=$(awk -F= '$1=="NODE_IP"{print $2}' "__ENV__" 2>/dev/null)
+# Adresse fixe d'ArrMada posée sans redémarrer : elle répond déjà, l'ancienne sert de source jusqu'au redémarrage
+[[ -n "$want" ]] && ip -4 -o addr show dev "$dev" 2>/dev/null | grep -qF "inet ${want}/" && ip=$want
 etat=$(jq -r '.title // empty' "__BASE__/homer/status.json" 2>/dev/null)
 printf '\n %s☠  %s%s\n' "$B" "__DISPLAY__" "$N"
 printf '   Page d'\''accueil     %shttp://__NODE__.local%s   ·   %shttp://%s%s\n' "$C" "$N" "$C" "${ip:-?}" "$N"
@@ -7682,6 +8197,8 @@ printf '   Adresse IP         %s · carte %s · MAC %s\n' "${ip:-?}" "${dev:-?}"
 if [[ -n "$want" && -n "$ip" && "$ip" != "$want" ]]; then
   printf '   %s✗ L'\''adresse a changé : %s au déploiement, %s maintenant.%s\n' "$R$B" "$want" "$ip" "$N"
   printf '     Pi-hole et les adresses *.__DOM__ ne marchent plus : relancer le script en root (%s).\n' "__SCRIPTPATH__"
+elif [[ -f /etc/arrmada/adresse-fixe.json ]]; then
+  printf '   %s✓ Adresse fixe%s %s(posée par ArrMada : page Réglages, rubrique Réseau)%s\n' "$G" "$N" "$D" "$N"
 elif [[ -n "$ip" && "$(cat /etc/arrmada/ip-reservee 2>/dev/null)" == "$ip" ]]; then
   printf '   %s✓ Adresse réservée dans la box%s %s(déclarée avec ip-reservee)%s\n' "$G" "$N" "$D" "$N"
 elif ip -4 -o addr show dev "$dev" 2>/dev/null | grep -q " dynamic "; then
@@ -7689,6 +8206,7 @@ elif ip -4 -o addr show dev "$dev" 2>/dev/null | grep -q " dynamic "; then
   printf '     Box → réglages DHCP → « réservation » / « bail statique » : associer la MAC %s à %s.\n' "${mac:-?}" "${ip:-?}"
   printf '     %sSinon, après une coupure, la box peut en donner une autre : DNS et services *.__DOM__ hors service.%s\n' "$D" "$N"
   printf '     Une fois la réservation faite dans la box, taper %sip-reservee%s (en root) : ce message disparaît.\n' "$B" "$N"
+  printf '     %sOu : adresse fixe sur le serveur, page Réglages > rubrique Réseau (adresse conseillée proposée).%s\n' "$D" "$N"
 else
   printf '   %s✓ Adresse IP fixe%s\n' "$G" "$N"
 fi
@@ -15346,6 +15864,7 @@ done
 
 # 5. Réseau de la maison : adresse inchangée, DNS (Pi-hole), page d'accueil
 ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1); want=$(val NODE_IP)
+[[ -n "$want" ]] && ip -4 -o addr show 2>/dev/null | grep -qF "inet ${want}/" && ip=$want   # adresse fixe posée sans redémarrer
 if [[ -n "$want" && -n "$ip" && "$ip" != "$want" ]]; then
   ko "Adresse du serveur" "a changé (${want} → ${ip}) : les adresses *.${DOM} ne marchent plus" "réserver ${want} dans la box pour ce serveur et redémarrer, ou relancer le script" IP-CHANGEE
 else ok "Adresse du serveur" "${ip:-?}"; fi
@@ -20430,8 +20949,10 @@ ${DX}    Bindery  : ${BINDERY_API_KEY}
 ${DX}    Prowlarr : ${PROWLARR_API_KEY}
 
   À faire manuellement (strict minimum) :
-    0. Réserver l'adresse IP ${NODE_IP} du serveur dans la box (DHCP → réservation / bail statique),
-       puis taper « ip-reservee » : sinon, après une coupure, Pi-hole et les adresses *.${SSO_DOMAIN} peuvent tomber.
+$( if [[ -n "${ADRESSE_FIXE:-}" ]]; then echo "    0. Adresse fixe du serveur : ${NODE_IP} (posée par ArrMada ; l'ancienne répond jusqu'au prochain redémarrage)."
+     else printf '%s\n' "    0. Réserver l'adresse IP ${NODE_IP} du serveur dans la box (DHCP → réservation / bail statique), puis taper" \
+       "       « ip-reservee », ou passer en adresse fixe (page Réglages, rubrique Réseau) : sinon, après une coupure," \
+       "       Pi-hole et les adresses *.${SSO_DOMAIN} peuvent tomber."; fi )
     1. Vérifier que tes appareils utilisent Pi-hole comme DNS (sinon les
        sous-domaines ${SSO_DOMAIN} ne résoudront pas).
 ${XL}    2. Se connecter une fois à ${SCHEMA}://auth.${SSO_DOMAIN} (admin /
