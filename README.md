@@ -12,7 +12,7 @@
   <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
 
-> 🧭 **New: Le Pont ("The Bridge")**, a unified interface on top of the apps (movies, shows, music and the household apps in one place, streaming-platform style since 1.3.1), on by default since 1.3.0. Albums play and books open right there, and a password-free **guest** button on the sign-in page lets friends watch, listen and read without anything being kept (`INVITE`, home only). The classic home page is one click away, and the `INTERFACE` setting brings it back for everyone. See [`pont/README.md`](pont/README.md) (French) and chapter 1.3 of the captain's manual.
+> 🧭 **New: The Deck ("Le Pont" in French)**, a unified interface on top of the apps (movies, shows, music and the household apps in one place, streaming-platform style since 1.3.1), on by default since 1.3.0. Albums play and books open right there, and a password-free **guest** button on the sign-in page lets friends watch, listen and read without anything being kept (`INVITE`, home only). The classic home page is one click away, and the `INTERFACE` setting brings it back for everyone. See [`pont/README.md`](pont/README.md) (French) and chapter 1.3 of the captain's manual.
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
@@ -55,7 +55,7 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 
 **Under the hood**
 
-- 🔑 **One account (SSO)**: one login and one password for every app; click your name in Le Pont to change your password or sign out of everything at once;
+- 🔑 **One account (SSO)**: one login and one password for every app; click your name in the Deck to change your password or sign out of everything at once;
 - 🛡️ **Fewer ads** on every device in the house (Pi-hole);
 - 📜 **Copyright-free mode**, the default: no VPN, no account, 100% legal. Every night, the ship takes free works aboard: public-domain movies (Chaplin, Keaton…), freely licensed music, great literary classics;
 - 🏴‍☠️ **Downloads**, off by default, optional and combinable with copyright-free mode: they need **your own paid VPN subscription** (not provided) and **always** go through it, never in the open. If the VPN drops, they stop;
@@ -72,8 +72,8 @@ Everything is installed and configured by **a single Bash script**, with nothing
 ### 📸 On board
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there" width="780"><br>
-  <sub>🧭 Le Pont: movies, shows, music and books in one place; “Play” starts the movie right there</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="The Deck: movies, shows, music and books in one place; “Play” starts the movie right there" width="780"><br>
+  <sub>🧭 The Deck: movies, shows, music and books in one place; “Play” starts the movie right there</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Try the online demo</b></a><br>
   <sub><i>Demo: made-up data, no server, built to mimic a real install as closely as possible. The movies are free works (public domain or open licence) played from YouTube, with period posters and portraits from Wikimedia Commons ([credits](pont/demo/img/CREDITS.md)); at home they come from your own library.</i></sub>
 </p>
@@ -131,7 +131,7 @@ ArrMada was born in France and is aimed first at French-speaking households. The
 - that language's radios (BBC, Deutschlandfunk, Cadena SER, Rai Radio, Antena 1…), live TV channels, YouTube channels, followed authors, book genres, free classics (Project Gutenberg) and search sites;
 - the country (Seerr and Invidious regions, Jellyfin metadata) is worked out from the machine's time zone.
 
-**Le Pont**, the family's home page, speaks all six languages, and so does the crew manual; the classic home page (cards), the settings page, the wizard and the captain's manual speak English and French. The script's own messages, comments and commands stay in French.
+**The Deck**, the family's home page, speaks all six languages, and so does the crew manual; the classic home page (cards), the settings page, the wizard and the captain's manual speak English and French. The script's own messages, comments and commands stay in French.
 
 ### 🏠 Home-made, with a French accent
 
@@ -306,9 +306,9 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | [Portainer CE](https://github.com/portainer/portainer) | containers | Zlib |
 | [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | indexer skeleton key | MIT · GPL-3.0 |
 | [autobrr · cross-seed](https://github.com/autobrr/autobrr) | seeding | GPL-2.0 · Apache-2.0 |
-| [hls.js](https://github.com/video-dev/hls.js) *(shipped with Le Pont)* | movie playback in the browser | Apache-2.0 |
+| [hls.js](https://github.com/video-dev/hls.js) *(shipped with the Deck)* | movie playback in the browser | Apache-2.0 |
 | [Wikimedia Commons](https://commons.wikimedia.org/) images *(online demo only)* | posters, portraits, book illustrations | public domain, CC BY ([credits](pont/demo/img/CREDITS.md)) |
-| [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(shipped with Le Pont)* | Le Pont's fonts | OFL-1.1 |
+| [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(shipped with the Deck)* | The Deck's fonts | OFL-1.1 |
 | [Inter](https://github.com/rsms/inter) · [Inconsolata](https://github.com/googlefonts/Inconsolata) *(shipped with ArrMada)* | the manuals' fonts | OFL-1.1 |
 
 Plus Podman, Debian, PostgreSQL and Redis, and the home page icons taken from Dashboard Icons at installation time.

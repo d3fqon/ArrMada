@@ -57,8 +57,8 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-it.png" alt="Le Pont: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso" width="780"><br>
-  <sub>🧭 Le Pont: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; anche gli album suonano e i libri si aprono qui, e gli ospiti entrano senza password, senza che nulla venga conservato</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont-it.png" alt="Il Ponte: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso" width="780"><br>
+  <sub>🧭 Il Ponte: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; anche gli album suonano e i libri si aprono qui, e gli ospiti entrano senza password, senza che nulla venga conservato</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Prova la demo online</b></a><br>
   <sub><i>Demo: dati fittizi, senza server, per imitare il più possibile un'installazione reale. I film sono opere libere (pubblico dominio o licenza libera) riprodotte da YouTube, con manifesti e ritratti d'epoca da Wikimedia Commons ([crediti](pont/demo/img/CREDITS.md)); a casa vostra arrivano dalla vostra libreria.</i></sub>
 </p>
@@ -76,7 +76,7 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 
 ## 🌍 Lingua
 
-ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone. La **prima domanda dell'assistente** porta le preimpostazioni in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. **Le Pont**, la pagina iniziale della famiglia, parla italiano, come il manuale dell'equipaggio; la pagina iniziale classica (schede) e quella delle impostazioni sono in inglese; i messaggi dello script restano in francese.
+ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone. La **prima domanda dell'assistente** porta le preimpostazioni in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. **Il Ponte**, la pagina iniziale della famiglia, parla italiano, come il manuale dell'equipaggio; la pagina iniziale classica (schede) e quella delle impostazioni sono in inglese; i messaggi dello script restano in francese.
 
 ## 🧭 Cosa serve
 

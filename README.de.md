@@ -57,8 +57,8 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 ### 📸 An Bord
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-de.png" alt="Le Pont: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort" width="780"><br>
-  <sub>🧭 Le Pont: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Alben laufen und Bücher öffnen sich ebenfalls hier, und Gäste kommen ohne Passwort hinein, ohne dass etwas gespeichert wird</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont-de.png" alt="Das Deck: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort" width="780"><br>
+  <sub>🧭 Das Deck: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Alben laufen und Bücher öffnen sich ebenfalls hier, und Gäste kommen ohne Passwort hinein, ohne dass etwas gespeichert wird</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Online-Demo ausprobieren</b></a><br>
   <sub><i>Demo: erfundene Daten, ohne Server, so nah wie möglich an einer echten Installation. Die Filme sind freie Werke (gemeinfrei oder unter freier Lizenz), abgespielt von YouTube, mit zeitgenössischen Plakaten und Porträts von Wikimedia Commons ([Nachweise](pont/demo/img/CREDITS.md)); bei Ihnen kommen sie aus Ihrer eigenen Bibliothek.</i></sub>
 </p>
@@ -76,7 +76,7 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 
 ## 🌍 Sprache
 
-ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige Haushalte. Die **erste Frage des Assistenten** stellt die Voreinstellungen auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. **Le Pont**, die Startseite der Familie, spricht Deutsch, ebenso das Handbuch der Crew; die klassische Startseite (Karten) und die Einstellungsseite sind auf Englisch; die Meldungen des Skripts bleiben auf Französisch.
+ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige Haushalte. Die **erste Frage des Assistenten** stellt die Voreinstellungen auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. **Das Deck**, die Startseite der Familie, spricht Deutsch, ebenso das Handbuch der Crew; die klassische Startseite (Karten) und die Einstellungsseite sind auf Englisch; die Meldungen des Skripts bleiben auf Französisch.
 
 ## 🧭 Was man braucht
 
