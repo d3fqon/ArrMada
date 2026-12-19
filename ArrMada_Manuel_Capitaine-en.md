@@ -675,17 +675,32 @@ Each show is offered to Sonarr for two weeks only: deleted after that, it does n
 
 A **private** tracker only lets its members in: fewer fake files, better versions (French audio, HD, FLAC), fast downloads. In return you must **share** and keep a good ratio. **🎟️ Private trackers** section of the Settings page: fill in the field of a tracker where you have an account, and it joins Prowlarr on its own (credentials updated if they change). Every field is optional and never shown again.
 
-**Minimum sharing.** Private trackers punish *hit and run* (downloading then vanishing). Each private-tracker torrent therefore stays shared for at least **14 days**, whatever its ratio, and is **force-started** meanwhile: it never gets stuck in the queue, since only time actually spent seeding counts. It takes no extra space: the shared file and the library's are one and the same.
+**Minimum sharing.** Private trackers punish *hit and run* (downloading then vanishing). Each private-tracker torrent therefore stays shared for at least **14 days** (21 or 30 on big disks, see below), whatever its ratio, and is **force-started** meanwhile: it never gets stuck in the queue, since only time actually spent seeding counts. It takes no extra space: the shared file and the library's are one and the same.
 
-**Then up to the target ratio.** After that, it goes on up to **ratio 2** (twice its size sent), **30 days** at most, then stops, and Radarr, Sonarr, Lidarr or Bindery remove it. All three values are in the **🔁 Sharing and ratio** section of the Settings page; checked every 15 minutes (log: `journalctl _SYSTEMD_USER_UNIT=partage-ratio.service`, as root).
+**Then up to the target ratio.** After that, it goes on up to the **target ratio** (2: twice its size sent), **30 days** at most, then stops, and Radarr, Sonarr, Lidarr or Bindery remove it. These values follow the *seeding policy* below (**🔁 Sharing and ratio** section of the Settings page); checked every 15 minutes (log: `journalctl _SYSTEMD_USER_UNIT=partage-ratio.service`, as root).
 
-**Or endlessly.** With **Seed at most = 0**, a private torrent keeps seeding as long as its movie (or episode, album, book) is in the library: it is the same file on disk (hard link), so seeding takes no space. It is the best choice for the ratio and for the seeding points some trackers grant for time spent seeding (C411's ZEN, for example): even a movie nobody asks for earns something. If the movie leaves the library (clean-up, deletion), its copy goes back to the 30-day rule.
+**Or endlessly.** With **Seed at most = 0**, a private torrent keeps seeding as long as its movie (or episode, album, book) is in the library: it is the same file on disk (hard link), so seeding takes no space. It is the best choice for the ratio and for the seeding points some trackers grant for time spent seeding (C411's ZEN, for example): even a movie nobody asks for earns something. If the movie leaves the library (clean-up, deletion, replaced by a better version), its copy goes back to the 30-day rule, unless there is room in the archive reserve.
+
+**By disk size: the seeding policy.** The bigger the disk, the more generous one can be. **Seeding policy** setting, *Automatic* by default: the ship measures its media disks (disk pool included) and picks the tier; you can also force one. The values in use, the seeding status (torrents, sent, received, archive reserve) and the table of tiers show at the top of the section.
+
+Table: The tiers of the seeding policy
+
+| Tier | Disks | Minimum seeding | Target ratio | At most | Archive reserve | Free torrents |
+|---|---|---|---|---|---|---|
+| Thrifty | under 2 TB | 14 days | 2 | 30 days | none | 2 % of the disks (at least 20 GB), 3 a day, 10 GB each |
+| Normal | 2 to 4 TB | 14 days | 2 | endless * | 5 % of the disks | 3 %, 4 a day, 15 GB each |
+| Generous | 4 to 8 TB | 21 days | 3 | endless * | 10 % of the disks | 4 %, 6 a day, 30 GB each |
+| Archive | 8 TB and more | 30 days | 5 | endless * | 15 % of the disks | 5 %, 10 a day, 60 GB each |
+
+\* as long as the file is in the library. A store-bought "4 TB" disk shows ~3.9 TB once formatted: it does count as 4 TB. **Custom** (Expert mode) makes every value editable; a field left empty takes the recommended tier's value, shown greyed out. Values already set by hand before this version are kept (*Custom* policy).
+
+**The archive reserve.** A torrent whose file is in the library costs nothing. Only copies that **left the library** (movie replaced by a better version, or deleted) take room: instead of erasing them after 30 days, the reserve keeps them seeding, without limit, as long as they fit. First come those from **priority trackers** (expert setting, `c411` by default: every seeded torrent earns Zen there), then those **least seeded by others** (fewest seeders: where every upload counts). The reserve **shrinks on its own** when the disk goes past the clean-up threshold minus 5 %: a library movie is never sacrificed for it. Copies that no longer fit go back to the common rule, then leave.
 
 **Public sites first.** At equal quality, Radarr and Sonarr pick a public site rather than a private tracker (priority 40 instead of 25 in Prowlarr): a movie available elsewhere does not eat into the margin. A priority changed by hand in Prowlarr is respected.
 
 **Cross-seeding (cross-seed).** The same movie is often on several trackers. Every day, cross-seed looks on your private trackers for files you already have, and seeds them there too: more upload, nothing downloaded again, no extra space (hard links in `downloads/cross-seed`). These torrents (`cross-seed` category in qBittorrent) follow the same rules, then go away with their links. Automatic as soon as a private tracker is filled in.
 
-**Free torrents (autobrr).** Private trackers regularly offer *freeleech* torrents: their download does not count against the ratio, but the upload does. autobrr (card in the **Administration** menu) grabs them as soon as they come out, when the most people need them: at most 4 a day, 15 GB each and 50 GB in all, kept apart (`downloads/freeleech`, `freeleech` category), outside the library, and removed after seeding. It pauses when their space is full or the disk nears the clean-up threshold. Login: `admin` and the administration password.
+**Free torrents (autobrr).** Private trackers regularly offer *freeleech* torrents: their download does not count against the ratio, but the upload does. autobrr (card in the **Administration** menu) grabs them as soon as they come out, when the most people need them: a number per day, a size and a total room set by the seeding policy (on 1 TB: 3 a day, 10 GB each, 20 GB in all), kept apart (`downloads/freeleech`, `freeleech` category), outside the library, and removed after seeding. It pauses when their space is full or the disk nears the clean-up threshold. Login: `admin` and the administration password.
 
 **When a tracker blocks.** A private tracker can refuse downloads (margin or ratio used up) while letting seeding go on; qBittorrent then only shows a misleading "timed out" and torrents stay at 0 %. ArrMada reads the real reason (at most every 6 hours) and shows it in the health check, for example "Marge epuisee : telechargement bloque" (margin used up, download blocked). Meanwhile, that tracker's downloads are **paused** (tag `tracker-bloque` in qBittorrent) to free the queue, and resumed on their own as soon as it accepts again. Nothing to fix on the server: ongoing seeding restores the account, and the tracker's site says how much is missing.
 
@@ -982,7 +997,7 @@ Table: Sections of the Settings page
 | 🔒 Downloads VPN | provider, credentials, country (4.12) |
 | 🔎 Search sites | sites kept in Prowlarr, Cloudflare bypass (4.13) |
 | 🎟️ Private trackers | C411, The Old School, MyAnonamouse, RuTracker accounts…: each with its access note (4.13) |
-| 🔁 Sharing and ratio | minimum seeding and target ratio on private trackers, cross-seeding, free torrents (4.13) |
+| 🔁 Sharing and ratio | seeding policy by disk size, archive reserve, cross-seeding, free torrents (4.13) |
 | 📶 Internet connection | priority to the house on a small connection |
 | 📍 Network | server address: lent by the router (DHCP) or fixed, recommended address, warning and « Got it » (3.5) |
 | 🛰️ Remote access | Tailscale yes or no, and its key (3.7) |
