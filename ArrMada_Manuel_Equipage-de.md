@@ -154,6 +154,7 @@ Jellyfin und Invidious brauchen diese Anmeldung zu Hause nicht. Navidrome, Calib
 
 - Browser: **http://jellyfin.jollyrogerNN.home** (oder die Jellyfin-Karte der Startseite) → auf das eigene Profil klicken, **das Passwort leer lassen** und auf **Anmelden** klicken. „Angemeldet bleiben“ ankreuzen: Das Gerät bleibt dann angemeldet.
 - Fernseher / Handy: App **Jellyfin** (Android, Android TV, Fire TV) oder **Swiftfin** (iPhone, Apple TV). Der Server erscheint meist von selbst in der Liste der gefundenen Server: ihn auswählen. Sonst einfach die Adresse des Servers eingeben (`192.168.1.X`, steht auf der Startseite), sonst nichts: Die App findet den Rest. Filme für unterwegs mitnehmen: Kapitel 10.
+- **Am einfachsten**: Le Pont → *Mehr* → *Hilfe* → **📲 Auf diesem Gerät einrichten** (oder die klassische Startseite → *Hilfe*). Die Seite erkennt das Gerät und bietet: eine ArrMada-Verknüpfung auf dem Desktop oder Startbildschirm, die passenden Jellyfin- und Musik-Apps mit der Serveradresse zum Kopieren und einen QR-Code zum Scannen mit dem Handy.
 
 ![1. Auf das eigene Profil klicken (hier „famille“, bei Ihnen „Familie“, unter der ArrMada-Flagge): Die Anleitung steht gleich darunter.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: Profil wählen")
 
@@ -209,6 +210,7 @@ Gut zu wissen:
 ![Das Menü Radios (hier mit französischen Sendern): ein Klick auf einen Sender, um ihn zu hören.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome: die Radiosender")
 
 - Handy: eine „Subsonic“-App — Substreamer (Android, iPhone), Symfonium (Android), Amperfy (iPhone). Server: `http://navidrome.jollyrogerNN.home`. Benutzername und Passwort: **dasselbe Wort**, der Name Ihres Profils in Kleinbuchstaben (`profil1`, `profil2`…). In Navidrome änderbar (Profilsymbol → *Persönlich*), wenn Ihnen daran liegt.
+- **Am Computer, mit VLC**: dieselbe Seite (📲 *Auf diesem Gerät einrichten*) liefert **ArrMada-Radios** (alle Radios an Bord, ohne Navidrome) und **ArrMada-Musique** (die ganze Musik im Haus, über den Netzwerkordner **Musique**, Konto `famille`, Passwort `famille`, nur lesend). Doppelklick, und VLC spielt.
 - **Jedem sein Konto**: Ihre Playlists, Ihre Favoriten und Ihr „Zuletzt gehört“ bleiben Ihre. Schluss mit der „Mittagsschlaf“-Playlist des einen, die vom Metal des anderen überrollt wird (und umgekehrt).
 - **Entdeckungen**: Jede Woche schlägt Ihre Playlist „Découvertes“ (Entdeckungen) zwei Künstler vor, die dem ähneln, was Sie hören und mögen (das Herz ♥). Je mehr Herzen Sie vergeben, desto besser trifft sie.
 - **Biografien und Liedtexte**: Biografien der Künstler und mitlaufende Liedtexte beim Hören.

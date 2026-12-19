@@ -154,6 +154,7 @@ Jellyfin e Invidious non hanno bisogno di questo accesso in casa. Navidrome, Cal
 
 - Browser: **http://jellyfin.jollyrogerNN.home** (o la scheda Jellyfin della pagina iniziale) → clicca sul tuo profilo, **lascia la password vuota** e clicca **Accedi**. Spunta «Ricordami»: il dispositivo resta collegato.
 - TV / telefono: app **Jellyfin** (Android, Android TV, Fire TV) o **Swiftfin** (iPhone, Apple TV). Di solito il server compare da solo nell'elenco dei server trovati: sceglilo. Altrimenti inserisci solo l'indirizzo del server (`192.168.1.X`, è sulla pagina iniziale), nient'altro: l'app trova il resto. Portare i film in viaggio: capitolo 10.
+- **Il modo più semplice**: Le Pont → *Altro* → *Aiuto* → **📲 Installa su questo dispositivo** (o la pagina iniziale classica → *Aiuto*). La pagina riconosce il dispositivo e propone: un collegamento ArrMada sul desktop o nella schermata Home, le app Jellyfin e musica giuste con l'indirizzo del server da copiare, e un codice QR da scansionare col telefono.
 
 ![1. Clicca sul tuo profilo (qui «famille», da te «famiglia», sotto la bandiera di ArrMada): le istruzioni sono proprio sotto.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: scegliere il profilo")
 
@@ -209,6 +210,7 @@ Da sapere:
 ![Il menu Radio (qui con stazioni francesi): un clic su una stazione per ascoltarla.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome: le radio")
 
 - Telefono: un'app «Subsonic» — Substreamer (Android, iPhone), Symfonium (Android), Amperfy (iPhone). Server: `http://navidrome.jollyrogerNN.home`. Nome utente e password: **la stessa parola**, il nome del tuo profilo in minuscolo (`profilo1`, `profilo2`…). Si può cambiare in Navidrome (icona del profilo → *Personale*) se ci tieni.
+- **Su un computer, con VLC**: la stessa pagina (📲 *Installa su questo dispositivo*) fornisce **ArrMada-Radios** (tutte le radio di bordo, senza Navidrome) e **ArrMada-Musique** (tutta la musica di casa, tramite la cartella di rete **Musique**, account `famille`, password `famille`, sola lettura). Doppio clic, e VLC suona.
 - **Ognuno il suo account**: le tue playlist, i tuoi preferiti e i tuoi «ascoltati di recente» restano tuoi. Basta con la playlist «pisolino» dell'uno travolta dal metal dell'altro (e viceversa).
 - **Scoperte**: ogni settimana la tua playlist «Découvertes» (scoperte) propone due artisti vicini a ciò che ascolti e ami (il cuore ♥). Più cuori dai, più ci prende.
 - **Biografie e testi**: biografie degli artisti e testi che scorrono durante l'ascolto.

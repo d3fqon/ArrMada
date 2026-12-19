@@ -154,6 +154,7 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 
 - Browser: **http://jellyfin.jollyrogerNN.home** (or the Jellyfin card on the home page) → click your profile, **leave the password empty** and click **Sign in** (« Se connecter »). Tick « Remember me »: the device then stays signed in.
 - TV / phone: the **Jellyfin** app (Android, Android TV, Fire TV) or **Swiftfin** (iPhone, Apple TV). The server usually shows up on its own in the list of servers found: pick it. Otherwise, just type the server's address (`192.168.1.X`, shown on the home page), and nothing else: the app finds the rest. To take movies out of the house: chapter 10.
+- **Easiest**: Le Pont → *More* → *Help* → **📲 Install on this device** (or the classic home page → *Help*). The page recognises the device and offers: an ArrMada shortcut on the desktop or home screen, the right Jellyfin and music apps with the server address to copy, and a QR code to scan from the phone.
 
 ![1. Click your profile (here « famille », the family profile, under the ArrMada flag): the instructions are recalled just below.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: choosing the profile")
 
@@ -209,6 +210,7 @@ Good to know:
 ![The Radios menu: one click on a station to listen to it.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome: the radio stations")
 
 - Phone: a « Subsonic » app — Substreamer (Android, iPhone), Symfonium (Android), Amperfy (iPhone). Server: `http://navidrome.jollyrogerNN.home`. User name and password: **the same word**, your profile's name in lower case (`profil1`, `profil2`…). Change it in Navidrome (profile icon → *Personal*) if you care to.
+- **On a computer, with VLC**: the same page (📲 *Install on this device*) gives **ArrMada-Radios** (every radio on board, without Navidrome) and **ArrMada-Musique** (all the music in the house, through the **Musique** network folder, account `famille`, password `famille`, read-only). Double-click, and VLC plays.
 - **Everyone has their own account**: your playlists, favourites and « recently played » stay yours. No more « Nap time » playlists invaded by someone else's metal (and the other way round).
 - **Discoveries**: each week, your « Découvertes » (discoveries) playlist suggests two artists close to what you listen to and like (the ♥ heart). The more hearts you give, the better it aims.
 - **Biographies and lyrics**: artist biographies in French, and synchronised lyrics while listening.

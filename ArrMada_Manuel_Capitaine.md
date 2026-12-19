@@ -92,7 +92,7 @@ Tableau : L'équipage d'ArrMada
 | Le pavillon de complaisance | Gluetun (VPN) | Votre adresse n'apparaît jamais |
 | Le tambour de bord | Navidrome | Donne la cadence : musique et radios |
 | La bibliothèque du bord | Calibre-Web | Les livres, en ligne ou sur liseuse |
-| Le quai de chargement | Samba (dossiers « Livres » et « Bibliothèque ») | On y dépose des livres depuis un ordinateur, et on y pioche ceux du bord |
+| Le quai de chargement | Samba (dossiers « Livres », « Bibliothèque » et « Musique ») | On y dépose des livres depuis un ordinateur, et on y pioche ceux du bord et la musique |
 | L'interprète | Bazarr | Sous-titres français, sourds et malentendants d'abord |
 | Le subrécargue | cross-seed, autobrr | Soignent le ratio sur les trackers privés (4.13) |
 | La longue-vue | Invidious | YouTube sans pub ni pistage |
@@ -1003,9 +1003,9 @@ Tableau : Commandes des disques d'appoint (root)
 | `arrmada-stockage oublier NOM` | Oublier un disque qui ne reviendra pas (ses fichiers restent dessus) |
 | `arrmada-stockage initialiser /dev/sdX` | **Effacer** un disque interne qui contient des données, puis l'ajouter (confirmation à taper) |
 
-#### Les dossiers réseau « Livres » et « Bibliothèque »
+#### Les dossiers réseau « Livres », « Bibliothèque » et « Musique »
 
-Dans le dossier réseau **Livres**, on glisse des livres depuis n'importe quel ordinateur : ils rejoignent la bibliothèque seuls (manuel de l'équipage, 7). **Bibliothèque** montre tous les livres du bord, par genre puis auteur, en lecture seule. Connexion : `admin` et le mot de passe commun. Rien d'autre du serveur n'est partagé ; `PARTAGE_LIVRES=false` (Réglages, Famille) les arrête tous les deux.
+Dans le dossier réseau **Livres**, on glisse des livres depuis n'importe quel ordinateur : ils rejoignent la bibliothèque seuls (manuel de l'équipage, 7). **Bibliothèque** montre tous les livres du bord, par genre puis auteur, en lecture seule. Connexion : `admin` et le mot de passe commun. **Musique** montre toute la musique du bord, en lecture seule, avec un compte à part : `famille`, mot de passe `famille` (Windows refuse les invités ; ce compte ne peut rien modifier, ni rien voir d'autre). C'est lui qu'utilise le fichier **ArrMada-Musique** pour VLC, sur la page **📲 Installer sur cet appareil** (Aide de l'accueil classique et du Pont), qui propose aussi raccourci, applis et radios pour chaque appareil. Rien d'autre du serveur n'est partagé ; `PARTAGE_LIVRES=false` (Réglages, Famille) arrête les deux premiers, `PARTAGE_MUSIQUE=false` le troisième.
 
 #### La collection du NAS, en lecture seule
 
@@ -1739,7 +1739,7 @@ Les termes techniques de ce manuel, en mots de tous les jours.
 - **Script** : une liste d'instructions exécutées à la suite. Ici, un seul script installe et met à jour tout le navire.
 - **SDH** : sous-titres « pour sourds et malentendants » : les dialogues, mais aussi les bruits, la musique et qui parle (« [porte qui claque] »).
 - **SFTP** : le partage de fichiers à travers SSH, chiffré ; l'un des trois langages qu'ArrMada parle avec un NAS, avec SMB et NFS.
-- **SMB / Samba** : le partage de fichiers de Windows, compris par les Mac et les NAS ; « Livres » et « Bibliothèque » sont des partages SMB, servis par Samba.
+- **SMB / Samba** : le partage de fichiers de Windows, compris par les Mac et les NAS ; « Livres », « Bibliothèque » et « Musique » sont des partages SMB, servis par Samba.
 - **SSD** : un disque rapide et silencieux, sans pièce mobile : idéal pour le système ; les films préfèrent un grand disque.
 - **SSH** : un moyen de piloter le serveur à distance en tapant des commandes, depuis un autre ordinateur.
 - **SSO** (*Single Sign-On*, connexion unique) : un identifiant et un mot de passe pour tous les services.
