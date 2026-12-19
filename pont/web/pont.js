@@ -57,7 +57,7 @@ en: {
   ne_repond: (n, m) => `${n} is not responding (${m}).`,
   decouvrir_sous: "What is trending, or search for a title.", tous: "All", films: "Movies", series: "Shows", demander: "Request", demande_ok: "Requested", regarder: "Watch",
   dispo: "Available", demande: "Requested", partiel: "Partial", voir_plus: "Show more", aucun_resultat: "No results", aucun_resultat_d: "Try another spelling, or the original title.",
-  invite_note: "You are not signed in: you can browse but not request. Open the Pont from its usual address to sign in.",
+  invite_note: "You are not signed in: you can browse but not request. Open the Deck from its usual address to sign in.",
   demander_t: t => `Request “${t}”`, demander_film: "The server finds it, downloads it and files it. It shows up in Jellyfin as soon as it is ready.",
   demander_serie: "All seasons are requested. They arrive as episodes become available.", annuler: "Cancel", demande_envoyee: t => `Request sent: ${t}`,
   compte_non_lie: "Your account does not exist in Seerr yet. Open Seerr once with your login, then try again.",
@@ -72,15 +72,15 @@ en: {
   etat_sous: "Every app, live", ouvrir_origine: "Open the original interface", repond: ms => `responds in ${ms} ms`, ne_repond_pas: "not responding", non_sondee: "not monitored here",
   r_video: "Movies and shows", r_demandes: "Requests", r_films: "Movies", r_series: "Shows", "r_musique-auto": "Music (artist tracking)", r_musique: "Music",
   r_sites: "Indexers", r_telechargement: "Downloads", r_livres: "Books", r_metube: "YouTube videos to keep", r_youtube: "Ad-free YouTube", "r_livres-auto": "Books (author tracking)", tourne: "running", demarre: "starting…", etat_coulisses: "Behind the scenes (administrator)",
-  reglages_sous: "How the Pont looks on this device, and what it connects to.", affichage: "Display",
+  reglages_sous: "How the Deck looks on this device, and what it connects to.", affichage: "Display",
   affichage_d: "The unified interface brings everything together. The classic one opens the usual home page, with one card per app. This choice only applies to this device.",
   interface: "Interface", unifiee: "Unified", classique: "Classic", langue: "Language", theme: "Theme", auto: "Auto", clair: "Light", sombre: "Dark",
   defaut_serveur: "Server default", defaut_serveur_d: "Used by devices that have not made their own choice. Change it in the server settings.",
   modifier_serveur: "Open the server settings", demo_classique: "The classic home page is not available in the demo. On your server, this button opens it.",
-  apps: "Connected apps", apps_d: "The Pont plugs into these apps without replacing them: their data and settings stay where they are.",
-  b_installe: "In place", b_absent: "Not installed", b_script: "Selectable in server settings", b_pont: "The Pont can read it", b_idee: "Not connected yet",
-  l_pont: "“The Pont can read it”: install it yourself, then declare it in the server settings.", l_idee: "“Not connected yet”: an idea, nothing is wired.",
-  voir_etat: "See app status", erreur_generique: "The Pont could not reach the server.", reessayer: "Try again", ok: "OK", fermer: "Close",
+  apps: "Connected apps", apps_d: "The Deck plugs into these apps without replacing them: their data and settings stay where they are.",
+  b_installe: "In place", b_absent: "Not installed", b_script: "Selectable in server settings", b_pont: "The Deck can read it", b_idee: "Not connected yet",
+  l_pont: "“The Deck can read it”: install it yourself, then declare it in the server settings.", l_idee: "“Not connected yet”: an idea, nothing is wired.",
+  voir_etat: "See app status", erreur_generique: "The Deck could not reach the server.", reessayer: "Try again", ok: "OK", fermer: "Close",
   admin_seul: "Administrators only.", progression: "Progress"
 },
 de: {
@@ -95,7 +95,7 @@ de: {
   ne_repond: (n, m) => `${n} antwortet nicht (${m}).`,
   decouvrir_sous: "Was gerade angesagt ist, oder such einen Titel.", tous: "Alle", films: "Filme", series: "Serien", demander: "Anfragen", demande_ok: "Angefragt", regarder: "Ansehen",
   dispo: "Verfügbar", demande: "Angefragt", partiel: "Teilweise", voir_plus: "Mehr anzeigen", aucun_resultat: "Keine Treffer", aucun_resultat_d: "Versuch eine andere Schreibweise oder den Originaltitel.",
-  invite_note: "Du bist nicht angemeldet: Du kannst stöbern, aber nichts anfragen. Öffne den Pont über seine übliche Adresse, um dich anzumelden.",
+  invite_note: "Du bist nicht angemeldet: Du kannst stöbern, aber nichts anfragen. Öffne das Deck über seine übliche Adresse, um dich anzumelden.",
   demander_t: t => `„${t}“ anfragen`, demander_film: "Der Server sucht ihn, lädt ihn herunter und sortiert ihn ein. Er erscheint in Jellyfin, sobald er bereit ist.",
   demander_serie: "Alle Staffeln werden angefragt. Sie kommen nach und nach, wenn die Folgen verfügbar sind.", annuler: "Abbrechen", demande_envoyee: t => `Anfrage gesendet: ${t}`,
   compte_non_lie: "Dein Konto gibt es in Seerr noch nicht. Öffne Seerr einmal mit deinem Benutzernamen und versuch es dann erneut.",
@@ -110,15 +110,15 @@ de: {
   etat_sous: "Jede App, live", ouvrir_origine: "Originaloberfläche öffnen", repond: ms => `antwortet in ${ms} ms`, ne_repond_pas: "antwortet nicht", non_sondee: "hier nicht überwacht",
   r_video: "Filme und Serien", r_demandes: "Wünsche", r_films: "Filme", r_series: "Serien", "r_musique-auto": "Musik (Künstler verfolgen)", r_musique: "Musik",
   r_sites: "Suchseiten", r_telechargement: "Download", r_livres: "Bücher", r_metube: "YouTube-Videos speichern", r_youtube: "YouTube ohne Werbung", "r_livres-auto": "Bücher (Autoren verfolgen)", tourne: "läuft", demarre: "startet…", etat_coulisses: "Hinter den Kulissen (Administrator)",
-  reglages_sous: "Wie der Pont auf diesem Gerät aussieht und womit er verbunden ist.", affichage: "Anzeige",
+  reglages_sous: "Wie das Deck auf diesem Gerät aussieht und womit es verbunden ist.", affichage: "Anzeige",
   affichage_d: "Die vereinte Oberfläche bringt alles an einen Ort. Die klassische öffnet die gewohnte Startseite mit einer Karte pro App. Diese Wahl gilt nur für dieses Gerät.",
   interface: "Oberfläche", unifiee: "Vereint", classique: "Klassisch", langue: "Sprache", theme: "Design", auto: "Auto", clair: "Hell", sombre: "Dunkel",
   defaut_serveur: "Standard des Servers", defaut_serveur_d: "Gilt für Geräte, die nichts eigenes gewählt haben. Zu ändern in den Servereinstellungen.",
   modifier_serveur: "Servereinstellungen öffnen", demo_classique: "In der Demo gibt es die klassische Startseite nicht. Auf deinem Server öffnet dieser Knopf sie.",
-  apps: "Verbundene Apps", apps_d: "Der Pont dockt an diese Apps an, ohne sie zu ersetzen: Ihre Daten und Einstellungen bleiben bei ihnen.",
-  b_installe: "Vorhanden", b_absent: "Nicht installiert", b_script: "In den Servereinstellungen wählbar", b_pont: "Der Pont kann sie lesen", b_idee: "Noch nicht verbunden",
-  l_pont: "„Der Pont kann sie lesen“: selbst installieren und dann in den Servereinstellungen angeben.", l_idee: "„Noch nicht verbunden“: eine Idee, nichts ist angeschlossen.",
-  voir_etat: "Zustand der Apps ansehen", erreur_generique: "Der Pont konnte den Server nicht erreichen.", reessayer: "Erneut versuchen", ok: "OK", fermer: "Schließen",
+  apps: "Verbundene Apps", apps_d: "Das Deck dockt an diese Apps an, ohne sie zu ersetzen: Ihre Daten und Einstellungen bleiben bei ihnen.",
+  b_installe: "Vorhanden", b_absent: "Nicht installiert", b_script: "In den Servereinstellungen wählbar", b_pont: "Das Deck kann sie lesen", b_idee: "Noch nicht verbunden",
+  l_pont: "„Das Deck kann sie lesen“: selbst installieren und dann in den Servereinstellungen angeben.", l_idee: "„Noch nicht verbunden“: eine Idee, nichts ist angeschlossen.",
+  voir_etat: "Zustand der Apps ansehen", erreur_generique: "Das Deck konnte den Server nicht erreichen.", reessayer: "Erneut versuchen", ok: "OK", fermer: "Schließen",
   admin_seul: "Nur für Administratoren.", progression: "Fortschritt"
 },
 es: {
@@ -133,7 +133,7 @@ es: {
   ne_repond: (n, m) => `${n} no responde (${m}).`,
   decouvrir_sous: "Lo que está de moda, o busca un título.", tous: "Todo", films: "Películas", series: "Series", demander: "Pedir", demande_ok: "Pedido", regarder: "Ver",
   dispo: "Disponible", demande: "Pedido", partiel: "Parcial", voir_plus: "Ver más", aucun_resultat: "Sin resultados", aucun_resultat_d: "Prueba con otra ortografía, o con el título original.",
-  invite_note: "No has iniciado sesión: puedes explorar, pero no pedir. Abre el Pont desde su dirección habitual para iniciar sesión.",
+  invite_note: "No has iniciado sesión: puedes explorar, pero no pedir. Abre la Cubierta desde su dirección habitual para iniciar sesión.",
   demander_t: t => `Pedir «${t}»`, demander_film: "El servidor la busca, la descarga y la ordena. Aparece en Jellyfin en cuanto está lista.",
   demander_serie: "Se piden todas las temporadas. Llegan a medida que los episodios están disponibles.", annuler: "Cancelar", demande_envoyee: t => `Petición enviada: ${t}`,
   compte_non_lie: "Tu cuenta aún no existe en Seerr. Abre Seerr una vez con tu usuario y vuelve a intentarlo.",
@@ -148,15 +148,15 @@ es: {
   etat_sous: "Cada aplicación, en directo", ouvrir_origine: "Abrir la interfaz original", repond: ms => `responde en ${ms} ms`, ne_repond_pas: "no responde", non_sondee: "no vigilada aquí",
   r_video: "Películas y series", r_demandes: "Peticiones", r_films: "Películas", r_series: "Series", "r_musique-auto": "Música (seguimiento de artistas)", r_musique: "Música",
   r_sites: "Sitios de búsqueda", r_telechargement: "Descargas", r_livres: "Libros", r_metube: "Vídeos de YouTube para guardar", r_youtube: "YouTube sin anuncios", "r_livres-auto": "Libros (seguimiento de autores)", tourne: "en marcha", demarre: "arrancando…", etat_coulisses: "Entre bastidores (administrador)",
-  reglages_sous: "Cómo se ve el Pont en este dispositivo y con qué se conecta.", affichage: "Visualización",
+  reglages_sous: "Cómo se ve la Cubierta en este dispositivo y con qué se conecta.", affichage: "Visualización",
   affichage_d: "La interfaz unificada lo reúne todo en un solo lugar. La clásica abre el inicio de siempre, con una tarjeta por aplicación. Esta elección solo vale para este dispositivo.",
   interface: "Interfaz", unifiee: "Unificada", classique: "Clásica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Oscuro",
   defaut_serveur: "Opción por defecto del servidor", defaut_serveur_d: "Se aplica a los dispositivos que no han elegido. Se cambia en los ajustes del servidor.",
   modifier_serveur: "Abrir los ajustes del servidor", demo_classique: "En la demo, el inicio clásico no está disponible. En tu servidor, este botón lo abre.",
-  apps: "Aplicaciones conectadas", apps_d: "El Pont se conecta a estas aplicaciones sin sustituirlas: sus datos y ajustes se quedan en ellas.",
-  b_installe: "Instalada", b_absent: "No instalada", b_script: "A elegir en los ajustes del servidor", b_pont: "El Pont sabe leerla", b_idee: "Aún no conectada",
-  l_pont: "«El Pont sabe leerla»: instálala tú mismo y luego indícala en los ajustes del servidor.", l_idee: "«Aún no conectada»: una idea, no hay nada conectado.",
-  voir_etat: "Ver el estado de las aplicaciones", erreur_generique: "El Pont no ha podido contactar con el servidor.", reessayer: "Reintentar", ok: "OK", fermer: "Cerrar",
+  apps: "Aplicaciones conectadas", apps_d: "La Cubierta se conecta a estas aplicaciones sin sustituirlas: sus datos y ajustes se quedan en ellas.",
+  b_installe: "Instalada", b_absent: "No instalada", b_script: "A elegir en los ajustes del servidor", b_pont: "La Cubierta sabe leerla", b_idee: "Aún no conectada",
+  l_pont: "«La Cubierta sabe leerla»: instálala tú mismo y luego indícala en los ajustes del servidor.", l_idee: "«Aún no conectada»: una idea, no hay nada conectado.",
+  voir_etat: "Ver el estado de las aplicaciones", erreur_generique: "La Cubierta no ha podido contactar con el servidor.", reessayer: "Reintentar", ok: "OK", fermer: "Cerrar",
   admin_seul: "Solo para administradores.", progression: "Progreso"
 },
 it: {
@@ -171,7 +171,7 @@ it: {
   ne_repond: (n, m) => `${n} non risponde (${m}).`,
   decouvrir_sous: "Le tendenze del momento, oppure cerca un titolo.", tous: "Tutto", films: "Film", series: "Serie", demander: "Richiedi", demande_ok: "Richiesto", regarder: "Guarda",
   dispo: "Disponibile", demande: "Richiesto", partiel: "Parziale", voir_plus: "Mostra altro", aucun_resultat: "Nessun risultato", aucun_resultat_d: "Prova un'altra grafia, o il titolo originale.",
-  invite_note: "Non hai effettuato l'accesso: puoi sfogliare, ma non richiedere. Apri il Pont dal suo indirizzo abituale per accedere.",
+  invite_note: "Non hai effettuato l'accesso: puoi sfogliare, ma non richiedere. Apri il Ponte dal suo indirizzo abituale per accedere.",
   demander_t: t => `Richiedi «${t}»`, demander_film: "Il server lo cerca, lo scarica e lo sistema. Compare in Jellyfin appena è pronto.",
   demander_serie: "Vengono richieste tutte le stagioni. Arrivano man mano che gli episodi sono disponibili.", annuler: "Annulla", demande_envoyee: t => `Richiesta inviata: ${t}`,
   compte_non_lie: "Il tuo account non esiste ancora in Seerr. Apri Seerr una volta con il tuo nome utente, poi riprova.",
@@ -186,15 +186,15 @@ it: {
   etat_sous: "Ogni app, in diretta", ouvrir_origine: "Apri l'interfaccia originale", repond: ms => `risponde in ${ms} ms`, ne_repond_pas: "non risponde", non_sondee: "non monitorata qui",
   r_video: "Film e serie", r_demandes: "Richieste", r_films: "Film", r_series: "Serie", "r_musique-auto": "Musica (artisti seguiti)", r_musique: "Musica",
   r_sites: "Siti di ricerca", r_telechargement: "Download", r_livres: "Libri", r_metube: "Video di YouTube da conservare", r_youtube: "YouTube senza pubblicità", "r_livres-auto": "Libri (autori seguiti)", tourne: "attivo", demarre: "in avvio…", etat_coulisses: "Dietro le quinte (amministratore)",
-  reglages_sous: "Come appare il Pont su questo dispositivo, e a cosa è collegato.", affichage: "Aspetto",
+  reglages_sous: "Come appare il Ponte su questo dispositivo, e a cosa è collegato.", affichage: "Aspetto",
   affichage_d: "L'interfaccia unificata riunisce tutto in un solo posto. Quella classica apre la home di sempre, con una scheda per app. La scelta vale solo per questo dispositivo.",
   interface: "Interfaccia", unifiee: "Unificata", classique: "Classica", langue: "Lingua", theme: "Tema", auto: "Auto", clair: "Chiaro", sombre: "Scuro",
   defaut_serveur: "Scelta predefinita del server", defaut_serveur_d: "Vale per i dispositivi che non hanno fatto una scelta propria. Si cambia nelle impostazioni del server.",
   modifier_serveur: "Apri le impostazioni del server", demo_classique: "Nella demo la home classica non è disponibile. Sul tuo server, questo pulsante la apre.",
-  apps: "App collegate", apps_d: "Il Pont si collega a queste app senza sostituirle: i loro dati e le loro impostazioni restano dove sono.",
-  b_installe: "Presente", b_absent: "Non installata", b_script: "Selezionabile nelle impostazioni del server", b_pont: "Il Pont sa leggerla", b_idee: "Non ancora collegata",
-  l_pont: "«Il Pont sa leggerla»: installala tu, poi indicala nelle impostazioni del server.", l_idee: "«Non ancora collegata»: un'idea, niente è collegato.",
-  voir_etat: "Vedi lo stato delle app", erreur_generique: "Il Pont non è riuscito a raggiungere il server.", reessayer: "Riprova", ok: "OK", fermer: "Chiudi",
+  apps: "App collegate", apps_d: "Il Ponte si collega a queste app senza sostituirle: i loro dati e le loro impostazioni restano dove sono.",
+  b_installe: "Presente", b_absent: "Non installata", b_script: "Selezionabile nelle impostazioni del server", b_pont: "Il Ponte sa leggerla", b_idee: "Non ancora collegata",
+  l_pont: "«Il Ponte sa leggerla»: installala tu, poi indicala nelle impostazioni del server.", l_idee: "«Non ancora collegata»: un'idea, niente è collegato.",
+  voir_etat: "Vedi lo stato delle app", erreur_generique: "Il Ponte non è riuscito a raggiungere il server.", reessayer: "Riprova", ok: "OK", fermer: "Chiudi",
   admin_seul: "Solo per gli amministratori.", progression: "Avanzamento"
 },
 "pt-BR": {
@@ -209,7 +209,7 @@ it: {
   ne_repond: (n, m) => `${n} não responde (${m}).`,
   decouvrir_sous: "O que está em alta, ou busque um título.", tous: "Tudo", films: "Filmes", series: "Séries", demander: "Pedir", demande_ok: "Pedido", regarder: "Assistir",
   dispo: "Disponível", demande: "Pedido", partiel: "Parcial", voir_plus: "Ver mais", aucun_resultat: "Nenhum resultado", aucun_resultat_d: "Tente outra grafia, ou o título original.",
-  invite_note: "Você não entrou: pode navegar, mas não pedir. Abra o Pont pelo endereço de sempre para entrar.",
+  invite_note: "Você não entrou: pode navegar, mas não pedir. Abra o Convés pelo endereço de sempre para entrar.",
   demander_t: t => `Pedir “${t}”`, demander_film: "O servidor procura, baixa e organiza. Ele aparece no Jellyfin assim que estiver pronto.",
   demander_serie: "Todas as temporadas são pedidas. Elas chegam conforme os episódios ficam disponíveis.", annuler: "Cancelar", demande_envoyee: t => `Pedido enviado: ${t}`,
   compte_non_lie: "Sua conta ainda não existe no Seerr. Abra o Seerr uma vez com o seu usuário e tente de novo.",
@@ -224,15 +224,15 @@ it: {
   etat_sous: "Cada aplicativo, ao vivo", ouvrir_origine: "Abrir a interface original", repond: ms => `responde em ${ms} ms`, ne_repond_pas: "não responde", non_sondee: "não monitorado aqui",
   r_video: "Filmes e séries", r_demandes: "Pedidos", r_films: "Filmes", r_series: "Séries", "r_musique-auto": "Música (artistas seguidos)", r_musique: "Música",
   r_sites: "Sites de busca", r_telechargement: "Downloads", r_livres: "Livros", r_metube: "Vídeos do YouTube para guardar", r_youtube: "YouTube sem anúncios", "r_livres-auto": "Livros (autores seguidos)", tourne: "rodando", demarre: "iniciando…", etat_coulisses: "Bastidores (administrador)",
-  reglages_sous: "Como o Pont aparece neste aparelho, e ao que ele se conecta.", affichage: "Exibição",
+  reglages_sous: "Como o Convés aparece neste aparelho, e ao que ele se conecta.", affichage: "Exibição",
   affichage_d: "A interface unificada reúne tudo num só lugar. A clássica abre o início de sempre, com um cartão por aplicativo. Essa escolha vale só para este aparelho.",
   interface: "Interface", unifiee: "Unificada", classique: "Clássica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Escuro",
   defaut_serveur: "Padrão do servidor", defaut_serveur_d: "Vale para os aparelhos que não fizeram a própria escolha. Muda-se nos ajustes do servidor.",
   modifier_serveur: "Abrir os ajustes do servidor", demo_classique: "Na demonstração, o início clássico não está disponível. No seu servidor, este botão o abre.",
-  apps: "Aplicativos conectados", apps_d: "O Pont se conecta a esses aplicativos sem substituí-los: os dados e ajustes deles ficam onde estão.",
-  b_installe: "Instalado", b_absent: "Não instalado", b_script: "À escolha nos ajustes do servidor", b_pont: "O Pont sabe lê-lo", b_idee: "Ainda não conectado",
-  l_pont: "“O Pont sabe lê-lo”: instale você mesmo e depois indique-o nos ajustes do servidor.", l_idee: "“Ainda não conectado”: uma ideia, nada está ligado.",
-  voir_etat: "Ver o estado dos aplicativos", erreur_generique: "O Pont não conseguiu falar com o servidor.", reessayer: "Tentar de novo", ok: "OK", fermer: "Fechar",
+  apps: "Aplicativos conectados", apps_d: "O Convés se conecta a esses aplicativos sem substituí-los: os dados e ajustes deles ficam onde estão.",
+  b_installe: "Instalado", b_absent: "Não instalado", b_script: "À escolha nos ajustes do servidor", b_pont: "O Convés sabe lê-lo", b_idee: "Ainda não conectado",
+  l_pont: "“O Convés sabe lê-lo”: instale você mesmo e depois indique-o nos ajustes do servidor.", l_idee: "“Ainda não conectado”: uma ideia, nada está ligado.",
+  voir_etat: "Ver o estado dos aplicativos", erreur_generique: "O Convés não conseguiu falar com o servidor.", reessayer: "Tentar de novo", ok: "OK", fermer: "Fechar",
   admin_seul: "Só para administradores.", progression: "Progresso"
 }
 };
@@ -358,7 +358,7 @@ en: { nav_aide: "Help", nav_admin: "Administration", chercher_court: "Search",
   m_youtube: "Ad-free YouTube: Invidious", m_youtube_d: "In a YouTube link, replace www.youtube.com with the Invidious address. Apps: Clipious (Android), Yattee (iPhone). Address:",
   m_opds: "Books: OPDS e-reader", m_opds_d: "KOReader, Moon+ Reader… add this catalogue, with your Calibre-Web account:",
   m_kobo: "Books: Kobo", m_kobo_d: "In Calibre-Web: Admin › Configuration › enable Kobo sync, then copy the profile address into Kobo eReader.conf.",
-  b_ecran: "Le Pont as an app", b_ecran_d: "On a phone, browser menu › “Add to Home screen”: Le Pont opens full screen.",
+  b_ecran: "The Deck as an app", b_ecran_d: "On a phone, browser menu › “Add to Home screen”: The Deck opens full screen.",
   b_etat: "An app isn't responding?", b_etat_d: n => `“More” menu, then “${n}”: green, it responds; red, it is down. Often, a minute of patience is enough.`,
   b_vpn: "VPN", b_vpn_d: "Downloads go through the VPN, which hides the home address. If it drops, they pause on their own.",
   b_maj: "Updates", b_maj_d: "Automatic on Sundays around 4 am: a short outage is possible.",
@@ -389,7 +389,7 @@ de: { nav_aide: "Hilfe", nav_admin: "Verwaltung", chercher_court: "Suchen",
   m_youtube: "YouTube ohne Werbung: Invidious", m_youtube_d: "In einem YouTube-Link www.youtube.com durch die Invidious-Adresse ersetzen. Apps: Clipious (Android), Yattee (iPhone). Adresse:",
   m_opds: "Bücher: OPDS-Reader", m_opds_d: "KOReader, Moon+ Reader… diesen Katalog mit Ihrem Calibre-Web-Konto hinzufügen:",
   m_kobo: "Bücher: Kobo", m_kobo_d: "In Calibre-Web: Admin › Konfiguration › Kobo-Sync aktivieren, dann die Profiladresse in Kobo eReader.conf kopieren.",
-  b_ecran: "Le Pont als App", b_ecran_d: "Am Telefon, Browsermenü › „Zum Startbildschirm hinzufügen“: Le Pont öffnet sich im Vollbild.",
+  b_ecran: "Das Deck als App", b_ecran_d: "Am Telefon, Browsermenü › „Zum Startbildschirm hinzufügen“: Das Deck öffnet sich im Vollbild.",
   b_etat: "Eine App antwortet nicht?", b_etat_d: n => `Menü „Mehr“, dann „${n}“: grün, sie antwortet; rot, sie ist ausgefallen. Oft genügt eine Minute Geduld.`,
   b_vpn: "VPN", b_vpn_d: "Downloads laufen über das VPN, das die Adresse des Hauses verbirgt. Fällt es aus, pausieren sie von selbst.",
   b_maj: "Updates", b_maj_d: "Automatisch sonntags gegen 4 Uhr: eine kurze Unterbrechung ist möglich.",
@@ -420,7 +420,7 @@ es: { nav_aide: "Ayuda", nav_admin: "Administración", chercher_court: "Buscar",
   m_youtube: "YouTube sin anuncios: Invidious", m_youtube_d: "En un enlace de YouTube, cambie www.youtube.com por la dirección de Invidious. Apps: Clipious (Android), Yattee (iPhone). Dirección:",
   m_opds: "Libros: lector OPDS", m_opds_d: "KOReader, Moon+ Reader… añada este catálogo con su cuenta de Calibre-Web:",
   m_kobo: "Libros: Kobo", m_kobo_d: "En Calibre-Web: Admin › Configuración › activar la sincronización Kobo y copiar la dirección del perfil en Kobo eReader.conf.",
-  b_ecran: "Le Pont como una app", b_ecran_d: "En el teléfono, menú del navegador › «Añadir a pantalla de inicio»: Le Pont se abre a pantalla completa.",
+  b_ecran: "La Cubierta como una app", b_ecran_d: "En el teléfono, menú del navegador › «Añadir a pantalla de inicio»: La Cubierta se abre a pantalla completa.",
   b_etat: "¿Una app no responde?", b_etat_d: n => `Menú «Más» y luego «${n}»: verde, responde; rojo, está caída. A menudo basta con esperar un minuto.`,
   b_vpn: "VPN", b_vpn_d: "Las descargas pasan por la VPN, que oculta la dirección de la casa. Si se corta, se pausan solas.",
   b_maj: "Actualizaciones", b_maj_d: "Automáticas los domingos hacia las 4 de la mañana: puede haber un corte breve.",
@@ -451,7 +451,7 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
   m_youtube: "YouTube senza pubblicità: Invidious", m_youtube_d: "In un link di YouTube, sostituite www.youtube.com con l'indirizzo di Invidious. App: Clipious (Android), Yattee (iPhone). Indirizzo:",
   m_opds: "Libri: lettore OPDS", m_opds_d: "KOReader, Moon+ Reader… aggiungete questo catalogo con il vostro account Calibre-Web:",
   m_kobo: "Libri: Kobo", m_kobo_d: "In Calibre-Web: Admin › Configurazione › attivare la sincronizzazione Kobo, poi copiare l'indirizzo del profilo in Kobo eReader.conf.",
-  b_ecran: "Le Pont come un'app", b_ecran_d: "Sul telefono, menu del browser › «Aggiungi a schermata Home»: Le Pont si apre a schermo intero.",
+  b_ecran: "Il Ponte come un'app", b_ecran_d: "Sul telefono, menu del browser › «Aggiungi a schermata Home»: il Ponte si apre a schermo intero.",
   b_etat: "Un'app non risponde?", b_etat_d: n => `Menu «Altro», poi «${n}»: verde, risponde; rosso, è guasta. Spesso basta un minuto di pazienza.`,
   b_vpn: "VPN", b_vpn_d: "I download passano dalla VPN, che nasconde l'indirizzo di casa. Se cade, si mettono in pausa da soli.",
   b_maj: "Aggiornamenti", b_maj_d: "Automatici la domenica verso le 4 del mattino: è possibile una breve interruzione.",
@@ -482,7 +482,7 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
   m_youtube: "YouTube sem anúncios: Invidious", m_youtube_d: "Num link do YouTube, troque www.youtube.com pelo endereço do Invidious. Apps: Clipious (Android), Yattee (iPhone). Endereço:",
   m_opds: "Livros: leitor OPDS", m_opds_d: "KOReader, Moon+ Reader… adicione este catálogo com sua conta do Calibre-Web:",
   m_kobo: "Livros: Kobo", m_kobo_d: "No Calibre-Web: Admin › Configuração › ativar a sincronização Kobo e copiar o endereço do perfil em Kobo eReader.conf.",
-  b_ecran: "Le Pont como um app", b_ecran_d: "No celular, menu do navegador › “Adicionar à tela inicial”: o Le Pont abre em tela cheia.",
+  b_ecran: "O Convés como um app", b_ecran_d: "No celular, menu do navegador › “Adicionar à tela inicial”: o Convés abre em tela cheia.",
   b_etat: "Um app não responde?", b_etat_d: n => `Menu “Mais” e depois “${n}”: verde, responde; vermelho, está fora do ar. Muitas vezes, basta esperar um minuto.`,
   b_vpn: "VPN", b_vpn_d: "Os downloads passam pela VPN, que esconde o endereço da casa. Se ela cair, eles pausam sozinhos.",
   b_maj: "Atualizações", b_maj_d: "Automáticas aos domingos por volta das 4 da manhã: pode haver uma breve interrupção.",
@@ -535,6 +535,9 @@ const LANGUES = [["fr", "FR", "Français"], ["en", "EN", "English"], ["de", "DE"
 const langueNavigateur = () => { const n = (navigator.language || "fr").toLowerCase(); return n.startsWith("pt") ? "pt-BR" : (LANGUES.find(([k]) => n.startsWith(k)) || ["en"])[0]; };
 const loc = o => o ? (o[lang] ?? (lang === "fr" ? undefined : o.en) ?? o.fr) : "";
 let lang = "fr";
+// Nom du Pont dans chaque langue : le « pont » d'un navire (deck), pas la passerelle (bridge), qui est l'accueil classique
+const NOM_PONT = { fr: "Le Pont", en: "The Deck", de: "Das Deck", es: "La Cubierta", it: "Il Ponte", "pt-BR": "O Convés" };
+const nomPont = () => NOM_PONT[lang] || NOM_PONT.fr;
 const t = (k, ...a) => { const v = (TXT[lang] || TXT.fr)[k] ?? (lang === "fr" ? undefined : TXT.en[k]) ?? TXT.fr[k] ?? k; return typeof v === "function" ? v(...a) : v; };
 
 /* ───────── petits outils ───────── */
@@ -651,7 +654,7 @@ function coque() {
   const logo = me.logo ? h("img", { src: me.logo, alt: "" }) : mark();
   if (me.invite) {
     const haut = h("header", { class: "haut invite" },
-      h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, "Le Pont"))),
+      h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, nomPont()))),
       h("nav", { class: "onglets", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r))),
       h("div", { class: "invite-coin" }, h("span", { class: "puce lanterne" }, t("mode_invite")),
         h("a", { class: "btn petit discret", href: DEMO ? "#/accueil" : "/invite/sortir", onclick: DEMO ? e => { e.preventDefault(); toast(t("se_connecter")); } : null }, ico("login"), h("span", {}, t("se_connecter")))));
@@ -659,7 +662,7 @@ function coque() {
     return;
   }
   const haut = h("header", { class: "haut" },
-    h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, "Le Pont"))),
+    h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, nomPont()))),
     h("nav", { class: "onglets", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r))),
     h("form", { class: "recherche", role: "search", onsubmit: e => { e.preventDefault(); const q = $("#q").value.trim(); location.hash = "#/decouvrir" + (q ? "?q=" + encodeURIComponent(q) : ""); } },
       ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: matchMedia("(max-width: 640px)").matches ? t("chercher_court") : t("chercher"), autocomplete: "off", enterkeyhint: "search" })),
@@ -703,7 +706,7 @@ async function naviguer() {
   if (me.invite && !ROUTES_INVITE.includes(route)) { route = "accueil"; q = ""; }
   const vue = VUES[route] || VUES.accueil;
   marquerNav(VUES[route] ? route : "accueil");
-  const titre = me.navire || "Le Pont";
+  const titre = me.navire || nomPont();
   document.title = route !== "accueil" && TITRES[route] ? `${t(TITRES[route])} · ${titre}` : titre;
   const conteneur = $("#vue"); conteneur.replaceChildren(); window.scrollTo(0, 0);
   conteneur.classList.toggle("avec-heros", route === "accueil" || !VUES[route]);

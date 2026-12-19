@@ -57,8 +57,8 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo" width="780"><br>
-  <sub>🧭 Le Pont: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; os álbuns tocam e os livros abrem aqui também, e convidados entram sem senha, sem que nada fique guardado</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="O Convés: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo" width="780"><br>
+  <sub>🧭 O Convés: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; os álbuns tocam e os livros abrem aqui também, e convidados entram sem senha, sem que nada fique guardado</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Experimentar a demo online</b></a><br>
   <sub><i>Demo: dados fictícios, sem servidor, para imitar ao máximo uma instalação real. Os filmes são obras livres (domínio público ou licença livre) tocadas do YouTube, com cartazes e retratos de época do Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); na sua casa, eles vêm da sua própria biblioteca.</i></sub>
 </p>
@@ -76,7 +76,7 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 
 ## 🌍 Idioma
 
-O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **primeira pergunta do assistente** passa as predefinições para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. **Le Pont**, a página inicial da família, fala português, assim como o manual da tripulação; a página inicial clássica (cartões) e a de ajustes estão em inglês; as mensagens do script continuam em francês.
+O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **primeira pergunta do assistente** passa as predefinições para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. **O Convés**, a página inicial da família, fala português, assim como o manual da tripulação; a página inicial clássica (cartões) e a de ajustes estão em inglês; as mensagens do script continuam em francês.
 
 ## 🧭 O que é preciso
 

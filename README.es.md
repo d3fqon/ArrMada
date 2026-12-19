@@ -57,8 +57,8 @@
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-es.png" alt="Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo" width="780"><br>
-  <sub>🧭 Le Pont: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los álbumes suenan y los libros se abren también aquí, y los invitados entran sin contraseña, sin que se guarde nada</sub><br><br>
+  <img src="ArrMada_Documentation_images/le-pont-es.png" alt="La Cubierta: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo" width="780"><br>
+  <sub>🧭 La Cubierta: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los álbumes suenan y los libros se abren también aquí, y los invitados entran sin contraseña, sin que se guarde nada</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Probar la demo en línea</b></a><br>
   <sub><i>Demo: datos ficticios, sin servidor, para imitar lo más posible una instalación real. Las películas son obras libres (dominio público o licencia libre) reproducidas desde YouTube, con carteles y retratos de época de Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); en su casa vienen de su propia biblioteca.</i></sub>
 </p>
@@ -76,7 +76,7 @@
 
 ## 🌍 Idioma
 
-ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **primera pregunta del asistente** pasa los ajustes predefinidos al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. **Le Pont**, la página de inicio de la familia, habla español, igual que el manual de la tripulación; la página de inicio clásica (tarjetas) y la de ajustes están en inglés; los mensajes del script siguen en francés.
+ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **primera pregunta del asistente** pasa los ajustes predefinidos al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. **La Cubierta**, la página de inicio de la familia, habla español, igual que el manual de la tripulación; la página de inicio clásica (tarjetas) y la de ajustes están en inglés; los mensajes del script siguen en francés.
 
 ## 🧭 Qué hace falta
 
