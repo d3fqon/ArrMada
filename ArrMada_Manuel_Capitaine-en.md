@@ -611,7 +611,7 @@ appareils bloquer   192.168.1.60
 
 ### 4.3 Download quality and language
 
-**Movies and shows**: in **French** and in **720p** by default, a good compromise between quality and space. Never 4K nor a version filmed in the cinema. Settings page, *Movies and shows* section.
+**Movies and shows**: in **French**, in a quality that follows the **disk size** (storage policy, 4.5): DVD quality under 500 GB, 720p under 2 TB, up to 1080p beyond. On a small disk, lighter files keep **many more movies**; on a big one, the picture is nicer. Never 4K nor a version filmed in the cinema. Settings page, *Movies and shows* section.
 
 **A big file is better than no movie at all**: when no version exists in the chosen quality (common for documentaries and arthouse films), 1080p is taken **as a last resort**. If the chosen quality comes out later, the file is replaced once by that lighter version: the disk gets its space back, and nobody waited to see the movie. The 1080p entries are ranked at the very bottom of the « ArrMada VF » profile, below the 720p.
 
@@ -619,7 +619,7 @@ Table: Download quality and language settings
 
 | Variable | Default | Effect |
 |---|---|---|
-| `QUALITY_ALLOW_1080P` | `false` | `false`: 720p (~1.5 to 4 GB per movie). `true`: up to 1080p (~4 to 10 GB). `sd`: DVD quality (~1 GB). `auto`: 1080p if the disk is at least 1 TB |
+| `QUALITY_ALLOW_1080P` | `auto` | `auto`: by storage policy (DVD under 500 GB, 720p under 2 TB, 1080p beyond). `false`: 720p (~1.5 to 4 GB per movie). `true`: up to 1080p (~4 to 10 GB). `sd`: DVD quality (~1 GB) |
 | `QUALITE_SECOURS_1080P` | `true` | 1080p as a last resort when the chosen quality (720p or DVD) cannot be found, replaced later if it comes out. `false`: wait for the chosen quality, even if nothing is ever downloaded |
 | `PREFER_HEVC` | `true` | Prefers HEVC files: 40 % lighter at equal quality, played by all recent devices |
 | `VF_ONLY` | `true` | French versions only (French-from-France preferred); never original with French subtitles |
@@ -645,8 +645,9 @@ Table: Automatic movie settings (blockbusters)
 | Variable | Default | Effect |
 |---|---|---|
 | `BLOCKBUSTERS_ENABLED` | `true` | Automatic addition of the big hits |
-| `BLOCKBUSTERS_MIN_VOTES` | `3000` | Minimum number of votes (higher = only the very big hits) |
-| `BLOCKBUSTERS_MIN_RATING` | `6.5` | Minimum rating out of 10 |
+| `BLOCKBUSTERS_MIN_VOTES` | by policy | Minimum number of votes (higher = only the very big hits): 5000 on a small disk, 1000 on a very big one (4.5) |
+| `BLOCKBUSTERS_MIN_RATING` | by policy | Minimum rating out of 10: from 7 on a small disk to 5.5 on a very big one |
+| `BLOCKBUSTERS_IMDB_POPULAR` | by policy | Adds the « IMDb Popular » list (100 movies, unfiltered): only from 3.5 TB |
 
 **Hit shows**, on the other hand, are **prepared but not switched on**: a show quickly weighs 10 to 40 GB, much more than a movie. Once ticked (Settings page, *Movies and shows* section), every morning the server looks at the shows aired in the last two weeks (according to TVmaze, a public site) and keeps only the **new** shows (started less than 3 years ago: not the 37 seasons of The Simpsons), **widely watched and well rated**. Only the **first season** is searched for: if the family gets hooked, they request the rest in Seerr.
 
@@ -747,15 +748,40 @@ Every two hours, the server makes room, in this order:
 
 Automatic shows have their own clean-up (4.4). Very well-rated movies get the **classique** tag in Radarr: those are **never** deleted. You can put it by hand on a movie you want to keep. Thresholds and delays: Settings page, *Disk clean-up* section, or the script's `CLEANUP_*` variables. The home page's **Help** page recalls the rules in force.
 
+**Clean-up on from the start, more or less firm.** The automatic clean-up is on from installation. Its **intensity** (setting *Clean-up intensity*) follows the storage policy: **firm** on a small disk, where room must turn over to let new titles in, **gentle** on a big one, where things are kept. It gives their default values to the section's advanced settings; a setting changed by hand wins. At the top of the section, a box recalls the intensity in force.
+
+Table: Clean-up intensities
+
+| Intensity | Unwatched movies go after | Turkeys: rating under | … after | Deletions at most per pass | Never a movie younger than |
+|---|---|---|---|---|---|
+| Firm | 60 days | 6/10 | 14 days | 10 | 21 days |
+| Normal | 90 days | 5.5/10 | 21 days | 5 | 30 days |
+| Gentle | 240 days | 5/10 | 45 days | 3 | 60 days |
+
 **Each clean-up is an option**, switched on or off on the Settings page (*Disk clean-up* section): the clean-up when the disk fills up, deleting never-watched movies, deleting turkeys. The clean-up only goes through Radarr, Sonarr and Lidarr: it deletes **only what they manage**, never a file put alongside, never a read-only NAS collection.
 
 **Everything on the NAS** (4.11): « full » no longer means « NAS full », because the NAS also keeps the family's photos and documents. The clean-up compares what ArrMada's media take up with the **space granted** to ArrMada on the NAS (setting *Space granted to ArrMada on the NAS*). With no space granted (0), it deletes nothing to make room; the two other clean-ups follow their own settings.
 
 > **See before deleting**: Settings page, **🗄️ Disks** tab, **🧹 Disk clean-up** section: at the top, **🔍 Preview** button; the rules are just below. The clean-up does a dry run and shows the list of movies that would go, the space gained for each and in total, and how full the disk is against the thresholds. **Run the clean-up** does it for real, after confirmation (« Delete 12 movies, about 85 GB? »), even in trial mode. Automatic clean-ups that delete something show there too. **Trial mode** (same section) makes every automatic run a dry run: the list shows at the top of the section, nothing is deleted.
 
+#### Storage policy: everything follows the disk size
+
+The script measures the media disks and picks a **storage policy** (**🗄️ Disks** tab, **🥧 Disk quotas** section, setting *Storage policy*, on *Automatic* by default). It sets in one go the download quality (4.3), popular movies (4.4), the clean-up threshold and intensity, and the quotas below. The idea: on a small disk, lighter files and **fewer but better-rated** popular movies, to keep as wide a choice of movies as possible; on a big one, a nice picture and many more titles. Another policy can be forced, and any setting changed by hand wins (« reset to default » hands it back to the policy).
+
+Table: Storage policies by disk size
+
+| Policy | Disks | Quality | Popular movies (votes, rating) | Clean-up (threshold, intensity) |
+|---|---|---|---|---|
+| Thrifty | under 2 TB | DVD under 500 GB, otherwise 720p | 5000 votes, 7/10 | 85%, firm |
+| Normal | 2 to 4 TB | up to 1080p | 3000 votes, 6.5/10 | 85%, normal |
+| Generous | 4 to 8 TB | up to 1080p | 2000 votes, 6/10, + IMDb Popular | 88%, gentle |
+| Archive | 8 TB and more | up to 1080p | 1000 votes, 5.5/10, + IMDb Popular | 90%, gentle |
+
+Thresholds are in « shop » TB: a disk sold as 4 TB shows a bit less (~3.9 TB) once formatted, and does count as 4 TB. A box at the top of the section shows the measured size, the recommended policy, what it sets, and the table of the four policies.
+
 #### Disk quotas for movies, TV shows, music and books
 
-Each kind of media has **its own disk quota**, set in the **🗄️ Disks** tab, **🥧 Disk quotas** section. By default, in % of the media disk, so it adapts by itself to any disk size:
+Each kind of media has **its own disk quota**, set in the **🗄️ Disks** tab, **🥧 Disk quotas** section, with a **slider** per kind. The four sliders are **linked**: raising one takes room from the three others, in proportion, without changing the total; the number field beside it allows precision, with the GB equivalent. A bar shows the split, and **↺ Recommended values** puts everything back as the policy recommends. By default, in % of the media disk, so it adapts by itself to any disk size:
 
 Table: Default disk quotas
 
@@ -766,7 +792,7 @@ Table: Default disk quotas
 | 🎵 Music | 13% | 65 GB | 260 GB |
 | 📖 Books | 2% | 10 GB | 40 GB |
 
-TV shows get as much as movies, since a complete show quickly weighs 40 to 60 GB; music has room for ~200 FLAC albums (300 to 400 MB each) on 500 GB. The total is 85%, the clean-up threshold: the rest is a margin for downloads in progress and free works. Shares can also be set in GB (advanced setting *unit of the shares*).
+TV shows get as much as movies, since a complete show quickly weighs 40 to 60 GB; music has room for ~200 FLAC albums (300 to 400 MB each) on 500 GB. The total is 85%, the clean-up threshold: the rest is a margin for downloads in progress and free works. On a very small disk, music and books keep a minimum (60 GB and 10 GB: 24% and 4% of a 250 GB disk); on a very big one, they are capped (1.5 TB and 150 GB) and movies and TV shows take the rest: 40% each on 16 TB with the Archive policy. Quotas can also be set in GB (advanced setting *unit of the quotas*): each quota is then set on its own, without a slider.
 
 Quotas are **soft**: nothing is ever blocked. A kind may go over its quota while the disk has room. They are used at two moments:
 
