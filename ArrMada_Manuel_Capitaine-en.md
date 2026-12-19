@@ -96,7 +96,7 @@ Table: ArrMada's crew
 | The flag of convenience | Gluetun (VPN) | Your address never shows |
 | The ship's drum | Navidrome | Sets the beat: music and radio |
 | The ship's library | Calibre-Web | Books, online or on an e-reader |
-| The loading dock | Samba (« Livres » and « Bibliothèque » folders) | Drop books from a computer, and pick from the ship's own |
+| The loading dock | Samba (« Livres », « Bibliothèque » and « Musique » folders) | Drop books from a computer, and pick from the ship's own books and music |
 | The interpreter | Bazarr | French subtitles, deaf and hard-of-hearing first |
 | The supercargo | cross-seed, autobrr | Look after the ratio on private trackers (4.13) |
 | The spyglass | Invidious | YouTube without ads or tracking |
@@ -1059,9 +1059,9 @@ Table: Extra disk commands (root)
 | `arrmada-stockage oublier NAME` | Forget a disk that will not come back (its files stay on it) |
 | `arrmada-stockage initialiser /dev/sdX` | **Erase** an internal disk that holds data, then add it (confirmation to type) |
 
-#### The « Livres » and « Bibliothèque » network folders
+#### The « Livres », « Bibliothèque » and « Musique » network folders
 
-Into the **Livres** network folder, you drag books from any computer: they join the library on their own (crew manual, 7). **Bibliothèque** shows every book on board, by genre then author, read-only. Sign-in: `admin` and the shared password. Nothing else on the server is shared; `PARTAGE_LIVRES=false` (Settings, Family) stops both.
+Into the **Livres** network folder, you drag books from any computer: they join the library on their own (crew manual, 7). **Bibliothèque** shows every book on board, by genre then author, read-only. Sign-in: `admin` and the shared password. **Musique** shows all the music on board, read-only, with a separate account: `famille`, password `famille` (Windows refuses guests; this account can change nothing and see nothing else). The **ArrMada-Musique** file for VLC uses it, on the **📲 Install on this device** page (Help on the classic home page and in Le Pont), which also offers shortcut, apps and radios for each device. Nothing else on the server is shared; `PARTAGE_LIVRES=false` (Settings, Family) stops the first two, `PARTAGE_MUSIQUE=false` the third.
 
 #### The NAS collection, read-only
 
@@ -1746,7 +1746,7 @@ This manual's technical terms, in everyday words.
 - **Script**: a list of instructions run one after the other. Here, a single script installs and updates the whole ship.
 - **SDH**: subtitles « for the deaf and hard of hearing »: the dialogue, but also sounds, music and who is speaking (« [door slams] »).
 - **SFTP**: file sharing through SSH, encrypted; one of the three languages ArrMada speaks with a NAS, with SMB and NFS.
-- **SMB / Samba**: Windows file sharing, understood by Macs and NAS; « Livres » and « Bibliothèque » are SMB shares, served by Samba.
+- **SMB / Samba**: Windows file sharing, understood by Macs and NAS; « Livres », « Bibliothèque » and « Musique » are SMB shares, served by Samba.
 - **SSD**: a fast, silent disk with no moving parts: ideal for the system; movies prefer a big disk.
 - **SSH**: a way to drive the server remotely by typing commands, from another computer.
 - **SSO** (*Single Sign-On*): one user name and one password for every service.

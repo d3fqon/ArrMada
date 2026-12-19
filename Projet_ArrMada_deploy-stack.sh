@@ -92,7 +92,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "CATALOGUE_LIBRE_GO", "type": "entier", "label": "Place pour les œuvres libres", "min": 5, "max": 5000, "unite": "Go", "aide": "Le catalogue s'arrête à cette taille, et toujours avant que le disque ne se remplisse (jamais au point de déclencher le ménage).", "si": [{"CATALOGUE_LIBRE": ["true"]}], "expert": true},
   {"cle": "DEMO_MODE", "type": "bool", "label": "Petit échantillon d'œuvres libres tout de suite (démo, ~1,7 Go)", "aide": "Posé dès l'installation, pour visiter le navire sans attendre les œuvres libres de la nuit (rubrique ci-dessus). Désactiver les retire (eux seuls). ⚖️ Hors œuvres libres, ArrMada ne fournit aucune œuvre : vous seul choisissez ce qui entre à bord, et télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal, même avec un VPN.", "expert": true}
  ]},
- {"groupe": "Famille", "icone": "🏠", "resume": "comptes de chacun, interface (Le Pont), page de connexion, météo, Invidious, dossiers « Livres » et « Bibliothèque »", "options": [
+ {"groupe": "Famille", "icone": "🏠", "resume": "comptes de chacun, interface (Le Pont), page de connexion, météo, Invidious, dossiers « Livres », « Bibliothèque » et « Musique »", "options": [
   {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Comptes personnels (Jellyfin et Navidrome)", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "« Nom:type » séparés par des espaces (adulte, ado ou enfant). Ajouter un nom crée un compte ; en retirer un ne supprime rien."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
@@ -106,6 +106,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis. En interface unifiée, elle ramène au Pont (et n'apparaît pas sur Le Pont lui-même)."},
   {"cle": "INVIDIOUS_INSCRIPTIONS", "type": "bool", "label": "Inscriptions ouvertes sur Invidious (YouTube sans pub)", "aide": "Chacun peut s'y créer un compte pour ses abonnements. À décocher une fois les comptes de la famille créés."},
   {"cle": "PARTAGE_LIVRES", "type": "bool", "label": "Dossiers réseau « Livres » (déposer des livres) et « Bibliothèque » (les lire)", "aide": "Depuis un ordinateur : \\\\machine.local\\Livres (Windows) ou smb://machine.local/Livres (Mac, Linux), identifiant admin et le même mot de passe. Tout livre glissé dedans arrive seul dans la Bibliothèque de bord. « Bibliothèque », à la même adresse : tous les livres par genre puis auteur, en lecture seule."},
+  {"cle": "PARTAGE_MUSIQUE", "type": "bool", "label": "Dossier réseau « Musique » (lecture seule, pour VLC)", "aide": "Toute la musique du navire, depuis un ordinateur : \\\\machine.local\\Musique (Windows) ou smb://machine.local/Musique (Mac, Linux), identifiant famille, mot de passe famille. Lecture seule : rien ne peut y être effacé. La page « Installer sur cet appareil » (Aide) donne la liste à ouvrir dans VLC."},
   {"cle": "WEATHER_CITY", "type": "texte", "label": "Ville de la météo (accueil)", "motif": "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{0,40}$", "exemple": "Toulouse", "aide": "Vide = pas de météo."},
   {"cle": "HOMER_LOGO", "type": "choix", "label": "Logo de l'accueil", "choix": [["anime", "🏴‍☠️ Le pavillon flotte au vent (conseillé)"], ["fixe", "Logo fixe : la cassette et les tibias"], ["anime-svg", "Le pavillon flotte, version vectorielle : plus net en grand, mais gourmand (à éviter sur un vieux PC ou une télé)"]], "aide": "Le logo en haut à gauche de l'accueil. L'icône de l'onglet et des applis reste le logo fixe."}
  ]},
@@ -291,7 +292,7 @@ REGLAGES_JSON
 REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
 {
  "groupes": {
-  "Famille": {"groupe": "Family", "resume": "everyone's accounts, interface (The Bridge), sign-in page, weather, Invidious, « Livres » and « Bibliothèque » folders"},
+  "Famille": {"groupe": "Family", "resume": "everyone's accounts, interface (The Bridge), sign-in page, weather, Invidious, « Livres », « Bibliothèque » and « Musique » folders"},
   "Films et séries": {"groupe": "Movies and TV shows", "resume": "automatic downloads, quality, French audio"},
   "Musique": {"groupe": "Music", "resume": "followed artists, quality, discoveries"},
   "Livres": {"groupe": "Books", "resume": "authors followed in Bindery"},
@@ -326,6 +327,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too. With the unified interface it leads to Le Pont (and is not shown on Le Pont itself)."},
   "INVIDIOUS_INSCRIPTIONS": {"label": "Open sign-ups on Invidious (YouTube without ads)", "aide": "Anyone can create an account there for their subscriptions. Untick once the family accounts exist."},
   "PARTAGE_LIVRES": {"label": "Network folders « Livres » (drop books in) and « Bibliothèque » (read them)", "aide": "From a computer: \\\\machine.local\\Livres (Windows) or smb://machine.local/Livres (Mac, Linux), user admin and the same password. Any book dropped in arrives in the ship's library on its own. « Bibliothèque », at the same address: every book by genre then author, read-only."},
+  "PARTAGE_MUSIQUE": {"label": "Network folder « Musique » (read-only, for VLC)", "aide": "All the ship's music, from a computer: \\\\machine.local\\Musique (Windows) or smb://machine.local/Musique (Mac, Linux), user famille, password famille. Read-only: nothing can be deleted there. The « Install on this device » page (Help) gives the playlist to open in VLC."},
   "WEATHER_CITY": {"label": "Weather city (home page)", "aide": "Empty = no weather."},
   "HOMER_LOGO": {"label": "Home page logo", "aide": "The logo at the top left of the home page. The tab and app icon stays the still logo.", "choix": {"anime": "🏴‍☠️ The flag waves in the wind (recommended)", "fixe": "Still logo: the cassette and crossbones", "anime-svg": "The flag waves, vector version: sharper when large, but CPU-hungry (avoid on an old PC or a TV)"}},
   "AUTO_DOWNLOAD": {"label": "Automatic downloads", "aide": "Popular movies of the moment, discographies of followed artists and books by followed authors. Off: only what is requested in Seerr arrives."},
@@ -711,6 +713,10 @@ MEDIA_ROOT="/srv/media"                 # films/séries/musique/livres/downloads
 #   Tailscale. À la même adresse, « Bibliothèque » (lecture seule) : tous les livres rangés par genre puis par auteur
 #   (dossier livres-par-genre). false = partages arrêtés (Samba reste installé, éteint).
 PARTAGE_LIVRES="${PARTAGE_LIVRES:-true}"
+# Dossier réseau « Musique » (Samba, lecture seule) : \\<machine>.local\Musique, identifiant famille, mot de passe famille
+#   (simple, comme les comptes Navidrome : réservé au réseau local et à Tailscale, rien ne peut y être effacé). Pour lire
+#   toute la musique dans VLC sans passer par Navidrome (page « Installer sur cet appareil » de l'Aide).
+PARTAGE_MUSIQUE="${PARTAGE_MUSIQUE:-true}"
 # Bibliothèque déjà rangée sur un NAS (Synology, TrueNAS, Freebox, partage Windows…) : chaque dossier renseigné est
 #   monté en LECTURE SEULE (le script ne peut rien y écrire ni supprimer, le ménage automatique non plus) et ajouté :
 #     NAS_FILMS   -> bibliothèque Films de Jellyfin      (monté sur ${MEDIA_ROOT}/nas/films)
@@ -7951,7 +7957,8 @@ else
 fi
 
 # ── Dossier réseau « Livres » (Samba) = dossier import-livres de CWA, au nom de l'UID « abc » des conteneurs
-if [[ "$PARTAGE_LIVRES" == true ]] && command -v smbd >/dev/null; then
+APPAREIL_MUSIQUE=false   # dossier réseau Musique en place (page « Installer sur cet appareil »)
+if [[ "$PARTAGE_LIVRES" == true || "$PARTAGE_MUSIQUE" == true ]] && command -v smbd >/dev/null; then
   # Compte Unix sans connexion ni dossier personnel, au même UID qu'abc : CWA peut supprimer ce qu'il a importé.
   _smb_u=$(getent passwd "$CT_UID" | cut -d: -f1) || _smb_u=""   # getent : code 2 si personne n'a cet UID
   if [[ -z "$_smb_u" ]]; then
@@ -7983,6 +7990,9 @@ if [[ "$PARTAGE_LIVRES" == true ]] && command -v smbd >/dev/null; then
    log file = /var/log/samba/log.%m
    max log size = 1000
    logging = file
+EOF
+)
+  if [[ "$PARTAGE_LIVRES" == true ]]; then _smb_neuf+=$'\n'$(cat <<EOF
 
 [Livres]
    comment = Livres à déposer : ils arrivent seuls dans la Bibliothèque de bord (Calibre-Web)
@@ -8004,14 +8014,34 @@ if [[ "$PARTAGE_LIVRES" == true ]] && command -v smbd >/dev/null; then
    read only = yes
    force user = ${_smb_u}
 EOF
+); fi
+  if [[ "$PARTAGE_MUSIQUE" == true ]]; then
+    # Compte « famille » (lecture seule) : un compte Unix sans connexion, connu de Samba seulement
+    id arrmada-famille >/dev/null 2>&1 || useradd -r -M -d /nonexistent -s /usr/sbin/nologin -c "ArrMada - dossier reseau Musique" arrmada-famille 2>/dev/null
+    _smb_neuf+=$'\n'$(cat <<EOF
+
+[Musique]
+   comment = Toute la musique du navire (lecture seule)
+   path = ${MEDIA_ROOT}/musique
+   valid users = ${_smb_u} arrmada-famille
+   read only = yes
+   force user = ${_smb_u}
+   veto files = /._*/.DS_Store/Thumbs.db/desktop.ini/
+EOF
 )
+  fi
   printf '%s = admin\n' "$_smb_u" > /etc/samba/arrmada-utilisateurs.map   # identifiant « admin », comme partout
+  [[ "$PARTAGE_MUSIQUE" == true ]] && printf 'arrmada-famille = famille\n' >> /etc/samba/arrmada-utilisateurs.map
   _smb_change=0
   [[ "$(cat /etc/samba/smb.conf 2>/dev/null)" == "$_smb_neuf" ]] || { printf '%s\n' "$_smb_neuf" > /etc/samba/smb.conf; _smb_change=1; }
   testparm -s /etc/samba/smb.conf >/dev/null 2>&1 || warn "Dossier réseau Livres : configuration Samba refusée (testparm -s)."
   # Mot de passe = mot de passe d'administration (resynchronisé à chaque passage : suit ses changements)
   printf '%s\n%s\n' "$AUTHENTIK_BOOTSTRAP_PASSWORD" "$AUTHENTIK_BOOTSTRAP_PASSWORD" | smbpasswd -s -a "$_smb_u" >/dev/null 2>&1 \
     || warn "Dossier réseau Livres : mot de passe Samba non posé (smbpasswd -a ${_smb_u})."
+  if [[ "$PARTAGE_MUSIQUE" == true ]]; then
+    printf 'famille\nfamille\n' | smbpasswd -s -a arrmada-famille >/dev/null 2>&1 && APPAREIL_MUSIQUE=true \
+      || warn "Dossier réseau Musique : compte famille non posé (smbpasswd -a arrmada-famille)."
+  elif id arrmada-famille >/dev/null 2>&1; then smbpasswd -x arrmada-famille >/dev/null 2>&1 || true; fi
   systemctl disable --now nmbd >/dev/null 2>&1 || true   # NetBIOS inutile (adresse .local par Avahi, wsdd2 pour Windows)
   systemctl enable smbd >/dev/null 2>&1 || true
   if (( _smb_change )) || ! systemctl is-active --quiet smbd; then
@@ -8027,9 +8057,10 @@ EOF
   <service><type>_smb._tcp</type><port>445</port></service>
 </service-group>
 EOF
-  log "Dossiers réseau « Livres » (dépôt) et « Bibliothèque » (lecture seule) : \\\\\\\\${NODE_NAME}.local\\Livres (Windows) ou smb://${NODE_NAME}.local/Livres (Mac, Linux), identifiant admin."
-elif [[ "$PARTAGE_LIVRES" == true ]]; then
-  warn "Dossier réseau « Livres » : Samba absent (installation ratée plus haut) — relancer le script."
+  [[ "$PARTAGE_LIVRES" == true ]] && log "Dossiers réseau « Livres » (dépôt) et « Bibliothèque » (lecture seule) : \\\\\\\\${NODE_NAME}.local\\Livres (Windows) ou smb://${NODE_NAME}.local/Livres (Mac, Linux), identifiant admin."
+  [[ "$APPAREIL_MUSIQUE" == true ]] && log "Dossier réseau « Musique » (lecture seule) : \\\\\\\\${NODE_NAME}.local\\Musique (Windows) ou smb://${NODE_NAME}.local/Musique, identifiant famille, mot de passe famille."
+elif [[ "$PARTAGE_LIVRES" == true || "$PARTAGE_MUSIQUE" == true ]]; then
+  warn "Dossiers réseau « Livres » / « Musique » : Samba absent (installation ratée plus haut) — relancer le script."
 else
   systemctl disable --now smbd wsdd2 >/dev/null 2>&1 || true
   rm -f /etc/avahi/services/arrmada-smb.service
@@ -8805,6 +8836,10 @@ ${AIDE_TV}
   - name: "Applis mobiles et liseuses"
     icon: "fas fa-mobile-alt"
     items:
+      - name: "📲 Installer sur cet appareil"
+        icon: "fas fa-download"
+        subtitle: "Raccourci sur le bureau ou l'écran d'accueil, applis Jellyfin et musique réglées en deux gestes, radios et toute la musique dans VLC"
+        url: "assets/appareil.html"
       - name: "Films et séries : Jellyfin"
         icon: "fas fa-play-circle"
         subtitle: "Appli « Jellyfin » (Android, Android TV, Fire TV) ou Swiftfin (iPhone, Apple TV). Le serveur apparaît souvent tout seul (« serveurs trouvés ») ; sinon, taper simplement ${NODE_IP}"
@@ -8871,6 +8906,291 @@ if [[ -n "$_aide_sans" ]]; then
        END{ flush() }' "${BASE_DIR}/homer/aide.yml" > "${BASE_DIR}/homer/aide.yml.tmp" \
     && mv -f "${BASE_DIR}/homer/aide.yml.tmp" "${BASE_DIR}/homer/aide.yml"
 fi
+
+# Page « Installer sur cet appareil » (accueil classique, assets/appareil.html ; liens depuis l'Aide et le Pont) :
+# raccourci vers l'accueil, applis Jellyfin et musique, liste des radios et de toute la musique pour VLC, QR code. La
+# page fabrique les fichiers à télécharger elle-même ; appareil.json lui donne les adresses du navire. À la maison,
+# adresses de secours (IP:port) : elles marchent dans les applis même sans le DNS du navire.
+cat > "${BASE_DIR}/homer/appareil.html" <<'APPAREIL_EOF'
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArrMada</title>
+<link rel="icon" href="icons/favicon.ico">
+<style>
+:root{--fond:#f4f6f9;--carte:#fff;--texte:#1d2430;--doux:#5b6575;--ligne:#dde2ea;--accent:#1f6feb;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--fond:#14181f;--carte:#1d232c;--texte:#e6e9ee;--doux:#9aa4b2;--ligne:#2c3440;--accent:#5b9dff;--code:#262e39}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;flex:1}
+header select,#os{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--ligne);background:var(--carte);color:var(--texte)}
+.sous{color:var(--doux);margin:6px 0 16px}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:16px 18px;margin:14px 0}
+.carte h2{font-size:18px;margin:0 0 8px}
+.carte p{margin:6px 0}
+ol,ul{margin:6px 0;padding-left:22px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.btn{display:inline-block;padding:9px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;text-decoration:none;font:inherit;font-weight:600;cursor:pointer}
+.btn.discret{background:transparent;color:var(--accent)}
+.info{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:8px 0}
+.info b{font-weight:600;color:var(--doux)}
+code{background:var(--code);padding:3px 7px;border-radius:6px;word-break:break-all;font-size:14px}
+.petit{font-size:14px;color:var(--doux)}
+.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qr img{width:150px;height:150px;background:#fff;padding:6px;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:10px;opacity:0;transition:opacity .2s}
+.toast.vu{opacity:.95}
+</style></head><body>
+<main id="m"><p>…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+// Généré par le script d'ArrMada (page « Installer sur cet appareil ») : raccourci, applis Jellyfin et musique, VLC.
+// Données du navire : appareil.json (adresses, radios, dossier réseau Musique). Rien n'est envoyé nulle part.
+const T = {
+ fr: {titre: "📲 Installer sur cet appareil", sous: "Un raccourci vers le navire, et les bonnes applis, réglées en deux gestes.", appareil: "Cet appareil",
+  os: {windows: "PC Windows", mac: "Mac", linux: "PC Linux", android: "Android (téléphone, tablette)", ios: "iPhone, iPad"},
+  r_t: "📌 Raccourci vers ArrMada", r_dl: "Télécharger le raccourci", r_bureau: "Puis glisser le fichier téléchargé sur le bureau : un double-clic ouvre l'accueil.",
+  r_fenetre: "Avec Chrome ou Edge, pour l'ouvrir dans sa propre fenêtre comme une appli : menu ⋮ → « Caster, enregistrer et partager » → « Créer un raccourci », cocher « Ouvrir dans une fenêtre ».",
+  r_android: ["Menu ⋮ du navigateur (en haut à droite ; Samsung Internet : ≡ en bas)", "« Ajouter à l'écran d'accueil »", "Valider : l'icône ArrMada apparaît sur l'écran d'accueil."],
+  r_ios: ["Dans Safari, bouton Partager (carré avec une flèche)", "« Sur l'écran d'accueil »", "« Ajouter » : ArrMada s'ouvre ensuite en plein écran, comme une appli."],
+  j_t: "🎬 Films et séries : appli Jellyfin", j_ouvrir: "Ouvrir ou installer Jellyfin", j_tv: "Sur la télé (Android TV, Google TV, Fire TV) : appli « Jellyfin for Android TV ».", j_tv_btn: "Jellyfin pour la télé",
+  j_serveur: "Au premier lancement, le serveur apparaît tout seul (« serveurs trouvés »). Sinon, coller cette adresse :",
+  j_qc: "Se connecter sans taper son mot de passe : « Quick Connect » dans l'appli affiche un code ; le taper dans Jellyfin déjà ouvert ici (menu du profil → Quick Connect). Le profil partagé de la famille, lui, n'a pas de mot de passe.",
+  j_pc: "Sur un ordinateur, le navigateur suffit (raccourci ci-dessus). Appli de bureau, facultative : Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
+  n_t: "🎵 Musique : appli compatible Navidrome", n_apps: "Applis conseillées (compatibles « Subsonic ») :", n_saisir: "Dans l'appli, ajouter un serveur avec :",
+  n_serveur: "Serveur", n_ident: "Identifiant", n_mdp: "Mot de passe", n_ident_def: "votre prénom, en minuscules (ex. profil1)", n_mdp_simple: "le même que l'identifiant",
+  n_mdp_cap: "celui donné par le capitaine", n_radios: "Les radios sont dans l'appli, rubrique « Radios » (Internet radio).",
+  n_gratuit: "gratuite", n_payant: "payante, la plus complète",
+  v_t: "🎧 VLC : radios et toute la musique", v_intro: "Sans passer par Navidrome : VLC lit directement les radios et le dossier de musique du navire.", v_vlc: "Installer VLC (gratuit)",
+  v_radios: "📻 Les radios (liste pour VLC)", v_radios_d: "Double-cliquer sur le fichier téléchargé : VLC s'ouvre avec toutes les radios.",
+  v_musique: "🎵 Toute la musique (liste pour VLC)", v_win1: "La première fois seulement : ouvrir ce dossier dans l'Explorateur de fichiers (coller l'adresse dans la barre du haut), identifiant",
+  v_win2: "mot de passe", v_win3: "cocher « Mémoriser mes informations ». Ensuite, la liste s'ouvre directement dans VLC (le premier chargement peut prendre un moment).",
+  v_mac: "VLC demande l'identifiant et le mot de passe à la première ouverture :", v_dossier: "Dossier réseau", v_mobile: "Les radios marchent aussi dans VLC pour téléphone : ouvrir le fichier téléchargé avec VLC.",
+  q_t: "📱 Sur un téléphone ou une tablette", q_d: "Scanner ce code avec l'appareil photo : cette page s'ouvre, avec ce qu'il faut pour lui.",
+  copier: "copier", copie: "Copié", fichier: "Fichier téléchargé"},
+ en: {titre: "📲 Install on this device", sous: "A shortcut to the ship, and the right apps, set up in two steps.", appareil: "This device",
+  os: {windows: "Windows PC", mac: "Mac", linux: "Linux PC", android: "Android (phone, tablet)", ios: "iPhone, iPad"},
+  r_t: "📌 Shortcut to ArrMada", r_dl: "Download the shortcut", r_bureau: "Then drag the downloaded file onto the desktop: a double-click opens the home page.",
+  r_fenetre: "With Chrome or Edge, to open it in its own window like an app: menu ⋮ → « Cast, save and share » → « Create shortcut », tick « Open as window ».",
+  r_android: ["Browser menu ⋮ (top right; Samsung Internet: ≡ at the bottom)", "« Add to Home screen »", "Confirm: the ArrMada icon appears on the home screen."],
+  r_ios: ["In Safari, Share button (square with an arrow)", "« Add to Home Screen »", "« Add »: ArrMada then opens full screen, like an app."],
+  j_t: "🎬 Movies and shows: Jellyfin app", j_ouvrir: "Open or install Jellyfin", j_tv: "On the TV (Android TV, Google TV, Fire TV): « Jellyfin for Android TV » app.", j_tv_btn: "Jellyfin for the TV",
+  j_serveur: "On first launch, the server shows up on its own (« servers found »). Otherwise, paste this address:",
+  j_qc: "Sign in without typing your password: « Quick Connect » in the app shows a code; type it in Jellyfin already open here (profile menu → Quick Connect). The family's shared profile has no password.",
+  j_pc: "On a computer, the browser is enough (shortcut above). Optional desktop app: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
+  n_t: "🎵 Music: Navidrome-compatible app", n_apps: "Recommended apps (« Subsonic » compatible):", n_saisir: "In the app, add a server with:",
+  n_serveur: "Server", n_ident: "Username", n_mdp: "Password", n_ident_def: "your first name, lowercase (e.g. profil1)", n_mdp_simple: "same as the username",
+  n_mdp_cap: "the one given by the captain", n_radios: "Radios are in the app, « Radios » (Internet radio) section.",
+  n_gratuit: "free", n_payant: "paid, the most complete",
+  v_t: "🎧 VLC: radios and all the music", v_intro: "Without Navidrome: VLC plays the ship's radios and music folder directly.", v_vlc: "Install VLC (free)",
+  v_radios: "📻 The radios (VLC playlist)", v_radios_d: "Double-click the downloaded file: VLC opens with all the radios.",
+  v_musique: "🎵 All the music (VLC playlist)", v_win1: "First time only: open this folder in File Explorer (paste the address in the top bar), username",
+  v_win2: "password", v_win3: "tick « Remember my credentials ». After that, the playlist opens straight in VLC (the first load can take a while).",
+  v_mac: "VLC asks for the username and password the first time:", v_dossier: "Network folder", v_mobile: "The radios also work in VLC for phones: open the downloaded file with VLC.",
+  q_t: "📱 On a phone or tablet", q_d: "Scan this code with the camera: this page opens, with what that device needs.",
+  copier: "copy", copie: "Copied", fichier: "File downloaded"},
+ de: {titre: "📲 Auf diesem Gerät einrichten", sous: "Eine Verknüpfung zum Schiff und die richtigen Apps, in zwei Schritten eingerichtet.", appareil: "Dieses Gerät",
+  os: {windows: "Windows-PC", mac: "Mac", linux: "Linux-PC", android: "Android (Handy, Tablet)", ios: "iPhone, iPad"},
+  r_t: "📌 Verknüpfung zu ArrMada", r_dl: "Verknüpfung herunterladen", r_bureau: "Dann die heruntergeladene Datei auf den Desktop ziehen: Doppelklick öffnet die Startseite.",
+  r_fenetre: "Mit Chrome oder Edge, um sie wie eine App im eigenen Fenster zu öffnen: Menü ⋮ → „Streamen, speichern und teilen“ → „Verknüpfung erstellen“, „Als Fenster öffnen“ ankreuzen.",
+  r_android: ["Browsermenü ⋮ (oben rechts; Samsung Internet: ≡ unten)", "„Zum Startbildschirm hinzufügen“", "Bestätigen: das ArrMada-Symbol erscheint auf dem Startbildschirm."],
+  r_ios: ["In Safari: Teilen-Taste (Quadrat mit Pfeil)", "„Zum Home-Bildschirm“", "„Hinzufügen“: ArrMada öffnet sich dann im Vollbild, wie eine App."],
+  j_t: "🎬 Filme und Serien: Jellyfin-App", j_ouvrir: "Jellyfin öffnen oder installieren", j_tv: "Auf dem Fernseher (Android TV, Google TV, Fire TV): App „Jellyfin for Android TV“.", j_tv_btn: "Jellyfin für den Fernseher",
+  j_serveur: "Beim ersten Start erscheint der Server von selbst („gefundene Server“). Sonst diese Adresse einfügen:",
+  j_qc: "Anmelden ohne Passwort: „Quick Connect“ in der App zeigt einen Code; ihn im hier geöffneten Jellyfin eingeben (Profilmenü → Quick Connect). Das gemeinsame Familienprofil hat kein Passwort.",
+  j_pc: "Am Computer genügt der Browser (Verknüpfung oben). Optionale Desktop-App: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
+  n_t: "🎵 Musik: Navidrome-kompatible App", n_apps: "Empfohlene Apps („Subsonic“-kompatibel):", n_saisir: "In der App einen Server hinzufügen mit:",
+  n_serveur: "Server", n_ident: "Benutzername", n_mdp: "Passwort", n_ident_def: "Ihr Vorname, kleingeschrieben (z. B. profil1)", n_mdp_simple: "wie der Benutzername",
+  n_mdp_cap: "das vom Kapitän erhaltene", n_radios: "Die Radiosender sind in der App unter „Radios“ (Internetradio).",
+  n_gratuit: "kostenlos", n_payant: "kostenpflichtig, die umfassendste",
+  v_t: "🎧 VLC: Radios und die ganze Musik", v_intro: "Ohne Navidrome: VLC spielt die Radios und den Musikordner des Schiffs direkt ab.", v_vlc: "VLC installieren (kostenlos)",
+  v_radios: "📻 Die Radios (Wiedergabeliste für VLC)", v_radios_d: "Doppelklick auf die heruntergeladene Datei: VLC öffnet sich mit allen Radios.",
+  v_musique: "🎵 Die ganze Musik (Wiedergabeliste für VLC)", v_win1: "Nur beim ersten Mal: diesen Ordner im Datei-Explorer öffnen (Adresse oben einfügen), Benutzername",
+  v_win2: "Passwort", v_win3: "„Anmeldedaten speichern“ ankreuzen. Danach öffnet sich die Liste direkt in VLC (das erste Laden kann etwas dauern).",
+  v_mac: "VLC fragt beim ersten Öffnen nach Benutzername und Passwort:", v_dossier: "Netzwerkordner", v_mobile: "Die Radios funktionieren auch in VLC fürs Handy: die heruntergeladene Datei mit VLC öffnen.",
+  q_t: "📱 Auf einem Handy oder Tablet", q_d: "Diesen Code mit der Kamera scannen: diese Seite öffnet sich, mit dem Passenden für das Gerät.",
+  copier: "kopieren", copie: "Kopiert", fichier: "Datei heruntergeladen"},
+ es: {titre: "📲 Instalar en este dispositivo", sous: "Un acceso directo al barco y las apps adecuadas, configuradas en dos pasos.", appareil: "Este dispositivo",
+  os: {windows: "PC Windows", mac: "Mac", linux: "PC Linux", android: "Android (móvil, tableta)", ios: "iPhone, iPad"},
+  r_t: "📌 Acceso directo a ArrMada", r_dl: "Descargar el acceso directo", r_bureau: "Luego arrastrar el archivo descargado al escritorio: un doble clic abre el inicio.",
+  r_fenetre: "Con Chrome o Edge, para abrirlo en su propia ventana como una app: menú ⋮ → «Enviar, guardar y compartir» → «Crear acceso directo», marcar «Abrir como ventana».",
+  r_android: ["Menú ⋮ del navegador (arriba a la derecha; Samsung Internet: ≡ abajo)", "«Añadir a pantalla de inicio»", "Confirmar: el icono de ArrMada aparece en la pantalla de inicio."],
+  r_ios: ["En Safari, botón Compartir (cuadrado con una flecha)", "«Añadir a pantalla de inicio»", "«Añadir»: ArrMada se abre luego a pantalla completa, como una app."],
+  j_t: "🎬 Películas y series: app Jellyfin", j_ouvrir: "Abrir o instalar Jellyfin", j_tv: "En la tele (Android TV, Google TV, Fire TV): app «Jellyfin for Android TV».", j_tv_btn: "Jellyfin para la tele",
+  j_serveur: "Al abrirla por primera vez, el servidor aparece solo («servidores encontrados»). Si no, pegar esta dirección:",
+  j_qc: "Entrar sin escribir la contraseña: «Quick Connect» en la app muestra un código; escribirlo en Jellyfin ya abierto aquí (menú del perfil → Quick Connect). El perfil compartido de la familia no tiene contraseña.",
+  j_pc: "En un ordenador basta el navegador (acceso directo arriba). App de escritorio opcional: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
+  n_t: "🎵 Música: app compatible con Navidrome", n_apps: "Apps recomendadas (compatibles «Subsonic»):", n_saisir: "En la app, añadir un servidor con:",
+  n_serveur: "Servidor", n_ident: "Usuario", n_mdp: "Contraseña", n_ident_def: "tu nombre, en minúsculas (p. ej. profil1)", n_mdp_simple: "la misma que el usuario",
+  n_mdp_cap: "la que dio el capitán", n_radios: "Las radios están en la app, sección «Radios» (radio por Internet).",
+  n_gratuit: "gratis", n_payant: "de pago, la más completa",
+  v_t: "🎧 VLC: radios y toda la música", v_intro: "Sin Navidrome: VLC reproduce directamente las radios y la carpeta de música del barco.", v_vlc: "Instalar VLC (gratis)",
+  v_radios: "📻 Las radios (lista para VLC)", v_radios_d: "Doble clic en el archivo descargado: VLC se abre con todas las radios.",
+  v_musique: "🎵 Toda la música (lista para VLC)", v_win1: "Solo la primera vez: abrir esta carpeta en el Explorador de archivos (pegar la dirección arriba), usuario",
+  v_win2: "contraseña", v_win3: "marcar «Recordar mis credenciales». Después, la lista se abre directamente en VLC (la primera carga puede tardar).",
+  v_mac: "VLC pide el usuario y la contraseña la primera vez:", v_dossier: "Carpeta de red", v_mobile: "Las radios también funcionan en VLC para móvil: abrir el archivo descargado con VLC.",
+  q_t: "📱 En un móvil o tableta", q_d: "Escanear este código con la cámara: se abre esta página, con lo necesario para ese dispositivo.",
+  copier: "copiar", copie: "Copiado", fichier: "Archivo descargado"},
+ it: {titre: "📲 Installa su questo dispositivo", sous: "Un collegamento alla nave e le app giuste, configurate in due passi.", appareil: "Questo dispositivo",
+  os: {windows: "PC Windows", mac: "Mac", linux: "PC Linux", android: "Android (telefono, tablet)", ios: "iPhone, iPad"},
+  r_t: "📌 Collegamento ad ArrMada", r_dl: "Scarica il collegamento", r_bureau: "Poi trascina il file scaricato sul desktop: un doppio clic apre la home.",
+  r_fenetre: "Con Chrome o Edge, per aprirlo nella sua finestra come un'app: menu ⋮ → «Trasmetti, salva e condividi» → «Crea scorciatoia», spunta «Apri come finestra».",
+  r_android: ["Menu ⋮ del browser (in alto a destra; Samsung Internet: ≡ in basso)", "«Aggiungi a schermata Home»", "Conferma: l'icona di ArrMada compare nella schermata Home."],
+  r_ios: ["In Safari, pulsante Condividi (quadrato con freccia)", "«Aggiungi alla schermata Home»", "«Aggiungi»: ArrMada si apre poi a schermo intero, come un'app."],
+  j_t: "🎬 Film e serie: app Jellyfin", j_ouvrir: "Apri o installa Jellyfin", j_tv: "Sulla TV (Android TV, Google TV, Fire TV): app «Jellyfin for Android TV».", j_tv_btn: "Jellyfin per la TV",
+  j_serveur: "Al primo avvio il server compare da solo («server trovati»). Altrimenti incolla questo indirizzo:",
+  j_qc: "Accedere senza digitare la password: «Quick Connect» nell'app mostra un codice; digitarlo in Jellyfin già aperto qui (menu del profilo → Quick Connect). Il profilo condiviso della famiglia non ha password.",
+  j_pc: "Su un computer basta il browser (collegamento sopra). App desktop facoltativa: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
+  n_t: "🎵 Musica: app compatibile con Navidrome", n_apps: "App consigliate (compatibili «Subsonic»):", n_saisir: "Nell'app, aggiungi un server con:",
+  n_serveur: "Server", n_ident: "Nome utente", n_mdp: "Password", n_ident_def: "il tuo nome, in minuscolo (es. profil1)", n_mdp_simple: "uguale al nome utente",
+  n_mdp_cap: "quella data dal capitano", n_radios: "Le radio sono nell'app, sezione «Radio» (radio Internet).",
+  n_gratuit: "gratuita", n_payant: "a pagamento, la più completa",
+  v_t: "🎧 VLC: radio e tutta la musica", v_intro: "Senza Navidrome: VLC riproduce direttamente le radio e la cartella musica della nave.", v_vlc: "Installa VLC (gratis)",
+  v_radios: "📻 Le radio (playlist per VLC)", v_radios_d: "Doppio clic sul file scaricato: VLC si apre con tutte le radio.",
+  v_musique: "🎵 Tutta la musica (playlist per VLC)", v_win1: "Solo la prima volta: apri questa cartella in Esplora file (incolla l'indirizzo in alto), nome utente",
+  v_win2: "password", v_win3: "spunta «Memorizza credenziali». Poi la playlist si apre direttamente in VLC (il primo caricamento può richiedere un po').",
+  v_mac: "VLC chiede nome utente e password alla prima apertura:", v_dossier: "Cartella di rete", v_mobile: "Le radio funzionano anche in VLC per telefono: apri il file scaricato con VLC.",
+  q_t: "📱 Su un telefono o tablet", q_d: "Inquadra questo codice con la fotocamera: si apre questa pagina, con il necessario per quel dispositivo.",
+  copier: "copia", copie: "Copiato", fichier: "File scaricato"},
+ "pt-BR": {titre: "📲 Instalar neste aparelho", sous: "Um atalho para o navio e os apps certos, configurados em dois passos.", appareil: "Este aparelho",
+  os: {windows: "PC Windows", mac: "Mac", linux: "PC Linux", android: "Android (celular, tablet)", ios: "iPhone, iPad"},
+  r_t: "📌 Atalho para o ArrMada", r_dl: "Baixar o atalho", r_bureau: "Depois arraste o arquivo baixado para a área de trabalho: um clique duplo abre o início.",
+  r_fenetre: "No Chrome ou Edge, para abrir em janela própria como um app: menu ⋮ → «Transmitir, salvar e compartilhar» → «Criar atalho», marcar «Abrir como janela».",
+  r_android: ["Menu ⋮ do navegador (no alto à direita; Samsung Internet: ≡ embaixo)", "«Adicionar à tela inicial»", "Confirmar: o ícone do ArrMada aparece na tela inicial."],
+  r_ios: ["No Safari, botão Compartilhar (quadrado com seta)", "«Adicionar à Tela de Início»", "«Adicionar»: o ArrMada abre depois em tela cheia, como um app."],
+  j_t: "🎬 Filmes e séries: app Jellyfin", j_ouvrir: "Abrir ou instalar o Jellyfin", j_tv: "Na TV (Android TV, Google TV, Fire TV): app «Jellyfin for Android TV».", j_tv_btn: "Jellyfin para a TV",
+  j_serveur: "Na primeira abertura, o servidor aparece sozinho («servidores encontrados»). Senão, cole este endereço:",
+  j_qc: "Entrar sem digitar a senha: «Quick Connect» no app mostra um código; digite-o no Jellyfin já aberto aqui (menu do perfil → Quick Connect). O perfil compartilhado da família não tem senha.",
+  j_pc: "No computador, o navegador basta (atalho acima). App de computador opcional: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
+  n_t: "🎵 Música: app compatível com o Navidrome", n_apps: "Apps recomendados (compatíveis com «Subsonic»):", n_saisir: "No app, adicione um servidor com:",
+  n_serveur: "Servidor", n_ident: "Usuário", n_mdp: "Senha", n_ident_def: "seu nome, em minúsculas (ex.: profil1)", n_mdp_simple: "a mesma do usuário",
+  n_mdp_cap: "a que o capitão deu", n_radios: "As rádios estão no app, seção «Rádios» (rádio pela Internet).",
+  n_gratuit: "grátis", n_payant: "pago, o mais completo",
+  v_t: "🎧 VLC: rádios e toda a música", v_intro: "Sem o Navidrome: o VLC toca direto as rádios e a pasta de música do navio.", v_vlc: "Instalar o VLC (grátis)",
+  v_radios: "📻 As rádios (lista para o VLC)", v_radios_d: "Clique duas vezes no arquivo baixado: o VLC abre com todas as rádios.",
+  v_musique: "🎵 Toda a música (lista para o VLC)", v_win1: "Só na primeira vez: abra esta pasta no Explorador de Arquivos (cole o endereço na barra de cima), usuário",
+  v_win2: "senha", v_win3: "marque «Lembrar minhas credenciais». Depois, a lista abre direto no VLC (o primeiro carregamento pode demorar).",
+  v_mac: "O VLC pede o usuário e a senha na primeira vez:", v_dossier: "Pasta de rede", v_mobile: "As rádios também funcionam no VLC do celular: abra o arquivo baixado com o VLC.",
+  q_t: "📱 Num celular ou tablet", q_d: "Aponte a câmera para este código: esta página abre, com o necessário para esse aparelho.",
+  copier: "copiar", copie: "Copiado", fichier: "Arquivo baixado"}
+};
+const LANGUES = [["fr", "Français"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"], ["pt-BR", "Português (Brasil)"]];
+const PLAY = id => "https://play.google.com/store/apps/details?id=" + id, APPLE = id => "https://apps.apple.com/app/id" + id;
+const prm = new URLSearchParams(location.search);
+function langueDepart() {
+  const ok = l => T[l] ? l : null, c = (document.cookie.match(/(?:^|;\s*)arrmada_lang=([A-Za-z-]+)/) || [])[1];
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  return ok(prm.get("lang")) || ok(c) || (nav.startsWith("pt") ? "pt-BR" : ok(nav.slice(0, 2))) || "fr";
+}
+function osDepart() {
+  const u = navigator.userAgent;
+  if (/Android/i.test(u)) return "android";
+  if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return "ios";
+  if (/Windows/i.test(u)) return "windows";
+  if (/Macintosh|Mac OS X/i.test(u)) return "mac";
+  return "linux";
+}
+let L = langueDepart(), OS = osDepart(), D = {};
+const t = k => (T[L] && T[L][k]) || T.fr[k];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function toast(m) { const e = document.getElementById("toast"); e.textContent = m; e.classList.add("vu"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("vu"), 1800); }
+// Copie : navigator.clipboard n'existe qu'en HTTPS ; à la maison (HTTP), zone de texte + execCommand
+function copier(v) {
+  if (window.isSecureContext && navigator.clipboard) { navigator.clipboard.writeText(v).then(() => toast(t("copie")), () => toast(v)); return; }
+  const z = document.createElement("textarea"); z.value = v; z.setAttribute("readonly", ""); z.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(z); z.select(); z.setSelectionRange(0, v.length); let ok = false;
+  try { ok = document.execCommand("copy"); } catch (_) {}
+  z.remove(); toast(ok ? t("copie") : v);
+}
+function telecharger(nom, texte, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texte], {type})); a.download = nom;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast(t("fichier") + " : " + nom);
+}
+const ligne = (lib, val, copiable = true) => `<b>${esc(lib)}</b><code>${esc(val)}</code>${copiable ? `<button class="btn discret" data-copie="${esc(val)}">${esc(t("copier"))}</button>` : "<span></span>"}`;
+const accueil = () => location.origin + "/";
+const xml = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+// Fichiers fabriqués ici, avec l'adresse par laquelle cette page a été ouverte (nom ou adresse IP)
+const RACCOURCI = {
+  windows: () => ["ArrMada.url", `[InternetShortcut]\r\nURL=${accueil()}\r\nIconFile=${accueil()}assets/icons/favicon.ico\r\nIconIndex=0\r\n`, "application/octet-stream"],
+  mac: () => ["ArrMada.webloc", `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>${xml(accueil())}</string></dict></plist>\n`, "application/octet-stream"],
+  linux: () => ["ArrMada.desktop", `[Desktop Entry]\nType=Link\nName=${D.navire || "ArrMada"}\nURL=${accueil()}\nIcon=web-browser\n`, "application/octet-stream"]
+};
+const radiosM3u = () => "#EXTM3U\n" + (D.radios || []).map(r => `#EXTINF:-1,${r.nom}\n${r.flux}`).join("\n") + "\n";
+function musiqueXspf() {
+  // Windows : chemin réseau \\machine\Musique (VLC passe par Windows, qui garde l'identifiant) ; ailleurs : smb://
+  const loc = OS === "windows" ? `file://${D.noeud}.local/Musique` : `smb://${D.smb_compte}@${D.noeud}.local/Musique`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<playlist xmlns="http://xspf.org/ns/0/" version="1">\n <title>${xml(D.navire || "ArrMada")} – Musique</title>\n <trackList>\n  <track><location>${xml(loc)}</location><title>Musique</title></track>\n </trackList>\n</playlist>\n`;
+}
+
+function rendre() {
+  document.documentElement.lang = L;
+  const bureau = ["windows", "mac", "linux"].includes(OS), nom = (prm.get("nom") || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+  const etapes = l => "<ol>" + l.map(x => `<li>${esc(x)}</li>`).join("") + "</ol>";
+  let h = `<header><h1>${esc(t("titre"))}</h1><select id="langue" aria-label="Langue / Language">${LANGUES.map(([c, n]) => `<option value="${c}"${c === L ? " selected" : ""}>${n}</option>`).join("")}</select></header>
+  <p class="sous">${esc(t("sous"))} · ${esc(t("appareil"))} : <select id="os">${Object.entries(t("os")).map(([k, n]) => `<option value="${k}"${k === OS ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></p>`;
+  // 1. Raccourci
+  h += `<section class="carte"><h2>${esc(t("r_t"))}</h2>` + (bureau
+    ? `<div class="btns"><button class="btn" id="raccourci">${esc(t("r_dl"))}</button></div><p>${esc(t("r_bureau"))}</p>${OS !== "mac" ? `<p class="petit">${esc(t("r_fenetre"))}</p>` : ""}`
+    : etapes(t(OS === "ios" ? "r_ios" : "r_android"))) + `</section>`;
+  // 2. Jellyfin
+  if (D.jellyfin) {
+    h += `<section class="carte"><h2>${esc(t("j_t"))}</h2>`;
+    if (OS === "android") h += `<div class="btns"><a class="btn" href="${PLAY("org.jellyfin.mobile")}" target="_blank" rel="noopener">${esc(t("j_ouvrir"))}</a></div>`;
+    if (OS === "ios") h += `<div class="btns"><a class="btn" href="${APPLE("1480192618")}" target="_blank" rel="noopener">Jellyfin Mobile</a><a class="btn discret" href="${APPLE("1604098728")}" target="_blank" rel="noopener">Swiftfin</a></div>`;
+    if (bureau) h += `<p>${esc(t("j_pc"))}</p><div class="btns"><a class="btn discret" href="https://jellyfin.org/downloads/clients/" target="_blank" rel="noopener">${esc(t("j_pc_btn"))}</a></div>`;
+    else h += `<p>${esc(t("j_serveur"))}</p><div class="info">${ligne(t("n_serveur"), D.jellyfin)}</div><p class="petit">${esc(t("j_qc"))}</p>`;
+    if (OS === "android" || bureau) h += `<p class="petit">${esc(t("j_tv"))} <a href="${PLAY("org.jellyfin.androidtv")}" target="_blank" rel="noopener">${esc(t("j_tv_btn"))}</a></p>`;
+    h += `</section>`;
+  }
+  // 3. Musique (Navidrome) : sur téléphone et tablette
+  if (D.navidrome && !bureau) {
+    const apps = OS === "ios"
+      ? [["SubStreamer", APPLE("1012991665"), t("n_gratuit")], ["Amperfy", APPLE("1530145038"), t("n_gratuit")]]
+      : [["Substreamer", PLAY("com.ghenry22.substream2"), t("n_gratuit")], ["Symfonium", PLAY("app.symfonik.music.player"), t("n_payant")], ["Tempo (F-Droid)", "https://f-droid.org/packages/com.cappielloantonio.notquitemy.tempo/", t("n_gratuit")]];
+    h += `<section class="carte"><h2>${esc(t("n_t"))}</h2><p>${esc(t("n_apps"))}</p><div class="btns">${apps.map(([n, u, d], i) => `<a class="btn${i ? " discret" : ""}" href="${u}" target="_blank" rel="noopener" title="${esc(d)}">${esc(n)} · ${esc(d)}</a>`).join("")}</div>
+      <p>${esc(t("n_saisir"))}</p><div class="info">${ligne(t("n_serveur"), D.navidrome)}${nom ? ligne(t("n_ident"), nom) : ligne(t("n_ident"), t("n_ident_def"), false)}${ligne(t("n_mdp"), D.mdp_simple ? (nom || t("n_mdp_simple")) : t("n_mdp_cap"), !!(D.mdp_simple && nom))}</div>
+      <p class="petit">${esc(t("n_radios"))}</p></section>`;
+  }
+  // 4. VLC : radios partout ; toute la musique sur ordinateur (dossier réseau Musique)
+  if ((D.radios || []).length || (bureau && D.musique)) {
+    h += bureau ? `<section class="carte"><h2>${esc(t("v_t"))}</h2><p>${esc(t("v_intro"))}</p>` : `<section class="carte"><h2>🎧 ${esc(t("v_radios").replace(/^\S+\s/, ""))}</h2>`;
+    if ((D.radios || []).length) h += `${bureau ? `<p><b>${esc(t("v_radios"))}</b></p>` : ""}<div class="btns"><button class="btn" id="radios">ArrMada-Radios.m3u</button></div><p class="petit">${esc(bureau ? t("v_radios_d") : t("v_mobile"))}</p>`;
+    if (bureau && D.musique) {
+      const dossier = OS === "windows" ? `\\\\${D.noeud}.local\\Musique` : `smb://${D.noeud}.local/Musique`;
+      h += `<p><b>${esc(t("v_musique"))}</b></p><div class="btns"><button class="btn" id="musique">ArrMada-Musique.xspf</button></div>
+        <div class="info">${ligne(t("v_dossier"), dossier)}${ligne(t("n_ident"), D.smb_compte)}${ligne(t("n_mdp"), D.smb_mdp)}</div>
+        <p class="petit">${OS === "windows" ? esc(`${t("v_win1")} « ${D.smb_compte} », ${t("v_win2")} « ${D.smb_mdp} » ; ${t("v_win3")}`) : esc(t("v_mac") + ` ${D.smb_compte} / ${D.smb_mdp}.`)}</p>`;
+    }
+    h += `<div class="btns"><a class="btn discret" href="${OS === "android" ? PLAY("org.videolan.vlc") : OS === "ios" ? APPLE("650377962") : "https://www.videolan.org/vlc/"}" target="_blank" rel="noopener">${esc(t("v_vlc"))}</a></div></section>`;
+  }
+  // 5. Depuis l'ordinateur : QR code pour ouvrir cette page sur le téléphone
+  if (bureau && D.qr) h += `<section class="carte qr"><img src="${esc(D.qr)}" alt=""><div><h2>${esc(t("q_t"))}</h2><p>${esc(t("q_d"))}</p></div></section>`;
+  const m = document.getElementById("m"); m.innerHTML = h;
+  m.querySelectorAll("[data-copie]").forEach(b => b.onclick = () => copier(b.dataset.copie));
+  document.getElementById("langue").onchange = e => { L = e.target.value; document.cookie = `arrmada_lang=${L}; path=/; max-age=31536000; SameSite=Lax`; rendre(); };
+  document.getElementById("os").onchange = e => { OS = e.target.value; rendre(); };
+  const b = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  b("raccourci", () => telecharger(...RACCOURCI[OS]()));
+  b("radios", () => telecharger("ArrMada-Radios.m3u", radiosM3u(), "audio/x-mpegurl"));
+  b("musique", () => telecharger("ArrMada-Musique.xspf", musiqueXspf(), "application/xspf+xml"));
+}
+fetch("appareil.json", {cache: "no-store"}).then(r => r.json()).then(d => { D = d; document.title = (d.navire || "ArrMada") + " – " + t("titre").replace(/^\S+\s/, ""); rendre(); })
+  .catch(() => { document.getElementById("m").textContent = "appareil.json ?"; });
+</script></body></html>
+APPAREIL_EOF
+if [[ "$ADRESSE_PERMISE" == true ]]; then _ap_jf="http://${NODE_IP}:${SECOURS_PORT[jellyfin]}" _ap_nd="http://${NODE_IP}:${SECOURS_PORT[navidrome]}"
+else _ap_jf="${SCHEMA}://jellyfin.${SSO_DOMAIN}" _ap_nd="${SCHEMA}://navidrome.${SSO_DOMAIN}"; fi   # serveur loué : par le nom
+printf '%s\n' "${NAVIDROME_RADIOS[@]}" | jq -R -s --arg nav "$DISPLAY_NAME" --arg noeud "$NODE_NAME" --arg jf "$_ap_jf" --arg nd "$_ap_nd" \
+  --argjson simple "$([[ "${EXPOSITION:-false}" == true ]] && echo false || echo true)" --argjson musique "$APPAREIL_MUSIQUE" \
+  '{navire: $nav, noeud: $noeud, jellyfin: $jf, navidrome: $nd, mdp_simple: $simple, musique: $musique, smb_compte: "famille", smb_mdp: "famille",
+    qr: "appareil-qr.svg", radios: [split("\n")[] | select(length > 0) | split("|") | {nom: .[0], flux: .[1]}]}' \
+  > "${BASE_DIR}/homer/appareil.json" || warn "Page « Installer sur cet appareil » : adresses non écrites."
+qrencode -t SVG -m 1 -o "${BASE_DIR}/homer/appareil-qr.svg" "${SCHEMA}://${NODE_IP}/assets/appareil.html" 2>/dev/null \
+  || rm -f "${BASE_DIR}/homer/appareil-qr.svg"
+[[ "$ADRESSE_PERMISE" == true ]] || qrencode -t SVG -m 1 -o "${BASE_DIR}/homer/appareil-qr.svg" "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/appareil.html" 2>/dev/null || true
 
 # Version anglaise de l'accueil : config, admin, aide et page Soutenir traduits par traduire-en.py (le bandeau d'état
 # l'est chaque minute par stack-status.sh). Traefik sert la version -en quand le navigateur préfère l'anglais, ou quand
@@ -8947,6 +9267,9 @@ T = {
    'In Jellyfin, « Live TV »: the free-to-air channels broadcast by the Freebox, with the program guide (Guide). TF1 and M6 are missing: Free does not share them on the home network',
  'Dans Jellyfin, rubrique « TV en direct » : les grandes chaînes gratuites, reçues par Internet, avec le programme (Guide). Liste refaite chaque matin : une chaîne absente ne répondait pas':
    'In Jellyfin, « Live TV »: the main free channels, received over the Internet, with the program guide (Guide). List rebuilt every morning: a missing channel was not answering',
+ '"📲 Installer sur cet appareil"': '"📲 Install on this device"',
+ '"Raccourci sur le bureau ou l\'écran d\'accueil, applis Jellyfin et musique réglées en deux gestes, radios et toute la musique dans VLC"':
+   '"Shortcut on the desktop or home screen, Jellyfin and music apps set up in two steps, radios and all the music in VLC"',
  '"Films et séries : Jellyfin"': '"Movies & TV: Jellyfin"', '"Musique : appli Subsonic"': '"Music: Subsonic app"',
  '"YouTube sans pub : Invidious"': '"Ad-free YouTube: Invidious"', '"Livres : liseuse OPDS"': '"Books: OPDS e-reader"',
  '"Livres : Kobo"': '"Books: Kobo"', '"Livres : déposer depuis un ordinateur"': '"Books: drop them from a computer"',

@@ -154,6 +154,7 @@ Jellyfin e Invidious no necesitan esta conexión en casa. Navidrome, Calibre-Web
 
 - Navegador: **http://jellyfin.jollyrogerNN.home** (o la tarjeta Jellyfin de la página de inicio) → pulsa en tu perfil, **deja la contraseña vacía** y pulsa **Iniciar sesión**. Marca «Recordarme»: el aparato se queda conectado.
 - Tele / móvil: aplicación **Jellyfin** (Android, Android TV, Fire TV) o **Swiftfin** (iPhone, Apple TV). El servidor suele aparecer solo en la lista de servidores encontrados: elígelo. Si no, escribe solo la dirección del servidor (`192.168.1.X`, está en la página de inicio), nada más: la aplicación encuentra el resto. Llevarse películas de viaje: capítulo 10.
+- **Lo más sencillo**: Le Pont → *Más* → *Ayuda* → **📲 Instalar en este dispositivo** (o la página de inicio clásica → *Ayuda*). La página reconoce el dispositivo y ofrece: un acceso directo a ArrMada en el escritorio o la pantalla de inicio, las aplicaciones Jellyfin y de música adecuadas con la dirección del servidor para copiar, y un código QR para escanear con el móvil.
 
 ![1. Pulsa en tu perfil (aquí «famille», en tu caso «familia», bajo la bandera de ArrMada): el modo de empleo está justo debajo.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: elegir el perfil")
 
@@ -209,6 +210,7 @@ Conviene saber:
 ![El menú Radios (aquí con emisoras francesas): un clic en una emisora para escucharla.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome: las radios")
 
 - Móvil: una aplicación «Subsonic» — Substreamer (Android, iPhone), Symfonium (Android), Amperfy (iPhone). Servidor: `http://navidrome.jollyrogerNN.home`. Usuario y contraseña: **la misma palabra**, el nombre de tu perfil en minúsculas (`perfil1`, `perfil2`…). Se puede cambiar en Navidrome (icono del perfil → *Personal*) si te importa.
+- **En un ordenador, con VLC**: la misma página (📲 *Instalar en este dispositivo*) da **ArrMada-Radios** (todas las radios de a bordo, sin pasar por Navidrome) y **ArrMada-Musique** (toda la música de la casa, por la carpeta de red **Musique**, cuenta `famille`, contraseña `famille`, solo lectura). Doble clic, y VLC suena.
 - **Cada uno su cuenta**: tus listas, tus favoritos y tus «escuchados recientemente» son tuyos. Se acabó la lista «siesta» de uno arrollada por el metal del otro (y al revés).
 - **Descubrimientos**: cada semana, tu lista «Découvertes» (descubrimientos) propone dos artistas parecidos a lo que escuchas y te gusta (el corazón ♥). Cuantos más corazones des, más acierta.
 - **Biografías y letras**: biografías de los artistas y letras que pasan durante la escucha.
