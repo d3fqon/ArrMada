@@ -153,7 +153,7 @@ Jellyfin e Invidious não precisam desse login em casa. Navidrome, Calibre-Web, 
 ## 4. Assistir a um filme ou uma série — Jellyfin
 
 - Navegador: **http://jellyfin.jollyrogerNN.home** (ou o cartão Jellyfin da página inicial) → clique no seu perfil, **deixe a senha vazia** e clique em **Entrar**. Marque «Lembrar de mim»: o aparelho continua conectado.
-- TV / celular: aplicativo **Jellyfin** (Android, Android TV, Fire TV) ou **Swiftfin** (iPhone, Apple TV). O servidor costuma aparecer sozinho na lista de servidores encontrados: escolha-o. Senão, digite só o endereço do servidor (`192.168.1.X`, está na página inicial), nada mais: o aplicativo encontra o resto. Levar filmes na viagem: capítulo 10.
+- TV / celular: aplicativo **Jellyfin** (Android, Android TV, Fire TV), **Streamyfin** (iPhone, iPad) ou **Swiftfin** (Apple TV). O servidor costuma aparecer sozinho na lista de servidores encontrados: escolha-o. Senão, digite só o endereço do servidor (`192.168.1.X`, está na página inicial), nada mais: o aplicativo encontra o resto. Levar filmes na viagem: capítulo 10.
 - **O mais simples**: Le Pont → *Mais* → *Ajuda* → **📲 Instalar neste aparelho** (ou a página inicial clássica → *Ajuda*). A página reconhece o aparelho e oferece: um atalho do ArrMada na área de trabalho ou na tela inicial, os aplicativos Jellyfin e de música certos com o endereço do servidor para copiar, e um QR code para escanear com o celular.
 
 ![1. Clique no seu perfil (aqui «famille», na sua casa «familia», sob a bandeira do ArrMada): as instruções estão logo abaixo.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: escolher o perfil")
@@ -209,7 +209,7 @@ Bom saber:
 
 ![O menu Rádios (aqui com emissoras francesas): um clique numa emissora para ouvir.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome: as rádios")
 
-- Celular: um aplicativo «Subsonic» — Substreamer (Android, iPhone), Symfonium (Android), Amperfy (iPhone). Servidor: `http://navidrome.jollyrogerNN.home`. Usuário e senha: **a mesma palavra**, o nome do seu perfil em minúsculas (`perfil1`, `perfil2`…). Dá para trocar no Navidrome (ícone do perfil → *Pessoal*) se fizer questão.
+- Celular: um aplicativo «Subsonic» — Symfonium (Android, o mais completo), Amperfy (iPhone), Substreamer (Android, iPhone). Servidor: `http://navidrome.jollyrogerNN.home`. Usuário e senha: **a mesma palavra**, o nome do seu perfil em minúsculas (`perfil1`, `perfil2`…). Dá para trocar no Navidrome (ícone do perfil → *Pessoal*) se fizer questão.
 - **No computador, com o VLC**: a mesma página (📲 *Instalar neste aparelho*) traz **ArrMada-Radios** (todas as rádios de bordo, sem passar pelo Navidrome) e **ArrMada-Musique** (toda a música da casa, pela pasta de rede **Musique**, conta `famille`, senha `famille`, só leitura). Dois cliques, e o VLC toca.
 - **Cada um com a sua conta**: as suas playlists, os seus favoritos e os seus «ouvidos recentemente» são seus. Chega da playlist «soneca» de um atropelada pelo metal do outro (e vice-versa).
 - **Descobertas**: toda semana, a sua playlist «Découvertes» (descobertas) sugere dois artistas parecidos com o que você ouve e curte (o coração ♥). Quanto mais corações, mais ela acerta.
@@ -284,7 +284,7 @@ Só o capitão conhece uma passagem secreta, o **Tailscale**: uma passarela segu
 
 **Levar filmes nas férias.** Basta fazer provisões antes de zarpar: no aplicativo Jellyfin do celular ou do tablet, abra o filme ou o episódio, depois **Baixar** (seta para baixo ou menu ⋮). Depois ele roda **off-line**, no avião, no camping ou no meio do oceano.
 
-- **Android**: o aplicativo oficial **Jellyfin** faz isso.
+- **Android**: o aplicativo oficial **Jellyfin** faz isso; o **Findroid** (gratuito) faz melhor, e ao voltar para casa registra o que foi visto off-line.
 - **iPhone e iPad**: o aplicativo **Streamyfin** (gratuito), conectado ao servidor como o Jellyfin, com o perfil familia (capítulo 4).
 - **Pense no espaço**: um filme em 720p ocupa de 1 a 2 GB, um episódio algumas centenas de MB.
 - **Música e livros** também viajam: os aplicativos Symfonium e Amperfy guardam álbuns e playlists off-line (capítulo 6), e o leitor digital leva os seus livros (capítulo 7).

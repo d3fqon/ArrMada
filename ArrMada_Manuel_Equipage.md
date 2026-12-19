@@ -149,7 +149,7 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 ## 4. Regarder un film ou une série — Jellyfin
 
 - Navigateur : **http://jellyfin.jollyrogerNN.home** (ou la carte Jellyfin de l'accueil) → cliquer sur son profil, **laisser le mot de passe vide** et cliquer **Se connecter**. Cocher « Se souvenir de moi » : l'appareil reste ensuite connecté.
-- TV / téléphone : appli **Jellyfin** (Android, Android TV, Fire TV) ou **Swiftfin** (iPhone, Apple TV). Le serveur apparaît en général tout seul dans la liste des serveurs trouvés : le choisir. Sinon, taper simplement l'adresse du serveur (`192.168.1.X`, affichée sur l'accueil), sans rien d'autre : l'appli trouve le reste. Pour emporter des films hors de la maison : chapitre 10.
+- TV / téléphone : appli **Jellyfin** (Android, Android TV, Fire TV), **Streamyfin** (iPhone, iPad) ou **Swiftfin** (Apple TV). Le serveur apparaît en général tout seul dans la liste des serveurs trouvés : le choisir. Sinon, taper simplement l'adresse du serveur (`192.168.1.X`, affichée sur l'accueil), sans rien d'autre : l'appli trouve le reste. Pour emporter des films hors de la maison : chapitre 10.
 - **Le plus simple** : Le Pont → *Plus* → *Aide* → **📲 Installer sur cet appareil** (ou l'accueil classique → *Aide*). La page reconnaît l'appareil et propose, au choix : un raccourci ArrMada sur le bureau ou l'écran d'accueil, les bonnes applis Jellyfin et musique avec l'adresse du serveur à copier, et un QR code à scanner depuis le téléphone.
 
 ![1. Cliquer sur son profil (ici « famille », sous le pavillon ArrMada) : le mode d’emploi est rappelé juste en dessous.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin : choix du profil")
@@ -205,7 +205,7 @@ Bon à savoir :
 
 ![Le menu Radios : un clic sur une station pour l'écouter.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome : les radios")
 
-- Téléphone : une appli « Subsonic » — Substreamer (Android, iPhone), Symfonium (Android), Amperfy (iPhone). Serveur : `http://navidrome.jollyrogerNN.home`. Identifiant et mot de passe : **le même mot**, celui de votre profil en minuscules (`profil1`, `profil2`…). À changer dans Navidrome (icône de profil → *Personnel*) si vous y tenez.
+- Téléphone : une appli « Subsonic » — Symfonium (Android, la plus complète), Amperfy (iPhone), Substreamer (Android, iPhone). Serveur : `http://navidrome.jollyrogerNN.home`. Identifiant et mot de passe : **le même mot**, celui de votre profil en minuscules (`profil1`, `profil2`…). À changer dans Navidrome (icône de profil → *Personnel*) si vous y tenez.
 - **Sur un ordinateur, avec VLC** : la même page (📲 *Installer sur cet appareil*) donne **ArrMada-Radios** (toutes les radios du bord, sans passer par Navidrome) et **ArrMada-Musique** (toute la musique de la maison, via le dossier réseau **Musique**, compte `famille`, mot de passe `famille`, en lecture seule). Un double-clic, et VLC joue.
 - **Chacun son compte** : vos playlists, vos favoris et vos « écoutés récemment » restent les vôtres. Fini les playlists « Sieste » de l'un envahies par le métal de l'autre (et inversement).
 - **Découvertes** : chaque semaine, votre playlist « Découvertes » propose deux artistes proches de ce que vous écoutez et aimez (le cœur ♥). Plus vous mettez de cœurs, plus elle vise juste.
@@ -280,7 +280,7 @@ Seul le capitaine connaît un chemin secret, **Tailscale** : une coursive sécur
 
 **Emporter des films en vacances.** Il suffit de faire ses provisions avant de larguer les amarres : dans l'appli Jellyfin du téléphone ou de la tablette, ouvrir le film ou l'épisode puis **Télécharger** (flèche vers le bas, ou menu ⋮). Il se regarde ensuite **hors ligne**, en avion, en camping ou au milieu de l'océan.
 
-- **Android** : l'appli **Jellyfin** officielle sait le faire.
+- **Android** : l'appli **Jellyfin** officielle sait le faire ; **Findroid** (gratuite) fait mieux, et note au retour à la maison ce qui a été vu hors ligne.
 - **iPhone et iPad** : l'appli **Streamyfin** (gratuite), à connecter au serveur comme Jellyfin, avec le profil famille (chapitre 4).
 - **Prévoir la place** : un film en 720p pèse 1 à 2 Go, un épisode quelques centaines de Mo.
 - **La musique et les livres** voyagent aussi : les applis Symfonium et Amperfy gardent albums et playlists hors ligne (chapitre 6), et la liseuse emporte ses livres (chapitre 7).

@@ -8960,10 +8960,10 @@ ${AIDE_TV}
         url: "assets/appareil.html"
       - name: "Films et séries : Jellyfin"
         icon: "fas fa-play-circle"
-        subtitle: "Appli « Jellyfin » (Android, Android TV, Fire TV) ou Swiftfin (iPhone, Apple TV). Le serveur apparaît souvent tout seul (« serveurs trouvés ») ; sinon, taper simplement ${NODE_IP}"
+        subtitle: "Appli « Jellyfin » (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) ou Swiftfin (Apple TV). Le serveur apparaît souvent tout seul (« serveurs trouvés ») ; sinon, taper simplement ${NODE_IP}"
       - name: "Musique : appli Subsonic"
         icon: "fas fa-music"
-        subtitle: "Substreamer (Android, iPhone), Symfonium (Android) ou Amperfy (iPhone). Serveur : ${SCHEMA}://navidrome.${SSO_DOMAIN}, login admin. Radios (France Inter, RTL, franceinfo, NRJ, Skyrock… 13 en tout) : menu Radios"
+        subtitle: "Symfonium (Android), Amperfy (iPhone) ou Substreamer (Android, iPhone). Serveur : ${SCHEMA}://navidrome.${SSO_DOMAIN}, login admin. Radios (France Inter, RTL, franceinfo, NRJ, Skyrock… 13 en tout) : menu Radios"
       - name: "YouTube sans pub : Invidious"
         icon: "fab fa-youtube"
         subtitle: "YouTube sans publicité, sans compte. Pour ouvrir une vidéo YouTube : dans le lien, remplacer www.youtube.com par invidious.${SSO_DOMAIN}. Pour la garder : copier son lien dans MeTube (étape 6). Applis : Clipious (Android), Yattee (iPhone)"
@@ -9074,6 +9074,7 @@ const T = {
   r_android: ["Menu ⋮ du navigateur (en haut à droite ; Samsung Internet : ≡ en bas)", "« Ajouter à l'écran d'accueil »", "Valider : l'icône ArrMada apparaît sur l'écran d'accueil."],
   r_ios: ["Dans Safari, bouton Partager (carré avec une flèche)", "« Sur l'écran d'accueil »", "« Ajouter » : ArrMada s'ouvre ensuite en plein écran, comme une appli."],
   j_t: "🎬 Films et séries : appli Jellyfin", j_ouvrir: "Ouvrir ou installer Jellyfin", j_tv: "Sur la télé (Android TV, Google TV, Fire TV) : appli « Jellyfin for Android TV ».", j_tv_btn: "Jellyfin pour la télé",
+  j_hl: "hors ligne", j_horsligne: "Pour emporter des films (vacances, avion) : dans l'appli, « Télécharger » avant de partir, et ils se regardent sans réseau. Findroid est la plus douée pour ça, et note au retour à la maison ce qui a été vu.", j_horsligne_ios: "Pour emporter des films (vacances, avion) : dans Streamyfin, « Télécharger » avant de partir, et ils se regardent sans réseau.", n_horsligne: "Hors ligne : Symfonium et Amperfy gardent albums et playlists sur l'appareil ; les écoutes et les ❤️ partent au serveur au retour à la maison.",
   j_serveur: "Au premier lancement, le serveur apparaît tout seul (« serveurs trouvés »). Sinon, coller cette adresse :",
   j_qc: "Se connecter sans taper son mot de passe : « Quick Connect » dans l'appli affiche un code ; le taper dans Jellyfin déjà ouvert ici (menu du profil → Quick Connect). Le profil partagé de la famille, lui, n'a pas de mot de passe.",
   j_pc: "Sur un ordinateur, le navigateur suffit (raccourci ci-dessus). Appli de bureau, facultative : Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
@@ -9095,6 +9096,7 @@ const T = {
   r_android: ["Browser menu ⋮ (top right; Samsung Internet: ≡ at the bottom)", "« Add to Home screen »", "Confirm: the ArrMada icon appears on the home screen."],
   r_ios: ["In Safari, Share button (square with an arrow)", "« Add to Home Screen »", "« Add »: ArrMada then opens full screen, like an app."],
   j_t: "🎬 Movies and shows: Jellyfin app", j_ouvrir: "Open or install Jellyfin", j_tv: "On the TV (Android TV, Google TV, Fire TV): « Jellyfin for Android TV » app.", j_tv_btn: "Jellyfin for the TV",
+  j_hl: "offline", j_horsligne: "To take movies along (holidays, plane): in the app, « Download » before leaving, and they play without a network. Findroid does it best, and records back home what was watched.", j_horsligne_ios: "To take movies along (holidays, plane): in Streamyfin, « Download » before leaving, and they play without a network.", n_horsligne: "Offline: Symfonium and Amperfy keep albums and playlists on the device; plays and ❤️ reach the server back home.",
   j_serveur: "On first launch, the server shows up on its own (« servers found »). Otherwise, paste this address:",
   j_qc: "Sign in without typing your password: « Quick Connect » in the app shows a code; type it in Jellyfin already open here (profile menu → Quick Connect). The family's shared profile has no password.",
   j_pc: "On a computer, the browser is enough (shortcut above). Optional desktop app: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
@@ -9116,6 +9118,7 @@ const T = {
   r_android: ["Browsermenü ⋮ (oben rechts; Samsung Internet: ≡ unten)", "„Zum Startbildschirm hinzufügen“", "Bestätigen: das ArrMada-Symbol erscheint auf dem Startbildschirm."],
   r_ios: ["In Safari: Teilen-Taste (Quadrat mit Pfeil)", "„Zum Home-Bildschirm“", "„Hinzufügen“: ArrMada öffnet sich dann im Vollbild, wie eine App."],
   j_t: "🎬 Filme und Serien: Jellyfin-App", j_ouvrir: "Jellyfin öffnen oder installieren", j_tv: "Auf dem Fernseher (Android TV, Google TV, Fire TV): App „Jellyfin for Android TV“.", j_tv_btn: "Jellyfin für den Fernseher",
+  j_hl: "offline", j_horsligne: "Filme mitnehmen (Urlaub, Flugzeug): in der App vor der Abreise „Herunterladen“, dann laufen sie ohne Netz. Findroid kann das am besten und meldet zu Hause, was angesehen wurde.", j_horsligne_ios: "Filme mitnehmen (Urlaub, Flugzeug): in Streamyfin vor der Abreise „Herunterladen“, dann laufen sie ohne Netz.", n_horsligne: "Offline: Symfonium und Amperfy behalten Alben und Playlists auf dem Gerät; Wiedergaben und ❤️ gehen zu Hause an den Server.",
   j_serveur: "Beim ersten Start erscheint der Server von selbst („gefundene Server“). Sonst diese Adresse einfügen:",
   j_qc: "Anmelden ohne Passwort: „Quick Connect“ in der App zeigt einen Code; ihn im hier geöffneten Jellyfin eingeben (Profilmenü → Quick Connect). Das gemeinsame Familienprofil hat kein Passwort.",
   j_pc: "Am Computer genügt der Browser (Verknüpfung oben). Optionale Desktop-App: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
@@ -9137,6 +9140,7 @@ const T = {
   r_android: ["Menú ⋮ del navegador (arriba a la derecha; Samsung Internet: ≡ abajo)", "«Añadir a pantalla de inicio»", "Confirmar: el icono de ArrMada aparece en la pantalla de inicio."],
   r_ios: ["En Safari, botón Compartir (cuadrado con una flecha)", "«Añadir a pantalla de inicio»", "«Añadir»: ArrMada se abre luego a pantalla completa, como una app."],
   j_t: "🎬 Películas y series: app Jellyfin", j_ouvrir: "Abrir o instalar Jellyfin", j_tv: "En la tele (Android TV, Google TV, Fire TV): app «Jellyfin for Android TV».", j_tv_btn: "Jellyfin para la tele",
+  j_hl: "sin conexión", j_horsligne: "Para llevarse películas (vacaciones, avión): en la app, «Descargar» antes de salir, y se ven sin red. Findroid es la que mejor lo hace, y al volver a casa anota lo que se vio.", j_horsligne_ios: "Para llevarse películas (vacaciones, avión): en Streamyfin, «Descargar» antes de salir, y se ven sin red.", n_horsligne: "Sin conexión: Symfonium y Amperfy guardan álbumes y listas en el dispositivo; las escuchas y los ❤️ llegan al servidor al volver a casa.",
   j_serveur: "Al abrirla por primera vez, el servidor aparece solo («servidores encontrados»). Si no, pegar esta dirección:",
   j_qc: "Entrar sin escribir la contraseña: «Quick Connect» en la app muestra un código; escribirlo en Jellyfin ya abierto aquí (menú del perfil → Quick Connect). El perfil compartido de la familia no tiene contraseña.",
   j_pc: "En un ordenador basta el navegador (acceso directo arriba). App de escritorio opcional: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
@@ -9158,6 +9162,7 @@ const T = {
   r_android: ["Menu ⋮ del browser (in alto a destra; Samsung Internet: ≡ in basso)", "«Aggiungi a schermata Home»", "Conferma: l'icona di ArrMada compare nella schermata Home."],
   r_ios: ["In Safari, pulsante Condividi (quadrato con freccia)", "«Aggiungi alla schermata Home»", "«Aggiungi»: ArrMada si apre poi a schermo intero, come un'app."],
   j_t: "🎬 Film e serie: app Jellyfin", j_ouvrir: "Apri o installa Jellyfin", j_tv: "Sulla TV (Android TV, Google TV, Fire TV): app «Jellyfin for Android TV».", j_tv_btn: "Jellyfin per la TV",
+  j_hl: "offline", j_horsligne: "Per portare i film in viaggio (vacanze, aereo): nell'app, «Scarica» prima di partire, e si guardano senza rete. Findroid è la più brava, e al ritorno a casa segna ciò che è stato visto.", j_horsligne_ios: "Per portare i film in viaggio (vacanze, aereo): in Streamyfin, «Scarica» prima di partire, e si guardano senza rete.", n_horsligne: "Offline: Symfonium e Amperfy tengono album e playlist sul dispositivo; ascolti e ❤️ arrivano al server al ritorno a casa.",
   j_serveur: "Al primo avvio il server compare da solo («server trovati»). Altrimenti incolla questo indirizzo:",
   j_qc: "Accedere senza digitare la password: «Quick Connect» nell'app mostra un codice; digitarlo in Jellyfin già aperto qui (menu del profilo → Quick Connect). Il profilo condiviso della famiglia non ha password.",
   j_pc: "Su un computer basta il browser (collegamento sopra). App desktop facoltativa: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
@@ -9179,6 +9184,7 @@ const T = {
   r_android: ["Menu ⋮ do navegador (no alto à direita; Samsung Internet: ≡ embaixo)", "«Adicionar à tela inicial»", "Confirmar: o ícone do ArrMada aparece na tela inicial."],
   r_ios: ["No Safari, botão Compartilhar (quadrado com seta)", "«Adicionar à Tela de Início»", "«Adicionar»: o ArrMada abre depois em tela cheia, como um app."],
   j_t: "🎬 Filmes e séries: app Jellyfin", j_ouvrir: "Abrir ou instalar o Jellyfin", j_tv: "Na TV (Android TV, Google TV, Fire TV): app «Jellyfin for Android TV».", j_tv_btn: "Jellyfin para a TV",
+  j_hl: "offline", j_horsligne: "Para levar filmes (férias, avião): no aplicativo, «Baixar» antes de sair, e eles tocam sem rede. O Findroid faz isso melhor, e ao voltar para casa registra o que foi visto.", j_horsligne_ios: "Para levar filmes (férias, avião): no Streamyfin, «Baixar» antes de sair, e eles tocam sem rede.", n_horsligne: "Offline: Symfonium e Amperfy guardam álbuns e playlists no aparelho; as audições e os ❤️ vão para o servidor ao voltar para casa.",
   j_serveur: "Na primeira abertura, o servidor aparece sozinho («servidores encontrados»). Senão, cole este endereço:",
   j_qc: "Entrar sem digitar a senha: «Quick Connect» no app mostra um código; digite-o no Jellyfin já aberto aqui (menu do perfil → Quick Connect). O perfil compartilhado da família não tem senha.",
   j_pc: "No computador, o navegador basta (atalho acima). App de computador opcional: Jellyfin Media Player.", j_pc_btn: "Jellyfin Media Player",
@@ -9256,8 +9262,8 @@ function rendre() {
   // 2. Jellyfin
   if (D.jellyfin) {
     h += `<section class="carte"><h2>${esc(t("j_t"))}</h2>`;
-    if (OS === "android") h += `<div class="btns"><a class="btn" href="${PLAY("org.jellyfin.mobile")}" target="_blank" rel="noopener">${esc(t("j_ouvrir"))}</a></div>`;
-    if (OS === "ios") h += `<div class="btns"><a class="btn" href="${APPLE("1480192618")}" target="_blank" rel="noopener">Jellyfin Mobile</a><a class="btn discret" href="${APPLE("1604098728")}" target="_blank" rel="noopener">Swiftfin</a></div>`;
+    if (OS === "android") h += `<div class="btns"><a class="btn" href="${PLAY("org.jellyfin.mobile")}" target="_blank" rel="noopener">${esc(t("j_ouvrir"))}</a><a class="btn discret" href="${PLAY("dev.jdtech.jellyfin")}" target="_blank" rel="noopener">Findroid · ${esc(t("j_hl"))}</a></div><p class="petit">${esc(t("j_horsligne"))}</p>`;
+    if (OS === "ios") h += `<div class="btns"><a class="btn" href="${APPLE("6593660679")}" target="_blank" rel="noopener">Streamyfin · ${esc(t("j_hl"))}</a><a class="btn discret" href="${APPLE("1480192618")}" target="_blank" rel="noopener">Jellyfin Mobile</a></div><p class="petit">${esc(t("j_horsligne_ios"))}</p>`;
     if (bureau) h += `<p>${esc(t("j_pc"))}</p><div class="btns"><a class="btn discret" href="https://jellyfin.org/downloads/clients/" target="_blank" rel="noopener">${esc(t("j_pc_btn"))}</a></div>`;
     else h += `<p>${esc(t("j_serveur"))}</p><div class="info">${ligne(t("n_serveur"), D.jellyfin)}</div><p class="petit">${esc(t("j_qc"))}</p>`;
     if (OS === "android" || bureau) h += `<p class="petit">${esc(t("j_tv"))} <a href="${PLAY("org.jellyfin.androidtv")}" target="_blank" rel="noopener">${esc(t("j_tv_btn"))}</a></p>`;
@@ -9266,11 +9272,11 @@ function rendre() {
   // 3. Musique (Navidrome) : sur téléphone et tablette
   if (D.navidrome && !bureau) {
     const apps = OS === "ios"
-      ? [["SubStreamer", APPLE("1012991665"), t("n_gratuit")], ["Amperfy", APPLE("1530145038"), t("n_gratuit")]]
-      : [["Substreamer", PLAY("com.ghenry22.substream2"), t("n_gratuit")], ["Symfonium", PLAY("app.symfonik.music.player"), t("n_payant")], ["Tempo (F-Droid)", "https://f-droid.org/packages/com.cappielloantonio.notquitemy.tempo/", t("n_gratuit")]];
+      ? [["Amperfy", APPLE("1530145038"), t("n_gratuit")], ["SubStreamer", APPLE("1012991665"), t("n_gratuit")]]
+      : [["Symfonium", PLAY("app.symfonik.music.player"), t("n_payant")], ["Tempo (F-Droid)", "https://f-droid.org/packages/com.cappielloantonio.notquitemy.tempo/", t("n_gratuit")], ["Substreamer", PLAY("com.ghenry22.substream2"), t("n_gratuit")]];
     h += `<section class="carte"><h2>${esc(t("n_t"))}</h2><p>${esc(t("n_apps"))}</p><div class="btns">${apps.map(([n, u, d], i) => `<a class="btn${i ? " discret" : ""}" href="${u}" target="_blank" rel="noopener" title="${esc(d)}">${esc(n)} · ${esc(d)}</a>`).join("")}</div>
       <p>${esc(t("n_saisir"))}</p><div class="info">${ligne(t("n_serveur"), D.navidrome)}${nom ? ligne(t("n_ident"), nom) : ligne(t("n_ident"), t("n_ident_def"), false)}${ligne(t("n_mdp"), D.mdp_simple ? (nom || t("n_mdp_simple")) : t("n_mdp_cap"), !!(D.mdp_simple && nom))}</div>
-      <p class="petit">${esc(t("n_radios"))}</p></section>`;
+      <p class="petit">${esc(t("n_horsligne"))}</p><p class="petit">${esc(t("n_radios"))}</p></section>`;
   }
   // 4. VLC : radios partout ; toute la musique sur ordinateur (dossier réseau Musique)
   if ((D.radios || []).length || (bureau && D.musique)) {
@@ -9391,9 +9397,9 @@ T = {
  '"Films et séries : Jellyfin"': '"Movies & TV: Jellyfin"', '"Musique : appli Subsonic"': '"Music: Subsonic app"',
  '"YouTube sans pub : Invidious"': '"Ad-free YouTube: Invidious"', '"Livres : liseuse OPDS"': '"Books: OPDS e-reader"',
  '"Livres : Kobo"': '"Books: Kobo"', '"Livres : déposer depuis un ordinateur"': '"Books: drop them from a computer"',
- 'Appli « Jellyfin » (Android, Android TV, Fire TV) ou Swiftfin (iPhone, Apple TV). Le serveur apparaît souvent tout seul (« serveurs trouvés ») ; sinon, taper simplement ':
-   'The « Jellyfin » app (Android, Android TV, Fire TV) or Swiftfin (iPhone, Apple TV). The server often shows up on its own (« servers found »); otherwise just type ',
- 'Substreamer (Android, iPhone), Symfonium (Android) ou Amperfy (iPhone). Serveur : ': 'Substreamer (Android, iPhone), Symfonium (Android) or Amperfy (iPhone). Server: ',
+ 'Appli « Jellyfin » (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) ou Swiftfin (Apple TV). Le serveur apparaît souvent tout seul (« serveurs trouvés ») ; sinon, taper simplement ':
+   'The « Jellyfin » app (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) or Swiftfin (Apple TV). The server often shows up on its own (« servers found »); otherwise just type ',
+ 'Symfonium (Android), Amperfy (iPhone) ou Substreamer (Android, iPhone). Serveur : ': 'Symfonium (Android), Amperfy (iPhone) or Substreamer (Android, iPhone). Server: ',
  ', login admin. Radios (France Inter, RTL, franceinfo, NRJ, Skyrock… 13 en tout) : menu Radios': ', admin login. Radio stations (France Inter, RTL, franceinfo, NRJ, Skyrock… 13 in all): Radios menu',
  'YouTube sans publicité, sans compte. Pour ouvrir une vidéo YouTube : dans le lien, remplacer www.youtube.com par ': 'YouTube without ads or account. To open a YouTube video: in the link, replace www.youtube.com with ',
  '. Pour la garder : copier son lien dans MeTube (étape 6). Applis : Clipious (Android), Yattee (iPhone)': '. To keep it: paste its link into MeTube. Apps: Clipious (Android), Yattee (iPhone)',

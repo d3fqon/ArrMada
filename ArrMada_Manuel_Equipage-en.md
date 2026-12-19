@@ -153,7 +153,7 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 ## 4. Watching a movie or a show — Jellyfin
 
 - Browser: **http://jellyfin.jollyrogerNN.home** (or the Jellyfin card on the home page) → click your profile, **leave the password empty** and click **Sign in** (« Se connecter »). Tick « Remember me »: the device then stays signed in.
-- TV / phone: the **Jellyfin** app (Android, Android TV, Fire TV) or **Swiftfin** (iPhone, Apple TV). The server usually shows up on its own in the list of servers found: pick it. Otherwise, just type the server's address (`192.168.1.X`, shown on the home page), and nothing else: the app finds the rest. To take movies out of the house: chapter 10.
+- TV / phone: the **Jellyfin** app (Android, Android TV, Fire TV), **Streamyfin** (iPhone, iPad) or **Swiftfin** (Apple TV). The server usually shows up on its own in the list of servers found: pick it. Otherwise, just type the server's address (`192.168.1.X`, shown on the home page), and nothing else: the app finds the rest. To take movies out of the house: chapter 10.
 - **Easiest**: Le Pont → *More* → *Help* → **📲 Install on this device** (or the classic home page → *Help*). The page recognises the device and offers: an ArrMada shortcut on the desktop or home screen, the right Jellyfin and music apps with the server address to copy, and a QR code to scan from the phone.
 
 ![1. Click your profile (here « famille », the family profile, under the ArrMada flag): the instructions are recalled just below.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: choosing the profile")
@@ -209,7 +209,7 @@ Good to know:
 
 ![The Radios menu: one click on a station to listen to it.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome: the radio stations")
 
-- Phone: a « Subsonic » app — Substreamer (Android, iPhone), Symfonium (Android), Amperfy (iPhone). Server: `http://navidrome.jollyrogerNN.home`. User name and password: **the same word**, your profile's name in lower case (`profil1`, `profil2`…). Change it in Navidrome (profile icon → *Personal*) if you care to.
+- Phone: a « Subsonic » app — Symfonium (Android, the most complete), Amperfy (iPhone), Substreamer (Android, iPhone). Server: `http://navidrome.jollyrogerNN.home`. User name and password: **the same word**, your profile's name in lower case (`profil1`, `profil2`…). Change it in Navidrome (profile icon → *Personal*) if you care to.
 - **On a computer, with VLC**: the same page (📲 *Install on this device*) gives **ArrMada-Radios** (every radio on board, without Navidrome) and **ArrMada-Musique** (all the music in the house, through the **Musique** network folder, account `famille`, password `famille`, read-only). Double-click, and VLC plays.
 - **Everyone has their own account**: your playlists, favourites and « recently played » stay yours. No more « Nap time » playlists invaded by someone else's metal (and the other way round).
 - **Discoveries**: each week, your « Découvertes » (discoveries) playlist suggests two artists close to what you listen to and like (the ♥ heart). The more hearts you give, the better it aims.
@@ -284,7 +284,7 @@ Only the captain knows a secret passage, **Tailscale**: a secure gangway through
 
 **Taking movies on holiday.** Just stock up before casting off: in the Jellyfin app on the phone or tablet, open the movie or episode, then **Download** (down arrow, or ⋮ menu). It can then be watched **offline**, on a plane, at a campsite or in the middle of the ocean.
 
-- **Android**: the official **Jellyfin** app can do it.
+- **Android**: the official **Jellyfin** app can do it; **Findroid** (free) does it better, and records back home what was watched offline.
 - **iPhone and iPad**: the **Streamyfin** app (free), to connect to the server like Jellyfin, with the famille profile (chapter 4).
 - **Plan the space**: a 720p movie weighs 1 to 2 GB, an episode a few hundred MB.
 - **Music and books** travel too: the Symfonium and Amperfy apps keep albums and playlists offline (chapter 6), and the e-reader takes its books along (chapter 7).
