@@ -604,7 +604,7 @@ appareils bloquer   192.168.1.60
 
 ### 4.3 Qualité et langue des téléchargements
 
-**Films et séries** : en **français** et en **720p** par défaut, un bon compromis entre qualité et place. Jamais de 4K ni de version filmée au cinéma. Page Réglages, rubrique *Films et séries*.
+**Films et séries** : en **français**, dans une qualité qui suit la **taille du disque** (politique de stockage, 4.5) : qualité DVD sous 500 Go, 720p sous 2 To, jusqu'en 1080p au-delà. Sur un petit disque, des fichiers plus légers gardent **beaucoup plus de films** ; sur un grand, l'image est plus belle. Jamais de 4K ni de version filmée au cinéma. Page Réglages, rubrique *Films et séries*.
 
 **Mieux vaut un gros fichier que pas de film du tout** : quand aucune version n'existe dans la qualité choisie (fréquent pour les documentaires et les films d'auteur), le 1080p est pris en **dernier recours**. Si la qualité choisie sort plus tard, le fichier est remplacé une fois par cette version plus légère : le disque récupère sa place, et personne n'a attendu pour voir le film. Les 1080p sont classés tout en bas du profil « ArrMada VF », sous les 720p.
 
@@ -612,7 +612,7 @@ Tableau : Réglages de qualité et de langue des téléchargements
 
 | Variable | Défaut | Effet |
 |---|---|---|
-| `QUALITY_ALLOW_1080P` | `false` | `false` : 720p (~1,5 à 4 Go par film). `true` : jusqu'en 1080p (~4 à 10 Go). `sd` : qualité DVD (~1 Go). `auto` : 1080p si le disque fait au moins 1 To |
+| `QUALITY_ALLOW_1080P` | `auto` | `auto` : selon la politique de stockage (DVD sous 500 Go, 720p sous 2 To, 1080p au-delà). `false` : 720p (~1,5 à 4 Go par film). `true` : jusqu'en 1080p (~4 à 10 Go). `sd` : qualité DVD (~1 Go) |
 | `QUALITE_SECOURS_1080P` | `true` | 1080p en dernier recours quand la qualité choisie (720p ou DVD) est introuvable, remplacé ensuite si elle sort. `false` : attendre la qualité choisie, quitte à ne jamais rien télécharger |
 | `PREFER_HEVC` | `true` | Préfère les fichiers HEVC : 40 % plus légers à qualité égale, lus par tous les appareils récents |
 | `VF_ONLY` | `true` | Uniquement les versions françaises (VFF de préférence) ; jamais de VOSTFR |
@@ -638,8 +638,9 @@ Tableau : Réglages des films automatiques (blockbusters)
 | Variable | Défaut | Effet |
 |---|---|---|
 | `BLOCKBUSTERS_ENABLED` | `true` | Ajout automatique des gros succès |
-| `BLOCKBUSTERS_MIN_VOTES` | `3000` | Nombre de votes minimum (plus haut = seulement les très gros succès) |
-| `BLOCKBUSTERS_MIN_RATING` | `6.5` | Note minimale sur 10 |
+| `BLOCKBUSTERS_MIN_VOTES` | selon la politique | Nombre de votes minimum (plus haut = seulement les très gros succès) : 5000 sur un petit disque, 1000 sur un très grand (4.5) |
+| `BLOCKBUSTERS_MIN_RATING` | selon la politique | Note minimale sur 10 : de 7 sur un petit disque à 5,5 sur un très grand |
+| `BLOCKBUSTERS_IMDB_POPULAR` | selon la politique | Ajoute la liste « IMDb Popular » (100 films, sans filtre) : seulement à partir de 3,5 To |
 
 **Les séries à succès**, elles, sont **préparées mais pas activées** : une série pèse vite 10 à 40 Go, bien plus qu'un film. Une fois cochées (page Réglages, rubrique *Films et séries*), le serveur regarde chaque matin les séries diffusées ces deux dernières semaines (d'après TVmaze, un site public) et ne retient que les **nouvelles** séries (lancées il y a moins de 3 ans : pas les 37 saisons des Simpson), **très regardées et bien notées**. Seule la **première saison** est cherchée : si la famille accroche, elle demande la suite dans Seerr.
 
@@ -676,15 +677,40 @@ Toutes les deux heures, le serveur fait de la place, dans cet ordre :
 
 Les séries automatiques ont leur propre ménage (4.4). Les films très bien notés reçoivent l'étiquette **classique** dans Radarr : ceux-là ne sont **jamais** supprimés. On peut la poser à la main sur un film qu'on veut garder. Seuils et délais : page Réglages, rubrique *Ménage du disque*, ou variables `CLEANUP_*` du script. La page **Aide** de l'accueil rappelle les règles en vigueur.
 
+**Ménage actif d'emblée, plus ou moins ferme.** Le ménage automatique est allumé dès l'installation. Son **intensité** (réglage *Intensité du ménage*) suit la politique de stockage : **ferme** sur un petit disque, où la place doit tourner pour laisser entrer des nouveautés, **douce** sur un grand, où l'on garde. Elle donne leurs valeurs par défaut aux réglages avancés de la rubrique ; un réglage changé à la main l'emporte. En haut de la rubrique, un encadré rappelle l'intensité en vigueur.
+
+Tableau : Intensités du ménage
+
+| Intensité | Films jamais vus partis au bout de | Nanars : note sous | … au bout de | Suppressions au plus par passage | Jamais un film de moins de |
+|---|---|---|---|---|---|
+| Ferme | 60 jours | 6/10 | 14 jours | 10 | 21 jours |
+| Normale | 90 jours | 5,5/10 | 21 jours | 5 | 30 jours |
+| Douce | 240 jours | 5/10 | 45 jours | 3 | 60 jours |
+
 **Chaque ménage est une option**, qu'on active ou non sur la page Réglages (rubrique *Ménage du disque*) : le ménage quand le disque se remplit, la suppression des films jamais regardés, celle des nanars. Le ménage ne passe que par Radarr, Sonarr et Lidarr : il ne supprime **que ce qu'ils gèrent**, jamais un fichier posé à côté, jamais la collection d'un NAS en lecture seule.
 
 **Tout sur le NAS** (4.11) : « plein » ne veut plus dire « NAS plein », car le NAS garde aussi les photos et les documents de la famille. Le ménage compare ce qu'occupent les médias d'ArrMada à la **place accordée** à ArrMada sur le NAS (réglage *Place accordée à ArrMada sur le NAS*). Sans place accordée (0), il ne supprime rien pour faire de la place ; les deux autres ménages suivent leurs propres réglages.
 
 > **Voir avant de supprimer** : page Réglages, onglet **🗄️ Disques**, rubrique **🧹 Ménage du disque** : en haut, bouton **🔍 Aperçu** ; les règles sont juste en dessous. Le ménage fait un passage à blanc et affiche la liste des films qui partiraient, la place gagnée pour chacun et au total, et le remplissage du disque face aux seuils. **Lancer le ménage** le fait pour de vrai, après confirmation (« Supprimer 12 films, environ 85 Go ? »), même en mode essai. Les ménages automatiques qui suppriment quelque chose s'y affichent aussi. Le **mode essai** (même rubrique) rend tous les passages automatiques « à blanc » : la liste s'affiche en haut de la rubrique, rien n'est supprimé.
 
+#### Politique de stockage : tout suit la taille du disque
+
+Le script mesure les disques des médias et choisit une **politique de stockage** (onglet **🗄️ Disques**, rubrique **🥧 Quotas du disque**, réglage *Politique de stockage*, sur *Automatique* par défaut). Elle règle d'un coup la qualité des téléchargements (4.3), les films à succès (4.4), le seuil et l'intensité du ménage, et les quotas ci-dessous. L'idée : sur un petit disque, des fichiers plus légers et des films à succès **moins nombreux mais mieux notés**, pour garder un choix de films aussi vaste que possible ; sur un grand, de la belle image et beaucoup plus de titres. On peut forcer une autre politique, et tout réglage changé à la main l'emporte (« remettre par défaut » le rend à la politique).
+
+Tableau : Politiques de stockage selon la taille des disques
+
+| Politique | Disques | Qualité | Films à succès (votes, note) | Ménage (seuil, intensité) |
+|---|---|---|---|---|
+| Économe | moins de 2 To | DVD sous 500 Go, sinon 720p | 5000 votes, 7/10 | 85 %, ferme |
+| Normal | 2 à 4 To | jusqu'en 1080p | 3000 votes, 6,5/10 | 85 %, normale |
+| Généreux | 4 à 8 To | jusqu'en 1080p | 2000 votes, 6/10, + IMDb Popular | 88 %, douce |
+| Archive | 8 To et plus | jusqu'en 1080p | 1000 votes, 5,5/10, + IMDb Popular | 90 %, douce |
+
+Les seuils sont en To « du commerce » : un disque vendu 4 To affiche un peu moins (~3,9 To) une fois formaté, et compte bien comme 4 To. Un encadré en haut de la rubrique montre la taille mesurée, la politique conseillée, ce qu'elle règle, et le tableau des quatre politiques.
+
 #### Quotas de place pour les films, les séries, la musique et les livres
 
-Chaque sorte de média a **son quota de place sur le disque**, réglé dans l'onglet **🗄️ Disques**, rubrique **🥧 Quotas du disque**. Par défaut, en % du disque des médias, pour s'adapter seul à n'importe quelle taille de disque :
+Chaque sorte de média a **son quota de place sur le disque**, réglé dans l'onglet **🗄️ Disques**, rubrique **🥧 Quotas du disque**, avec un **curseur** par sorte. Les quatre curseurs sont **liés** : en monter un reprend la place aux trois autres, au prorata, sans changer le total ; le champ chiffré à côté permet d'être précis, avec l'équivalent en Go. Une barre montre la répartition, et **↺ Valeurs conseillées** remet tout comme le conseille la politique. Par défaut, en % du disque des médias, pour s'adapter seul à n'importe quelle taille de disque :
 
 Tableau : Quotas du disque par défaut
 
@@ -695,7 +721,7 @@ Tableau : Quotas du disque par défaut
 | 🎵 Musique | 13 % | 65 Go | 260 Go |
 | 📖 Livres | 2 % | 10 Go | 40 Go |
 
-Les séries ont autant que les films, car une série complète pèse vite 40 à 60 Go ; la musique a de quoi garder ~200 albums en FLAC (300 à 400 Mo chacun) sur 500 Go. Le total fait 85 %, le seuil du ménage : le reste sert de marge aux téléchargements en cours et aux œuvres libres. On peut aussi régler les quotas en Go (réglage avancé *unité des parts*).
+Les séries ont autant que les films, car une série complète pèse vite 40 à 60 Go ; la musique a de quoi garder ~200 albums en FLAC (300 à 400 Mo chacun) sur 500 Go. Le total fait 85 %, le seuil du ménage : le reste sert de marge aux téléchargements en cours et aux œuvres libres. Sur un très petit disque, la musique et les livres gardent un minimum (60 Go et 10 Go : 24 % et 4 % d'un disque de 250 Go) ; sur un très grand, ils sont plafonnés (1,5 To et 150 Go) et films et séries prennent le reste : 40 % chacun sur 16 To en politique Archive. On peut aussi régler les quotas en Go (réglage avancé *unité des quotas*) : chaque quota se règle alors seul, sans curseur.
 
 Les quotas sont **souples** : rien n'est jamais bloqué. Une sorte peut dépasser son quota tant que le disque a de la place. Ils servent à deux moments :
 

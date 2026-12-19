@@ -111,7 +111,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "HOMER_LOGO", "type": "choix", "label": "Logo de l'accueil", "choix": [["anime", "🏴‍☠️ Le pavillon flotte au vent (conseillé)"], ["fixe", "Logo fixe : la cassette et les tibias"], ["anime-svg", "Le pavillon flotte, version vectorielle : plus net en grand, mais gourmand (à éviter sur un vieux PC ou une télé)"]], "aide": "Le logo en haut à gauche de l'accueil. L'icône de l'onglet et des applis reste le logo fixe."}
  ]},
  {"groupe": "Films et séries", "icone": "🎬", "resume": "téléchargements automatiques, qualité, VF", "options": [
-  {"cle": "QUALITY_ALLOW_1080P", "type": "choix", "label": "Qualité des téléchargements", "choix": [["sd", "Qualité DVD, 480p-576p (~0,7-1,5 Go par film ; 720p à défaut)"], ["false", "720p (~1,5-4 Go par film ; 1080p à défaut)"], ["true", "Jusqu'à 1080p (~4-10 Go par film)"], ["auto", "1080p si le disque fait 1 To ou plus"]], "aide": "Jamais de 4K ni de copie filmée au cinéma. La qualité DVD suffit sur une télé moyenne, une tablette ou un téléphone.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "QUALITY_ALLOW_1080P", "type": "choix", "label": "Qualité des téléchargements", "choix": [["sd", "Qualité DVD, 480p-576p (~0,7-1,5 Go par film ; 720p à défaut)"], ["false", "720p (~1,5-4 Go par film ; 1080p à défaut)"], ["true", "Jusqu'à 1080p (~4-10 Go par film)"], ["auto", "Automatique : selon la politique de stockage (conseillé)"]], "aide": "Automatique : qualité DVD sous 500 Go de disque, 720p sous 2 To, jusqu'à 1080p au-delà (plus de films dans peu de place, plus belle image quand il y en a). Jamais de 4K ni de copie filmée au cinéma. La qualité DVD suffit sur une télé moyenne, une tablette ou un téléphone.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "VF_ONLY", "type": "bool", "label": "Versions doublées uniquement", "aide": "Dans la langue des préréglages : VFF, TRUEFRENCH, MULTi… en français (GERMAN, CASTELLANO, ITA, DUBLADO… dans les autres langues) ; la VO sous-titrée (VOSTFR…) est refusée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
   {"cle": "QUALITE_SECOURS_1080P", "type": "bool", "label": "1080p si introuvable dans la qualité choisie", "aide": "Dernier recours (~4-10 Go par film), remplacé ensuite par la qualité choisie si elle sort. Désactivé : on attend, quitte à ne jamais rien télécharger.", "si": [{"QUALITY_ALLOW_1080P": ["sd", "false"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "Une série demandée qui n'a toujours aucun épisode en VF (ou doublé dans la langue des préréglages) passe en VO avec sous-titres dans cette langue (Bazarr), au lieu d'attendre des mois ou des années. Dès que la VF sort, elle remplace la VO d'elle-même.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
@@ -169,17 +169,19 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "SAUVEGARDE_DISTANTE", "type": "secret", "label": "Seconde copie hors de la maison (facultatif)", "motif": "^(?:sftp:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]{0,200}|sftp://[A-Za-z0-9._-]+@[A-Za-z0-9.-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200}|rest:https://[A-Za-z0-9._~%:@-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200})?$", "exemple": "sftp://u123456@u123456.your-storagebox.de:23/arrmada", "aide": "Contre l'incendie ou le cambriolage. Dépôt restic en SFTP (Storage Box Hetzner, autre serveur : autoriser la clé donnée par arrmada-sauvegarde cle-ssh) ou rest:https://… ⚠️ Non chiffrée, comme celle de la maison : à envoyer seulement sur un espace qui t'appartient. Jamais réaffiché.", "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
   {"cle": "E2E_TESTS", "type": "bool", "label": "Tests complets à chaque installation (~5 min)", "aide": "Vérifie le VPN, un torrent, Jellyfin, Navidrome, Calibre-Web et Invidious avec de vraies œuvres libres, supprimées ensuite. À la demande : bouton « Tests complets » de la carte Santé du navire.", "expert": true}
  ]},
- {"groupe": "Quotas du disque", "icone": "🥧", "resume": "quota de place de chaque sorte de média, qualité plus légère", "note": "La place prise par chaque sorte s'affiche juste en dessous, mise à jour toutes les 2 heures.", "options": [
+ {"groupe": "Quotas du disque", "icone": "🥧", "resume": "politique de stockage selon la taille des disques, quota de chaque sorte de média, qualité plus légère", "note": "La place prise par chaque sorte s'affiche juste en dessous, mise à jour toutes les 2 heures.", "options": [
+  {"cle": "STOCKAGE_PROFIL", "type": "choix", "label": "Politique de stockage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["econome", "Économe (disques de moins de 2 To)"], ["normal", "Normal (2 à 4 To)"], ["genereux", "Généreux (4 à 8 To)"], ["archive", "Archive (8 To et plus)"]], "aide": "Donne leurs valeurs par défaut aux quotas, à la qualité des téléchargements, aux films à succès (votes et note minimum) et au ménage (seuil, intensité). Petit disque : qualité plus légère et films à succès moins nombreux mais mieux notés, pour garder beaucoup de titres dans peu de place ; grand disque : 1080p et beaucoup plus de films. Une valeur réglée à la main l'emporte toujours ; « remettre par défaut » la rend à la politique."},
   {"cle": "QUOTAS_ACTIFS", "type": "bool", "label": "Quotas de place pour les films, les séries, la musique et les livres", "aide": "Chaque sorte a son quota de place sur le disque. Rien n'est jamais bloqué : une sorte peut dépasser son quota tant que le disque a de la place. Quand il se remplit, le ménage retire d'abord dans celles qui dépassent."},
-  {"cle": "QUOTA_FILMS", "type": "entier", "label": "🎬 Quota des films", "min": 0, "max": 100000, "aide": "En % du disque des médias (s'adapte seul à sa taille) ou en Go, selon l'unité plus bas.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
-  {"cle": "QUOTA_SERIES", "type": "entier", "label": "📺 Quota des séries", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
-  {"cle": "QUOTA_MUSIQUE", "type": "entier", "label": "🎵 Quota de la musique", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
-  {"cle": "QUOTA_LIVRES", "type": "entier", "label": "📖 Quota des livres", "min": 0, "max": 100000, "aide": "Les livres pèsent très peu (un millier tient dans 1 à 3 Go) : jamais supprimés, leur quota sert seulement d'indication.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
-  {"cle": "QUOTAS_UNITE", "type": "choix", "label": "… unité des quotas", "choix": [["%", "% du disque des médias"], ["Go", "Go"]], "aide": "En % : 100 au plus en tout. Conseillé : % (films 35, séries 35, musique 13, livres 2), le reste servant de marge aux téléchargements en cours.", "si": [{"QUOTAS_ACTIFS": ["true"]}], "expert": true},
+  {"cle": "QUOTA_FILMS", "type": "entier", "curseur": true, "label": "🎬 Quota des films", "min": 0, "max": 100000, "aide": "En % du disque des médias (s'adapte seul à sa taille) ou en Go, selon l'unité plus bas.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
+  {"cle": "QUOTA_SERIES", "type": "entier", "curseur": true, "label": "📺 Quota des séries", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
+  {"cle": "QUOTA_MUSIQUE", "type": "entier", "curseur": true, "label": "🎵 Quota de la musique", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
+  {"cle": "QUOTA_LIVRES", "type": "entier", "curseur": true, "label": "📖 Quota des livres", "min": 0, "max": 100000, "aide": "Les livres pèsent très peu (un millier tient dans 1 à 3 Go) : jamais supprimés, leur quota sert seulement d'indication.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
+  {"cle": "QUOTAS_UNITE", "type": "choix", "label": "… unité des quotas", "choix": [["%", "% du disque des médias"], ["Go", "Go"]], "aide": "En % : 100 au plus en tout, conseillés selon la taille des disques (curseurs liés : en bouger un répartit le reste entre les autres). En Go : chaque quota se règle seul.", "si": [{"QUOTAS_ACTIFS": ["true"]}], "expert": true},
   {"cle": "QUOTA_ECONOME", "type": "bool", "label": "Qualité plus légère à l'approche du quota", "aide": "À 90 % de son quota, ce qui n'est pas encore téléchargé arrive plus léger : films et séries en qualité DVD (720p à défaut), musique en MP3. Rien de déjà téléchargé n'est remplacé. Retour à la qualité normale sous 75 %.", "si": [{"QUOTAS_ACTIFS": ["true"], "TELECHARGEMENTS": ["true"]}]}
  ]},
  {"groupe": "Ménage du disque", "icone": "🧹", "resume": "aperçu de ce qui partirait, lancement à la main, règles du ménage automatique par sorte", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
   {"cle": "CLEANUP_ENABLED", "type": "bool", "label": "Ménage automatique quand le disque se remplit", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "CLEANUP_INTENSITE", "type": "choix", "label": "Intensité du ménage", "choix": [["auto", "Automatique : selon la politique de stockage (conseillé)"], ["doux", "Doux : garde longtemps (jamais vu depuis 8 mois, nanars sous 5/10)"], ["normal", "Normal (jamais vu depuis 3 mois, nanars sous 5,5/10)"], ["ferme", "Ferme : fait tourner le catalogue (jamais vu depuis 2 mois, nanars sous 6/10)"]], "aide": "Ferme sur un petit disque : la place tourne vite, pour laisser entrer des nouveautés. Doux sur un grand disque : on garde. Donne leurs valeurs par défaut aux réglages avancés plus bas (délais, note des nanars, suppressions par passage).", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "CLEANUP_DRY_RUN", "type": "bool", "label": "Mode essai (rien n'est supprimé : la liste s'affiche en haut de cette rubrique)", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CLEANUP_THRESHOLD_PERCENT", "type": "entier", "label": "Commencer le ménage au-delà de", "min": 50, "max": 98, "unite": "%", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CLEANUP_TARGET_PERCENT", "type": "entier", "label": "Arrêter une fois redescendu sous", "min": 30, "max": 95, "unite": "%", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -302,7 +304,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "Sous-titres": {"groupe": "Subtitles", "resume": "deaf and hard-of-hearing mode"},
   "Alertes": {"groupe": "Alerts", "resume": "notify phones when something goes wrong, forgotten password"},
   "Entretien": {"groupe": "Maintenance", "resume": "updates, night-time restart, backup, tests", "note": "On-demand actions (back up now, full tests, change VPN server) are just above; the disk clean-up, in the Disks tab."},
-  "Quotas du disque": {"groupe": "Disk quotas", "resume": "each kind of media's disk quota, lighter quality", "note": "The space taken by each kind is shown just below, updated every 2 hours."},
+  "Quotas du disque": {"groupe": "Disk quotas", "resume": "storage policy by disk size, each kind of media's disk quota, lighter quality", "note": "The space taken by each kind is shown just below, updated every 2 hours."},
   "Ménage du disque": {"groupe": "Disk clean-up", "resume": "preview of what would go, run by hand, automatic clean-up rules by kind"},
   "Plus de place": {"groupe": "More space", "resume": "other internal disks, extra USB disks (the NAS: NAS section)", "note": "Extra room for new downloads, added to the server's own. The extra folder on a NAS is set in the NAS section, just below."},
   "NAS": {"groupe": "NAS", "resume": "collection already stored (read-only), extra folder (writable), account", "note": "Collection: to see in the apps movies, shows and music ALREADY stored on the NAS; nothing there is ever changed or deleted. Extra folder: a dedicated folder where new downloads go, on top of the server's disk."},
@@ -339,12 +341,13 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "QUOTA_SERIES": {"label": "📺 TV shows' quota"},
   "QUOTA_MUSIQUE": {"label": "🎵 Music's quota"},
   "QUOTA_LIVRES": {"label": "📖 Books' quota", "aide": "Books weigh very little (a thousand fit in 1 to 3 GB): never deleted, their quota is only a guide."},
-  "QUOTAS_UNITE": {"label": "… unit of the quotas", "aide": "In %: 100 at most in total. Advised: % (movies 35, TV shows 35, music 13, books 2), the rest being a margin for downloads in progress.", "choix": {"%": "% of the media disk", "Go": "GB"}},
+  "STOCKAGE_PROFIL": {"label": "Storage policy", "choix": {"auto": "Automatic: by disk size (recommended)", "econome": "Thrifty (disks under 2 TB)", "normal": "Normal (2 to 4 TB)", "genereux": "Generous (4 to 8 TB)", "archive": "Archive (8 TB and more)"}, "aide": "Gives their default values to the quotas, the download quality, popular movies (minimum votes and rating) and the clean-up (threshold, intensity). Small disk: lighter quality and fewer but better-rated popular movies, to keep many titles in little room; big disk: 1080p and many more movies. A value set by hand always wins; « reset to default » hands it back to the policy."},
+  "QUOTAS_UNITE": {"label": "… unit of the quotas", "aide": "In %: 100 at most in total, recommended by disk size (linked sliders: moving one shares the rest among the others). In GB: each quota is set on its own.", "choix": {"%": "% of the media disk", "Go": "GB"}},
   "QUOTA_ECONOME": {"label": "Lighter quality when nearing the quota", "aide": "At 90% of its quota, what is not downloaded yet arrives lighter: movies and TV shows in DVD quality (720p if not found), music in MP3. Nothing already downloaded is replaced. Back to normal quality under 75%."},
   "QUOTA_MENAGE_FILMS": {"label": "Clean up movies over their quota", "aide": "Disk full: movies are deleted only if they are over their quota (rules above). Off: the clean-up touches movies only when the disk is critical."},
   "QUOTA_MENAGE_SERIES": {"label": "Clean up TV shows over their quota", "aide": "Disk full: shows never started (after the delay for never-watched movies), then seasons fully watched over a month ago, oldest first. The season is no longer monitored: it does not come back on its own. « classique » tag in Sonarr: never touched."},
   "QUOTA_MENAGE_MUSIQUE": {"label": "Clean up music over its quota", "aide": "Disk full: albums never played in Navidrome (no profile), arrived over 90 days ago, never those of followed artists. The album is no longer monitored in Lidarr."},
-  "QUALITY_ALLOW_1080P": {"label": "Download quality", "aide": "Never 4K nor camera recordings from theatres. DVD quality is enough on an average TV, a tablet or a phone.", "choix": {"sd": "DVD quality, 480p-576p (~0.7-1.5 GB per movie; 720p if not found)", "false": "720p (~1.5-4 GB per movie; 1080p if not found)", "true": "Up to 1080p (~4-10 GB per movie)", "auto": "1080p if the disk is 1 TB or more"}},
+  "QUALITY_ALLOW_1080P": {"label": "Download quality", "aide": "Automatic: DVD quality under 500 GB of disk, 720p under 2 TB, up to 1080p beyond (more movies in little room, a nicer picture when there is room). Never 4K nor camera recordings from theatres. DVD quality is enough on an average TV, a tablet or a phone.", "choix": {"sd": "DVD quality, 480p-576p (~0.7-1.5 GB per movie; 720p if not found)", "false": "720p (~1.5-4 GB per movie; 1080p if not found)", "true": "Up to 1080p (~4-10 GB per movie)", "auto": "Automatic: by storage policy (recommended)"}},
   "VF_ONLY": {"label": "Dubbed versions only", "aide": "In the presets language: GERMAN, CASTELLANO, ITA, DUBLADO, MULTi… (VFF, TRUEFRENCH in French); original audio with subtitles only (VOSTFR, VOSE, SUBBED…) is refused."},
   "QUALITE_SECOURS_1080P": {"label": "1080p if not found in the chosen quality", "aide": "Last resort (~4-10 GB per movie), later replaced by the chosen quality if it comes out. Off: wait, even if nothing is ever downloaded."},
   "SERIES_VO_SECOURS": {"label": "TV shows: original audio with subtitles if the dub is late", "aide": "A requested show that still has no episode dubbed in the presets language switches to original audio with subtitles in that language (Bazarr), instead of waiting months or years. As soon as the dub comes out, it replaces the original on its own."},
@@ -391,6 +394,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "SAUVEGARDE_OU": {"label": "Where to keep it", "choix": {"auto": "Automatic: extra USB disk, else extra NAS, else the server's disk", "usb": "Extra USB disk (server's disk when unplugged)", "nas": "Extra NAS (server's disk when it is off)", "serveur": "Server's disk: protects from mistakes, not from a disk failure"}},
   "SAUVEGARDE_DISTANTE": {"label": "Second copy away from home (optional)", "aide": "Against fire or burglary. A restic repository over SFTP (Hetzner Storage Box, another server: authorise the key given by arrmada-sauvegarde cle-ssh) or rest:https://… ⚠️ Not encrypted, like the home copy: only send it to storage you own. Never shown again."},
   "CLEANUP_ENABLED": {"label": "Automatic clean-up when the disk fills up"},
+  "CLEANUP_INTENSITE": {"label": "Clean-up intensity", "choix": {"auto": "Automatic: by storage policy (recommended)", "doux": "Gentle: keeps for long (unwatched for 8 months, flops under 5/10)", "normal": "Normal (unwatched for 3 months, flops under 5.5/10)", "ferme": "Firm: turns the catalogue over (unwatched for 2 months, flops under 6/10)"}, "aide": "Firm on a small disk: room turns over fast, to let new titles in. Gentle on a big disk: things are kept. Gives their default values to the advanced settings below (delays, flop rating, deletions per pass)."},
   "CLEANUP_DRY_RUN": {"label": "Trial mode (nothing is deleted: the list shows at the top of this section)"},
   "CLEANUP_THRESHOLD_PERCENT": {"label": "Start cleaning above", "unite": "%"},
   "CLEANUP_TARGET_PERCENT": {"label": "Stop once back below", "unite": "%"},
@@ -836,14 +840,65 @@ SSO_ADMIN_EMAIL="admin@${SSO_DOMAIN}"
 # 12 caractères minimum ; tout est permis (ex. $ ! # % € @ ?) sauf espace, guillemets, ` \ & < > { }
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
 
+# Politique de stockage (STOCKAGE_PROFIL, page Réglages, rubrique « Quotas du disque ») : selon la taille des disques des
+# médias (auto) ou un palier choisi — econome (< 2 To), normal (2-4 To), genereux (4-8 To), archive (8 To et plus) —,
+# elle donne leurs valeurs PAR DÉFAUT aux seuils du ménage, à son intensité (CLEANUP_INTENSITE), aux quotas, à la
+# qualité (QUALITY_ALLOW_1080P=auto) et aux films à succès (votes, note, IMDb Popular). Une valeur réglée à la main
+# l'emporte toujours. Petit disque : qualité légère et films à succès moins nombreux mais mieux notés (plus de titres
+# dans la même place), ménage ferme ; grand disque : 1080p, beaucoup plus de films, ménage doux.
+STOCKAGE_PROFIL="${STOCKAGE_PROFIL:-auto}"; [[ "$STOCKAGE_PROFIL" =~ ^(auto|econome|normal|genereux|archive)$ ]] || STOCKAGE_PROFIL=auto
+# Taille des disques des médias (Go de 10^9 octets, comme sur l'étiquette ; groupement de disques compris) : un « 4 To »
+# du commerce affiche ~3,9 To une fois formaté, d'où les seuils 1750 / 3500 / 7000 Go.
+_p=$MEDIA_ROOT; while [[ ! -e "$_p" && "$_p" == */* ]]; do _p=${_p%/*}; done
+DISQUES_GO=$(df -B1000000000 --output=size "${_p:-/}" 2>/dev/null | tail -1 | tr -dc '0-9'); DISQUES_GO=${DISQUES_GO:-0}
+if   (( DISQUES_GO >= 7000 )); then STOCKAGE_PALIER_CONSEILLE=archive
+elif (( DISQUES_GO >= 3500 )); then STOCKAGE_PALIER_CONSEILLE=genereux
+elif (( DISQUES_GO >= 1750 )); then STOCKAGE_PALIER_CONSEILLE=normal
+else STOCKAGE_PALIER_CONSEILLE=econome; fi
+STOCKAGE_PALIER=$STOCKAGE_PROFIL; [[ "$STOCKAGE_PROFIL" == auto ]] && STOCKAGE_PALIER=$STOCKAGE_PALIER_CONSEILLE
+# palier -> seuil du ménage, cible, qualité (sd = DVD sous 500 Go | false = 720p | true = 1080p), films à succès
+#           (votes minimum, note minimum, liste IMDb Popular), intensité du ménage
+stockage_palier() {
+  case "$1" in
+    econome)  echo "85 75 $( (( DISQUES_GO > 0 && DISQUES_GO < 500 )) && echo sd || echo false) 5000 7.0 false ferme" ;;
+    normal)   echo "85 75 true 3000 6.5 false normal" ;;
+    genereux) echo "88 80 true 2000 6.0 true doux" ;;
+    archive)  echo "90 85 true 1000 5.5 true doux" ;;
+  esac
+}
+# intensité -> jamais vu depuis (j), note des nanars, âge des nanars (j), suppressions par passage, âge minimum (j)
+menage_intensite() {
+  case "$1" in
+    ferme)  echo "60 6.0 14 10 21" ;;
+    normal) echo "90 5.5 21 5 30" ;;
+    doux)   echo "240 5.0 45 3 60" ;;
+  esac
+}
+# quotas conseillés (% du disque) pour un seuil de ménage : livres 2 % (10 à 150 Go), musique 13 % (60 à 1500 Go),
+# le reste du seuil moitié films, moitié séries (une série complète pèse vite 40-60 Go)
+quotas_conseilles() {
+  local seuil=$1 c=$DISQUES_GO l m f
+  (( c > 0 )) || { echo "$(( (seuil - 15 + 1) / 2 )) $(( (seuil - 15) / 2 )) 13 2"; return; }
+  l=$(( c * 2 / 100 )); (( l < 10 )) && l=10; (( l > 150 )) && l=150
+  m=$(( c * 13 / 100 )); (( m < 60 )) && m=60; (( m > 1500 )) && m=1500
+  l=$(( (l * 100 + c / 2) / c )); (( l < 1 )) && l=1
+  m=$(( (m * 100 + c / 2) / c )); (( m < 1 )) && m=1
+  f=$(( seuil - l - m )); (( f < 2 )) && f=2
+  echo "$(( (f + 1) / 2 )) $(( f / 2 )) $m $l"
+}
+read -r _st_seuil _st_cible STOCKAGE_QUALITE _st_bbv _st_bbn _st_bbi _st_int <<<"$(stockage_palier "$STOCKAGE_PALIER")"
+CLEANUP_INTENSITE="${CLEANUP_INTENSITE:-auto}"; [[ "$CLEANUP_INTENSITE" =~ ^(auto|doux|normal|ferme)$ ]] || CLEANUP_INTENSITE=auto
+MENAGE_INTENSITE=$CLEANUP_INTENSITE; [[ "$CLEANUP_INTENSITE" == auto ]] && MENAGE_INTENSITE=$_st_int
+read -r _mi_jamais _mi_note _mi_age _mi_max _mi_min <<<"$(menage_intensite "$MENAGE_INTENSITE")"
+
 # Ménage auto (actif d'emblée, suppressions réelles). CLEANUP_DRY_RUN=true (ou page Réglages, Ménage, « mode essai »)
 # pour simuler : le timer ne fait alors que noter dans son journal ce qu'il supprimerait.
 CLEANUP_ENABLED="${CLEANUP_ENABLED:-true}"
 CLEANUP_DRY_RUN="${CLEANUP_DRY_RUN:-false}"
-CLEANUP_THRESHOLD_PERCENT="${CLEANUP_THRESHOLD_PERCENT:-85}" # déclenche le ménage si le disque dépasse ce %
-CLEANUP_TARGET_PERCENT="${CLEANUP_TARGET_PERCENT:-75}" # arrête de supprimer une fois repassé sous ce %
-CLEANUP_MAX_DELETIONS="${CLEANUP_MAX_DELETIONS:-5}"        # jamais plus de N films supprimés par passage
-CLEANUP_MIN_AGE_DAYS="${CLEANUP_MIN_AGE_DAYS:-30}"        # ne touche jamais à un film ajouté il y a -30j
+CLEANUP_THRESHOLD_PERCENT="${CLEANUP_THRESHOLD_PERCENT:-$_st_seuil}" # déclenche le ménage si le disque dépasse ce % (85 à 90 selon la politique)
+CLEANUP_TARGET_PERCENT="${CLEANUP_TARGET_PERCENT:-$_st_cible}" # arrête de supprimer une fois repassé sous ce %
+CLEANUP_MAX_DELETIONS="${CLEANUP_MAX_DELETIONS:-$_mi_max}"        # jamais plus de N films supprimés par passage (intensité : 10 / 5 / 3)
+CLEANUP_MIN_AGE_DAYS="${CLEANUP_MIN_AGE_DAYS:-$_mi_min}"        # ne touche jamais à un film ajouté depuis moins de N jours (21 / 30 / 60)
 
 # Tests de bout en bout en fin de script (~5 min), avec de vraies œuvres libres (rien de simulé) : VPN et torrent
 # (Big Buck Bunny), film « Elephants Dream » dans Jellyfin, morceau de Kevin MacLeod dans Navidrome, Jules Verne dans
@@ -944,12 +999,12 @@ SAUVEGARDE_DISTANTE="${SAUVEGARDE_DISTANTE-}"
 # Purge des films mal notés jamais vus ("nanars") — indépendante de l'espace
 # disque, tourne à chaque passage du timer.
 CLEANUP_BAD_ENABLED="${CLEANUP_BAD_ENABLED:-true}"
-CLEANUP_BAD_RATING_THRESHOLD="${CLEANUP_BAD_RATING_THRESHOLD:-5.5}"   # note TMDB/IMDb en dessous de laquelle un film jamais vu est candidat
-CLEANUP_BAD_MAX_AGE_DAYS="${CLEANUP_BAD_MAX_AGE_DAYS:-21}"        # "quelques semaines" avant suppression
+CLEANUP_BAD_RATING_THRESHOLD="${CLEANUP_BAD_RATING_THRESHOLD:-$_mi_note}"   # note TMDB/IMDb en dessous de laquelle un film jamais vu est candidat
+CLEANUP_BAD_MAX_AGE_DAYS="${CLEANUP_BAD_MAX_AGE_DAYS:-$_mi_age}"        # "quelques semaines" avant suppression
 
 # Purge des films jamais regardés depuis longtemps (par aucun profil Jellyfin).
 CLEANUP_UNWATCHED_ENABLED="${CLEANUP_UNWATCHED_ENABLED:-true}"
-CLEANUP_UNWATCHED_DAYS="${CLEANUP_UNWATCHED_DAYS:-90}"
+CLEANUP_UNWATCHED_DAYS="${CLEANUP_UNWATCHED_DAYS:-$_mi_jamais}"   # intensité : 60 / 90 / 240 jours
 # Quotas du disque (QUOTAS_ACTIFS) : chaque sorte de média a son quota sur le disque des médias (tout sur le NAS : de la
 # place accordée), en % (s'adapte seul à la taille du disque) ou en Go (QUOTAS_UNITE). Quotas souples, jamais bloquants :
 #   - à 90 % de son quota, une sorte passe en qualité plus légère pour ce qui n'est pas encore téléchargé (QUOTA_ECONOME :
@@ -963,11 +1018,14 @@ CLEANUP_UNWATCHED_DAYS="${CLEANUP_UNWATCHED_DAYS:-90}"
 # cours, œuvres libres, marge. Script : scripts/quotas.py (lancé par le ménage, toutes les 2 h ; « quotas.py etat »).
 QUOTAS_ACTIFS="${QUOTAS_ACTIFS:-true}"
 QUOTAS_UNITE="${QUOTAS_UNITE:-%}"; [[ "$QUOTAS_UNITE" == Go ]] || QUOTAS_UNITE="%"
-QUOTA_FILMS="${QUOTA_FILMS:-35}"
-QUOTA_SERIES="${QUOTA_SERIES:-35}"
-QUOTA_MUSIQUE="${QUOTA_MUSIQUE:-13}"
-QUOTA_LIVRES="${QUOTA_LIVRES:-2}"
-for _q in QUOTA_FILMS:35 QUOTA_SERIES:35 QUOTA_MUSIQUE:13 QUOTA_LIVRES:2; do
+# Sans valeur réglée (en %), quotas conseillés d'après la taille des disques et le seuil du ménage (quotas_conseilles).
+read -r _qf _qs _qm _ql <<<"$(quotas_conseilles "$CLEANUP_THRESHOLD_PERCENT")"
+if [[ "$QUOTAS_UNITE" == Go ]]; then _qf=35 _qs=35 _qm=13 _ql=2; fi
+QUOTA_FILMS="${QUOTA_FILMS:-$_qf}"
+QUOTA_SERIES="${QUOTA_SERIES:-$_qs}"
+QUOTA_MUSIQUE="${QUOTA_MUSIQUE:-$_qm}"
+QUOTA_LIVRES="${QUOTA_LIVRES:-$_ql}"
+for _q in QUOTA_FILMS:$_qf QUOTA_SERIES:$_qs QUOTA_MUSIQUE:$_qm QUOTA_LIVRES:$_ql; do
   _qn=${_q%%:*}; [[ "${!_qn}" =~ ^[0-9]{1,6}$ ]] || printf -v "$_qn" '%s' "${_q#*:}"
 done
 QUOTA_ECONOME="${QUOTA_ECONOME:-true}"
@@ -1051,8 +1109,9 @@ WEATHER_CITY="${WEATHER_CITY-$([[ "$LANGUE" == fr ]] && echo Paris)}"   # hors f
 #                    par une version DVD si elle sort ensuite. Pour un petit disque (< 500 Go).
 #   false (défaut) : 720p uniquement (~1,5-4 Go par film) — adapté à un disque de moins de 1 To.
 #   true           : 720p à 1080p, 1080p préféré (~4-10 Go par film).
-#   auto           : 1080p seulement si le disque de MEDIA_ROOT fait au moins 1 To.
-QUALITY_ALLOW_1080P="${QUALITY_ALLOW_1080P:-false}"
+#   auto (défaut)  : selon la politique de stockage (STOCKAGE_PROFIL) : qualité DVD sous 500 Go, 720p sous 2 To,
+#                    720p à 1080p au-delà.
+QUALITY_ALLOW_1080P="${QUALITY_ALLOW_1080P:-auto}"
 # Qualité supérieure à défaut (sd et false) : un film ou une série introuvable dans la qualité choisie est pris en 1080p
 # (dernier recours, ~4-10 Go), puis remplacé une fois par la qualité choisie si elle sort ensuite (place gagnée sur
 # le disque). false = attendre la qualité choisie, quitte à ne jamais rien télécharger.
@@ -1084,11 +1143,13 @@ FILMS_PAR_GENRE="${FILMS_PAR_GENRE:-true}"
 # VOD/Blu-ray sont téléchargés (pas de version cinéma filmée). Un film supprimé par le ménage n'est jamais ré-ajouté.
 # Activé/désactivé par AUTO_DOWNLOAD (en haut de la CONFIG) ; BLOCKBUSTERS_ENABLED=false au lancement le coupe seul.
 BLOCKBUSTERS_ENABLED="${BLOCKBUSTERS_ENABLED:-$AUTO_DOWNLOAD}"
-BLOCKBUSTERS_MIN_VOTES="${BLOCKBUSTERS_MIN_VOTES:-3000}" # plus haut = moins de films, uniquement les très gros succès
-BLOCKBUSTERS_MIN_RATING="${BLOCKBUSTERS_MIN_RATING:-6.5}" # note TMDb minimale (sur 10)
+# Par défaut selon la politique de stockage : 5000 votes et 7/10 sur un petit disque (moins de films, les meilleurs),
+# 3000 et 6,5 (2-4 To), 2000 et 6 (4-8 To), 1000 et 5,5 (8 To et plus) ; IMDb Popular à partir de 4 To.
+BLOCKBUSTERS_MIN_VOTES="${BLOCKBUSTERS_MIN_VOTES:-$_st_bbv}" # plus haut = moins de films, uniquement les très gros succès
+BLOCKBUSTERS_MIN_RATING="${BLOCKBUSTERS_MIN_RATING:-$_st_bbn}" # note TMDb minimale (sur 10)
 # + liste "IMDb Popular" (les 100 films les plus consultés sur IMDb, SANS filtre de note ni de votes) : beaucoup de
 # volume, à réserver à un disque d'au moins 1 To.
-BLOCKBUSTERS_IMDB_POPULAR="${BLOCKBUSTERS_IMDB_POPULAR:-false}"
+BLOCKBUSTERS_IMDB_POPULAR="${BLOCKBUSTERS_IMDB_POPULAR:-$_st_bbi}"
 # Séries à succès du moment (Sonarr) : nouvelles séries très regardées ET bien notées, d'après TVmaze (site public,
 # sans compte). Chaque matin, les épisodes diffusés ces 14 derniers jours (États-Unis, Royaume-Uni, France, plateformes
 # de streaming) donnent les séries en cours ; ne restent que les fictions, animations et documentaires lancés depuis
@@ -1362,8 +1423,7 @@ PARTAGE_PROFIL="${PARTAGE_PROFIL:-$([[ "$_partage_perso" == true ]] && echo sur_
 PARTAGE_PRIORITAIRES="${PARTAGE_PRIORITAIRES-c411}"
 # Taille des disques des médias (Go, 1 Go = 10^9 octets comme sur l'étiquette d'un disque ; groupement de disques
 # compris) : un « 4 To » du commerce affiche ~3,9 To une fois formaté, d'où les seuils 1750 / 3500 / 7000 Go.
-_p=$MEDIA_ROOT; while [[ ! -e "$_p" && "$_p" == */* ]]; do _p=${_p%/*}; done
-PARTAGE_DISQUES_GO=$(df -B1000000000 --output=size "${_p:-/}" 2>/dev/null | tail -1 | tr -dc '0-9'); PARTAGE_DISQUES_GO=${PARTAGE_DISQUES_GO:-0}
+PARTAGE_DISQUES_GO=$DISQUES_GO
 if   (( PARTAGE_DISQUES_GO >= 7000 )); then PARTAGE_PALIER_CONSEILLE=archive
 elif (( PARTAGE_DISQUES_GO >= 3500 )); then PARTAGE_PALIER_CONSEILLE=genereux
 elif (( PARTAGE_DISQUES_GO >= 1750 )); then PARTAGE_PALIER_CONSEILLE=normal
@@ -4218,6 +4278,7 @@ class H(BaseHTTPRequestHandler):
                 d["reseau"] = lire(os.path.join(REGL, "reseau.json"), {})
                 d["partage"] = lire(os.path.join(REGL, "partage.json"), {})
                 d["partage_etat"] = lire(os.path.join(REGL, "partage-etat.json"), {})
+                d["politique"] = lire(os.path.join(REGL, "politique.json"), {})
                 d["export"] = os.path.exists(os.path.join(REGL, "export", "arrmada-reglages.conf"))
                 return self.send(200, d)
             return self.send(404, {"erreur": "introuvable"})
@@ -4755,7 +4816,21 @@ body.vue-reglages #groupes .grp:is([data-groupe="Alertes"],[data-groupe="Entreti
 body.vue-sante #groupes .grp:not([data-groupe="Alertes"],[data-groupe="Entretien"]),
 body.vue-disques #groupes .grp:not([data-groupe="Quotas du disque"],[data-groupe="Ménage du disque"],[data-groupe="Plus de place"],[data-groupe="NAS"]){display:none!important}
 .menage-act{padding:4px 0 8px;border-bottom:1px solid var(--line)}
-.quotas-act{padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.quotas-act{padding:4px 16px 8px;border-bottom:1px solid var(--line)}
+.politique-act{padding:8px 16px 10px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.politique-act .det{padding:3px 0}
+.politique-act table{border-collapse:collapse;margin-top:6px;font-size:13px}
+.politique-act td,.politique-act th{padding:3px 10px 3px 0;text-align:left;white-space:nowrap}
+.politique-act th{color:var(--mut);font-weight:normal}
+.politique-act tr.ici td{font-weight:bold}
+.politique-act .tw{overflow-x:auto}
+.pile{display:flex;height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 2px}
+.pile i{display:block;height:100%;transition:width .15s}
+.intens-act{padding:8px 16px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.quota-ctl{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
+.quota-ctl .unite{min-width:92px;margin-left:0}
+input.curseur{width:220px;max-width:100%;accent-color:var(--acc);margin:0;cursor:pointer}
+input.curseur[hidden]{display:none}
 .quotas-act table{border-collapse:collapse;width:100%;margin:6px 0}
 .quotas-act td,.quotas-act th{padding:3px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:.92em}
 .quotas-act .barre{height:7px;border-radius:4px;background:var(--line);min-width:80px;overflow:hidden}
@@ -4775,7 +4850,7 @@ details.grp>summary .perso{font-size:12px;color:var(--mut);white-space:nowrap}
 .err{grid-column:1/-1;color:var(--ko);font-size:12.5px}
 select,input[type=text],input[type=number],input[type=password]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
 input[type=number]{width:110px}
-select{max-width:420px}   /* un long intitulé de menu (fournisseur VPN…) ne fait plus déborder la carte */
+select{max-width:min(420px,100%)}   /* un long intitulé de menu (fournisseur VPN…) ne fait plus déborder la carte */
 input[type=text],input[type=password]{width:340px}
 input:invalid{border-color:var(--ko)}
 .unite{color:var(--mut);font-size:13px;margin-left:4px}
@@ -4830,7 +4905,7 @@ details.dsq .det{padding:3px 0 0 20px}
 .srv{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .srv p{margin:0;flex:1 1 300px;color:var(--mut);font-size:13.5px}
 .btn.d{border-color:var(--ko);color:var(--ko)}
-@media (max-width:600px){.opt{grid-template-columns:1fr}.opt .ctl{justify-self:start}input[type=text],input[type=password]{width:100%}.opt .ctl{width:100%}}
+@media (max-width:600px){.opt{grid-template-columns:minmax(0,1fr)}.opt .ctl{justify-self:start}input[type=text],input[type=password]{width:100%}.opt .ctl{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -4959,6 +5034,15 @@ function controle(o, cur) {
     return s;
   }
   const attrs = {"aria-label": o.label, placeholder: o.exemple || "", spellcheck: "false", autocomplete: "off"};
+  if (o.curseur) {   // quota : curseur lié aux trois autres (en %), champ chiffré pour la précision (et pour les Go)
+    const r = el("input", {type: "range", class: "curseur", min: 0, max: 100, step: 1, "aria-label": o.label});
+    const n = el("input", {...attrs, type: "number", min: o.min, max: o.max, step: "1"}); n.value = v;
+    r.addEventListener("input", e => quotaGlisse(o.cle, Number(e.target.value)));
+    r.addEventListener("change", () => { quotaBase = null; });
+    n.addEventListener("change", e => { const x = e.target.value.trim(); quotaBase = null;
+      if (enPct() && /^\d{1,3}$/.test(x) && Number(x) <= 100) quotaGlisse(o.cle, Number(x)); else change(x); quotaBase = null; });
+    return el("span", {class: "quota-ctl"}, r, n, el("span", {class: "unite"}, ""));
+  }
   let i;
   if (o.type === "entier" || o.type === "decimal") i = el("input", {...attrs, type: "number", min: o.min, max: o.max, step: o.type === "decimal" ? "0.1" : "1"});
   else if (o.type === "secret") i = el("input", {...attrs, type: "password", autocomplete: "new-password", placeholder: cur.defini ? t("•••••• (inchangé)") : t("non défini")});
@@ -5101,7 +5185,7 @@ function rendre(tout = true) {
   $("#annuler").disabled = !n;
   $("#appliquer").textContent = occupe ? t("Installation en cours…") : t("Appliquer");
   $("#bar").classList.toggle("show", n > 0);
-  rendreNas(); rendreReseau(); rendrePartage();
+  rendreNas(); rendreReseau(); rendrePartage(); rendrePolitique(); rendreIntensite();
 }
 
 function rendreEtat() {
@@ -5314,6 +5398,114 @@ function rendreGestes() {
 }
 // Rubrique « Ménage du disque » (vue Disques) : en tête, l'aperçu (ce qui partirait, place gagnée) et le lancement à la
 // main ; en dessous, les règles. Remplie à chaque rafraîchissement de la page.
+// ── Politique de stockage (taille des disques -> quotas, qualité, films à succès, ménage) et curseurs des quotas.
+// En %, les quatre curseurs sont liés : en bouger un répartit le reste entre les trois autres au prorata, total constant.
+const QUOTAS = ["QUOTA_FILMS", "QUOTA_SERIES", "QUOTA_MUSIQUE", "QUOTA_LIVRES"];
+let quotaBase = null;   // valeurs au début du glissement : aller-retour sans perte
+const enPct = () => valeur("QUOTAS_UNITE") !== "Go";
+const polNoms = () => ({econome: L("Économe", "Thrifty"), normal: "Normal", genereux: L("Généreux", "Generous"), archive: "Archive"});
+function polPalier() {
+  const p = data.politique || {}, pr = valeur("STOCKAGE_PROFIL") || p.profil || "auto";
+  return pr === "auto" ? p.conseille : pr;
+}
+const pageSet = k => { const c = (data.valeurs[k] || {}).source; return (c === "page" || c === "lancement") && !retraits.has(k); };
+function qConseil(k) {
+  const P = ((data.politique || {}).paliers || {})[polPalier()];
+  return P && enPct() && !pageSet("CLEANUP_THRESHOLD_PERCENT") && !("CLEANUP_THRESHOLD_PERCENT" in modifs) ? P.quotas[k.slice(6).toLowerCase()] : undefined;
+}
+function qDefaut(k) { const c = qConseil(k); return c !== undefined ? c : Number((data.valeurs[k] || {}).v) || 0; }
+function qActuel(k) { return k in modifs && /^\d{1,6}$/.test(modifs[k]) ? Number(modifs[k]) : pageSet(k) ? Number(data.valeurs[k].v) || 0 : qDefaut(k); }
+function quotaPose(k, x) {
+  const s = String(x), cur = data.valeurs[k] || {};
+  if (pageSet(k) ? s === cur.v : s === String(qDefaut(k))) delete modifs[k]; else modifs[k] = s;
+}
+function quotaGlisse(k, nv) {
+  if (!quotaBase) quotaBase = Object.fromEntries(QUOTAS.map(q => [q, qActuel(q)]));
+  const b = quotaBase, autres = QUOTAS.filter(q => q !== k);
+  nv = Math.max(0, Math.min(100, Math.round(nv)));
+  const total = Math.min(100, Math.max(nv, QUOTAS.reduce((x, q) => x + b[q], 0)));
+  const reste = total - nv, sb = autres.reduce((x, q) => x + b[q], 0);
+  const brut = autres.map(q => sb > 0 ? reste * b[q] / sb : reste / autres.length), ent = brut.map(Math.floor);
+  let manque = reste - ent.reduce((x, y) => x + y, 0);   // arrondi au plus grand reste : le total tombe juste
+  brut.map((x, i) => [x - ent[i], i]).sort((x, y) => y[0] - x[0]).slice(0, manque).forEach(([, i]) => ent[i]++);
+  quotaPose(k, nv); autres.forEach((q, i) => quotaPose(q, ent[i]));
+  rendre(false);
+}
+function majCurseurs() {
+  const pct = enPct(), cap = (data.quotas || {}).capacite || ((data.politique || {}).disques_go || 0) * 1e9;
+  for (const k of QUOTAS) {
+    const row = document.querySelector(`.opt[data-cle="${k}"]`); if (!row) continue;
+    const r = row.querySelector("input.curseur"), n = row.querySelector("input[type=number]"), u = row.querySelector(".quota-ctl .unite");
+    const x = pct ? qActuel(k) : (k in modifs ? modifs[k] : (data.valeurs[k] || {}).v);
+    r.hidden = !pct;
+    if (document.activeElement !== r) r.value = pct ? x : 0;
+    if (document.activeElement !== n) n.value = x;
+    if (pct) r.style.setProperty("--p", `${x}%`);
+    u.textContent = pct ? `%${cap && x > 0 ? ` ≈ ${go(cap * x / 100)}` : ""}` : L("Go", "GB");
+  }
+}
+function polQualite(q) { return {sd: L("qualité DVD", "DVD quality"), false: "720p", true: L("jusqu'à 1080p", "up to 1080p")}[q] || q; }
+function rendrePolitique() {
+  const grp = document.querySelector('details.grp[data-groupe="Quotas du disque"]');
+  if (!grp || !data) return;
+  majCurseurs();
+  const p = data.politique || {};
+  if (!p.paliers) return;
+  let box = grp.querySelector(".politique-act");
+  if (!box) box = el("div", {class: "politique-act"});
+  const ancre = grp.querySelector(".note") || grp.querySelector("summary");
+  if (ancre.nextElementSibling !== box) ancre.after(box);
+  const NOMS = polNoms(), pal = polPalier(), P = p.paliers[pal] || {}, prof = valeur("STOCKAGE_PROFIL") || p.profil;
+  const r = x => String(x).replace(".", LANGUE === "en" ? "." : ",");
+  const main = k => k in modifs || pageSet(k);
+  const qv = valeur("QUALITY_ALLOW_1080P"), qual = !qv || qv === "auto" ? polQualite(P.qualite) : polQualite(qv) + L(" (réglée à la main)", " (set by hand)");
+  const votes = main("BLOCKBUSTERS_MIN_VOTES") ? valeur("BLOCKBUSTERS_MIN_VOTES") : P.bb_votes, note = main("BLOCKBUSTERS_MIN_RATING") ? valeur("BLOCKBUSTERS_MIN_RATING") : P.bb_note;
+  const bb = valeur("BLOCKBUSTERS_ENABLED") === "false" ? L("films à succès : désactivés", "popular movies: off")
+    : L(`films à succès : ${votes} votes et ${r(note)}/10 au moins`, `popular movies: ${votes} votes and ${r(note)}/10 at least`);
+  const ci = valeur("CLEANUP_INTENSITE") || "auto", inten = ci === "auto" ? P.intensite : ci;
+  const INOMS = {doux: L("douce", "gentle"), normal: L("normale", "normal"), ferme: L("ferme", "firm")};
+  const kids = [el("div", {class: "det"}, el("b", {}, L(`💽 Disques des médias : ${go(p.disques_go * 1e9)}`, `💽 Media disks: ${go(p.disques_go * 1e9)}`)),
+      ` → ${L("politique conseillée : ", "recommended policy: ")}${NOMS[p.conseille] || p.conseille}`),
+    el("div", {class: "det"}, el("b", {}, (NOMS[pal] || pal) + L(" : ", ": ")), `${qual} · ${bb} · `
+      + L(`ménage au-delà de ${P.seuil} % (jusqu'à ${P.cible} %), intensité ${INOMS[inten] || inten}`, `clean-up above ${P.seuil}% (down to ${P.cible}%), ${INOMS[inten] || inten} intensity`)
+      + (prof !== p.profil ? L(" (après enregistrement)", " (once saved)") : "") + ".")];
+  if (valeur("QUOTAS_ACTIFS") !== "false" && enPct()) {
+    const COUL = {QUOTA_FILMS: "#2563eb", QUOTA_SERIES: "#7c3aed", QUOTA_MUSIQUE: "#db2777", QUOTA_LIVRES: "#d97706"};
+    const ICO = {QUOTA_FILMS: "🎬", QUOTA_SERIES: "📺", QUOTA_MUSIQUE: "🎵", QUOTA_LIVRES: "📖"};
+    const tot = QUOTAS.reduce((x, k) => x + qActuel(k), 0), conseil = QUOTAS.every(k => qActuel(k) === qDefaut(k) && !pageSet(k));
+    kids.push(el("div", {class: "pile", role: "img", "aria-label": L(`Répartition du disque : ${tot} % en quotas`, `Disk split: ${tot}% in quotas`)},
+      ...QUOTAS.map(k => el("i", {style: `width:${qActuel(k)}%;background:${COUL[k]}`, title: `${ICO[k]} ${qActuel(k)} %`}))));
+    kids.push(el("div", {class: "det legende"}, QUOTAS.map(k => `${ICO[k]} ${qActuel(k)}${L(" %", "%")}`).join(" · ")
+      + L(` · total ${tot} % ; le reste : marge des téléchargements et du ménage`, ` · total ${tot}%; the rest: room for downloads and clean-up`),
+      conseil ? null : el("button", {class: "raz", type: "button", onclick: () => {
+        for (const k of QUOTAS) { delete modifs[k]; if (pageSet(k)) retraits.add(k); }
+        quotaBase = null; rendre(true); }}, L("↺ Valeurs conseillées", "↺ Recommended values"))));
+  }
+  const pc = L(" %", "%");
+  const ligne = (k, x) => el("tr", {class: k === pal ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, polQualite(x.qualite)),
+    el("td", {}, `${x.bb_votes} · ${r(x.bb_note)}/10${x.bb_imdb ? " + IMDb" : ""}`), el("td", {}, `${x.seuil}${pc} · ${INOMS[x.intensite]}`),
+    el("td", {}, `${x.quotas.films} / ${x.quotas.series} / ${x.quotas.musique} / ${x.quotas.livres}${pc}`));
+  kids.push(el("div", {class: "tw"}, el("table", {},
+    el("tr", {}, ...[L("Politique", "Policy"), L("Qualité", "Quality"), L("Films à succès", "Popular movies"), L("Ménage", "Clean-up"),
+      L("Quotas 🎬/📺/🎵/📖", "Quotas 🎬/📺/🎵/📖")].map(x => el("th", {}, x))),
+    ...["econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
+  box.replaceChildren(...kids);
+}
+function rendreIntensite() {
+  const grp = document.querySelector('details.grp[data-groupe="Ménage du disque"]'), p = data && data.politique;
+  if (!grp || !p || !p.intensites) return;
+  let box = grp.querySelector(".intens-act");
+  if (!box) { box = el("div", {class: "intens-act"}); grp.querySelector(".opt[data-cle]").before(box); }
+  box.hidden = valeur("CLEANUP_ENABLED") === "false";
+  const ci = valeur("CLEANUP_INTENSITE") || "auto", P = p.paliers[polPalier()] || {}, k = ci === "auto" ? P.intensite : ci, x = p.intensites[k] || {};
+  const r = v => String(v).replace(".", LANGUE === "en" ? "." : ",");
+  const NOMS = {doux: L("Doux", "Gentle"), normal: "Normal", ferme: L("Ferme", "Firm")};
+  box.replaceChildren(el("b", {}, L(`🧹 Intensité : ${NOMS[k] || k}`, `🧹 Intensity: ${NOMS[k] || k}`)),
+    ci === "auto" ? L(` (automatique, politique ${polNoms()[polPalier()]})`, ` (automatic, ${polNoms()[polPalier()]} policy)`) : "",
+    k !== p.intensite ? L(" (après enregistrement)", " (once saved)") : "",
+    L(` — films jamais vus partis au bout de ${x.jamais_vu} jours, nanars (sous ${r(x.note)}/10) au bout de ${x.age_nanar} jours ; ${x.max} suppressions au plus par passage, jamais un film arrivé depuis moins de ${x.age_min} jours. Un réglage avancé changé à la main l'emporte.`,
+      ` — unwatched movies go after ${x.jamais_vu} days, flops (under ${r(x.note)}/10) after ${x.age_nanar} days; ${x.max} deletions at most per pass, never a movie added less than ${x.age_min} days ago. An advanced setting changed by hand wins.`));
+}
 function rendreQuotas() {
   const grp = document.querySelector('details.grp[data-groupe="Quotas du disque"]');
   if (!grp || !data) return;
@@ -5667,6 +5859,21 @@ chmod 644 "${BASE_DIR}/reglages/reglages.json" 2>/dev/null || true
           archive_go:(.[4]|tonumber), fl_go:(.[5]|tonumber), fl_jour:(.[6]|tonumber), fl_taille:(.[7]|tonumber)}}) | from_entries)}' \
   > "${BASE_DIR}/reglages/partage.json.tmp" && chmod 644 "${BASE_DIR}/reglages/partage.json.tmp" \
   && mv -f "${BASE_DIR}/reglages/partage.json.tmp" "${BASE_DIR}/reglages/partage.json" || warn "Page Réglages : politique de partage non exportée."
+# Rubrique Quotas : politique de stockage (taille des disques, palier conseillé, valeurs de chaque palier, intensités du ménage)
+{ for _pal in econome normal genereux archive; do
+    read -r _a _b _c _d _e _f _g <<<"$(stockage_palier "$_pal")"
+    printf 'p %s %s %s %s %s %s %s %s %s\n' "$_pal" "$_a" "$_b" "$_c" "$_d" "$_e" "$_f" "$_g" "$(quotas_conseilles "$_a")"
+  done
+  for _i in doux normal ferme; do printf 'i %s %s\n' "$_i" "$(menage_intensite "$_i")"; done; } \
+  | jq -R -s --argjson go "$DISQUES_GO" --arg c "$STOCKAGE_PALIER_CONSEILLE" --arg pr "$STOCKAGE_PROFIL" --arg pal "$STOCKAGE_PALIER" \
+      --arg q "$STOCKAGE_QUALITE" --arg ci "$CLEANUP_INTENSITE" --arg mi "$MENAGE_INTENSITE" \
+      '(split("\n") | map(select(length > 0) | split(" "))) as $l
+       | {disques_go:$go, conseille:$c, profil:$pr, palier:$pal, qualite:$q, intensite_reglee:$ci, intensite:$mi, maj:(now|floor),
+          paliers:($l | map(select(.[0] == "p") | {key:.[1], value:{seuil:(.[2]|tonumber), cible:(.[3]|tonumber), qualite:.[4], bb_votes:(.[5]|tonumber),
+            bb_note:.[6], bb_imdb:(.[7] == "true"), intensite:.[8], quotas:{films:(.[9]|tonumber), series:(.[10]|tonumber), musique:(.[11]|tonumber), livres:(.[12]|tonumber)}}}) | from_entries),
+          intensites:($l | map(select(.[0] == "i") | {key:.[1], value:{jamais_vu:(.[2]|tonumber), note:.[3], age_nanar:(.[4]|tonumber), max:(.[5]|tonumber), age_min:(.[6]|tonumber)}}) | from_entries)}' \
+  > "${BASE_DIR}/reglages/politique.json.tmp" && chmod 644 "${BASE_DIR}/reglages/politique.json.tmp" \
+  && mv -f "${BASE_DIR}/reglages/politique.json.tmp" "${BASE_DIR}/reglages/politique.json" || warn "Page Réglages : politique de stockage non exportée."
 # Rubrique Réseau : adresse actuelle, adresse fixe conseillée (lue par la page, rafraîchie à chaque passage)
 etat_adresse_json > "${BASE_DIR}/reglages/reseau.json.tmp" && chmod 644 "${BASE_DIR}/reglages/reseau.json.tmp" \
   && mv -f "${BASE_DIR}/reglages/reseau.json.tmp" "${BASE_DIR}/reglages/reseau.json"
@@ -5709,7 +5916,7 @@ etat() {   # $1 = attente|en_cours|ok|echec|refus, $2 = message ; + étape et av
 shopt -s nullglob
 demandes=("$DIR"/demandes/*.json)
 (( ${#demandes[@]} )) || exit 0
-res=$(python3 -I - "$SCHEMA" "$CONF" "${demandes[@]}" <<'PY'
+res=$(POLITIQUE="$DIR/politique.json" python3 -I - "$SCHEMA" "$CONF" "${demandes[@]}" <<'PY'
 import json, os, re, sys
 schema, conf, demandes = sys.argv[1], sys.argv[2], sys.argv[3:]
 opts = {o["cle"]: o for g in json.load(open(schema, encoding="utf-8")) for o in g["options"]}
@@ -5755,7 +5962,14 @@ for f in sorted(demandes, key=os.path.getmtime):
 # Contrôles croisés
 if int(cur.get("CLEANUP_TARGET_PERCENT", 0) or 0) and int(cur.get("CLEANUP_THRESHOLD_PERCENT", 100) or 100) <= int(cur["CLEANUP_TARGET_PERCENT"]):
     refus.append("CLEANUP_TARGET_PERCENT (doit rester sous le seuil de déclenchement)"); cur = avant
-if cur.get("QUOTAS_UNITE", "%") == "%" and sum(int(cur.get(k, d) or 0) for k, d in (("QUOTA_FILMS", 35), ("QUOTA_SERIES", 35), ("QUOTA_MUSIQUE", 13), ("QUOTA_LIVRES", 2))) > 100:
+try:   # quotas non réglés : ceux que conseille la politique de stockage choisie (politique.json, écrit par le script)
+    _pj = json.load(open(os.environ.get("POLITIQUE", ""), encoding="utf-8"))
+    _pr = cur.get("STOCKAGE_PROFIL", "auto")
+    qcons = _pj["paliers"][_pj["conseille"] if _pr == "auto" else _pr]["quotas"]
+except Exception:
+    qcons = {}
+qdef = lambda t, d: qcons[t] if isinstance(qcons.get(t), int) and 0 <= qcons[t] <= 100 else d
+if cur.get("QUOTAS_UNITE", "%") == "%" and sum(int(cur.get(k, qdef(t, d)) or 0) for k, t, d in (("QUOTA_FILMS", "films", 35), ("QUOTA_SERIES", "series", 35), ("QUOTA_MUSIQUE", "musique", 13), ("QUOTA_LIVRES", "livres", 2))) > 100:
     refus.append("quotas du disque (100 % au plus en tout)"); cur = avant
 if cur.get("SERIES_POPULAIRES_PLACE_UNITE", "%") == "%" and int(cur.get("SERIES_POPULAIRES_PLACE", 0) or 0) > 90:
     refus.append("SERIES_POPULAIRES_PLACE (90 % du disque au plus)"); cur = avant
@@ -8868,12 +9082,12 @@ EOF
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/homer-creds.html"; chmod 600 "${BASE_DIR}/scripts/homer-creds.html"
 
 # Page "Aide" (lien du menu) : remplace seulement la liste des services, garde menu et bandeau d'état.
-# 1080p autorisé ? (false / true / auto = disque de MEDIA_ROOT >= 1 To ; ~900 Go utiles une fois formaté)
+# Qualité : sd / false (720p) / true (1080p) / auto = selon la politique de stockage (STOCKAGE_QUALITE)
 ARR_ALLOW_1080P=false; ARR_SD=false
 case "${QUALITY_ALLOW_1080P,,}" in
   sd) ARR_SD=true ;;
   true) ARR_ALLOW_1080P=true ;;
-  auto) (( $(df -P -B1000000000 "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $2+0}') >= 900 )) && ARR_ALLOW_1080P=true ;;
+  auto) case "$STOCKAGE_QUALITE" in sd) ARR_SD=true ;; true) ARR_ALLOW_1080P=true ;; esac ;;   # politique de stockage
 esac
 # Textes de la page d'aide qui dépendent des réglages
 ARR_SECOURS=false; [[ "$ARR_ALLOW_1080P" != true && "${QUALITE_SECOURS_1080P,,}" == true ]] && ARR_SECOURS=true
