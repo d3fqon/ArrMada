@@ -249,18 +249,21 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "RUTRACKER_PASSWORD", "type": "secret", "label": "RuTracker : mot de passe", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "si": [{"RUTRACKER_USER": "*", "TELECHARGEMENTS": ["true"]}]}
  ]},
  {"groupe": "Partage et ratio", "icone": "🔁", "resume": "partage sur les trackers privés, partage croisé, torrents gratuits", "note": "Un bon ratio sans tricher : tout ce qui est compté a vraiment été envoyé. ⚠️ Jamais de faux envoi (RatioMaster et consorts) : les trackers le repèrent en recoupant les comptes de chacun, et bannissent.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
-  {"cle": "PARTAGE_PRIVE_JOURS", "type": "entier", "label": "Partage minimum (trackers privés)", "min": 1, "max": 365, "unite": "jours", "aide": "Chaque torrent d'un tracker privé reste en partage au moins ce temps, même ratio atteint : c'est la règle « hit and run » de la plupart des trackers (de 3 à 14 jours selon le site : voir ses règles).", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "PARTAGE_PRIVE_RATIO", "type": "choix", "label": "Puis partage jusqu'au ratio", "choix": [["1", "1 (autant envoyé que reçu)"], ["1.5", "1,5"], ["2", "2 (conseillé)"], ["3", "3"]], "aide": "Après le partage minimum, le torrent continue jusqu'à avoir envoyé ce multiple de sa taille.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "PARTAGE_PRIVE_JOURS_MAX", "type": "entier", "label": "Partage au plus", "min": 0, "max": 365, "unite": "jours", "aide": "Arrêt au bout de ce temps, même ratio non atteint. 0 = sans fin tant que le fichier est dans la bibliothèque (il ne prend alors aucune place en plus) : le mieux pour le ratio et les points de partage ; une copie qui n'est plus dans la bibliothèque s'arrête au bout de 30 jours.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "PARTAGE_PROFIL", "type": "choix", "label": "Politique de partage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["econome", "Économe (disques de moins de 2 To)"], ["normal", "Normal (2 à 4 To)"], ["genereux", "Généreux (4 à 8 To)"], ["archive", "Archive (8 To et plus)"], ["sur_mesure", "Sur mesure : chaque valeur à la main (mode Expert)"]], "aide": "Plus il y a de place, plus les torrents des trackers privés restent en partage longtemps, et plus le ratio monte. Un torrent dont le fichier est dans la bibliothèque ne prend aucune place en plus (c'est le même fichier) : seules les copies sorties de la bibliothèque (film remplacé par une meilleure version, ou supprimé) en prennent, dans la réserve d'archive. Les valeurs retenues sont affichées juste au-dessus ; « Sur mesure » les rend modifiables, en mode Expert.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "PARTAGE_PRIVE_JOURS", "type": "entier", "label": "Partage minimum (trackers privés)", "min": 1, "max": 365, "unite": "jours", "aide": "Chaque torrent d'un tracker privé reste en partage au moins ce temps, même ratio atteint : c'est la règle « hit and run » de la plupart des trackers (de 3 à 14 jours selon le site : voir ses règles).", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "PARTAGE_PRIVE_RATIO", "type": "choix", "label": "Puis partage jusqu'au ratio", "choix": [["1", "1 (autant envoyé que reçu)"], ["1.5", "1,5"], ["2", "2"], ["3", "3"], ["5", "5"]], "aide": "Après le partage minimum, le torrent continue jusqu'à avoir envoyé ce multiple de sa taille.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "PARTAGE_PRIVE_JOURS_MAX", "type": "entier", "label": "Partage au plus", "min": 0, "max": 365, "unite": "jours", "aide": "Arrêt au bout de ce temps, même ratio non atteint. 0 = sans fin tant que le fichier est dans la bibliothèque (il ne prend alors aucune place en plus) : le mieux pour le ratio et les points de partage ; une copie qui n'est plus dans la bibliothèque s'arrête au bout de 30 jours, sauf place dans la réserve d'archive.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "PARTAGE_ARCHIVE_GO", "type": "entier", "label": "Réserve d'archive", "min": 0, "max": 200000, "unite": "Go", "aide": "Place pour continuer à partager les copies sorties de la bibliothèque (film remplacé par une meilleure version, ou supprimé), au lieu de les effacer au bout de 30 jours. Gardées d'abord : celles des trackers prioritaires, puis les moins partagées par les autres (c'est là que chaque envoi compte). La réserve rétrécit d'elle-même quand le disque approche du seuil du ménage : jamais un film de la bibliothèque n'est sacrifié pour elle. 0 = pas d'archive.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "PARTAGE_PRIORITAIRES", "type": "texte", "label": "Trackers gardés en premier dans l'archive", "aide": "Noms (ou morceaux d'adresse) séparés par des virgules : c411, blutopia… Leurs copies passent avant les autres dans la réserve d'archive. Par défaut c411, dont les Zen récompensent chaque torrent seedé.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "C411_ZEN", "type": "choix", "label": "C411 : partage permanent pour les Zen", "choix": [["auto", "Automatique : si C411 est renseigné (conseillé)"], ["true", "Toujours"], ["false", "Jamais : règles communes"]], "aide": "C411 paie chaque nuit des Zen (1 Zen = 1 Go de crédit de téléchargement en boutique) selon le nombre de torrents seedés, la part de la journée où ils l'ont été, leur taille et la durée de seed. Avec ce réglage, tout torrent C411 dont le fichier est encore dans la bibliothèque reste en partage sans fin et démarré de force (toute la journée compte), même si « Partage au plus » est réglé autrement ; ses doublons du partage croisé aussi. Aucune place en plus : c'est le même fichier sur le disque.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "RATIO_GARDE", "type": "choix", "label": "Protection du ratio", "choix": [["auto", "Automatique : s'il y a un tracker privé (conseillé)"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Quand un tracker privé bloque le téléchargement (« marge épuisée », ratio trop bas), le navire arrête d'y chercher de nouveaux fichiers (recherches automatiques coupées dans Prowlarr), rend les téléchargements bloqués qui n'ont encore rien reçu pour que Radarr, Sonarr… les trouvent ailleurs, et garde en partage sans limite tout ce qui vient de ce tracker, pour remonter la marge. Les recherches y reprennent un jour après le déblocage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "RATIO_GARDE_ABANDON_H", "type": "entier", "label": "Téléchargement bloqué rendu au bout de", "min": 1, "max": 720, "unite": "heures", "aide": "Un téléchargement bloqué par le tracker qui n'a encore rien reçu est retiré au bout de ce délai, pour être cherché sur un autre site. Ceux déjà commencés restent en pause et reprennent au déblocage (un seul est gardé par tracker, pour savoir quand il accepte de nouveau).", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "RATIO_GARDE_REPRISE_H", "type": "entier", "label": "Reprise des recherches après le déblocage", "min": 0, "max": 720, "unite": "heures", "aide": "Délai entre le déblocage par le tracker et la reprise des recherches automatiques sur ce site : une petite réserve de marge avant de retélécharger.", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CROSS_SEED", "type": "choix", "label": "Partage croisé (cross-seed)", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Retrouve sur vos trackers privés les fichiers déjà téléchargés, et les y partage aussi : de l'envoi en plus, sans rien retélécharger ni prendre de place (liens physiques).", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "FREELEECH", "type": "choix", "label": "Torrents gratuits pour le ratio (autobrr)", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Prend dès leur sortie les torrents « freeleech » des trackers privés (téléchargement non compté, envoi compté) : c'est au début qu'il y a le plus de monde à qui envoyer. Rangés à part, hors bibliothèque, retirés après leur partage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "FREELEECH_GO", "type": "entier", "label": "Place pour les torrents gratuits", "min": 5, "max": 5000, "unite": "Go", "aide": "Au-delà, plus aucun ajout. Pause aussi quand le disque approche du seuil du ménage.", "si": [{"FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "FREELEECH_PAR_JOUR", "type": "entier", "label": "Torrents gratuits par jour, au plus", "min": 1, "max": 50, "si": [{"FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "FREELEECH_TAILLE_MAX", "type": "entier", "label": "Taille d'un torrent gratuit, au plus", "min": 1, "max": 500, "unite": "Go", "si": [{"FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
+  {"cle": "FREELEECH_GO", "type": "entier", "label": "Place pour les torrents gratuits", "min": 5, "max": 5000, "unite": "Go", "aide": "Au-delà, plus aucun ajout. Pause aussi quand le disque approche du seuil du ménage.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "FREELEECH_PAR_JOUR", "type": "entier", "label": "Torrents gratuits par jour, au plus", "min": 1, "max": 50, "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "FREELEECH_TAILLE_MAX", "type": "entier", "label": "Taille d'un torrent gratuit, au plus", "min": 1, "max": 500, "unite": "Go", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
  {"groupe": "Connexion Internet", "icone": "📶", "resume": "laisser la priorité à la maison", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
   {"cle": "DEBIT_PRIORITE", "type": "choix", "label": "Priorité à la maison", "choix": [["auto", "Automatique (petites connexions seulement)"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Les torrents ne prennent qu'une part de la ligne aux heures où la maison s'en sert.", "si": [{"TELECHARGEMENTS": ["true"]}]},
@@ -442,9 +445,12 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "TRACKER_REDACTED": {"label": "🎵 Redacted: API key", "aide": "Music, the world reference. Invitation only on 30/11/2026. Key: Settings > API access. Never shown again."},
   "RUTRACKER_USER": {"label": "RuTracker: user name (optional)", "aide": "Russian site, very rich in music and old movies, often without French audio."},
   "RUTRACKER_PASSWORD": {"label": "RuTracker: password"},
+  "PARTAGE_PROFIL": {"label": "Seeding policy", "choix": {"auto": "Automatic: by disk size (recommended)", "econome": "Thrifty (disks under 2 TB)", "normal": "Normal (2 to 4 TB)", "genereux": "Generous (4 to 8 TB)", "archive": "Archive (8 TB and more)", "sur_mesure": "Custom: every value by hand (Expert mode)"}, "aide": "The more room, the longer private-tracker torrents keep seeding, and the higher the ratio. A torrent whose file is in the library takes no extra room (it is the same file): only copies that left the library (movie replaced by a better version, or deleted) take some, in the archive reserve. The values in use are shown just above; « Custom » makes them editable, in Expert mode."},
   "PARTAGE_PRIVE_JOURS": {"label": "Minimum seeding (private trackers)", "aide": "Every torrent from a private tracker keeps seeding at least this long, even once the ratio is reached: the « hit and run » rule of most trackers (3 to 14 days depending on the site: see its rules).", "unite": "days"},
-  "PARTAGE_PRIVE_RATIO": {"label": "Then seed up to ratio", "aide": "After the minimum seeding time, the torrent goes on until it has sent this multiple of its size.", "choix": {"1": "1 (as much sent as received)", "1.5": "1.5", "2": "2 (recommended)", "3": "3"}},
-  "PARTAGE_PRIVE_JOURS_MAX": {"label": "Seed at most", "aide": "Stops after this time, even if the ratio is not reached. 0 = endless as long as the file is in the library (it then takes no extra space): best for the ratio and seeding points; a copy no longer in the library stops after 30 days.", "unite": "days"},
+  "PARTAGE_PRIVE_RATIO": {"label": "Then seed up to ratio", "aide": "After the minimum seeding time, the torrent goes on until it has sent this multiple of its size.", "choix": {"1": "1 (as much sent as received)", "1.5": "1.5", "2": "2", "3": "3", "5": "5"}},
+  "PARTAGE_PRIVE_JOURS_MAX": {"label": "Seed at most", "aide": "Stops after this time, even if the ratio is not reached. 0 = endless as long as the file is in the library (it then takes no extra space): best for the ratio and seeding points; a copy no longer in the library stops after 30 days, unless there is room in the archive reserve.", "unite": "days"},
+  "PARTAGE_ARCHIVE_GO": {"label": "Archive reserve", "unite": "GB", "aide": "Room to keep seeding copies that left the library (movie replaced by a better version, or deleted), instead of erasing them after 30 days. Kept first: those from priority trackers, then those least seeded by others (where every upload counts). The reserve shrinks on its own when the disk nears the clean-up threshold: a library movie is never sacrificed for it. 0 = no archive."},
+  "PARTAGE_PRIORITAIRES": {"label": "Trackers kept first in the archive", "aide": "Names (or parts of the address) separated by commas: c411, blutopia… Their copies come before the others in the archive reserve. Default c411, whose Zen reward every seeded torrent."},
   "C411_ZEN": {"label": "C411: permanent seeding for Zen", "choix": {"auto": "Automatic: if C411 is filled in (recommended)", "true": "Always", "false": "Never: common rules"}, "aide": "Every night C411 pays Zen (1 Zen = 1 GB of download credit in its shop) based on how many torrents you seed, the share of the day they were seeded, their size and how long you have seeded them. With this setting, every C411 torrent whose file is still in the library keeps seeding forever and force-started (the whole day counts), even if « Seed at most » is set otherwise; so do its cross-seed twins. No extra space: it is the same file on disk."},
   "RATIO_GARDE": {"label": "Ratio protection", "choix": {"auto": "Automatic: if there is a private tracker (recommended)", "true": "Always", "false": "Never"}, "aide": "When a private tracker blocks downloading (« buffer exhausted », ratio too low), the ship stops looking for new files there (automatic searches switched off in Prowlarr), hands back blocked downloads that have received nothing yet so that Radarr, Sonarr… find them elsewhere, and keeps everything from that tracker seeding without limit to rebuild the buffer. Searches resume there one day after it unblocks."},
   "RATIO_GARDE_ABANDON_H": {"label": "Blocked download handed back after", "aide": "A download blocked by the tracker that has received nothing yet is removed after this delay, to be looked for on another site. Started ones stay paused and resume once unblocked (one is kept per tracker, to know when it accepts again).", "unite": "hours"},
@@ -1339,18 +1345,61 @@ Redacted|TRACKER_REDACTED|apikey
 #     bibliothèque, retirés après leur partage. Au plus FREELEECH_PAR_JOUR par jour, FREELEECH_TAILLE_MAX Go chacun,
 #     FREELEECH_GO Go en tout ; mis en pause aussi quand le disque approche du seuil du ménage. auto = s'il y a au
 #     moins un tracker privé.
-PARTAGE_PRIVE_JOURS="${PARTAGE_PRIVE_JOURS:-14}"
-PARTAGE_PRIVE_RATIO="${PARTAGE_PRIVE_RATIO:-2}"
-PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-30}"
+#   PARTAGE_PROFIL : politique de partage, selon la taille des disques (auto) ou un palier choisi : econome (< 2 To),
+#     normal (2-4 To), genereux (4-8 To), archive (8 To et plus). Le palier fixe les valeurs ci-dessus et ci-dessous
+#     (partage minimum, ratio, durée, torrents gratuits) et PARTAGE_ARCHIVE_GO. sur_mesure = chaque valeur à la main
+#     (vide = celle du palier conseillé). Sans PARTAGE_PROFIL, des valeurs déjà réglées à la main valent sur_mesure.
+#   PARTAGE_ARCHIVE_GO : réserve (Go) pour continuer à partager les copies sorties de la bibliothèque (film remplacé ou
+#     supprimé : elles seules prennent de la place), au lieu de la règle des 30 jours. Gardées d'abord celles des
+#     PARTAGE_PRIORITAIRES (morceaux de nom de tracker, virgules), puis les moins partagées par les autres (le moins
+#     de seeders). La réserve cède dès que le disque approche du seuil du ménage (CLEANUP_THRESHOLD_PERCENT - 5).
+_partage_perso=false
+for _k in PARTAGE_PRIVE_JOURS PARTAGE_PRIVE_RATIO PARTAGE_PRIVE_JOURS_MAX FREELEECH_GO FREELEECH_PAR_JOUR FREELEECH_TAILLE_MAX PARTAGE_ARCHIVE_GO; do
+  [[ -n "${!_k-}" ]] && _partage_perso=true
+done
+PARTAGE_PROFIL="${PARTAGE_PROFIL:-$([[ "$_partage_perso" == true ]] && echo sur_mesure || echo auto)}"
+[[ "$PARTAGE_PROFIL" =~ ^(auto|econome|normal|genereux|archive|sur_mesure)$ ]] || PARTAGE_PROFIL=auto
+PARTAGE_PRIORITAIRES="${PARTAGE_PRIORITAIRES-c411}"
+# Taille des disques des médias (Go, 1 Go = 10^9 octets comme sur l'étiquette d'un disque ; groupement de disques
+# compris) : un « 4 To » du commerce affiche ~3,9 To une fois formaté, d'où les seuils 1750 / 3500 / 7000 Go.
+_p=$MEDIA_ROOT; while [[ ! -e "$_p" && "$_p" == */* ]]; do _p=${_p%/*}; done
+PARTAGE_DISQUES_GO=$(df -B1000000000 --output=size "${_p:-/}" 2>/dev/null | tail -1 | tr -dc '0-9'); PARTAGE_DISQUES_GO=${PARTAGE_DISQUES_GO:-0}
+if   (( PARTAGE_DISQUES_GO >= 7000 )); then PARTAGE_PALIER_CONSEILLE=archive
+elif (( PARTAGE_DISQUES_GO >= 3500 )); then PARTAGE_PALIER_CONSEILLE=genereux
+elif (( PARTAGE_DISQUES_GO >= 1750 )); then PARTAGE_PALIER_CONSEILLE=normal
+else PARTAGE_PALIER_CONSEILLE=econome; fi
+# palier -> partage minimum (j), ratio, au plus (j, 0 = sans fin en bibliothèque), archive (% des disques),
+#           torrents gratuits (% des disques, au moins 20 Go), par jour, taille max (Go)
+partage_palier() {
+  local j r x a f n t
+  case "$1" in
+    econome)  j=14 r=2   x=30 a=0  f=2 n=3  t=10 ;;
+    normal)   j=14 r=2   x=0  a=5  f=3 n=4  t=15 ;;
+    genereux) j=21 r=3   x=0  a=10 f=4 n=6  t=30 ;;
+    archive)  j=30 r=5   x=0  a=15 f=5 n=10 t=60 ;;
+  esac
+  a=$(( PARTAGE_DISQUES_GO * a / 100 / 50 * 50 )) f=$(( PARTAGE_DISQUES_GO * f / 100 / 10 * 10 )); (( f < 20 )) && f=20
+  echo "$j $r $x $a $f $n $t"
+}
+PARTAGE_PALIER=$PARTAGE_PROFIL; [[ "$PARTAGE_PROFIL" == auto || "$PARTAGE_PROFIL" == sur_mesure ]] && PARTAGE_PALIER=$PARTAGE_PALIER_CONSEILLE
+read -r _pj _pr _px _pa _pf _pn _pt <<<"$(partage_palier "$PARTAGE_PALIER")"
+if [[ "$PARTAGE_PROFIL" != sur_mesure ]]; then
+  PARTAGE_PRIVE_JOURS=$_pj PARTAGE_PRIVE_RATIO=$_pr PARTAGE_PRIVE_JOURS_MAX=$_px PARTAGE_ARCHIVE_GO=$_pa
+  FREELEECH_GO=$_pf FREELEECH_PAR_JOUR=$_pn FREELEECH_TAILLE_MAX=$_pt
+fi
+PARTAGE_PRIVE_JOURS="${PARTAGE_PRIVE_JOURS:-$_pj}"
+PARTAGE_PRIVE_RATIO="${PARTAGE_PRIVE_RATIO:-$_pr}"
+PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-$_px}"
+PARTAGE_ARCHIVE_GO="${PARTAGE_ARCHIVE_GO:-$_pa}"
 RATIO_GARDE="${RATIO_GARDE:-auto}"
 C411_ZEN="${C411_ZEN:-auto}"
 RATIO_GARDE_ABANDON_H="${RATIO_GARDE_ABANDON_H:-12}"
 RATIO_GARDE_REPRISE_H="${RATIO_GARDE_REPRISE_H:-24}"
 CROSS_SEED="${CROSS_SEED:-auto}"
 FREELEECH="${FREELEECH:-auto}"
-FREELEECH_GO="${FREELEECH_GO:-50}"
-FREELEECH_PAR_JOUR="${FREELEECH_PAR_JOUR:-4}"
-FREELEECH_TAILLE_MAX="${FREELEECH_TAILLE_MAX:-15}"
+FREELEECH_GO="${FREELEECH_GO:-$_pf}"
+FREELEECH_PAR_JOUR="${FREELEECH_PAR_JOUR:-$_pn}"
+FREELEECH_TAILLE_MAX="${FREELEECH_TAILLE_MAX:-$_pt}"
 for _k in $REGLAGES_CLES; do [[ -v "REGLAGES_VALEUR[$_k]" ]] || REGLAGES_VALEUR[$_k]=${!_k-}; done   # page Réglages : le reste
 
 # Tout film Radarr portant le tag "classique" est protégé, quels que soient
@@ -1516,6 +1565,8 @@ for _v in FREELEECH_GO:50 FREELEECH_PAR_JOUR:4 FREELEECH_TAILLE_MAX:15 RATIO_GAR
   _n=${_v%%:*}; [[ "${!_n}" =~ ^[1-9][0-9]{0,4}$ ]] || printf -v "$_n" '%s' "${_v#*:}"
 done
 [[ "$RATIO_GARDE_REPRISE_H" =~ ^[0-9]{1,3}$ ]] || RATIO_GARDE_REPRISE_H=24
+[[ "$PARTAGE_ARCHIVE_GO" =~ ^[0-9]{1,6}$ ]] || PARTAGE_ARCHIVE_GO=0
+PARTAGE_PRIORITAIRES=$(tr 'A-Z' 'a-z' <<<"$PARTAGE_PRIORITAIRES" | tr -c 'a-z0-9.,-' ',' | tr -s ',' | sed 's/^,//; s/,$//')
 _prive=false; [[ -n "$C411_API_KEY" ]] && _prive=true
 while IFS='|' read -r _ _v _; do [[ -n "$_v" && -n "${!_v-}" ]] && _prive=true; done <<<"$TRACKERS_PRIVES"
 CROSS_SEED_ACTIF=false FREELEECH_ACTIF=false RATIO_GARDE_ACTIF=false C411_ZEN_ACTIF=false
@@ -4157,6 +4208,8 @@ class H(BaseHTTPRequestHandler):
                 d["navire"] = lire(os.path.join(REGL, "navire.json"), {})
                 d["nas"] = lire(os.path.join(REGL, "nas.json"), {})
                 d["reseau"] = lire(os.path.join(REGL, "reseau.json"), {})
+                d["partage"] = lire(os.path.join(REGL, "partage.json"), {})
+                d["partage_etat"] = lire(os.path.join(REGL, "partage-etat.json"), {})
                 d["export"] = os.path.exists(os.path.join(REGL, "export", "arrmada-reglages.conf"))
                 return self.send(200, d)
             return self.send(404, {"erreur": "introuvable"})
@@ -4758,6 +4811,13 @@ details.dsq .det{padding:3px 0 0 20px}
 .avert{padding:10px 16px;background:var(--warnbg);color:var(--warn);font-size:13.5px;border-top:1px solid var(--line)}
 .reseau-act .det{padding:8px 16px 0;font-size:13.5px}
 .reseau-act .avert{margin-top:8px}
+.partage-act{padding:8px 16px 10px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.partage-act .det{padding:3px 0}
+.partage-act table{border-collapse:collapse;margin-top:6px;font-size:13px}
+.partage-act td,.partage-act th{padding:3px 10px 3px 0;text-align:left;white-space:nowrap}
+.partage-act th{color:var(--mut);font-weight:normal}
+.partage-act tr.ici td{font-weight:bold}
+.partage-act .tw{overflow-x:auto}
 .gestes-ip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .srv{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .srv p{margin:0;flex:1 1 300px;color:var(--mut);font-size:13.5px}
@@ -5033,7 +5093,7 @@ function rendre(tout = true) {
   $("#annuler").disabled = !n;
   $("#appliquer").textContent = occupe ? t("Installation en cours…") : t("Appliquer");
   $("#bar").classList.toggle("show", n > 0);
-  rendreNas(); rendreReseau();
+  rendreNas(); rendreReseau(); rendrePartage();
 }
 
 function rendreEtat() {
@@ -5312,6 +5372,53 @@ function rendreReseau() {
   const ph = {IP_FIXE: conseil, IP_PASSERELLE: r.passerelle || "", IP_DNS: (r.dns || []).filter(d => !d.includes(":")).join(" ")};
   for (const [k, v] of Object.entries(ph)) { const i = grp.querySelector(`.opt[data-cle="${k}"] input`); if (i && v) i.placeholder = v; }
 }
+function rendrePartage() {
+  const grp = document.querySelector('details.grp[data-groupe="Partage et ratio"]');
+  if (!grp || !data) return;
+  const p = data.partage || {}, e = data.partage_etat || {};
+  if (!p.paliers) return;
+  let box = grp.querySelector(".partage-act");
+  if (!box) { box = el("div", {class: "partage-act"}); (grp.querySelector(".note") || grp.querySelector("summary")).after(box); }
+  const val = k => k in modifs ? modifs[k] : (data.valeurs[k] || {}).v;
+  const prof = val("PARTAGE_PROFIL") || p.profil || "auto", sm = prof === "sur_mesure";
+  const pal = prof === "auto" || sm ? p.conseille : prof, P = p.paliers[pal] || {};
+  const NOMS = {econome: L("Économe", "Thrifty"), normal: "Normal", genereux: L("Généreux", "Generous"), archive: "Archive"};
+  const num = (k, d) => { const x = val(k); return x === undefined || x === "" ? d : Number(x); };
+  const v = sm ? {jours: num("PARTAGE_PRIVE_JOURS", P.jours), ratio: val("PARTAGE_PRIVE_RATIO") || P.ratio, jours_max: num("PARTAGE_PRIVE_JOURS_MAX", P.jours_max),
+    archive_go: num("PARTAGE_ARCHIVE_GO", P.archive_go), fl_go: num("FREELEECH_GO", P.fl_go), fl_jour: num("FREELEECH_PAR_JOUR", P.fl_jour), fl_taille: num("FREELEECH_TAILLE_MAX", P.fl_taille)} : P;
+  const r = x => String(x).replace(".", LANGUE === "en" ? "." : ",");
+  const duree = x => x.jours_max == 0 ? L("sans fin tant que le fichier est dans la bibliothèque", "endless while the file is in the library") : L(`${x.jours_max} jours au plus`, `${x.jours_max} days at most`);
+  const arch = x => x.archive_go > 0 ? go(x.archive_go * 1e9) : L("aucune", "none");
+  const kids = [el("div", {class: "det"}, el("b", {}, L(`💽 Disques des médias : ${go(p.disques_go * 1e9)}`, `💽 Media disks: ${go(p.disques_go * 1e9)}`)),
+    ` → ${L("palier conseillé : ", "recommended tier: ")}${NOMS[p.conseille] || p.conseille}`)];
+  kids.push(el("div", {class: "det"}, el("b", {}, (sm ? L("Sur mesure", "Custom") : NOMS[pal] || pal) + L(" : ", ": ")),
+    L(`partage minimum ${v.jours} jours, puis ratio ${r(v.ratio)}, ${duree(v)} ; réserve d'archive ${arch(v)}`,
+      `minimum seeding ${v.jours} days, then ratio ${r(v.ratio)}, ${duree(v)}; archive reserve ${arch(v)}`)
+    + (val("FREELEECH") === "false" ? "" : L(` ; torrents gratuits ${go(v.fl_go * 1e9)} (${v.fl_jour} par jour, ${v.fl_taille} Go chacun au plus)`,
+      `; free torrents ${go(v.fl_go * 1e9)} (${v.fl_jour} a day, ${v.fl_taille} GB each at most)`))
+    + (prof !== p.profil ? L(" (après enregistrement)", " (once saved)") : "") + "."));
+  if (p.prioritaires && v.archive_go > 0)
+    kids.push(el("div", {class: "det"}, L(`Gardés en premier dans l'archive : ${p.prioritaires.split(",").join(", ")}.`, `Kept first in the archive: ${p.prioritaires.split(",").join(", ")}.`)));
+  if (e.maj) {
+    const a = e.archive || {}, ratio = e.recu > 0 ? r((e.envoye / e.recu).toFixed(2)) : "–";
+    kids.push(el("div", {class: "det"}, el("b", {}, L("Maintenant : ", "Right now: ")),
+      L(`${e.en_partage} torrent(s) privé(s) en partage sur ${e.prives}, ${go(e.envoye)} envoyés pour ${go(e.recu)} reçus (ratio ${ratio})`,
+        `${e.en_partage} private torrent(s) seeding out of ${e.prives}, ${go(e.envoye)} sent for ${go(e.recu)} received (ratio ${ratio})`)
+      + (a.budget > 0 ? L(` ; archive : ${a.n} copie(s), ${go(a.octets)} sur ${go(a.budget)}`, `; archive: ${a.n} cop(ies), ${go(a.octets)} of ${go(a.budget)}`)
+        + (a.hors_n > 0 ? L(`, ${a.hors_n} hors réserve (règle commune)`, `, ${a.hors_n} outside the reserve (common rule)`) : "")
+        + (a.cede ? L(" — réduite : disque proche du seuil du ménage", " — shrunk: disk near the clean-up threshold") : "") : "") + "."));
+  }
+  const ligne = (k, x) => el("tr", {class: k === pal && !sm ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, L(`${x.jours} j`, `${x.jours} d`)), el("td", {}, r(x.ratio)),
+    el("td", {}, x.jours_max == 0 ? "∞" : L(`${x.jours_max} j`, `${x.jours_max} d`)), el("td", {}, arch(x)), el("td", {}, go(x.fl_go * 1e9)));
+  kids.push(el("div", {class: "tw"}, el("table", {},
+    el("tr", {}, ...[L("Palier", "Tier"), L("Minimum", "Minimum"), "Ratio", L("Au plus", "At most"), L("Archive", "Archive"), L("Gratuits", "Free")].map(x => el("th", {}, x))),
+    ...["econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
+  box.replaceChildren(...kids);
+  // Sur mesure : valeurs du palier conseillé en grisé dans les champs vides
+  const C = p.paliers[p.conseille] || {};
+  const ph = {PARTAGE_PRIVE_JOURS: C.jours, PARTAGE_PRIVE_JOURS_MAX: C.jours_max, PARTAGE_ARCHIVE_GO: C.archive_go, FREELEECH_GO: C.fl_go, FREELEECH_PAR_JOUR: C.fl_jour, FREELEECH_TAILLE_MAX: C.fl_taille};
+  for (const [k, x] of Object.entries(ph)) { const i = grp.querySelector(`.opt[data-cle="${k}"] input`); if (i && x !== undefined) i.placeholder = x; }
+}
 function rendreMenage() {
   const grp = document.querySelector('details.grp[data-groupe="Ménage du disque"]');
   if (!grp || !data) return;
@@ -5541,6 +5648,17 @@ printf '%s\n' "$REGLAGES_SCHEMA" > /etc/arrmada/reglages-schema.json; chmod 644 
       | split("\t") | {key: .[0], value: {v: .[1], source: .[2], defini: (.[3] == "true")}}) | from_entries)}' \
   > "${BASE_DIR}/reglages/reglages.json" || warn "Page Réglages : valeurs non exportées."
 chmod 644 "${BASE_DIR}/reglages/reglages.json" 2>/dev/null || true
+# Rubrique Partage et ratio : taille des disques, palier conseillé, valeurs en vigueur et de chaque palier
+{ for _pal in econome normal genereux archive; do printf '%s ' "$_pal"; partage_palier "$_pal"; done; } \
+  | jq -R -s --argjson go "$PARTAGE_DISQUES_GO" --arg c "$PARTAGE_PALIER_CONSEILLE" --arg pr "$PARTAGE_PROFIL" --arg pal "$PARTAGE_PALIER" \
+      --arg prio "$PARTAGE_PRIORITAIRES" --arg zen "$C411_ZEN_ACTIF" \
+      --argjson v "$(jq -nc --argjson j "$PARTAGE_PRIVE_JOURS" --arg r "$PARTAGE_PRIVE_RATIO" --argjson x "$PARTAGE_PRIVE_JOURS_MAX" --argjson a "$PARTAGE_ARCHIVE_GO" \
+        --argjson f "$FREELEECH_GO" --argjson n "$FREELEECH_PAR_JOUR" --argjson t "$FREELEECH_TAILLE_MAX" '{jours:$j, ratio:$r, jours_max:$x, archive_go:$a, fl_go:$f, fl_jour:$n, fl_taille:$t}')" \
+      '{disques_go:$go, conseille:$c, profil:$pr, palier:$pal, prioritaires:$prio, zen:($zen == "true"), valeurs:$v, maj:(now|floor),
+        paliers:(split("\n") | map(select(length > 0) | split(" ") | {key:.[0], value:{jours:(.[1]|tonumber), ratio:.[2], jours_max:(.[3]|tonumber),
+          archive_go:(.[4]|tonumber), fl_go:(.[5]|tonumber), fl_jour:(.[6]|tonumber), fl_taille:(.[7]|tonumber)}}) | from_entries)}' \
+  > "${BASE_DIR}/reglages/partage.json.tmp" && chmod 644 "${BASE_DIR}/reglages/partage.json.tmp" \
+  && mv -f "${BASE_DIR}/reglages/partage.json.tmp" "${BASE_DIR}/reglages/partage.json" || warn "Page Réglages : politique de partage non exportée."
 # Rubrique Réseau : adresse actuelle, adresse fixe conseillée (lue par la page, rafraîchie à chaque passage)
 etat_adresse_json > "${BASE_DIR}/reglages/reseau.json.tmp" && chmod 644 "${BASE_DIR}/reglages/reseau.json.tmp" \
   && mv -f "${BASE_DIR}/reglages/reseau.json.tmp" "${BASE_DIR}/reglages/reseau.json"
@@ -14859,7 +14977,7 @@ minuteries_dl torrents-menage.timer
 # PARTAGE_PRIVE_JOURS_MAX (Radarr/Sonarr/Lidarr le retirent quand il s'arrête). Torrents du partage croisé et torrents
 # gratuits (catégories cross-seed et freeleech) : retirés avec leurs fichiers une fois arrêtés. autobrr mis en pause
 # quand les torrents gratuits atteignent leur place (FREELEECH_GO) ou que le disque approche du seuil du ménage.
-step "Partage et ratio des trackers privés (${PARTAGE_PRIVE_JOURS} jours minimum, puis $( (( PARTAGE_PRIVE_JOURS_MAX == 0 )) && echo "sans fin tant que le fichier est dans la bibliothèque" || echo "ratio ${PARTAGE_PRIVE_RATIO} ou ${PARTAGE_PRIVE_JOURS_MAX} jours"))..."
+step "Partage et ratio des trackers privés (${PARTAGE_PRIVE_JOURS} jours minimum, puis $( (( PARTAGE_PRIVE_JOURS_MAX == 0 )) && echo "sans fin tant que le fichier est dans la bibliothèque" || echo "ratio ${PARTAGE_PRIVE_RATIO} ou ${PARTAGE_PRIVE_JOURS_MAX} jours")$( (( PARTAGE_ARCHIVE_GO > 0 )) && echo ", réserve d'archive ${PARTAGE_ARCHIVE_GO} Go") ; politique « ${PARTAGE_PROFIL} »$([[ "$PARTAGE_PROFIL" == auto ]] && echo " → ${PARTAGE_PALIER}"), disques ${PARTAGE_DISQUES_GO} Go)..."
 cat > "${BASE_DIR}/scripts/partage-ratio.sh" <<'RATIOSCRIPT'
 #!/usr/bin/env bash
 # Généré par __SCRIPT__ : partage et ratio des trackers privés (lancé par partage-ratio.timer, en __USER__).
@@ -14868,6 +14986,7 @@ set -uo pipefail
 log() { echo "[partage-ratio] $*"; }
 MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__
 GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__
+ARCH_GO=__ARCH__ PRIO="__PRIO__"
 REFUS="__BASE__/debit/trackers-refus.txt" GARDE_ETAT="__BASE__/debit/ratio-garde.txt"
 ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null)
 [[ -n "$ip" ]] || exit 0
@@ -14877,10 +14996,13 @@ list=$(qb "${QB}/torrents/info") || { log "qBittorrent injoignable : passage rep
 min=$(( MIN_J * 86400 )) maxm=$(( MAX_J * 1440 ))
 # MAX_J=0 : partage sans fin des torrents privés dont le fichier est encore dans la bibliothèque (lien physique : il ne
 # prend aucune place en plus) ; une copie sortie de la bibliothèque reprend la règle des 30 jours.
+declare -A LIE=()
 lie() {   # $1 = chemin vu par qBittorrent : vrai si le plus gros fichier a un autre lien (la bibliothèque)
-  local p="__DL__${1#/data/downloads}" f
-  if [[ -d "$p" ]]; then f=$(find "$p" -type f -printf '%s\t%p\n' 2>/dev/null | sort -rn | head -1 | cut -f2-); else f=$p; fi
-  [[ -n "$f" ]] && (( $(stat -c %h "$f" 2>/dev/null || echo 1) > 1 ))
+  [[ -n "${LIE[$1]:-}" ]] && return "${LIE[$1]}"
+  local p="__DL__${1#/data/downloads}" f r=1
+  if [[ -d "$p" ]]; then f=$(find "$p" -type f -printf '%s\t%p\n' 2>/dev/null | sort -rn 2>/dev/null | head -1 | cut -f2-); else f=$p; fi
+  [[ -n "$f" ]] && (( $(stat -c %h "$f" 2>/dev/null || echo 1) > 1 )) && r=0
+  LIE[$1]=$r; return "$r"
 }
 sf="|"
 # ZEN=true (C411_ZEN) : même partage sans fin pour les torrents C411 de la bibliothèque, quel que soit MAX_J (les Zen
@@ -14892,7 +15014,35 @@ if (( MAX_J == 0 )) || [[ "$ZEN" == true ]]; then
     < <(jq -r --argjson m "$min" --argjson tous "$tous" '.[] | select(.private == true and .progress == 1 and .seeding_time >= $m and .category != "freeleech"
          and ($tous or (((.tracker // "") + " " + (.magnet_uri // "")) | test("c411"; "i")))) | "\(.hash)\t\(.content_path)"' <<<"$list")
 fi
+# Réserve d'archive (ARCH_GO, réglage PARTAGE_ARCHIVE_GO) : copies privées sorties de la bibliothèque (film remplacé
+# ou supprimé : seul le torrent garde le fichier), partage minimum fait. Elles restent en partage sans limite tant
+# qu'elles tiennent dans la réserve : d'abord celles des trackers prioritaires (PRIO), puis les moins seedées par les
+# autres (là où chaque envoi compte). La réserve cède quand le disque dépasse le seuil du ménage moins 5 % : les
+# copies qui n'y tiennent plus reprennent la règle commune (ratio visé ou 30 jours), puis Radarr, Sonarr… les retirent.
+sa="|" arch_n=0 arch_o=0 orph_n=0 orph_o=0 cede=false
+if (( ARCH_GO > 0 )); then
+  read -r taille util < <(df -B1 --output=size,used __DL__ 2>/dev/null | tail -1)
+  budget=$(( ARCH_GO * 1000000000 ))
+  declare -a orph=()
+  while IFS=$'\t' read -r _ _ o h p; do
+    lie "$p" && continue
+    orph+=("${o} ${h}"); orph_n=$(( orph_n + 1 )) orph_o=$(( orph_o + o ))
+  done < <(jq -r --argjson m "$min" --arg p "$PRIO" '($p | split(",") | map(select(. != ""))) as $ps | .[]
+      | select(.private == true and .progress == 1 and .seeding_time >= $m and .category != "freeleech" and .category != "cross-seed")
+      | (((.tracker // "") + " " + (.magnet_uri // "")) | ascii_downcase) as $t
+      | "\(if any($ps[]; . as $x | $t | contains($x)) then 0 else 1 end)\t\(.num_complete)\t\(.size)\t\(.hash)\t\(.content_path)"' <<<"$list" \
+      | sort -t$'\t' -k1,1n -k2,2n)
+  if [[ -n "${taille:-}" ]]; then
+    marge=$(( taille / 100 * (SEUIL - 5) - util ))   # octets avant le seuil d'alerte (négatif : à rendre)
+    (( marge < 0 && orph_o + marge < budget )) && { budget=$(( orph_o + marge )); cede=true; }
+  fi
+  for x in "${orph[@]}"; do
+    o=${x%% *}; (( arch_o + o <= budget )) || continue
+    sa+="${x#* }|"; arch_n=$(( arch_n + 1 )) arch_o=$(( arch_o + o ))
+  done
+fi
 garde='(.hash as $h | $sf | contains("|" + $h + "|"))'   # .hash lu avant le « | » (sinon lu sur $sf : erreur)
+arch='(.hash as $h | $sa | contains("|" + $h + "|"))'
 fini='(.state == "pausedUP" or .state == "stoppedUP")'
 demarrer() { qb -o /dev/null --data "hashes=$1" "${QB}/torrents/start" || qb -o /dev/null --data "hashes=$1" "${QB}/torrents/resume"; }
 # Protection du ratio (RATIO_GARDE) : trackers qui refusent le téléchargement (relevés au point 5 d'un passage
@@ -14914,11 +15064,16 @@ fi
 h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .progress == 1 and (.seeding_time < \$m or ${garde}) and (.ratio_limit != -1 or .seeding_time_limit != -1)) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&ratioLimit=-1&seedingTimeLimit=-1&inactiveSeedingTimeLimit=-1&shareLimitAction=Default&shareLimitsMode=Default" "${QB}/torrents/setShareLimits" \
   && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) en partage minimum (${MIN_J} jours) : sans limite."
+h=$(jq -r --arg sf "$sf" --arg sa "$sa" "[.[] | select(${arch} and (${garde} | not) and (.ratio_limit != -1 or .seeding_time_limit != -1)) | .hash] | join(\"|\")" <<<"$list")
+[[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&ratioLimit=-1&seedingTimeLimit=-1&inactiveSeedingTimeLimit=-1&shareLimitAction=Default&shareLimitsMode=Default" "${QB}/torrents/setShareLimits" \
+  && log "$(tr '|' '\n' <<<"$h" | wc -l) copie(s) sortie(s) de la bibliothèque gardée(s) en partage (réserve d'archive)."
+h=$(jq -r --arg sa "$sa" "[.[] | select(${arch} and ${fini}) | .hash] | join(\"|\")" <<<"$list")
+[[ -n "$h" ]] && demarrer "$h" && log "$(tr '|' '\n' <<<"$h" | wc -l) copie(s) de la réserve d'archive relancée(s)."
 h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .progress == 1 and (.seeding_time < \$m or ${garde}) and .force_start != true) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&value=true" "${QB}/torrents/setForceStart" \
   && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) démarré(s) de force (partage minimum)."
 # 2. Au-delà : jusqu'au ratio visé ou au plus MAX_J jours, file d'attente normale
-h=$(jq -r --argjson m "$min" --argjson r "$RATIO" --argjson x "$maxm" --arg sf "$sf" "[.[] | select(.private == true and .progress == 1 and .seeding_time >= \$m and (${garde} | not) and (.ratio_limit != \$r or .seeding_time_limit != \$x)) | .hash] | join(\"|\")" <<<"$list")
+h=$(jq -r --argjson m "$min" --argjson r "$RATIO" --argjson x "$maxm" --arg sf "$sf" --arg sa "$sa" "[.[] | select(.private == true and .progress == 1 and .seeding_time >= \$m and (${garde} | not) and (${arch} | not) and (.ratio_limit != \$r or .seeding_time_limit != \$x)) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&ratioLimit=${RATIO}&seedingTimeLimit=${maxm}&inactiveSeedingTimeLimit=-2&shareLimitAction=Default&shareLimitsMode=Default" "${QB}/torrents/setShareLimits" \
   && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) : partage minimum fait, suite jusqu'au ratio ${RATIO} ($(( maxm / 1440 )) jours au plus)."
 h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .seeding_time >= \$m and (${garde} | not) and .force_start == true) | .hash] | join(\"|\")" <<<"$list")
@@ -14927,6 +15082,19 @@ h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and 
 # une fois jusqu'au ratio visé. Un torrent arrêté à la main après ce passage n'est jamais relancé.
 h=$(jq -r --argjson r "$RATIO" --argjson x "$(( maxm * 60 ))" "[.[] | select(.private == true and .progress == 1 and ${fini} and .ratio_limit == -2 and .seeding_time_limit == -2 and .ratio < \$r and .seeding_time < \$x) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && demarrer "$h" && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) arrêté(s) avant le ratio ${RATIO} : relancé(s)."
+# État pour la page Réglages (rubrique Partage et ratio) ; changement de la réserve d'archive noté au journal
+ETAT_P="__BASE__/reglages/partage-etat.json"
+avant=$(jq -r '"\(.archive.n // -1) \(.archive.cede // false)"' "$ETAT_P" 2>/dev/null)
+jq -n --argjson an "$arch_n" --argjson ao "$arch_o" --argjson on "$orph_n" --argjson oo "$orph_o" --argjson b "$(( ARCH_GO * 1000000000 ))" --argjson c "$cede" \
+  --argjson np "$(jq '[.[] | select(.private == true and .progress == 1)] | length' <<<"$list")" \
+  --argjson ns "$(jq '[.[] | select(.private == true and .progress == 1 and (.state | test("^(stopped|paused)") | not))] | length' <<<"$list")" \
+  --argjson up "$(jq '[.[] | select(.private == true) | .uploaded] | add // 0' <<<"$list")" \
+  --argjson dn "$(jq '[.[] | select(.private == true) | .downloaded] | add // 0' <<<"$list")" \
+  '{maj:(now|floor), prives:$np, en_partage:$ns, envoye:$up, recu:$dn, archive:{n:$an, octets:$ao, budget:$b, cede:$c, hors_n:($on - $an), hors_octets:($oo - $ao)}}' \
+  > "${ETAT_P}.tmp" 2>/dev/null && mv -f "${ETAT_P}.tmp" "$ETAT_P"
+if (( ARCH_GO > 0 )) && [[ "$avant" != "$arch_n $cede" ]]; then
+  log "Réserve d'archive : ${arch_n} copie(s), $(( arch_o / 1000000000 )) Go sur ${ARCH_GO} Go$( (( orph_n > arch_n )) && echo " ; $(( orph_n - arch_n )) autre(s) hors réserve, règle commune")$( [[ $cede == true ]] && echo " (réserve réduite : disque proche du seuil du ménage, ${SEUIL} %)")."
+fi
 # 3. Partage croisé et torrents gratuits : retirés avec leurs fichiers une fois arrêtés (partage fait) ; torrent gratuit
 #    resté incomplet 2 jours (plus personne pour l'envoyer) : retiré aussi.
 vieux=$(( $(date +%s) - 2 * 86400 ))
@@ -15053,7 +15221,8 @@ RATIOSCRIPT
 _fl=false; [[ "$FREELEECH_ACTIF" == true ]] && _fl=true
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${MEDIA_ROOT}/downloads|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|g;
   s|^MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__$|MIN_J=${PARTAGE_PRIVE_JOURS} RATIO=${PARTAGE_PRIVE_RATIO} MAX_J=${PARTAGE_PRIVE_JOURS_MAX} FL=${_fl} FL_GO=${FREELEECH_GO} SEUIL=${CLEANUP_THRESHOLD_PERCENT}|;
-  s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H} ZEN=${C411_ZEN_ACTIF}|" \
+  s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H} ZEN=${C411_ZEN_ACTIF}|;
+  s|^ARCH_GO=__ARCH__ PRIO=\"__PRIO__\"$|ARCH_GO=${PARTAGE_ARCHIVE_GO} PRIO=\"${PARTAGE_PRIORITAIRES}\"|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"
 cat > "${USER_SYSTEMD_DIR}/partage-ratio.service" <<EOF
