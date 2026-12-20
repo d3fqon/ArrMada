@@ -14587,7 +14587,7 @@ _proteges="${PROWLARR_SITES_VOULUS}"
 [[ -n "$RUTRACKER_USER" ]] && _proteges+=",RuTracker.org"
 while IFS='|' read -r _n _v _; do [[ -n "$_n" && -n "${!_v-}" ]] && _proteges+=",${_n}"; done <<<"$TRACKERS_PRIVES"
 _proteges=$(tr -cd 'A-Za-z0-9 ._(),-' <<<"$_proteges")   # mêmes caractères que le réglage : sans risque pour sed
-sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__MAXJ__|${PROWLARR_MAX_JOURS_ECHEC}|; s|__BASE__|${BASE_DIR}|; s|__ENV__|${ENV_FILE}|g; s|__VOULUS__|${_proteges}|; s/__LANGUES__/${SITES_LANGUES}/" "${BASE_DIR}/scripts/prowlarr-entretien.sh"
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__MAXJ__|${PROWLARR_MAX_JOURS_ECHEC}|; s|__BASE__|${BASE_DIR}|g; s|__ENV__|${ENV_FILE}|g; s|__VOULUS__|${_proteges}|; s/__LANGUES__/${SITES_LANGUES}/" "${BASE_DIR}/scripts/prowlarr-entretien.sh"
 echo '{date: (now | floor), sites: [.[]? | {nom: .name, langue: ((.language // "") | if startswith("pt") then "pt-BR" else .[0:2] end), prive: (.privacy != "public"), actif: .enable}]}' > "${BASE_DIR}/scripts/prowlarr-sites.jq"
 chmod +x "${BASE_DIR}/scripts/prowlarr-entretien.sh"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/prowlarr-entretien.sh" "${BASE_DIR}/scripts/prowlarr-filtre.jq" "${BASE_DIR}/scripts/prowlarr-sites.jq"
