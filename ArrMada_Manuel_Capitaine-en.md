@@ -14,73 +14,49 @@ ArrMada is a family media server: movies, shows, music, books and ad-free YouTub
 
 > 🦜 **A word from the parrot about this translation.** The author is not bilingual, though dreaming of chatting in every language of the seven seas. Only the French manuals come from the author's own quill: this English one is mostly a machine translation, partly proofread by the author, who, once again, is not fluent enough to vouch for every word. If a sentence sounds like a parrot repeating what it overheard in port, now you know why: corrections are most welcome on the project's repository.
 
-> ⚓ **A manual that speaks sailor.** Like the crew's, this manual runs with the sea metaphor: the server is a **ship** (each machine a *Jolly Roger* of the fleet), the administrator its **captain**, the family the **crew**, the disk the **hold**, the VPN a **flag**, and breakdowns are **damage**.
->
-> These images make technical notions easier to picture, without losing any precision: the exact term is always given alongside, and the glossary (appendix C) explains them. The origin of the word « pirate » is told just after.
+> ⚓ **A manual that speaks sailor.** The server is a **ship** (each machine a *Jolly Roger* of the fleet), the administrator its **captain**, the family the **crew**, the disk the **hold**, the VPN a **flag**, breakdowns are **damage**. The exact term is always given alongside, and the glossary (appendix C) explains the rest.
 
-> 🇫🇷 **A French ship.** ArrMada was born in France and is set up for a French-speaking home: movies in their French version, French subtitles, French radio stations and authors, settings and file names in French. The setting names (`VPN_USER`, `TELECHARGEMENTS`…) and the server's own messages stay in French; this manual gives their meaning, and the Settings page shows every setting in English. Screenshots show the French interface.
+> 🇫🇷 **A French ship.** ArrMada was born in France and is set up for a French-speaking home by default (the `LANGUE` setting switches the presets, 4.7). The setting names (`VPN_USER`, `TELECHARGEMENTS`…) and the server's own messages stay in French; this manual gives their meaning, and the Settings page shows every setting in English. Screenshots show the French interface.
 
-This is the **captain's** manual, for the person who installs and maintains the server: architecture, installation, settings, maintenance, troubleshooting and security. The family, the **crew**, has its own manual, shorter and without jargon: the *Crew manual* (*Online manual* menu of the home page). Chapter 1 sums it up. A word escapes you? The **glossary** (appendix C) explains it. And to place ArrMada among other projects of the same kind, appendix D compares it with HolyArrs.
+This is the **captain's** manual, for the person who installs and maintains the server. The family has its own, shorter and without jargon: the *Crew manual* (*Online manual* menu of the home page), summed up in chapter 1. Appendix D compares ArrMada with HolyArrs, a neighbouring project.
 
-> The addresses in this manual are written for a typical ship, `jollyrogerNN`, with IP address `192.168.1.X`. On your server, replace `jollyrogerNN` with its name (command `hostname`, e.g. `jollyroger01`) and `192.168.1.X` with its IP address (command `hostname -I`, also shown by the welcome message at each login).
+> The addresses in this manual are written for a typical ship, `jollyrogerNN`, with IP address `192.168.1.X`. On your server, replace `jollyrogerNN` with its name (command `hostname`) and `192.168.1.X` with its IP address (`hostname -I`, also shown by the welcome message at each login).
 
 ## Where does the word « pirate » come from?
 
-**A word that means « to try ».** « Pirate » comes from the Latin *pirata*, itself taken from the Greek *peiratês*, built on *peira*, « the trial, the attempt ». The same root gave **experience**, **expert** and **empirical**. Originally, the *peiratês* carried an almost noble, almost heroic meaning: the daring one, the valiant venturer who defies fate, takes huge risks and faces danger to force their luck. A figure of initiative against the established order.
+« Pirate » comes from the Greek *peiratês*, built on *peira*, « the trial, the attempt », the root of **experience** and **expert**. The *peiratês* was first the daring one who tries his luck. Around 1700, states securing their trade routes turned him into a sea robber, while his cousin the **privateer** did the same job, with a licence. The sense of daring survived in novels, then in the 20th century: pirate radios, and computer people who « hack » a machine to make it do better.
 
-**A meaning turned upside down.** Around 1700, the word tips over. States need to secure their colonial empires and trade routes: they turn these adventurers into criminals, and « pirate » becomes a synonym for sea robber. Their law-abiding cousin, the **privateer**, did the very same job, but with an official licence.
+> The ArrMada boards no galleon. Its only attempt, in the Greek sense, is to do a lot with little: a simple PC, a single script and a whole family aboard.
 
-**A trace of the original meaning.** Popular culture has kept something of it. The pirate of novels and films, the one from *Treasure Island* or *Pirates of the Caribbean*, fascinates precisely because they still embody absolute freedom, defiance and a taste for adventure, far from conformity. In the 20<sup>th</sup> century, the word even finds its daring sense again: pirate radio stations, pirate parties, and computer people who « hack » a machine to make it do better.
-
-> The ArrMada boards no galleon. Its only attempt, in the Greek sense of the word, is to do a lot with little: a simple PC, a single script and a whole family on board.
-
-The very name ArrMada, its winks and its *Jolly Roger* ships are told at the start of the *Crew manual* (« Why « ArrMada »? »): the whole family gets to enjoy them.
+The story of ArrMada's name and its *Jolly Roger* ships is told at the start of the *Crew manual*.
 
 ## The logbook: where the idea came from
 
-**Around 2017-2018, a message in a bottle.** The captain discovers Jellyfin. The software already does almost everything: it sorts the movies, shows them on every screen in the house, remembers who watched what and where everyone stopped. It is missing only one deckhand: someone who would go and fetch the latest releases on their own. The idea is written down, then forgotten at the bottom of the hold. The captain does not know yet that these deckhands already exist: the \*Arr family.
+**Around 2017, a message in a bottle.** The captain discovers Jellyfin, which does almost everything: all it lacks is a sailor to fetch the latest releases on its own. The idea is jotted down, then forgotten; those sailors already existed, the \*Arr family.
 
-**2026, the map found again.** The idea comes back to the surface. This time, the captain has a first mate on board: an artificial intelligence. It helps refine the plan, discover the tools that already exist, write the script and put it to the test on a real ship, port after port. Each new feature goes through the same routine: idea, script, sea trial, fix.
-
-**What changed along the way.** The starting idea fitted in one line: movies that arrive in Jellyfin on their own. Today the ship has some thirty deckhands: music, books, ad-free YouTube, an ad blocker for the whole house, a firewall, single sign-on, disks and NAS, watched updates, and a settings page so the script never needs opening again.
-
-**Late 2026, another flag on the horizon.** The captain's colleagues spot HolyArrs, a recent project born of the same dream, but built quite differently. The comparison is in appendix D. It has already brought five ideas aboard: the health check, alerts on other channels, the list of outside contacts, watched updates and the night-time restart.
+**2026, the map found again.** This time the captain has a first mate: an artificial intelligence, which helps refine the plan, find the tools and write the script, put to the test on a real ship at every port of call. From movies arriving on their own in Jellyfin, the idea grew into some thirty sailors: music, books, ad-free YouTube, ad blocker, firewall, single sign-on, disks and NAS, supervised updates, and a settings page so the script never has to be opened. The comparison with HolyArrs (appendix D) brought five more ideas aboard.
 
 ## The pirates' code: the licence
 
 > « The code is more what you'd call guidelines than actual rules. » — *Pirates of the Caribbean*
 
-At first, the captain had a soft spot for the **WTFPL** (*Do What The F\*ck You Want To Public License*), the shortest and most outspoken licence in the world: « do what you want with it ». What remains of it is this wink, which has no official value:
+The captain had a soft spot for the **WTFPL**, the shortest licence in the world (« do what you want with it »). This wink remains, with no official value:
 
-> **BLACK FLAG LICENCE — « Do what you want with it, ship's boy »**
->
-> **Article 0.** You do what you want with this script: copy it, change it, share it, hoist it to the top of the mast.
->
-> **Article 1.** The captain declines all responsibility if your server sinks, if your disk takes on water or if the parrot repeats your password.
->
-> **Article 2.** If it was useful to you, an « Arrr! » on the repository is always appreciated.
+> **BLACK FLAG LICENCE.** *Article 0.* Do what you want with this script. *Article 1.* The captain declines all responsibility if your server sinks or the parrot repeats your password. *Article 2.* If it helped, an « Arrr! » on the repository is always welcome.
 
-But a flag that is too free lets anyone repaint the ship and sail off with it. The final choice is therefore sturdier:
+But too free a flag lets anyone repaint the ship and sail off with it. The real licences:
 
-- **the script: GNU GPL version 3** (`LICENSE` file). Anyone can use it, change it and share it, but a modified and redistributed version stays under the GPL, sources included: improvements do not vanish into a corner, they stay visible and can come back aboard;
-- **the manuals and diagrams: CC BY-SA 4.0** (`LICENSE-DOCS` file), with the same logic: reusable, crediting their origin and under the same licence. The screenshots show apps and movie posters which remain their authors' property;
-- **three extra conditions**, allowed by section 7 of the GPL (`NOTICE` file): keep the author's name (d3fqon), display « Based on ArrMada, created by d3fqon » with the project link in a fork, and keep the « ArrMada » mention where it is displayed (home page footer, end-of-install summary, Support page); mark a modified version as such; and do not reuse the ArrMada name or logo for a fork, which takes another name while crediting its origin.
+- **the script: GNU GPL v3** (`LICENSE`): free to use, modify and share, but a redistributed version stays under the GPL, sources included. It also says in black and white that the software comes « as is », without warranty (article 1 of the black flag, legal version);
+- **the manuals and diagrams: CC BY-SA 4.0** (`LICENSE-DOCS`). Screenshots show apps and posters that remain their authors';
+- **three extra conditions** (GPL article 7, `NOTICE` file): keep the author's credit (d3fqon) and show « Based on ArrMada, created by d3fqon » with the project link; flag a modified version; don't reuse the name or logo for a fork.
 
-Why this choice:
+The installed apps (Jellyfin, Radarr, Traefik…) keep their own licence. Supporting the project: chapter 8.
 
-1. **No warranty, in black and white**: the GPL clearly says the software is provided « as is » (sections 15 and 16), which the WTFPL does not say. Article 1 of the black flag, legal version;
-2. **Crediting the author** remains mandatory;
-3. **No disguised pirate ship**: no free licence forbids copying the project, but a public copy must stay open, change its name and credit ArrMada. The captain far prefers feedback, ideas and fixes proposed on the repository: that is how the project gets better.
-
-The apps ArrMada installs (Jellyfin, Radarr, Traefik…) each keep their own licence.
-
-**Supporting the project**: see chapter 8.
-
-**Warning.** ArrMada is not a download tool: it is an installation and configuration script. It provides, hosts and lists no works, and invents no software: it installs free and legal building blocks published by their authors (Jellyfin, Navidrome, Sonarr, Radarr, Prowlarr, qBittorrent, Calibre…), presets them and makes them work together. The **copyright-free mode** (no VPN, no torrents) is legal out of the box: your own disks and files, and public-domain or freely licensed works (Creative Commons, Project Gutenberg, Internet Archive…), which the free catalogue adds on its own (4.7). **Torrent downloads** are an option, under your sole responsibility: turned on, they fetch what the family asks for and, with automatic downloads, the new releases the ship goes after on its own (hit movies, followed artists and authors); it is up to you to keep only what you have the right to download. Downloading or sharing a copyrighted work without its rights holders' consent is **illegal** in France (Intellectual Property Code, checks by the Arcom) as in most countries; a torrent also shares what it receives (making available), the private-copy exception does not cover an unlawful source, and a VPN protects privacy without making legal what is not. The software is provided « as is », without warranty.
+**Disclaimer.** ArrMada is not download software: it installs, configures and connects free and legal building blocks published by their authors (Jellyfin, Navidrome, Radarr, Prowlarr, qBittorrent, Calibre…). It provides, hosts and lists no works. The **free-works mode** (no VPN or torrents) is legal from the start: your own files, and the public-domain or freely licensed works the free catalogue adds on its own (4.7). **Torrent downloads** are an option, at your sole responsibility: only let through what you have the right to download, including what the ship fetches on its own (hit movies, followed artists and authors). Downloading or sharing a protected work without permission is **illegal** in France (Code de la propriété intellectuelle, Arcom) as in most countries; a torrent also shares what it receives, private copying does not cover an illicit source, and a VPN protects privacy without making legal what is not.
 
 ## The crew
 
-Each service has its post on board. No need to know them all: the family usually only meets the screening room, the ship's drum and the library.
+Each service has its post on board. The family usually only meets the screening room, the ship's drum and the library.
 
 Table: ArrMada's crew
 
@@ -97,7 +73,7 @@ Table: ArrMada's crew
 | The ship's drum | Navidrome | Sets the beat: music and radio |
 | The ship's library | Calibre-Web | Books, online or on an e-reader |
 | The loading dock | Samba (« Livres », « Bibliothèque » and « Musique » folders) | Drop books from a computer, and pick from the ship's own books and music |
-| The interpreter | Bazarr | French subtitles, deaf and hard-of-hearing first |
+| The interpreter | Bazarr | Subtitles, deaf and hard-of-hearing first |
 | The supercargo | cross-seed, autobrr | Look after the ratio on private trackers (4.13) |
 | The spyglass | Invidious | YouTube without ads or tracking |
 | The cabin boy | MeTube | Brings a video or its music aboard |
@@ -108,114 +84,87 @@ Table: ArrMada's crew
 
 ## The ship in cross-section
 
-A ship is like an iceberg: you only see the top. On **the deck**, the crew: the home page, the movies, the music, the books. In **the hold**, a small troop works day and night without ever asking for a break or for rum: it searches, downloads, sorts, subtitles, keeps watch and cleans up.
+A ship is like an iceberg: you only see the top. On **deck**, the crew: the home page, movies, music, books. In **the hold**, a small troop works day and night without ever asking for rum: it searches, downloads, files, subtitles, watches and cleans up.
 
 ![The ship in cross-section. At the top, what the crew sees; at the bottom, behind the scenes. In red, a movie's voyage: (1) requested in Seerr, (2) ordered by Radarr, (3) searched for by Prowlarr, (4) downloaded by qBittorrent under a neutral flag (VPN), (5) stored on the disk, (6) ready to watch in Jellyfin. Music and books follow the same path to Navidrome and Calibre-Web.](ArrMada_Documentation_images/navire-en-coupe-en.svg "The ship in cross-section: deck and hold")
 
-To watch a movie, the crew only needs the deck: ask for it, go and make a coffee, and it shows up in Jellyfin. For anyone who wants to go down into the hold, chapter 2 gives the guided tour (2.1).
-
 ## Below deck: everything the script does for you
 
-Installing some thirty services is easy. Making them **work together** usually costs whole evenings: linking each app to the others, creating the same accounts ten times, tuning every option. ArrMada does all of that on its own. A jargon-free overview; the details follow, chapter by chapter.
+Installing some thirty services is easy; making them **work together** usually costs whole evenings. ArrMada does it alone:
 
-**A crew that already knows each other.** The script installs each service, sets it up and introduces it to the others: search, download behind the VPN, filing, arrival in Jellyfin, Navidrome or Calibre-Web. Movies in French, good-quality music, radio stations, YouTube channels: nothing to click.
-
-**One account, one key.** One account and one sign-in for **every** service, password-free family profiles in Jellyfin. The password changes everywhere with a single command (5.4).
-
-**Everything stays in sync.** Run as many times as you like, the script **checks, completes and fixes**, without breaking or duplicating anything. Rename the server, add a family member, switch to 1080p: change the setting, and **the whole fleet follows**.
-
-**Settings within a click.** The **Settings** page (4.10) gathers the options as switches and menus, checks each request and runs the installation again while showing its progress. The firewall is driven the same way, device by device (4.2).
-
-**A ship that maintains itself.** It adds the movies currently showing, cleans up starting with the turkeys nobody watched, and examines its disks every morning (4.4 to 4.6). Updates: Debian every morning, the services every Sunday, after going **through customs**; at the slightest doubt, the app keeps its version and waits for your go-ahead, and one that fails to restart rolls back on its own (5.2).
-
-**A ship's doctor.** Every morning, a **health check** says what is fine and what is wrong, with the remedy. If something goes wrong, an **alert arrives** on the phone, by e-mail, Telegram or Discord (5.5).
-
-**Suited to the machine.** On an old PC, the script picks a **light version** on its own; on a recent machine, it turns on hardware video conversion. A **deaf and hard-of-hearing** mode adds French subtitles everywhere, and a **demo mode** fills the server with copyright-free works to show it around.
-
-**A secret passage that never rusts.** The captain, and only the captain, reaches the ship from anywhere (Tailscale). Not a back door: the captain's private gangway, from which they inspect the hull and prevent damage without spreading panic on deck.
-
-**A plan B for every device.** A router that forces its own DNS, a badly set phone? The home page notices, device by device, and goes through fallback addresses until the device is set up properly.
-
-**Free, the 1337 box.** In hacker speak, « 1337 » reads *leet*: the elite. Behind a Freebox (the router of the French provider Free), ArrMada gives everything: a single setting in Freebox OS, and **ads are blocked on every device**, **the service addresses work everywhere** (3.6), and **live TV** arrives in Jellyfin, guide included, with no aerial or subscription. Elsewhere, everything works too: minus the TV, and with a small detour for the DNS.
-
-**A hold that grows.** Disk full? A USB disk marked with an `ArrMada` folder, or a folder on a NAS, joins the hold in a few seconds; the apps see one big library. Eject with a click, and shut the server down with a button, without screen or keyboard (4.11).
-
-**And it tests itself.** Each run ends with **some thirty tests** using real copyright-free content: a torrent goes through the VPN without betraying the house, a movie arrives in Jellyfin, an album in Navidrome… then everything is erased (appendix B). The code is checked by shellcheck. If the captain sleeps soundly, it is because the ship has already done its sea trials.
+- **A crew that already knows each other**: each service is installed, configured and introduced to the others, from the search to the arrival in Jellyfin, Navidrome or Calibre-Web. Nothing to click.
+- **One account** for every service, password-free family profiles in Jellyfin; the password changes everywhere with one command (5.4).
+- **Always in sync**: run as often as you like, the script **checks, completes and fixes**, without breaking or duplicating anything. Change a setting, the whole fleet follows.
+- **The Settings page** (4.10) gathers the options as switches and reruns the install while showing progress; the firewall is driven device by device (4.2).
+- **A ship that maintains itself**: movies on the bill, clean-up starting with never-watched turkeys, disks checked every morning (4.4 to 4.6), updates **cleared through customs**, with automatic rollback if a service doesn't restart (5.2).
+- **A ship's doctor**: a health check every morning, and an alert on the phone, by e-mail, Telegram or Discord when something's wrong (5.5).
+- **Fitted to the machine and the disk**: light version on an old PC, hardware video conversion on a recent one, settings by disk size (4.5); **deaf and hard-of-hearing** mode, **demo mode** with free works.
+- **A secret passage** for the captain alone, from anywhere (Tailscale, 3.7), and **fallback addresses** for the device whose router forces its DNS.
+- **Free, the 1337 box** (*leet*: the elite, in hacker speak): one setting in Freebox OS, and ads are blocked everywhere, addresses work on every device and **live TV** arrives in Jellyfin (3.6). Elsewhere everything works too, minus the box's TV.
+- **A hold that grows**: a USB disk or a NAS folder joins it in seconds (4.11).
+- **And it tests itself**: each run ends with some thirty tests on real free content, then wipes everything (appendix B). If the captain sleeps soundly, it's because the ship has already done its sea trials.
 
 # The captain's guide
 
-Good news: **almost everything happens on its own**. Day to day, the captain only needs two things:
-
-- the **Settings** page (4.10), to change an option with a click, without opening the script;
-- the home page's **status bar**, to see at a glance whether all is well.
-
-The rest of this manual is for installing the server the first time, then for understanding or repairing when something goes wrong. One rule to remember above all: **when in doubt, run the script again**. It checks and repairs everything, without ever breaking anything.
+Good news: **almost everything runs on its own**. Day to day, the **Settings** page (4.10) is enough to change an option, and the **home page banner** to see whether all is well. The rest of this manual is for installing, then understanding or fixing. One rule above all: **when in doubt, rerun the script**. It checks and repairs everything, without ever breaking anything.
 
 ## 1. The deck: what the crew sees
 
-The family has its manual, the *Crew manual*, opened by the **Online manual** and **PDF manual** menus of the home page (the Administration page offers this one instead). It fits into eleven short chapters. Here is what they cover, and what the captain sets for them. The home page also exists **in English**: shown straight away if the browser is set to English, and switched by hand with the language list next to the theme button (choice remembered for a year on the device). The manuals exist in English too: the English home page links to them. The crew manual is also translated into German, Spanish, Italian and Brazilian Portuguese: with those presets (`LANGUE`), the English home page, the one browsers not set to French see, opens the manual in the crew's language.
+The family has its manual, opened by the **Online manual** and **PDF manual** menus of the home page (the Administration page offers this one). The home page and both manuals also exist in French (by the language list next to the theme button); the crew's is also translated into German, Spanish, Italian and Brazilian Portuguese, opened according to the presets language (`LANGUE`).
 
-Table: The crew manual and what the captain sets for it
+Table: The crew manual and what the captain sets
 
-| Crew chapter | What you learn there | What the captain sets |
+| Crew chapter | What it teaches | What the captain sets |
 |---|---|---|
-| 1. Opening the home page | the single address, normal and fallback mode | the router's or devices' DNS (3.6) |
-| 2. The home page | cards, lights, status bar, menus, the Deck | the Settings page (4.10), the interface (1.3) |
-| 3. Signing in | the single account, changing your password | accounts and passwords (4.8, 5.4) |
+| 1. Opening the home page | the single address, normal and fallback modes | the router's or devices' DNS (3.6) |
+| 2. The home page | cards, lights, status banner, menus, the Deck | the Settings page (4.10), the interface (1.3) |
+| 3. Logging in | the single account, changing one's password | accounts and passwords (4.8, 5.4) |
 | 4. Jellyfin | profiles, apps, subtitles, live TV | personal accounts (4.8), subtitles (4.7), Freebox TV (3.6) |
-| 5. Seerr | requesting a movie, what happens next | quality and language (4.3) |
+| 5. Seerr | asking for a movie, what happens next | quality and language (4.3) |
 | 6. Navidrome | music, radio, apps, discoveries | followed artists, quality, sound analysis (4.7) |
-| 7. Books | reading, requesting, dropping your books, followed authors | followed authors (4.7), Kobo sync, books from a NAS (4.11) |
-| 8. Invidious | YouTube without ads | preset channels, sign-ups (4.7) |
+| 7. Books | reading, requesting, dropping books, followed authors | followed authors (4.7), Kobo sync, books from a NAS (4.11) |
+| 8. Invidious | ad-free YouTube | preset channels, sign-ups (4.7) |
 | 9. MeTube | keeping a video or its music | nothing |
-| 10. From outside | taking movies on holiday | Tailscale, for the captain only (3.7) |
-| 11. Something does not work? | common failures | full troubleshooting (6) |
+| 10. From outside | taking your movies on holiday | Tailscale, for the captain alone (3.7) |
+| 11. Not working? | common breakdowns | full troubleshooting (6) |
 
 ### 1.1 The Administration page and the captain's account
 
-The home page's **Administration** menu keeps the captain's tools apart (Settings, Devices, Authentik, Pi-hole, check-up, disks, monitoring, Prowlarr, qBittorrent, and Bazarr or autobrr when installed), with the same lights as the home page: the home page stays the family's. The **Check-up** card shows the latest health check at a glance (green, orange or red light, points to look at) and opens the 🩺 Ship's health card of the Settings page. Its menu offers this manual, online and as PDF, instead of the crew's.
+The home page's **Administration** menu keeps the captain's tools apart (Settings, Appareils, Authentik, Pi-hole, health check, disks, supervision, Prowlarr, qBittorrent, Bazarr, autobrr), with the same lights as the home page. The **Bilan** (health check) card sums up the last health check and opens the 🩺 Ship's health card of the Settings page. The **Authentik** card opens the dashboard; its own account is one click away (*User interface* button).
 
 ![The Administration menu: the captain's tools, grouped by theme, with the same lights as the home page.](ArrMada_Documentation_images/administration.png "The Administration page")
 
-The **Authentik** card of the **Administration** menu opens the dashboard; your own account is one click away (*User interface* button).
-
 ### 1.2 What the crew does not see
 
-The crew manual deliberately stays simple. The details it leaves out:
-
-- **How the disk is organised.** Each movie is stored in its genre's folder, under its French title: `films/Animation/Le Voyage de Chihiro (2001)/Le Voyage de Chihiro (2001) - Bluray-1080p.mkv`. No more `[ Torrent9.red ] Le.Brio.2017.FRENCH.720p…` lying around the hold like badly stowed barrels. Shows follow the same order: `Bref. (2011)/Saison 01/Bref. - S01E05 - …mkv`. In Jellyfin, nothing changes: a single « Films » library, filtered by genre as before.
-- **Navidrome's plugins.** Their settings are in Navidrome, **Plugins** menu (admin account). A plugin switched off or set by hand stays as you left it.
-- **Sound analysis (AudioMuse-AI).** The script installs it on its own if the machine can afford it: a processor with AVX2, 4 cores, 12 GB of memory (8 for the analysis, the rest for the other services). Otherwise it does without and says so in its report. Setting `AUDIOMUSE` (Settings page, Music section, Expert mode): `auto`, `true` (forced, even without AVX2: experimental and slow) or `false`. The mood plugin is not offered: you would have to build your own analysis service, and AudioMuse-AI's mood playlists do the same job.
+- **Filing on the disk.** Each movie is filed in its genre's folder, under its French title: `films/Animation/Le Voyage de Chihiro (2001)/Le Voyage de Chihiro (2001) - Bluray-1080p.mkv`, instead of the `[ Torrent9.red ] Le.Brio.2017.FRENCH.720p…` that rolled around the hold like badly stowed barrels. Shows: `Bref. (2011)/Saison 01/Bref. - S01E05 - …mkv`. In Jellyfin, a single « Films » library, filterable by genre.
+- **Navidrome's plugins** are set in Navidrome, **Plugins** menu (admin account); a manual setting stays there.
+- **Sound analysis (AudioMuse-AI)** is only installed if the machine can afford it: AVX2, 4 cores, 12 GB of memory (`AUDIOMUSE`, Expert mode: `auto`, `true` to force, `false`).
 - **MeTube's videos** stay on the server, in `/srv/media/youtube`.
 
 ### 1.3 The Deck: the unified interface
 
-Not to be confused with the ship's deck: **The Deck** (« Le Pont » in French), with capitals, is a dark, streaming-platform-style interface that gathers what the family watches and listens to. The home page puts forward the movie to resume (large poster), recent movies, shows and albums, then the household apps (Jellyfin, Navidrome, Calibre-Web, Invidious, MeTube, Seerr, Bindery); the Movies, Shows, Music (albums or artists) and Books (Calibre library, mounted read-only) tabs browse the whole library, Discover searches and requests. Server tracking (downloads, calendar, app status) sits in the « More » menu, along with **Help** (the classic home page's quick help: first steps, mobile and e-reader apps with addresses to copy, crew manuals in all their languages) and, for the captain only (« authentik Admins » group), **Administration**: the same cards as Homer's Administration page (Settings, Devices, Authentik, Pi-hole, Health check, Disks, Uptime Kuma, Portainer, Prowlarr, qBittorrent, autobrr, Bazarr, plus Radarr and Sonarr) and the captain's manual. The Deck fits every screen, from a small phone (320 px) to a 4K TV (everything gets a little bigger there). Logo, ship name, weather and server gauges (VPN, disk, CPU, RAM, refreshed every minute; red above 90 % or with the VPN down; hidden from guests) are those of the classic home page. The Deck reads Jellyfin, Navidrome, Seerr, Radarr, Sonarr, Lidarr and the torrent client through their APIs, with each person's Jellyfin account (parental controls apply). “Play” starts the movie inside the Deck itself, full screen: the Deck asks Jellyfin how to play it with that person's account (parental control included), relays the stream without ever handing the key to the browser, transcodes when the browser can't play the file, and gives the position back to Jellyfin. “View details” opens Jellyfin. An album plays inside the Deck too: a small player bar stays at the bottom while browsing (and on the phone's lock screen); the Deck relays the file from Navidrome, or an MP3 transcode when the browser can't play the original. A book has its own sheet: PDF opens in the browser, EPUB and other formats download for a reading app. Navidrome and Calibre-Web are still there for everything else (playlists, e-reader, OPDS), and the crew can always go back to the cards.
+Not to be confused with the ship's deck: **the Deck**, capitalised, is a dark streaming-platform-style interface. Its home shows the movie to resume, the new arrivals, then the house apps; the Movies, Shows, Music and Books tabs browse the library, Discover searches and requests. The « More » menu holds server tracking (downloads, calendar, app status), **Help** (first steps, mobile apps, manuals) and, for the captain only, **Administration** (the Administration page cards and this manual). It adapts from a small phone to a 4K TV, and borrows the classic home page's logo, weather and gauges.
 
-`INTERFACE` setting (Settings page, *Family* section):
+The Deck reads Jellyfin, Navidrome, Seerr, the \*Arr and the torrent client through their APIs, with each person's Jellyfin account (parental controls included). A movie plays in the Deck itself: it relays the stream without ever giving a key to the browser, converts if needed and hands the position back to Jellyfin. An album plays with a bar that stays at the bottom; a PDF book opens in the browser, other formats download. Navidrome and Calibre-Web stay for the rest (playlists, e-reader, OPDS).
 
-Table: The three interface settings
+Table: The `INTERFACE` setting (Family section)
 
 | Value | What the family sees |
 |---|---|
-| `unifie` (default) | The Deck, at http://pont.jollyrogerNN.home and at the bare address http://jollyrogerNN.home. The Homer home page stays at http://jollyrogerNN.local and at the IP address |
-| `classique` | the Homer home page everywhere; the Deck stays reachable through its card and its address |
-| `sans` | no Pont at all (nothing installed) |
+| `unifie` (default) | the Deck, on http://pont.jollyrogerNN.home and on the bare address http://jollyrogerNN.home. The Homer home page stays on http://jollyrogerNN.local and on the IP address |
+| `classique` | the Homer home page everywhere; the Deck stays reachable by its card and address |
+| `sans` | no Deck at all |
 
-- **Per device**, everyone chooses in the Deck's settings (*Interface: Unified or Classic*); the choice is kept in the browser.
-- **Accounts** come from Authentik: everyone sees their own Jellyfin (same name required). A member without a Jellyfin account of the same name sees no profile: no fallback to another account, to protect the children's. Only administrators can pause or delete a download.
-- **The apps' keys** stay on the server (`pont/data/services.json`); the browser never sees them. For Navidrome, the script creates a `pont` account, not an administrator, with a random password.
-- **In fallback mode** (DNS not set up), the Deck answers on port 8120, behind the browser's sign-in window (admin account).
-- **Not in the light version**: it needs Authentik. The `pont/` folder must sit next to the script (it is in the release archive); without it, the script warns and moves on.
-- **Another torrent client**: ArrMada only installs qBittorrent, but the Deck can read a Transmission or Deluge installed separately (`PONT_TORRENT_KIND`, `PONT_TORRENT_URL`, Expert mode).
+- **Per device**, everyone picks *Unified* or *Classic* in the Deck's settings (kept in the browser).
+- **Accounts** come from Authentik: everyone sees their own Jellyfin (same name required; with no account of the same name, no profile, to protect the children's). Only administrators can pause or delete a download.
+- **The apps' keys** stay on the server (`pont/data/services.json`).
+- **In fallback mode** (DNS not set), the Deck answers on port 8120, behind the browser's login window.
+- **Not in the light version** (it needs Authentik). The `pont/` folder must sit next to the script.
+- **Other torrent client**: the Deck can read a Transmission or Deluge installed separately (`PONT_TORRENT_KIND`, `PONT_TORRENT_URL`, Expert mode).
 
-**The Guest: for friends passing by.** `INVITE` setting (*Family* section, on by default): an **🧭 Enter as a guest** button under the sign-in form opens the Deck without a password. The Guest watches movies and shows, listens to music and reads the books already aboard, nothing more: no Discover or requests, no server tracking, no settings, no Help; among the apps, only Invidious (outside Authentik anyway); and nothing is kept (no “Resume”, no position saved in Jellyfin, every movie starts from the beginning). The **Sign in** button, top right, goes back to the normal sign-in.
+**The Guest, for friends passing by.** `INVITE` setting (Family section, on by default): a **🧭 Enter as guest** button on the login page opens the Deck without a password, to watch, listen to and read what is already aboard, nothing more: no requests, no server tracking, no settings, and nothing is remembered. Closed on the server side, not just hidden: the Guest has no Authentik account, and the Deck only answers playback on its route; no other app has such a route. Through the fallback address: `http://server-IP:8120/invite`. What it sees goes through an « Invité » Jellyfin account: to hide movies from the children's friends, give it parental controls. `INVITE=false` removes the button and the route.
 
-- **How it is locked.** The Guest has no Authentik account: the button sends them to `pont.jollyrogerNN.home/invite`, where the Deck sets a cookie; with it, Traefik uses a the Deck route without Authentik, and the Deck only answers playback requests there (everything else is refused by the server, not just hidden). No other app has such a route: Jellyfin, Seerr, Radarr, qBittorrent… stay closed to the Guest. The device does not know the domain (a box that forces its own DNS)? Same door through the fallback address: `http://server-IP:8120/invite`, no password, still read-only. The rest of port 8120 asks for the shared password, and then opens the Deck as `admin`: do not save it in the browser of a device you lend.
-- **What they see** goes through a separate Jellyfin account, « Invité » (« Guest » on an English ship; hidden from the sign-in screen, random password thrown away at once): to hide movies from the children's friends, give it parental control in Jellyfin, as for a child.
-- **At home only.** On an ArrMageddOn exposed to the Internet, `INVITE` is switched off automatically. `INVITE=false` removes the button and the route, and disables the Jellyfin account (without deleting it).
-
-**The sign-in page changes clothes.** `THEME_CONNEXION` setting (*Family* section): eight themes for the Authentik page, from *Navire* (Ship, the original treasure map) to *OLED* (deep black), by way of *Brume* (Mist), *Lanterne* (Lantern), *Minuit* (Midnight), *Braise* (Ember), *Forêt* (Forest) and *Épure* (Plain). Applied the next time the script runs. A stylesheet set by hand in Authentik takes precedence.
+**The login page changes outfit.** `THEME_CONNEXION` (Family section): eight themes, from *Navire* (the original treasure map) to *OLED* (deep black). A stylesheet set by hand in Authentik keeps priority.
 
 ## 2. Architecture
 
@@ -225,650 +174,346 @@ Table: The three interface settings
 
 Four ideas are enough to understand the ship:
 
-- **Each service lives in its own box** (a *container*). All the boxes belong to the user `user`, not to root: the commands that touch them are therefore typed as `user` (5.1).
-- **A switchman receives every web address** (Traefik) and sends each one to the right service. Sensitive services go through **identity control** first (Authentik): sign in once, and every door opens.
-- **Downloads go out through the VPN.** qBittorrent, Prowlarr and Bindery have no other Internet access: if the VPN drops, they stop instead of going out unprotected.
-- **The server is the house's directory** (Pi-hole): it gives the services' addresses and throws ads away.
+- **Each service lives in its own box** (a *container*), owned by the `user` account, not by root: the commands that touch them are typed as `user` (5.1).
+- **A switchman receives every web address** (Traefik) and sends each one to the right service. Sensitive services first go through **identity control** (Authentik): one login opens every door.
+- **Downloads go out through the VPN.** qBittorrent, Prowlarr and Bindery have no other way to the Internet: if the VPN drops, they stop instead of going out in the open.
+- **The server is the home's directory** (Pi-hole): it gives out the services' addresses and throws ads overboard.
 
 ### 2.2 Services
 
-Table: List of services and their addresses
+Table: Services and their addresses
 
 | Service | Address | Role |
 |---|---|---|
 | Homer | http://jollyrogerNN.local | Home page, service status |
-| The Deck | http://pont.jollyrogerNN.home | Unified interface: movies, shows, music, household apps; server tracking under « More » (1.3) |
+| The Deck | http://pont.jollyrogerNN.home | Unified interface (1.3) |
 | Authentik | http://auth.jollyrogerNN.home | Accounts and single sign-on |
-| Jellyfin | http://jellyfin.jollyrogerNN.home | Movies, shows, live TV (Freebox or Internet) |
+| Jellyfin | http://jellyfin.jollyrogerNN.home | Movies, shows, live TV |
 | Seerr | http://seerr.jollyrogerNN.home | Movie and show requests |
 | Navidrome | http://navidrome.jollyrogerNN.home | Music and radio |
-| Plex *(optional)* | http://plex.jollyrogerNN.home | Movies and TV shows, with a plex.tv account (4.7) |
-| Airsonic *(optional)* | http://airsonic.jollyrogerNN.home | Music, classic interface (4.7) |
+| Plex, Airsonic *(optional)* | http://plex. / airsonic.jollyrogerNN.home | Other players (4.7) |
 | Calibre-Web | http://calibreweb.jollyrogerNN.home | Books |
-| Invidious | http://invidious.jollyrogerNN.home | YouTube without ads |
-| MeTube | http://metube.jollyrogerNN.home | Downloading a video or its music |
-| Radarr / Sonarr / Lidarr | http://radarr. / sonarr. / lidarr.jollyrogerNN.home | Movies / shows / music |
-| Bindery | http://bindery.jollyrogerNN.home | Books (following authors) |
-| Prowlarr | http://prowlarr.jollyrogerNN.home | Search sites (4.13) |
-| qBittorrent | http://qbittorrent.jollyrogerNN.home | Downloads, through the VPN |
-| autobrr | http://autobrr.jollyrogerNN.home | Free torrents for the ratio (4.13) |
-| Uptime Kuma | http://kuma.jollyrogerNN.home | Monitoring |
-| Portainer | http://portainer.jollyrogerNN.home | Restarting or inspecting a service |
+| Invidious / MeTube | http://invidious. / metube.jollyrogerNN.home | Ad-free YouTube / keep a video |
+| Radarr / Sonarr / Lidarr / Bindery | http://radarr. / sonarr. / lidarr. / bindery.jollyrogerNN.home | Movies / shows / music / books |
+| Prowlarr / qBittorrent / autobrr | http://prowlarr. / qbittorrent. / autobrr.jollyrogerNN.home | Search sites, downloads, free torrents (4.13) |
+| Uptime Kuma / Portainer | http://kuma. / portainer.jollyrogerNN.home | Monitoring / restart a service |
 | Pi-hole | http://pihole.jollyrogerNN.home/admin/ | Directory and ad blocking |
-| Appareils (devices) | http://appareils.jollyrogerNN.home | Who is allowed in (4.2) |
-| Réglages (settings) | http://reglages.jollyrogerNN.home | The server's options (4.10) |
+| Appareils / Réglages | http://appareils. / reglages.jollyrogerNN.home | Who gets in (4.2) / the options (4.10) |
 
-Jellyfin and Invidious open without signing in from home. The captain's tools (Settings, Devices, Radarr…) are reserved for administrators.
+Jellyfin and Invidious open without login from home; the captain's tools are for administrators only.
 
-**Fallback addresses.** When a device does not use the server as its directory (crew manual, 1), the home page opens the services through a fallback address, of the form `http://192.168.1.X:81xx`. They work without any setting, but without single sign-on: each service asks for its password (`admin`). The captain does not need to remember them, the home page takes care of it.
-
-Table: Fallback addresses (without DNS)
-
-| Port | Service |
-|---|---|
-| 8096 / 32400 | Jellyfin / Plex *(optional)* |
-| 8102 / 8103 / 8104 / 8105 | Navidrome / Calibre-Web / Invidious / Seerr |
-| 8106 / 8107 / 8108 / 8109 | MeTube / Radarr / Sonarr / Lidarr |
-| 8110 / 8111 / 8117 / 8118 | Bindery / Bazarr / Prowlarr / Airsonic *(optional)* |
-| 8112 / 8113 | Settings / Devices |
-| 8114 / 8115 / 8116 | Uptime Kuma / Portainer / Pi-hole |
-| 8080 | qBittorrent |
+**Fallback addresses.** For a device that doesn't use the server as its directory (crew manual, 1), the home page opens the services through `http://192.168.1.X:81xx`, with no setting but without single sign-on (each service asks for its `admin` password). The home page handles it; the ports are in appendix A.
 
 ### 2.3 Locations
-
-Three folders are enough to find your way:
 
 Table: File locations on the server
 
 | Folder | What it holds |
 |---|---|
-| `/srv/media/` | **The media**: `films` (by genre), `series`, `musique` (music), `livres` (books, filed by Calibre, do not touch), `livres-par-genre` (the same, by genre then author), `youtube`, and `downloads` for downloads in progress. With extra disks (4.11), this folder shows all the disks together |
-| `/srv/containers/` | **The configuration** of each service, and `.env.generated`, which holds the generated passwords and keys (back it up, never publish it) |
+| `/srv/media/` | **The media**: `films` (by genre), `series`, `musique`, `livres` (filed by Calibre, don't touch), `livres-par-genre`, `youtube`, and `downloads` (downloads in progress). With extra disks (4.11), it shows all the disks merged |
+| `/srv/containers/` | **The configuration** of each service, and `.env.generated`, the generated passwords and keys (back it up, never publish it) |
 | `/etc/arrmada/` | **The settings made on the Settings page**, and the NAS credentials (root only) |
-
-The full list of installed files is in appendix A.
 
 ### 2.4 The script's map: the ship's building plan
 
-The script has more than 13,000 lines. No need to keep them in mind: you just need to know **in what order it works** and **where to look**. It reads from top to bottom, in 13 parts, each opened by a numbered banner (`# 6. SERVICE SYSTEMD UTILISATEUR`…); `grep -n '^# [0-9]' Projet_ArrMada_deploy-stack.sh` lists them.
+The script runs to more than 20,000 lines, read top to bottom in 13 parts, each opened by a numbered banner (`grep -n '^# [0-9]' Projet_ArrMada_deploy-stack.sh` lists them).
 
 ![The script in cross-section. In blue, it prepares the machine; in green, it writes the files and tasks; in red, it starts and sets up the apps; in grey, it checks and reports. The two biggest parts are the automatic tasks (6) and setting up the apps through their APIs (8).](ArrMada_Documentation_images/carte-script-en.svg "The script in cross-section")
 
-Table: The script's 13 parts, in the order they run
+Table: The script's parts, and where to look when something's wrong
 
-| Part | What it does | What it leaves behind |
+| Part | What it does | If something's wrong |
 |---|---|---|
-| 0. Settings | The Settings page's schema, then the CONFIG: each option with its default value and its explanation. Values chosen on the page (`/etc/arrmada/reglages.conf`) take precedence | Nothing: everything is read at each run |
-| 1. System | Debian packages, mDNS (`.local`), firewall, compressed memory, network, disks, logs | The firewall and the `appareils` command |
-| 2. Rootless Podman | Prepares the `user` account, which runs all the containers | — |
-| 3. Folders and secrets | `/srv/containers` folders, passwords and API keys (created once, then kept), Settings page and its buttons, Tailscale | `.env.generated`, `arrmada-reglages`, `arrmada-alimentation` |
-| 3b. Storage | USB disks, extra NAS, a NAS collection, merged hold (mergerfs), « Livres » and « Bibliothèque » shares | `arrmada-stockage`, `arrmada-nas`, `/etc/samba/smb.conf` |
-| 4. Pre-configuration | qBittorrent and Pi-hole settings before their first start, terminal welcome message, Homer home page | `/srv/containers/homer/`, `/etc/update-motd.d/20-arrmada` |
-| 5. The container plan | Writes `docker-compose.yml`: each service, its folders, its ports, its network (VPN or not) | `/srv/containers/docker-compose.yml` |
-| 6. Automatic tasks | Writes the small scripts that then work on their own, with their timers: updates, clean-up, filing, discoveries, VPN safeguards, status bar, alerts, disk health, health check | `/srv/containers/scripts/`, `/usr/local/sbin/`, timers (appendix A) |
-| 7. Start | Downloads missing images, starts the stack | The running containers |
-| 8. App setup | Talks to each app through its API: accounts, links (Prowlarr to the \*Arr, \*Arr to Jellyfin…), libraries, profiles, TV, Seerr, Uptime Kuma, then Authentik | Apps ready to serve |
-| 8b. End-to-end tests | Some thirty trials with real free works (appendix B) | The verdict, in the summary |
-| 8z. Demo | Adds or removes the demo works | — |
-| 9. Final summary | Addresses, password, warnings, code review | The summary on screen and in the log |
+| 0. Settings | Settings page schema and CONFIG (each option, its default, its explanation); the page's choices (`/etc/arrmada/reglages.conf`) take precedence | `/var/log/arrmada-reglages.log` |
+| 1. System | Packages, mDNS, firewall, compressed memory, network, logs | `appareils` (4.2) |
+| 2-3. `user` account, folders and secrets | Passwords and keys (created once), Settings page, Tailscale | — |
+| 3b. Storage | USB disks, NAS, merged hold (mergerfs), Samba shares | `arrmada-stockage`, `arrmada-nas etat` |
+| 4. Preconfiguration | qBittorrent, Pi-hole, terminal message, Homer home page | rerun, then Ctrl+F5 |
+| 5. The container plan | `docker-compose.yml`: services, folders, ports, network | `podman logs <service>` |
+| 6. Automatic tasks | The small scripts that then work on their own, and their timers (appendix A) | `systemctl --user list-timers` |
+| 7. Launch | Images, starting the stack | — |
+| 8. App configuration | Each app configured and connected to the others through its API | the final summary |
+| 8b. End-to-end tests | Some thirty trials with real free works | appendix B |
+| 9. Final summary | Addresses, password, warnings | — |
 
-**Five rules that apply everywhere:**
-
-- **It checks before acting** and only does the difference: never a duplicate. A few settings are only set once, to respect changes made by hand (noted in `/etc/arrmada/*.fait`). It only restarts the stack if what the containers read has changed.
-- **It writes other scripts** (22 today), with their timers: they do the daily work. You can read and fix them in place, but the next run rewrites them.
-- **Only one run at a time**, thanks to the lock `/run/arrmada-deploy.pid`.
-- **It never keeps quiet about an error**: it stops, giving the line and the command at fault. Minor issues become warnings (`[WARN]`), listed again in the summary.
-- **It shows where it is**: `[23/50 ~46%]`, on screen as on the Settings page.
-
-Table: Where to look when something goes wrong
-
-| The problem | The part | The right reflex |
-|---|---|---|
-| An option is missing or misbehaves on the Settings page | 0, then `arrmada-reglages` | `/var/log/arrmada-reglages.log` (root) |
-| A device cannot reach anything | 1 | `appareils` (4.2) |
-| A disk or the NAS does not show up | 3b | `arrmada-stockage etat`, `arrmada-nas etat` |
-| The home page or the terminal message display badly | 4 | Run the script again, then Ctrl+F5 |
-| A service does not start, a folder is missing in a container | 5 | `docker-compose.yml`, `podman logs <service>` |
-| A night task did not run | 6 | `systemctl --user list-timers` (as `user`), appendix A |
-| An app is badly set or badly linked to the others | 8 | The final summary, then the app itself |
-| A final test fails | 8b | The test's message says what to look at (appendix B) |
-| Something is wrong, without knowing what | — | `arrmada-doctor-doctor` (5.5) |
-
-> To find a function or a setting: `grep -n 'WORD' Projet_ArrMada_deploy-stack.sh`. The names of the settings (`MAJ_SURVEILLEES`…) and of the generated scripts (`films-rangement.sh`…) are the best entry points; each one is preceded by a comment explaining what and why (in French).
+It **checks before acting** and only does the difference; a few settings are only applied once, to respect manual tweaks (`/etc/arrmada/*.fait`). The scripts it writes can be read and fixed in place, but the next run rewrites them. One run at a time (lock `/run/arrmada-deploy.pid`). An error stops it with the line and the command at fault; a harmless issue becomes a `[WARN]`, repeated in the summary. Not sure where to look: `arrmada-doctor` (5.5). To find a setting or a script: `grep -n 'WORD' Projet_ArrMada_deploy-stack.sh`; each is preceded by a comment explaining what and why.
 
 ## 3. Installation
 
 ### 3.1 Requirements
 
-- A PC with 4 GB of memory (8 recommended), connected to the Internet, **by a cable** if possible: Wi-Fi works too, but a high-quality film flows less smoothly over it. See *Choosing the hardware* below.
-- Tested on **Debian 13** (a close distribution, such as Ubuntu and its derivatives, should work too, without guarantee), installed with a user account (the one created during installation: it will run the services) and a final machine name, for example `jollyroger01`: every address derives from it.
-- **A Freebox, ideally.** ArrMada was first designed, built and tested for personal use, in France, behind a Freebox (French ISP), whose box offers far more advanced settings than others. A lot of work went into making it public, but with another box some features (live TV, network-wide ad blocking, service addresses) are not guaranteed (see 3.6). If your ISP's router is too locked down, a standard retail router plugged in behind it should get around its limits; only live TV stays Freebox-only.
-- Optional: a **VPN** subscription (PIA recommended, 4.12). Without a VPN, the ship runs in free mode only.
-- Optional: a **Tailscale** account (remote access, 3.7).
+- A PC with 4 GB of memory (8 recommended), connected to the Internet **by cable** preferably.
+- Tested on **Debian 13** (Ubuntu and its derivatives should do, without guarantee), with a user account (it will run the services) and a final machine name, for example `jollyroger01`: every address derives from it.
+- **A Freebox, ideally.** ArrMada was designed and tested behind a Freebox, whose settings go much further than other routers'. Elsewhere, live TV, network-wide ad blocking and the services' addresses are not guaranteed (3.6); an off-the-shelf router behind an overly locked-down box gets around its limits, except for TV.
+- Optional: a **VPN** subscription (PIA recommended, 4.12), without which the ship runs in free mode only; a **Tailscale** account (3.7).
 
 #### Choosing the hardware: a PC's second life
 
-ArrMada was designed for a **salvaged PC**: the desktop tower sleeping in the attic, or better, a refurbished **mini PC**, those small boxes companies replace by the pallet. They cost next to nothing, make no noise, and their Intel processor can convert several movies at once (*Quick Sync*).
+ArrMada was designed for a **salvaged PC**: the tower sleeping in the attic, or better, a refurbished **mini PC**, the kind companies replace by the pallet. They cost next to nothing, make no noise, and their Intel processor converts several movies at once (*Quick Sync*).
 
-> The right ship is not the biggest, it is the one that holds the sea without waking the whole crew at night. An old gaming tower with three LED fans does the job too, but it will make you hear it (and pay for it).
+> The good ship isn't the biggest, it's the one that holds the sea without waking the whole crew at night. An old gaming tower with three LED fans will also do, but you'll hear it (and pay for it).
 
-**Reassuring: watching a movie costs the server almost nothing.** Recent TVs, phones and tablets play movies as they are: the server just sends the file. Four movies at once is a few per cent of its processor. It only really works for a device that is too old to read the file: it then has to convert it on the fly.
+**Watching a movie costs the server almost nothing**: recent devices play movies as they are, the server just sends the file. It only really works for a device that's too old, converting on the fly.
 
 Table: Recommended hardware
 
 | | Minimum | Recommended (family of 4) |
 |---|---|---|
-| Processor | Tested on a 2017 Intel (Pentium G4560T); older, see below | Intel 8th to 10th generation (i5-8500T…) or Intel N100 mini PC |
-| Memory | 4 GB (the script then installs a light version) | 8 GB |
-| Disks | 120 GB SSD + 1 TB for media | 256 GB SSD + 2 TB or more for media |
+| Processor | Tested on a 2017 Intel (Pentium G4560T) | 8th to 10th gen Intel (i5-8500T…) or N100 mini PC |
+| Memory | 4 GB (light version) | 8 GB |
+| Disks | 120 GB SSD + 1 TB for media (less: Mini tier, 4.5) | 256 GB SSD + 2 TB or more |
 | Movies at once | 1 to 2 | 4 effortlessly |
-| Examples | any desktop PC from around 2017 | Dell OptiPlex Micro, HP ProDesk Mini, Lenovo ThinkCentre Tiny, or a new N100 mini PC |
-| Budget | whatever is in the attic | ~100 to 200 €, disks not included |
+| Examples | any 2017 desktop PC | Dell OptiPlex Micro, HP ProDesk Mini, Lenovo ThinkCentre Tiny |
+| Budget | whatever's in the attic | ~€100 to €200, disks excluded |
 
-A few benchmarks:
-
-- **Space**: a movie weighs 1 to 4 GB, a season of a show 5 to 10 GB. With 2 TB, the family is set for a while, all the more as the automatic clean-up (4.5) makes room on its own. Later, a USB disk enlarges the hold in two minutes (4.11).
-- **The SSD** for the system is the best investment on the list: apps hate slow disks.
-- **Power use**: a mini PC costs ~15 to 35 € of electricity a year, an old gaming tower ~90 to 175 €. The « free » PC from the attic can cost a streaming subscription a year.
-- **An older PC** should do the job too. Its only limit, converting films for devices that cannot play them directly, is optional.
-- **ARM processor** (Raspberry Pi 5, ARM mini PC): untested. In 64-bit, with 8 GB of memory and an SSD (not an SD card, which wears out fast), it should work; but films are converted by the processor there, so slowly. 32-bit ARM systems (Raspberry Pi 3, or Pi 4 in 32-bit) are not compatible. Freebox virtual machine: the Ultra's (2 GB of memory at most) is too small, and the most recent Ultra units no longer offer virtual machines at all; on a **Delta** whose memory stick has been replaced with an 8 GB one (not supported by Free), the VM can get 6 GB and 2 cores: it should work, without guarantee and without fast film conversion.
+- **Space**: a movie weighs 1 to 4 GB, a season 5 to 10 GB; the clean-up (4.5) makes room on its own, and a USB disk enlarges the hold in two minutes (4.11).
+- **The system SSD** is the best investment: apps hate slow disks.
+- **Power**: a mini PC costs ~€15 to €35 of electricity a year, an old gaming tower ~€90 to €175.
+- **ARM** (Raspberry Pi 5…): untested; in 64 bits with 8 GB and an SSD it should work, with slow movie conversion. 32-bit ARM: incompatible. Freebox VM: too tight on the Ultra; on a Delta upgraded to 8 GB, 6 GB and 2 cores should do, without guarantee.
 
 ### 3.2 Preparing the script
 
-Nothing to prepare by hand: the command of the next step downloads the latest version (the script, the French and English manuals, the crew manual also in German, Spanish, Italian and Portuguese, with their images) into `/opt/ArrMada`. The script copies the manuals onto the home page: the crew manual opens from the **Online manual** and **PDF manual** menus of the family pages; the captain's manual from the **Captain's manual** and **Captain's PDF** menus of the Administration page. The English home page opens the English manuals (`-en` files).
-
-Nothing to change in the script either: the settings are made in a **wizard**, at the next step.
+Nothing to prepare: the command below downloads the latest version (script, manuals and images) into `/opt/ArrMada`, and the script copies the manuals onto the home page. Nothing to edit either: settings are made in a **wizard**.
 
 ### 3.3 Running it
 
-On the server, paste **a single line** into the terminal, depending on the system:
+On the server, copy-paste **a single line** into the terminal.
 
-**Debian** (asks for the root password):
+**Debian** (root password asked):
 
 ```bash
 su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-**Ubuntu** and its derivatives (Linux Mint, Pop!_OS…), or a Debian installed without a root password (asks for your own password):
+**Ubuntu** and derivatives, or a Debian without a root password (your own password asked):
 
 ```bash
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-For later updates, the **Update** button of the Settings page does better: backup first, automatic rollback on failure (5.2). To install by hand: extract the `ArrMada.tar.gz` archive from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from the resulting folder (the script and the manuals must stay together, and stay put: the Settings page re-runs the script from that folder).
+Afterwards, the Settings page's **Update** button does better: backup first, rollback on failure (5.2). Manual install: unpack `ArrMada.tar.gz` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from that folder, which must stay in place (the Settings page reruns the script from there).
 
 #### The first-run wizard
 
-On the very first run, the script pauses for a moment and shows an address, for example:
-
-```
-   Depuis un ordinateur ou un téléphone de la maison, ouvrez :
-      http://192.168.1.X/
-   English: open the address above from a computer or phone at home (language list at the top right).
-```
-
-Open this address from any device in the house: a page with a few steps asks for the essentials. It speaks French or English: it follows the browser's language, and a list at the top right switches it at any time without losing the answers already given.
+On the first run, the script shows an address, for example `http://192.168.1.X/`. Opened from any device at home, it walks through a few steps, in French or English (list at the top right, without losing the answers).
 
 Table: The wizard's questions
 
-| Step | What you set there |
+| Step | What is set |
 |---|---|
-| 🧭 Course | The two sources, which can be combined and are compared on the page: copyright-free works (ticked by default) and downloads of copyrighted works (torrents, optional). Ticking torrents shows a warning: a VPN subscription to get yourself (ArrMada provides none), and the user's sole responsibility, to confirm with a box before going on. Without downloads, the VPN step is skipped |
-| 🔒 VPN | With downloads only. Provider (4 offered, the others on the Settings page), **OpenVPN** user name and password (for PIA: `p1234567`, not the e-mail). Exit country: Settings page (4.12) |
-| 🏠 Crew | Shared « famille » profile and personal accounts, each with its benefit and its trade-off (at least one of the two, 4.8); deaf and hard-of-hearing mode; weather; home page logo (with preview); ntfy topic for alerts, drawn at random in advance (5.5) |
-| 🎬 Cargo | Stack version (full or light), demo mode, automatic downloads (hit movies, followed artists and authors), Tailscale (3.7) |
-| 📍 Ship's address | Address lent by the router (DHCP, the default) or **fixed** (recommended: the ship is the home's DNS directory). The wizard explains why and suggests a fixed address worked out from the one the router lent; you can type another one. A « Got it » box silences the warning for good (3.5) |
+| 🧭 Course | Free works (ticked by default) and, optionally, downloads of protected works: warning, VPN to get yourself, responsibility to confirm with a tick box |
+| 🔒 VPN | With downloads only: provider, **OpenVPN** username and password (for PIA: `p1234567`, not the e-mail) |
+| 🏠 Crew | Shared profile and personal accounts (4.8), deaf and hard-of-hearing mode, weather, logo, ntfy alert topic (5.5) |
+| 🎬 Cargo | Full or light version, demo mode, automatic downloads, Tailscale (3.7) |
+| 📍 Ship's address | Lent by the router, or **fixed** (recommended, 3.5): the wizard suggests one |
 
-The `admin` password, shared by the whole ship, is not asked for: the ship makes it up (a strong pun, easy to remember) and shows it at the end of the installation. Once the last step is confirmed, the page closes, the script carries on by itself, and the page tells you when the home page answers.
+The `admin` password, common to the whole ship, isn't asked: the ship invents it (an easy-to-remember pun) and shows it at the end. The answers go into `/etc/arrmada/reglages.conf`, the Settings page's file (4.10), where everything can be changed later.
 
-The answers are stored in `/etc/arrmada/reglages.conf`, the same file as the Settings page (4.10), readable by root only. Everything can then be changed on that page, without running the wizard again.
+**🎵 A little wink.** Ticking downloads hoists the colours: the wizard plays the chorus of “Hoist the Colours” (*Pirates of the Caribbean*), with a small panel to set or mute the sound. Aboard, it reads differently: 👑 the imprisoned queen is Arcom (France's anti-piracy watchdog); ⏰ when the hour strikes, the script starts; 🏴‍☠️ the colours, ArrMada's flag; 🤝 the brothers, the other crews; 🕊️ freedom that shall never die, the VPN and all the buccaneering. Which the law frowns upon: read the introduction's warning again before hoisting the black flag.
 
-**🎵 A little wink.** Ticking downloads (and so the VPN) hoists the colours: the wizard plays the chorus of “Hoist the Colours” in the background, with a small panel at the bottom right to set the volume, mute or stop it. The track (in the chosen language, when one exists) is only downloaded for the duration of the wizard, then deleted. The song comes from *Pirates of the Caribbean*, but aboard it reads differently (the panel's 🏴‍☠️🎵 flag recalls it in a tooltip):
+**♻️ Already have a ship?** The first page offers to start again:
 
-- 👑 **the imprisoned queen** is Arcom (France's anti-piracy watchdog);
-- ⏰ **when the hour strikes**: the script starts;
-- 🏴‍☠️ **the colours we hoist**: ArrMada's flag;
-- 🤝 **the brothers**: every other crew sailing under ArrMada;
-- 🕊️ **freedom and the pirates' soul that shall never die**: the VPN, torrents and the rest of the buccaneering. Which the law frowns upon: read the warning in the introduction again before hoisting the black flag.
+- **from a backup on a USB disk** (5.3), found on its own: *Take over the settings* (a new ship preset like the other) or *Restore everything* (the same server reinstalled: accounts, history, app settings, books; movies and music download again or come back with their disk);
+- **from a settings file** exported by the other ship (🩺 Ship's health card, *Export settings*). ⚠️ It holds the passwords in clear: delete it after use.
 
-**♻️ Already have a ship? (optional).** The wizard's first page offers to take over an existing ship:
+A NAS overflow folder and the off-site copy are never taken over.
 
-- **A backup on a USB disk** (5.3): plugged in before running the script, it is found on its own (machine and date shown). Two choices:
-  - **Take over the settings**: a *new* ship, based on the other one. The settings of its Settings page (VPN, accounts, private trackers, movie choices…) prefill the next steps: check them, change what you like;
-  - **Restore everything (same server)**: the *reinstalled* server becomes the one in the backup again: accounts, watch history, app settings, books. Only offered on a fresh machine; today's script and manuals are kept. Movies and music download again, or come back with their disk.
-- **A settings file**: *Export the settings* button on the other ship's 🩺 Ship's health card (Settings page). The simplest way to set up the family's servers. ⚠️ This file holds the passwords in clear text: delete it after use.
+> Without a browser, or for a whole fleet: write `/etc/arrmada/reglages.conf` yourself (one `NAME=value` line each; for torrents, `TELECHARGEMENTS=true`, `VPN_USER=`, `VPN_PASSWORD=`) before running: the wizard only shows on a new machine without this file. `ARRMADA_ASSISTANT=non` forbids it, `oui` forces it.
 
-What belongs to one machine is never taken over: a NAS extra folder (two ships must not share it) and the copy away from home.
+#### Fully automatic install
 
-> No browser at hand, or installing a whole fleet? `Ctrl+C`, write `/etc/arrmada/reglages.conf` yourself (one `NAME=value` line per setting; `LANGUE=en` is enough for free works only, the default; for torrents, `TELECHARGEMENTS=true`, `VPN_USER=` and `VPN_PASSWORD=`), then run again: the wizard only shows up on a new machine without this file, or if the VPN credentials are missing. `ARRMADA_ASSISTANT=non` forbids it, `ARRMADA_ASSISTANT=oui` forces it (to redo the first settings).
+- **Proxmox VE**: in the host's shell, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` creates the virtual machine (verified Debian 13, UEFI, Secure Boot), starts it and shows the wizard's address. A VM rather than an LXC container: rootless Podman, the firewall and Tailscale would need privileges there that cancel the isolation.
+- **cloud-init** (any virtual machine): the repository's `cloud-init/arrmada.yaml`, filled in (name, time zone, VPN, family, Tailscale and SSH keys) and given as *user data* to a Debian 13 *cloud* image, installs everything on first boot, with no wizard (follow-up: `journalctl -fu arrmada-premier-demarrage`). ⚠️ It holds passwords.
 
-#### Fully automatic install (cloud-init)
-
-On **Proxmox VE**, even shorter: in the host shell, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` creates the virtual machine (verified Debian 13, UEFI with Secure Boot, QEMU agent), starts it and shows the wizard's address. Its advanced settings also take a filled cloud-init file (below). A VM rather than an LXC container: rootless Podman, the firewall and Tailscale would need privileges there that defeat the isolation.
-
-For a **virtual machine** (Proxmox, VirtualBox, Multipass…), the repository's `cloud-init/arrmada-en.yaml` file (`arrmada.yaml` in French) does everything at first boot, with no wizard. Fill in the machine name, the time zone, the VPN, the family first names and, if you like, a Tailscale key and an SSH key. Give it as *user data* (Proxmox: Cloud-Init tab, or `qm set … --cicustom`) with a Debian 13 *cloud* image. The machine then downloads the latest version, checks its fingerprint, writes `/etc/arrmada/reglages.conf` and runs the script with `ARRMADA_ASSISTANT=non`. Follow the install: `journalctl -fu arrmada-premier-demarrage`. ⚠️ This file holds passwords: Proxmox keeps it in its *snippets*, do not publish it.
-
-Then allow 20 to 40 minutes the first time. The script installs everything, links the services together, then **tests itself** with real copyright-free content (appendix B). At the end, it shows the addresses, the `admin` user name and the password shared by every service.
-
-**The script can be run again as many times as you like**: it recreates nothing that already exists, it checks and fixes. If nothing the services read has changed (settings, versions) and everything is running, it does not even restart them: the family can carry on with its movie. `ARRMADA_REDEMARRER=oui` forces a full restart.
+Allow 20 to 40 minutes the first time: the script installs everything, connects the services, then **tests itself** (appendix B) and shows the addresses, the `admin` username and the common password. **It can be rerun as often as you like**: it checks and fixes, and only restarts services whose inputs have changed (`ARRMADA_REDEMARRER=oui` forces the restart).
 
 ### 3.4 After installation (only once)
 
-1. **Keep an address that never changes**: fixed address (wizard, or Settings page, 📍 Network section) or reservation in the router (3.5).
-2. **Set the directory (DNS) in the router**, if it allows it (3.6): the whole house then switches to normal mode (crew manual, 1).
-3. **Create the family's accounts** in Authentik (http://auth.jollyrogerNN.home → *Directory → Users*), and switch on the Jellyfin profiles (4.8).
-4. **Receive the alerts** on your phone: install the ntfy app and subscribe to the topic drawn at random by the wizard (5.5), recalled on the Settings page, 🔔 Alerts section.
-5. **Tailscale**: with the permanent key (3.7), all that is left is to add the server as DNS in the Tailscale console (*DNS → Nameservers → Custom*: the server's address, restricted to the `jollyrogerNN.home` domain). If the server was reinstalled, delete the old machine with the same name in the console.
-6. **Close Invidious sign-ups**, once the family's accounts are created: Settings page, *Family* section.
+1. **Keep an address that never changes** (3.5).
+2. **Set the directory (DNS) in the router**, if it allows (3.6): the whole house switches to normal mode.
+3. **Create the family accounts** (4.8).
+4. **Receive alerts**: install the ntfy app and subscribe to the topic shown on the Settings page, 🔔 Alerts section (5.5).
+5. **Tailscale**: add the server as DNS in the Tailscale console (3.7).
+6. **Close Invidious sign-ups** once the accounts are created: Settings page, *Family* section.
 
 ### 3.5 An address that never changes: fixed, or reserved in the router
 
-A ship that changes anchorage with every tide, nobody finds it any more. The router lends the server an address (for example `192.168.1.10`), but it may give it **another one** after a power cut or a new router. But the ship is also the home's **directory (DNS)**: the services' addresses, the directory set in the router (3.6) and the TV apps would no longer find it, until the script runs again. Two ways to drop anchor, your pick.
+A ship that changes moorings at every tide is never found again. The router lends the server an address, but may give it **another one** after a power cut or a router change. Yet the ship is also the home's **directory (DNS)**: the services, the router (3.6) and the TV apps would no longer find it. Two ways to drop anchor.
 
-#### Fixed address, set by ArrMada (recommended)
+**Fixed address, set by ArrMada (recommended).** In the wizard or on the Settings page (📍 **Network** section), choose **Fixed**: ArrMada suggests an address on the same network, at the top of the range (…240), where routers almost never hand any out, and free at the time of choosing. You can type another; an address in use is refused. The new one answers as soon as the script ends, the old one stays active until the next reboot (neither the SSH session nor the open page is cut). If the DNS of the router or of devices already pointed at the old one, change it afterwards: so better choose the fixed address **in the wizard**. The setting is written where the system expects it (NetworkManager, netplan, `interfaces` or systemd-networkd), with a copy of the original files in `/etc/arrmada/reseau-avant/`; going back to **Given by the router** restores everything. As root: `arrmada-adresse etat`, `arrmada-adresse fixe 192.168.1.240`, `arrmada-adresse dhcp`. An address already fixed by hand is never touched.
 
-In the wizard (step 📍 *The ship's address*) or on the Settings page (📍 **Network** section), choose **Fixed**. ArrMada suggests an address:
+**Or reserve the address in the router.** The server's welcome message (screen or SSH) shows its **IP address** and **MAC address**. Add them in the router (« static lease », « address reservation », table in 3.6), then type `ip-reservee` as root: the yellow warning turns into a green ✓.
 
-- in the **same network** as the one lent by the router (for example `192.168.1.240` when the router lent `192.168.1.4`);
-- **at the top of the range** (…240, or just below), where routers almost never hand out addresses;
-- **free**: nobody answers at that address when it is chosen.
-
-You can type another one; an address already taken by another device is refused. In Expert mode, the gateway (the router) and the server's own directories can be changed too (empty: today's).
-
-**No cut.** The new address answers as soon as the script ends; the old one stays active until the next restart, so neither the SSH session nor the open page drops. If the directory (DNS) of the router or of devices was already set to the old address, change it afterwards. Best, then, is to choose the fixed address **in the wizard**, before setting up the router.
-
-The setting is written where the system expects it (NetworkManager, netplan, `/etc/network/interfaces` or systemd-networkd), with a copy of the original files in `/etc/arrmada/reseau-avant/`. Going back to **Given by the router (DHCP)** puts everything back as before, at the next restart. On the command line (root): `arrmada-adresse etat`, `arrmada-adresse fixe 192.168.1.240`, `arrmada-adresse dhcp`.
-
-> An address already fixed by hand on the server is never touched: the Network section shows it, with no warning.
-
-#### Reserving the address in the router
-
-Keep the address lent by the router, and ask it to **always give the same one** to the server:
-
-1. Log in to the server (screen or SSH): the welcome message shows its **IP address** and its **MAC address**, with a yellow warning as long as the address is not reserved.
-2. In the router's interface, look for « static lease », « address reservation » or « fixed IP » (table in 3.6), and add the server's MAC address and IP address.
-3. On the server, type `ip-reservee` as root: the warning turns into a green ✓.
-
-**The warning.** As long as the address comes from the router, the wizard and the Network section of the Settings page say so, with a **📌 Switch to a fixed address** button (recommended address filled in). Once the reservation is done, or the risk accepted, **Got it, don't show again** silences it for good, without running the script again. To bring it back: advanced setting *Warning about the address given by the router: read*, to untick.
-
-If one day the address changes anyway, the welcome message shows it in red: run the script again, it updates everything.
+As long as the address comes from the router, the wizard and the Network section say so, with a **📌 Switch to a fixed address** button; **Got it, don't show again** silences it for good. If the address changes anyway, the welcome message shows it in red: rerun the script, it updates everything.
 
 ### 3.6 Settings for your router (Free, Orange, SFR, Bouygues)
 
-Two router settings matter: **reserving the server's address** (3.5, unless it is fixed) and **giving the server as directory (DNS)** to every device, so that the whole house is in normal mode (crew manual, 1).
+Two router settings matter: **reserving the server's address** (3.5, unless fixed) and **giving the server as directory (DNS)** to every device, so the whole house is in normal mode (crew manual, 1).
 
-Table: Routers of the main French providers and official help
+Table: Main French providers' routers (November 2026)
 
-| Router | Official help (menus change often) | Words to look for | DNS can be changed? *(November 2026)* | TV in Jellyfin? |
+| Router | Official help (menus change often) | Words to search | DNS editable? | TV in Jellyfin? |
 |---|---|---|---|---|
 | **Freebox** (Free) | [assistance.free.fr](https://assistance.free.fr/) | « baux statiques », « DNS » | **Yes** | **Yes** |
 | **Livebox** (Orange) | [assistance.orange.fr](https://assistance.orange.fr/) | « adresse IP fixe », « bail DHCP statique » | No | No |
 | **SFR box** | [assistance.sfr.fr](https://assistance.sfr.fr/) | « adresse IP fixe », « DHCP » | No | No |
 | **Bbox** (Bouygues) | [assistance.bouyguestelecom.fr](https://www.assistance.bouyguestelecom.fr/) | « adresse IP fixe », « DHCP » | No | No |
 
-Outside France, look in your router's help for « DHCP reservation » (or « static lease ») and « DNS server »: most routers sold by providers allow the first, fewer the second.
+**With a Freebox**, everything is planned: set the DNS to the server's address, in IPv4 **and** IPv6 (otherwise some devices bypass the server and the ads come back).
 
-**With a Freebox**, everything is ready: ArrMada was developed with it. Set the DNS to the server's address, in IPv4 **and** in IPv6 (otherwise some devices bypass the server and the ads come back).
+**With another router**, devices stay in **fallback mode** and everything works from the home page. To go further, two tinkerer's solutions:
 
-**With another router**, the DNS often cannot be changed. That is not a problem: devices stay in **fallback mode** and everything works from the home page (crew manual, 1). To go further, two solutions, for tinkerers only:
-
-- **set the DNS device by device**, by giving it the address `192.168.1.X` as « DNS »:
-  - **Windows**: [Microsoft help](https://support.microsoft.com/en-gb/windows/essential-network-settings-and-tasks-in-windows-f21a9bbc-c582-55cd-35e0-73431160a1b9); **Mac**: [Apple help](https://support.apple.com/en-gb/guide/mac-help/mh14127/mac);
-  - **iPhone, iPad**: *Settings → Wi-Fi →* (i) *→ Configure DNS → Manual*;
-  - **Android**: trickier: the phone's address must be fixed too (*Wi-Fi → network → IP settings: Static*), choosing an address the router does not hand out.
-
-  > ⚠️ **Careful with laptops.** Set by hand, the DNS follows them everywhere: at work, at the hotel or at friends', no website would open any more. It then has to be set back to « automatic ». When in doubt, touch nothing: fallback mode works very well. On a phone, the setting only applies to the home Wi-Fi.
-- **add your own Wi-Fi router** behind the provider's box: most let you choose the DNS they hand out.
-
-If the router cannot even reserve an address: fixed address set by ArrMada (3.5).
+- **set the DNS device by device** to `192.168.1.X`: Windows ([Microsoft help](https://support.microsoft.com/en-us/windows/essential-network-settings-and-tasks-in-windows-f21a9bbc-c582-55cd-35e0-73431160a1b9)), Mac ([Apple help](https://support.apple.com/guide/mac-help/mh14127/mac)), iPhone (*Settings → Wi-Fi →* (i) *→ Configure DNS → Manual*); on Android, the phone's address must be fixed too. ⚠️ On a **laptop**, this setting follows it everywhere: away from home, no site would open any more until it's set back to « automatic ». When in doubt, fallback mode works very well;
+- **add your own Wi-Fi router** behind the box: most let you choose the DNS they hand out.
 
 ### 3.7 Tailscale: the permanent key
 
-Tailscale is the captain's secret passage: it lets them reach the server from anywhere, without opening anything on the Internet. To let a server in, you need a **key**. Ordinary keys expire after 90 days; the **permanent key** never expires, works for every server, and the server it lets in never gets disconnected.
+Tailscale is the captain's secret passage: reach the server from anywhere, without opening anything on the Internet. Ordinary keys expire after 90 days; the **permanent key** never expires, serves for every server, and the server it lets in never disconnects.
 
 **Creating it (once, ten minutes, in the console https://login.tailscale.com/admin)**:
 
-1. **Access controls** → **JSON editor**: add these lines just after the first brace `{`, then **Save**:
+1. **Access controls** → **JSON editor**: add these lines right after the first brace `{`, then **Save**:
 
 ```json
 "tagOwners":     { "tag:arrmada": ["autogroup:admin"] },
 "autoApprovers": { "routes": { "192.168.0.0/16": ["tag:arrmada"], "10.0.0.0/8": ["tag:arrmada"], "172.16.0.0/12": ["tag:arrmada"] } },
 ```
 
-   then, in the `"ssh": [ … ]` block already there, add this rule (followed by a comma if others come after it):
+   then, in the `"ssh": [ … ]` block already there, add this rule (followed by a comma if others come after):
 
 ```json
 { "action": "accept", "src": ["autogroup:member"], "dst": ["tag:arrmada"], "users": ["root", "autogroup:nonroot"] }
 ```
 
-2. **Settings** → **Trust credentials** → **Generate**: tick **Auth Keys** with write access, choose the tag `tag:arrmada`, generate.
+2. **Settings** → **Trust credentials** → **Generate**: tick **Auth Keys** with write access, choose the `tag:arrmada` tag, generate.
 3. Copy the secret (`tskey-client-…`, shown only once) into the **Settings** page, 🛰️ **Remote access** section, then **Apply**.
 
-In the console, the server then shows up with the tag `tag:arrmada` and « Expiry disabled ». If the key is ever lost, servers already connected stay connected: just create a new one for the next installations.
+The server then appears with the `tag:arrmada` tag and « Expiry disabled ». All that's left is to give it as DNS in the console (*DNS → Nameservers → Custom*: its address, restricted to the `jollyrogerNN.home` domain); for a reinstalled server: delete the old machine of the same name. A lost key disconnects nobody: create a new one for the next installs.
 
-#### Lending the NAS to another ship
-
-Online storage is expensive; a NAS disk, much less. The ArrMada of another home (or, tomorrow, a rented server with the future ArrMageddOn version: chapter 7) can store its movies on the home NAS, through Tailscale:
-
-1. Here, **Réglages** page, 🛰️ **Remote access** section: **Lend the NAS to another ship**, with the NAS's IP address (e.g. `192.168.1.20`). With the permanent key above, the route is approved on its own (`autoApprovers`); otherwise: Tailscale console → **Machines** → this server → **Edit route settings**.
-2. On the NAS: a **separate** folder for the other ship (e.g. `arrmageddon`), and an account that can write in it.
-3. On the other ship: **extra folder** `//192.168.1.20/arrmageddon` (or **Everything on the NAS**), then **🧪 Test**. It accepts the route on its own: the NAS's address is outside its own network.
-
-What goes through: only the sharing ports (SMB, NFS v4, SFTP) to the lent addresses only, and only from Tailscale. The rest of the home network stays closed. The NAS sees this server: over NFS, its address is the one to allow.
-
-**One folder per ship.** Two Radarr storing the same movies would contradict each other (duplicates, renaming, clean-up). Each keeps its own folder; to **see** the other's movies, put them in its **Collection** (read-only, 4.11).
-
-**The router sets the pace.** A movie watched from the rented server leaves the NAS through the router's upload: fibre is plenty (a 4K video is 25 to 40 Mb/s), ADSL is not. Configuration and downloads in progress stay on the rented server; only finished movies travel.
+**Lending the NAS to another ship.** Another home's ArrMada can store its movies on the NAS here, through Tailscale: 🛰️ **Remote access** section, **Lend the NAS to another ship**, with the NAS's IP address (route approved automatically with the permanent key). On the NAS, a **separate folder** and an account that can write to it; on the other ship, this folder as **overflow folder** (4.11), then **🧪 Test**. Only the sharing ports (SMB, NFS v4, SFTP) get through, to the lent addresses only, from Tailscale. **One folder per ship**: two Radarrs filing the same movies would contradict each other; to see the other's movies, add them as a **collection** (read-only). Throughput is the router's upload: fibre is plenty, ADSL isn't.
 
 ## 4. Configuration and extra settings
 
-**The simplest: the Settings page** (4.10). It gathers the common options with switches and menus, and runs the script again by itself. For the curious, the tables of this chapter give each option's name in the script's **CONFIG** section; they can also be changed there, then the script run again.
+**The simplest: the Settings page** (4.10), which reruns the script on its own. Each option has its help there; this chapter explains what needs more than a line. Names in `CAPITALS` are those of the script's **CONFIG** section and of `/etc/arrmada/reglages.conf`.
 
 ### 4.1 Network and access
 
-Usually nothing to set: the script detects the home network and picks the addresses by itself.
+Nothing to set as a rule: the script detects the network and picks the addresses. `SSO_DOMAIN` (default `<machine name>.home`) gives the end of the services' addresses; `ADMIN_PASSWORD`, if filled in, changes the `admin` password everywhere (5.4).
 
-Table: Network and access settings
+**Why two kinds of addresses?** The server announces itself on the network under its name, `jollyrogerNN.local`: it works everywhere with no setting, but with only one name per machine. So each service also has its own `.home` address (`jellyfin.jollyrogerNN.home`), which only the server's directory knows.
 
-| Variable | Default | Effect |
-|---|---|---|
-| `SSO_DOMAIN` | `<machine name>.home` | Ending of the service addresses |
-| `ADMIN_PASSWORD` | empty (generated) | Password of the `admin` account; filling it in changes it everywhere (5.4) |
-| `TAILSCALE_ENABLED` | `true` | Remote access (3.7) |
-
-**Why two kinds of addresses?** The server announces itself on the network under its name, `jollyrogerNN.local`: it works everywhere without any setting, but this mechanism only knows one name per machine. So each service also has its own `.home` address (`jellyfin.jollyrogerNN.home`…), which only the server's directory knows.
-
-![The server's DNS answers the services' names and leaves ads unanswered.](ArrMada_Documentation_images/dns-annuaire-en.svg "DNS, the ship's directory")
+![On the left, the ship shouts its name on the quay: no setting, but only one name. On the right, the harbour directory gives each service's address: the device must consult it (DNS), and each service then has its own address.](ArrMada_Documentation_images/local-home-en.svg ".local or .home")
 
 Table: .local and .home addresses
 
 | | `jollyrogerNN.local` | `<service>.jollyrogerNN.home` |
 |---|---|---|
-| What it is | the **server** itself | **a service** on board |
-| Examples | the home page, the `\\jollyrogerNN.local\Livres` folder, `ssh root@jollyrogerNN.local` | `http://jellyfin.jollyrogerNN.home` |
-| Setting needed | **none** | the device must use the server as DNS (crew manual, 1) |
+| What it is | the **server** itself | **a service** aboard |
+| Examples | the home page, `\\jollyrogerNN.local\Livres`, `ssh root@jollyrogerNN.local` | `http://jellyfin.jollyrogerNN.home` |
+| Setting needed | **none** | the device must use the server as DNS |
 | Single sign-on | no | **yes** |
-
-![On the left, the ship shouts its name on the quay: no setting, but only one name. On the right, the harbour directory gives each service's address: the device must consult it (DNS), and each service then has its own address.](ArrMada_Documentation_images/local-home-en.svg ".local or .home")
 
 When in doubt, `http://jollyrogerNN.local`: the home page takes care of the rest.
 
 ### 4.2 Per-device firewall — the `appareils` command
 
-The server only opens its doors to the house's **allowed** devices. Newcomers are sorted on their own, every minute, according to their manufacturer: a phone or a PC is allowed, a connected object (TV, plug, camera) only gets the directory, an unknown manufacturer is marked « À vérifier » (to check).
-
-To correct the sorting: the **Appareils** page (http://appareils.jollyrogerNN.home), one Allowed / Blocked button per device.
+The server only opens its doors to **allowed** devices. Newcomers are sorted every minute by manufacturer: a phone or PC is allowed, a connected object (TV, plug, camera) only gets the directory, an unknown manufacturer is marked « À vérifier » (to check). To correct: the **Appareils** page (http://appareils.jollyrogerNN.home), one Allowed / Blocked button per device.
 
 ![The Appareils page: filters at the top, one Allowed / Blocked button per device. « À vérifier » = unknown manufacturer, to decide by hand.](ArrMada_Documentation_images/appareils.png "The Appareils page (per-device firewall)")
 
-The same from the command line (root):
-
-```bash
-appareils                                   # the list
-appareils autoriser 192.168.1.50 "Living-room PC"
-appareils bloquer   192.168.1.60
-```
+As root: `appareils` (the list), `appareils autoriser 192.168.1.50 "Living room PC"`, `appareils bloquer 192.168.1.60`.
 
 ### 4.3 Download quality and language
 
-**Movies and shows**: in **French**, in a quality that follows the **disk size** (storage policy, 4.5): light 720p under 500 GB, 720p under 2 TB, up to 1080p beyond. On a small disk, lighter files keep **many more movies**; on a big one, the picture is nicer. Never 4K nor a version filmed in the cinema. Settings page, *Movies and shows* section.
+**Movies and shows**: in **French** (or the presets language, 4.7), in a quality that follows the **disk size** (4.5): light 720p on the smallest, 720p under 2 TB, up to 1080p beyond. The smaller the disk, the lighter the files, to keep **lots of movies**. Never 4K or camcorder copies.
 
-**A big file is better than no movie at all**: when no version exists in the chosen quality (common for documentaries and arthouse films), 1080p is taken **as a last resort**. If the chosen quality comes out later, the file is replaced once by that lighter version: the disk gets its space back, and nobody waited to see the movie. The 1080p entries are ranked at the very bottom of the « ArrMada VF » profile, below the 720p.
-
-Table: Download quality and language settings
+Table: Quality settings (*Films et séries* section)
 
 | Variable | Default | Effect |
 |---|---|---|
-| `QUALITY_ALLOW_1080P` | `auto` | `auto`: by storage policy (light 720p under 500 GB, 720p under 2 TB, 1080p beyond). `leger`: HDLight or x265 720p, capped (~1 to 2.5 GB per movie), DVD quality if not found. `false`: 720p (~1.5 to 4 GB per movie). `true`: up to 1080p (~4 to 10 GB). `sd`: DVD quality (~1 GB) |
-| `QUALITE_SECOURS_1080P` | `true` | 1080p as a last resort when the chosen quality (720p or DVD) cannot be found, replaced later if it comes out. `false`: wait for the chosen quality, even if nothing is ever downloaded |
-| `PREFER_HEVC` | `true` | Prefers HEVC files: 40 % lighter at equal quality, played by all recent devices |
-| `VF_ONLY` | `true` | French versions only (French-from-France preferred); never original with French subtitles |
-| `SERIES_VO_SECOURS` | `true` | A show with no episode in French after `SERIES_VO_JOURS` days (21) switches to original version with French subtitles (« ArrMada VO » profile, subtitles by Bazarr, shown only when the audio is not French). French stays preferred: when it comes out, it replaces the original version by itself |
+| `QUALITY_ALLOW_1080P` | `auto` | `auto`: by disk size. `leger`: 720p HDLight or x265 (~1 to 2.5 GB per movie), DVD quality as a fallback. `false`: 720p (~1.5 to 4 GB). `true`: up to 1080p (~4 to 10 GB). `sd`: DVD quality (~1 GB) |
+| `QUALITE_SECOURS_1080P` | `true` | Better a big file than no movie: 1080p is taken as a **last resort** when the chosen quality can't be found, then replaced once if it comes out |
+| `TAILLE_FICHIERS` | `auto` | Maximum sizes in Radarr and Sonarr: in Mini (or light 720p), ~2.6 GB for a 2-hour movie and ~1 GB per episode; in Économe, ~4.2 GB per movie. `non`: original sizes (up to ~12 GB for a 720p). Expert mode |
+| `PREFER_HEVC` | `true` | Prefers HEVC: 40% lighter at equal quality, played by all recent devices |
+| `VF_ONLY` | `true` | French versions only (VFF preferred); never VOSTFR |
+| `SERIES_VO_SECOURS` | `true` | A show with no episode in French after 21 days (`SERIES_VO_JOURS`) switches to subtitled original (« ArrMada VO » profile); the French version replaces it on its own when it comes out |
 
 ![Radarr, Settings → Profiles: the « ArrMada VF » profile (720p; 1080p too if enabled, or as a last resort).](ArrMada_Documentation_images/radarr-profils.png "Radarr: the « ArrMada VF » quality profile")
 
-**Music**: followed artists arrive in **CD quality** (FLAC), the others in **good-quality MP3**, which spares the disk.
-
-Table: Music quality settings
-
-| Variable | Default | Effect |
-|---|---|---|
-| `MUSIQUE_QUALITE_SUIVIS` | `flac` (`mp3` in Mini) | Followed artists: `flac` (CD quality, ~350 MB per album) or `mp3` |
-| `TAILLE_FICHIERS` | `auto` | `auto`: capped files in Mini (and light 720p: at most ~2.6 GB for a 2-hour movie, ~1 GB per episode) and in Thrifty (~4.2 GB per movie); `non`: Radarr and Sonarr original sizes (up to ~12 GB for a 720p). Expert mode |
-| `MUSIQUE_QUALITE_AUTRES` | `mp3` | Other artists: `mp3` (~100 MB per album) or `flac` |
+**Music**: followed artists arrive in **CD quality** (FLAC, ~350 MB per album; MP3 in Mini), the others in **good-quality MP3** (~100 MB): `MUSIQUE_QUALITE_SUIVIS`, `MUSIQUE_QUALITE_AUTRES`.
 
 ### 4.4 Automatic movies and shows
 
-The server adds the big **hits** of the moment on its own (TMDb's « popular » list, well rated and widely voted), as soon as they come out on VOD or Blu-ray. A movie deleted by the clean-up never comes back.
+**Hit movies** (TMDb's « popular » list, well rated and heavily voted) arrive on their own as soon as they're out on VOD or Blu-ray (`BLOCKBUSTERS_ENABLED`). Minimum votes and rating follow the disk size (4.5): 8,000 votes and 7.3/10 on the smallest, 1,000 and 5.5 on the largest, plus the « IMDb Popular » list from 3.5 TB. When space runs short (clean-up threshold reached, or movies at their quota), the list pauses, and resumes on its own when space returns. A movie deleted by the clean-up never comes back.
 
-Table: Automatic movie settings (blockbusters)
+**Hit shows** are **prepared but not enabled** (`SERIES_POPULAIRES`): a show quickly weighs 10 to 40 GB. Ticked, they make the ship look every morning for **new** shows (under 3 years) that are widely watched and well rated (rating 7.5, popularity 90), two a week at most, **first season only**: if the family gets hooked, they request the rest in Seerr.
 
-| Variable | Default | Effect |
-|---|---|---|
-| `BLOCKBUSTERS_ENABLED` | `true` | Automatic addition of the big hits |
-| `BLOCKBUSTERS_MIN_VOTES` | by policy | Minimum number of votes (higher = only the very big hits): 5000 on a small disk, 1000 on a very big one (4.5) |
-| `BLOCKBUSTERS_MIN_RATING` | by policy | Minimum rating out of 10: from 7 on a small disk to 5.5 on a very big one |
-| `BLOCKBUSTERS_IMDB_POPULAR` | by policy | Adds the « IMDb Popular » list (100 movies, unfiltered): only from 3.5 TB |
+They get a share of the disk, 20% by default (`SERIES_POPULAIRES_PLACE`), and their own clean-up every two hours: a show **nobody has started** after 30 days leaves; above the cap, the **least watched** leave, down to 90% of the cap. Never a show watched in the last 14 days, arrived less than a week ago, or **requested** (Seerr, added by hand). To keep one: remove its `serie-auto` tag in Sonarr. Status, as `user`: `python3 /srv/containers/scripts/series-menage.py etat`.
 
-**Hit shows**, on the other hand, are **prepared but not switched on**: a show quickly weighs 10 to 40 GB, much more than a movie. Once ticked (Settings page, *Movies and shows* section), every morning the server looks at the shows aired in the last two weeks (according to TVmaze, a public site) and keeps only the **new** shows (started less than 3 years ago: not the 37 seasons of The Simpsons), **widely watched and well rated**. Only the **first season** is searched for: if the family gets hooked, they request the rest in Seerr.
-
-Table: Automatic show settings
-
-| Variable | Default | Effect |
-|---|---|---|
-| `SERIES_POPULAIRES` | `false` | Automatic addition of hit shows |
-| `SERIES_POPULAIRES_NOTE` | `7.5` | Minimum rating out of 10 |
-| `SERIES_POPULAIRES_POPULARITE` | `90` | Minimum popularity out of 100 (higher = only the shows everybody talks about) |
-| `SERIES_POPULAIRES_PAR_SEMAINE` | `2` | New shows per week, at most |
-| `SERIES_POPULAIRES_PLACE` and `_UNITE` | `20` `%` | Maximum space for automatic shows, in % of the media disk (90 at most) or in GB |
-| `SERIES_POPULAIRES_MENAGE` | `true` | Clean-up of automatic shows (below) |
-| `SERIES_POPULAIRES_JOURS` | `30` | A show nobody started leaves after N days |
-
-**A capped space, and its own clean-up.** Automatic shows are entitled to a share of the disk, 20 % by default (or a number of GB). When less than 20 GB is left under this cap, no new show arrives. Every two hours, a clean-up (`series-menage`) goes over these shows only:
-
-1. a show **nobody has started** after 30 days leaves;
-2. if the cap is exceeded (episodes keep arriving), the **least watched** leave: never started first, then those abandoned the longest, until back down to 90 % of the cap, three at most per pass.
-
-A show watched in the last 14 days, or added less than a week ago, is never deleted; if all of them are in that case and the cap is well exceeded, an alert says so. **Requested** shows (Seerr, added by hand) are never touched. To keep an automatic show, remove its `serie-auto` tag in Sonarr. The movie clean-up's **trial mode** (4.5) applies here too. Detailed state, as `user`: `python3 /srv/containers/scripts/series-menage.py etat`.
-
-Each show is offered to Sonarr for two weeks only: deleted after that, it does not come back. To delete one earlier, tick *Add List Exclusion* in Sonarr's delete window.
-
-#### Private trackers: trading posts by invitation
-
-A **private** tracker only lets its members in: fewer fake files, better versions (French audio, HD, FLAC), fast downloads. In return you must **share** and keep a good ratio. **🎟️ Private trackers** section of the Settings page: fill in the field of a tracker where you have an account, and it joins Prowlarr on its own (credentials updated if they change). Every field is optional and never shown again.
-
-**By language.** Like the movies' language profiles, the list follows the ship's language: the international trackers (TorrentLeech, IPTorrents, Blutopia…) and those of the language (in French C411, YggReborn, The Old School, ABN…; in German TorrentSyndikat, Das Unerwartete; in Spanish HD-Olimpo, Torrenteros; in Italian ShareIsland, ItaTorrents; in Brazilian Portuguese Amigos Share Club, CapybaraBR). An account already filled in always stays shown. For a tracker in another language, the advanced setting **Private trackers of the other languages too** (top of the 🎟️ Private trackers section, Expert mode) shows them all, each with its flag and a « mostly German », « mostly Italian »… label: a German tracker mostly has German versions, handy for that country's films or for those who speak the language, much less for finding a French dub. Public sites have their own switch: **Public sites in the other languages too** (🔎 Search sites section) adds those of the six languages to Prowlarr, and removes them when unticked (except the *sites always kept*). The section lists the public sites in use with their flag, and the same « mostly … » label for those of another language; English, everyone's base, has none. A greyed-out site is waiting: unreachable for now, it is retried every week. These three sections have their own tab, **🔁 Trackers and ratio**.
-
-**Minimum sharing.** Private trackers punish *hit and run* (downloading then vanishing). Each private-tracker torrent therefore stays shared for at least **14 days** (21 or 30 on big disks, see below), whatever its ratio, and is **force-started** meanwhile: it never gets stuck in the queue, since only time actually spent seeding counts. It takes no extra space: the shared file and the library's are one and the same.
-
-**Then up to the target ratio.** After that, it goes on up to the **target ratio** (2: twice its size sent), **30 days** at most, then stops, and Radarr, Sonarr, Lidarr or Bindery remove it. These values follow the *seeding policy* below (**🔁 Sharing and ratio** section of the Settings page); checked every 15 minutes (log: `journalctl _SYSTEMD_USER_UNIT=partage-ratio.service`, as root).
-
-**Or endlessly.** With **Seed at most = 0**, a private torrent keeps seeding as long as its movie (or episode, album, book) is in the library: it is the same file on disk (hard link), so seeding takes no space. It is the best choice for the ratio and for the seeding points some trackers grant for time spent seeding (C411's ZEN, for example): even a movie nobody asks for earns something. If the movie leaves the library (clean-up, deletion, replaced by a better version), its copy goes back to the 30-day rule, unless there is room in the archive reserve.
-
-**By disk size: the seeding policy.** The bigger the disk, the more generous one can be. **Seeding policy** setting, *Automatic* by default: the ship measures its media disks (disk pool included) and picks the tier; you can also force one. The values in use, the seeding status (torrents, sent, received, archive reserve) and the table of tiers show at the top of the section.
-
-Table: The tiers of the seeding policy
-
-| Tier | Disks | Minimum seeding | Target ratio | At most | Archive reserve | Free torrents |
-|---|---|---|---|---|---|---|
-| Mini | under 500 GB | 14 days | 1 | 21 days | none | 5 % of the disks (at least 5 GB), 2 a day, 4 GB each |
-| Thrifty | 500 GB to 2 TB | 14 days | 2 | 30 days | none | 2 % of the disks (at least 20 GB), 3 a day, 10 GB each |
-| Normal | 2 to 4 TB | 14 days | 2 | endless * | 5 % of the disks | 3 %, 4 a day, 15 GB each |
-| Generous | 4 to 8 TB | 21 days | 3 | endless * | 10 % of the disks | 4 %, 6 a day, 30 GB each |
-| Archive | 8 TB and more | 30 days | 5 | endless * | 15 % of the disks | 5 %, 10 a day, 60 GB each |
-
-\* as long as the file is in the library. A store-bought "4 TB" disk shows ~3.9 TB once formatted: it does count as 4 TB. **Custom** (Expert mode) makes every value editable; a field left empty takes the recommended tier's value, shown greyed out. Values already set by hand before this version are kept (*Custom* policy).
-
-**The archive reserve.** A torrent whose file is in the library costs nothing. Only copies that **left the library** (movie replaced by a better version, or deleted) take room: instead of erasing them after 30 days, the reserve keeps them seeding, without limit, as long as they fit. First come those from **priority trackers** (expert setting, `c411` by default: every seeded torrent earns Zen there), then those **least seeded by others** (fewest seeders: where every upload counts). The reserve **shrinks on its own** when the disk goes past the clean-up threshold minus 5 %: a library movie is never sacrificed for it. Copies that no longer fit go back to the common rule, then leave.
-
-**Public sites first.** At equal quality, Radarr and Sonarr pick a public site rather than a private tracker (priority 40 instead of 25 in Prowlarr): a movie available elsewhere does not eat into the margin. A priority changed by hand in Prowlarr is respected.
-
-**Cross-seeding (cross-seed).** The same movie is often on several trackers. Every day, cross-seed looks on your private trackers for files you already have, and seeds them there too: more upload, nothing downloaded again, no extra space (hard links in `downloads/cross-seed`). These torrents (`cross-seed` category in qBittorrent) follow the same rules, then go away with their links. Automatic as soon as a private tracker is filled in.
-
-**Free torrents (autobrr).** Private trackers regularly offer *freeleech* torrents: their download does not count against the ratio, but the upload does. autobrr (card in the **Administration** menu) grabs them as soon as they come out, when the most people need them: a number per day, a size and a total room set by the seeding policy (on 1 TB: 3 a day, 10 GB each, 20 GB in all), kept apart (`downloads/freeleech`, `freeleech` category), outside the library, and removed after seeding. It pauses when their space is full or the disk nears the clean-up threshold. Login: `admin` and the administration password. *Empty?* That is normal while the filter is paused (disk close to the threshold) or no free torrent has come out: autobrr only keeps the releases an active filter has examined.
-
-**When a tracker blocks.** A private tracker can refuse downloads (margin or ratio used up) while letting seeding go on; qBittorrent then only shows a misleading "timed out" and torrents stay at 0 %. ArrMada reads the real reason (at most every 6 hours) and shows it in the health check, for example "Marge epuisee : telechargement bloque" (margin used up, download blocked). Meanwhile, that tracker's downloads are **paused** (tag `tracker-bloque` in qBittorrent) to free the queue, and resumed on their own as soon as it accepts again. Nothing to fix on the server: ongoing seeding restores the account, and the tracker's site says how much is missing.
-
-**Ratio protection.** **Ratio protection** setting (🔁 Sharing and ratio section), automatic as soon as there is a private tracker. While a tracker blocks: its **automatic searches are switched off** in Prowlarr (« ArrMada ratio en pause » profile; manual search still works), so Radarr, Sonarr… look elsewhere instead of eating more of the buffer; its blocked downloads that have **received nothing yet** are **handed back after 12 hours** (removed from qBittorrent: the app looks for them on another site; one is kept, to know when the tracker accepts again); started ones stay paused; and **everything from that tracker keeps seeding without limit**, force-started, even a torrent already stopped: uploading is what rebuilds the buffer. Searches resume there **24 hours after unblocking**. Both delays are set in Expert mode.
-
-**Each tracker's rules.** Each site has its own requirements: minimum seeding against *hit and run* (from 3 days at FileList to 14 at C411), the account's minimum ratio, sometimes a ban on cross-seeding. ArrMada knows those of the supported trackers and adapts on its own: the minimum seeding applied to a tracker is the longer of the *Minimum seeding* setting and its rule (in Prowlarr as in qBittorrent, where each torrent is recognised by its tracker's address), and cross-seeding is never done where it is forbidden (ShareIsland). At the top of the **🔁 Sharing and ratio** section, a table shows for each tracker filled in the minimum seeding applied, the one the site requires, its minimum ratio, **your torrents' ratio** (sent over received, counted in qBittorrent) and its specifics. If that ratio falls below the site's minimum, a warning says so: the account may have extra credit (bonus, starting credit), to be checked on the site.
-
-Table: Private tracker rules (noted on 20/12/2026)
-
-| Tracker | Minimum seeding required | Minimum ratio | Specifics |
-|---|---|---|---|
-| C411 | 14 days (or ratio 1) | 0.8 | Zen |
-| YggReborn | 4 days | 0.75 | |
-| ShareIsland | 7 days | 0.4 | cross-seeding forbidden; bonus points |
-| TorrentLeech | 10 days (or ratio 1) | 1 | |
-| Blutopia | 8 days | | bonus points |
-| HD-Olimpo | 5 days | | bonus points |
-| ABN | 5 days | | |
-| BeyondHD | 6 days (or ratio 1) | 0.1 | bonus points |
-| MyAnonamouse | 4 days (72 h within 30 days) | 1 | bonus points |
-| FileList, IPTorrents, Orpheus, Redacted, Generation-Free | 3 days | | |
-| The others | 7 days (cautious rule, for lack of a published one) | | bonus points for most |
-
-These rules come from the rulebooks and community reviews, rounded up with a margin: sites change them now and then, each one's rulebook prevails. With the seeding policy, the minimum seeding (14 days at least) already covers them all; the site's rule only matters if a shorter minimum seeding is set.
-
-**Tracker by tracker, by hand.** In **Expert** mode, the rules table becomes editable, tracker by tracker: minimum seeding (never below the site's rule: a shorter value is raised), target ratio, and endless seeding while in the library (*auto*, *yes*, *no*), as for C411's Zen. An empty field takes the common value; « Apply » saves it all (`TRACKERS_PERSO` setting, « Name=days/ratio/endless »). Back in Automatic mode, the ✎ sign marks values set by hand.
-
-**Bonus points, like Zen.** Many trackers (Blutopia, Aither, ShareIsland, HD-Olimpo, MyAnonamouse…) pay points for seeding time, which buy download credit. **Permanent seeding on bonus-point trackers** setting (automatic as soon as one of them is filled in): their torrents still in the library keep seeding endlessly, force-started, even with the Thrifty policy. No extra space.
-
-**C411 and its Zen.** C411 adds a currency to the ratio, **Zen**: paid every night (shortly after midnight) based on the **number of torrents seeded**, the **share of the day** they were seeded (12 hours out of 24 = half as much), their **size** (a 4 GB movie counts as one, a book almost nothing) and their score (better when seeded for long with few seeders); the site's shop trades it for **download credit, 1 Zen = 1 GB**, which raises the buffer at once. **C411: permanent seeding for Zen** setting (automatic as soon as C411 is filled in): every C411 torrent whose file is still in the library **keeps seeding forever, force-started** (the whole day counts), whatever *Seed at most* says; so do its cross-seed twins (cross-seeding adds C411 torrents without downloading anything: the best way to earn Zen during a block). No extra space: it is the same file on disk. Buying credit is still done by hand on the site (« Mes Zen », shop): ArrMada never spends anything for you.
-
-> ⚠️ **Never fake uploads.** Tools that report imaginary uploads (RatioMaster and the like) are banned everywhere, and spotted whatever their settings: the tracker cross-checks what everyone says they sent against what the others say they received. A ratio is earned by really seeding: that is all ArrMada does.
-
-**How to get in.** Status checked on 30 November 2026 on their signup pages: **all are closed**, by invitation or interview. Occasional openings are announced on their home page and on calendars such as [TrackerSignup](https://trackersignup.org/). An invitation comes from a member who vouches for you: **never buy or trade one**. It is forbidden everywhere (the whole invitation chain gets banned) and often a scam.
-
-Table: Supported private trackers
-
-| Tracker | What for | Entry (30/11/2026) | What to enter |
-|---|---|---|---|
-| 🇫🇷 C411 | French, general | invitation | API key (*API integrations*) |
-| 🇫🇷 The Old School | French, general, ~270,000 torrents, free | invitation, or application during a recruitment drive | API key |
-| 🇫🇷 Generation-Free | French, general, starting again since 2025 | invitation | API key |
-| 🇫🇷 ABN (Abnormal) | HD/4K movies and shows, French and MULTi audio | invitation | API key |
-| 🇫🇷 HD-Forever | HD and 4K only | invitation | API key |
-| 🇫🇷 YggReborn | French, general, YggTorrent's heir | when signups open | passkey |
-| 🇩🇪 TorrentSyndikat | German, general | invitation | API key |
-| 🇩🇪 Das Unerwartete | German, general | invitation | API key |
-| 🇪🇸 HD-Olimpo | HD movies and shows, in Castilian | invitation | API key |
-| 🇪🇸 Torrenteros | Spanish, general | invitation | API key |
-| 🇮🇹 ShareIsland | Italian, general, the biggest | invitation | API key |
-| 🇮🇹 ItaTorrents | Italian, general | invitation | API key |
-| 🇧🇷 Amigos Share Club | Brazilian, general, dubbed and subtitled | invitation | API key |
-| 🇧🇷 CapybaraBR | Brazilian, general | invitation | API key |
-| 🌍 TorrentLeech | general, very fast, little French | invitation code; sometimes opens | `username:password` |
-| 🌍 FileList | Romanian, general, huge | invitation code | `username:passkey` |
-| 🌍 IPTorrents | huge catalogue | invitation | browser cookie |
-| 🌍 Blutopia | HD/4K movies and shows, very demanding | invitation; occasional openings | API key |
-| 🌍 Aither | general HD | invitation; occasional openings | API key |
-| 🌍 BeyondHD | HD and 4K, remuxes | invitation | `API key:RSS key` |
-| 🌍 OnlyEncodes+ | light encodes (x265), for small disks | invitation; occasional openings | API key |
-| 📚 MyAnonamouse | books and audiobooks, the best for Bindery | admission interview (English, IRC), open to all | `mam_id` of an ASN-locked session |
-| 🎵 Orpheus | FLAC music, the best for Lidarr | admission interview (English, IRC) or invitation | API key |
-| 🎵 Redacted | music, the reference | invitation | API key |
-| 🇷🇺 RuTracker | music and old movies, often without French | free account, open | user name and password |
-
-Easiest to start with: **MyAnonamouse** (the interview is open to all) and RuTracker. A refused tracker (wrong credentials, disabled account) is reported at the end of the script and in Prowlarr's health check.
-
-> You remain responsible for what you download: depending on the country, downloading copyrighted works without permission is illegal.
+> You remain responsible for what you download: depending on the country, downloading protected works without permission is illegal.
 
 ### 4.5 Automatic disk clean-up
 
-Every two hours, the server makes room, in this order:
+#### The disk size sets everything
 
-1. it deletes the never-watched **turkeys** (badly rated movies);
-2. then the movies **not watched for a long time**;
-3. if the disk is still too full, the **least watched** movies, until there is a margin again. If it is almost full despite everything, an alert goes out to the phones (5.5).
+The script measures the media disks and derives a **tier** from them, on *Automatic* by default (**🗄️ Disks** tab, **🥧 Disk quotas** section, *Storage policy*). That tier sets in one go the quality (4.3), the hit movies (4.4), the clean-up and quotas below, and also private-tracker sharing (*Sharing policy*, 4.13, same tiers). On a small disk, lighter files and hit movies **fewer but better rated**, to keep the widest possible choice; on a large one, fine pictures and many more titles. Any setting changed by hand wins; « reset to default » gives it back to the tier.
 
-Automatic shows have their own clean-up (4.4). Very well-rated movies get the **classique** tag in Radarr: those are **never** deleted. You can put it by hand on a movie you want to keep. Thresholds and delays: Settings page, *Disk clean-up* section, or the script's `CLEANUP_*` variables. The home page's **Help** page recalls the rules in force.
+Table: Tiers by disk size
 
-**Clean-up on from the start, more or less firm.** The automatic clean-up is on from installation. Its **intensity** (setting *Clean-up intensity*) follows the storage policy: **firm** on a small disk, where room must turn over to let new titles in, **gentle** on a big one, where things are kept. It gives their default values to the section's advanced settings; a setting changed by hand wins. At the top of the section, a box recalls the intensity in force.
+| Tier | Disks | Quality | Hit movies (votes, rating) | Clean-up (threshold, intensity) |
+|---|---|---|---|---|
+| Mini | under 500 GB | light 720p (~1.4 GB per movie), DVD as a fallback | 8,000 votes, 7.3/10 | 80%, firm |
+| Économe (thrifty) | 500 GB to 2 TB | 720p | 5,000 votes, 7/10 | 85%, firm |
+| Normal | 2 to 4 TB | up to 1080p | 3,000 votes, 6.5/10 | 85%, normal |
+| Généreux (generous) | 4 to 8 TB | up to 1080p | 2,000 votes, 6/10, + IMDb Popular | 88%, gentle |
+| Archive | 8 TB and more | up to 1080p | 1,000 votes, 5.5/10, + IMDb Popular | 90%, gentle |
 
-Table: Clean-up intensities
+« Shop » sizes: a disk sold as 4 TB (~3.9 TB once formatted) does count as 4 TB. **Mini** is meant for old laptops and small SSDs (120 to 500 GB), where a single movie quickly weighs 2% of the disk: wider margin, free catalogue capped at 10% of the disk, and neither big files nor mush: **light 720p** (HDLight or x265, HD in the space of a DVD), DVD quality only as a fallback, and followed artists' music in MP3 320 (three times smaller than FLAC, no difference on laptop speakers). A ship that fits in a backpack, but a ship all the same.
 
-| Intensity | Unwatched movies go after | Turkeys: rating under | … after | Deletions at most per pass | Never a movie younger than |
+#### The clean-up
+
+Every two hours, when the disk goes over the tier's **threshold**, the server makes room until it's back under the **target** (5 to 10 points lower), in this order: never-watched **turkeys** (badly rated movies), then movies **not watched for a long time**, then the **least watched**. If it stays full above 95%, an alert goes out (5.5). Very well rated movies get the **classique** tag in Radarr and are **never** deleted; you can set it by hand on a movie to keep (it also protects a show in Sonarr, an artist in Lidarr).
+
+Table: Clean-up intensities (by tier, or set by hand)
+
+| Intensity | Never-watched movies gone after | Turkeys: rating under | … after | Deletions at most per run | Never a movie younger than |
 |---|---|---|---|---|---|
 | Firm | 60 days | 6/10 | 14 days | 10 | 21 days |
 | Normal | 90 days | 5.5/10 | 21 days | 5 | 30 days |
 | Gentle | 240 days | 5/10 | 45 days | 3 | 60 days |
 
-**Each clean-up is an option**, switched on or off on the Settings page (*Disk clean-up* section): the clean-up when the disk fills up, deleting never-watched movies, deleting turkeys. The clean-up only goes through Radarr, Sonarr and Lidarr: it deletes **only what they manage**, never a file put alongside, never a read-only NAS collection.
+Each clean-up (space, never watched, turkeys) has its switch, **🧹 Disk clean-up** section. The clean-up only goes through Radarr, Sonarr and Lidarr: it only deletes **what they manage**, never a file placed alongside nor a NAS collection. Automatic shows have their own clean-up (4.4).
 
-**Deleting really frees space.** A movie downloaded by torrent exists twice under the same name (hard link): in the library and in the downloads folder, where it keeps seeding. Removing it from the library alone would give nothing back to the disk. The clean-up removes the movie **with its torrent**; and while that torrent still has to seed (a private tracker's minimum seeding), it keeps the movie and moves on, since deleting it would free nothing. *(Before version 1.9, with a full disk, the clean-up could empty the library this way without gaining a byte.)*
+**Deleting really frees space.** A downloaded movie exists twice under the same name (hard link): in the library and in the downloads, from where it seeds. So the clean-up removes it **with its torrent**; as long as that torrent still has to seed (private tracker), it keeps the movie and moves on, since deleting it would free nothing.
 
-**Orphan copies.** At every pass, even with the clean-up off, the ship looks for what takes up the downloads folder **without being in the library**: a torrent whose movie, episode or album was removed, a blocked or failed import, a file no torrent holds any more. First it tries to **put it back in the library** (Radarr, Sonarr or Lidarr recognise it if they are waiting for it); otherwise it removes it, never before a private tracker's minimum seeding ends, nor a copy of the archive reserve (4.13). *Orphan copies* setting (🧹 Disk clean-up section).
+**Orphan copies.** At each run, the ship looks for what occupies the downloads **without being in the library** (movie removed, import blocked, file no torrent holds any more). It first tries to **put it back in the library**, otherwise it removes it, never before the end of a mandatory seeding nor a copy in the archive reserve (4.13).
 
-**Unreadable files.** Each movie, episode and track is read once, then again if it changes (about 400 per pass): a file that is empty, cut short (interrupted download) or with a broken header two passes in a row is removed by its app, which looks for another version. A file no app follows is only reported. *Unreadable files* setting. The summary of both (put back, removed, waiting, unreadable) shows in the clean-up's **Right now** box, with the details.
+**Unreadable files.** Every movie, episode and track is read once, then again if it changes: a file that is empty, cut short or with a broken header two runs in a row is removed by its app, which looks for another version. The tally of both shows in the clean-up's **Now** box.
 
-**Everything on the NAS** (4.11): « full » no longer means « NAS full », because the NAS also keeps the family's photos and documents. The clean-up compares what ArrMada's media take up with the **space granted** to ArrMada on the NAS (setting *Space granted to ArrMada on the NAS*). With no space granted (0), it deletes nothing to make room; the two other clean-ups follow their own settings.
+**Everything on the NAS** (4.11): the clean-up compares the media's space with the **space granted** to ArrMada on the NAS (the NAS also keeps the family's photos); with no space granted, it deletes nothing to make room.
 
-> **See before deleting**: Settings page, **🗄️ Disks** tab, **🧹 Disk clean-up** section: at the top, **🔍 Preview** button; the rules are just below. The clean-up does a dry run and shows the list of movies that would go, the space gained for each and in total, and how full the disk is against the thresholds. **Run the clean-up** does it for real, after confirmation (« Delete 12 movies, about 85 GB? »), even in trial mode. Automatic clean-ups that delete something show there too. **Trial mode** (same section) makes every automatic run a dry run: the list shows at the top of the section, nothing is deleted.
+> **See before deleting**: **🔍 Preview** button at the top of the 🧹 Disk clean-up section: the list of what would go, the space gained, and the fill level against the thresholds. **Run the clean-up** does it for real, after confirmation. **Trial mode** makes every automatic run a dry run.
 
-#### Storage policy: everything follows the disk size
+#### Quotas: a share of the disk per kind
 
-The script measures the media disks and picks a **storage policy** (**🗄️ Disks** tab, **🥧 Disk quotas** section, setting *Storage policy*, on *Automatic* by default). It sets in one go the download quality (4.3), popular movies (4.4), the clean-up threshold and intensity, and the quotas below. The idea: on a small disk, lighter files and **fewer but better-rated** popular movies, to keep as wide a choice of movies as possible; on a big one, a nice picture and many more titles. Another policy can be forced, and any setting changed by hand wins (« reset to default » hands it back to the policy).
+Each kind of media has **its quota**, set by a **slider** (**🥧 Disk quotas** section). The four sliders are **linked** (raising one takes space from the others), with the equivalent in GB and an **estimate of what fits** at the current quality (« ≈ 169 GB · ~120 movies »). **↺ Recommended values** restores the tier's. By default, as % of the disk: movies 35%, shows 35% (a complete show quickly weighs 40 to 60 GB), music 13%, books 2%. The total is 85%, the clean-up threshold; the rest is margin. On a small disk, music and books keep a minimum (up to 20% and 4% of the disk); on a very large one, they're capped (1.5 TB and 150 GB). Advanced setting: quotas in GB, each on its own.
 
-Table: Storage policies by disk size
+Quotas are **soft**: nothing is blocked while the disk has room. They come into play at two moments:
 
-| Policy | Disks | Quality | Popular movies (votes, rating) | Clean-up (threshold, intensity) |
-|---|---|---|---|---|
-| Mini | under 500 GB | light 720p (~1.4 GB per movie), DVD if not found | 8000 votes, 7.3/10 | 80%, firm |
-| Thrifty | 500 GB to 2 TB | 720p | 5000 votes, 7/10 | 85%, firm |
-| Normal | 2 to 4 TB | up to 1080p | 3000 votes, 6.5/10 | 85%, normal |
-| Generous | 4 to 8 TB | up to 1080p | 2000 votes, 6/10, + IMDb Popular | 88%, gentle |
-| Archive | 8 TB and more | up to 1080p | 1000 votes, 5.5/10, + IMDb Popular | 90%, gentle |
+- **At 90% of its quota**, whatever isn't downloaded yet arrives in **reduced quality** (movies and shows in DVD quality, « ArrMada Économe » profile; music in MP3), until it drops back under 75%. Nothing already downloaded is replaced.
+- **Disk above the threshold**, the clean-up first removes from the kinds **over their quota**: never-started **shows**, then seasons fully watched more than a month ago (never the current season); never-played **albums** that arrived over 90 days ago (never those of followed artists); **movies** by the rules above; **books** never (a thousand fit in 1 to 3 GB). What is removed is no longer monitored, so it doesn't come back on its own. Critical disk: movies go back to the usual clean-up, whatever their quota.
 
-Thresholds are in « shop » TB: a disk sold as 4 TB shows a bit less (~3.9 TB) once formatted, and does count as 4 TB. A box at the top of the section shows the measured size, the recommended policy, what it sets, and the table of the five policies. **Mini** is for old laptops and small SSDs given a second life (120 to 500 GB): a single movie quickly weighs 2% of the disk, hence a wider margin (clean-up from 80%), hand-picked popular movies, and a free catalogue cut down to 10% of the disk. Quality-wise, neither big files nor mush: **light 720p** (HDLight or x265 releases, HD in the room of a DVD: ~1.4 GB aimed for, 2.6 GB at most for a 2-hour movie, ~0.5 GB per episode), DVD quality only when nothing else exists, replaced as soon as a 720p comes out; and followed artists' music in MP3 320 (~100 MB per album, a third of FLAC, no difference on laptop speakers). Maximum sizes also apply in Thrifty, wider (~4.2 GB per movie). Without them, Radarr would accept up to 12 GB for a mere 720p. A ship that fits in a backpack, but a ship all the same.
+At the top of the section, a table shows each kind's space against its quota. As `user`: `python3 /srv/containers/scripts/quotas.py etat`.
 
-#### Disk quotas for movies, TV shows, music and books
-
-Each kind of media has **its own disk quota**, set in the **🗄️ Disks** tab, **🥧 Disk quotas** section, with a **slider** per kind. The four sliders are **linked**: raising one takes room from the three others, in proportion, without changing the total; the number field beside it allows precision, with the GB equivalent and an **estimate of what fits**, from the quality in force: « ≈ 169 GB · ~170 movies » in DVD quality, ~70 in 720p, ~35 in 1080p; for TV shows in seasons of 10 episodes, for music in albums (from FLAC to MP3), for books in books. Hovering the estimate recalls the average sizes used. A bar shows the split, and **↺ Recommended values** puts everything back as the policy recommends. By default, in % of the media disk, so it adapts by itself to any disk size:
-
-Table: Default disk quotas
-
-| Kind | Quota | On a 500 GB disk | On a 2 TB disk |
-|---|---|---|---|
-| 🎬 Movies | 35% | 175 GB | 700 GB |
-| 📺 TV shows | 35% | 175 GB | 700 GB |
-| 🎵 Music | 13% | 65 GB | 260 GB |
-| 📖 Books | 2% | 10 GB | 40 GB |
-
-TV shows get as much as movies, since a complete show quickly weighs 40 to 60 GB; music has room for ~200 FLAC albums (300 to 400 MB each) on 500 GB. The total is 85%, the clean-up threshold: the rest is a margin for downloads in progress and free works. On a small disk, music and books keep a minimum (60 GB and 10 GB, never more than 20% and 4% of the disk: 25 GB and 5 GB on an old 128 GB laptop); on a very big one, they are capped (1.5 TB and 150 GB) and movies and TV shows take the rest: 40% each on 16 TB with the Archive policy. Quotas can also be set in GB (advanced setting *unit of the quotas*): each quota is then set on its own, without a slider.
-
-Quotas are **soft**: nothing is ever blocked. A kind may go over its quota while the disk has room. They are used at two moments:
-
-- **When nearing its quota (90%)**, what is not downloaded yet arrives **lighter**: movies and TV shows in DVD quality (« ArrMada Économe » profile in Radarr and Sonarr, 720p if not found), music in MP3. Nothing already downloaded is replaced. Under 75%, normal quality comes back. Setting *Lighter quality when nearing the share*.
-- **When the disk fills up** (above the clean-up threshold), the clean-up first removes from the kinds that are **over their quota**, and leaves alone those within it:
-  - **TV shows**: those nobody started (after the delay for never-watched movies), then seasons fully watched over a month ago, oldest first. Never the season being aired. The season is no longer monitored in Sonarr, so it does not come back on its own;
-  - **music**: albums nobody ever played in Navidrome, arrived over 90 days ago. Never those of followed artists. The album is no longer monitored in Lidarr;
-  - **movies**: the usual rules (above), but only if movies are over their quota;
-  - **books**: never deleted. A thousand books fit in 1 to 3 GB, their quota is only a guide.
-
-If the disk becomes **critical** (95%), movies go back to the usual clean-up, whatever their quota. Each kind has its own switch (*Clean up TV shows over their quota*, etc.), in the **🧹 Disk clean-up** section: they only act when the automatic clean-up is on. The **classique** tag also protects a show in Sonarr, or an artist in Lidarr.
-
-At the top of the section, a table shows each kind's space against its quota, updated every two hours. The clean-up **🔍 Preview** also lists the shows and albums that would go. On the command line: `python3 scripts/quotas.py etat` (as `user`, in the stack folder).
+**When space returns, everything restarts on its own**: normal quality, the hit-movie list (4.4), music discoveries, free torrents (4.13). Nothing stays switched off once the disk is back down.
 
 ### 4.6 Torrents: sharing and clean-up
 
-A torrent does not only download: it also **shares** what it received. ArrMada follows the most widespread rule of politeness, then tidies up on its own:
+A torrent doesn't just download: it also **shares** what it received. ArrMada follows the most common rule of courtesy: **download** through the VPN (the movie is filed in the library at once, without taking the space twice), **seed** until it has given back as much as it received (ratio 1) **or 7 days**, then **removal**. **Private trackers** have more generous rules (4.13).
 
-1. **Download**, always through the VPN. The movie is filed in the library straight away, without taking up the space twice.
-2. **Sharing** until it has given back as much as it received (**ratio of 1**) **or for 7 days**.
-3. **Removal** of the torrent, done sharing.
+**How many at once?** It depends on the line, measured every week: from 2 downloads under 30 Mb/s to 8 on fibre. **Stalled** torrents (no source, or finished and nobody wants them) don't count. A limit changed by hand in qBittorrent is then respected.
 
-**How many at once?** It depends on the line, measured every week: 2 downloads at once below 30 Mb/s, 3 up to 100 Mb/s, 5 up to 300 Mb/s, 8 above that (fibre). **Stalled** torrents (less than 2 KB/s for a minute: no source, or finished and wanted by nobody) do not count, and the overall cap on active torrents is generous (15 to 40 depending on the line): a handful of sourceless torrents no longer blocks those that have sources, nor the seeding that helps the ratio. A limit changed by hand in qBittorrent is then respected.
-
-**Who goes first?** Beyond that limit, torrents wait their turn in a queue:
-
-- **requested** movies and shows (Seerr, or added by hand in Radarr/Sonarr) go **to the front** and start right away;
-- **automatic** downloads (blockbusters, hit shows, music discoveries, Bindery books) line up **at the back**.
-
-Blockbusters have their own client in Radarr, *qBittorrent (automatique)*, reserved for movies tagged `blockbuster-auto` (category `radarr-auto` in qBittorrent); hit shows have theirs in Sonarr, reserved for shows tagged `serie-auto`. To move a torrent to the front by hand: right-click → *Queue → Move to top*.
-
-Torrents added by hand in qBittorrent are never removed automatically. Torrents from **private trackers** follow more generous rules, for the ratio: see *Sharing and ratio* (4.13).
+**Who goes first?** **Requested** movies and shows (Seerr, or added by hand) start right away; **automatic** downloads (hit movies and shows, discoveries, Bindery books) queue at the back. By hand: right-click → *Queue priority → Move to top*. Torrents added by hand in qBittorrent are never removed automatically.
 
 ### 4.7 Music, profiles, miscellaneous
 
@@ -876,125 +521,65 @@ Table: Music, profile and miscellaneous settings
 
 | Variable | Default | Effect |
 |---|---|---|
-| `LIDARR_ARTISTS` | *(empty)* | Followed artists, full discography. Separated by `\|`, empty = none |
-| `BINDERY_AUTEURS` | 14 authors (crew manual, 7) | Authors followed by Bindery (`\|`, empty = none): the whole work of contemporary authors; for the great classics, only works with at least 40 editions. Each author is added only once: removed in Bindery, they are not put back. Switched off by `AUTO_DOWNLOAD=false` |
-| `DECOUVERTES` | `true` | Weekly music discoveries (crew manual, 6) |
-| `DECOUVERTES_PAR_SEMAINE` | `2` | Number of artists discovered per person per week |
-| `AUDIOMUSE` | `auto` | Sound analysis of the music (crew manual, 6): installed if the machine has AVX2, 4 cores and 12 GB of memory |
-| *(not settable)* | — | Lidarr files one folder per album (`Album (year)/Artist - Album - 05 - Title`) with its `folder.jpg` cover, without touching the files (a track being shared would damage the torrent). Set once: a choice made later in Lidarr is kept |
-| `FILMS_PAR_GENRE` | `true` | Movies filed by genre, under their French title (`films/Animation/Coco (2017)/`), every 15 min. Animation, Documentaries, Horror, Science fiction, Western or War win; otherwise TMDb's first genre. A filed movie no longer moves; to change its genre, see troubleshooting (6). `false` = all in `films/` |
-| *(not settable)* | — | Radarr names movies in French (`Title (year) - Bluray-1080p.mkv`); Sonarr files `Show (year)/Saison 01/Show - S01E05 - Title.mkv`. Set once: a choice made later is kept |
-| `NAVIDROME_RADIOS` | 13 stations (crew manual, 6) | Navidrome's radio stations, in the format `Name\|stream\|site\|logo` |
-| `INVIDIOUS_CHANNELS` | 8 channels (crew manual, 8) | YouTube channels followed on Invidious |
-| `LANGUE` | `fr` | Language of the presets: `fr`, `en`, `de`, `es`, `it` or `pt-BR`. See below |
-| `PLEX` | `non` | Plex next to Jellyfin (`complement`) or in its place on the home page (`remplace`). See below |
-| `AIRSONIC` | `non` | Airsonic-Advanced next to Navidrome (`complement`) or in its place on the home page (`remplace`). See below |
-| `TV_FREEBOX` | `auto` | Live TV in Jellyfin if a Freebox is detected |
-| `TV_INTERNET` | `auto` | Live TV over the Internet: `auto` = without a Freebox, `true` = on top of the Freebox, `false` = never. See below |
-| `TV_INTERNET_TIERS` | `true` | … including third-party restreams, as a fallback |
-| `BOUTON_ACCUEIL` | `true` | « Back to home » tab on the edge of the apps' pages (crew manual, 2), added by a small local Traefik module (`pavillon`), without JavaScript, on HTML pages only; with the unified interface it leads to the Deck and is not added to the Deck itself. Jellyfin also gets an « Accueil ArrMada » link in its menu (`jellyfin/lien-accueil.sh`). `false` = original pages |
-| `HOMER_LOGO` | `anime` | Home page logo: `anime` (flag in the wind, light animated image), `fixe` (still), or `anime-svg` (sharper when large, but CPU-hungry: avoid on an old PC or a TV) |
-| `JELLYFIN_PROFILES` | `famille` | Password-free Jellyfin profiles. The family's accounts get the ArrMada logo as profile picture once (a photo chosen later is kept) |
-| `FAMILLE_MEMBRES` | `Profil1:adulte … Profil4:enfant` | Personal accounts (4.8). Empty = none |
+| `LIDARR_ARTISTS` | *(empty)* | Followed artists, complete discography (separated by `\|`) |
+| `BINDERY_AUTEURS` | 14 authors (crew manual, 7) | Followed authors: the whole works of contemporaries, works with at least 40 editions for the great classics. An author removed in Bindery isn't put back |
+| `DECOUVERTES`, `DECOUVERTES_PAR_SEMAINE` | `true`, `2` | Artists discovered per person per week (crew manual, 6) |
+| `AUDIOMUSE` | `auto` | Sound analysis of the music: installed with AVX2, 4 cores and 12 GB of memory |
+| `FILMS_PAR_GENRE` | `true` | Movies filed by genre, under their French title (`films/Animation/Coco (2017)/`). Animation, Documentaries, Horror, Science fiction, Western or War win; otherwise TMDb's first genre. A filed movie no longer moves (troubleshooting, 6) |
+| `NAVIDROME_RADIOS`, `INVIDIOUS_CHANNELS` | 13 radios, 8 channels | Radios (`Name\|stream\|site\|logo`) and followed YouTube channels |
+| `LANGUE` | `fr` | Presets language (below) |
+| `PLEX`, `AIRSONIC` | `non` | Reinforcement players (below) |
+| `TV_FREEBOX`, `TV_INTERNET` | `auto` | Live TV in Jellyfin: through the Freebox if detected, otherwise over the Internet (below) |
+| `BOUTON_ACCUEIL` | `true` | « Back to home » tab at the edge of the apps' pages (crew manual, 2), and « ArrMada home » link in Jellyfin's menu |
+| `HOMER_LOGO` | `anime` | Home page logo: `anime`, `fixe`, or `anime-svg` (sharper, but heavy on an old PC or a TV) |
+| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Password-free Jellyfin profiles; personal accounts (4.8) |
 | `ALERTES_NTFY` | empty | Alerts on phones (5.5) |
-| `CAPITAINE_EMAIL`, `SMTP_SERVEUR`, `SMTP_COMPTE`, `SMTP_MOT_DE_PASSE` | empty | Captain's e-mail and their mailbox's password: the « Forgot password? » link is also sent by e-mail (5.4). Server and account: found from the address, only needed for an unknown provider |
-| `AUTO_DOWNLOAD` | `true` | Automatic downloads (blockbusters, hit shows, discographies, discoveries, followed authors). `false` = only what is requested |
-| `CATALOGUE_LIBRE` | `true` | Copyright-free works added every night (2:40 am): public-domain movies and short films, the best known first (WikiFlix catalogue: Wikidata, Wikimedia Commons and Internet Archive videos) in the « Films libres » Jellyfin library; Creative Commons albums (Internet Archive) in `musique/Libre`; French classics from Project Gutenberg in Calibre-Web. Never beyond `CATALOGUE_LIBRE_GO` (100 GB) nor the clean-up threshold minus 10 points: it never gets a family movie deleted. Each work carries its source and licence (`.arrmada-libre`). One box per kind (`CATALOGUE_FILMS`, `CATALOGUE_MUSIQUE`, `CATALOGUE_LIVRES`): unticked, what the catalogue had added of it is **removed** (books included, recognised by their Gutenberg address) and nothing more of it comes. `false`: the whole catalogue is removed the same way, at the next « Apply ». By hand, as `user`: `catalogue-libre.py retirer [films] [musique] [livres]`; status: `catalogue-libre.py etat` |
-| `TELECHARGEMENTS` | `false` | Downloads of copyrighted works (requires your own VPN subscription, not provided): VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false`: none of that, nor VPN (their data stays on the disk); what remains is your files, the NAS and free works. Can be combined with `CATALOGUE_LIBRE` |
-| `DEMO_MODE` | `true` | Copyright-free movies, music and books for demonstration (~1.7 GB). `false` removes them. Outside demo mode, ArrMada provides no works: you choose what comes aboard, and you are responsible for it (warning: « The pirates' code ») |
-| `LIGHT_MODE` | `auto` | Light version for PCs with less than ~5.5 GB of memory: without Authentik, the Deck, Invidious or Uptime Kuma, and Byparr instead of FlareSolverr |
-| `DEBIT_PRIORITE` | `auto` | On a small connection, torrents leave room for the house at the hours when everyone is online, and catch up at night |
-| *(not settable)* | — | Jellyfin plays the **French audio track** when there is one, even if the file marks English as default; otherwise the original. Set once per account: an account switched back to the original keeps its choice |
-| `SOURDS_MALENTENDANTS` | `false` | French subtitles on every movie and episode (Bazarr), suited to the deaf and hard of hearing when they exist |
-| `OPENSUBTITLES_USER` / `_PASSWORD` | preset account | Free opensubtitles.com account, the best source of these subtitles |
-| `WHISPER` | `auto` | Subtitles written by the server as a last resort (below): installed in deaf and hard-of-hearing mode, if the machine has AVX2, 4 cores and 12 GB of memory |
+| `CAPITAINE_EMAIL`, `SMTP_*` | empty | Captain's e-mail: « Forgot password? » also goes out by e-mail (5.4). Server found from the address |
+| `AUTO_DOWNLOAD` | `true` | Automatic downloads (hit movies and shows, discographies, discoveries, authors). `false` = only what is requested |
+| `CATALOGUE_LIBRE` | `true` | Free works every night (below) |
+| `TELECHARGEMENTS` | `false` | Downloads of protected works (requires your own VPN subscription): VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Lidarr, Bindery, Seerr, Bazarr. `false`: none of that (their data stays on the disk) |
+| `DEMO_MODE` | `true` | Free demo works (~1.7 GB). Outside the demo, ArrMada provides no works: you choose what comes aboard, and are responsible for it (« The pirates' code ») |
+| `LIGHT_MODE` | `auto` | **Light version** for PCs with less than ~5.5 GB of memory: no Authentik, Deck, Invidious or Uptime Kuma, Byparr instead of FlareSolverr. Nothing to do with « light 720p » quality (4.5) |
+| `DEBIT_PRIORITE` | `auto` | On a small connection, torrents give way at peak hours and catch up at night |
+| `SOURDS_MALENTENDANTS` | `false` | Subtitles on every movie and episode (Bazarr), adapted ones when they exist; preset opensubtitles.com account (`OPENSUBTITLES_*`) |
+| `WHISPER` | `auto` | Subtitles written by the server as a last resort (below) |
+
+**Set once, then yours.** Without a variable: Radarr names movies in French (`Title (year) - Bluray-1080p.mkv`), Sonarr files `Show (year)/Saison 01/…`, Lidarr one folder per album with its cover (without touching the files, which would damage the torrent), and Jellyfin plays the audio track of the language when there is one, otherwise the original. A choice made later in the app is kept.
+
+**The free catalogue** (every night, 2:40 am): public-domain movies, best known first (WikiFlix: Wikidata, Wikimedia Commons, Internet Archive) in the « Films libres » library, Creative Commons albums in `musique/Libre`, Project Gutenberg classics in Calibre-Web. Never beyond 100 GB (`CATALOGUE_LIBRE_GO`) nor 10% of a Mini disk, nor the clean-up threshold minus 10 points: it never causes a family movie to be deleted. One box per kind (`CATALOGUE_FILMS`, `_MUSIQUE`, `_LIVRES`): unticked, what it added is **removed**. As `user`: `catalogue-libre.py etat`, or `retirer [films] [musique] [livres]`.
 
 #### Whisper: the server that lends an ear
 
-Some movies and episodes have **no subtitle at all**, anywhere: an old local film, a little-known show. In deaf and hard-of-hearing mode, the server can then write it **itself**: Bazarr lets **Whisper** (speech recognition) listen to the dialogue, and it turns it into a subtitle. Everything happens on the machine: the movies' sound never leaves the house, only the model is downloaded once (0.5 to 1.5 GB, from huggingface.co).
-
-- **Last resort only**: Whisper is called only if no website found anything, during Bazarr's automatic searches.
-- **In the language of the dialogue**: an English movie gets an English subtitle, a French one a French subtitle; Whisper can only translate into English. No sounds or music described, as in a real SDH subtitle: only the words.
-- **Slow**: about as long as the movie with the `small` model on 4 recent cores, several times longer on an old machine. Whisper is throttled (part of the cores, lowest priority): a movie watched meanwhile does not stutter. The model leaves memory after 10 minutes without work.
-- **Depending on the machine** (`WHISPER=auto`): installed in deaf and hard-of-hearing mode, on a full version with an AVX2 processor, 4 cores and 12 GB of memory (16 with the AudioMuse sound analysis). Otherwise the script does without and says why in its summary. `true` forces it, `false` rules it out. Model (`WHISPER_MODELE`, Expert mode): `medium` with 8 cores and 16 GB, otherwise `small`; `base` is faster but rough.
+Some movies have **no subtitles**, anywhere. In deaf and hard-of-hearing mode, Bazarr then has **Whisper** (speech recognition) listen to the dialogue and write the subtitle itself, on the machine: the sound never leaves the house, only the model is downloaded once (0.5 to 1.5 GB). **Last resort** only, when no site has anything; in the **language of the dialogue** (it only translates into English), words only, no described sounds. **Slow**: roughly the movie's length on 4 recent cores, much more on an old PC, but throttled so a movie being watched doesn't stutter. Installed (`auto`) on a full version with AVX2, 4 cores and 12 GB (16 with AudioMuse); otherwise the summary says why. Model (`WHISPER_MODELE`, Expert): `medium` with 8 cores and 16 GB, otherwise `small`.
 
 #### Language of the presets: the crew's flag
 
-ArrMada was born in France and is aimed first at French-speaking households: by default, everything is tuned for French audio. For another crew, the `LANGUE` setting (Réglages page, Modes section, or the wizard's first question, which suggests the browser's language on its own) switches the presets: `en` (English), `de` (German), `es` (Spanish), `it` (Italian) or `pt-BR` (Brazilian Portuguese).
+By default, everything is set for a French-speaking home. `LANGUE` (Modes section, or the wizard's first question) switches the presets to `en`, `de`, `es`, `it` or `pt-BR`.
 
-Table: What LANGUE=en changes
+Table: What LANGUE changes
 
-| Area | `fr` *(default)* | `en` |
-|---|---|---|
-| Movies and shows | « ArrMada VF » profile: French audio preferred (or required), subtitled original as a fallback for shows | « ArrMada » profile: quality only, any language (French-only and fallback options hidden) |
-| Playback (Jellyfin) | French track first, French subtitles | English track first, English subtitles |
-| Subtitles (Bazarr, deaf mode) | French | English |
-| Metadata and interfaces | Jellyfin, Seerr, Radarr, Calibre-Web, Navidrome, qBittorrent, Invidious, Plex in French | in English |
-| Starting selection | 13 French radios, French-speaking YouTube channels and authors, French classics (Gutenberg) | 11 British and American radios (BBC, NPR, KEXP…), English-speaking channels and authors, English classics |
-| Search sites | public French and English | public English |
-| Accounts and weather | « famille » profile, `Profil1`…, weather in Paris | « family » profile, `Profile1`…, weather hidden until a city is chosen |
+| Area | `fr` *(default)* | `de`, `es`, `it`, `pt-BR` | `en` |
+|---|---|---|---|
+| Movies and shows | « ArrMada VF » profile: French version preferred (or required, `VF_ONLY`), subtitled original as a fallback for shows | « ArrMada DE » profile (ES, IT, BR): dubbed version spotted by name (`GERMAN`, `CASTELLANO`, `ITA`, `DUBLADO`…), subtitled original as a fallback for shows. No `MULTi` (almost always French + English) | « ArrMada » profile: quality only |
+| Playback, subtitles | French | in the language | English |
+| Interfaces | Jellyfin, Seerr, Radarr, Calibre-Web, qBittorrent… in the language | same, plus Sonarr and Prowlarr | English |
+| Starting selection | French-speaking radios, channels, authors and classics | the country's radios (Deutschlandfunk, Cadena SER, Rai, Antena 1…), rest of the English selection | BBC, NPR, KEXP…, English selection |
+| Search sites | French and English public sites, French private trackers | English and the language's public sites, the language's private trackers | English public sites |
+| Accounts, weather | « famille », `Profil1`…, Paris | `Familie`, `familia`… | « family », weather to choose |
 
-**German, Spanish, Italian, Brazilian Portuguese**: the same logic as French, carried over.
-
-Table: What LANGUE=de, es, it or pt-BR changes
-
-| Area | Setting |
-|---|---|
-| Movies and shows | profile « ArrMada DE » (ES, IT, BR): dubbed version preferred, or required (`VF_ONLY`), spotted in the release name (`GERMAN`, `CASTELLANO`/`LATINO`, `ITA`, `DUBLADO`/`DUAL`…); original with subtitles only (`SUBBED`, `VOSE`, `SUB ITA`, `LEGENDADO`) refused, except as a fallback for shows (profile « ArrMada VO »). No `MULTi`: on public sites it almost always means French + English |
-| Playback and subtitles | audio track and subtitles in the language (Jellyfin, Bazarr; extra subtitle sites with no account: subf2m, and subtitulamostv in Spanish) |
-| Metadata and interfaces | Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, Calibre-Web, qBittorrent, Invidious in the language; movie folder titles in the language |
-| Radios | 9 German stations (Deutschlandfunk, Bayern 3, 1LIVE…), 6 Spanish (Cadena SER, LOS40…), 7 Italian (Rai Radio 1 to 3, RTL 102.5…), 4 Brazilian (Antena 1, CBN…) |
-| Search sites | public English ones and those of the language; private trackers of the language (the others: *Public sites in the other languages too* and, in Expert mode, *Private trackers of the other languages too*) |
-| The rest | YouTube channels, authors and free books from the English selection; profiles `Familie`, `familia`, `famiglia`… |
-
-The **country** (Seerr and Invidious regions, Jellyfin metadata, Internet TV channels) is worked out from the machine's time zone: United Kingdom, Ireland, Canada, Australia… in English; Belgium, Switzerland or Quebec in French; Austria or Switzerland in German; Mexico or Argentina in Spanish; Portugal in Portuguese. ArrMada's own pages (home page, Réglages, wizard) follow the browser's language: French, otherwise English (no German, Spanish, Italian or Portuguese pages yet); the script's log and commands stay in French.
-
-**Best chosen at installation.** Changing the language later applies to movies requested afterwards and to settings the script still manages; what is already there (movies, accounts, settings changed by hand) keeps its language.
+Sites in other languages are added separately: *Public sites in the other languages too* and, in Expert mode, *Private trackers in the other languages too* (4.13). The **country** (Seerr regions, TV channels) is deduced from the time zone: Belgium, Switzerland, Quebec, Austria, Mexico, Portugal… ArrMada's pages follow the browser's language (French, otherwise English); the script's log stays in French. **Choose at install time**: changing later applies to what arrives afterwards; what is already there keeps its language.
 
 #### Live TV over the Internet: the lookout without a Freebox
 
-Without a Freebox, Jellyfin still gets TV (`TV_INTERNET`, automatic): the **main free channels of the country**, the equivalent of free-to-air TV, over the Internet, with their logo and the programme guide. The country comes from the presets language and the time zone: France, Belgium, Switzerland, Luxembourg, Quebec, Canada, Germany, Austria, Spain, Italy, Brazil, Portugal, Ireland, United States, Australia, New Zealand. No channels yet for the United Kingdom, nor for Latin America outside Brazil.
-
-- **A hand-made list per country**: pay channels (Canal+, Sky, Disney…) are never in it, even when a stream is around.
-- **The streams** come from the public **iptv-org** listing. Every morning, `tv-internet` tries each one; a channel that does not answer is left out until the next day.
-- **Official streams first**: those of the channels themselves (Arte, BFM TV, France 24, TV5Monde, ARD, ZDF, RTVE, Rai, Mediaset…) and of their licensed distributors. The main French channels (TF1, France 2, M6…) have no open official stream: their apps use tokens. They then only come through **third-party restreams**, kept as a fallback (`TV_INTERNET_TIERS`, expert setting): less stable, and not authorised by the channels. Turned off, France keeps 6 to 9 channels.
-- **The programme guide**: xmltvfr.fr in France, epgshare01 elsewhere, matched by channel name.
-
-With a Freebox, the box's TV stays the best (the box's own picture, no third party); `TV_INTERNET=true` adds the Internet channels next to it.
+Without a Freebox, Jellyfin still gets the country's **main free channels** (the equivalent of free-to-air TV), with logo and schedule: France, Belgium, Switzerland, Luxembourg, Quebec, Canada, Germany, Austria, Spain, Italy, Brazil, Portugal, Ireland, United States, Australia, New Zealand. The list is made by hand: never a pay channel. Streams come from the public **iptv-org** census, tried every morning; the channels' own streams (Arte, France 24, ARD, RTVE, Rai…) first. TF1, France 2 or M6 have no open official stream: they only come through **third-party rebroadcasts**, less stable and not authorised by the channels (`TV_INTERNET_TIERS`, Expert; without them, France keeps 6 to 9 channels). With a Freebox, its TV stays the best; `TV_INTERNET=true` adds the Internet channels alongside.
 
 #### Plex and Airsonic: privateers as reinforcements
 
-Jellyfin and Navidrome are the **recommended** players, and the default ones: free software, no online account, and tuned down to the last detail by the script (profiles, parental control, Freebox TV, discoveries, lyrics, radios). For a family already used to other apps, two reinforcements can come aboard (Réglages page, Famille section, or the first-run wizard):
+Jellyfin and Navidrome remain the **recommended** players: free, no online account, configured down to the last detail. For a family used to other apps, **Plex** (movies, shows) and **Airsonic-Advanced** (music) can come aboard (Family section, or the wizard): `complement` adds their card on the home page, `remplace` puts it in place of Jellyfin (or Navidrome), which moves to the Administration page. **Replacing doesn't mean putting ashore**: Jellyfin and Navidrome stay installed, because Seerr, the clean-up, TV, discoveries and tests rely on them. Both players read the same files, copying nothing. Neither in the light version. Going back to `non` removes the container; its data stays in `/srv/containers/plex` or `airsonic`.
 
-- **Plex** next to Jellyfin, for movies and TV shows;
-- **Airsonic-Advanced** next to Navidrome, for music.
+**Plex, the privateer with letters of marque**: free but proprietary. It requires a **plex.tv account** for everyone (Plex > Settings > Users > Manage Home); hardware acceleration and playback away from home need Plex Pass. Its Internet access stays **closed** (7), and it isn't behind single sign-on. First visit **from home**: **http://plex.jollyrogerNN.home/web**, sign in, « claim » the server (or a code from https://plex.tv/claim then `arrmada-plex lier claim-XXXX`, root). `arrmada-plex` then creates the Movies, Shows and Films libres libraries, and the NAS folders already mounted. Status: `arrmada-plex etat`.
 
-Each has three positions:
-
-Table: The three positions of PLEX and AIRSONIC
-
-| Value | What changes |
-|---|---|
-| `non` *(default, recommended)* | Nothing: Jellyfin and Navidrome alone |
-| `complement` | One more card on the home page: everyone picks their player |
-| `remplace` | Its card takes the place of Jellyfin (or Navidrome) on the home page, which moves to the Administration page |
-
-**Replacing does not mean marooning.** Even with `remplace`, Jellyfin and Navidrome stay installed: Seerr, disk clean-up, Freebox TV, music discoveries, lyrics and tests rely on them. They become the engine room; the crew only sees the reinforcement. Both players read **the same files**, read-only: nothing is copied, nothing is moved.
-
-**Plex, the privateer with a letter of marque.** Plex Media Server is free but proprietary, and it only sails under the plex.tv flag:
-
-- a **plex.tv account** is required, for the captain and for each family member (Plex > Settings > Users > Manage Home);
-- hardware acceleration, downloads in the apps and playback away from home need a subscription (**Plex Pass**); the server works without it, using the processor;
-- access from the Internet through plex.tv stays **off**, as for all of ArrMada (7); Tailscale (3.7) remains the only gangway;
-- Plex is not behind single sign-on: its TV and phone apps could not get past the login page.
-
-First visit, to do **from home**: open **http://plex.jollyrogerNN.home/web** (or `http://192.168.1.X:32400/web`), sign in to your plex.tv account, then accept to « claim » the server. No browser at hand: get a code at https://plex.tv/claim (valid 4 minutes) and type `arrmada-plex lier claim-XXXX` (root). Within the next 10 minutes, `arrmada-plex` closes the account-free access opened for that first visit, then creates the **Films**, **Séries** (and **Films libres**) libraries in French. NAS folders (4.11) are added if they are mounted at that moment; a NAS plugged in later is added by hand (library > *Edit* > *Add folders*, under `/media/nas`). A library deleted in Plex is never re-created. Status: `arrmada-plex etat`.
-
-Plex does not know Seerr, but it does not matter: a requested movie shows up in Plex as in Jellyfin, as soon as Plex sees the file (it watches its folders live, and goes round again every hour).
-
-**Airsonic, the old sea dog.** Airsonic-Advanced is free software, like Navidrome, with a more classic interface, podcasts and the same « Subsonic » phone apps. It is heavier (Java, about 400 MB of memory) and moves more slowly. The script gives it the `admin` account with the common password and removes the original `admin`/`admin`, which Airsonic quietly kept valid. Each family member gets an account, as in Navidrome: username = password = name in lower case (`profil1`). Airsonic scans the music at start-up, then on its own schedule. Discoveries, lyrics, radios and AudioMuse mixes remain Navidrome's privilege.
-
-**Neither in the light version**: there is not enough memory (Jellyfin and Navidrome stay). Going back to `non` removes the container and its card; its data stays on disk (`/srv/containers/plex`, `/srv/containers/airsonic`) for a possible return. Backups keep their settings and accounts, but not their caches or pictures, which they rebuild on their own.
+**Airsonic, the old sea dog**: free, more classic interface, podcasts, the same « Subsonic » apps, but heavier (Java, ~400 MB). `admin` account with the common password (the original `admin`/`admin` is deleted), and one account per family member, like Navidrome. Discoveries, lyrics, radios and mixes remain Navidrome's preserve.
 
 ### 4.8 Family accounts
 
@@ -1033,290 +618,196 @@ The script updates everything on its own. Left to do on the crew's side: update 
 
 ### 4.10 Online settings: the captain's bridge
 
-The **Settings** page (« Réglages », http://reglages.jollyrogerNN.home, or the *Réglages* card of the **Administration** menu) gathers the server's options, without opening the script.
+The **Settings** page (« Réglages », http://reglages.jollyrogerNN.home, or the cards of the **Administration** menu) gathers the server's options, without opening the script.
 
-**Two modes, at the top of the page:**
+**Two display modes, at the top of the page.** **✨ Automatic** (default) only shows everyday choices; the **advanced settings** (clean-up thresholds, line shares, minimum VPN speed…) are chosen by the script according to the machine and the connection, and their value shows **in grey under the option** (« Set by the script: after 90 days »). **🛠️ Expert** shows everything, with an « advanced » label. An advanced setting changed by hand stays applied in Automatic mode, and **set everything back to automatic** hands control back to the script. Not to be confused with the `auto` value of some settings (`WHISPER`, `LIGHT_MODE`, `TV_INTERNET`…): it means « depending on the machine », whatever the display mode.
 
-- **✨ Automatic** (default): only everyday choices are shown. The **advanced settings** (clean-up thresholds, line shares, music quality, minimum VPN speed, kept sites…) are chosen by the script, according to the machine and the connection;
-- **🛠️ Expert**: everything is shown, with an « advanced » label on those settings.
-
-In Automatic mode, nothing is really hidden: the value the script chose shows **in grey under the related option** (« Set by the script: after 90 days »), and each section's title says what it keeps for Expert mode (« + 11 advanced settings »).
-
-An advanced setting changed by hand stays applied in Automatic mode: the section points it out, and **set everything back to automatic** hands control back to the script.
-
-**In English**: the small list at the top right (next to *← Home*) switches the page to English. It follows the choice made on the home page, or failing that the browser's language. The server's own messages (installation steps, health check) stay in French.
+The small list at the top right switches the page to English; the server's own messages stay in French.
 
 ![The Settings page in Automatic mode, « Films et séries » (movies and shows) section open: under the options, in grey, the values the script sets by itself; in the title, the number of advanced settings kept for Expert mode.](ArrMada_Documentation_images/reglages.png "The Settings page")
 
-Table: Sections of the Settings page
+**Four views, four tabs**, each with its card on the Administration page:
 
-| Section | What you set there |
-|---|---|
-| 🧭 Modes | downloads (and automatic downloads), copyright-free works (movies, music, books: one box each), full or light version, small demo sample |
-| 🏠 Family | everyone's accounts, Jellyfin shared profiles, « back to home » button, Invidious sign-ups, « Livres » and « Bibliothèque » network folders, weather, home page logo |
-| 🎬 Movies and shows | automatic downloads, quality (and fallback 1080p), French versions, shows in original version with subtitles if the French is late, hit movies and shows, live TV (Freebox) |
-| 🎵 Music | followed artists, quality, discoveries |
-| 📖 Books | authors followed in Bindery (crew manual, 7) |
-| 💬 Subtitles | deaf and hard-of-hearing mode |
-| 🔔 Alerts | alerts on phones (ntfy), and in Expert mode: e-mail, Telegram, Discord… (5.5) |
-| 🧰 Maintenance | check each new version before installing it, night-time restart (5.2), backup (5.3), full tests at every installation |
-| 🥧 Disk quotas | each kind of media's disk quota, lighter quality (4.5) |
-| 🧹 Disk clean-up | preview and run by hand, a switch for each kind (movies, shows, music), clean-up thresholds and delays, badly rated movies, protected classics, orphan copies, unreadable files, disk-full alert (4.5) |
-| 🗄️ More space | extra USB disks, filing order, margin kept free (4.11) |
-| 📚 NAS | collection already stored (read-only), extra folder (writable), everything on the NAS and space granted to the clean-up, NAS account; another account for the extra folder in Expert mode (4.11) |
-| 🔒 Downloads VPN | provider, credentials, country (4.12) |
-| 🔎 Search sites | sites kept in Prowlarr, sites in other languages, Cloudflare bypass (4.13) |
-| 🎟️ Private trackers | C411, The Old School, MyAnonamouse, RuTracker accounts… (those of the language, plus the international ones): each with its access note (4.13) |
-| 🔁 Sharing and ratio | each tracker's rules and ratio (set one by one in Expert mode), seeding policy by disk size, archive reserve, cross-seeding, free torrents (4.13) |
-| 📶 Internet connection | priority to the house on a small connection |
-| 📍 Network | server address: lent by the router (DHCP) or fixed, recommended address, warning and « Got it » (3.5) |
-| 🛰️ Remote access | Tailscale yes or no, and its key (3.7) |
+- **⚙️ Settings**: Modes (downloads, free works, light version, demo), Family, Movies and shows, Music, Books, Subtitles, Internet connection, Network (3.5), Remote access (3.7), VPN (4.12);
+- **🩺 Ship's health** (*Bilan* card): the last health check, with a remedy for each point and a **🔧 Repair** button when possible (5.5); apps in degraded mode and their **Install** button; the **🧰 on-demand actions** (*Back up now* 5.3, *Change VPN server* 4.12, *Run the tests*, *Export settings* 3.3); the Alerts (5.5) and Maintenance (5.2) sections; **⏻ Shut down** and **Restart** (to switch back on: a short press on the power button; the BIOS option « Restore on AC power loss » switches it back on by itself after a power cut);
+- **🗄️ Disks**: each disk's space, **⏏️ Eject** for USB disks, and the Quotas, Clean-up (4.5), More space and NAS (4.11) sections;
+- **🔁 Trackers and ratio**: Search sites, Private trackers, Sharing and ratio (4.13).
 
-**How to use it.** Open a section, change what you want, then **Apply**: the page runs the script again and shows its progress (a few minutes). Services are only cut if the change affects them (VPN, accounts, apps added or removed): avoid the family movie night then. A setting of the background tasks (clean-up, alerts…) cuts nothing. Options that do not apply stay hidden; a changed value is marked **changed here**, which **reset to default** clears. At the bottom of each section, **↺ Defaults for this section** resets all its changed settings at once; at the very bottom, **↺ Reset everything to default** does the same for every section. The list of what changes shows first, and nothing moves before **Apply**. Language, network (VPN, addresses), storage and passwords are never reset: no sawing off the branch you sit on.
+**How to use it.** Open a section, change, then **Apply**: the page reruns the script and shows progress (a few minutes). Services are only interrupted if the change affects them (VPN, accounts, apps added or removed): avoid the family movie night then. Options that don't apply stay hidden; a changed value is marked **changed here**, which **reset to default** clears. **↺ Defaults for this section**, at the bottom of each, and **↺ Reset everything to default**, at the very bottom, first show what will change; language, network, storage and passwords are never reset: you don't saw off the branch you're sitting on.
 
-**Four views, four tabs.** The page is split into four views, each with its card on the home page's Administration page, and tabs at the top to switch between them:
-
-- **⚙️ Settings** (*Réglages* card): the everyday sections, from the family to the modes;
-- **🩺 Ship's health** (*Check-up* card): the check-up, on-demand actions, shutting the server down, and the *Alerts* and *Maintenance* sections;
-- **🗄️ Disks** (*Disks* card): each disk's space, and the *Disk quotas* (table of each kind's space), *Disk clean-up* (preview, run by hand and rules together), *More space* and *NAS* sections;
-- **🔁 Trackers and ratio** (*Trackers and ratio* card, Administration page, download backstage): the *Search sites*, *Private trackers* and *Sharing and ratio* sections, taken out of the everyday settings.
-
-The handy cards of these views:
-
-- **🩺 Ship's health**: the latest health check, with a remedy for each point to review (and a **🔧 Repair** button when the fix can be done automatically, 5.5); apps in degraded mode and their **Install** button; the planned night-time restart; the **Run the check-up again** button (5.2, 5.5); and the **🧰 on-demand actions**: *Back up now* (5.3), *Change VPN server* (4.12), *Run the tests* (the script runs again with its end-to-end tests), *Export the settings*, to set up another ship on the same basis (3.3). The **Check-up** card of the Administration page leads straight there;
-- **🗄️ Disks**: each disk's free space, and the **⏏️ Eject** button of USB disks (4.11);
-- **⏻ Server** (Health view): **Shut down** and **Restart**. To turn it back on: a short press on the power button; everything comes back in three minutes. Tip: the BIOS option « Restore on AC power loss » set to *Power On* turns it back on by itself after a power cut.
-
-**No more need to open the script.** All that remains there are the settings whose mistake would cut access to the page (machine name, folders, network, admin password) and the lists of preset radio stations and channels (add others in Navidrome and Invidious). The page only asks: a root program re-checks each request and refuses anything out of bounds.
+**No more need to open the script.** All that stays there are the settings whose mistake would cut access to the page (machine name, folders, network, admin password) and the preset lists of radios and channels. The page only asks: a root program rechecks every request and refuses anything out of bounds.
 
 ### 4.11 Storage and shares: the loading dock and the home port
 
-Three ways to add space or media, all settable on the Settings page, **🗄️ More space** and **📚 NAS** sections:
-
-- **a USB disk**, for more space;
-- **a NAS**, for more space, or to play a collection already sorted there;
-- the **« Livres » and « Bibliothèque » network folders**, to drop books from a computer and pick from the ship's own.
-
-#### More space without changing disks: extra holds
-
-Is the disk full? No need to replace it: add an **extra disk** to it. ArrMada merges it with the server's disk into one big hold. The apps only see **a single folder**, bigger: nothing else changes.
-
-![Three disks, one hold: new files first fill disk no. 1 up to its margin, then no. 2, then no. 3. The apps only see a single folder.](ArrMada_Documentation_images/cale-reunie-en.svg "The merged hold")
-
-**Adding a USB disk:**
-
-1. On any computer, create a folder named **`ArrMada`** at the root of the disk. That is its pass: a disk without this folder (a guest's USB stick, the holiday photos) is **never** touched.
-2. Plug the disk into the server. Within seconds, it is adopted: the *Disks* card of the Settings page shows it.
-
-**A disk, not a stick.** External hard disk or SSD only: **USB sticks are refused** (« removable » media or smaller than 120 GB). It is not a lasting use: continuous writing wears it out quickly, and one day it ends up in a guest's pocket, with half the movies on it.
-
-Formats: **ext4** (recommended), **exFAT** or **NTFS**; no FAT32 (limited to 4 GB per file). A disk already full of movies? Before the first connection, put them in `ArrMada/films`, `ArrMada/series` and `ArrMada/musique`: they show up in the libraries. To have them renamed and known to Radarr too, follow steps 3 to 5 of « Bringing your collection into the hold », below.
-
-> ⚠️ **Two golden rules for an adopted USB disk:**
-> 1. **Always eject it before unplugging it**: **⏏️ Eject** button on the Settings page.
-> 2. **Never reorganise its `ArrMada` folder from another computer.** The apps know where each movie is stored: a moved or renamed file makes them lose track of it.
-
-Unplugged, the disk is simply absent: its movies disappear from the apps, without being erased or downloaded again, and come back when it is plugged in again.
-
-**The other internal disks** (a rented server's second disk, a disk added inside the PC) are taken care of at each script run, however many there are:
-
-- an **empty** disk (no partition, no trace of a file system or a RAID) is prepared on its own (one ext4 partition over the whole disk) and added;
-- an **empty** partition, or one with an `ArrMada` folder at its root, is added **without being erased** (for example the large partition left free when installing a rented server);
-- a disk that **already holds something else** is **never** touched: the check-up reports it, with the command to erase and add it, `arrmada-stockage initialiser /dev/sdX`. It shows its content, then asks you to type `EFFACER-sdX` to confirm (*effacer* is French for *erase*);
-- a disk that carries the system, even partly (system mirrored on two disks), is never erased, but its other empty partitions are used.
-
-Disks under 120 GB are ignored. To never look at internal disks: Settings page, *More space* section, Expert mode, *Other internal disks* (`STOCKAGE_DISQUES_INTERNES=false`).
-
-**An extra folder on a NAS** works the same way: give a **dedicated, empty** NAS folder (for example `//nas.local/partage/ArrMada`), with a NAS account allowed to write to it. The server files and deletes movies there as on its own disks: never give it your personal collection's folder.
-
-**The extra folder's account.** On a NAS, a shared folder is not necessarily open to everyone: the safest is to **reserve it for one account**, the only one allowed to write to it. In the **📚 NAS** section, give this account's user name and password: it serves the collection and the extra folder alike. If the extra folder is reserved for another account, Expert mode offers *Extra folder: other account*. Without an account, guest access is used, which almost never has the right to write. Account changed? The folder is mounted again with the new one within two minutes. An account that can read but not write is reported on the *Disks* card (« ⛔ write refused ») and in the log, with its name. Not needed with NFS, where the NAS allows the server by its address.
-
-**Which fills up first?** By default, the server's disk, then the added disks (other internal disks and USB disks, in the order they arrived), then the NAS. Each disk keeps a 30 GB margin. Order and margin can be changed on the Settings page.
-
-The disks' state shows on the **Disks** card, the Settings page and the server's welcome message. From the command line (root):
-
-Table: Extra disk commands (root)
-
-| Command | Effect |
-|---|---|
-| `arrmada-stockage` | State of each disk |
-| `arrmada-stockage ejecter NAME` | Eject a USB disk (like the Settings page button) |
-| `arrmada-stockage adopter /dev/sdX1` | Create the `ArrMada` folder on a disk and add it |
-| `arrmada-stockage oublier NAME` | Forget a disk that will not come back (its files stay on it) |
-| `arrmada-stockage initialiser /dev/sdX` | **Erase** an internal disk that holds data, then add it (confirmation to type) |
-
-#### The « Livres », « Bibliothèque » and « Musique » network folders
-
-Into the **Livres** network folder, you drag books from any computer: they join the library on their own (crew manual, 7). **Bibliothèque** shows every book on board, by genre then author, read-only. Sign-in: `admin` and the shared password. **Musique** shows all the music on board, read-only, with a separate account: `famille`, password `famille` (Windows refuses guests; this account can change nothing and see nothing else). The **ArrMada-Musique** file for VLC uses it, on the **📲 Install on this device** page (Help on the classic home page and in the Deck), which also offers shortcut, apps and radios for each device. Nothing else on the server is shared; `PARTAGE_LIVRES=false` (Settings, Family) stops the first two, `PARTAGE_MUSIQUE=false` the third.
-
-#### The NAS collection, read-only
-
-Years of movies, music or books on a NAS? ArrMada **shows them in its apps without ever changing them** (read-only).
-
-Table: NAS folders added to the apps
-
-| Setting | Example | Where it shows up |
-|---|---|---|
-| `NAS_FILMS` | `//nas.local/video/Films` | Jellyfin, with the other movies |
-| `NAS_SERIES` | `//nas.local/video/Series` | Jellyfin, with the other shows |
-| `NAS_MUSIQUE` | `//nas.local/music` | Navidrome |
-| `NAS_LIVRES` | `//nas.local/livres` | Calibre-Web (the books are **copied** into it) |
-| `NAS_UTILISATEUR`, `NAS_MOT_DE_PASSE` | `arrmada` | NAS account that can read these folders |
-
-Accepted addresses: Windows share (**SMB**, offered by every NAS: `\\NAS\share` is written `//NAS/share`), **NFS** (`nas:/path`) or **SFTP** (`sftp://nas/path`).
-
-**Guaranteed:** nothing is written to the NAS, and the clean-up does not touch it. With the NAS off, its media disappear from the apps without anything being erased, and come back with it. New items show up within the day; books are copied in small batches (a thousand in about four hours).
-
-**Do not mix up the two uses of a NAS:**
+Three ways to add space or media (**🗄️ More space** and **📚 NAS** sections): a **USB disk**; a **NAS**; the ship's **network folders**. A NAS can serve in **two very different ways**, not to be confused:
 
 Table: The two uses of a NAS
 
-| | NAS collection (the strongroom) | Extra NAS (the cargo bay) |
+| | NAS collection (the strongbox) | NAS overflow (the cargo hold) |
 |---|---|---|
-| Setting | `NAS_FILMS`, `NAS_SERIES`… | `STOCKAGE_NAS` |
+| Setting | `NAS_FILMS`, `NAS_SERIES`, `NAS_MUSIQUE`, `NAS_LIVRES` | `STOCKAGE_NAS` (and *Everything on the NAS*) |
 | The server can | only read | read, file and delete |
 | Adds space? | no | **yes** |
-| Folder to give | your collection's | a **dedicated**, empty one |
+| Folder to give | your collection's | a **dedicated**, empty folder |
+
+#### More space without changing disks: extra holds
+
+Disk full? Add an **extra disk**: ArrMada merges it with the server's disk into one big hold, and the apps only see **a single folder**, bigger.
+
+![Three disks, one hold: new files first fill disk no. 1 up to its margin, then no. 2, then no. 3. The apps only see a single folder.](ArrMada_Documentation_images/cale-reunie-en.svg "The merged hold")
+
+**Adding a USB disk**: on any computer, create an **`ArrMada`** folder at its root (its pass: a disk without it, a guest's stick, is **never** touched), then plug it into the server; the *Disks* card shows it within seconds. Hard disk or SSD only: **USB sticks are refused** (they wear out fast, and one day end up in a guest's pocket with half the movies). Formats: **ext4** (recommended), exFAT or NTFS, not FAT32. Movies already on it? File them beforehand in `ArrMada/films`, `ArrMada/series`, `ArrMada/musique`.
+
+> ⚠️ **Two golden rules**: always **⏏️ Eject** before unplugging; never reorganise the `ArrMada` folder from another computer (the apps would lose track of the files). Unplugged, the disk is simply absent: its movies come back when it's plugged in again.
+
+**Other internal disks** (120 GB and more) are taken at each script run: an **empty** disk is prepared (ext4) and added; an empty partition, or one carrying an `ArrMada` folder, is added without being wiped; a disk that **holds something else** or carries the system is **never** wiped: the health check gives the command `arrmada-stockage initialiser /dev/sdX`, which shows the content and asks you to type `EFFACER-sdX`. To ignore them: *Other internal disks* (Expert).
+
+**An overflow folder on a NAS** works the same: a **dedicated, empty** folder (`//nas.local/share/ArrMada`) and a NAS account that can write to it (**📚 NAS** section; *another account* in Expert mode; not needed with NFS). The server files and deletes there as on its own disks: never your collection's folder. An account that can't write is flagged (« ⛔ écriture refusée », write refused).
+
+**Which fills first?** The server's disk, then the added disks in order of arrival, then the NAS, each keeping a 30 GB margin (adjustable). As root: `arrmada-stockage` (status), `… ejecter NAME`, `… adopter /dev/sdX1`, `… oublier NAME` (a disk that won't come back).
+
+#### The « Livres », « Bibliothèque » and « Musique » network folders
+
+In **Livres**, drop books from a computer: they join the library on their own (crew manual, 7). **Bibliothèque** shows all the ship's books, read-only (`admin` and the common password). **Musique** shows all the music, read-only, with the `famille` / `famille` account, used by the **ArrMada-Musique** file for VLC on the **📲 Install on this device** page. Nothing else is shared; `PARTAGE_LIVRES=false` and `PARTAGE_MUSIQUE=false` stop them.
+
+#### The NAS collection, read-only
+
+Years of movies, music or books on a NAS? ArrMada **shows them in its apps without ever changing them**: movies and shows in Jellyfin, music in Navidrome, books **copied** into Calibre-Web (a thousand in about four hours). Addresses: SMB (`\\NAS\share` is written `//NAS/share`), NFS (`nas:/path`) or SFTP (`sftp://nas/path`), with `NAS_UTILISATEUR` and `NAS_MOT_DE_PASSE`. Nothing is written to the NAS, the clean-up never touches it; with the NAS off, its media vanish from the apps and come back with it. The flip side: **Radarr and Sonarr ignore the collection**, and a NAS movie that becomes a « hit movie » (4.4) may be downloaded a second time; the clean-up will only remove the server's copy.
 
 #### The spyglass: finding shares and testing an access
 
-No need to know a folder's exact address any more. In the **NAS** section of the Réglages page:
-
-- **🔎 Search the network shares** sweeps the house with the spyglass (about ten seconds): NAS, router (Freebox…), computers sharing folders over SMB or NFS. Each share found gets a **Use for…** drop-down list (movies, shows, music, books, extra folder), and the folder fields suggest it. A NAS that hides its SMB shares from strangers is pointed out: fill in its account, apply, then search again.
-- **🧪 Test**, next to each folder, tries the access **before** applying, with the account and password as they are on screen (password not typed again: the saved one). The extra folder is also tried for writing (a test folder created then removed; nothing else is touched).
-
-The result says **where it gets stuck**, step by step, and what to do:
-
-Table: What the access test says
-
-| Message | Cause | What to do |
-|---|---|---|
-| Name unknown on the network | the NAS's name does not resolve | use its IP address |
-| Does not answer | NAS off, other network, firewall | switch it on, check the network |
-| Answers, but not over SMB / NFS | sharing not enabled | enable it on the NAS |
-| Account name or password refused | one of the two is wrong | the NAS never says which (on purpose): check both |
-| Account unknown to the NAS (let in as a guest) | name misspelt or missing on the NAS | fix it, or create the account |
-| Account accepted, but may not open the share | folder rights | give the account read access (and write for the extra folder) |
-| Account disabled, locked, password expired | account state on the NAS | sort it out in the NAS administration |
-| Unknown share, folder not found | typo in the path | the test lists the visible shares |
-| The NAS refuses this machine (NFS) | address not allowed | add the server's address, shown, to the NFS share |
-| SMB too old | NAS on SMB1 only | enable SMB2 or SMB3 |
-| Writing refused | read-only account | give write access, or enter another account for the extra folder |
-
-For an unknown account, most NAS (Samba: Synology, QNAP, TrueNAS…) let the visitor in as a **guest** instead of refusing: the test spots it and says so. Without that habit, the NAS only answers « account name or password refused ».
-
-From the console (root): `arrmada-nas-sonde chercher`, `arrmada-nas-sonde tester //nas/video/Films` (add `appoint` for the extra folder's account and write test).
-
-Useful command (root): `arrmada-nas etat` shows the state of each NAS folder.
+**NAS** section: **🔎 Find network shares** finds within ten seconds the NAS, routers and computers sharing over SMB or NFS, each with its **Use for…** list (movies, shows, music, books, overflow folder). **🧪 Test**, next to each folder, tries the access **before** applying (and writing for the overflow, with a test folder deleted at once), and says **where it's stuck**, with what to do: unknown name (use the IP), silent NAS, sharing not enabled, username or password refused (the NAS never says which), unknown account let in as guest, folder rights, typo in the path (the test lists the visible shares), address refused over NFS, SMB1 only, write refused. As root: `arrmada-nas-sonde chercher`, `arrmada-nas-sonde tester //nas/video/Films [appoint]`, `arrmada-nas etat`.
 
 #### Everything on the NAS: the ship only keeps the helm
 
-A roomy NAS, a server with a small disk? The server hands everything over to the NAS and keeps only **the helm and the charts** (configuration and apps): **📚 NAS** section, give the extra folder, then tick **Everything on the NAS**.
+A roomy NAS, a server with a small disk? Give the overflow folder, then tick **Everything on the NAS**: movies, shows, music and YouTube videos move there; the server only keeps the configuration and apps, the **books** (the Calibre database copes badly with a network share) and **downloads in progress** (allow 100 to 200 GB free; the finished movie is copied to the NAS, the server's copy goes at the end of seeding, 4.6).
 
-Table: What goes where, everything on the NAS
+- What is already on the server **moves on its own** in the background, interrupting nothing (an hour for 300 to 400 GB wired), and resumes where it left off if interrupted (`journalctl -fu arrmada-stockage-migration`, root).
+- The clean-up follows the **space granted** to ArrMada (4.5).
+- **Going back**: untick; the media stay on the NAS. **Never** empty the NAS overflow address while media are on it.
 
-| On the NAS | On the server |
-|---|---|
-| Movies, shows, music, YouTube videos | The configuration and the apps |
-| | Books: the Calibre library is a database, which a network share can damage. Barely a few GB |
-| | Downloads in progress: qBittorrent writes fast, in small pieces, and does not stop if the NAS turns off. The finished movie is copied to the NAS; the server's copy goes at the end of sharing (4.6). Allow 100 to 200 GB free |
-
-- **What is already on the server moves to the NAS on its own**, in the background, without cutting anything (an hour for 300 to 400 GB over cable). Follow-up: welcome message, `arrmada-stockage`, or `journalctl -fu arrmada-stockage-migration` (root). Interrupted, it resumes where it was.
-- **NAS off**: the media disappear from the apps without being erased; downloads wait for its return to be filed there.
-- **The clean-up** goes by the space granted to ArrMada on the NAS (4.5).
-- **Going back**: untick *Everything on the NAS*; the media stay on the NAS, new ones arrive on the server. **Never** empty the extra NAS address while media are there: they would disappear from the apps (bringing them back: by hand).
-
-**No mischief in the neighbouring holds.** Three locks keep the apps away from what is none of their business:
-
-1. **A dedicated, checked folder.** On first use, the extra folder must be empty (or contain only `films`, `series`, `musique`); otherwise it is refused (*Disks* card: « ⛔ not a dedicated folder »). Once accepted, it is marked with a `.arrmada-stockage` file.
-2. **The apps only see it**, never the rest of the NAS; the collection is mounted separately, read-only.
-3. **NAS accounts with limited rights** (recommended): an `arrmada` user that writes **only** to the extra folder and only reads the collection; or two accounts, one to read the collection (*NAS* section), the other to write to the extra folder (same section, *other account*, in Expert mode). Synology: *Control Panel → User → Create*, then the shared folder's *Permissions*; QNAP: *Users → Create*, then *Shared folder permissions*.
-
-With NFS, the server writes on behalf of the apps: nothing belongs to root, which avoids « orphan » files on a NAS that turns root into a guest (*root squash*).
-
-**Read-only and automatic filing get along fine.** Renaming, filing by genre and clean-up only concern what the server manages (Radarr, Sonarr, Lidarr, Calibre-Web). The NAS collection keeps its names and its order, and Jellyfin and Navidrome show it with the rest. Two consequences:
-
-- **books are the exception**: copied into Calibre-Web, they get their genres in French and join the « Bibliothèque » folder like the others;
-- **Radarr and Sonarr ignore the collection**: a NAS movie that turns up among the « hit movies » (4.4) may be downloaded a second time. Jellyfin then shows both copies; the clean-up may remove the server's copy, never the NAS's.
+**No mischief in the neighbouring holds.** The overflow folder must be empty (or only hold `films`, `series`, `musique`) on first use, otherwise it's refused (« ⛔ pas un dossier dédié », not a dedicated folder); the apps only see it, the collection is mounted separately, read-only. Safest: an `arrmada` account that writes **only** to the overflow folder and only reads the collection (Synology: *Control Panel → User → Create*, then the shared folder's *Permissions*; QNAP: *Users → Create*, then *Shared folder permissions*).
 
 #### Bringing your collection into the hold (writable NAS)
 
-A collection on a NAS the server can write to can be **renamed, filed by genre and handed over to Radarr and Sonarr**, once and for all. It then changes status: from read-only strongroom, it becomes part of the hold, which the server files as it sees fit.
+A collection can also be **renamed, filed by genre and handed to Radarr and Sonarr**, once and for all: from strongbox, it becomes part of the cargo hold.
 
-> ⚠️ **Before casting off:**
-> - **A backup first.** Renaming is final: the old file names are lost.
-> - **Protect it from the clean-up**: without the « classique » tag (step 3), the automatic clean-up (4.5) may delete the collection's never-watched movies, like the server's.
-> - **Music: leave it read-only.** Lidarr recognises an existing collection badly (rare albums, compilations, reissues) and may file it wrongly. Navidrome relies on the files' tags and does not need it sorted. Books are already copied: nothing to do.
+> ⚠️ **Before casting off**: a **backup** first (the old names are lost); the **classique** tag (step 3) to protect it from the clean-up; **music** stays read-only (Lidarr recognises an existing collection badly).
 
-1. **Open an extra folder on the NAS** (**📚 NAS** section): an empty `ArrMada` folder **on the same shared folder as the collection** (for example `//nas.local/video/ArrMada` for `//nas.local/video/Films`), with an account that can write. Wait for it to appear on the *Disks* card.
-2. **Move the collection into it from the NAS itself** (instant on the same share): movies into `ArrMada/films`, shows into `ArrMada/series`, **each movie in its own folder**, ideally `Title (year)`. Then empty `NAS_FILMS` and `NAS_SERIES`, to avoid duplicates in Jellyfin.
-3. **Introduce them to Radarr**: *Movies* → *Import* → choose `/data/films`. Radarr recognises each folder and suggests a movie: check the doubtful ones (short titles, remakes, same title and another year). Choose the « ArrMada » profile, and in *Tags*, put **classique**. **Do not import** the genre folders (Action, Animation…) if they are offered. Click *Import*.
-4. **The shows to Sonarr**: *Series* → *Library Import* → `/data/series`, same check.
-5. **Rename**: in Radarr, *Movies* → *Movie Editor* → *Select All* → *Organize*; in Sonarr, *Series Editor* → *Select All* → *Organize*. Radarr and Sonarr show each new name before giving it.
+1. **Open an empty `ArrMada` overflow folder** **on the same share as the collection** (`//nas.local/video/ArrMada` for `//nas.local/video/Films`); wait for it to appear on the *Disks* card.
+2. **Move the collection there from the NAS itself** (instant): `ArrMada/films`, `ArrMada/series`, each movie in its own `Title (year)` folder. Empty `NAS_FILMS` and `NAS_SERIES`.
+3. **Radarr**: *Movies → Import → /data/films*, check doubtful titles (remakes, short titles), « ArrMada » profile, **classique** tag, without the genre folders. *Import*.
+4. **Sonarr**: *Series → Library Import → /data/series*, same check.
+5. **Rename**: *Movie Editor* (or *Series Editor*) → *Select All* → *Organize*, which shows each new name first.
 
-Within a quarter of an hour, `films-rangement` files the movies by genre, under their French title. Jellyfin finds them again by their TMDb identifier: what was watched stays watched, in principle (check on a few movies). After that, **never reorganise anything by hand** in the NAS's `ArrMada` folder.
+Within a quarter of an hour, the movies are filed by genre; Jellyfin finds them by their TMDb ID, what has been watched stays watched (check a few movies). Afterwards, don't reorganise anything by hand.
 
 ### 4.12 The VPN: choosing your flag
 
-With downloads (`TELECHARGEMENTS`, 4.7), everything goes out through a VPN; without them, no VPN at all. Seen from outside, downloads come from another country, never from the house. If the VPN drops, nothing goes out: downloads wait. Provider and credentials: Settings page, **🔒 Downloads VPN** section.
+With downloads (`TELECHARGEMENTS`, 4.7), everything goes out through a VPN: seen from outside, they come from another country, never from home. If the VPN drops, nothing goes out, downloads wait. Provider and credentials: **🔒 Download VPN** section.
 
 ![Downloads leave the house through an encrypted tunnel and come out abroad, under the VPN's flag. If the tunnel drops, nothing goes out.](ArrMada_Documentation_images/vpn-pavillon-en.svg "The VPN, a flag of convenience")
 
-**The criterion that matters: port forwarding.** It opens an entrance door at the end of the tunnel, so that others can share with the server. Without it, torrents are slower. Only three providers offer it automatically:
+**The criterion that counts: port forwarding**, a front door at the end of the tunnel so others can share with the server. Without it, torrents go slower.
 
 Table: Compatible VPN providers (November 2026)
 
-| Provider | Port forwarding | Devices | For whom? |
-|---|---|---|---|
-| **Private Internet Access** ⭐ | ✅ automatic | unlimited | **the recommended choice** (and the default): everything you need, at a low price |
-| **Proton VPN** ⭐ | ✅ (Plus plan) | 10 | the most protective; the free plan does not allow torrents |
-| PrivateVPN | ✅ automatic | 10 | small budget with forwarding |
-| Surfshark, NordVPN, ExpressVPN | ❌ | 8 to unlimited | work, torrents less efficient |
-| Windscribe, FastestVPN | ❌ or manual | 10 to unlimited | not recommended here |
-| VPN Unlimited | ❌ | depends on the plan | needs certificates put in by hand |
+| Provider | Port forwarding | For whom? |
+|---|---|---|
+| **Private Internet Access** ⭐ | ✅ automatic | **the recommended choice** (and default), unlimited devices, low price |
+| **Proton VPN** ⭐ | ✅ (Plus plan) | the most protective; the free plan forbids torrents |
+| PrivateVPN | ✅ automatic | small budget |
+| Surfshark, NordVPN, ExpressVPN | ❌ | work, torrents less efficient |
+| Windscribe, FastestVPN, VPN Unlimited | ❌ or manual | not recommended here |
 
 ![The VPN section of the Settings page: the recommended provider is marked with a star, each field explains where to find the right value; in grey, the advanced settings chosen by the script.](ArrMada_Documentation_images/reglages-vpn.png "Settings: the VPN section")
 
-**Which user name?** Rarely the account's e-mail: you need the provider's **OpenVPN** credentials.
+**Which username?** Rarely the e-mail: the provider's **OpenVPN** credentials. PIA: the `p1234567` username and the account password; Proton: *account.proton.me → VPN → OpenVPN / IKEv2 username*; NordVPN: *Service credentials*; Surfshark: *Manual setup → Credentials*. **Countries** in English (`Netherlands,Germany`), regions for PIA (`DE Frankfurt`); a nearby country is faster. Credentials refused: « VPN coupé » banner on the home page, « AUTH_FAILED » in the health check.
 
-- **PIA**: the `p1234567` user name and the account password.
-- **Proton VPN**: *account.proton.me → VPN → OpenVPN / IKEv2 username*.
-- **NordVPN**: *Nord Account → Service credentials*. **Surfshark**: *Manual setup → Credentials*.
-
-**Countries**: in English (`Netherlands,Germany`); for PIA, they are regions (`Netherlands`, `DE Frankfurt`…). A nearby country is faster.
-
-**A saturated server?** It happens: some evenings, a VPN server crawls while the line is perfectly fine. ArrMada keeps an eye on it:
-
-- every 30 minutes, it measures the speed **inside the tunnel** (counting what qBittorrent receives at the same moment);
-- if it stays below `VPN_DEBIT_MINI` (25 Mb/s by default, at most 30 % of the measured line) twice in a row, 90 seconds apart, the VPN restarts on another server in the chosen regions, then measures again. Each attempt cuts downloads for about a minute;
-- at most two attempts per pass, then a 2-hour break, and 6 attempts a day;
-- if nothing helps, an alert goes out to the phones (5.5): then try other regions.
-
-**The entrance door slams?** In the same pass, ArrMada checks port forwarding. Down for more than 10 minutes: it restarts the VPN, at most once every 2 hours. The most frequent cause: the provider's server list has aged, because PIA renames its servers; Gluetun's log then says « certificate is valid for… ». ArrMada updates the list first. It also refreshes it every week, through the tunnel.
-
-By hand, as `user`: `/srv/containers/scripts/vpn-debit.sh mesure` (measure) or `… changer` (switch server). History: `/srv/containers/debit/vpn-mesures.txt`.
-
-Table: VPN speed check
-
-| Variable | Default | Effect |
-|---|---|---|
-| `VPN_DEBIT_MINI` | `25` | Minimum expected VPN speed, in Mb/s. Below it, switch server. `0` = no check |
-
-After a change, downloads pause for a minute. If the credentials are refused, the home page's status bar shows « VPN coupé » (VPN down) and the script's report says « AUTH_FAILED ».
+**A saturated server?** Every 30 minutes, ArrMada measures throughput **inside the tunnel**. Under `VPN_DEBIT_MINI` (25 Mb/s, at most 30% of the line; `0` = no check) twice in a row, the VPN restarts on another server of the chosen regions (one minute's interruption), at most two tries per run and 6 a day; if nothing helps, an alert goes out (5.5): try other regions. On the same run, **port forwarding** down for 10 minutes restarts the VPN (at most every 2 hours), after refreshing the provider's server list (PIA renames them: « certificate is valid for… » in Gluetun's log). As `user`: `/srv/containers/scripts/vpn-debit.sh mesure` or `… changer`; history in `/srv/containers/debit/vpn-mesures.txt`.
 
 ### 4.13 Search sites (Prowlarr): the map of trading posts
 
-Prowlarr knows which sites to search for a movie, a show, an album or a book. It keeps its list up to date on its own: every Monday, new public sites are added, and those down for two weeks removed. Two settings complete this sorting, **🔎 Search sites** section of the Settings page:
+Prowlarr knows which sites to search for a movie, show, album or book, and keeps its list up to date on its own: every Monday, new public sites are added, those down for two weeks removed, except the **always-kept sites** (`PROWLARR_SITES_VOULUS`, by default `EZTV,LimeTorrents,YTS,Torrent9`). **🔎 Search sites**, **🎟️ Private trackers** and **🔁 Sharing and ratio** sections, in the Settings page's **🔁 Trackers and ratio** tab.
 
-Table: Search site settings
+**The Cloudflare bypass.** Some sites ask you to prove you're human; a small automatic browser does it for Prowlarr (`PASSE_CLOUDFLARE`): **FlareSolverr** gets through everywhere but takes ~530 MB, **Byparr** is 4 times lighter and faster but stumbles on a few sites. `auto` picks Byparr in the light version, FlareSolverr otherwise; if searches often fail, try the other. A site that doesn't get through is put **on hold** (greyed out), retried every Monday. This check costs 90 seconds of browser at full throttle: sites that need it lose the **watch** for new releases every 15 minutes (« ArrMada recherches seulement » profile) but are still queried at each search, and get it back after 14 days without a check (list: `/srv/containers/scripts/prowlarr-cloudflare.txt`).
 
-| Setting | Default | Effect |
-|---|---|---|
-| `PROWLARR_SITES_VOULUS` | `EZTV,LimeTorrents,YTS,Torrent9` | Sites always kept, even when temporarily down |
+**By language.** Public sites follow the ship's language: English, plus those of the language (4.7). **Public sites in the other languages too** adds those of all six languages, and removes them when unticked (except always-kept sites). The section lists the public sites in use with their flag; those of another language carry the label « mostly German », « mostly Italian »… (English, the base for all, carries none). A greyed-out site is unreachable for now, and retried every week. At equal quality, Radarr and Sonarr prefer a public site to a private tracker (priority 40 against 25): a movie found elsewhere doesn't eat into the buffer.
 
-Some sites ask you to prove you are human (« Let's check you are human »). A small automatic browser, the **Cloudflare pass**, passes this check instead of Prowlarr. Two to choose from (Settings > Search sites, `PASSE_CLOUDFLARE`): **FlareSolverr**, which gets through everywhere but takes ~530 MB of memory, or **Byparr**, 2 to 4 times faster and 4 times lighter (~120 MB), but stuck on a few sites (TorrentByte, in November 2026). By default (`auto`), the script picks Byparr in the light version and FlareSolverr otherwise. Either one replaces the other with nothing else to change, and both run under the same container name, `flaresolverr`: if searches often fail with one, try the other. When that is not enough, the site is put **on hold** (greyed out in Prowlarr), and tried again every Monday.
+#### Private trackers: trading posts by invitation
 
-This check is expensive: about 90 seconds of browser at full throttle, every time. Yet Radarr, Sonarr and Lidarr re-read every site's new releases every quarter of an hour. Sites that go through FlareSolverr therefore lose this **watch** (Prowlarr profile « ArrMada recherches seulement »), but are still queried for every search. They get it back after 14 days without a check. Wanted sites (`PROWLARR_SITES_VOULUS`) and showRSS always keep theirs. List: `/srv/containers/scripts/prowlarr-cloudflare.txt`.
+A **private** tracker only accepts its members: fewer fake files, better versions (French, HD, FLAC), fast downloads. In return, you must **seed** and keep a good **ratio** (uploaded divided by downloaded). **🎟️ Private trackers** section: fill in the field of a tracker where you have an account, and it joins Prowlarr on its own. The fields are optional and never shown again. The section shows the international 🌍 trackers and those of the language, plus any account already filled in; in Expert mode, **Private trackers in the other languages too** shows them all, with their flag and the same « mostly … » label: a German tracker serves German cinema, much less the French version.
+
+#### How long does a private torrent seed?
+
+Private trackers punish *hit and run* (download then vanish). Seeding takes **no extra space** while the movie is in the library: it's the same file on the disk (hard link). Hence this rule, checked every 15 minutes, in order:
+
+1. **Minimum seeding.** Each private torrent seeds at least the **longer** of the two: the policy's *Minimum seeding* (14 days or more) and the site's rule (table below). It is **force-started**: only time spent seeding counts.
+2. **Then, if it's still in the library**, it seeds **forever** when *Seed at most* is 0 (« forever », the default from the Normal tier up), or when its tracker rewards seeding time (C411 and its **Zen**, **bonus-point** trackers: *Permanent seeding…* settings, automatic, even in Mini or Économe). Otherwise, it seeds until the **target ratio** or *Seed at most* days, whichever comes first.
+3. **Out of the library** (movie deleted, or replaced by a better version), its copy takes space: it goes back to rule 2 without the « forever », unless it enters the **archive reserve**, then Radarr, Sonarr, Lidarr or Bindery remove it.
+4. **Tracker blocked** (buffer exhausted): everything from it seeds **without limit**, force-started, to restore the buffer (ratio protection, below).
+
+**The sharing policy** (🔁 Sharing and ratio section) gives these values by disk size: same tiers as the storage policy (4.5), on *Automatic* by default; you can impose one. Values used and sharing status (torrents, uploaded, downloaded, reserve) show at the top of the section.
+
+Table: Sharing policy tiers
+
+| Tier | Disks | Minimum seeding | Target ratio | At most | Archive reserve | Free torrents |
+|---|---|---|---|---|---|---|
+| Mini | under 500 GB | 14 days | 1 | 21 days | none | 5% of the disks (5 GB at least), 2 a day, 4 GB each |
+| Économe | 500 GB to 2 TB | 14 days | 2 | 30 days | none | 2% (20 GB at least), 3 a day, 10 GB each |
+| Normal | 2 to 4 TB | 14 days | 2 | forever | 5% of the disks | 3%, 4 a day, 15 GB each |
+| Généreux | 4 to 8 TB | 21 days | 3 | forever | 10% of the disks | 4%, 6 a day, 30 GB each |
+| Archive | 8 TB and more | 30 days | 5 | forever | 15% of the disks | 5%, 10 a day, 60 GB each |
+
+**Custom** (Expert) makes every value editable (an empty field takes the tier's, in grey). In Expert mode too, the trackers table becomes editable, tracker by tracker (minimum seeding, never below the site's rule; target ratio; forever *auto/yes/no*): `TRACKERS_PERSO` setting, values marked ✎.
+
+**The archive reserve** keeps seeding, without limit, the copies that left the library, as long as they fit in its share of the disk: first those of **priority trackers** (Expert, `c411` by default), then the **least seeded by others** (where each upload counts). It **gives way by itself** when the disk goes over the clean-up threshold minus 5%: a library movie is never sacrificed for it.
+
+**C411 and its Zen.** C411 pays out **Zen** every night according to the number of torrents seeded, the share of the day they were seeded, their size and how few seeders they have; its shop exchanges them for download credit (1 Zen = 1 GB). The other **bonus-point** trackers (Blutopia, Aither, ShareIsland, HD-Olimpo, MyAnonamouse…) do the same. Hence rule 2's forever seeding. Buying credit is up to you on the site: ArrMada never spends anything on your behalf.
+
+**Cross-seeding (cross-seed).** Every day, cross-seed looks on your private trackers for files you already have, and seeds them there too: extra upload, without downloading anything or taking space (`cross-seed` category), never where it's forbidden (ShareIsland). It's the best way to earn Zen during a block.
+
+**Free torrents (autobrr).** *Freeleech* torrents don't count as downloaded, but the upload does. autobrr (card in the **Administration** menu, `admin` and the administration password) grabs them as soon as they're out, when there are the most people to upload to, within the tier's limits (table), filed apart outside the library (`downloads/freeleech`) and removed after seeding. It pauses when their space is full or the disk nears the clean-up threshold, hence a sometimes empty list.
+
+**When a tracker blocks.** Buffer or ratio exhausted, a tracker may refuse downloads while letting seeding continue; qBittorrent only shows a misleading « timed out ». ArrMada reads the real reason (every 6 hours at most) and shows it in the health check (« Marge epuisee : telechargement bloque »). **Ratio protection** (automatic) then takes over: its downloads are **paused** (`tracker-bloque` tag), those that received nothing **handed back after 12 hours** to be searched elsewhere (one kept, as a witness); its **automatic searches are switched off** (« ArrMada ratio en pause » profile, manual search still possible) until **24 hours after the unblock**; and all its seeding continues without limit (rule 4). Nothing to repair: seeding restores the account, and the site says how much is missing.
+
+> ⚠️ **Never fake uploads.** Software that reports imaginary uploads (RatioMaster and the like) is banned everywhere, and detected: the tracker cross-checks what each one says it uploaded with what the others say they received. A ratio is earned by really seeding: that's all ArrMada does.
+
+#### Supported trackers
+
+At the top of the 🔁 Sharing and ratio section, a table shows for each tracker filled in the minimum seeding applied, the one the site requires, its minimum ratio and the **ratio of your torrents**; a warning shows if it drops below the site's minimum (the account may have extra credit, check on the site). The rules below come from the rules pages and community reviews (noted on 20/12/2026), rounded up; each site's rules prevail. The policy's minimum seeding (14 days at least) already covers them all.
+
+Table: Supported private trackers
+
+| Tracker | What for | To give | Site rules |
+|---|---|---|---|
+| 🇫🇷 C411 | French general | API key (*Intégrations API*) | 14 d (or ratio 1), ratio 0.8, Zen |
+| 🇫🇷 The Old School | French general, free | API key | 7 d * |
+| 🇫🇷 Generation-Free | French general, starting from scratch | API key | 3 d |
+| 🇫🇷 ABN (Abnormal) | HD/4K movies and shows, French and MULTi | API key | 5 d |
+| 🇫🇷 HD-Forever | HD and 4K only | API key | 7 d * |
+| 🇫🇷 YggReborn | YggTorrent's heir | passkey | 4 d, ratio 0.75 |
+| 🇩🇪 TorrentSyndikat, Das Unerwartete | German general | API key | 7 d * |
+| 🇪🇸 HD-Olimpo | HD movies and shows, in Castilian | API key | 5 d, bonus |
+| 🇪🇸 Torrenteros | Spanish general | API key | 7 d * |
+| 🇮🇹 ShareIsland | Italian general, the biggest | API key | 7 d, ratio 0.4, bonus, no cross-seeding |
+| 🇮🇹 ItaTorrents | Italian general | API key | 7 d * |
+| 🇧🇷 Amigos Share Club, CapybaraBR | Brazilian general | API key | 7 d * |
+| 🌍 TorrentLeech | general, very fast, little French | `username:password` | 10 d (or ratio 1), ratio 1 |
+| 🌍 FileList | Romanian general, huge | `username:passkey` | 3 d |
+| 🌍 IPTorrents | huge catalogue | browser cookie | 3 d |
+| 🌍 Blutopia | HD/4K movies and shows, very demanding | API key | 8 d, bonus |
+| 🌍 Aither | HD general | API key | 7 d *, bonus |
+| 🌍 BeyondHD | HD and 4K, remux | `API key:RSS key` | 6 d (or ratio 1), ratio 0.1, bonus |
+| 🌍 OnlyEncodes+ | light encodes (x265), small disks | API key | 7 d * |
+| 📚 MyAnonamouse | books and audiobooks, the best for Bindery | `mam_id` of an ASN-locked session | 4 d, ratio 1, bonus |
+| 🎵 Orpheus | FLAC music, the best for Lidarr | API key | 3 d |
+| 🎵 Redacted | music, the reference | API key | 3 d |
+| 🇷🇺 RuTracker | music and old movies, often no French | username and password | 7 d * |
+
+\* cautious rule, for lack of a published one.
+
+**How to get in.** Checked on 30 November 2026: **all are closed**, by invitation, except **RuTracker** (free account) and **MyAnonamouse**'s admission interview (in English, open to all; Orpheus has one too): the most accessible to start with. Occasional openings (TorrentLeech, Blutopia, Aither, OnlyEncodes+, The Old School during a recruitment…) are announced on their home page and on calendars like [TrackerSignup](https://trackersignup.org/). An invitation comes from a member who vouches for you: **never buy or trade one**, it's banned everywhere and often a scam. A refused tracker (wrong credentials, disabled account) is flagged at the end of the script and in the health check.
 
 > A site on the list is a trading post, not a permission: you remain responsible for what you download.
 
@@ -1692,6 +1183,21 @@ No hard cash? A star on [the project repository](https://github.com/d3fqon/ArrMa
 
 For the curious: the list of everything the script installs. Useless day to day, useful for in-depth troubleshooting.
 
+Table: Fallback address ports (`http://192.168.1.X:port`)
+
+| Port | Service | Port | Service |
+|---|---|---|---|
+| 8096 / 32400 | Jellyfin / Plex | 8109 | Lidarr |
+| 8102 | Navidrome | 8110 | Bindery |
+| 8103 | Calibre-Web | 8111 | Bazarr |
+| 8104 | Invidious | 8112 | Réglages |
+| 8105 | Seerr | 8113 | Appareils |
+| 8106 | MeTube | 8114 | Uptime Kuma |
+| 8107 | Radarr | 8115 | Portainer |
+| 8108 | Sonarr | 8116 | Pi-hole |
+| 8117 | Prowlarr | 8118 | Airsonic |
+| 8080 | qBittorrent | | |
+
 Table: Scheduled tasks installed by the script
 
 | Task | When | What it does |
@@ -1775,6 +1281,7 @@ This manual's technical terms, in everyday words.
 
 **A – C**
 
+- **Automatic / Expert mode**: the Settings page display (4.10), which hides or shows the advanced settings. Nothing to do with a setting's `auto` value, which means « depending on the machine ».
 - **API**: the door a program opens to other programs; that is how the services talk to each other.
 - **Apprise**: a multilingual postman: give it an address (`mailto://…`, `tgram://…`, `discord://…`), and it carries the message by e-mail, Telegram, Discord or a hundred other messaging services.
 - **\*Arr** (Radarr, Sonarr, Lidarr, Prowlarr, Bazarr): the deckhands in the shadows who search for, download, rename and file movies, shows, music and subtitles. Their « arr » name is the pirate's cry, hence the ship's name.
@@ -1806,6 +1313,7 @@ This manual's technical terms, in everyday words.
 
 - **LAN** (local network): the devices connected to the router, over Wi-Fi or cable. The opposite: the Internet, the open sea.
 - **E-reader**: an electronic-ink tablet made for reading books (Kobo, Kindle…).
+- **Light**: three meanings not to mix up. The **light version** (`LIGHT_MODE`, 4.7) removes apps on PCs with little memory; **light 720p** is the Mini tier's movie quality (4.5); **reduced quality** takes over near a full quota (« ArrMada Économe » profile, 4.5).
 - **`.local`**: the name a machine announces itself under on the home network (**mDNS**, or *Bonjour*; Avahi on the server). `jollyrogerNN.local` is the ship in person (home page, Livres folder, SSH): no setting, but only one name per machine.
 - **MAC address**: the network card's serial number, burnt in at the factory. The firewall uses it to recognise a device whose IP address changes.
 - **Merged hold** (*pool*): the server's disk and the **extra disks** (USB disks, a NAS folder), seen by the apps as one big folder thanks to **mergerfs** (4.11). Each file lives on a specific disk, without you having to know which.
@@ -1841,6 +1349,7 @@ This manual's technical terms, in everyday words.
 **T – V**
 
 - **Tailscale**: the captain's secret passage, a private, encrypted tunnel to maintain the server remotely, without opening anything on the Internet.
+- **Tier**: Mini, Économe, Normal, Généreux or Archive, chosen from the disk size. The same tier sets the storage policy (quality, clean-up, quotas, 4.5) and the private-tracker sharing policy (4.13).
 - **Timer**: an alarm clock that starts a task at a set time (clean-up, music discoveries…).
 - **Torrent**: a download in small pieces received from lots of people at once, and shared again in turn; the **tracker** puts them in touch.
 - **Traefik**: the harbour's switchman: every `*.jollyrogerNN.home` address arrives at it, and it sends each one to the right service.
