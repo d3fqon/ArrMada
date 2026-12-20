@@ -11,7 +11,7 @@
   <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i>
 </p>
 
-> 🧭 **Nouveau : Le Pont**, une interface unifiée par-dessus les applications (films, séries, musique et applis de la maison au même endroit, façon plateforme de streaming depuis la 1.3.1), installée par défaut depuis la 1.3.0. Les albums s'y écoutent et les livres s'y ouvrent sur place, et un bouton **Invité** sans mot de passe, sur la page de connexion, laisse les amis regarder, écouter et lire sans que rien ne soit retenu (`INVITE`, à la maison seulement). L'accueil classique reste à un clic, et le réglage `INTERFACE` le rend à tout le monde. Voir [`pont/README.md`](pont/README.md) et le chapitre 1.3 du manuel du capitaine.
+> 🧭 **Le Pont**, une interface unifiée par-dessus les applications (films, séries, musique et applis de la maison au même endroit, façon plateforme de streaming), installée par défaut. Les albums s'y écoutent et les livres s'y ouvrent sur place, et un bouton **Invité** sans mot de passe, sur la page de connexion, laisse les amis regarder, écouter et lire sans que rien ne soit retenu (`INVITE`, à la maison seulement). L'accueil classique reste à un clic, et le réglage `INTERFACE` le rend à tout le monde. Voir [`pont/README.md`](pont/README.md) et le chapitre 1.3 du manuel du capitaine.
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Télécharger la dernière version</b></a> ·
@@ -115,7 +115,7 @@ Le **Jolly Roger** est le pavillon des pirates, et le nom du navire du capitaine
 
 | | |
 |---|---|
-| 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet. Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire. ARM 64 bits (Raspberry Pi 5…) : non testé. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative |
+| 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés) et un SSD de 120 Go pour le système, relié à Internet. Pour les médias, 1 To ou plus est confortable ; un petit disque convient aussi (palier Mini, dès 120 Go environ). Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire. ARM 64 bits (Raspberry Pi 5…) : non testé. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative |
 | 🐧 Système | Testé sur **Debian 13**. Devrait aussi fonctionner sur une distribution proche, comme Ubuntu et ses dérivées, sans garantie |
 | 🏴‍☠️ VPN | Seulement pour les téléchargements. Sans VPN, le navire tourne en **mode libre de droits** : œuvres légales uniquement, rien à régler |
 

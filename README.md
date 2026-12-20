@@ -12,7 +12,7 @@
   <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
 
-> 🧭 **New: The Deck ("Le Pont" in French)**, a unified interface on top of the apps (movies, shows, music and the household apps in one place, streaming-platform style since 1.3.1), on by default since 1.3.0. Albums play and books open right there, and a password-free **guest** button on the sign-in page lets friends watch, listen and read without anything being kept (`INVITE`, home only). The classic home page is one click away, and the `INTERFACE` setting brings it back for everyone. See [`pont/README.md`](pont/README.md) (French) and chapter 1.3 of the captain's manual.
+> 🧭 **The Deck ("Le Pont" in French)**, a unified interface on top of the apps (movies, shows, music and the household apps in one place, streaming-platform style), on by default. Albums play and books open right there, and a password-free **guest** button on the sign-in page lets friends watch, listen and read without anything being kept (`INVITE`, home only). The classic home page is one click away, and the `INTERFACE` setting brings it back for everyone. See [`pont/README.md`](pont/README.md) (French) and chapter 1.3 of the captain's manual.
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
@@ -45,7 +45,7 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 **For the whole family**
 
 - 🎬 **Jellyfin**: movies and shows on the TV, PC, tablet or phone, everyone with their own profile;
-- 📡 **Live TV** in Jellyfin: the main free channels of the country over the Internet (or French DTT through a Freebox), with logos and programme guide;
+- 📡 **Live TV** in Jellyfin: the main free channels of the country over the Internet (or French free-to-air TV, « TNT », through a Freebox), with logos and programme guide;
 - 🍿 **Plex**, as an option: next to Jellyfin or instead of it, for those used to it;
 - 🙋 **Seerr**: ask for a movie, the ship fetches it, stores it and lets you know when it's ready;
 - 🎵 **Navidrome**: music and radio, with lyrics and covers;
@@ -116,7 +116,7 @@ The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. I
 
 | | |
 |---|---|
-| 💻 Hardware | A PC with 4 GB of memory (8 recommended), connected to the Internet. Tested on a 2017 PC; an older one should do too. 64-bit ARM (Raspberry Pi 5…): untested. Its only limit, converting movies for devices that can't play them directly, is optional |
+| 💻 Hardware | A PC with 4 GB of memory (8 recommended) and a 120 GB SSD for the system, connected to the Internet. For the media, 1 TB or more is comfortable; a small disk works too (Mini tier, from about 120 GB). Tested on a 2017 PC; an older one should do too. 64-bit ARM (Raspberry Pi 5…): untested. Its only limit, converting movies for devices that can't play them directly, is optional |
 | 🐧 System | Tested on **Debian 13**. Should also work on a close distribution such as Ubuntu and its derivatives, without guarantee |
 | 🏴‍☠️ VPN | Only for downloads. Without a VPN, the ship sails in **copyright-free mode**: legal works only, nothing to set up |
 
