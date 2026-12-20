@@ -4410,7 +4410,8 @@ class H(BaseHTTPRequestHandler):
                 d["miseajour"] = lire(os.path.join(REGL, "maj.json"), {})
                 d["entretien"] = lire(os.path.join(REGL, "entretien.json"), {})
                 d["menage"] = lire(os.path.join(REGL, "menage.json"), {})
-                d["orphelins"] = lire(os.path.join(REGL, "orphelins.json"), {})   # copies orphelines, fichiers illisibles
+                d["orphelins"] = lire(os.path.join(REGL, "orphelins.json"), {})
+                d["sites"] = lire(os.path.join(REGL, "sites.json"), {})   # sites de Prowlarr (langue, privé ou public)   # copies orphelines, fichiers illisibles
                 d["quotas"] = lire(os.path.join(REGL, "quotas.json"), {})
                 d["sauvegarde"] = lire(os.path.join(REGL, "sauvegarde.json"), {})
                 d["navire"] = lire(os.path.join(REGL, "navire.json"), {})
@@ -4989,7 +4990,7 @@ input.curseur[hidden]{display:none}
 .mode #mode-aide{color:var(--mut);font-size:13.5px;flex:1 1 280px}
 details.grp>summary .perso{font-size:12px;color:var(--mut);white-space:nowrap}
 .raz{border:0;background:none;color:var(--acc);cursor:pointer;font-size:12.5px;padding:0 0 0 6px;text-decoration:underline}
-.raz-grp{padding:8px 16px 12px;text-align:right}.raz-tout{margin:22px 0 8px;text-align:center}
+.raz-grp{padding:8px 16px 12px;text-align:right}.sites-pub{line-height:1.9}.sites-pub .inactif{opacity:.5}.raz-tout{margin:22px 0 8px;text-align:center}
 .err{grid-column:1/-1;color:var(--ko);font-size:12.5px}
 select,input[type=text],input[type=number],input[type=password]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
 input[type=number]{width:110px}
@@ -5214,6 +5215,19 @@ function controle(o, cur) {
 }
 
 const ouverts = new Set(["Quotas du disque", "Ménage du disque", "Partage et ratio"]);   // ouverts d'emblée (vues Disques, Trackers et ratio)
+// Sites publics en service dans Prowlarr, avec leur drapeau ; ceux d'une autre langue que celle des préréglages
+// (anglais à part, la base de tous) portent « surtout en … », comme les trackers privés.
+const LANGUES_SITES = {fr: ["🇫🇷", "français", "French"], de: ["🇩🇪", "allemand", "German"], es: ["🇪🇸", "espagnol", "Spanish"],
+  it: ["🇮🇹", "italien", "Italian"], "pt-BR": ["🇧🇷", "portugais du Brésil", "Brazilian Portuguese"], en: ["🇬🇧", "anglais", "English"]};
+function sitesPublics() {
+  const l = ((data.sites || {}).sites || []).filter(x => !x.prive), ici = valeur("LANGUE") || "fr";
+  if (!l.length) return el("div", {hidden: true});
+  l.sort((a, b) => (a.langue === "en") - (b.langue === "en") || a.langue.localeCompare(b.langue) || a.nom.localeCompare(b.nom));
+  return el("div", {class: "note sites-pub"}, el("b", {}, L(`Sites publics en service (${l.length}) : `, `Public sites in use (${l.length}): `)),
+    ...l.flatMap((x, i) => { const g = LANGUES_SITES[x.langue] || ["🏳️", x.langue, x.langue], autre = x.langue !== "en" && x.langue !== ici;
+      return [i ? ", " : "", el("span", {class: x.actif ? "" : "inactif", title: x.actif ? "" : L("en attente : injoignable pour l'instant", "waiting: unreachable for now")}, `${g[0]} ${x.nom}`),
+        ...(autre ? [" ", el("span", {class: "src langue-site", title: L(`Site fait pour le ${g[1]} : surtout des versions en ${g[1]}`, `Site made for ${g[2]}: mostly ${g[2]} versions`)}, L(`surtout en ${g[1]}`, `mostly ${g[2]}`))] : [])]; }));
+}
 function valeur(cle) {
   if (cle in modifs) return modifs[cle];
   const c = data.valeurs[cle] || {};
@@ -5253,12 +5267,13 @@ function rendre(tout = true) {
           el("span", {class: "perso", hidden: true}), el("span", {class: "nav", hidden: true}), el("span", {class: "nmod", hidden: true})));
       if (grp.note) box.append(el("div", {class: "note"}, grp.note));
       if (grp.groupe === "NAS") box.append(el("div", {class: "nas-outils", id: "nas-outils"}));
+      if (grp.groupe === "Sites de recherche") box.append(sitesPublics());
       box.append(el("div", {class: "opt tete"}, el("div", {class: "auto", hidden: true})));
       for (const o of grp.options) {
         const cur = data.valeurs[o.cle] || {v: "", source: "script"};
         const row = el("div", {class: "opt", "data-cle": o.cle});
         const lab = el("div", {class: "lab"}, o.label);
-        const drap = {"🇫🇷": ["fr", "français", "French"], "🇩🇪": ["de", "allemand", "German"], "🇪🇸": ["es", "espagnol", "Spanish"], "🇮🇹": ["it", "italien", "Italian"], "🇧🇷": ["pt-BR", "portugais du Brésil", "Brazilian Portuguese"]}[[...o.label].slice(0, 2).join("")];
+        const drap = Object.entries(LANGUES_SITES).filter(([k]) => k !== "en").map(([k, g]) => [k, g[1], g[2], g[0]]).find(g => o.label.startsWith(g[3]));
         if (o.type === "secret" && drap && drap[0] !== valeur("LANGUE"))
           lab.append(el("span", {class: "src langue-site", title: L(`Tracker fait pour le ${drap[1]} : surtout des versions en ${drap[1]}`, `Tracker made for ${drap[2]}: mostly ${drap[2]} versions`)}, L(`surtout en ${drap[1]}`, `mostly ${drap[2]}`)));
         if (o.expert) lab.append(el("span", {class: "src av", title: t("Réglage avancé : masqué en mode Automatique")}, t("avancé")));
@@ -14493,7 +14508,8 @@ cat > "${BASE_DIR}/scripts/prowlarr-filtre.jq" <<'JQ'
 JQ
 # Langue des sites retenus : la langue des préréglages et l'anglais (beaucoup de versions doublées sur les sites
 # anglais aussi, en MULTi), ou anglais seul (LANGUE=en) ; les six langues d'ArrMada avec SITES_AUTRES_LANGUES=true
-sed -i "s/__LANGUES__/$(if [[ "$SITES_AUTRES_LANGUES" == true ]]; then echo "en|fr|de|es|it|pt"; elif [[ "$LANGUE" == en ]]; then echo en; else echo "en|${L_ISO2}"; fi)/" "${BASE_DIR}/scripts/prowlarr-filtre.jq"
+SITES_LANGUES=$(if [[ "$SITES_AUTRES_LANGUES" == true ]]; then echo "en|fr|de|es|it|pt"; elif [[ "$LANGUE" == en ]]; then echo en; else echo "en|${L_ISO2}"; fi)
+sed -i "s/__LANGUES__/${SITES_LANGUES}/" "${BASE_DIR}/scripts/prowlarr-filtre.jq"
 cat > "${BASE_DIR}/scripts/prowlarr-entretien.sh" <<'PROWLARRSCRIPT'
 #!/usr/bin/env bash
 # Généré par __SCRIPT__ : entretien hebdomadaire de la liste d'indexeurs Prowlarr. Lancé par prowlarr-entretien.timer ;
@@ -14502,6 +14518,7 @@ set -uo pipefail
 MAX_JOURS=__MAXJ__
 FILTRE="__BASE__/scripts/prowlarr-filtre.jq"
 PROTEGES="__VOULUS__"   # sites voulus (PROWLARR_SITES_VOULUS, C411, RuTracker) : jamais retirés
+LANGUES="__LANGUES__"   # langues des sites publics retenus (SITES_AUTRES_LANGUES) : les autres sont retirés
 K=$(awk -F= '$1=="PROWLARR_API_KEY"{print $2}' "__ENV__" 2>/dev/null)
 P="http://127.0.0.1:9696/api/v1"
 log() { echo "[prowlarr-entretien] $*"; }
@@ -14521,6 +14538,13 @@ while IFS=$'\t' read -r id dn name; do
   curl -sf -m 30 -X DELETE -H "X-Api-Key: ${K}" "${P}/indexer/${id}" >/dev/null \
     && { removed=$((removed+1)); log "retiré : ${name} (plus dans le catalogue de Prowlarr)"; existing=$(grep -vxF -- "$name" <<<"$existing"); }
 done < <(api indexer | jq -r '.[]? | "\(.id)\t\(.definitionName // "")\t\(.name)"' 2>/dev/null)
+# 0 bis. Sites publics d'une langue qui n'est plus retenue (interrupteur « autres langues » coupé) : retirés
+while IFS=$'\t' read -r id name; do
+  [[ -n "$id" ]] || continue
+  tr ',' '\n' <<<"$PROTEGES" | grep -qxF -- "$name" && continue
+  curl -sf -m 30 -X DELETE -H "X-Api-Key: ${K}" "${P}/indexer/${id}" >/dev/null \
+    && { removed=$((removed+1)); log "retiré : ${name} (langue plus retenue)"; existing=$(grep -vxF -- "$name" <<<"$existing"); }
+done < <(api indexer | jq -r --arg l "^(${LANGUES})" '.[]? | select(.privacy == "public" and ((.language // "") | test($l) | not)) | "\(.id)\t\(.name)"' 2>/dev/null)
 while IFS=$'\t' read -r id since; do
   [[ -n "$id" && -n "$since" ]] || continue
   (( $(date -u -d "$since" +%s 2>/dev/null || echo "$limite") < limite )) || continue
@@ -14553,6 +14577,9 @@ done < <(jq -c -f "$FILTRE" <<<"$schema")
 curl -sf -m 30 -X POST -H "X-Api-Key: ${K}" -H "Content-Type: application/json" -d '{"name":"ApplicationIndexerSync"}' "${P}/command" >/dev/null \
   || log "envoi de la liste aux applications non déclenché (fait de toute façon par Prowlarr toutes les 6 h)."
 total=$(api indexer | jq 'length' 2>/dev/null)
+# Liste pour la page Réglages (rubrique Sites de recherche) : nom, langue, privé ou public
+api indexer | jq -c "$(cat "__BASE__/scripts/prowlarr-sites.jq")" > "__BASE__/reglages/sites.json.tmp" 2>/dev/null \
+  && chmod 644 "__BASE__/reglages/sites.json.tmp" && mv -f "__BASE__/reglages/sites.json.tmp" "__BASE__/reglages/sites.json"
 log "Terminé : ${total:-?} site(s) actif(s) ; ${added} ajouté(s), ${removed} retiré(s), ${dead} site(s) du catalogue injoignable(s) ignoré(s)."
 PROWLARRSCRIPT
 _proteges="${PROWLARR_SITES_VOULUS}"
@@ -14560,9 +14587,10 @@ _proteges="${PROWLARR_SITES_VOULUS}"
 [[ -n "$RUTRACKER_USER" ]] && _proteges+=",RuTracker.org"
 while IFS='|' read -r _n _v _; do [[ -n "$_n" && -n "${!_v-}" ]] && _proteges+=",${_n}"; done <<<"$TRACKERS_PRIVES"
 _proteges=$(tr -cd 'A-Za-z0-9 ._(),-' <<<"$_proteges")   # mêmes caractères que le réglage : sans risque pour sed
-sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__MAXJ__|${PROWLARR_MAX_JOURS_ECHEC}|; s|__BASE__|${BASE_DIR}|; s|__ENV__|${ENV_FILE}|g; s|__VOULUS__|${_proteges}|" "${BASE_DIR}/scripts/prowlarr-entretien.sh"
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__MAXJ__|${PROWLARR_MAX_JOURS_ECHEC}|; s|__BASE__|${BASE_DIR}|; s|__ENV__|${ENV_FILE}|g; s|__VOULUS__|${_proteges}|; s/__LANGUES__/${SITES_LANGUES}/" "${BASE_DIR}/scripts/prowlarr-entretien.sh"
+echo '{date: (now | floor), sites: [.[]? | {nom: .name, langue: ((.language // "") | if startswith("pt") then "pt-BR" else .[0:2] end), prive: (.privacy != "public"), actif: .enable}]}' > "${BASE_DIR}/scripts/prowlarr-sites.jq"
 chmod +x "${BASE_DIR}/scripts/prowlarr-entretien.sh"
-chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/prowlarr-entretien.sh" "${BASE_DIR}/scripts/prowlarr-filtre.jq"
+chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/prowlarr-entretien.sh" "${BASE_DIR}/scripts/prowlarr-filtre.jq" "${BASE_DIR}/scripts/prowlarr-sites.jq"
 cat > "${USER_SYSTEMD_DIR}/prowlarr-entretien.service" <<EOF
 [Unit]
 Description=${DISPLAY_NAME} : entretien hebdomadaire des indexeurs Prowlarr
@@ -18183,6 +18211,14 @@ prowlarr_add_public_indexers() {
     curl -sf -m 30 -X DELETE -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer/${_id}" >/dev/null \
       && log "Prowlarr : « ${_nom} » retiré (le site n'est plus dans le catalogue de Prowlarr)."
   done < <(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -r '.[]? | "\(.id)\t\(.definitionName // "")\t\(.name)"' 2>/dev/null)
+  # Sites publics d'une langue plus retenue (interrupteur « Sites publics dans les autres langues aussi » coupé) : retirés
+  while IFS=$'\t' read -r _id _nom; do
+    [[ -n "$_id" ]] || continue
+    tr ',' '\n' <<<"${_proteges:-}" | grep -qxF -- "$_nom" && continue
+    curl -sf -m 30 -X DELETE -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer/${_id}" >/dev/null \
+      && log "Prowlarr : « ${_nom} » retiré (langue plus retenue)."
+  done < <(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null \
+    | jq -r --arg l "^(${SITES_LANGUES})" '.[]? | select(.privacy == "public" and ((.language // "") | test($l) | not)) | "\(.id)\t\(.name)"' 2>/dev/null)
   existing_idx=$(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -r '.[]?.name' 2>/dev/null) || existing_idx=""
   local tag; tag=$(prowlarr_flaresolverr) || tag=""
   [[ "$tag" =~ ^[0-9]+$ ]] || tag=""
@@ -18211,6 +18247,8 @@ prowlarr_add_public_indexers() {
   curl -sf -X POST -H "X-Api-Key: ${PROWLARR_API_KEY}" -H "Content-Type: application/json" \
     -d '{"name":"ApplicationIndexerSync"}' "${P}/command" >/dev/null \
     || warn "Prowlarr: échec du déclenchement du sync vers les apps."
+  curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -c -f "${BASE_DIR}/scripts/prowlarr-sites.jq" > "${BASE_DIR}/reglages/sites.json.tmp" 2>/dev/null \
+    && chmod 644 "${BASE_DIR}/reglages/sites.json.tmp" && mv -f "${BASE_DIR}/reglages/sites.json.tmp" "${BASE_DIR}/reglages/sites.json" || true
   return 0
 }
 
