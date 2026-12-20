@@ -332,6 +332,7 @@ Las palabras un poco técnicas de este manual, en lenguaje de todos los días.
 - **`.local`**: la terminación de las direcciones para el nombre de un aparato que se anuncia solo en la red de casa (mDNS, también llamado Bonjour). `jollyrogerNN.local` es el barco en persona: la página de inicio, la carpeta Livres, SSH. Sin ningún ajuste, pero un solo nombre por aparato.
 - **Lector**: una tableta de tinta electrónica hecha para leer libros (Kobo, Kindle…).
 - **Metadatos**: todo lo que describe una obra sin formar parte de ella: título, año, cartel, sinopsis, portada del álbum, nombre del autor.
+- **NAS**: una caja de discos conectada a la red que guarda archivos para toda la casa. El servidor puede guardar o leer allí películas, música y libros.
 - **OPDS**: un catálogo de libros que los lectores y las aplicaciones de lectura saben recorrer, para bajar un libro directamente de la biblioteca del servidor.
 - **Router**: la caja de tu proveedor de Internet. Conecta la casa a Internet y reparte las direcciones IP.
 - **SDH**: subtítulos «para personas sordas»: los diálogos, pero también los ruidos, la música y quién habla («[portazo]»).
@@ -342,4 +343,5 @@ Las palabras un poco técnicas de este manual, en lenguaje de todos los días.
 - **Subtítulos**: el texto de los diálogos abajo de la imagen. Bazarr los busca solo, en español.
 - **Torrent**: una forma de descargar un archivo tomando trocitos de mucha gente a la vez, y compartiendo lo que ya se ha recibido.
 - **Transcodificación**: convertir un vídeo, sobre la marcha, a un formato o calidad que la pantalla pueda reproducir. Exigente en cálculo: se encarga la tarjeta gráfica del servidor.
+- **Uptime Kuma, Portainer**: dos herramientas del capitán; una comprueba que cada servicio responde, la otra gestiona los contenedores. La tripulación puede ignorarlas sin remordimientos.
 - **VPN**: un túnel seguro hacia un servidor al otro lado del mundo. Las descargas por torrent pasan por él: vistas desde fuera, no vienen de ti.

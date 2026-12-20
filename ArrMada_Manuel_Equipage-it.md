@@ -331,6 +331,7 @@ Le parole un po' tecniche di questo manuale, in lingua di tutti i giorni.
 - **Indirizzo IP**: il «numero civico» di un dispositivo sulla rete, es. `192.168.1.10`. Ogni dispositivo di casa ha il suo, dato dal router.
 - **`.local`**: la desinenza degli indirizzi per il nome di un dispositivo che si annuncia da solo sulla rete di casa (mDNS, detto anche Bonjour). `jollyrogerNN.local` è la nave in persona: la pagina iniziale, la cartella Livres, SSH. Nessuna regolazione, ma un solo nome per dispositivo.
 - **Metadati**: tutto ciò che descrive un'opera senza farne parte: titolo, anno, locandina, trama, copertina dell'album, nome dell'autore.
+- **NAS**: un box di dischi collegato alla rete che conserva i file per tutta la casa. Il server può salvarvi o leggervi film, musica e libri.
 - **OPDS**: un catalogo di libri che e-reader e app di lettura sanno sfogliare, per scaricare un libro direttamente dalla biblioteca del server.
 - **Router**: il modem del tuo operatore. Collega la casa a Internet e distribuisce gli indirizzi IP.
 - **Schermata**: molte immagini di questo manuale vengono da un server francese: da te, le parole sono in italiano.
@@ -342,4 +343,5 @@ Le parole un po' tecniche di questo manuale, in lingua di tutti i giorni.
 - **Streaming**: un video o una musica inviati un po' alla volta mentre li guardi, senza aspettare che tutto sia scaricato.
 - **Torrent**: un modo di scaricare un file prendendo pezzetti da tante persone insieme, e ridistribuendo ciò che si è già ricevuto.
 - **Transcodifica**: convertire un video, al volo, in un formato o una qualità che lo schermo sa riprodurre. Impegnativa per il calcolo: se ne occupa la scheda grafica del server.
+- **Uptime Kuma, Portainer**: due strumenti del capitano; uno controlla che ogni servizio risponda, l'altro gestisce i container. L'equipaggio può ignorarli senza rimorsi.
 - **VPN**: un tunnel sicuro verso un server dall'altra parte del mondo. I download torrent ci passano dentro: visti da fuori, non vengono da te.

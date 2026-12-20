@@ -332,6 +332,7 @@ Die etwas technischen Wörter dieses Handbuchs, in Alltagssprache.
 - **Kapitän**: in diesem Handbuch die Person, die den Server installiert und pflegt. Die **Crew**, das ist der Rest der Familie.
 - **`.local`**: die Adressendung für den Namen eines Geräts, das sich selbst im Heimnetz anmeldet (mDNS, auch Bonjour genannt). `jollyrogerNN.local` ist das Schiff persönlich: die Startseite, der Ordner Livres, SSH. Keine Einstellung nötig, aber nur ein Name pro Gerät.
 - **Metadaten**: alles, was ein Werk beschreibt, ohne dazuzugehören: Titel, Jahr, Plakat, Inhaltsangabe, Albumcover, Name des Autors.
+- **NAS**: ein Festplattenkästchen im Netzwerk, das Dateien für den ganzen Haushalt aufbewahrt. Der Server kann dort Filme, Musik und Bücher ablegen oder lesen.
 - **OPDS**: ein Bücherkatalog, den E-Reader und Lese-Apps durchsuchen können, um ein Buch direkt aus der Bibliothek des Servers zu laden.
 - **Router**: das Kästchen Ihres Internetanbieters (FRITZ!Box, Speedport…). Es verbindet das Haus mit dem Internet und verteilt die IP-Adressen.
 - **SDH**: Untertitel „für Gehörlose und Schwerhörige“: die Dialoge, aber auch Geräusche, Musik und wer spricht („[Tür knallt]“).
@@ -341,5 +342,6 @@ Die etwas technischen Wörter dieses Handbuchs, in Alltagssprache.
 - **Stream**: ein Video oder eine Musik, die nach und nach geschickt wird, während man sie ansieht, ohne zu warten, bis alles heruntergeladen ist.
 - **Torrent**: eine Art, eine Datei herunterzuladen, indem man kleine Stücke bei vielen Leuten gleichzeitig holt und selbst weitergibt, was man schon bekommen hat.
 - **Transkodierung**: das Umwandeln eines Videos, im Flug, in ein Format oder eine Qualität, die der Bildschirm abspielen kann. Rechenhungrig: Die Grafikkarte des Servers übernimmt das.
+- **Uptime Kuma, Portainer**: zwei Werkzeuge des Kapitäns; das eine prüft, ob jeder Dienst antwortet, das andere verwaltet die Container. Die Crew darf sie getrost ignorieren.
 - **Untertitel**: der Text der Dialoge unten im Bild. Bazarr sucht sie von selbst, auf Deutsch.
 - **VPN**: ein gesicherter Tunnel zu einem Server am anderen Ende der Welt. Die Torrent-Downloads gehen dort hindurch: Von außen gesehen kommen sie nicht von Ihnen.
