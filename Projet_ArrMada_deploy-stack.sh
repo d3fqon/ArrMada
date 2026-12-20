@@ -22572,6 +22572,12 @@ if [[ "$PONT_ACTIF" == true ]]; then
   unset _seerr_cle _pont_classique _pont_ndp _pont_svc _pont_tor_url _pont_mode _pont_lang _pont_soutien _pont_admin _pont_manuels _pont_inv _g _n _s _u _m _l _x _f
 fi
 
+# Commandes du capitaine en bash : PATH complet en tête. Tapées après un « su » sans tiret (Debian : PATH sans
+# /usr/sbin), elles ne trouvaient pas runuser : le bilan annonçait alors toutes les applis à l'arrêt et le VPN coupé.
+for _f in /usr/local/sbin/*; do
+  [[ -f "$_f" && ! -L "$_f" ]] && head -1 "$_f" | grep -q '^#!.*bash' && ! grep -q '^PATH=/usr/local/sbin:' "$_f" \
+    && sed -i '1a PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' "$_f"
+done
 # Premier bilan de santé avec la stack en marche (carte « Santé du navire » de la page Réglages)
 systemctl start --no-block arrmada-bilan.service 2>/dev/null || true
 
