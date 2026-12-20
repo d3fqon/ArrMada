@@ -162,7 +162,7 @@ Table: The `INTERFACE` setting (Family section)
 - **Not in the light version** (it needs Authentik). The `pont/` folder must sit next to the script.
 - **Other torrent client**: the Deck can read a Transmission or Deluge installed separately (`PONT_TORRENT_KIND`, `PONT_TORRENT_URL`, Expert mode).
 
-**The Guest, for friends passing by.** `INVITE` setting (Family section, on by default): a **🧭 Enter as guest** button on the login page opens the Deck without a password, to watch, listen to and read what is already aboard, nothing more: no requests, no server tracking, no settings, and nothing is remembered. Closed on the server side, not just hidden: the Guest has no Authentik account, and the Deck only answers playback on its route; no other app has such a route. Through the fallback address: `http://server-IP:8120/invite`. What it sees goes through an « Invité » Jellyfin account: to hide movies from the children's friends, give it parental controls. `INVITE=false` removes the button and the route.
+**The Guest, for friends passing by.** `INVITE` setting (Family section, on by default): a **🧭 Enter as guest** button on the login page opens the Deck without a password, to watch, listen to and read what is already aboard, nothing more: no requests, no server tracking, no settings, and nothing is remembered. Closed on the server side, not just hidden: the Guest has no Authentik account, and the Deck only answers playback on its route; no other app has such a route (only the Invidious card is shown to it, since Invidious opens without login from home). Through the fallback address: `http://server-IP:8120/invite`. What it sees goes through an « Invité » Jellyfin account: to hide movies from the children's friends, give it parental controls. `INVITE=false` removes the button and the route.
 
 **The login page changes outfit.** `THEME_CONNEXION` (Family section): ten themes, from *Navire* (the original treasure map) to *OLED* (deep black), two of them animated: *Aurore* (northern lights behind a frosted-glass card) and *Matrix* (green letters raining down). Animations stop on a device set to reduce motion. A stylesheet set by hand in Authentik keeps priority.
 
@@ -444,7 +444,7 @@ Table: Quality settings (*Films et séries* section)
 
 ### 4.4 Automatic movies and shows
 
-**Hit movies** (TMDb's « popular » list, well rated and heavily voted) arrive on their own as soon as they're out on VOD or Blu-ray (`BLOCKBUSTERS_ENABLED`). Minimum votes and rating follow the disk size (4.5): 8,000 votes and 7.3/10 on the smallest, 1,000 and 5.5 on the largest, plus the « IMDb Popular » list from 3.5 TB. When space runs short (clean-up threshold reached, or movies at their quota), the list pauses, and resumes on its own when space returns. A movie deleted by the clean-up never comes back.
+**Hit movies** (TMDb's « popular » list, well rated and heavily voted) arrive on their own as soon as they're out on VOD or Blu-ray (`BLOCKBUSTERS_ENABLED`). Minimum votes and rating follow the disk size (4.5): 8,000 votes and 7.3/10 on the smallest, 1,000 and 5.5 on the largest, plus the « IMDb Popular » list from the Généreux tier (4 TB). When space runs short (clean-up threshold reached, or movies at their quota), the list pauses, and resumes on its own when space returns. A movie deleted by the clean-up never comes back.
 
 **Hit shows** are **prepared but not enabled** (`SERIES_POPULAIRES`): a show quickly weighs 10 to 40 GB. Ticked, they make the ship look every morning for **new** shows (under 3 years) that are widely watched and well rated (rating 7.5, popularity 90), two a week at most, **first season only**: if the family gets hooked, they request the rest in Seerr.
 
@@ -462,13 +462,13 @@ Table: Tiers by disk size
 
 | Tier | Disks | Quality | Hit movies (votes, rating) | Clean-up (threshold, intensity) |
 |---|---|---|---|---|
-| Mini | under 500 GB | light 720p (~1.4 GB per movie), DVD as a fallback | 8,000 votes, 7.3/10 | 80%, firm |
-| Économe (thrifty) | 500 GB to 2 TB | 720p | 5,000 votes, 7/10 | 85%, firm |
+| Mini | under 450 GB | light 720p (~1.4 GB per movie), DVD as a fallback | 8,000 votes, 7.3/10 | 80%, firm |
+| Économe (thrifty) | 450 GB to 2 TB | 720p | 5,000 votes, 7/10 | 85%, firm |
 | Normal | 2 to 4 TB | up to 1080p | 3,000 votes, 6.5/10 | 85%, normal |
 | Généreux (generous) | 4 to 8 TB | up to 1080p | 2,000 votes, 6/10, + IMDb Popular | 88%, gentle |
 | Archive | 8 TB and more | up to 1080p | 1,000 votes, 5.5/10, + IMDb Popular | 90%, gentle |
 
-« Shop » sizes: a disk sold as 4 TB (~3.9 TB once formatted) does count as 4 TB. **Mini** is meant for old laptops and small SSDs (120 to 500 GB), where a single movie quickly weighs 2% of the disk: wider margin, free catalogue capped at 10% of the disk, and neither big files nor mush: **light 720p** (HDLight or x265, HD in the space of a DVD), DVD quality only as a fallback, and followed artists' music in MP3 320 (three times smaller than FLAC, no difference on laptop speakers). A ship that fits in a backpack, but a ship all the same.
+« Shop » sizes: a disk sold as 4 TB (~3.9 TB once formatted) does count as 4 TB. **Mini** is meant for old laptops and small SSDs (120 to 450 GB), where a single movie quickly weighs 2% of the disk: wider margin, free catalogue capped at 10% of the disk, and neither big files nor mush: **light 720p** (HDLight or x265, HD in the space of a DVD), DVD quality only as a fallback, and followed artists' music in MP3 320 (three times smaller than FLAC, no difference on laptop speakers). A ship that fits in a backpack, but a ship all the same.
 
 #### The clean-up
 
@@ -496,7 +496,7 @@ Each clean-up (space, never watched, turkeys) has its switch, **🧹 Disk clean-
 
 #### Quotas: a share of the disk per kind
 
-Each kind of media has **its quota**, set by a **slider** (**🥧 Disk quotas** section). The four sliders are **linked** (raising one takes space from the others), with the equivalent in GB and an **estimate of what fits** at the current quality (« ≈ 169 GB · ~120 movies »). **↺ Recommended values** restores the tier's. By default, as % of the disk: movies 35%, shows 35% (a complete show quickly weighs 40 to 60 GB), music 13%, books 2%. The total is 85%, the clean-up threshold; the rest is margin. On a small disk, music and books keep a minimum (up to 20% and 4% of the disk); on a very large one, they're capped (1.5 TB and 150 GB). Advanced setting: quotas in GB, each on its own.
+Each kind of media has **its quota**, set by a **slider** (**🥧 Disk quotas** section). The four sliders are **linked** (raising one takes space from the others), with the equivalent in GB and an **estimate of what fits** at the current quality (« ≈ 169 GB · ~120 movies »). **↺ Recommended values** restores the tier's. At the Normal tier, as % of the disk: movies 35%, shows 35% (a complete show quickly weighs 40 to 60 GB), music 13%, books 2%. The total always equals the tier's **clean-up threshold** (here 85%): on another tier, movies and shows share what's left; above the threshold is the margin. On a small disk, music and books keep a minimum (up to 20% and 4% of the disk); on a very large one, they're capped (1.5 TB and 150 GB). Advanced setting: quotas in GB, each on its own.
 
 Quotas are **soft**: nothing is blocked while the disk has room. They come into play at two moments:
 
@@ -753,8 +753,8 @@ Table: Sharing policy tiers
 
 | Tier | Disks | Minimum seeding | Target ratio | At most | Archive reserve | Free torrents |
 |---|---|---|---|---|---|---|
-| Mini | under 500 GB | 14 days | 1 | 21 days | none | 5% of the disks (5 GB at least), 2 a day, 4 GB each |
-| Économe | 500 GB to 2 TB | 14 days | 2 | 30 days | none | 2% (20 GB at least), 3 a day, 10 GB each |
+| Mini | under 450 GB | 14 days | 1 | 21 days | none | 5% of the disks (5 GB at least), 2 a day, 4 GB each |
+| Économe | 450 GB to 2 TB | 14 days | 2 | 30 days | none | 2% (20 GB at least), 3 a day, 10 GB each |
 | Normal | 2 to 4 TB | 14 days | 2 | forever | 5% of the disks | 3%, 4 a day, 15 GB each |
 | Généreux | 4 to 8 TB | 21 days | 3 | forever | 10% of the disks | 4%, 6 a day, 30 GB each |
 | Archive | 8 TB and more | 30 days | 5 | forever | 15% of the disks | 5%, 10 a day, 60 GB each |
@@ -1196,7 +1196,7 @@ Table: Fallback address ports (`http://192.168.1.X:port`)
 | 8107 | Radarr | 8115 | Portainer |
 | 8108 | Sonarr | 8116 | Pi-hole |
 | 8117 | Prowlarr | 8118 | Airsonic |
-| 8080 | qBittorrent | | |
+| 8080 | qBittorrent | 8120 | The Deck |
 
 Table: Scheduled tasks installed by the script
 
@@ -1214,6 +1214,9 @@ Table: Scheduled tasks installed by the script
 | `debit-auto` | every 10 min | Share of the line left to torrents; number of downloads at once (4.6) |
 | `cleanup-by-space` | every 2 h | Disk clean-up (4.5) |
 | `series-menage` | every 2 h | Clean-up of automatic shows (4.4) |
+| `catalogue-libre` | every night, 2:40 am | Free works: movies, music, books (4.7) |
+| `series-populaires` | every morning, 5:40 am | Hit shows of the moment, if enabled (4.4) |
+| `series-vo` | every morning, 6:20 am | Shows with no French version switched to subtitled original (4.3) |
 | `films-rangement` | every 15 min | Movies filed by genre, under their French title (4.7) |
 | `arrmada-stockage-migration` (root) | on demand | Everything on the NAS: moving the server's media to the NAS (4.11) |
 | `livres-rangement` | every 30 min | Book genres in French; Bibliothèque folder by genre then author (crew manual, 7) |
@@ -1221,10 +1224,10 @@ Table: Scheduled tasks installed by the script
 | `partage-ratio` | every 15 min | Minimum seeding and target ratio on private trackers; pauses autobrr when space runs short (4.13) |
 | `decouvertes-musique` | every day, 6:40 am | Music discoveries (crew manual, 6) |
 | `disque-sante` (root) | every day, 7 am | Disk health (5.5) |
-| `disque-sante test` (root) | Sunday, 3:30 am | Short disk test; long test on the first Sunday of the month (5.5) |
+| `disque-test` (root) | Sunday, 3:30 am | Short disk test; long test on the first Sunday of the month (5.5) |
 | `stack-update` | Sunday, 4 am | Service updates, checked, with rollback (5.2) |
 | `arrmada-sauvegarde` (root) | every night, 2:30 am | Backup of the configuration (5.3) |
-| `arrmada-navire-verifier` (root) | every morning, around 7 am | New version of ArrMada? Nothing is installed without your go-ahead (5.2) |
+| `arrmada-navire-verifier` (root) | every morning, between 6:40 and 7:40 am | New version of ArrMada? Nothing is installed without your go-ahead (5.2) |
 | `arrmada-redemarrage-nuit` (root) | every night, 3:15 am | Restarts the server, only if a system fix requires it (5.2) |
 | `arrmada-bilan` (root) | every day, 7 am, and at start-up | Health check for the Ship's health card (5.5) |
 | `debit-auto-mesure` | Monday, 3:40 am | Measures the line's speed |
@@ -1253,7 +1256,7 @@ Table: Commands and files installed by the script
 
 ## B. End-to-end tests
 
-Each test sends a **real free work** through the whole chain and checks that it comes out with its metadata. Nothing is simulated: an unreachable source gives a « skipped » test. The works are then deleted, except those already in the library.
+Each test sends a **real free work** through the whole chain and checks that it comes out with its metadata. Nothing is simulated: an unreachable source fails the test (« test sauté » in the log, counted as a failure). The works are then deleted, except those already in the library.
 
 Table: End-to-end tests and free works used
 
