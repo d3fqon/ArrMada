@@ -14226,8 +14226,10 @@ def copies(e, bilan):
                 if fq:
                     try: api(fq[0], f"/queue/{fq[1]}?removeFromClient=false&blocklist=false", methode="DELETE")
                     except Exception: pass
-            elif os.path.isdir(p): shutil.rmtree(p)
-            else: os.remove(p)
+            else:
+                try: shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+                except PermissionError:   # écrit par un conteneur (son utilisateur à lui) : effacé depuis son espace
+                    if subprocess.run(["podman", "unshare", "rm", "-rf", "--", p], capture_output=True).returncode or os.path.lexists(p): raise
             libere += o; tent.pop(cle, None)
             log(f"retiré (copie hors bibliothèque, {o / 1e9:.1f} Go) : {nom}")
         except (OSError, Exception) as x:
@@ -15367,7 +15369,11 @@ def main():
         print(f"place : films {taille(FILMS) / 1e9:.1f} Go, musique {taille(MUSIQUE) / 1e9:.1f} Go (limite {GO_MAX:.0f} Go, disque < {SEUIL} %)")
         return
     if action == "retirer":   # « retirer [films] [musique] [livres] » : ces sortes (toutes, sans précision)
-        retirer(e, set(sys.argv[2:]) & set(SORTES) or set(SORTES)); return
+        voulu = set(sys.argv[2:]) & set(SORTES) or set(SORTES)
+        reste = {k for k in voulu if present(e, k)}
+        if reste: retirer(e, reste)
+        else: log("Catalogue libre : rien à retirer.")
+        return
     # Sortes décochées (CATALOGUE_FILMS, _MUSIQUE, _LIVRES) : ce qui en reste est retiré, rien n'en est ajouté
     off = {k for k in SORTES if k not in TYPES and present(e, k)}
     if off: retirer(e, off)
