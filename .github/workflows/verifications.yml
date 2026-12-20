@@ -28,6 +28,8 @@ jobs:
             awk -v m="$m" '$0 == m {f = 0} f; index($0, "<<'"'"'" m "'"'"'") {f = 1}' Projet_ArrMada_deploy-stack.sh \
               | python3 -c 'import json, sys; json.load(sys.stdin)' && echo "$m : valide"
           done
+      - name: Cohérence (clés FR/EN, motifs des textes, variables du compose)
+        run: python3 -I .github/verif_coherence.py
       - name: Scripts Proxmox
         run: |
           for f in proxmox/*.sh; do bash -n "$f" && shellcheck -S warning "$f"; done
