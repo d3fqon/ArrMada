@@ -604,7 +604,7 @@ appareils bloquer   192.168.1.60
 
 ### 4.3 Qualité et langue des téléchargements
 
-**Films et séries** : en **français**, dans une qualité qui suit la **taille du disque** (politique de stockage, 4.5) : qualité DVD sous 500 Go, 720p sous 2 To, jusqu'en 1080p au-delà. Sur un petit disque, des fichiers plus légers gardent **beaucoup plus de films** ; sur un grand, l'image est plus belle. Jamais de 4K ni de version filmée au cinéma. Page Réglages, rubrique *Films et séries*.
+**Films et séries** : en **français**, dans une qualité qui suit la **taille du disque** (politique de stockage, 4.5) : 720p léger sous 500 Go, 720p sous 2 To, jusqu'en 1080p au-delà. Sur un petit disque, des fichiers plus légers gardent **beaucoup plus de films** ; sur un grand, l'image est plus belle. Jamais de 4K ni de version filmée au cinéma. Page Réglages, rubrique *Films et séries*.
 
 **Mieux vaut un gros fichier que pas de film du tout** : quand aucune version n'existe dans la qualité choisie (fréquent pour les documentaires et les films d'auteur), le 1080p est pris en **dernier recours**. Si la qualité choisie sort plus tard, le fichier est remplacé une fois par cette version plus légère : le disque récupère sa place, et personne n'a attendu pour voir le film. Les 1080p sont classés tout en bas du profil « ArrMada VF », sous les 720p.
 
@@ -612,7 +612,7 @@ Tableau : Réglages de qualité et de langue des téléchargements
 
 | Variable | Défaut | Effet |
 |---|---|---|
-| `QUALITY_ALLOW_1080P` | `auto` | `auto` : selon la politique de stockage (DVD sous 500 Go, 720p sous 2 To, 1080p au-delà). `false` : 720p (~1,5 à 4 Go par film). `true` : jusqu'en 1080p (~4 à 10 Go). `sd` : qualité DVD (~1 Go) |
+| `QUALITY_ALLOW_1080P` | `auto` | `auto` : selon la politique de stockage (720p léger sous 500 Go, 720p sous 2 To, 1080p au-delà). `leger` : 720p HDLight ou x265, plafonné (~1 à 2,5 Go par film), qualité DVD à défaut. `false` : 720p (~1,5 à 4 Go par film). `true` : jusqu'en 1080p (~4 à 10 Go). `sd` : qualité DVD (~1 Go) |
 | `QUALITE_SECOURS_1080P` | `true` | 1080p en dernier recours quand la qualité choisie (720p ou DVD) est introuvable, remplacé ensuite si elle sort. `false` : attendre la qualité choisie, quitte à ne jamais rien télécharger |
 | `PREFER_HEVC` | `true` | Préfère les fichiers HEVC : 40 % plus légers à qualité égale, lus par tous les appareils récents |
 | `VF_ONLY` | `true` | Uniquement les versions françaises (VFF de préférence) ; jamais de VOSTFR |
@@ -626,7 +626,8 @@ Tableau : Réglages de qualité de la musique
 
 | Variable | Défaut | Effet |
 |---|---|---|
-| `MUSIQUE_QUALITE_SUIVIS` | `flac` | Artistes suivis : `flac` (qualité CD, ~350 Mo par album) ou `mp3` |
+| `MUSIQUE_QUALITE_SUIVIS` | `flac` (`mp3` en Mini) | Artistes suivis : `flac` (qualité CD, ~350 Mo par album) ou `mp3` |
+| `TAILLE_FICHIERS` | `auto` | `auto` : fichiers plafonnés en Mini (et en 720p léger : ~2,6 Go au plus pour un film de 2 h, ~1 Go l'épisode) et en Économe (~4,2 Go par film) ; `non` : tailles d'origine de Radarr et Sonarr (jusqu'à ~12 Go pour un 720p). Mode Expert |
 | `MUSIQUE_QUALITE_AUTRES` | `mp3` | Les autres artistes : `mp3` (~100 Mo par album) ou `flac` |
 
 ### 4.4 Films et séries automatiques
@@ -707,13 +708,13 @@ Tableau : Politiques de stockage selon la taille des disques
 
 | Politique | Disques | Qualité | Films à succès (votes, note) | Ménage (seuil, intensité) |
 |---|---|---|---|---|
-| Mini | moins de 500 Go | DVD | 8000 votes, 7,3/10 | 80 %, ferme |
+| Mini | moins de 500 Go | 720p léger (~1,4 Go par film), DVD à défaut | 8000 votes, 7,3/10 | 80 %, ferme |
 | Économe | 500 Go à 2 To | 720p | 5000 votes, 7/10 | 85 %, ferme |
 | Normal | 2 à 4 To | jusqu'en 1080p | 3000 votes, 6,5/10 | 85 %, normale |
 | Généreux | 4 à 8 To | jusqu'en 1080p | 2000 votes, 6/10, + IMDb Popular | 88 %, douce |
 | Archive | 8 To et plus | jusqu'en 1080p | 1000 votes, 5,5/10, + IMDb Popular | 90 %, douce |
 
-Les seuils sont en To « du commerce » : un disque vendu 4 To affiche un peu moins (~3,9 To) une fois formaté, et compte bien comme 4 To. Un encadré en haut de la rubrique montre la taille mesurée, la politique conseillée, ce qu'elle règle, et le tableau des cinq politiques. **Mini** pense aux vieux portables et petits SSD reconvertis (120 à 500 Go) : un seul film y pèse vite 2 % du disque, d'où une marge plus large (ménage dès 80 %), la qualité DVD, des films à succès triés sur le volet, et un catalogue libre ramené à 10 % du disque. Un navire qui tient dans un sac à dos, mais un navire quand même.
+Les seuils sont en To « du commerce » : un disque vendu 4 To affiche un peu moins (~3,9 To) une fois formaté, et compte bien comme 4 To. Un encadré en haut de la rubrique montre la taille mesurée, la politique conseillée, ce qu'elle règle, et le tableau des cinq politiques. **Mini** pense aux vieux portables et petits SSD reconvertis (120 à 500 Go) : un seul film y pèse vite 2 % du disque, d'où une marge plus large (ménage dès 80 %), des films à succès triés sur le volet, et un catalogue libre ramené à 10 % du disque. Côté qualité, ni gros fichiers ni bouillie : du **720p léger** (les versions HDLight ou x265, la HD dans la place d'un DVD : ~1,4 Go visé, 2,6 Go au plus pour un film de 2 h, ~0,5 Go l'épisode), la qualité DVD seulement quand rien d'autre n'existe, remplacée dès qu'un 720p sort ; et la musique des artistes suivis en MP3 320 (~100 Mo l'album, trois fois moins que le FLAC, sans différence sur des enceintes de portable). Les tailles maximales s'appliquent aussi en Économe, plus larges (~4,2 Go par film). Sans elles, Radarr accepterait jusqu'à 12 Go pour un simple 720p. Un navire qui tient dans un sac à dos, mais un navire quand même.
 
 #### Quotas de place pour les films, les séries, la musique et les livres
 
