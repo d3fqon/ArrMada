@@ -229,14 +229,24 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  ]},
  {"groupe": "Sites de recherche", "icone": "🔎", "resume": "sites où Prowlarr cherche, passe-Cloudflare", "note": "La liste des sites publics s'entretient toute seule. Ici : les sites à garder quoi qu'il arrive. Les comptes des trackers privés : rubrique suivante.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
   {"cle": "PROWLARR_SITES_VOULUS", "type": "texte", "label": "Sites toujours gardés", "motif": "^[A-Za-z0-9 ._()-]{0,60}(,[A-Za-z0-9 ._()-]{1,60}){0,30}$", "exemple": "EZTV,LimeTorrents,YTS,Torrent9", "aide": "Noms exacts du catalogue Prowlarr, séparés par des virgules.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "SITES_AUTRES_LANGUES", "type": "bool", "label": "Sites dans les autres langues aussi", "aide": "D'office, les sites suivent la langue des préréglages (plus l'anglais, et les trackers privés internationaux). Activé : les sites publics en français, allemand, espagnol, italien et portugais sont ajoutés aussi, et les trackers privés de toutes les langues s'affichent dans leur rubrique. Un tracker privé déjà renseigné reste toujours affiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PASSE_CLOUDFLARE", "type": "choix", "label": "Passe-Cloudflare (sites qui demandent « êtes-vous humain ? »)", "choix": [["auto", "Automatique : Byparr en version légère, FlareSolverr sinon (conseillé)"], ["flaresolverr", "FlareSolverr : passe partout, mais ~530 Mo de mémoire"], ["byparr", "Byparr : 4 fois plus léger (~120 Mo) et 2 fois plus rapide, mais bute sur quelques sites"]], "aide": "Ouvre ces sites dans un navigateur caché, à la place de Prowlarr. ➕ FlareSolverr : 18 sites sur 18 aux essais. ➕ Byparr : léger et rapide ; ➖ 16 sur 18. Les deux se remplacent sans rien changer d'autre : essayer l'autre si des recherches échouent souvent.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
- {"groupe": "Trackers privés", "icone": "🎟️", "resume": "comptes des trackers privés : plus de sources, meilleure qualité", "note": "Tous facultatifs : remplir le champ d'un tracker où l'on a un compte, il est ajouté à Prowlarr tout seul. Au 30/11/2026, tous sont sur invitation ou entretien. ⚠️ Ne jamais acheter ni échanger une invitation : c'est interdit partout (bannissement de toute la chaîne d'invitation) et souvent une arnaque. Partage minimum : chaque torrent d'un tracker privé reste en partage 14 jours (règles contre le « hit and run »), sans place en plus sur le disque.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
-  {"cle": "C411_API_KEY", "type": "secret", "label": "🇫🇷 C411 : clé API", "motif": "^[A-Za-z0-9_-]{0,128}$", "aide": "Compte C411 nécessaire (sur invitation) ; clé à créer sur c411.org, page Intégrations API. Jamais réaffichée.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_TOS", "type": "secret", "label": "🇫🇷 The Old School : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste (films, séries, musique, jeux ; ~270 000 torrents), gratuit. Inscriptions fermées au 30/11/2026 : invitation d'un membre, ou candidature lors d'un recrutement annoncé sur le site. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_GENFREE", "type": "secret", "label": "🇫🇷 Generation-Free : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste. A perdu sa base en 2025 et repart de zéro : catalogue encore modeste. Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_ABN", "type": "secret", "label": "🇫🇷 ABN (Abnormal) : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, films et séries en haute qualité (HD, 4K, VF et MULTi). Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_HDF", "type": "secret", "label": "🇫🇷 HD-Forever : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, HD et 4K seulement, très soigné. Uniquement sur invitation au 30/11/2026. Clé : profil > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+ {"groupe": "Trackers privés", "icone": "🎟️", "resume": "comptes des trackers privés : plus de sources, meilleure qualité", "note": "Tous facultatifs : remplir le champ d'un tracker où l'on a un compte, il est ajouté à Prowlarr tout seul. Au 30/11/2026, tous sont sur invitation ou entretien. ⚠️ Ne jamais acheter ni échanger une invitation : c'est interdit partout (bannissement de toute la chaîne d'invitation) et souvent une arnaque. Trackers en français, anglais, allemand, espagnol, italien et portugais (drapeau du pays). Partage minimum : chaque torrent d'un tracker privé reste en partage au moins 14 jours, plus si le site l'exige (règles contre le « hit and run »), sans place en plus sur le disque. Règles de chaque tracker : rubrique Partage et ratio.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
+  {"cle": "C411_API_KEY", "type": "secret", "label": "🇫🇷 C411 : clé API", "motif": "^[A-Za-z0-9_-]{0,128}$", "aide": "Compte C411 nécessaire (sur invitation) ; clé à créer sur c411.org, page Intégrations API. Jamais réaffichée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "C411_API_KEY": "*"}]},
+  {"cle": "TRACKER_TOS", "type": "secret", "label": "🇫🇷 The Old School : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste (films, séries, musique, jeux ; ~270 000 torrents), gratuit. Inscriptions fermées au 30/11/2026 : invitation d'un membre, ou candidature lors d'un recrutement annoncé sur le site. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_TOS": "*"}]},
+  {"cle": "TRACKER_GENFREE", "type": "secret", "label": "🇫🇷 Generation-Free : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste. A perdu sa base en 2025 et repart de zéro : catalogue encore modeste. Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_GENFREE": "*"}]},
+  {"cle": "TRACKER_ABN", "type": "secret", "label": "🇫🇷 ABN (Abnormal) : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, films et séries en haute qualité (HD, 4K, VF et MULTi). Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ABN": "*"}]},
+  {"cle": "TRACKER_HDF", "type": "secret", "label": "🇫🇷 HD-Forever : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, HD et 4K seulement, très soigné. Uniquement sur invitation au 30/11/2026. Clé : profil > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_HDF": "*"}]},
+  {"cle": "TRACKER_YGG", "type": "secret", "label": "🇫🇷 YggReborn : passkey", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste, l'héritier de YggTorrent : le plus gros catalogue en VF. Inscriptions selon les ouvertures annoncées sur le site. Passkey : profil. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_YGG": "*"}]},
+  {"cle": "TRACKER_SYNDIKAT", "type": "secret", "label": "🇩🇪 TorrentSyndikat : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Allemand, généraliste (films et séries en VO allemande), l'un des plus gros germanophones. Sur invitation. Clé : profil. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["de"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_SYNDIKAT": "*"}]},
+  {"cle": "TRACKER_DASUNERWARTETE", "type": "secret", "label": "🇩🇪 Das Unerwartete : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Allemand, généraliste. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["de"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_DASUNERWARTETE": "*"}]},
+  {"cle": "TRACKER_HDOLIMPO", "type": "secret", "label": "🇪🇸 HD-Olimpo : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Espagnol, films et séries en HD (castillan). Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["es"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_HDOLIMPO": "*"}]},
+  {"cle": "TRACKER_TORRENTEROS", "type": "secret", "label": "🇪🇸 Torrenteros : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Espagnol, généraliste. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["es"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_TORRENTEROS": "*"}]},
+  {"cle": "TRACKER_SHAREISLAND", "type": "secret", "label": "🇮🇹 ShareIsland : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Italien, généraliste, le plus gros italophone. Sur invitation. ⚠️ Partage croisé interdit : ArrMada ne l'y fait pas. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["it"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_SHAREISLAND": "*"}]},
+  {"cle": "TRACKER_ITATORRENTS", "type": "secret", "label": "🇮🇹 ItaTorrents : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Italien, généraliste. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["it"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ITATORRENTS": "*"}]},
+  {"cle": "TRACKER_ASC", "type": "secret", "label": "🇧🇷 Amigos Share Club : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Brésilien, généraliste (doublé et sous-titré en portugais), l'un des plus anciens. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["pt-BR"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ASC": "*"}]},
+  {"cle": "TRACKER_CAPYBARA", "type": "secret", "label": "🇧🇷 CapybaraBR : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Brésilien, généraliste. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["pt-BR"]}, {"TELECHARGEMENTS": ["true"], "SITES_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_CAPYBARA": "*"}]},
   {"cle": "TRACKER_TORRENTLEECH", "type": "secret", "label": "🌍 TorrentLeech : identifiant:mot de passe", "motif": "^(?:[^:\\s]{1,64}:[^\\u0000-\\u001f\\u007f]{1,200})?$", "aide": "International, généraliste, très rapide, peu de VF. Code d'invitation demandé au 30/11/2026 ; ouvre parfois ses inscriptions. Format : identifiant:mot de passe (sans double authentification). Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "TRACKER_FILELIST", "type": "secret", "label": "🌍 FileList : identifiant:passkey", "motif": "^(?:[^:\\s]{1,64}:[^\\u0000-\\u001f\\u007f]{1,200})?$", "aide": "Roumain, généraliste, énorme et rapide. Code d'invitation demandé au 30/11/2026. Format : identifiant:passkey (passkey : page du profil). Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "TRACKER_IPTORRENTS", "type": "secret", "label": "🌍 IPTorrents : cookie de connexion", "motif": "^[^\\u0000-\\u001f\\u007f]{0,600}$", "aide": "International, l'un des plus gros catalogues. Sur invitation. Le cookie se copie depuis le navigateur une fois connecté (uid=…; pass=…) ; à recopier s'il expire. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
@@ -258,6 +268,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "PARTAGE_ARCHIVE_GO", "type": "entier", "label": "Réserve d'archive", "min": 0, "max": 200000, "unite": "Go", "aide": "Place pour continuer à partager les copies sorties de la bibliothèque (film remplacé par une meilleure version, ou supprimé), au lieu de les effacer au bout de 30 jours. Gardées d'abord : celles des trackers prioritaires, puis les moins partagées par les autres (c'est là que chaque envoi compte). La réserve rétrécit d'elle-même quand le disque approche du seuil du ménage : jamais un film de la bibliothèque n'est sacrifié pour elle. 0 = pas d'archive.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "PARTAGE_PRIORITAIRES", "type": "texte", "label": "Trackers gardés en premier dans l'archive", "aide": "Noms (ou morceaux d'adresse) séparés par des virgules : c411, blutopia… Leurs copies passent avant les autres dans la réserve d'archive. Par défaut c411, dont les Zen récompensent chaque torrent seedé.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "C411_ZEN", "type": "choix", "label": "C411 : partage permanent pour les Zen", "choix": [["auto", "Automatique : si C411 est renseigné (conseillé)"], ["true", "Toujours"], ["false", "Jamais : règles communes"]], "aide": "C411 paie chaque nuit des Zen (1 Zen = 1 Go de crédit de téléchargement en boutique) selon le nombre de torrents seedés, la part de la journée où ils l'ont été, leur taille et la durée de seed. Avec ce réglage, tout torrent C411 dont le fichier est encore dans la bibliothèque reste en partage sans fin et démarré de force (toute la journée compte), même si « Partage au plus » est réglé autrement ; ses doublons du partage croisé aussi. Aucune place en plus : c'est le même fichier sur le disque.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "PARTAGE_BONUS", "type": "choix", "label": "Partage permanent sur les trackers à points de bonus", "choix": [["auto", "Automatique : si l'un d'eux est renseigné (conseillé)"], ["true", "Toujours"], ["false", "Jamais : règles communes"]], "aide": "Comme les Zen de C411, beaucoup de trackers privés (Blutopia, Aither, ShareIsland, HD-Olimpo, MyAnonamouse…) versent des points de bonus au temps de partage, échangeables contre du crédit de téléchargement. Leurs torrents encore dans la bibliothèque restent alors en partage sans fin, même en politique Économe : aucune place en plus (liens physiques). Liste et règles de chaque tracker : encadré en haut de la rubrique.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKERS_PERSO", "type": "texte", "label": "Réglages par tracker", "masque": true, "expert": true, "motif": "^(?:[A-Za-z0-9+_.-]{1,40}=[0-9]{0,3}/[0-9]{0,2}(?:\\.[0-9])?/(?:auto|oui|non)?(?:,(?!$)|$)){0,40}$", "aide": "Modifiés dans le tableau « Règles de vos trackers », en mode Expert."},
   {"cle": "RATIO_GARDE", "type": "choix", "label": "Protection du ratio", "choix": [["auto", "Automatique : s'il y a un tracker privé (conseillé)"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Quand un tracker privé bloque le téléchargement (« marge épuisée », ratio trop bas), le navire arrête d'y chercher de nouveaux fichiers (recherches automatiques coupées dans Prowlarr), rend les téléchargements bloqués qui n'ont encore rien reçu pour que Radarr, Sonarr… les trouvent ailleurs, et garde en partage sans limite tout ce qui vient de ce tracker, pour remonter la marge. Les recherches y reprennent un jour après le déblocage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "RATIO_GARDE_ABANDON_H", "type": "entier", "label": "Téléchargement bloqué rendu au bout de", "min": 1, "max": 720, "unite": "heures", "aide": "Un téléchargement bloqué par le tracker qui n'a encore rien reçu est retiré au bout de ce délai, pour être cherché sur un autre site. Ceux déjà commencés restent en pause et reprennent au déblocage (un seul est gardé par tracker, pour savoir quand il accepte de nouveau).", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "RATIO_GARDE_REPRISE_H", "type": "entier", "label": "Reprise des recherches après le déblocage", "min": 0, "max": 720, "unite": "heures", "aide": "Délai entre le déblocage par le tracker et la reprise des recherches automatiques sur ce site : une petite réserve de marge avant de retélécharger.", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -310,7 +322,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "NAS": {"groupe": "NAS", "resume": "collection already stored (read-only), extra folder (writable), account", "note": "Collection: to see in the apps movies, shows and music ALREADY stored on the NAS; nothing there is ever changed or deleted. Extra folder: a dedicated folder where new downloads go, on top of the server's disk."},
   "VPN des téléchargements": {"groupe": "Download VPN", "resume": "provider and credentials", "note": "Downloads go out through this VPN, never through the house connection. ⭐ = port forwarding: torrents share much better. Comparison: captain's manual, 4.12."},
   "Sites de recherche": {"groupe": "Search sites", "resume": "sites Prowlarr searches, Cloudflare bypass", "note": "The list of public sites maintains itself. Here: the sites to keep no matter what. Private tracker accounts: next section."},
-  "Trackers privés": {"groupe": "Private trackers", "resume": "private tracker accounts: more sources, better quality", "note": "All optional: fill in the field of a tracker where you have an account, it is added to Prowlarr on its own. On 30/11/2026, all are by invitation or interview. ⚠️ Never buy or trade an invitation: it is forbidden everywhere (the whole invitation chain gets banned) and often a scam. Minimum sharing: each private-tracker torrent stays shared for 14 days (rules against « hit and run »), with no extra disk space."},
+  "Trackers privés": {"groupe": "Private trackers", "resume": "private tracker accounts: more sources, better quality", "note": "All optional: fill in the field of a tracker where you have an account, it is added to Prowlarr on its own. On 30/11/2026, all are by invitation or interview. ⚠️ Never buy or trade an invitation: it is forbidden everywhere (the whole invitation chain gets banned) and often a scam. Trackers in French, English, German, Spanish, Italian and Portuguese (country flag). Minimum sharing: each private-tracker torrent stays shared for at least 14 days, more if the site requires it (rules against « hit and run »), with no extra disk space. Each tracker's rules: Sharing and ratio section."},
   "Partage et ratio": {"groupe": "Sharing and ratio", "resume": "seeding on private trackers, cross-seeding, free torrents", "note": "A good ratio without cheating: everything counted was really sent. ⚠️ Never fake uploads (RatioMaster and the like): trackers spot it by cross-checking everyone's stats, and ban."},
   "Connexion Internet": {"groupe": "Internet connection", "resume": "give the house priority"},
   "Accès à distance": {"groupe": "Remote access", "resume": "Tailscale, away from home"},
@@ -431,12 +443,22 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "VPN_PORT_FORWARDING": {"label": "Port forwarding", "aide": "The port obtained is passed to qBittorrent on its own."},
   "VPN_DEBIT_MINI": {"label": "Minimum VPN speed", "aide": "Measured every 30 min. Below it, the VPN switches server on its own (about a minute of downtime). 0 = no check.", "unite": "Mb/s"},
   "PROWLARR_SITES_VOULUS": {"label": "Sites always kept", "aide": "Exact names from the Prowlarr catalogue, separated by commas."},
+  "SITES_AUTRES_LANGUES": {"label": "Sites in the other languages too", "aide": "By default, sites follow the presets language (plus English, and international private trackers). On: public sites in French, German, Spanish, Italian and Portuguese are added too, and private trackers of every language show in their section. A private tracker already filled in always stays shown."},
   "PASSE_CLOUDFLARE": {"label": "Cloudflare pass (sites asking « are you human? »)", "aide": "Opens these sites in a hidden browser, on Prowlarr's behalf. ➕ FlareSolverr: 18 sites out of 18 in tests. ➕ Byparr: light and fast; ➖ 16 out of 18. Either one replaces the other with nothing else to change: try the other one if searches often fail.", "choix": {"auto": "Automatic: Byparr in the light version, FlareSolverr otherwise (recommended)", "flaresolverr": "FlareSolverr: gets through everywhere, but ~530 MB of memory", "byparr": "Byparr: 4 times lighter (~120 MB) and twice as fast, but stuck on a few sites"}},
   "C411_API_KEY": {"label": "🇫🇷 C411: API key", "aide": "C411 account required (invitation only); key created on c411.org, API Integrations page. Never shown again."},
   "TRACKER_TOS": {"label": "🇫🇷 The Old School: API key", "aide": "French, general (movies, shows, music, games; ~270,000 torrents), free. Signups closed on 30/11/2026: invitation from a member, or application during a recruitment drive announced on the site. Key: profile > Settings > API. Never shown again."},
   "TRACKER_GENFREE": {"label": "🇫🇷 Generation-Free: API key", "aide": "French, general. Lost its database in 2025 and is starting again: catalogue still modest. Signups closed on 30/11/2026 (invitation only). Key: profile > Settings > API. Never shown again."},
   "TRACKER_ABN": {"label": "🇫🇷 ABN (Abnormal): API key", "aide": "French, high-quality movies and shows (HD, 4K, French and MULTi audio). Signups closed on 30/11/2026 (invitation only). Key: profile > API. Never shown again."},
   "TRACKER_HDF": {"label": "🇫🇷 HD-Forever: API key", "aide": "French, HD and 4K only, very curated. Invitation only on 30/11/2026. Key: profile > API. Never shown again."},
+  "TRACKER_YGG": {"label": "🇫🇷 YggReborn: passkey", "aide": "French, general, YggTorrent's heir: the biggest catalogue in French. Signups when announced on the site. Passkey: profile. Never shown again."},
+  "TRACKER_SYNDIKAT": {"label": "🇩🇪 TorrentSyndikat: API key", "aide": "German, general (movies and shows in German), one of the biggest German-speaking ones. Invitation only. Key: profile. Never shown again."},
+  "TRACKER_DASUNERWARTETE": {"label": "🇩🇪 Das Unerwartete: API key", "aide": "German, general. Invitation only. Key: profile > Settings > API. Never shown again."},
+  "TRACKER_HDOLIMPO": {"label": "🇪🇸 HD-Olimpo: API key", "aide": "Spanish, HD movies and shows (Castilian). Invitation only. Key: profile > Settings > API. Never shown again."},
+  "TRACKER_TORRENTEROS": {"label": "🇪🇸 Torrenteros: API key", "aide": "Spanish, general. Invitation only. Key: profile > Settings > API. Never shown again."},
+  "TRACKER_SHAREISLAND": {"label": "🇮🇹 ShareIsland: API key", "aide": "Italian, general, the biggest Italian-speaking one. Invitation only. ⚠️ Cross-seeding forbidden: ArrMada does not do it there. Key: profile > Settings > API. Never shown again."},
+  "TRACKER_ITATORRENTS": {"label": "🇮🇹 ItaTorrents: API key", "aide": "Italian, general. Invitation only. Key: profile > Settings > API. Never shown again."},
+  "TRACKER_ASC": {"label": "🇧🇷 Amigos Share Club: API key", "aide": "Brazilian, general (Portuguese dubbed and subtitled), one of the oldest. Invitation only. Key: profile > Settings > API. Never shown again."},
+  "TRACKER_CAPYBARA": {"label": "🇧🇷 CapybaraBR: API key", "aide": "Brazilian, general. Invitation only. Key: profile > Settings > API. Never shown again."},
   "TRACKER_TORRENTLEECH": {"label": "🌍 TorrentLeech: username:password", "aide": "International, general, very fast, little French audio. Invitation code required on 30/11/2026; sometimes opens signups. Format: username:password (no two-factor authentication). Never shown again."},
   "TRACKER_FILELIST": {"label": "🌍 FileList: username:passkey", "aide": "Romanian, general, huge and fast. Invitation code required on 30/11/2026. Format: username:passkey (passkey: profile page). Never shown again."},
   "TRACKER_IPTORRENTS": {"label": "🌍 IPTorrents: login cookie", "aide": "International, one of the biggest catalogues. Invitation only. Copy the cookie from the browser once logged in (uid=…; pass=…); copy it again if it expires. Never shown again."},
@@ -456,6 +478,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "PARTAGE_ARCHIVE_GO": {"label": "Archive reserve", "unite": "GB", "aide": "Room to keep seeding copies that left the library (movie replaced by a better version, or deleted), instead of erasing them after 30 days. Kept first: those from priority trackers, then those least seeded by others (where every upload counts). The reserve shrinks on its own when the disk nears the clean-up threshold: a library movie is never sacrificed for it. 0 = no archive."},
   "PARTAGE_PRIORITAIRES": {"label": "Trackers kept first in the archive", "aide": "Names (or parts of the address) separated by commas: c411, blutopia… Their copies come before the others in the archive reserve. Default c411, whose Zen reward every seeded torrent."},
   "C411_ZEN": {"label": "C411: permanent seeding for Zen", "choix": {"auto": "Automatic: if C411 is filled in (recommended)", "true": "Always", "false": "Never: common rules"}, "aide": "Every night C411 pays Zen (1 Zen = 1 GB of download credit in its shop) based on how many torrents you seed, the share of the day they were seeded, their size and how long you have seeded them. With this setting, every C411 torrent whose file is still in the library keeps seeding forever and force-started (the whole day counts), even if « Seed at most » is set otherwise; so do its cross-seed twins. No extra space: it is the same file on disk."},
+  "PARTAGE_BONUS": {"label": "Permanent seeding on bonus-point trackers", "choix": {"auto": "Automatic: if one of them is filled in (recommended)", "true": "Always", "false": "Never: common rules"}, "aide": "Like C411's Zen, many private trackers (Blutopia, Aither, ShareIsland, HD-Olimpo, MyAnonamouse…) pay bonus points for seeding time, which buy download credit. Their torrents still in the library then keep seeding endlessly, even with the Thrifty policy: no extra space (hard links). List and rules of each tracker: box at the top of the section."},
+  "TRACKERS_PERSO": {"label": "Settings per tracker", "aide": "Changed in the « Your trackers' rules » table, in Expert mode."},
   "RATIO_GARDE": {"label": "Ratio protection", "choix": {"auto": "Automatic: if there is a private tracker (recommended)", "true": "Always", "false": "Never"}, "aide": "When a private tracker blocks downloading (« buffer exhausted », ratio too low), the ship stops looking for new files there (automatic searches switched off in Prowlarr), hands back blocked downloads that have received nothing yet so that Radarr, Sonarr… find them elsewhere, and keeps everything from that tracker seeding without limit to rebuild the buffer. Searches resume there one day after it unblocks."},
   "RATIO_GARDE_ABANDON_H": {"label": "Blocked download handed back after", "aide": "A download blocked by the tracker that has received nothing yet is removed after this delay, to be looked for on another site. Started ones stay paused and resume once unblocked (one is kept per tracker, to know when it accepts again).", "unite": "hours"},
   "RATIO_GARDE_REPRISE_H": {"label": "Searches resume after unblocking", "aide": "Delay between the tracker unblocking and automatic searches resuming on that site: a small buffer reserve before downloading again.", "unite": "hours"},
@@ -1357,6 +1381,15 @@ TRACKER_TOS="${TRACKER_TOS-}"
 TRACKER_GENFREE="${TRACKER_GENFREE-}"
 TRACKER_ABN="${TRACKER_ABN-}"
 TRACKER_HDF="${TRACKER_HDF-}"
+TRACKER_YGG="${TRACKER_YGG-}"
+TRACKER_SYNDIKAT="${TRACKER_SYNDIKAT-}"
+TRACKER_DASUNERWARTETE="${TRACKER_DASUNERWARTETE-}"
+TRACKER_HDOLIMPO="${TRACKER_HDOLIMPO-}"
+TRACKER_TORRENTEROS="${TRACKER_TORRENTEROS-}"
+TRACKER_SHAREISLAND="${TRACKER_SHAREISLAND-}"
+TRACKER_ITATORRENTS="${TRACKER_ITATORRENTS-}"
+TRACKER_ASC="${TRACKER_ASC-}"
+TRACKER_CAPYBARA="${TRACKER_CAPYBARA-}"
 TRACKER_TORRENTLEECH="${TRACKER_TORRENTLEECH-}"
 TRACKER_FILELIST="${TRACKER_FILELIST-}"
 TRACKER_IPTORRENTS="${TRACKER_IPTORRENTS-}"
@@ -1372,6 +1405,15 @@ TRACKERS_PRIVES='The Old School (API)|TRACKER_TOS|apikey
 Generation-Free (API)|TRACKER_GENFREE|apikey
 Abnormal (API)|TRACKER_ABN|apikey
 HD-Forever (API)|TRACKER_HDF|apikey
+YggReborn (API)|TRACKER_YGG|passkey
+TorrentSyndikat|TRACKER_SYNDIKAT|apiKey
+Das Unerwartete (API)|TRACKER_DASUNERWARTETE|apikey
+HD-Olimpo (API)|TRACKER_HDOLIMPO|apikey
+Torrenteros (API)|TRACKER_TORRENTEROS|apikey
+Shareisland (API)|TRACKER_SHAREISLAND|apikey
+ItaTorrents|TRACKER_ITATORRENTS|apikey
+Amigos Share Club|TRACKER_ASC|apikey
+CapybaraBR (API)|TRACKER_CAPYBARA|apikey
 TorrentLeech|TRACKER_TORRENTLEECH|username,password
 FileList.io|TRACKER_FILELIST|username,passkey
 IPTorrents|TRACKER_IPTORRENTS|cookie
@@ -1382,6 +1424,37 @@ OnlyEncodes+ (API)|TRACKER_ONLYENCODES|apikey
 MyAnonamouse|TRACKER_MAM|mamId
 Orpheus|TRACKER_ORPHEUS|apikey
 Redacted|TRACKER_REDACTED|apikey
+'
+# Règles de chaque tracker privé : nom Prowlarr | morceaux d'adresse de ses annonces (pour reconnaître ses torrents dans
+# qBittorrent) | partage minimum exigé (jours, règle « hit and run », arrondie au-dessus avec une marge ; prudent quand
+# le site ne publie rien : 7) | ratio minimum du compte (vide = inconnu) | partage croisé permis | points de bonus au
+# temps de partage (zen = Zen de C411, réglage C411_ZEN). Le partage minimum appliqué à un tracker est le plus long de
+# PARTAGE_PRIVE_JOURS et du sien. Relevé le 20/12/2026 (règlements et revues de la communauté) : les sites changent leurs
+# règles, à vérifier sur chacun.
+TRACKERS_REGLES='C411|c411|14|0.8|oui|zen
+YggReborn (API)|yggreborn|4|0.75|oui|non
+The Old School (API)|theoldschool|7||oui|oui
+Generation-Free (API)|generation-free|3||oui|oui
+Abnormal (API)|abn.lol|5||oui|non
+HD-Forever (API)|hdf.world|7||oui|non
+TorrentSyndikat|torrent-syndikat|7||oui|non
+Das Unerwartete (API)|dasunerwartete|7||oui|oui
+HD-Olimpo (API)|hd-olimpo|5||oui|oui
+Torrenteros (API)|torrenteros|7||oui|oui
+Shareisland (API)|shareisland|7|0.4|non|oui
+ItaTorrents|itatorrents|7||oui|oui
+Amigos Share Club|amigos-share|7||oui|oui
+CapybaraBR (API)|capybarabr|7||oui|oui
+TorrentLeech|torrentleech,tleechreload,tlgetin|10|1|oui|non
+FileList.io|filelist,thefl.org|3||oui|non
+IPTorrents|iptorrents,bgp.technology,empirehost.me,stackoverflow.tech|3||oui|non
+Blutopia (API)|blutopia|8||oui|oui
+Aither (API)|aither|7||oui|oui
+BeyondHD|beyond-hd|6|0.1|oui|oui
+OnlyEncodes+ (API)|onlyencodes|7||oui|oui
+MyAnonamouse|myanonamouse|4|1|oui|oui
+Orpheus|opsfet,orpheus|3||oui|oui
+Redacted|flacsfor.me,redacted|3||oui|non
 '
 # Partage et ratio (trackers privés ; page Réglages, rubrique « Partage et ratio ») :
 #   PARTAGE_PRIVE_JOURS : chaque torrent d'un tracker privé reste en partage au moins ce nombre de jours, quoi qu'il
@@ -1453,6 +1526,14 @@ PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-$_px}"
 PARTAGE_ARCHIVE_GO="${PARTAGE_ARCHIVE_GO:-$_pa}"
 RATIO_GARDE="${RATIO_GARDE:-auto}"
 C411_ZEN="${C411_ZEN:-auto}"
+# TRACKERS_PERSO : réglages d'un tracker à part (page Réglages, onglet Trackers et ratio, tableau en mode Expert) :
+# « Nom=jours/ratio/sans fin » séparés par des virgules (nom de TRACKERS_REGLES sans « (API) », espaces en « _ » :
+# une valeur sans espace se relit telle quelle dans reglages.conf ; champ vide = valeur
+# commune ; sans fin = auto|oui|non). Le partage minimum ne descend jamais sous la règle du site.
+TRACKERS_PERSO="${TRACKERS_PERSO-}"
+[[ "$TRACKERS_PERSO" =~ ^([A-Za-z0-9+_.-]{1,40}=[0-9]{0,3}/[0-9]{0,2}(\.[0-9])?/(auto|oui|non)?(,|$))*$ ]] || { echo "[ArrMada][WARN] TRACKERS_PERSO illisible : ignoré." >&2; TRACKERS_PERSO=""; }
+SITES_AUTRES_LANGUES="${SITES_AUTRES_LANGUES:-false}"
+PARTAGE_BONUS="${PARTAGE_BONUS:-auto}"; [[ "$PARTAGE_BONUS" =~ ^(auto|true|false)$ ]] || PARTAGE_BONUS=auto
 RATIO_GARDE_ABANDON_H="${RATIO_GARDE_ABANDON_H:-12}"
 RATIO_GARDE_REPRISE_H="${RATIO_GARDE_REPRISE_H:-24}"
 CROSS_SEED="${CROSS_SEED:-auto}"
@@ -1629,8 +1710,37 @@ done
 PARTAGE_PRIORITAIRES=$(tr 'A-Z' 'a-z' <<<"$PARTAGE_PRIORITAIRES" | tr -c 'a-z0-9.,-' ',' | tr -s ',' | sed 's/^,//; s/,$//')
 _prive=false; [[ -n "$C411_API_KEY" ]] && _prive=true
 while IFS='|' read -r _ _v _; do [[ -n "$_v" && -n "${!_v-}" ]] && _prive=true; done <<<"$TRACKERS_PRIVES"
-CROSS_SEED_ACTIF=false FREELEECH_ACTIF=false RATIO_GARDE_ACTIF=false C411_ZEN_ACTIF=false
+# Trackers renseignés (C411 compris) : nom Prowlarr -> leur ligne de TRACKERS_REGLES
+tracker_renseigne() {   # $1 = nom Prowlarr
+  local n v
+  [[ "$1" == C411 ]] && { [[ -n "$C411_API_KEY" ]]; return; }
+  while IFS='|' read -r n v _; do [[ "$n" == "$1" ]] && { [[ -n "${!v-}" ]]; return; }; done <<<"$TRACKERS_PRIVES"
+  return 1
+}
+tracker_perso() {   # $1 = nom Prowlarr, $2 = 1 (jours) | 2 (ratio) | 3 (sans fin) : valeur réglée à la main (TRACKERS_PERSO)
+  local e n=${1% (API)}
+  n=${n// /_}
+  e=$(tr ',' '\n' <<<"$TRACKERS_PERSO" | awk -F= -v n="$n" '$1 == n {print $2; exit}')
+  cut -d/ -f"$2" <<<"$e"
+}
+tracker_jours() {   # $1 = nom Prowlarr : partage minimum appliqué (le réglé à la main, sinon le commun ; jamais sous la règle du site)
+  local j b; j=$(awk -F'|' -v n="$1" '$1 == n {print $3}' <<<"$TRACKERS_REGLES"); b=$(tracker_perso "$1" 1)
+  [[ "$b" =~ ^[0-9]+$ ]] && (( b > 0 )) || b=$PARTAGE_PRIVE_JOURS
+  [[ "$j" =~ ^[0-9]+$ ]] && (( j > b )) && echo "$j" || echo "$b"
+}
+tracker_ratio() {   # $1 = nom Prowlarr : ratio visé après le partage minimum
+  local r; r=$(tracker_perso "$1" 2)
+  [[ "$r" =~ ^[0-9]{1,2}(\.[0-9])?$ && "$r" != 0 ]] && echo "$r" || echo "$PARTAGE_PRIVE_RATIO"
+}
+tracker_permanent() {   # $1 = nom Prowlarr, $2 = colonne bonus (zen|oui|non) : partage sans fin en bibliothèque ?
+  case "$(tracker_perso "$1" 3)" in oui) return 0 ;; non) return 1 ;; esac
+  [[ ( "$2" == zen && "$C411_ZEN_ACTIF" == true ) || ( "$2" == oui && "$PARTAGE_BONUS_ACTIF" == true ) ]]
+}
+_bonus=false
+while IFS='|' read -r _n _ _ _ _ _b; do [[ "$_b" == oui ]] && tracker_renseigne "$_n" && _bonus=true; done <<<"$TRACKERS_REGLES"
+CROSS_SEED_ACTIF=false FREELEECH_ACTIF=false RATIO_GARDE_ACTIF=false C411_ZEN_ACTIF=false PARTAGE_BONUS_ACTIF=false
 if [[ "$DL" == true ]]; then
+  [[ "$PARTAGE_BONUS" == true || ( "$PARTAGE_BONUS" == auto && "$_bonus" == true ) ]] && PARTAGE_BONUS_ACTIF=true
   [[ "$RATIO_GARDE" == true || ( "$RATIO_GARDE" == auto && "$_prive" == true ) ]] && RATIO_GARDE_ACTIF=true
   [[ "$C411_ZEN" == true || ( "$C411_ZEN" == auto && -n "$C411_API_KEY" ) ]] && C411_ZEN_ACTIF=true
   [[ "$CROSS_SEED" == true || ( "$CROSS_SEED" == auto && "$_prive" == true ) ]] && CROSS_SEED_ACTIF=true
@@ -4805,14 +4915,16 @@ details.grp>summary .nmod{font-size:12px;font-weight:600;border-radius:6px;paddi
 .auto{grid-column:1/-1;color:var(--mut);font-size:12.5px;margin-top:2px;padding:4px 9px;border-left:3px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0}
 .auto b{font-weight:600}
 details.grp>summary .nav{font-size:12px;color:var(--mut);white-space:nowrap;border:1px dashed var(--line);border-radius:6px;padding:0 7px}
-/* Trois vues d'une même page (onglets) : réglages, santé du navire (#sante), disques (#disques) */
+/* Quatre vues d'une même page (onglets) : réglages, santé du navire (#sante), disques (#disques), trackers et ratio (#ratio) */
 .vues{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}
 .vues a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:14px;background:var(--card)}
 .vues a.on{background:var(--acc);border-color:var(--acc);color:#fff}
 /* Rubriques réparties : Alertes et Entretien avec la santé du navire ; Ménage, Plus de place et NAS avec les disques */
 body.vue-sante .intro,body.vue-sante #disques,body.vue-disques .intro,body.vue-disques #sante,body.vue-disques #serveur,
 body.vue-reglages #sante,body.vue-reglages #disques,body.vue-reglages #serveur,
-body.vue-reglages #groupes .grp:is([data-groupe="Alertes"],[data-groupe="Entretien"],[data-groupe="Quotas du disque"],[data-groupe="Ménage du disque"],[data-groupe="Plus de place"],[data-groupe="NAS"]),
+body.vue-ratio .intro,body.vue-ratio #sante,body.vue-ratio #disques,body.vue-ratio #serveur,
+body.vue-ratio #groupes .grp:not([data-groupe="Sites de recherche"],[data-groupe="Trackers privés"],[data-groupe="Partage et ratio"]),
+body.vue-reglages #groupes .grp:is([data-groupe="Alertes"],[data-groupe="Entretien"],[data-groupe="Quotas du disque"],[data-groupe="Ménage du disque"],[data-groupe="Plus de place"],[data-groupe="NAS"],[data-groupe="Sites de recherche"],[data-groupe="Trackers privés"],[data-groupe="Partage et ratio"]),
 body.vue-sante #groupes .grp:not([data-groupe="Alertes"],[data-groupe="Entretien"]),
 body.vue-disques #groupes .grp:not([data-groupe="Quotas du disque"],[data-groupe="Ménage du disque"],[data-groupe="Plus de place"],[data-groupe="NAS"]){display:none!important}
 .menage-act{padding:4px 0 8px;border-bottom:1px solid var(--line)}
@@ -4900,6 +5012,9 @@ details.dsq .det{padding:3px 0 0 20px}
 .partage-act td,.partage-act th{padding:3px 10px 3px 0;text-align:left;white-space:nowrap}
 .partage-act th{color:var(--mut);font-weight:normal}
 .partage-act tr.ici td{font-weight:bold}
+.partage-act td.ko{color:var(--ko);font-weight:bold}
+.partage-act input.tr-perso{width:76px;padding:4px 6px}.partage-act select.tr-perso{padding:4px 6px}
+.partage-act .avert{margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn)}
 .partage-act .tw{overflow-x:auto}
 .gestes-ip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .srv{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -4943,7 +5058,7 @@ const LANGUE = (() => {
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
   return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
-const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "⏻ Demande d'extinction envoyée…": "⏻ Shutdown request sent…", "⏻ Serveur": "⏻ Server", "⏻ Éteindre": "⏻ Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
+const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "⏻ Demande d'extinction envoyée…": "⏻ Shutdown request sent…", "⏻ Serveur": "⏻ Server", "⏻ Éteindre": "⏻ Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🔁 Trackers et ratio": "🔁 Trackers and ratio", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
 const t = s => (UI[LANGUE] && UI[LANGUE][s]) || s;
 const nb = (n, un, plusieurs) => `${n} ${t(n > 1 ? plusieurs : un)}`;
 let modifs = {}, retraits = new Set();
@@ -4970,13 +5085,13 @@ function traduireSchema(d) {
 }
 document.documentElement.lang = LANGUE;
 if (LANGUE !== "fr") { document.title = t(document.title); for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.textContent.trim()); }
-// Trois vues de la même page, chacune avec sa carte sur l'accueil : réglages (par défaut), santé du navire, disques
+// Quatre vues de la même page, chacune avec sa carte sur l'accueil : réglages (par défaut), santé du navire, disques, trackers et ratio
 function vue() {
   // #sante / #disques ; à défaut ?v=bilan / ?v=disques (l'ancre se perd parfois en passant par la connexion Authentik)
-  const q = {bilan: "sante", disques: "disques"}[new URLSearchParams(location.search).get("v")] || "";
-  const h = location.hash.slice(1), v = ["sante", "disques"].includes(h) ? h : !h && q ? q : "reglages";
+  const q = {bilan: "sante", disques: "disques", ratio: "ratio"}[new URLSearchParams(location.search).get("v")] || "";
+  const h = location.hash.slice(1), v = ["sante", "disques", "ratio"].includes(h) ? h : !h && q ? q : "reglages";
   document.body.className = "vue-" + v;
-  const T = {reglages: t("⚙️ Réglages du navire"), sante: t("🩺 Santé du navire"), disques: t("🗄️ Disques")};
+  const T = {reglages: t("⚙️ Réglages du navire"), sante: t("🩺 Santé du navire"), disques: t("🗄️ Disques"), ratio: t("🔁 Trackers et ratio")};
   $("header h1").textContent = T[v];
   document.title = T[v].replace(/^\S+ /, "");
   $("#vues").replaceChildren(...Object.keys(T).map(k => {
@@ -5052,7 +5167,7 @@ function controle(o, cur) {
   return el("span", {}, i, o.unite ? el("span", {class: "unite"}, o.unite) : null);
 }
 
-const ouverts = new Set(["Quotas du disque", "Ménage du disque"]);   // ouverts d'emblée (vue Disques)
+const ouverts = new Set(["Quotas du disque", "Ménage du disque", "Partage et ratio"]);   // ouverts d'emblée (vues Disques, Trackers et ratio)
 function valeur(cle) {
   if (cle in modifs) return modifs[cle];
   const c = data.valeurs[cle] || {};
@@ -5124,14 +5239,14 @@ function rendre(tout = true) {
   for (const row of document.querySelectorAll(".opt[data-cle]")) {
     const o = data.schema.flatMap(g => g.options).find(x => x.cle === row.dataset.cle);
     // Réglage avancé en mode Automatique : masqué, sauf s'il a une modification en attente (rien de caché ne part)
-    row.hidden = !visible(o.si) || (o.expert && !expert && !(o.cle in modifs) && !retraits.has(o.cle));
+    row.hidden = !!o.masque || !visible(o.si) || (o.expert && !expert && !(o.cle in modifs) && !retraits.has(o.cle));
   }
   for (const box of document.querySelectorAll("details.grp")) {
     const grp = data.schema.find(g => g.groupe === box.dataset.groupe);
     // Valeurs des réglages avancés masqués, sous leur réglage parent (ou en tête de rubrique)
     const parts = new Map();
     for (const o of grp.options) {
-      if (!o.expert || expert || !visible(o.si)) continue;
+      if (!o.expert || expert || o.masque || !visible(o.si)) continue;
       const row = box.querySelector(`.opt[data-cle="${o.cle}"]`); if (!row || !row.hidden) continue;
       const p = parent(grp, o), cle = p && visible(p.si) ? p.cle : "";
       if (!parts.has(cle)) parts.set(cle, []);
@@ -5144,7 +5259,7 @@ function rendre(tout = true) {
       if (l) a.append(el("b", {}, t("Réglé par le script :")), " " + l.join(" · "));
     }
     box.querySelector(".opt.tete").hidden = !parts.has("");
-    const nmasq = expert ? 0 : grp.options.filter(o => o.expert && visible(o.si) && box.querySelector(`.opt[data-cle="${o.cle}"]`)?.hidden).length;
+    const nmasq = expert ? 0 : grp.options.filter(o => o.expert && !o.masque && visible(o.si) && box.querySelector(`.opt[data-cle="${o.cle}"]`)?.hidden).length;
     const bn = box.querySelector(".nav"); bn.hidden = !nmasq; bn.textContent = "+ " + nb(nmasq, "réglage avancé", "réglages avancés");
     bn.title = t("Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.");
     box.hidden = !visible(grp.si) || (!expert && [...box.querySelectorAll(".opt[data-cle]")].every(r => r.hidden));
@@ -5591,7 +5706,11 @@ function rendrePartage() {
   const p = data.partage || {}, e = data.partage_etat || {};
   if (!p.paliers) return;
   let box = grp.querySelector(".partage-act");
-  if (!box) { box = el("div", {class: "partage-act"}); (grp.querySelector(".note") || grp.querySelector("summary")).after(box); }
+  if (!box) {
+    box = el("div", {class: "partage-act"}); (grp.querySelector(".note") || grp.querySelector("summary")).after(box);
+    box.addEventListener("focusout", () => setTimeout(() => { if (!box.contains(document.activeElement)) rendrePartage(); }, 0));   // fin de saisie : tableau à jour
+  }
+  if (box.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;   // saisie en cours
   const val = k => k in modifs ? modifs[k] : (data.valeurs[k] || {}).v;
   const prof = val("PARTAGE_PROFIL") || p.profil || "auto", sm = prof === "sur_mesure";
   const pal = prof === "auto" || sm ? p.conseille : prof, P = p.paliers[pal] || {};
@@ -5620,6 +5739,60 @@ function rendrePartage() {
       + (a.budget > 0 ? L(` ; archive : ${a.n} copie(s), ${go(a.octets)} sur ${go(a.budget)}`, `; archive: ${a.n} cop(ies), ${go(a.octets)} of ${go(a.budget)}`)
         + (a.hors_n > 0 ? L(`, ${a.hors_n} hors réserve (règle commune)`, `, ${a.hors_n} outside the reserve (common rule)`) : "")
         + (a.cede ? L(" — réduite : disque proche du seuil du ménage", " — shrunk: disk near the clean-up threshold") : "") : "") + "."));
+  }
+  // Règles de chaque tracker renseigné : partage minimum appliqué (le plus long du réglage et de la règle du site)
+  const trs = p.trackers || [];
+  // Réglages par tracker (TRACKERS_PERSO « Nom=jours/ratio/sans fin », virgules) : lus, et réécrits par le tableau en mode Expert
+  const lirePerso = () => Object.fromEntries((val("TRACKERS_PERSO") || "").split(",").filter(Boolean).map(x => {
+    const [n, rest = ""] = x.split("="), [pj = "", pr = "", pp = ""] = rest.split("/"); return [n.replace(/_/g, " "), {j: pj, r: pr, p: pp}]; }));
+  const perso = lirePerso();
+  const poser = (nom, champ, x) => {   // relu à chaque fois : plusieurs champs changés sans réaffichage entre eux
+    const P = lirePerso(); P[nom] = {...(P[nom] || {j: "", r: "", p: ""}), [champ]: x};
+    const txt = Object.entries(P).filter(([, y]) => y.j || y.r || (y.p && y.p !== "auto")).map(([n, y]) => `${n.replace(/ /g, "_")}=${y.j}/${y.r}/${y.p}`).join(",");
+    const cur = (data.valeurs.TRACKERS_PERSO || {}).v || "";
+    if (txt === cur && !retraits.has("TRACKERS_PERSO")) delete modifs.TRACKERS_PERSO; else modifs.TRACKERS_PERSO = txt;
+    setTimeout(() => rendre(false), 0);   // une fois le focus posé sur le champ suivant (le tableau n'est pas refait pendant la saisie)
+  };
+  if (trs.length) {
+    const jmin = Number(v.jours) || 0, j = n => L(`${n} j`, `${n} d`), pt = e.par_tracker || {};
+    const rat = x => { const s = pt[x.nom]; return s && s.recu > 0 ? s.envoye / s.recu : null; };
+    for (const x of trs) {   // ratio de ses torrents sous le minimum du site : prévenir
+      const q = rat(x);
+      if (q !== null && x.ratio_min && q < Number(x.ratio_min))
+        kids.push(el("div", {class: "avert"}, el("b", {}, L(`⚠️ ${x.nom} : ratio de vos torrents ${r(q.toFixed(2))}, sous le minimum du site (${r(x.ratio_min)}).`,
+          `⚠️ ${x.nom}: your torrents' ratio is ${q.toFixed(2)}, below the site's minimum (${x.ratio_min}).`)), " ",
+          L("Le compte peut avoir du crédit en plus (bonus, Zen, crédit de départ) : vérifier son ratio sur le site. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé ; la protection du ratio coupe les recherches sur ce site s'il bloque.",
+            "The account may have extra credit (bonus, Zen, starting credit): check its ratio on the site. To climb back: let it seed (Generous or Archive policy, archive reserve), free torrents and cross-seeding; ratio protection stops searches on this site if it blocks.")));
+    }
+    kids.push(el("div", {class: "det"}, el("b", {}, L("Règles de vos trackers", "Your trackers' rules")),
+      L(" (relevées le 20/12/2026 ; à vérifier sur chaque site, qui peut les changer)", " (noted on 20/12/2026; to be checked on each site, which may change them)")));
+    kids.push(el("div", {class: "tw"}, el("table", {},
+      el("tr", {}, ...[L("Tracker", "Tracker"), L("Partage minimum", "Minimum seeding"), L("Exigé par le site", "Required by the site"), L("Puis jusqu'au ratio", "Then up to ratio"),
+        L("Sans fin en bibliothèque", "Endless in the library"), L("Ratio minimum", "Minimum ratio"), L("Vos torrents", "Your torrents"), L("Particularités", "Specifics")].map(x => el("th", {}, x))),
+      ...trs.map(x => { const P = perso[x.nom] || {}, jx = Math.max(Number(P.j) || jmin, x.jours_site), rx = P.r || v.ratio;
+        const perm = P.p === "oui" || (P.p !== "non" && x.permanent);
+        const champ = (c, attrs, valeur, txt) => expert ? el("input", {...attrs, value: valeur, "aria-label": `${x.nom} : ${txt}`, class: "tr-perso",
+          onchange: ev => poser(x.nom, c, ev.target.value.trim())}) : null;
+        return el("tr", {}, el("td", {}, x.nom),
+        el("td", {}, expert ? champ("j", {type: "number", min: x.jours_site || 1, max: 365, step: 1, placeholder: String(Math.max(jmin, x.jours_site))}, P.j || "", L("partage minimum", "minimum seeding"))
+          : j(jx) + (P.j ? " ✎" : "")),
+        el("td", {}, x.jours_site ? j(x.jours_site) : "–"),
+        el("td", {}, expert ? champ("r", {type: "number", min: 0.5, max: 20, step: 0.5, placeholder: r(v.ratio)}, P.r || "", L("ratio visé", "target ratio")) : r(rx) + (P.r ? " ✎" : "")),
+        el("td", {}, expert ? el("select", {"aria-label": `${x.nom} : ${L("sans fin en bibliothèque", "endless in the library")}`, class: "tr-perso", onchange: ev => poser(x.nom, "p", ev.target.value)},
+            ...[["auto", L(`automatique (${x.permanent ? "oui" : "non"})`, `automatic (${x.permanent ? "yes" : "no"})`)], ["oui", L("oui", "yes")], ["non", L("non", "no")]]
+              .map(([k, lib]) => el("option", {value: k, selected: (P.p || "auto") === k}, lib)))
+          : (perm ? L("oui", "yes") : L("non", "no")) + (P.p && P.p !== "auto" ? " ✎" : "")),
+        el("td", {}, x.ratio_min ? r(x.ratio_min) : "–"),
+        el("td", {class: rat(x) !== null && x.ratio_min && rat(x) < Number(x.ratio_min) ? "ko" : ""}, rat(x) === null ? "–"
+          : L(`ratio ${r(rat(x).toFixed(2))} (${pt[x.nom].n})`, `ratio ${rat(x).toFixed(2)} (${pt[x.nom].n})`)),
+        el("td", {}, [x.cross_seed ? "" : L("partage croisé interdit : pas fait", "cross-seeding forbidden: not done"),
+          x.bonus === "zen" ? L("Zen", "Zen") : x.bonus === "oui" ? L("points de bonus", "bonus points") : "",
+          ].filter(Boolean).join(" · ") || "–")); }))));
+    kids.push(el("div", {class: "det"}, expert
+      ? L("Mode Expert : chaque tracker se règle à part (vide = valeur commune ; jamais moins que la règle du site), puis « Appliquer ». ✎ = réglé à la main.",
+          "Expert mode: each tracker is set on its own (empty = common value; never below the site's rule), then « Apply ». ✎ = set by hand.")
+      : L("Pour régler un tracker à part (partage, ratio, partage sans fin, comme pour les Zen de C411) : mode Expert.",
+          "To set a tracker on its own (seeding, ratio, endless seeding, as for C411's Zen): Expert mode.")));
   }
   const ligne = (k, x) => el("tr", {class: k === pal && !sm ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, L(`${x.jours} j`, `${x.jours} d`)), el("td", {}, r(x.ratio)),
     el("td", {}, x.jours_max == 0 ? "∞" : L(`${x.jours_max} j`, `${x.jours_max} d`)), el("td", {}, arch(x)), el("td", {}, go(x.fl_go * 1e9)));
@@ -5861,13 +6034,20 @@ printf '%s\n' "$REGLAGES_SCHEMA" > /etc/arrmada/reglages-schema.json; chmod 644 
       | split("\t") | {key: .[0], value: {v: .[1], source: .[2], defini: (.[3] == "true")}}) | from_entries)}' \
   > "${BASE_DIR}/reglages/reglages.json" || warn "Page Réglages : valeurs non exportées."
 chmod 644 "${BASE_DIR}/reglages/reglages.json" 2>/dev/null || true
+# Règles des trackers renseignés (tableau de la rubrique Partage et ratio)
+_trackers_json=$(while IFS='|' read -r _n _ _j _r _c _b; do
+    [[ -n "$_n" ]] && tracker_renseigne "$_n" || continue
+    _perm=false; [[ ( "$_b" == zen && "$C411_ZEN_ACTIF" == true ) || ( "$_b" == oui && "$PARTAGE_BONUS_ACTIF" == true ) ]] && _perm=true   # sans réglage à la main
+    jq -nc --arg n "${_n% (API)}" --argjson s "${_j:-0}" --argjson a "$(tracker_jours "$_n")" --arg r "$_r" --arg c "$_c" --arg b "$_b" --argjson p "$_perm" \
+      '{nom:$n, jours_site:$s, jours:$a, ratio_min:$r, cross_seed:($c != "non"), bonus:$b, permanent:$p}'
+  done <<<"$TRACKERS_REGLES" | jq -s -c '.') || _trackers_json='[]'
 # Rubrique Partage et ratio : taille des disques, palier conseillé, valeurs en vigueur et de chaque palier
 { for _pal in econome normal genereux archive; do printf '%s ' "$_pal"; partage_palier "$_pal"; done; } \
   | jq -R -s --argjson go "$PARTAGE_DISQUES_GO" --arg c "$PARTAGE_PALIER_CONSEILLE" --arg pr "$PARTAGE_PROFIL" --arg pal "$PARTAGE_PALIER" \
-      --arg prio "$PARTAGE_PRIORITAIRES" --arg zen "$C411_ZEN_ACTIF" \
+      --arg prio "$PARTAGE_PRIORITAIRES" --arg zen "$C411_ZEN_ACTIF" --argjson trackers "${_trackers_json:-[]}" \
       --argjson v "$(jq -nc --argjson j "$PARTAGE_PRIVE_JOURS" --arg r "$PARTAGE_PRIVE_RATIO" --argjson x "$PARTAGE_PRIVE_JOURS_MAX" --argjson a "$PARTAGE_ARCHIVE_GO" \
         --argjson f "$FREELEECH_GO" --argjson n "$FREELEECH_PAR_JOUR" --argjson t "$FREELEECH_TAILLE_MAX" '{jours:$j, ratio:$r, jours_max:$x, archive_go:$a, fl_go:$f, fl_jour:$n, fl_taille:$t}')" \
-      '{disques_go:$go, conseille:$c, profil:$pr, palier:$pal, prioritaires:$prio, zen:($zen == "true"), valeurs:$v, maj:(now|floor),
+      '{disques_go:$go, conseille:$c, profil:$pr, palier:$pal, prioritaires:$prio, zen:($zen == "true"), trackers:$trackers, valeurs:$v, maj:(now|floor),
         paliers:(split("\n") | map(select(length > 0) | split(" ") | {key:.[0], value:{jours:(.[1]|tonumber), ratio:.[2], jours_max:(.[3]|tonumber),
           archive_go:(.[4]|tonumber), fl_go:(.[5]|tonumber), fl_jour:(.[6]|tonumber), fl_taille:(.[7]|tonumber)}}) | from_entries)}' \
   > "${BASE_DIR}/reglages/partage.json.tmp" && chmod 644 "${BASE_DIR}/reglages/partage.json.tmp" \
@@ -8739,6 +8919,7 @@ Admin:Surveillance|uptimekuma|Uptime Kuma|uptime-kuma|fas fa-heartbeat|${SCHEMA}
 Admin:Surveillance|portainer|Portainer|portainer|fas fa-ship|${SCHEMA}://portainer.${SSO_DOMAIN}|Conteneurs|Redémarrer, voir les journaux
 Admin:Coulisses des téléchargements|prowlarr flaresolverr gluetun|Prowlarr|prowlarr|fas fa-search|${SCHEMA}://prowlarr.${SSO_DOMAIN}|Indexeurs|Sites de recherche, partagés aux *Arr
 Admin:Coulisses des téléchargements|qbittorrent gluetun$([[ "$CROSS_SEED_ACTIF" == true ]] && echo " crossseed")|qBittorrent|qbittorrent|fas fa-magnet|${SCHEMA}://qbittorrent.${SSO_DOMAIN}|Torrents|Téléchargements, toujours via le VPN
+Admin:Coulisses des téléchargements|qbittorrent|Trackers et ratio|ratio|fas fa-balance-scale|${SCHEMA}://reglages.${SSO_DOMAIN}|Partage|Trackers privés, partage, ratio de chaque site
 Admin:Coulisses des téléchargements|autobrr|autobrr|autobrr|fas fa-bolt|${SCHEMA}://autobrr.${SSO_DOMAIN}|Ratio|Torrents gratuits des trackers privés
 Admin:Coulisses des téléchargements|bazarr|Bazarr|bazarr|fas fa-closed-captioning|${SCHEMA}://bazarr.${SSO_DOMAIN}|Sous-titres|Sous-titres français, réglés d'office
 EOF
@@ -8855,6 +9036,7 @@ homer_cartes() {
     [[ -n "$n" && -n "${SECOURS_URL[$n]:-}" ]] && url="assets/relais.html?s=${n}"
     [[ "$slug" == disques ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=disques#disques"   # vue « Disques » de la page Réglages (voyant à part)
     [[ "$slug" == bilan ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=bilan#sante"  # vue « Santé du navire » de la page Réglages
+    [[ "$slug" == ratio ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=ratio#ratio"  # vue « Trackers et ratio » de la page Réglages
     if [[ "$grp" == Admin:* ]]; then [[ "$1" == admin ]] || continue; grp=${grp#Admin:}; else [[ "$1" == accueil ]] || continue; fi
     if [[ "$grp" != "$prev" ]]; then
       printf '  - name: "%s"\n    icon: "%s"\n    items:\n' "$grp" "${HOMER_GROUP_ICON[$grp]}"; prev="$grp"
@@ -9599,6 +9781,7 @@ T = {
  'Les coulisses des séries. Rien à y faire au quotidien.': 'Behind the scenes for TV shows. Nothing to do here day to day.',
  "Sous-titres français, réglés d'office": 'French subtitles, set up out of the box',
  'Torrents gratuits des trackers privés': 'Free torrents from private trackers',
+ 'Trackers et ratio – Partage': 'Trackers and ratio – Seeding', 'Trackers privés, partage, ratio de chaque site': 'Private trackers, seeding, each site\'s ratio',
  'Modes et options, sans toucher au script': 'Modes and options, without touching the script',
  'Autoriser ou bloquer un appareil': 'Allow or block a device', 'Un seul compte pour tous les services': 'One account for every service',
  'Place libre, part de chaque sorte de média, ménage, disques USB et NAS': 'Free space, share of each kind of media, clean-up, USB disks and NAS',
@@ -11941,7 +12124,8 @@ partage_croise_config() {
   [[ "$CROSS_SEED_ACTIF" == true ]] || return 0
   local f="${BASE_DIR}/crossseed/config.js" liste ancien nouveau
   if liste=$(curl -sf -m 30 -H "X-Api-Key: ${PROWLARR_API_KEY}" "http://127.0.0.1:9696/api/v1/indexer" 2>/dev/null \
-      | jq -r --arg k "$PROWLARR_API_KEY" '[.[]? | select(.enable and .protocol == "torrent" and .privacy != "public")
+      | jq -r --arg k "$PROWLARR_API_KEY" --arg non "$(awk -F'|' '$5 == "non" {print $1}' <<<"$TRACKERS_REGLES" | paste -sd'|')" '($non | split("|")) as $interdits
+          | [.[]? | select(.enable and .protocol == "torrent" and .privacy != "public" and (.name as $n | $interdits | index($n) | not))
           | "http://gluetun:9696/\(.id)/api?apikey=\($k)" | @json] | join(", ")'); then :
   elif [[ -s "$f" ]]; then return 0
   else liste=""; fi
@@ -13793,8 +13977,8 @@ cat > "${BASE_DIR}/scripts/prowlarr-filtre.jq" <<'JQ'
     | select(any(.capabilities.categories[]?.name; test("anime"; "i")) | not)
 JQ
 # Langue des sites retenus : la langue des préréglages et l'anglais (beaucoup de versions doublées sur les sites
-# anglais aussi, en MULTi), ou anglais seul (LANGUE=en)
-sed -i "s/__LANGUES__/$([[ "$LANGUE" == en ]] && echo en || echo "en|${L_ISO2}")/" "${BASE_DIR}/scripts/prowlarr-filtre.jq"
+# anglais aussi, en MULTi), ou anglais seul (LANGUE=en) ; les six langues d'ArrMada avec SITES_AUTRES_LANGUES=true
+sed -i "s/__LANGUES__/$(if [[ "$SITES_AUTRES_LANGUES" == true ]]; then echo "en|fr|de|es|it|pt"; elif [[ "$LANGUE" == en ]]; then echo en; else echo "en|${L_ISO2}"; fi)/" "${BASE_DIR}/scripts/prowlarr-filtre.jq"
 cat > "${BASE_DIR}/scripts/prowlarr-entretien.sh" <<'PROWLARRSCRIPT'
 #!/usr/bin/env bash
 # Généré par __SCRIPT__ : entretien hebdomadaire de la liste d'indexeurs Prowlarr. Lancé par prowlarr-entretien.timer ;
@@ -15234,6 +15418,7 @@ set -uo pipefail
 log() { echo "[partage-ratio] $*"; }
 MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__
 GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__
+ZEN_RE="__ZENRE__"   # trackers au partage sans fin en bibliothèque (Zen de C411, points de bonus) : morceaux d'adresse
 ARCH_GO=__ARCH__ PRIO="__PRIO__"
 REFUS="__BASE__/debit/trackers-refus.txt" GARDE_ETAT="__BASE__/debit/ratio-garde.txt"
 ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null)
@@ -15242,6 +15427,12 @@ QB="http://${ip}:8080/api/v2"
 qb() { podman unshare --rootless-netns curl -sf -m 30 "$@"; }
 list=$(qb "${QB}/torrents/info") || { log "qBittorrent injoignable : passage reporté."; exit 0; }
 min=$(( MIN_J * 86400 )) maxm=$(( MAX_J * 1440 ))
+# Partage minimum (.mn, secondes) et ratio visé (.rv) de chaque torrent : ceux de son tracker (réglés à la main, ou
+# communs ; jamais sous la règle du site), sinon MIN_J et RATIO ; .trk = nom de son tracker (trackers-regles.json :
+# nom, morceaux d'adresse, secondes, ratio ; écrit par le script depuis TRACKERS_REGLES et TRACKERS_PERSO)
+REGLES=$(cat "__BASE__/scripts/trackers-regles.json" 2>/dev/null) || REGLES='[]'
+list=$(jq -c --argjson m "$min" --argjson r "$RATIO" --argjson R "${REGLES:-[]}" 'map(. + ((((.tracker // "") + " " + (.magnet_uri // "")) | ascii_downcase) as $t
+  | [$R[] | select(any(.m[]; . as $x | $t | contains($x)))] as $ok | {mn: ($ok[0].s // $m), rv: ($ok[0].r // $r), trk: ($ok[0].n // "")}))' <<<"$list") || exit 0
 # MAX_J=0 : partage sans fin des torrents privés dont le fichier est encore dans la bibliothèque (lien physique : il ne
 # prend aucune place en plus) ; une copie sortie de la bibliothèque reprend la règle des 30 jours.
 declare -A LIE=()
@@ -15253,14 +15444,15 @@ lie() {   # $1 = chemin vu par qBittorrent : vrai si le plus gros fichier a un a
   LIE[$1]=$r; return "$r"
 }
 sf="|"
-# ZEN=true (C411_ZEN) : même partage sans fin pour les torrents C411 de la bibliothèque, quel que soit MAX_J (les Zen
-# de C411 se gagnent chaque nuit par torrent seedé, au prorata de la journée : démarrés de force, ils comptent en entier).
+# ZEN=true (C411_ZEN, PARTAGE_BONUS) : même partage sans fin pour les torrents de la bibliothèque des trackers de ZEN_RE,
+# quel que soit MAX_J (les Zen de C411 se gagnent chaque nuit par torrent seedé, au prorata de la journée ; les points
+# de bonus des autres, au temps de partage : démarrés de force, ils comptent en entier).
 (( MAX_J == 0 )) && maxm=$(( 30 * 1440 ))
 if (( MAX_J == 0 )) || [[ "$ZEN" == true ]]; then
   tous=false; (( MAX_J == 0 )) && tous=true
   while IFS=$'\t' read -r h p; do lie "$p" && sf+="${h}|"; done \
-    < <(jq -r --argjson m "$min" --argjson tous "$tous" '.[] | select(.private == true and .progress == 1 and .seeding_time >= $m and .category != "freeleech"
-         and ($tous or (((.tracker // "") + " " + (.magnet_uri // "")) | test("c411"; "i")))) | "\(.hash)\t\(.content_path)"' <<<"$list")
+    < <(jq -r --argjson m "$min" --argjson tous "$tous" --arg zre "${ZEN_RE:-^$}" '.[] | select(.private == true and .progress == 1 and .seeding_time >= .mn and .category != "freeleech"
+         and ($tous or (((.tracker // "") + " " + (.magnet_uri // "")) | test($zre; "i")))) | "\(.hash)\t\(.content_path)"' <<<"$list")
 fi
 # Réserve d'archive (ARCH_GO, réglage PARTAGE_ARCHIVE_GO) : copies privées sorties de la bibliothèque (film remplacé
 # ou supprimé : seul le torrent garde le fichier), partage minimum fait. Elles restent en partage sans limite tant
@@ -15276,7 +15468,7 @@ if (( ARCH_GO > 0 )); then
     lie "$p" && continue
     orph+=("${o} ${h}"); orph_n=$(( orph_n + 1 )) orph_o=$(( orph_o + o ))
   done < <(jq -r --argjson m "$min" --arg p "$PRIO" '($p | split(",") | map(select(. != ""))) as $ps | .[]
-      | select(.private == true and .progress == 1 and .seeding_time >= $m and .category != "freeleech" and .category != "cross-seed")
+      | select(.private == true and .progress == 1 and .seeding_time >= .mn and .category != "freeleech" and .category != "cross-seed")
       | (((.tracker // "") + " " + (.magnet_uri // "")) | ascii_downcase) as $t
       | "\(if any($ps[]; . as $x | $t | contains($x)) then 0 else 1 end)\t\(.num_complete)\t\(.size)\t\(.hash)\t\(.content_path)"' <<<"$list" \
       | sort -t$'\t' -k1,1n -k2,2n)
@@ -15309,7 +15501,7 @@ if [[ -n "$troncs" ]]; then
   [[ -n "$h" ]] && demarrer "$h" && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) relancé(s) : leur tracker bloque le téléchargement, le partage remonte la marge."
 fi
 # 1. Partage minimum : sans limite, démarrés de force (le temps de partage ne compte que torrent actif)
-h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .progress == 1 and (.seeding_time < \$m or ${garde}) and (.ratio_limit != -1 or .seeding_time_limit != -1)) | .hash] | join(\"|\")" <<<"$list")
+h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .progress == 1 and (.seeding_time < .mn or ${garde}) and (.ratio_limit != -1 or .seeding_time_limit != -1)) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&ratioLimit=-1&seedingTimeLimit=-1&inactiveSeedingTimeLimit=-1&shareLimitAction=Default&shareLimitsMode=Default" "${QB}/torrents/setShareLimits" \
   && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) en partage minimum (${MIN_J} jours) : sans limite."
 h=$(jq -r --arg sf "$sf" --arg sa "$sa" "[.[] | select(${arch} and (${garde} | not) and (.ratio_limit != -1 or .seeding_time_limit != -1)) | .hash] | join(\"|\")" <<<"$list")
@@ -15317,19 +15509,21 @@ h=$(jq -r --arg sf "$sf" --arg sa "$sa" "[.[] | select(${arch} and (${garde} | n
   && log "$(tr '|' '\n' <<<"$h" | wc -l) copie(s) sortie(s) de la bibliothèque gardée(s) en partage (réserve d'archive)."
 h=$(jq -r --arg sa "$sa" "[.[] | select(${arch} and ${fini}) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && demarrer "$h" && log "$(tr '|' '\n' <<<"$h" | wc -l) copie(s) de la réserve d'archive relancée(s)."
-h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .progress == 1 and (.seeding_time < \$m or ${garde}) and .force_start != true) | .hash] | join(\"|\")" <<<"$list")
+h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .progress == 1 and (.seeding_time < .mn or ${garde}) and .force_start != true) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&value=true" "${QB}/torrents/setForceStart" \
   && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) démarré(s) de force (partage minimum)."
 # 2. Au-delà : jusqu'au ratio visé ou au plus MAX_J jours, file d'attente normale
-h=$(jq -r --argjson m "$min" --argjson r "$RATIO" --argjson x "$maxm" --arg sf "$sf" --arg sa "$sa" "[.[] | select(.private == true and .progress == 1 and .seeding_time >= \$m and (${garde} | not) and (${arch} | not) and (.ratio_limit != \$r or .seeding_time_limit != \$x)) | .hash] | join(\"|\")" <<<"$list")
-[[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&ratioLimit=${RATIO}&seedingTimeLimit=${maxm}&inactiveSeedingTimeLimit=-2&shareLimitAction=Default&shareLimitsMode=Default" "${QB}/torrents/setShareLimits" \
-  && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) : partage minimum fait, suite jusqu'au ratio ${RATIO} ($(( maxm / 1440 )) jours au plus)."
-h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .seeding_time >= \$m and (${garde} | not) and .force_start == true) | .hash] | join(\"|\")" <<<"$list")
+for rv in $(jq -r '[.[] | select(.private == true) | .rv] | unique | .[]' <<<"$list"); do   # un passage par ratio visé
+  h=$(jq -r --argjson r "$rv" --argjson x "$maxm" --arg sf "$sf" --arg sa "$sa" "[.[] | select(.private == true and .progress == 1 and .rv == \$r and .seeding_time >= .mn and (${garde} | not) and (${arch} | not) and (.ratio_limit != \$r or .seeding_time_limit != \$x)) | .hash] | join(\"|\")" <<<"$list")
+  [[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&ratioLimit=${rv}&seedingTimeLimit=${maxm}&inactiveSeedingTimeLimit=-2&shareLimitAction=Default&shareLimitsMode=Default" "${QB}/torrents/setShareLimits" \
+    && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) : partage minimum fait, suite jusqu'au ratio ${rv} ($(( maxm / 1440 )) jours au plus)."
+done
+h=$(jq -r --argjson m "$min" --arg sf "$sf" "[.[] | select(.private == true and .seeding_time >= .mn and (${garde} | not) and .force_start == true) | .hash] | join(\"|\")" <<<"$list")
 [[ -n "$h" ]] && qb -o /dev/null --data "hashes=${h}&value=false" "${QB}/torrents/setForceStart"
 # Arrêtés trop tôt par les anciennes limites globales (ratio 1 ou 7 jours, limites « -2 » jamais posées ici) : relancés
 # une fois jusqu'au ratio visé. Un torrent arrêté à la main après ce passage n'est jamais relancé.
-h=$(jq -r --argjson r "$RATIO" --argjson x "$(( maxm * 60 ))" "[.[] | select(.private == true and .progress == 1 and ${fini} and .ratio_limit == -2 and .seeding_time_limit == -2 and .ratio < \$r and .seeding_time < \$x) | .hash] | join(\"|\")" <<<"$list")
-[[ -n "$h" ]] && demarrer "$h" && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) arrêté(s) avant le ratio ${RATIO} : relancé(s)."
+h=$(jq -r --argjson x "$(( maxm * 60 ))" "[.[] | select(.private == true and .progress == 1 and ${fini} and .ratio_limit == -2 and .seeding_time_limit == -2 and .ratio < .rv and .seeding_time < \$x) | .hash] | join(\"|\")" <<<"$list")
+[[ -n "$h" ]] && demarrer "$h" && log "$(tr '|' '\n' <<<"$h" | wc -l) torrent(s) privé(s) arrêté(s) avant leur ratio visé : relancé(s)."
 # État pour la page Réglages (rubrique Partage et ratio) ; changement de la réserve d'archive noté au journal
 ETAT_P="__BASE__/reglages/partage-etat.json"
 avant=$(jq -r '"\(.archive.n // -1) \(.archive.cede // false)"' "$ETAT_P" 2>/dev/null)
@@ -15338,7 +15532,9 @@ jq -n --argjson an "$arch_n" --argjson ao "$arch_o" --argjson on "$orph_n" --arg
   --argjson ns "$(jq '[.[] | select(.private == true and .progress == 1 and (.state | test("^(stopped|paused)") | not))] | length' <<<"$list")" \
   --argjson up "$(jq '[.[] | select(.private == true) | .uploaded] | add // 0' <<<"$list")" \
   --argjson dn "$(jq '[.[] | select(.private == true) | .downloaded] | add // 0' <<<"$list")" \
-  '{maj:(now|floor), prives:$np, en_partage:$ns, envoye:$up, recu:$dn, archive:{n:$an, octets:$ao, budget:$b, cede:$c, hors_n:($on - $an), hors_octets:($oo - $ao)}}' \
+  --argjson pt "$(jq -c '[.[] | select(.private == true and (.trk // "") != "")] | group_by(.trk)
+      | map({key: .[0].trk, value: {n: length, envoye: (map(.uploaded) | add), recu: (map(.downloaded) | add)}}) | from_entries' <<<"$list")" \
+  '{maj:(now|floor), prives:$np, en_partage:$ns, envoye:$up, recu:$dn, par_tracker:$pt, archive:{n:$an, octets:$ao, budget:$b, cede:$c, hors_n:($on - $an), hors_octets:($oo - $ao)}}' \
   > "${ETAT_P}.tmp" 2>/dev/null && mv -f "${ETAT_P}.tmp" "$ETAT_P"
 if (( ARCH_GO > 0 )) && [[ "$avant" != "$arch_n $cede" ]]; then
   log "Réserve d'archive : ${arch_n} copie(s), $(( arch_o / 1000000000 )) Go sur ${ARCH_GO} Go$( (( orph_n > arch_n )) && echo " ; $(( orph_n - arch_n )) autre(s) hors réserve, règle commune")$( [[ $cede == true ]] && echo " (réserve réduite : disque proche du seuil du ménage, ${SEUIL} %)")."
@@ -15346,7 +15542,7 @@ fi
 # 3. Partage croisé et torrents gratuits : retirés avec leurs fichiers une fois arrêtés (partage fait) ; torrent gratuit
 #    resté incomplet 2 jours (plus personne pour l'envoyer) : retiré aussi.
 vieux=$(( $(date +%s) - 2 * 86400 ))
-h=$(jq -r --argjson m "$min" --argjson v "$vieux" "[.[] | select((.category == \"cross-seed\" or .category == \"freeleech\") and ((${fini} and .seeding_time >= \$m) or (.category == \"freeleech\" and .progress < 1 and .added_on < \$v))) | .hash] | join(\"|\")" <<<"$list")
+h=$(jq -r --argjson m "$min" --argjson v "$vieux" "[.[] | select((.category == \"cross-seed\" or .category == \"freeleech\") and ((${fini} and .seeding_time >= .mn) or (.category == \"freeleech\" and .progress < 1 and .added_on < \$v))) | .hash] | join(\"|\")" <<<"$list")
 if [[ -n "$h" ]]; then
   jq -r --arg h "|$h|" '.[] | select($h | contains("|" + .hash + "|")) | "retiré (\(.category)) : \(.name), ratio \(.ratio * 100 | floor / 100)"' <<<"$list" | while IFS= read -r l; do log "$l"; done
   qb -o /dev/null --data "hashes=${h}&deleteFiles=true" "${QB}/torrents/delete" || log "retrait refusé par qBittorrent."
@@ -15467,9 +15663,24 @@ fi
 exit 0
 RATIOSCRIPT
 _fl=false; [[ "$FREELEECH_ACTIF" == true ]] && _fl=true
+# Trackers au partage sans fin en bibliothèque (regex de morceaux d'adresse) et partage minimum de chaque tracker renseigné
+_zen_re=""
+while IFS='|' read -r _n _m _j _ _ _b; do
+  [[ -n "$_n" ]] && tracker_renseigne "$_n" || continue
+  if tracker_permanent "$_n" "$_b"; then
+    _zen_re+="${_zen_re:+|}$(sed 's/\./\\\\./g; s/,/|/g' <<<"$_m")"
+  fi
+done <<<"$TRACKERS_REGLES"
+_zen_on=false; [[ -n "$_zen_re" ]] && _zen_on=true
+while IFS='|' read -r _n _m _; do
+  [[ -n "$_n" ]] && printf '%s\t%s\t%s\t%s\n' "$_n" "$_m" "$(( $(tracker_jours "$_n") * 86400 ))" "$(tracker_ratio "$_n")"
+done <<<"$TRACKERS_REGLES" \
+  | jq -R -s -c 'split("\n") | map(select(length > 0) | split("\t") | {n: (.[0] | sub(" \\(API\\)$"; "")), m: (.[1] | split(",")), s: (.[2] | tonumber), r: (.[3] | tonumber)})' \
+  > "${BASE_DIR}/scripts/trackers-regles.json" && chmod 644 "${BASE_DIR}/scripts/trackers-regles.json"
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${MEDIA_ROOT}/downloads|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|g;
   s|^MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__$|MIN_J=${PARTAGE_PRIVE_JOURS} RATIO=${PARTAGE_PRIVE_RATIO} MAX_J=${PARTAGE_PRIVE_JOURS_MAX} FL=${_fl} FL_GO=${FREELEECH_GO} SEUIL=${CLEANUP_THRESHOLD_PERCENT}|;
-  s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H} ZEN=${C411_ZEN_ACTIF}|;
+  s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H} ZEN=${_zen_on}|;
+  s#^ZEN_RE=\"__ZENRE__\"#ZEN_RE=\"${_zen_re}\"#;
   s|^ARCH_GO=__ARCH__ PRIO=\"__PRIO__\"$|ARCH_GO=${PARTAGE_ARCHIVE_GO} PRIO=\"${PARTAGE_PRIORITAIRES}\"|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"
@@ -17310,7 +17521,7 @@ prowlarr_trackers_prives() {
   existants=$(curl -sf -m 30 -H "$H" "${P}/indexer") || return 0
   # Priorité 40 (au lieu de 25) : à qualité égale, Radarr/Sonarr prennent d'abord un site public, sans entamer la marge du
   # tracker privé. Une priorité changée à la main dans Prowlarr est respectée.
-  local partage="(.fields |= map(if .name == \"torrentBaseSettings.seedTime\" then .value = $((PARTAGE_PRIVE_JOURS * 1440)) elif .name == \"torrentBaseSettings.seedRatio\" then .value = 100 else . end)) | (if (.priority // 25) == 25 then .priority = 40 else . end)"
+  local partage="(.fields |= map(if .name == \"torrentBaseSettings.seedTime\" then .value = (\$jours * 1440) elif .name == \"torrentBaseSettings.seedRatio\" then .value = 100 else . end)) | (if (.priority // 25) == 25 then .priority = 40 else . end)"
   while IFS='|' read -r nom var champs; do
     [[ -n "$nom" ]] || continue
     val=${!var-}; [[ -n "$val" ]] || continue
@@ -17320,12 +17531,12 @@ prowlarr_trackers_prives() {
     ix=$(jq -c --arg n "$nom" '[.[] | select(.name == $n)][0] // empty' <<<"$existants")
     if [[ -n "$ix" ]]; then
       # Déjà là : identifiants remis à jour (et partage minimum), seulement si quelque chose change
-      ij=$(jq -c --argjson v "$vals" ".fields |= map(if \$v[.name] != null then .value = \$v[.name] else . end) | ${partage}" <<<"$ix")
+      ij=$(jq -c --argjson v "$vals" --argjson jours "$(tracker_jours "$nom")" ".fields |= map(if \$v[.name] != null then .value = \$v[.name] else . end) | ${partage}" <<<"$ix")
       [[ "$(jq -S -c '[.fields, .priority]' <<<"$ij")" == "$(jq -S -c '[.fields, .priority]' <<<"$ix")" ]] && continue
       curl -sf -m 150 -X PUT -H "$H" -H "$CT" -d "$ij" "${P}/indexer/$(jq -r .id <<<"$ix")?forceSave=true" >/dev/null && majs+=("$nom") || refuses+=("$nom")
       continue
     fi
-    ij=$(jq -c --arg n "$nom" --argjson ap "$ap" --argjson v "$vals" ".[] | select(.name == \$n) | .enable = true | .appProfileId = \$ap | .tags = []
+    ij=$(jq -c --arg n "$nom" --argjson ap "$ap" --argjson v "$vals" --argjson jours "$(tracker_jours "$nom")" ".[] | select(.name == \$n) | .enable = true | .appProfileId = \$ap | .tags = []
           | .fields |= map(if \$v[.name] != null then .value = \$v[.name] else . end) | ${partage}" <<<"$schema" | head -1)
     [[ -n "$ij" ]] || { refuses+=("${nom} (absent du catalogue Prowlarr)"); continue; }
     if curl -sf -m 150 -X POST -H "$H" -H "$CT" -d "$ij" "${P}/indexer?forceSave=true" >/dev/null; then ajoutes+=("$nom")
@@ -17334,11 +17545,11 @@ prowlarr_trackers_prives() {
   # C411 (ajouté par prowlarr_sites_voulus) : même partage minimum
   ix=$(jq -c '[.[] | select(.name == "C411")][0] // empty' <<<"$existants")
   if [[ -n "$ix" ]]; then
-    ij=$(jq -c "$partage" <<<"$ix")
+    ij=$(jq -c --argjson jours "$(tracker_jours C411)" "$partage" <<<"$ix")
     [[ "$(jq -S -c '[.fields, .priority]' <<<"$ij")" == "$(jq -S -c '[.fields, .priority]' <<<"$ix")" ]] \
       || curl -sf -m 150 -X PUT -H "$H" -H "$CT" -d "$ij" "${P}/indexer/$(jq -r .id <<<"$ix")?forceSave=true" >/dev/null || true
   fi
-  (( ${#ajoutes[@]} )) && log "Prowlarr : tracker(s) privé(s) ajouté(s) : ${ajoutes[*]} (partage minimum ${PARTAGE_PRIVE_JOURS} jours)."
+  (( ${#ajoutes[@]} )) && log "Prowlarr : tracker(s) privé(s) ajouté(s) : ${ajoutes[*]} (partage minimum ${PARTAGE_PRIVE_JOURS} jours, plus si la règle du site l'exige)."
   (( ${#majs[@]} )) && log "Prowlarr : identifiants mis à jour : ${majs[*]}."
   (( ${#refuses[@]} )) && warn "Prowlarr : tracker(s) privé(s) refusé(s) (identifiants faux, compte désactivé ou site en panne) : ${refuses[*]}. À revoir dans Réglages > Trackers privés, puis relancer."
   return 0
@@ -21538,7 +21749,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
       Admin:Pilotage) _g=pilotage ;; Admin:Surveillance) _g=surveillance ;; Admin:*) _g=coulisses ;;
       *) [[ "$_s" == radarr || "$_s" == sonarr ]] || continue; _g=coulisses ;;
     esac
-    [[ "$_s" == bilan ]] && _u+="?v=bilan#sante"; [[ "$_s" == disques ]] && _u+="?v=disques#disques"
+    [[ "$_s" == bilan ]] && _u+="?v=bilan#sante"; [[ "$_s" == disques ]] && _u+="?v=disques#disques"; [[ "$_s" == ratio ]] && _u+="?v=ratio#ratio"
     [[ -s "${BASE_DIR}/homer/icons/${_s}.svg" ]] && cp -f "${BASE_DIR}/homer/icons/${_s}.svg" "${_pont_marque}/"
     _pont_admin=$(jq -c --arg g "$_g" --arg id "$_s" --arg n "$_n" --arg u "$_u" '. + [{g: $g, id: $id, nom: $n, url: $u}]' <<<"$_pont_admin")
   done <<<"$HOMER_ITEMS"

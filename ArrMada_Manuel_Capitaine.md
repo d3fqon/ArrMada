@@ -829,7 +829,7 @@ Tableau : Ce que change LANGUE=de, es, it ou pt-BR
 | Lecture et sous-titres | piste et sous-titres dans la langue (Jellyfin, Bazarr ; sites de sous-titres sans compte en plus : subf2m, et subtitulamostv en espagnol) |
 | Fiches et interfaces | Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, Calibre-Web, qBittorrent, Invidious dans la langue ; titres des dossiers de films dans la langue |
 | Radios | 9 radios allemandes (Deutschlandfunk, Bayern 3, 1LIVE…), 6 espagnoles (Cadena SER, LOS40…), 7 italiennes (Rai Radio 1 à 3, RTL 102.5…), 4 brésiliennes (Antena 1, CBN…) |
-| Sites de recherche | publics anglais et ceux de la langue |
+| Sites de recherche | publics anglais et ceux de la langue ; trackers privés de la langue (les autres : interrupteur *Sites dans les autres langues aussi*) |
 | Le reste | chaînes YouTube, auteurs et livres libres de la sélection anglaise ; profils `Familie`, `familia`, `famiglia`… |
 
 Le **pays** (régions de Seerr et d'Invidious, fiches de Jellyfin, chaînes de la TV par Internet) se déduit du fuseau horaire de la machine : Royaume-Uni, Irlande, Canada, Australie… en anglais, Belgique, Suisse ou Québec en français, Autriche ou Suisse en allemand, Mexique ou Argentine en espagnol, Portugal en portugais. Les pages d'ArrMada (accueil, Réglages, assistant) suivent la langue du navigateur : français, sinon anglais (pas encore de pages en allemand, espagnol, italien ni portugais) ; le journal du script et ses commandes restent en français.
@@ -950,20 +950,21 @@ Tableau : Rubriques de la page Réglages
 | 🗄️ Plus de place | disques USB d'appoint, ordre de rangement, marge gardée libre (4.11) |
 | 📚 NAS | collection déjà rangée (lecture seule), dossier d'appoint (écriture), tout sur le NAS et place accordée au ménage, compte du NAS ; un autre compte pour le dossier d'appoint en mode Expert (4.11) |
 | 🔒 VPN des téléchargements | fournisseur, identifiants, pays (4.12) |
-| 🔎 Sites de recherche | sites gardés dans Prowlarr, passe-Cloudflare (4.13) |
-| 🎟️ Trackers privés | comptes C411, The Old School, MyAnonamouse, RuTracker… : chacun avec sa note d'accès (4.13) |
-| 🔁 Partage et ratio | politique de partage selon la place, réserve d'archive, partage croisé, torrents gratuits (4.13) |
+| 🔎 Sites de recherche | sites gardés dans Prowlarr, sites des autres langues, passe-Cloudflare (4.13) |
+| 🎟️ Trackers privés | comptes C411, The Old School, MyAnonamouse, RuTracker… (ceux de la langue, plus les internationaux) : chacun avec sa note d'accès (4.13) |
+| 🔁 Partage et ratio | règles et ratio de chaque tracker (réglables un par un en mode Expert), politique de partage selon la place, réserve d'archive, partage croisé, torrents gratuits (4.13) |
 | 📶 Connexion Internet | priorité à la maison sur une petite connexion |
 | 📍 Réseau | adresse du serveur : prêtée par la box (DHCP) ou fixe, adresse conseillée, avertissement et « J'ai compris » (3.5) |
 | 🛰️ Accès à distance | Tailscale oui ou non, et sa clé (3.7) |
 
 **Mode d'emploi.** On ouvre une rubrique, on change ce qu'on veut, puis **Appliquer** : la page relance le script et affiche l'avancement (quelques minutes). Les services ne sont coupés que si le changement les touche (VPN, comptes, applis ajoutées ou retirées) : évitez alors la séance de cinéma familiale. Un réglage des tâches de fond (ménage, alertes…) ne coupe rien. Les options sans objet restent cachées ; une valeur changée porte la mention **modifié ici**, que **remettre par défaut** efface.
 
-**Trois vues, trois onglets.** La page se partage en trois vues, chacune avec sa carte sur la page Administration de l'accueil, et des onglets en haut pour passer de l'une à l'autre :
+**Quatre vues, quatre onglets.** La page se partage en quatre vues, chacune avec sa carte sur la page Administration de l'accueil, et des onglets en haut pour passer de l'une à l'autre :
 
 - **⚙️ Réglages** (carte *Réglages*) : les rubriques de tous les jours, de la famille aux modes ;
 - **🩺 Santé du navire** (carte *Bilan*) : le bilan, les gestes à la demande, l'arrêt du serveur, et les rubriques *Alertes* et *Entretien* ;
-- **🗄️ Disques** (carte *Disques*) : la place de chaque disque, et les rubriques *Quotas du disque* (tableau de la place de chaque sorte), *Ménage du disque* (aperçu, lancement à la main et règles réunis), *Plus de place* et *NAS*.
+- **🗄️ Disques** (carte *Disques*) : la place de chaque disque, et les rubriques *Quotas du disque* (tableau de la place de chaque sorte), *Ménage du disque* (aperçu, lancement à la main et règles réunis), *Plus de place* et *NAS* ;
+- **🔁 Trackers et ratio** (carte *Trackers et ratio*, page Administration, coulisses des téléchargements) : les rubriques *Sites de recherche*, *Trackers privés* et *Partage et ratio*, sorties des réglages de tous les jours.
 
 Les cartes pratiques de ces vues :
 
@@ -1206,6 +1207,8 @@ Ce contrôle coûte cher : environ 90 secondes de navigateur à plein régime, �
 
 Un tracker **privé** n'accepte que ses membres : moins de faux fichiers, de meilleures versions (VF, HD, FLAC), des téléchargements rapides. En échange, il faut **partager** et garder un bon ratio. Rubrique **🎟️ Trackers privés** de la page Réglages : remplir le champ d'un tracker où l'on a un compte, et il rejoint Prowlarr tout seul (identifiants mis à jour s'ils changent). Tous les champs sont facultatifs et jamais réaffichés.
 
+**Selon la langue.** Comme les profils de langue des films, la liste suit la langue du navire : les trackers internationaux (TorrentLeech, IPTorrents, Blutopia…) et ceux de la langue (en français C411, YggReborn, The Old School, ABN… ; en allemand TorrentSyndikat, Das Unerwartete ; en espagnol HD-Olimpo, Torrenteros ; en italien ShareIsland, ItaTorrents ; en portugais du Brésil Amigos Share Club, CapybaraBR). Un compte déjà renseigné reste toujours affiché. Pour un tracker d'une autre langue, l'interrupteur **Sites dans les autres langues aussi** (rubrique 🔎 Sites de recherche) les montre tous, et ajoute aussi à Prowlarr les sites publics des six langues. Ces trois rubriques ont leur propre onglet, **🔁 Trackers et ratio**.
+
 **Partage minimum.** Les trackers privés sanctionnent le *hit and run* (télécharger puis disparaître). Chaque torrent d'un tracker privé reste donc en partage **14 jours** au moins (21 ou 30 sur les gros disques, voir plus bas), quel que soit son ratio, et il est **démarré de force** pendant ce temps : il ne reste jamais coincé dans la file d'attente, car seul le temps passé à partager compte. Cela ne prend pas de place en plus : le fichier partagé et celui de la bibliothèque n'en font qu'un.
 
 **Puis jusqu'au ratio visé.** Passé ce délai, il continue jusqu'au **ratio visé** (2 : deux fois sa taille envoyée), **30 jours** au plus, puis s'arrête, et Radarr, Sonarr, Lidarr ou Bindery le retirent. Ces valeurs suivent la *politique de partage* ci-dessous (rubrique **🔁 Partage et ratio** de la page Réglages) ; c'est vérifié toutes les 15 minutes (journal : `journalctl _SYSTEMD_USER_UNIT=partage-ratio.service`, en root).
@@ -1237,6 +1240,30 @@ Tableau : Les paliers de la politique de partage
 
 **Protection du ratio.** Réglage **Protection du ratio** (rubrique 🔁 Partage et ratio), automatique dès qu'il y a un tracker privé. Tant qu'un tracker bloque : ses **recherches automatiques sont coupées** dans Prowlarr (profil « ArrMada ratio en pause » ; la recherche manuelle reste possible), si bien que Radarr, Sonarr… cherchent ailleurs au lieu d'entamer encore la marge ; ses téléchargements bloqués qui n'ont **encore rien reçu** sont **rendus au bout de 12 heures** (retirés de qBittorrent : l'appli les cherche sur un autre site ; un seul est gardé, pour savoir quand le tracker accepte de nouveau) ; ceux déjà commencés restent en pause ; et **tout ce qui vient de ce tracker reste en partage sans limite**, démarré de force, même un torrent déjà arrêté : c'est l'envoi qui rend la marge. Les recherches y reprennent **24 heures après le déblocage**. Les deux délais se règlent en mode Expert.
 
+**Les règles de chaque tracker.** Chaque site a ses propres exigences : partage minimum contre le *hit and run* (de 3 jours chez FileList à 14 chez C411), ratio minimum du compte, parfois l'interdiction du partage croisé. ArrMada connaît celles des trackers pris en charge et s'y adapte tout seul : le partage minimum appliqué à un tracker est le plus long du réglage *Partage minimum* et de sa règle (dans Prowlarr comme dans qBittorrent, où chaque torrent est reconnu à l'adresse de son tracker), et le partage croisé n'est jamais fait là où il est interdit (ShareIsland). En tête de la rubrique **🔁 Partage et ratio**, un tableau montre pour chaque tracker renseigné le partage minimum appliqué, celui qu'exige le site, son ratio minimum, le **ratio de vos torrents** (envoyé sur reçu, compté dans qBittorrent) et ses particularités. Si ce ratio passe sous le minimum du site, un avertissement le dit : le compte peut avoir du crédit en plus (bonus, crédit de départ), à vérifier sur le site.
+
+Tableau : Règles des trackers privés (relevées le 20/12/2026)
+
+| Tracker | Partage minimum exigé | Ratio minimum | Particularités |
+|---|---|---|---|
+| C411 | 14 jours (ou ratio 1) | 0,8 | Zen |
+| YggReborn | 4 jours | 0,75 | |
+| ShareIsland | 7 jours | 0,4 | partage croisé interdit ; points de bonus |
+| TorrentLeech | 10 jours (ou ratio 1) | 1 | |
+| Blutopia | 8 jours | | points de bonus |
+| HD-Olimpo | 5 jours | | points de bonus |
+| ABN | 5 jours | | |
+| BeyondHD | 6 jours (ou ratio 1) | 0,1 | points de bonus |
+| MyAnonamouse | 4 jours (72 h en 30 jours) | 1 | points de bonus |
+| FileList, IPTorrents, Orpheus, Redacted, Generation-Free | 3 jours | | |
+| Les autres | 7 jours (règle prudente, faute de règle publiée) | | points de bonus pour la plupart |
+
+Ces règles viennent des règlements et des revues de la communauté, arrondies au-dessus avec une marge : les sites les changent parfois, le règlement de chacun fait foi. Avec la politique de partage, le partage minimum (14 jours au moins) les couvre déjà toutes ; la règle du site ne joue que si l'on règle un partage minimum plus court.
+
+**Tracker par tracker, à la main.** En mode **Expert**, le tableau des règles devient modifiable, tracker par tracker : partage minimum (jamais sous la règle du site : une valeur plus courte est relevée), ratio visé, et partage sans fin en bibliothèque (*auto*, *oui*, *non*), comme pour les Zen de C411. Un champ vide reprend la valeur commune ; « Appliquer » enregistre le tout (réglage `TRACKERS_PERSO`, « Nom=jours/ratio/sans fin »). De retour en mode Automatique, le signe ✎ marque les valeurs réglées à la main.
+
+**Les points de bonus, comme les Zen.** Beaucoup de trackers (Blutopia, Aither, ShareIsland, HD-Olimpo, MyAnonamouse…) versent des points au temps de partage, échangeables contre du crédit de téléchargement. Réglage **Partage permanent sur les trackers à points de bonus** (automatique dès que l'un d'eux est renseigné) : leurs torrents encore dans la bibliothèque restent en partage sans fin, démarrés de force, même en politique Économe. Aucune place en plus.
+
 **C411 et ses Zen.** C411 complète le ratio par une monnaie, le **Zen** : versé chaque nuit (peu après minuit) selon le **nombre de torrents seedés**, la **part de la journée** où ils l'ont été (12 h sur 24 = moitié moins), leur **taille** (un film de 4 Go compte pour un, un livre presque rien) et leur note (meilleure quand on seede longtemps et qu'il y a peu de seeders) ; la boutique du site l'échange contre du **crédit de téléchargement, 1 Zen = 1 Go**, qui remonte la marge aussitôt. Réglage **C411 : partage permanent pour les Zen** (automatique dès que C411 est renseigné) : tout torrent C411 dont le fichier est encore dans la bibliothèque reste **en partage sans fin, démarré de force** (toute la journée compte), quel que soit *Partage au plus* ; ses doublons du partage croisé aussi (le partage croisé ajoute des torrents C411 sans rien télécharger : c'est le meilleur moyen de gagner des Zen pendant un blocage). Aucune place en plus : c'est le même fichier sur le disque. L'achat de crédit reste à faire soi-même sur le site (« Mes Zen », boutique) : ArrMada ne dépense jamais rien à votre place.
 
 > ⚠️ **Jamais de faux envoi.** Les logiciels qui annoncent un envoi imaginaire (RatioMaster et consorts) sont interdits partout, et repérés quels que soient leurs réglages : le tracker recoupe ce que chacun dit avoir envoyé avec ce que les autres disent avoir reçu. Un ratio s'obtient en partageant pour de vrai : c'est tout ce que fait ArrMada.
@@ -1252,6 +1279,15 @@ Tableau : Trackers privés pris en charge
 | 🇫🇷 Generation-Free | généraliste français, repart de zéro depuis 2025 | invitation | clé API |
 | 🇫🇷 ABN (Abnormal) | films et séries HD/4K, VF et MULTi | invitation | clé API |
 | 🇫🇷 HD-Forever | HD et 4K seulement | invitation | clé API |
+| 🇫🇷 YggReborn | généraliste français, l'héritier de YggTorrent | selon les ouvertures | passkey |
+| 🇩🇪 TorrentSyndikat | généraliste allemand | invitation | clé API |
+| 🇩🇪 Das Unerwartete | généraliste allemand | invitation | clé API |
+| 🇪🇸 HD-Olimpo | films et séries HD, en castillan | invitation | clé API |
+| 🇪🇸 Torrenteros | généraliste espagnol | invitation | clé API |
+| 🇮🇹 ShareIsland | généraliste italien, le plus gros | invitation | clé API |
+| 🇮🇹 ItaTorrents | généraliste italien | invitation | clé API |
+| 🇧🇷 Amigos Share Club | généraliste brésilien, doublé et sous-titré | invitation | clé API |
+| 🇧🇷 CapybaraBR | généraliste brésilien | invitation | clé API |
 | 🌍 TorrentLeech | généraliste, très rapide, peu de VF | code d'invitation ; ouvre parfois | `identifiant:mot de passe` |
 | 🌍 FileList | généraliste roumain, énorme | code d'invitation | `identifiant:passkey` |
 | 🌍 IPTorrents | énorme catalogue | invitation | cookie du navigateur |
