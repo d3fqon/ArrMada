@@ -173,7 +173,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "E2E_TESTS", "type": "bool", "label": "Tests complets à chaque installation (~5 min)", "aide": "Vérifie le VPN, un torrent, Jellyfin, Navidrome, Calibre-Web et Invidious avec de vraies œuvres libres, supprimées ensuite. À la demande : bouton « Tests complets » de la carte Santé du navire.", "expert": true}
  ]},
  {"groupe": "Quotas du disque", "icone": "🥧", "resume": "politique de stockage selon la taille des disques, quota de chaque sorte de média, qualité plus légère", "note": "La place prise par chaque sorte s'affiche juste en dessous, mise à jour toutes les 2 heures.", "options": [
-  {"cle": "STOCKAGE_PROFIL", "type": "choix", "label": "Politique de stockage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["econome", "Économe (disques de moins de 2 To)"], ["normal", "Normal (2 à 4 To)"], ["genereux", "Généreux (4 à 8 To)"], ["archive", "Archive (8 To et plus)"]], "aide": "Donne leurs valeurs par défaut aux quotas, à la qualité des téléchargements, aux films à succès (votes et note minimum) et au ménage (seuil, intensité). Petit disque : qualité plus légère et films à succès moins nombreux mais mieux notés, pour garder beaucoup de titres dans peu de place ; grand disque : 1080p et beaucoup plus de films. Une valeur réglée à la main l'emporte toujours ; « remettre par défaut » la rend à la politique."},
+  {"cle": "STOCKAGE_PROFIL", "type": "choix", "label": "Politique de stockage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["mini", "Mini (moins de 500 Go : vieux portable, petit SSD)"], ["econome", "Économe (500 Go à 2 To)"], ["normal", "Normal (2 à 4 To)"], ["genereux", "Généreux (4 à 8 To)"], ["archive", "Archive (8 To et plus)"]], "aide": "Donne leurs valeurs par défaut aux quotas, à la qualité des téléchargements, aux films à succès (votes et note minimum) et au ménage (seuil, intensité). Petit disque : qualité plus légère et films à succès moins nombreux mais mieux notés, pour garder beaucoup de titres dans peu de place ; grand disque : 1080p et beaucoup plus de films. Une valeur réglée à la main l'emporte toujours ; « remettre par défaut » la rend à la politique."},
   {"cle": "QUOTAS_ACTIFS", "type": "bool", "label": "Quotas de place pour les films, les séries, la musique et les livres", "aide": "Chaque sorte a son quota de place sur le disque. Rien n'est jamais bloqué : une sorte peut dépasser son quota tant que le disque a de la place. Quand il se remplit, le ménage retire d'abord dans celles qui dépassent."},
   {"cle": "QUOTA_FILMS", "type": "entier", "curseur": true, "label": "🎬 Quota des films", "min": 0, "max": 100000, "aide": "En % du disque des médias (s'adapte seul à sa taille) ou en Go, selon l'unité plus bas.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
   {"cle": "QUOTA_SERIES", "type": "entier", "curseur": true, "label": "📺 Quota des séries", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
@@ -266,7 +266,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "RUTRACKER_PASSWORD", "type": "secret", "label": "RuTracker : mot de passe", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "si": [{"RUTRACKER_USER": "*", "TELECHARGEMENTS": ["true"]}]}
  ]},
  {"groupe": "Partage et ratio", "icone": "🔁", "resume": "partage sur les trackers privés, partage croisé, torrents gratuits", "note": "Un bon ratio sans tricher : tout ce qui est compté a vraiment été envoyé. ⚠️ Jamais de faux envoi (RatioMaster et consorts) : les trackers le repèrent en recoupant les comptes de chacun, et bannissent.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
-  {"cle": "PARTAGE_PROFIL", "type": "choix", "label": "Politique de partage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["econome", "Économe (disques de moins de 2 To)"], ["normal", "Normal (2 à 4 To)"], ["genereux", "Généreux (4 à 8 To)"], ["archive", "Archive (8 To et plus)"], ["sur_mesure", "Sur mesure : chaque valeur à la main (mode Expert)"]], "aide": "Plus il y a de place, plus les torrents des trackers privés restent en partage longtemps, et plus le ratio monte. Un torrent dont le fichier est dans la bibliothèque ne prend aucune place en plus (c'est le même fichier) : seules les copies sorties de la bibliothèque (film remplacé par une meilleure version, ou supprimé) en prennent, dans la réserve d'archive. Les valeurs retenues sont affichées juste au-dessus ; « Sur mesure » les rend modifiables, en mode Expert.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "PARTAGE_PROFIL", "type": "choix", "label": "Politique de partage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["mini", "Mini (moins de 500 Go : vieux portable, petit SSD)"], ["econome", "Économe (500 Go à 2 To)"], ["normal", "Normal (2 à 4 To)"], ["genereux", "Généreux (4 à 8 To)"], ["archive", "Archive (8 To et plus)"], ["sur_mesure", "Sur mesure : chaque valeur à la main (mode Expert)"]], "aide": "Plus il y a de place, plus les torrents des trackers privés restent en partage longtemps, et plus le ratio monte. Un torrent dont le fichier est dans la bibliothèque ne prend aucune place en plus (c'est le même fichier) : seules les copies sorties de la bibliothèque (film remplacé par une meilleure version, ou supprimé) en prennent, dans la réserve d'archive. Les valeurs retenues sont affichées juste au-dessus ; « Sur mesure » les rend modifiables, en mode Expert.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PARTAGE_PRIVE_JOURS", "type": "entier", "label": "Partage minimum (trackers privés)", "min": 1, "max": 365, "unite": "jours", "aide": "Chaque torrent d'un tracker privé reste en partage au moins ce temps, même ratio atteint : c'est la règle « hit and run » de la plupart des trackers (de 3 à 14 jours selon le site : voir ses règles).", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "PARTAGE_PRIVE_RATIO", "type": "choix", "label": "Puis partage jusqu'au ratio", "choix": [["1", "1 (autant envoyé que reçu)"], ["1.5", "1,5"], ["2", "2"], ["3", "3"], ["5", "5"]], "aide": "Après le partage minimum, le torrent continue jusqu'à avoir envoyé ce multiple de sa taille.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "PARTAGE_PRIVE_JOURS_MAX", "type": "entier", "label": "Partage au plus", "min": 0, "max": 365, "unite": "jours", "aide": "Arrêt au bout de ce temps, même ratio non atteint. 0 = sans fin tant que le fichier est dans la bibliothèque (il ne prend alors aucune place en plus) : le mieux pour le ratio et les points de partage ; une copie qui n'est plus dans la bibliothèque s'arrête au bout de 30 jours, sauf place dans la réserve d'archive.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -358,7 +358,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "QUOTA_SERIES": {"label": "📺 TV shows' quota"},
   "QUOTA_MUSIQUE": {"label": "🎵 Music's quota"},
   "QUOTA_LIVRES": {"label": "📖 Books' quota", "aide": "Books weigh very little (a thousand fit in 1 to 3 GB): never deleted, their quota is only a guide."},
-  "STOCKAGE_PROFIL": {"label": "Storage policy", "choix": {"auto": "Automatic: by disk size (recommended)", "econome": "Thrifty (disks under 2 TB)", "normal": "Normal (2 to 4 TB)", "genereux": "Generous (4 to 8 TB)", "archive": "Archive (8 TB and more)"}, "aide": "Gives their default values to the quotas, the download quality, popular movies (minimum votes and rating) and the clean-up (threshold, intensity). Small disk: lighter quality and fewer but better-rated popular movies, to keep many titles in little room; big disk: 1080p and many more movies. A value set by hand always wins; « reset to default » hands it back to the policy."},
+  "STOCKAGE_PROFIL": {"label": "Storage policy", "choix": {"auto": "Automatic: by disk size (recommended)", "mini": "Mini (under 500 GB: old laptop, small SSD)", "econome": "Thrifty (500 GB to 2 TB)", "normal": "Normal (2 to 4 TB)", "genereux": "Generous (4 to 8 TB)", "archive": "Archive (8 TB and more)"}, "aide": "Gives their default values to the quotas, the download quality, popular movies (minimum votes and rating) and the clean-up (threshold, intensity). Small disk: lighter quality and fewer but better-rated popular movies, to keep many titles in little room; big disk: 1080p and many more movies. A value set by hand always wins; « reset to default » hands it back to the policy."},
   "QUOTAS_UNITE": {"label": "… unit of the quotas", "aide": "In %: 100 at most in total, recommended by disk size (linked sliders: moving one shares the rest among the others). In GB: each quota is set on its own.", "choix": {"%": "% of the media disk", "Go": "GB"}},
   "QUOTA_ECONOME": {"label": "Lighter quality when nearing the quota", "aide": "At 90% of its quota, what is not downloaded yet arrives lighter: movies and TV shows in DVD quality (720p if not found), music in MP3. Nothing already downloaded is replaced. Back to normal quality under 75%."},
   "QUOTA_MENAGE_FILMS": {"label": "Clean up movies over their quota", "aide": "Disk full: movies are deleted only if they are over their quota (rules above). Off: the clean-up touches movies only when the disk is critical."},
@@ -478,7 +478,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "TRACKER_REDACTED": {"label": "🎵 Redacted: API key", "aide": "Music, the world reference. Invitation only on 30/11/2026. Key: Settings > API access. Never shown again."},
   "RUTRACKER_USER": {"label": "RuTracker: user name (optional)", "aide": "Russian site, very rich in music and old movies, often without French audio."},
   "RUTRACKER_PASSWORD": {"label": "RuTracker: password"},
-  "PARTAGE_PROFIL": {"label": "Seeding policy", "choix": {"auto": "Automatic: by disk size (recommended)", "econome": "Thrifty (disks under 2 TB)", "normal": "Normal (2 to 4 TB)", "genereux": "Generous (4 to 8 TB)", "archive": "Archive (8 TB and more)", "sur_mesure": "Custom: every value by hand (Expert mode)"}, "aide": "The more room, the longer private-tracker torrents keep seeding, and the higher the ratio. A torrent whose file is in the library takes no extra room (it is the same file): only copies that left the library (movie replaced by a better version, or deleted) take some, in the archive reserve. The values in use are shown just above; « Custom » makes them editable, in Expert mode."},
+  "PARTAGE_PROFIL": {"label": "Seeding policy", "choix": {"auto": "Automatic: by disk size (recommended)", "mini": "Mini (under 500 GB: old laptop, small SSD)", "econome": "Thrifty (500 GB to 2 TB)", "normal": "Normal (2 to 4 TB)", "genereux": "Generous (4 to 8 TB)", "archive": "Archive (8 TB and more)", "sur_mesure": "Custom: every value by hand (Expert mode)"}, "aide": "The more room, the longer private-tracker torrents keep seeding, and the higher the ratio. A torrent whose file is in the library takes no extra room (it is the same file): only copies that left the library (movie replaced by a better version, or deleted) take some, in the archive reserve. The values in use are shown just above; « Custom » makes them editable, in Expert mode."},
   "PARTAGE_PRIVE_JOURS": {"label": "Minimum seeding (private trackers)", "aide": "Every torrent from a private tracker keeps seeding at least this long, even once the ratio is reached: the « hit and run » rule of most trackers (3 to 14 days depending on the site: see its rules).", "unite": "days"},
   "PARTAGE_PRIVE_RATIO": {"label": "Then seed up to ratio", "aide": "After the minimum seeding time, the torrent goes on until it has sent this multiple of its size.", "choix": {"1": "1 (as much sent as received)", "1.5": "1.5", "2": "2", "3": "3", "5": "5"}},
   "PARTAGE_PRIVE_JOURS_MAX": {"label": "Seed at most", "aide": "Stops after this time, even if the ratio is not reached. 0 = endless as long as the file is in the library (it then takes no extra space): best for the ratio and seeding points; a copy no longer in the library stops after 30 days, unless there is room in the archive reserve.", "unite": "days"},
@@ -617,7 +617,6 @@ DEMO_MODE="${DEMO_MODE:-true}"
 #   jamais le ménage à supprimer les films de la famille. false = plus rien n'est ajouté (déjà là : gardé ; tout retirer :
 #   catalogue-libre.py retirer, en user).
 CATALOGUE_LIBRE="${CATALOGUE_LIBRE:-true}"
-CATALOGUE_LIBRE_GO="${CATALOGUE_LIBRE_GO:-100}"
 # Par sorte (page Réglages) : une sorte décochée est retirée (films, albums, livres du catalogue), et plus rien n'en vient.
 CATALOGUE_FILMS="${CATALOGUE_FILMS:-true}"; CATALOGUE_MUSIQUE="${CATALOGUE_MUSIQUE:-true}"; CATALOGUE_LIVRES="${CATALOGUE_LIVRES:-true}"
 # LIGHT_MODE : version légère pour vieux PC (peu de processeur, 4 Go de RAM). Retire les 3 blocs les plus gourmands,
@@ -877,12 +876,12 @@ SSO_ADMIN_EMAIL="admin@${SSO_DOMAIN}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
 
 # Politique de stockage (STOCKAGE_PROFIL, page Réglages, rubrique « Quotas du disque ») : selon la taille des disques des
-# médias (auto) ou un palier choisi — econome (< 2 To), normal (2-4 To), genereux (4-8 To), archive (8 To et plus) —,
+# médias (auto) ou un palier choisi — mini (< 500 Go), econome (500 Go-2 To), normal (2-4 To), genereux (4-8 To), archive (8 To+) —,
 # elle donne leurs valeurs PAR DÉFAUT aux seuils du ménage, à son intensité (CLEANUP_INTENSITE), aux quotas, à la
 # qualité (QUALITY_ALLOW_1080P=auto) et aux films à succès (votes, note, IMDb Popular). Une valeur réglée à la main
 # l'emporte toujours. Petit disque : qualité légère et films à succès moins nombreux mais mieux notés (plus de titres
 # dans la même place), ménage ferme ; grand disque : 1080p, beaucoup plus de films, ménage doux.
-STOCKAGE_PROFIL="${STOCKAGE_PROFIL:-auto}"; [[ "$STOCKAGE_PROFIL" =~ ^(auto|econome|normal|genereux|archive)$ ]] || STOCKAGE_PROFIL=auto
+STOCKAGE_PROFIL="${STOCKAGE_PROFIL:-auto}"; [[ "$STOCKAGE_PROFIL" =~ ^(auto|mini|econome|normal|genereux|archive)$ ]] || STOCKAGE_PROFIL=auto
 # Taille des disques des médias (Go de 10^9 octets, comme sur l'étiquette ; groupement de disques compris) : un « 4 To »
 # du commerce affiche ~3,9 To une fois formaté, d'où les seuils 1750 / 3500 / 7000 Go.
 _p=$MEDIA_ROOT; while [[ ! -e "$_p" && "$_p" == */* ]]; do _p=${_p%/*}; done
@@ -890,13 +889,16 @@ DISQUES_GO=$(df -B1000000000 --output=size "${_p:-/}" 2>/dev/null | tail -1 | tr
 if   (( DISQUES_GO >= 7000 )); then STOCKAGE_PALIER_CONSEILLE=archive
 elif (( DISQUES_GO >= 3500 )); then STOCKAGE_PALIER_CONSEILLE=genereux
 elif (( DISQUES_GO >= 1750 )); then STOCKAGE_PALIER_CONSEILLE=normal
-else STOCKAGE_PALIER_CONSEILLE=econome; fi
+elif (( DISQUES_GO >= 500 || DISQUES_GO == 0 )); then STOCKAGE_PALIER_CONSEILLE=econome
+else STOCKAGE_PALIER_CONSEILLE=mini; fi   # vieux portable, petit SSD : chaque Go compte
+CATALOGUE_LIBRE_GO="${CATALOGUE_LIBRE_GO:-$(( DISQUES_GO > 0 && DISQUES_GO < 1000 ? (DISQUES_GO / 10 < 5 ? 5 : DISQUES_GO / 10) : 100 ))}"   # 100 Go ; 10 % d'un disque de moins de 1 To
 STOCKAGE_PALIER=$STOCKAGE_PROFIL; [[ "$STOCKAGE_PROFIL" == auto ]] && STOCKAGE_PALIER=$STOCKAGE_PALIER_CONSEILLE
-# palier -> seuil du ménage, cible, qualité (sd = DVD sous 500 Go | false = 720p | true = 1080p), films à succès
+# palier -> seuil du ménage, cible, qualité (sd = DVD | false = 720p | true = 1080p), films à succès
 #           (votes minimum, note minimum, liste IMDb Popular), intensité du ménage
 stockage_palier() {
   case "$1" in
-    econome)  echo "85 75 $( (( DISQUES_GO > 0 && DISQUES_GO < 500 )) && echo sd || echo false) 5000 7.0 false ferme" ;;
+    mini)     echo "80 70 sd 8000 7.3 false ferme" ;;   # marge plus large : un seul film pèse vite 2 % d'un petit disque
+    econome)  echo "85 75 false 5000 7.0 false ferme" ;;
     normal)   echo "85 75 true 3000 6.5 false normal" ;;
     genereux) echo "88 80 true 2000 6.0 true doux" ;;
     archive)  echo "90 85 true 1000 5.5 true doux" ;;
@@ -911,12 +913,15 @@ menage_intensite() {
   esac
 }
 # quotas conseillés (% du disque) pour un seuil de ménage : livres 2 % (10 à 150 Go), musique 13 % (60 à 1500 Go),
+# planchers ramenés à 4 % (livres) et 20 % (musique) d'un petit disque,
 # le reste du seuil moitié films, moitié séries (une série complète pèse vite 40-60 Go)
 quotas_conseilles() {
   local seuil=$1 c=$DISQUES_GO l m f
   (( c > 0 )) || { echo "$(( (seuil - 15 + 1) / 2 )) $(( (seuil - 15) / 2 )) 13 2"; return; }
-  l=$(( c * 2 / 100 )); (( l < 10 )) && l=10; (( l > 150 )) && l=150
-  m=$(( c * 13 / 100 )); (( m < 60 )) && m=60; (( m > 1500 )) && m=1500
+  local pl=$(( c * 4 / 100 )) pm=$(( c * 20 / 100 ))   # planchers : 10 et 60 Go, au plus 4 % et 20 % du disque
+  (( pl > 10 )) && pl=10; (( pm > 60 )) && pm=60
+  l=$(( c * 2 / 100 )); (( l < pl )) && l=$pl; (( l > 150 )) && l=150
+  m=$(( c * 13 / 100 )); (( m < pm )) && m=$pm; (( m > 1500 )) && m=1500
   l=$(( (l * 100 + c / 2) / c )); (( l < 1 )) && l=1
   m=$(( (m * 100 + c / 2) / c )); (( m < 1 )) && m=1
   f=$(( seuil - l - m )); (( f < 2 )) && f=2
@@ -1493,8 +1498,8 @@ Redacted|flacsfor.me,redacted|3||oui|non
 #     bibliothèque, retirés après leur partage. Au plus FREELEECH_PAR_JOUR par jour, FREELEECH_TAILLE_MAX Go chacun,
 #     FREELEECH_GO Go en tout ; mis en pause aussi quand le disque approche du seuil du ménage. auto = s'il y a au
 #     moins un tracker privé.
-#   PARTAGE_PROFIL : politique de partage, selon la taille des disques (auto) ou un palier choisi : econome (< 2 To),
-#     normal (2-4 To), genereux (4-8 To), archive (8 To et plus). Le palier fixe les valeurs ci-dessus et ci-dessous
+#   PARTAGE_PROFIL : politique de partage, selon la taille des disques (auto) ou un palier choisi : mini (< 500 Go), econome
+#     (500 Go-2 To), normal (2-4 To), genereux (4-8 To), archive (8 To et plus). Le palier fixe les valeurs ci-dessus et ci-dessous
 #     (partage minimum, ratio, durée, torrents gratuits) et PARTAGE_ARCHIVE_GO. sur_mesure = chaque valeur à la main
 #     (vide = celle du palier conseillé). Sans PARTAGE_PROFIL, des valeurs déjà réglées à la main valent sur_mesure.
 #   PARTAGE_ARCHIVE_GO : réserve (Go) pour continuer à partager les copies sorties de la bibliothèque (film remplacé ou
@@ -1506,7 +1511,7 @@ for _k in PARTAGE_PRIVE_JOURS PARTAGE_PRIVE_RATIO PARTAGE_PRIVE_JOURS_MAX FREELE
   [[ -n "${!_k-}" ]] && _partage_perso=true
 done
 PARTAGE_PROFIL="${PARTAGE_PROFIL:-$([[ "$_partage_perso" == true ]] && echo sur_mesure || echo auto)}"
-[[ "$PARTAGE_PROFIL" =~ ^(auto|econome|normal|genereux|archive|sur_mesure)$ ]] || PARTAGE_PROFIL=auto
+[[ "$PARTAGE_PROFIL" =~ ^(auto|mini|econome|normal|genereux|archive|sur_mesure)$ ]] || PARTAGE_PROFIL=auto
 PARTAGE_PRIORITAIRES="${PARTAGE_PRIORITAIRES-c411}"
 # Taille des disques des médias (Go, 1 Go = 10^9 octets comme sur l'étiquette d'un disque ; groupement de disques
 # compris) : un « 4 To » du commerce affiche ~3,9 To une fois formaté, d'où les seuils 1750 / 3500 / 7000 Go.
@@ -1514,18 +1519,21 @@ PARTAGE_DISQUES_GO=$DISQUES_GO
 if   (( PARTAGE_DISQUES_GO >= 7000 )); then PARTAGE_PALIER_CONSEILLE=archive
 elif (( PARTAGE_DISQUES_GO >= 3500 )); then PARTAGE_PALIER_CONSEILLE=genereux
 elif (( PARTAGE_DISQUES_GO >= 1750 )); then PARTAGE_PALIER_CONSEILLE=normal
-else PARTAGE_PALIER_CONSEILLE=econome; fi
+elif (( PARTAGE_DISQUES_GO >= 500 || PARTAGE_DISQUES_GO == 0 )); then PARTAGE_PALIER_CONSEILLE=econome
+else PARTAGE_PALIER_CONSEILLE=mini; fi
 # palier -> partage minimum (j), ratio, au plus (j, 0 = sans fin en bibliothèque), archive (% des disques),
-#           torrents gratuits (% des disques, au moins 20 Go), par jour, taille max (Go)
+#           torrents gratuits (% des disques, au moins 20 Go ; 5 Go en mini), par jour, taille max (Go)
 partage_palier() {
   local j r x a f n t
   case "$1" in
+    mini)     j=14 r=1   x=21 a=0  f=5 n=2  t=4  ;;   # torrents gratuits : au moins 5 Go (pas 20) ; 4 Go au plus chacun
     econome)  j=14 r=2   x=30 a=0  f=2 n=3  t=10 ;;
     normal)   j=14 r=2   x=0  a=5  f=3 n=4  t=15 ;;
     genereux) j=21 r=3   x=0  a=10 f=4 n=6  t=30 ;;
     archive)  j=30 r=5   x=0  a=15 f=5 n=10 t=60 ;;
   esac
-  a=$(( PARTAGE_DISQUES_GO * a / 100 / 50 * 50 )) f=$(( PARTAGE_DISQUES_GO * f / 100 / 10 * 10 )); (( f < 20 )) && f=20
+  a=$(( PARTAGE_DISQUES_GO * a / 100 / 50 * 50 )) f=$(( PARTAGE_DISQUES_GO * f / 100 / 10 * 10 ))
+  if [[ "$1" == mini ]]; then f=$(( PARTAGE_DISQUES_GO * 5 / 100 )); (( f < 5 )) && f=5; else (( f < 20 )) && f=20; fi
   echo "$j $r $x $a $f $n $t"
 }
 PARTAGE_PALIER=$PARTAGE_PROFIL; [[ "$PARTAGE_PROFIL" == auto || "$PARTAGE_PROFIL" == sur_mesure ]] && PARTAGE_PALIER=$PARTAGE_PALIER_CONSEILLE
@@ -4974,6 +4982,7 @@ input.curseur[hidden]{display:none}
 .mode #mode-aide{color:var(--mut);font-size:13.5px;flex:1 1 280px}
 details.grp>summary .perso{font-size:12px;color:var(--mut);white-space:nowrap}
 .raz{border:0;background:none;color:var(--acc);cursor:pointer;font-size:12.5px;padding:0 0 0 6px;text-decoration:underline}
+.raz-grp{padding:8px 16px 12px;text-align:right}.raz-tout{margin:22px 0 8px;text-align:center}
 .err{grid-column:1/-1;color:var(--ko);font-size:12.5px}
 select,input[type=text],input[type=number],input[type=password]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
 input[type=number]{width:110px}
@@ -5125,6 +5134,21 @@ function choisirMode(e) {
   rendre(false);
 }
 const perso = o => { const c = (data.valeurs[o.cle] || {}).source; return (c === "page" || c === "lancement") && !retraits.has(o.cle); };
+// « Valeurs par défaut » d'une rubrique, ou de toutes : ce qui a été changé sur cette page revient à la valeur du script.
+// Jamais les comptes, mots de passe, noms et listes saisis (secrets, textes), ni la langue, le VPN, le réseau, les disques
+// et le NAS : les remettre couperait l'accès ou déplacerait les médias (chacun garde son « remettre par défaut » à lui).
+const RAZ_GARDE = /^(LANGUE|VPN_.*|ADRESSAGE_IP|IP_.*|AVERT_IP_VU|TAILSCALE_.*|STOCKAGE_.*|NAS_.*)$/;
+const razable = o => o.type !== "secret" && (o.type !== "texte" || o.masque) && !RAZ_GARDE.test(o.cle);
+const aRemettre = grps => grps.flatMap(g => g.options).filter(o => razable(o) && ((data.valeurs[o.cle] || {}).source === "page" && !retraits.has(o.cle) || o.cle in modifs));
+function razGroupes(grps, fr, en) {
+  const l = aRemettre(grps);
+  if (!l.length) return;
+  const noms = l.slice(0, 15).map(o => "• " + o.label.replace(/^…\s*/, "")).join("\n") + (l.length > 15 ? `\n… (+${l.length - 15})` : "");
+  if (!confirm(L(`Remettre par défaut ${l.length} réglage(s) ${fr} ?\n\n${noms}\n\nGardés : comptes, mots de passe, noms et listes saisis, langue, VPN, réseau, disques et NAS. Rien ne change avant « Appliquer ».`,
+                 `Reset ${l.length} setting(s) ${en} to default?\n\n${noms}\n\nKept: accounts, passwords, typed names and lists, language, VPN, network, disks and NAS. Nothing changes before « Apply ».`))) return;
+  for (const o of l) { delete modifs[o.cle]; if ((data.valeurs[o.cle] || {}).source === "page") retraits.add(o.cle); }
+  rendre();
+}
 const LIB = {en_cours: t("⏳ Application en cours"), attente: t("⏳ En attente"), ok: t("✅ Réglages appliqués"), echec: t("❌ Échec"), refus: t("⚠️ Rien n'a été appliqué")};
 
 function el(tag, props, ...kids) {
@@ -5247,8 +5271,12 @@ function rendre(tout = true) {
         if (!o.expert) row.append(el("div", {class: "auto", hidden: true}));
         box.append(row);
       }
+      box.append(el("div", {class: "raz-grp", hidden: true}, el("button", {class: "raz", type: "button",
+        onclick: () => razGroupes([grp], `de « ${grp.nom || grp.groupe} »`, `in « ${grp.nom || grp.groupe} »`)})));
       g.append(box);
     }
+    g.append(el("div", {class: "raz-tout", hidden: true}, el("button", {class: "btn", type: "button",
+      onclick: () => razGroupes(data.schema, "dans toutes les rubriques", "in every section")})));
   }
   // Options sans objet masquées (ex. pays du VPN selon le fournisseur) ; leur valeur est gardée
   for (const row of document.querySelectorAll(".opt[data-cle]")) {
@@ -5282,7 +5310,11 @@ function rendre(tout = true) {
     bp.hidden = !np; bp.textContent = "🛠️ " + nb(np, "réglage avancé personnalisé", "réglages avancés personnalisés");
     const n = grp.options.filter(o => o.cle in modifs || retraits.has(o.cle)).length, b = box.querySelector(".nmod");
     b.hidden = !n; b.textContent = nb(n, "modifiée", "modifiées");
+    const nr = aRemettre([grp]).length, br = box.querySelector(".raz-grp");
+    br.hidden = !nr; br.firstChild.textContent = L(`↺ Valeurs par défaut de cette rubrique (${nr})`, `↺ Defaults for this section (${nr})`);
   }
+  const nt = aRemettre(data.schema).length, bt = document.querySelector(".raz-tout");
+  if (bt) { bt.hidden = !nt; bt.firstChild.textContent = L(`↺ Tout remettre par défaut (${nt} réglage(s), toutes les rubriques)`, `↺ Reset everything to default (${nt} setting(s), every section)`); }
   // Marques de modification et erreurs, sans reconstruire (le focus reste en place)
   let erreurs = 0;
   for (const row of document.querySelectorAll(".opt[data-cle]")) {
@@ -5533,7 +5565,7 @@ function rendreGestes() {
 const QUOTAS = ["QUOTA_FILMS", "QUOTA_SERIES", "QUOTA_MUSIQUE", "QUOTA_LIVRES"];
 let quotaBase = null;   // valeurs au début du glissement : aller-retour sans perte
 const enPct = () => valeur("QUOTAS_UNITE") !== "Go";
-const polNoms = () => ({econome: L("Économe", "Thrifty"), normal: "Normal", genereux: L("Généreux", "Generous"), archive: "Archive"});
+const polNoms = () => ({mini: "Mini", econome: L("Économe", "Thrifty"), normal: "Normal", genereux: L("Généreux", "Generous"), archive: "Archive"});
 function polPalier() {
   const p = data.politique || {}, pr = valeur("STOCKAGE_PROFIL") || p.profil || "auto";
   return pr === "auto" ? p.conseille : pr;
@@ -5631,7 +5663,7 @@ function rendrePolitique() {
   kids.push(el("div", {class: "tw"}, el("table", {},
     el("tr", {}, ...[L("Politique", "Policy"), L("Qualité", "Quality"), L("Films à succès", "Popular movies"), L("Ménage", "Clean-up"),
       L("Quotas 🎬/📺/🎵/📖", "Quotas 🎬/📺/🎵/📖")].map(x => el("th", {}, x))),
-    ...["econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
+    ...["mini", "econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
   box.replaceChildren(...kids);
 }
 function rendreIntensite() {
@@ -5729,7 +5761,7 @@ function rendrePartage() {
   const val = k => k in modifs ? modifs[k] : (data.valeurs[k] || {}).v;
   const prof = val("PARTAGE_PROFIL") || p.profil || "auto", sm = prof === "sur_mesure";
   const pal = prof === "auto" || sm ? p.conseille : prof, P = p.paliers[pal] || {};
-  const NOMS = {econome: L("Économe", "Thrifty"), normal: "Normal", genereux: L("Généreux", "Generous"), archive: "Archive"};
+  const NOMS = {mini: "Mini", econome: L("Économe", "Thrifty"), normal: "Normal", genereux: L("Généreux", "Generous"), archive: "Archive"};
   const num = (k, d) => { const x = val(k); return x === undefined || x === "" ? d : Number(x); };
   const v = sm ? {jours: num("PARTAGE_PRIVE_JOURS", P.jours), ratio: val("PARTAGE_PRIVE_RATIO") || P.ratio, jours_max: num("PARTAGE_PRIVE_JOURS_MAX", P.jours_max),
     archive_go: num("PARTAGE_ARCHIVE_GO", P.archive_go), fl_go: num("FREELEECH_GO", P.fl_go), fl_jour: num("FREELEECH_PAR_JOUR", P.fl_jour), fl_taille: num("FREELEECH_TAILLE_MAX", P.fl_taille)} : P;
@@ -5813,7 +5845,7 @@ function rendrePartage() {
     el("td", {}, x.jours_max == 0 ? "∞" : L(`${x.jours_max} j`, `${x.jours_max} d`)), el("td", {}, arch(x)), el("td", {}, go(x.fl_go * 1e9)));
   kids.push(el("div", {class: "tw"}, el("table", {},
     el("tr", {}, ...[L("Palier", "Tier"), L("Minimum", "Minimum"), "Ratio", L("Au plus", "At most"), L("Archive", "Archive"), L("Gratuits", "Free")].map(x => el("th", {}, x))),
-    ...["econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
+    ...["mini", "econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
   box.replaceChildren(...kids);
   // Sur mesure : valeurs du palier conseillé en grisé dans les champs vides
   const C = p.paliers[p.conseille] || {};
@@ -6073,7 +6105,7 @@ _trackers_json=$(while IFS='|' read -r _n _ _j _r _c _b; do
       '{nom:$n, jours_site:$s, jours:$a, ratio_min:$r, cross_seed:($c != "non"), bonus:$b, permanent:$p}'
   done <<<"$TRACKERS_REGLES" | jq -s -c '.') || _trackers_json='[]'
 # Rubrique Partage et ratio : taille des disques, palier conseillé, valeurs en vigueur et de chaque palier
-{ for _pal in econome normal genereux archive; do printf '%s ' "$_pal"; partage_palier "$_pal"; done; } \
+{ for _pal in mini econome normal genereux archive; do printf '%s ' "$_pal"; partage_palier "$_pal"; done; } \
   | jq -R -s --argjson go "$PARTAGE_DISQUES_GO" --arg c "$PARTAGE_PALIER_CONSEILLE" --arg pr "$PARTAGE_PROFIL" --arg pal "$PARTAGE_PALIER" \
       --arg prio "$PARTAGE_PRIORITAIRES" --arg zen "$C411_ZEN_ACTIF" --argjson trackers "${_trackers_json:-[]}" \
       --argjson v "$(jq -nc --argjson j "$PARTAGE_PRIVE_JOURS" --arg r "$PARTAGE_PRIVE_RATIO" --argjson x "$PARTAGE_PRIVE_JOURS_MAX" --argjson a "$PARTAGE_ARCHIVE_GO" \
@@ -6084,7 +6116,7 @@ _trackers_json=$(while IFS='|' read -r _n _ _j _r _c _b; do
   > "${BASE_DIR}/reglages/partage.json.tmp" && chmod 644 "${BASE_DIR}/reglages/partage.json.tmp" \
   && mv -f "${BASE_DIR}/reglages/partage.json.tmp" "${BASE_DIR}/reglages/partage.json" || warn "Page Réglages : politique de partage non exportée."
 # Rubrique Quotas : politique de stockage (taille des disques, palier conseillé, valeurs de chaque palier, intensités du ménage)
-{ for _pal in econome normal genereux archive; do
+{ for _pal in mini econome normal genereux archive; do
     read -r _a _b _c _d _e _f _g <<<"$(stockage_palier "$_pal")"
     printf 'p %s %s %s %s %s %s %s %s %s\n' "$_pal" "$_a" "$_b" "$_c" "$_d" "$_e" "$_f" "$_g" "$(quotas_conseilles "$_a")"
   done
@@ -13553,21 +13585,31 @@ def econome(t, actif):
     else:
         par_id = {o["id"]: o for o in objets}
         ids = [i for i in e["ids"] if i in par_id and vide(par_id[i]) and par_id[i].get("qualityProfileId") == p[leger]]
-        if ids and essayer(lambda: f(editeur, "PUT", {champ: ids, "qualityProfileId": p[normal]}), False) is not False:
-            dire(f"{t} : {len(ids)} élément(s) rendu(s) à la qualité normale « {normal} »")
+        if ids and essayer(lambda: f(editeur, "PUT", {champ: ids, "qualityProfileId": p[normal]}), False) is False:
+            return   # appli qui refuse ou ne répond pas : la liste est gardée, nouvel essai au prochain passage
+        if ids: dire(f"{t} : {len(ids)} élément(s) rendu(s) à la qualité normale « {normal} »")
         e["ids"] = []   # ce qui a été téléchargé entre-temps garde sa qualité légère (sinon il serait retéléchargé)
 
 
 if not APERCU and not ETAT_SEUL:
     for t in ("films", "series", "musique"):
         e, o, q = etat[t], octets[t], quota[t]
-        if o is None or q <= 0: continue
-        voulu = oui("QUOTA_ECONOME") and oui("TELECHARGEMENTS") and (o >= q * 0.9 or (e["actif"] and o >= q * 0.75))
-        if voulu or e["actif"]:
+        if o is None: continue
+        # quotas coupés, quota à 0, qualité légère ou téléchargements décochés : retour à la qualité normale
+        voulu = oui("QUOTAS_ACTIFS") and q > 0 and oui("QUOTA_ECONOME") and oui("TELECHARGEMENTS") and (o >= q * 0.9 or (e["actif"] and o >= q * 0.75))
+        if voulu or e["actif"] or e["ids"]:   # e["ids"] : un retour à la qualité normale encore à faire (appli injoignable)
             econome(t, voulu)
         if voulu != e["actif"]:
             dire(f"{t} : {o / GO:.0f} Go pour {q / GO:.0f} Go permis, qualité {'légère' if voulu else 'normale'} pour la suite")
         e["actif"] = voulu
+
+if not oui("QUOTAS_ACTIFS"):   # quotas coupés : seulement le retour à la qualité normale ci-dessus, ni ménage ni bilan
+    if not APERCU:
+        try:
+            with open(ETAT + ".tmp", "w", encoding="utf-8") as f: json.dump(etat, f)
+            os.replace(ETAT + ".tmp", ETAT)
+        except OSError as x: dire(f"état non enregistré : {x}")
+    print(0); sys.exit(0)
 
 # ── 3. Ménage dans les sortes qui dépassent leur quota ────────────────────────────────────────────────────────────
 libere, partis, sans_issue = 0, [], []
@@ -13740,6 +13782,29 @@ MEDIA_ROOT="${MEDIA_ROOT}"
 RADARR_URL="http://127.0.0.1:7878/api/v3"
 JELLYFIN_URL="http://127.0.0.1:8096"
 log()  { echo "[cleanup-by-space] \$(date '+%F %T') \$*"; }
+LISTES_PAUSE="${BASE_DIR}/reglages/listes-en-pause"   # ids des listes Radarr mises en pause par le ménage (lui seul les relance)
+listes_films() {   # \$1 = pause | reprise : ajout automatique des listes « Blockbusters » coupé quand la place manque
+  local l id ids=""
+  if [[ "\$1" == reprise ]]; then
+    [[ -s "\$LISTES_PAUSE" ]] || return 0
+    ids=\$(cat "\$LISTES_PAUSE")
+  else
+    ids=\$(curl -sf -m 15 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/importlist" \\
+      | jq -r '.[] | select((.name | startswith("Blockbusters")) and .enableAuto) | .id') || return 0
+    [[ -n "\$ids" ]] || return 0
+  fi
+  [[ "\${CLEANUP_DRY_RUN}" == "true" || "\$MANUEL" == apercu ]] && { log "[essai] Listes de films : \$1 (ids \$(echo \$ids))."; return 0; }
+  for id in \$ids; do
+    l=\$(curl -sf -m 15 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/importlist/\${id}") || continue
+    jq -c --argjson a "\$( [[ "\$1" == reprise ]] && echo true || echo false )" '.enableAuto = \$a' <<<"\$l" \\
+      | curl -sf -m 15 -X PUT -H "X-Api-Key: \${RADARR_API_KEY}" -H "Content-Type: application/json" -d @- \\
+        "\${RADARR_URL}/importlist/\${id}?forceSave=true" >/dev/null || { log "Liste \${id} : \$1 refusée par Radarr, nouvel essai au prochain passage."; continue; }
+    if [[ "\$1" == pause ]]; then echo "\$id" >> "\$LISTES_PAUSE"; log "Liste « \$(jq -r .name <<<"\$l") » en pause : plus de place pour de nouveaux films."
+    else log "Liste « \$(jq -r .name <<<"\$l") » relancée : la place est revenue."; fi
+  done
+  [[ "\$1" == reprise ]] && rm -f "\$LISTES_PAUSE"
+  return 0
+}
 
 # Tourne sans supervision (timer systemd) : un échec inattendu doit être
 # explicite dans les logs (en root : journalctl _SYSTEMD_USER_UNIT=cleanup-by-space.service),
@@ -13772,7 +13837,8 @@ if [[ "\${ORPHELINS_MENAGE:-true}" == "true" || "\${FICHIERS_VERIF:-true}" == "t
   [[ "\$orph_libere" =~ ^[0-9]+\$ ]] || orph_libere=0
 fi
 if [[ "\${CLEANUP_ENABLED:-true}" != "true" && -z "\$MANUEL" ]]; then
-  [[ "\${QUOTAS_ACTIFS:-true}" == "true" ]] && { python3 -I "\$QUOTAS_PY" >/dev/null || true; }   # qualité légère seulement
+  python3 -I "\$QUOTAS_PY" >/dev/null || true   # qualité légère seulement (quotas coupés : retour à la qualité normale)
+  listes_films reprise   # ménage coupé : rien ne doit rester en pause par lui
   log "Désactivé (CLEANUP_ENABLED=false), rien à faire."; exit 0
 fi
 candidats=\$(mktemp); trap 'rm -f "\$candidats"' EXIT
@@ -13944,6 +14010,8 @@ if [[ "\${QUOTAS_ACTIFS:-true}" == "true" ]]; then
   libere=\$(( libere + q ))
   films_quota=\$(jq -r '.types.films.quota // empty' "${BASE_DIR}/reglages/quotas.json" 2>/dev/null) || films_quota=""
   [[ "\$films_quota" =~ ^[0-9]+\$ ]] || films_quota=""
+else
+  python3 -I "\$QUOTAS_PY" >/dev/null || true   # quotas coupés : rend la qualité normale à ce qui était passé en légère
 fi
 nas_octets=""
 occupation() {
@@ -13967,10 +14035,18 @@ log "Phase 2 : utilisation de \${lieu} : \${usage_pct}%"
 
 films_part=false   # films sous leur quota, disque pas critique : ils ne paient pas pour les autres sortes
 if [[ -n "\$films_quota" ]] && (( usage_pct < CLEANUP_CRITICAL_PERCENT )); then
-  [[ "\${QUOTA_MENAGE_FILMS:-true}" != "true" ]] || (( films_total - films_libere <= films_quota )) && films_part=true
+  if [[ "\${QUOTA_MENAGE_FILMS:-true}" != "true" ]] || (( films_total - films_libere <= films_quota )); then films_part=true; fi
+fi
+# Listes de films automatiques : en pause au seuil (ou films à leur quota), relancées 10 points sous le seuil et films
+# sous 80 % de leur quota. Écart voulu : sans lui, chaque passage ajouterait des films que le suivant supprimerait.
+if (( usage_pct >= CLEANUP_THRESHOLD_PERCENT )) || { [[ -n "\$films_quota" ]] && (( films_total - films_libere >= films_quota )); }; then
+  listes_films pause
+elif (( usage_pct < CLEANUP_THRESHOLD_PERCENT - 10 )) && { [[ -z "\$films_quota" ]] || (( (films_total - films_libere) * 10 < films_quota * 8 )); }; then
+  listes_films reprise
 fi
 if (( usage_pct < CLEANUP_THRESHOLD_PERCENT )); then
   log "Sous le seuil (\${CLEANUP_THRESHOLD_PERCENT}%), pas de ménage par espace disque."
+  [[ "\$MANUEL" == apercu ]] || rm -f "${BASE_DIR}/reglages/alerte-critique"
 elif [[ "\$films_part" == true ]]; then
   log "Films : \$(( (films_total - films_libere) / 1000000000 )) Go pour \$(( films_quota / 1000000000 )) Go permis, sous leur quota (ou ménage des films désactivé) : pas de film supprimé pour la place."
 else
@@ -13983,7 +14059,8 @@ else
     eff_min_age=0
     eff_max_del=30
     log "[CRITIQUE] Disque à \${usage_pct}% (seuil critique \${CLEANUP_CRITICAL_PERCENT}%) — contraintes relâchées pour ce passage."
-    [[ "\$MANUEL" == apercu ]] || send_alert "[${NODE_NAME}] Disque critique : \${usage_pct}% utilisé sur \${lieu}. Ménage en mode urgence\$( [[ "\${CLEANUP_DRY_RUN}" == "true" ]] && echo ' (DRY-RUN : rien ne sera réellement supprimé, vérifie les logs)' )."
+    marque="${BASE_DIR}/reglages/alerte-critique"   # une alerte par 24 h, pas une toutes les 2 h ; réarmée sous le seuil
+    if [[ "\$MANUEL" != apercu && -z "\$(find "\$marque" -mmin -1440 2>/dev/null)" ]]; then touch "\$marque"; send_alert "[${NODE_NAME}] Disque critique : \${usage_pct}% utilisé sur \${lieu}. Ménage en mode urgence\$( [[ "\${CLEANUP_DRY_RUN}" == "true" ]] && echo ' (DRY-RUN : rien ne sera réellement supprimé, vérifie les logs)' )."; fi
   fi
 
   while IFS= read -r item; do
@@ -14888,6 +14965,28 @@ def gouts(u, pw):   # {artistId: (nom, score)} : écoutes + favoris
     for t in st.get("song", []):   ajoute(t.get("artistId"), t.get("artist"), 3)
     return {k: v for k, v in s.items() if v[1] >= SEUIL_GOUT}
 
+def place_manque():
+    """Vrai si de nouveaux artistes rempliraient un disque déjà chargé : près du seuil du ménage, ou musique à 90 % de
+    son quota. Rien n'est mémorisé : les suggestions reprennent d'elles-mêmes dès que la place revient."""
+    try:
+        q = json.load(open(os.path.join(BASE, "reglages", "quotas.json")))
+        if time.time() - q.get("date", 0) < 6 * 3600:
+            m = q.get("types", {}).get("musique", {})
+            if (m.get("quota") or 0) > 0 and (m.get("octets") or 0) >= m["quota"] * 0.9:
+                return "musique à %d %% de son quota" % (100 * m["octets"] // m["quota"])
+            if q.get("usage", 0) >= q.get("seuil", 100) - 5:
+                return "disque à %s %% (ménage à %s %%)" % (q["usage"], q["seuil"])
+            return None
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    try:
+        d = os.statvfs(env("MEDIA_ROOT") or "/srv/media")
+        pct = 100 - 100 * d.f_bavail // max(d.f_blocks, 1)
+        seuil = int(env("CLEANUP_THRESHOLD_PERCENT") or 85)
+        return "disque à %d %% (ménage à %d %%)" % (pct, seuil) if pct >= seuil - 5 else None
+    except (OSError, ValueError):
+        return "place du disque illisible"
+
 def main():
     global LK
     LK = env("LIDARR_API_KEY")
@@ -14909,6 +15008,7 @@ def main():
     connus = {cle(a["artistName"]) for a in suivis} | {cle(n) for n in etat["proposes"]}
     racine = next((r for r in racines if r.get("path", "").rstrip("/") == "/data/musique"), racines[0] if racines else None)
     tag = None
+    manque = place_manque() if PAR_SEMAINE > 0 else None
     for u, pw in comptes:
         try:
             biblio = {cle(a["name"]): a["id"] for i in nd(u, pw, "getArtists").get("artists", {}).get("index", []) for a in i.get("artist", [])}
@@ -14918,7 +15018,9 @@ def main():
             log("Navidrome injoignable (%s)." % e); return
         moi = etat["personnes"].setdefault(u, {"dernier": 0, "artistes": []})
         # 1. Nouvelles suggestions, une fois par semaine
-        if PAR_SEMAINE > 0 and maintenant - moi["dernier"] >= 6 * 86400:
+        if PAR_SEMAINE > 0 and maintenant - moi["dernier"] >= 6 * 86400 and manque:
+            log("%s : pas de nouvel artiste cette fois, %s." % (u, manque))
+        elif PAR_SEMAINE > 0 and maintenant - moi["dernier"] >= 6 * 86400:
             g = sorted(gouts(u, pw).items(), key=lambda x: -x[1][1])[:6]
             cand = {}
             for rang, (aid, (nom, score)) in enumerate(g):
@@ -16033,7 +16135,7 @@ fi
 # 4. autobrr : en pause si les torrents gratuits ont atteint leur place ou si le disque approche du seuil du ménage
 if [[ "$FL" == true ]]; then
   go=$(jq '[.[] | select(.category == "freeleech") | .size] | add // 0 | . / 1073741824 | floor' <<<"$list")
-  pct=$(df --output=pcent __DL__ 2>/dev/null | tail -1 | tr -dc '0-9'); pct=${pct:-0}
+  pct=$(df --output=pcent __DL__ 2>/dev/null | tail -1 | tr -dc '0-9'); pct=${pct:-100}   # mesure ratée : rien n'est relancé
   voulu=null
   if (( go >= FL_GO || pct >= SEUIL - 5 )); then voulu=false; elif (( go * 10 < FL_GO * 8 && pct < SEUIL - 10 )); then voulu=true; fi
   if [[ "$voulu" != null ]]; then

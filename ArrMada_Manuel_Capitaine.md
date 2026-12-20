@@ -707,12 +707,13 @@ Tableau : Politiques de stockage selon la taille des disques
 
 | Politique | Disques | Qualité | Films à succès (votes, note) | Ménage (seuil, intensité) |
 |---|---|---|---|---|
-| Économe | moins de 2 To | DVD sous 500 Go, sinon 720p | 5000 votes, 7/10 | 85 %, ferme |
+| Mini | moins de 500 Go | DVD | 8000 votes, 7,3/10 | 80 %, ferme |
+| Économe | 500 Go à 2 To | 720p | 5000 votes, 7/10 | 85 %, ferme |
 | Normal | 2 à 4 To | jusqu'en 1080p | 3000 votes, 6,5/10 | 85 %, normale |
 | Généreux | 4 à 8 To | jusqu'en 1080p | 2000 votes, 6/10, + IMDb Popular | 88 %, douce |
 | Archive | 8 To et plus | jusqu'en 1080p | 1000 votes, 5,5/10, + IMDb Popular | 90 %, douce |
 
-Les seuils sont en To « du commerce » : un disque vendu 4 To affiche un peu moins (~3,9 To) une fois formaté, et compte bien comme 4 To. Un encadré en haut de la rubrique montre la taille mesurée, la politique conseillée, ce qu'elle règle, et le tableau des quatre politiques.
+Les seuils sont en To « du commerce » : un disque vendu 4 To affiche un peu moins (~3,9 To) une fois formaté, et compte bien comme 4 To. Un encadré en haut de la rubrique montre la taille mesurée, la politique conseillée, ce qu'elle règle, et le tableau des cinq politiques. **Mini** pense aux vieux portables et petits SSD reconvertis (120 à 500 Go) : un seul film y pèse vite 2 % du disque, d'où une marge plus large (ménage dès 80 %), la qualité DVD, des films à succès triés sur le volet, et un catalogue libre ramené à 10 % du disque. Un navire qui tient dans un sac à dos, mais un navire quand même.
 
 #### Quotas de place pour les films, les séries, la musique et les livres
 
@@ -727,7 +728,7 @@ Tableau : Quotas du disque par défaut
 | 🎵 Musique | 13 % | 65 Go | 260 Go |
 | 📖 Livres | 2 % | 10 Go | 40 Go |
 
-Les séries ont autant que les films, car une série complète pèse vite 40 à 60 Go ; la musique a de quoi garder ~200 albums en FLAC (300 à 400 Mo chacun) sur 500 Go. Le total fait 85 %, le seuil du ménage : le reste sert de marge aux téléchargements en cours et aux œuvres libres. Sur un très petit disque, la musique et les livres gardent un minimum (60 Go et 10 Go : 24 % et 4 % d'un disque de 250 Go) ; sur un très grand, ils sont plafonnés (1,5 To et 150 Go) et films et séries prennent le reste : 40 % chacun sur 16 To en politique Archive. On peut aussi régler les quotas en Go (réglage avancé *unité des quotas*) : chaque quota se règle alors seul, sans curseur.
+Les séries ont autant que les films, car une série complète pèse vite 40 à 60 Go ; la musique a de quoi garder ~200 albums en FLAC (300 à 400 Mo chacun) sur 500 Go. Le total fait 85 %, le seuil du ménage : le reste sert de marge aux téléchargements en cours et aux œuvres libres. Sur un petit disque, la musique et les livres gardent un minimum (60 Go et 10 Go, sans dépasser 20 % et 4 % du disque : 25 Go et 5 Go sur un vieux portable de 128 Go) ; sur un très grand, ils sont plafonnés (1,5 To et 150 Go) et films et séries prennent le reste : 40 % chacun sur 16 To en politique Archive. On peut aussi régler les quotas en Go (réglage avancé *unité des quotas*) : chaque quota se règle alors seul, sans curseur.
 
 Les quotas sont **souples** : rien n'est jamais bloqué. Une sorte peut dépasser son quota tant que le disque a de la place. Ils servent à deux moments :
 
@@ -963,7 +964,7 @@ Tableau : Rubriques de la page Réglages
 | 📍 Réseau | adresse du serveur : prêtée par la box (DHCP) ou fixe, adresse conseillée, avertissement et « J'ai compris » (3.5) |
 | 🛰️ Accès à distance | Tailscale oui ou non, et sa clé (3.7) |
 
-**Mode d'emploi.** On ouvre une rubrique, on change ce qu'on veut, puis **Appliquer** : la page relance le script et affiche l'avancement (quelques minutes). Les services ne sont coupés que si le changement les touche (VPN, comptes, applis ajoutées ou retirées) : évitez alors la séance de cinéma familiale. Un réglage des tâches de fond (ménage, alertes…) ne coupe rien. Les options sans objet restent cachées ; une valeur changée porte la mention **modifié ici**, que **remettre par défaut** efface.
+**Mode d'emploi.** On ouvre une rubrique, on change ce qu'on veut, puis **Appliquer** : la page relance le script et affiche l'avancement (quelques minutes). Les services ne sont coupés que si le changement les touche (VPN, comptes, applis ajoutées ou retirées) : évitez alors la séance de cinéma familiale. Un réglage des tâches de fond (ménage, alertes…) ne coupe rien. Les options sans objet restent cachées ; une valeur changée porte la mention **modifié ici**, que **remettre par défaut** efface. En bas de chaque rubrique, **↺ Valeurs par défaut de cette rubrique** remet d'un coup tous ses réglages changés ; tout en bas, **↺ Tout remettre par défaut** fait de même pour toutes les rubriques. La liste de ce qui change s'affiche avant, et rien ne bouge avant **Appliquer**. La langue, le réseau (VPN, adresses), le stockage et les mots de passe ne sont jamais remis : on ne coupe pas la branche sur laquelle on est assis.
 
 **Quatre vues, quatre onglets.** La page se partage en quatre vues, chacune avec sa carte sur la page Administration de l'accueil, et des onglets en haut pour passer de l'une à l'autre :
 
@@ -1227,7 +1228,8 @@ Tableau : Les paliers de la politique de partage
 
 | Palier | Disques | Partage minimum | Ratio visé | Au plus | Réserve d'archive | Torrents gratuits |
 |---|---|---|---|---|---|---|
-| Économe | moins de 2 To | 14 jours | 2 | 30 jours | aucune | 2 % des disques (20 Go au moins), 3 par jour, 10 Go chacun |
+| Mini | moins de 500 Go | 14 jours | 1 | 21 jours | aucune | 5 % des disques (5 Go au moins), 2 par jour, 4 Go chacun |
+| Économe | 500 Go à 2 To | 14 jours | 2 | 30 jours | aucune | 2 % des disques (20 Go au moins), 3 par jour, 10 Go chacun |
 | Normal | 2 à 4 To | 14 jours | 2 | sans fin * | 5 % des disques | 3 %, 4 par jour, 15 Go chacun |
 | Généreux | 4 à 8 To | 21 jours | 3 | sans fin * | 10 % des disques | 4 %, 6 par jour, 30 Go chacun |
 | Archive | 8 To et plus | 30 jours | 5 | sans fin * | 15 % des disques | 5 %, 10 par jour, 60 Go chacun |
