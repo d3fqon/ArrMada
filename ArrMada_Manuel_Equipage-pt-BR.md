@@ -333,6 +333,7 @@ As palavras um pouco técnicas deste manual, em linguagem do dia a dia.
 - **Leitor digital**: um tablet de tinta eletrônica feito para ler livros (Kobo, Kindle…).
 - **`.local`**: a terminação dos endereços para o nome de um aparelho que se anuncia sozinho na rede de casa (mDNS, também chamado Bonjour). `jollyrogerNN.local` é o navio em pessoa: a página inicial, a pasta Livres, SSH. Nenhum ajuste, mas um só nome por aparelho.
 - **Metadados**: tudo o que descreve uma obra sem fazer parte dela: título, ano, cartaz, sinopse, capa do álbum, nome do autor.
+- **NAS**: uma caixa de discos ligada à rede que guarda arquivos para a casa toda. O servidor pode guardar ou ler ali filmes, música e livros.
 - **OPDS**: um catálogo de livros que os leitores digitais e aplicativos de leitura sabem percorrer, para baixar um livro direto da biblioteca do servidor.
 - **Roteador**: o aparelho da sua operadora de Internet. Liga a casa à Internet e distribui os endereços IP.
 - **SDH**: legendas «para surdos»: os diálogos, mas também os ruídos, a música e quem fala («[porta batendo]»).
@@ -342,4 +343,5 @@ As palavras um pouco técnicas deste manual, em linguagem do dia a dia.
 - **Streaming**: um vídeo ou uma música enviados aos poucos enquanto você assiste, sem esperar baixar tudo.
 - **Torrent**: um jeito de baixar um arquivo pegando pedacinhos de muita gente ao mesmo tempo, e repassando o que já recebeu.
 - **Transcodificação**: converter um vídeo, na hora, para um formato ou qualidade que a tela consiga reproduzir. Pesado para o processador: quem cuida disso é a placa de vídeo do servidor.
+- **Uptime Kuma, Portainer**: duas ferramentas do capitão; uma verifica se cada serviço responde, a outra gerencia os contêineres. A tripulação pode ignorá-las sem remorso.
 - **VPN**: um túnel seguro até um servidor do outro lado do mundo. Os downloads por torrent passam por ele: vistos de fora, não vêm de você.

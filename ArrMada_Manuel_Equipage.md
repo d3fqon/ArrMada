@@ -16,7 +16,7 @@ ArrMada est le serveur multimédia de la maison : films, séries, musique, livre
 >
 > C'est un clin d'œil au nom du projet, ArrMada (« Pourquoi « ArrMada » ? », plus bas), et à une ribambelle de références, de *Peter Pan* à *Pirates des Caraïbes*. Pas besoin d'avoir le pied marin : chaque image est expliquée la première fois qu'elle apparaît, et le petit lexique, à la fin, traduit les mots techniques en langage de terrien.
 
-**Une seule adresse à retenir : http://jollyrogerNN.local.** Tout part de là : un clic sur une carte de l'accueil, et c'est parti. Le chapitre 1 explique comment l'ouvrir, le chapitre 11 quoi faire si quelque chose coince. Un mot inconnu ? Le petit lexique, à la fin, l'explique en une phrase.
+**Une seule adresse à retenir : http://jollyrogerNN.local.** Tout part de là : un clic sur une carte de l'accueil, et c'est parti. Le chapitre 1 explique comment l'ouvrir, le chapitre 11 quoi faire si quelque chose coince.
 
 > Dans ce manuel, `jollyrogerNN` est le nom du serveur et `192.168.1.X` son adresse. Chez vous, le capitaine vous donne les vrais (par exemple `jollyroger01`) : il suffit de les remplacer.
 
@@ -329,6 +329,7 @@ Les mots un peu techniques croisés dans ce manuel, en mots de tous les jours.
 - **Liseuse** : une tablette à encre électronique faite pour lire des livres (Kobo, Kindle…).
 - **`.local`** : la fin d'adresse réservée au nom d'une machine qui s'annonce elle-même sur le réseau de la maison (mDNS, aussi appelé Bonjour). `jollyrogerNN.local`, c'est le navire en personne : l'accueil, le dossier Livres, SSH. Aucun réglage, mais un seul nom par machine.
 - **Métadonnées** : tout ce qui décrit une œuvre sans en faire partie : titre, année, affiche, résumé, pochette d'album, nom de l'auteur.
+- **NAS** : un boîtier de disques branché au réseau, qui garde des fichiers pour toute la maison. Le serveur peut y ranger ou y lire films, musique et livres.
 - **OPDS** : un catalogue de livres que les liseuses et applis de lecture savent parcourir pour télécharger un livre directement depuis la bibliothèque du serveur.
 - **SDH** : sous-titres « pour sourds et malentendants » : les dialogues, mais aussi les bruits, la musique et qui parle (« [porte qui claque] »).
 - **Serveur** : un ordinateur qui reste allumé pour rendre des services aux autres appareils. Ici, le PC qui fait tourner ArrMada (un ancien fait très bien l'affaire).
@@ -337,4 +338,6 @@ Les mots un peu techniques croisés dans ce manuel, en mots de tous les jours.
 - **SSO** (*Single Sign-On*, connexion unique) : un seul identifiant et un seul mot de passe pour tous les services, au lieu d'un par logiciel.
 - **Torrent** : une façon de télécharger un fichier en récupérant des petits morceaux chez plein de gens à la fois, et en partageant à son tour ce qu'on a déjà reçu.
 - **Transcodage** : la conversion d'une vidéo, à la volée, dans un format ou une qualité que l'écran sait lire. Gourmand : la carte graphique du serveur s'en charge.
+- **Uptime Kuma, Portainer** : deux outils du capitaine, l'un surveille que chaque service répond, l'autre gère les conteneurs. L'équipage peut les ignorer sans remords.
+- **VF / VO** : version française (doublée) / version originale (dans la langue du tournage, souvent sous-titrée).
 - **VPN** : un tunnel sécurisé vers un serveur à l'autre bout du monde. Les téléchargements de torrents passent par là : vu de l'extérieur, ils ne viennent pas de chez vous.

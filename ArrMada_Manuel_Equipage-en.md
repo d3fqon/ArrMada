@@ -333,12 +333,14 @@ The slightly technical words met in this manual, in everyday words.
 - **E-reader**: an electronic-ink tablet made for reading books (Kobo, Kindle…).
 - **`.local`**: the address ending reserved for the name of a machine that announces itself on the home network (mDNS, also called Bonjour). `jollyrogerNN.local` is the ship in person: the home page, the Livres folder, SSH. No setting, but only one name per machine.
 - **Metadata**: everything that describes a work without being part of it: title, year, poster, summary, album cover, author's name.
+- **NAS**: a box of disks plugged into the network that stores files for the whole household. The server can keep or read films, music and books there.
 - **OPDS**: a book catalogue that e-readers and reading apps can browse to download a book straight from the server's library.
 - **SDH**: subtitles « for the deaf and hard of hearing »: the dialogue, but also sounds, music and who is speaking (« [door slams] »).
 - **Server**: a computer that stays on to provide services to the other devices. Here, the PC that runs ArrMada (an old one does the job very well).
 - **SMB / Samba**: Windows' file-sharing language, also understood by Macs and NAS. The « Livres » and « Bibliothèque » network folders are SMB shares; Samba is the software that speaks it on the server.
-- **Subtitles**: the text of the dialogue shown at the bottom of the picture. Bazarr fetches them on its own, in French.
+- **Subtitles**: the text of the dialogue shown at the bottom of the picture. Bazarr fetches them on its own, in the crew's language.
 - **SSO** (*Single Sign-On*): a single user name and a single password for every service, instead of one per program.
 - **Torrent**: a way of downloading a file by fetching small pieces from lots of people at once, and in turn sharing what you have already received.
 - **Transcoding**: converting a video on the fly into a format or quality the screen can play. Demanding: the server's graphics card takes care of it.
+- **Uptime Kuma, Portainer**: two of the captain's tools; one checks that every service answers, the other manages the containers. The crew can ignore them with a clear conscience.
 - **VPN**: a secure tunnel to a server at the other end of the world. Torrent downloads go through it: seen from outside, they do not come from your home.
