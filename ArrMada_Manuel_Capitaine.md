@@ -160,7 +160,7 @@ Tableau : Le réglage `INTERFACE` (rubrique Famille)
 
 **L'Invité, pour les amis de passage.** Réglage `INVITE` (rubrique Famille, allumé par défaut) : un bouton **🧭 Entrer comme invité** sur la page de connexion ouvre Le Pont sans mot de passe, pour regarder, écouter et lire ce qui est déjà à bord, rien de plus : ni demandes, ni suivi du serveur, ni réglages, et rien n'est retenu. Fermé côté serveur, pas seulement caché : l'Invité n'a pas de compte Authentik, et Le Pont ne répond qu'aux lectures sur sa route ; aucune autre appli n'a de telle route. Par l'adresse de secours : `http://IP-du-serveur:8120/invite`. Ce qu'il voit passe par un compte Jellyfin « Invité » : pour cacher des films aux amis des enfants, lui mettre un contrôle parental. `INVITE=false` retire le bouton et la route.
 
-**La page de connexion change de tenue.** `THEME_CONNEXION` (rubrique Famille) : huit thèmes, de *Navire* (la carte au trésor d'origine) à *OLED* (noir profond). Une feuille de style mise à la main dans Authentik reste prioritaire.
+**La page de connexion change de tenue.** `THEME_CONNEXION` (rubrique Famille) : dix thèmes, de *Navire* (la carte au trésor d'origine) à *OLED* (noir profond), dont deux animés : *Aurore* (aurore boréale derrière une carte en verre dépoli) et *Matrix* (pluie de lettres vertes). Les animations s'arrêtent sur un appareil réglé pour réduire les mouvements. Une feuille de style mise à la main dans Authentik reste prioritaire.
 
 ## 2. Architecture
 
