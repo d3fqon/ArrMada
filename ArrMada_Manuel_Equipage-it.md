@@ -303,11 +303,11 @@ Tabella: Problemi frequenti e soluzioni (utenti)
 | All'improvviso nessun indirizzo `xxx.jollyrogerNN.home` funziona più | Forse l'indirizzo del server è cambiato (router spento): avvisa il capitano. |
 | Un dispositivo non ha più accesso | Forse è stato classificato come «oggetto connesso»: il capitano lo autorizza in **Appareils** (dispositivi). |
 | È lento | Avvisa il capitano **mentre** è lento: così potrà trovarne la causa. |
-| Pagina iniziale e servizi non rispondono per un minuto o due | È in corso un'installazione (nuovo passaggio dello script o pulsante **Appliquer** della pagina delle impostazioni): Pi-hole e Traefik si riavviano. Aspetta, poi ricarica la pagina. |
+| Pagina iniziale e servizi non rispondono per un minuto o due | È in corso un'installazione (nuovo passaggio dello script o pulsante **Apply** della pagina delle impostazioni): Pi-hole e Traefik si riavviano. Aspetta, poi ricarica la pagina. |
 | Il browser parla di certificato o di connessione non sicura | Normale: il server funziona in `http://`. Riscrivi l'indirizzo cominciando con `http://`. |
 | La pagina iniziale non mostra una modifica annunciata | Forza il ricaricamento della pagina: **Ctrl+F5** (o **Cmd+Maiusc+R** su Mac). |
 | Film o musica spariti all'improvviso | Probabilmente sono su un disco USB aggiuntivo espulso o scollegato: non si è perso niente, tornano appena il disco è ricollegato. Altrimenti avvisa il capitano. |
-| Non risponde più niente, nemmeno la pagina iniziale, da un bel po' | Forse il server è spento (pulsante «Éteindre» o blackout): una pressione **breve** sul pulsante di accensione del PC lo riavvia, tutto torna da solo in circa 3 minuti. |
+| Non risponde più niente, nemmeno la pagina iniziale, da un bel po' | Forse il server è spento (pulsante «Shut down» o blackout): una pressione **breve** sul pulsante di accensione del PC lo riavvia, tutto torna da solo in circa 3 minuti. |
 
 ## 12. Sostenere il progetto
 

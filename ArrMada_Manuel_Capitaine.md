@@ -597,7 +597,7 @@ Tableau : Comptes préparés par le script
 3. **Une limite d'âge pour les enfants** (onglet *Contrôle parental*) : la classification maximale, et cocher *Bloquer les éléments sans classification* pour les films et les séries.
 4. **L'activer** (onglet *Profil*) : décocher *Désactiver cet utilisateur*, puis *Enregistrer*. Sa carte apparaît aussitôt.
 
-Le profil partagé **« famille »** reste toujours sans mot de passe ni limite : si les enfants s'en servent seuls, lui appliquer aussi une limite d'âge. Dans Navidrome, rien à faire : chacun se connecte avec le nom de son compte en minuscules, comme identifiant et comme mot de passe (`profil1`…).
+Le profil partagé **« famille »** reste toujours sans mot de passe ni limite : si les enfants s'en servent seuls, lui appliquer aussi une limite d'âge. Dans Navidrome, rien à faire : chacun se connecte avec le nom de son compte en minuscules, comme identifiant et comme mot de passe (`profil1`…). C'est le nom d'origine : renommer le compte dans Jellyfin ne le change pas dans Navidrome.
 
 Le script ne touche plus jamais à un compte une fois créé : le renommer ou le régler ne casse rien. Pour plus ou moins de comptes, modifier `FAMILLE_MEMBRES`, puis relancer le script.
 

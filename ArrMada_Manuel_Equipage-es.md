@@ -303,11 +303,11 @@ Tabla: Problemas frecuentes y soluciones (usuarios)
 | De repente ninguna dirección `xxx.jollyrogerNN.home` funciona | Puede que la dirección del servidor haya cambiado (router apagado): avisa al capitán. |
 | Un aparato ya no tiene acceso | Quizá se clasificó como «objeto conectado»: el capitán lo autoriza en **Appareils** (aparatos). |
 | Va lento | Avisa al capitán **mientras** va lento: así podrá encontrar la causa. |
-| La página de inicio y todos los servicios no responden durante uno o dos minutos | Hay una instalación en curso (nueva pasada del script o botón **Appliquer** de la página de ajustes): Pi-hole y Traefik se reinician. Espera y recarga la página. |
+| La página de inicio y todos los servicios no responden durante uno o dos minutos | Hay una instalación en curso (nueva pasada del script o botón **Apply** de la página de ajustes): Pi-hole y Traefik se reinician. Espera y recarga la página. |
 | El navegador habla de un certificado o de una conexión no segura | Normal: el servidor funciona con `http://`. Vuelve a escribir la dirección empezando por `http://`. |
 | La página de inicio no muestra un cambio anunciado | Fuerza la recarga de la página: **Ctrl+F5** (o **Cmd+Mayús+R** en Mac). |
 | Películas o música han desaparecido de golpe | Seguramente están en un disco USB adicional expulsado o desconectado: no se ha perdido nada, vuelven en cuanto se conecta el disco. Si no, avisa al capitán. |
-| Nada responde, ni siquiera la página de inicio, desde hace rato | Quizá el servidor esté apagado (botón «Éteindre» o corte de luz): una pulsación **breve** en el botón de encendido del PC lo vuelve a arrancar, todo vuelve solo en unos 3 minutos. |
+| Nada responde, ni siquiera la página de inicio, desde hace rato | Quizá el servidor esté apagado (botón «Shut down» o corte de luz): una pulsación **breve** en el botón de encendido del PC lo vuelve a arrancar, todo vuelve solo en unos 3 minutos. |
 
 ## 12. Apoyar el proyecto
 
