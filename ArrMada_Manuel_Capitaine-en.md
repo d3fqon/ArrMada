@@ -676,6 +676,8 @@ Each show is offered to Sonarr for two weeks only: deleted after that, it does n
 
 A **private** tracker only lets its members in: fewer fake files, better versions (French audio, HD, FLAC), fast downloads. In return you must **share** and keep a good ratio. **🎟️ Private trackers** section of the Settings page: fill in the field of a tracker where you have an account, and it joins Prowlarr on its own (credentials updated if they change). Every field is optional and never shown again.
 
+**By language.** Like the movies' language profiles, the list follows the ship's language: the international trackers (TorrentLeech, IPTorrents, Blutopia…) and those of the language (in French C411, YggReborn, The Old School, ABN…; in German TorrentSyndikat, Das Unerwartete; in Spanish HD-Olimpo, Torrenteros; in Italian ShareIsland, ItaTorrents; in Brazilian Portuguese Amigos Share Club, CapybaraBR). An account already filled in always stays shown. For a tracker in another language, the **Sites in the other languages too** switch (🔎 Search sites section) shows them all, and also adds the public sites of the six languages to Prowlarr. These three sections have their own tab, **🔁 Trackers and ratio**.
+
 **Minimum sharing.** Private trackers punish *hit and run* (downloading then vanishing). Each private-tracker torrent therefore stays shared for at least **14 days** (21 or 30 on big disks, see below), whatever its ratio, and is **force-started** meanwhile: it never gets stuck in the queue, since only time actually spent seeding counts. It takes no extra space: the shared file and the library's are one and the same.
 
 **Then up to the target ratio.** After that, it goes on up to the **target ratio** (2: twice its size sent), **30 days** at most, then stops, and Radarr, Sonarr, Lidarr or Bindery remove it. These values follow the *seeding policy* below (**🔁 Sharing and ratio** section of the Settings page); checked every 15 minutes (log: `journalctl _SYSTEMD_USER_UNIT=partage-ratio.service`, as root).
@@ -707,6 +709,30 @@ Table: The tiers of the seeding policy
 
 **Ratio protection.** **Ratio protection** setting (🔁 Sharing and ratio section), automatic as soon as there is a private tracker. While a tracker blocks: its **automatic searches are switched off** in Prowlarr (« ArrMada ratio en pause » profile; manual search still works), so Radarr, Sonarr… look elsewhere instead of eating more of the buffer; its blocked downloads that have **received nothing yet** are **handed back after 12 hours** (removed from qBittorrent: the app looks for them on another site; one is kept, to know when the tracker accepts again); started ones stay paused; and **everything from that tracker keeps seeding without limit**, force-started, even a torrent already stopped: uploading is what rebuilds the buffer. Searches resume there **24 hours after unblocking**. Both delays are set in Expert mode.
 
+**Each tracker's rules.** Each site has its own requirements: minimum seeding against *hit and run* (from 3 days at FileList to 14 at C411), the account's minimum ratio, sometimes a ban on cross-seeding. ArrMada knows those of the supported trackers and adapts on its own: the minimum seeding applied to a tracker is the longer of the *Minimum seeding* setting and its rule (in Prowlarr as in qBittorrent, where each torrent is recognised by its tracker's address), and cross-seeding is never done where it is forbidden (ShareIsland). At the top of the **🔁 Sharing and ratio** section, a table shows for each tracker filled in the minimum seeding applied, the one the site requires, its minimum ratio, **your torrents' ratio** (sent over received, counted in qBittorrent) and its specifics. If that ratio falls below the site's minimum, a warning says so: the account may have extra credit (bonus, starting credit), to be checked on the site.
+
+Table: Private tracker rules (noted on 20/12/2026)
+
+| Tracker | Minimum seeding required | Minimum ratio | Specifics |
+|---|---|---|---|
+| C411 | 14 days (or ratio 1) | 0.8 | Zen |
+| YggReborn | 4 days | 0.75 | |
+| ShareIsland | 7 days | 0.4 | cross-seeding forbidden; bonus points |
+| TorrentLeech | 10 days (or ratio 1) | 1 | |
+| Blutopia | 8 days | | bonus points |
+| HD-Olimpo | 5 days | | bonus points |
+| ABN | 5 days | | |
+| BeyondHD | 6 days (or ratio 1) | 0.1 | bonus points |
+| MyAnonamouse | 4 days (72 h within 30 days) | 1 | bonus points |
+| FileList, IPTorrents, Orpheus, Redacted, Generation-Free | 3 days | | |
+| The others | 7 days (cautious rule, for lack of a published one) | | bonus points for most |
+
+These rules come from the rulebooks and community reviews, rounded up with a margin: sites change them now and then, each one's rulebook prevails. With the seeding policy, the minimum seeding (14 days at least) already covers them all; the site's rule only matters if a shorter minimum seeding is set.
+
+**Tracker by tracker, by hand.** In **Expert** mode, the rules table becomes editable, tracker by tracker: minimum seeding (never below the site's rule: a shorter value is raised), target ratio, and endless seeding while in the library (*auto*, *yes*, *no*), as for C411's Zen. An empty field takes the common value; « Apply » saves it all (`TRACKERS_PERSO` setting, « Name=days/ratio/endless »). Back in Automatic mode, the ✎ sign marks values set by hand.
+
+**Bonus points, like Zen.** Many trackers (Blutopia, Aither, ShareIsland, HD-Olimpo, MyAnonamouse…) pay points for seeding time, which buy download credit. **Permanent seeding on bonus-point trackers** setting (automatic as soon as one of them is filled in): their torrents still in the library keep seeding endlessly, force-started, even with the Thrifty policy. No extra space.
+
 **C411 and its Zen.** C411 adds a currency to the ratio, **Zen**: paid every night (shortly after midnight) based on the **number of torrents seeded**, the **share of the day** they were seeded (12 hours out of 24 = half as much), their **size** (a 4 GB movie counts as one, a book almost nothing) and their score (better when seeded for long with few seeders); the site's shop trades it for **download credit, 1 Zen = 1 GB**, which raises the buffer at once. **C411: permanent seeding for Zen** setting (automatic as soon as C411 is filled in): every C411 torrent whose file is still in the library **keeps seeding forever, force-started** (the whole day counts), whatever *Seed at most* says; so do its cross-seed twins (cross-seeding adds C411 torrents without downloading anything: the best way to earn Zen during a block). No extra space: it is the same file on disk. Buying credit is still done by hand on the site (« Mes Zen », shop): ArrMada never spends anything for you.
 
 > ⚠️ **Never fake uploads.** Tools that report imaginary uploads (RatioMaster and the like) are banned everywhere, and spotted whatever their settings: the tracker cross-checks what everyone says they sent against what the others say they received. A ratio is earned by really seeding: that is all ArrMada does.
@@ -722,6 +748,15 @@ Table: Supported private trackers
 | 🇫🇷 Generation-Free | French, general, starting again since 2025 | invitation | API key |
 | 🇫🇷 ABN (Abnormal) | HD/4K movies and shows, French and MULTi audio | invitation | API key |
 | 🇫🇷 HD-Forever | HD and 4K only | invitation | API key |
+| 🇫🇷 YggReborn | French, general, YggTorrent's heir | when signups open | passkey |
+| 🇩🇪 TorrentSyndikat | German, general | invitation | API key |
+| 🇩🇪 Das Unerwartete | German, general | invitation | API key |
+| 🇪🇸 HD-Olimpo | HD movies and shows, in Castilian | invitation | API key |
+| 🇪🇸 Torrenteros | Spanish, general | invitation | API key |
+| 🇮🇹 ShareIsland | Italian, general, the biggest | invitation | API key |
+| 🇮🇹 ItaTorrents | Italian, general | invitation | API key |
+| 🇧🇷 Amigos Share Club | Brazilian, general, dubbed and subtitled | invitation | API key |
+| 🇧🇷 CapybaraBR | Brazilian, general | invitation | API key |
 | 🌍 TorrentLeech | general, very fast, little French | invitation code; sometimes opens | `username:password` |
 | 🌍 FileList | Romanian, general, huge | invitation code | `username:passkey` |
 | 🌍 IPTorrents | huge catalogue | invitation | browser cookie |
@@ -900,7 +935,7 @@ Table: What LANGUE=de, es, it or pt-BR changes
 | Playback and subtitles | audio track and subtitles in the language (Jellyfin, Bazarr; extra subtitle sites with no account: subf2m, and subtitulamostv in Spanish) |
 | Metadata and interfaces | Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, Calibre-Web, qBittorrent, Invidious in the language; movie folder titles in the language |
 | Radios | 9 German stations (Deutschlandfunk, Bayern 3, 1LIVE…), 6 Spanish (Cadena SER, LOS40…), 7 Italian (Rai Radio 1 to 3, RTL 102.5…), 4 Brazilian (Antena 1, CBN…) |
-| Search sites | public English ones and those of the language |
+| Search sites | public English ones and those of the language; private trackers of the language (the others: *Sites in the other languages too* switch) |
 | The rest | YouTube channels, authors and free books from the English selection; profiles `Familie`, `familia`, `famiglia`… |
 
 The **country** (Seerr and Invidious regions, Jellyfin metadata, Internet TV channels) is worked out from the machine's time zone: United Kingdom, Ireland, Canada, Australia… in English; Belgium, Switzerland or Quebec in French; Austria or Switzerland in German; Mexico or Argentina in Spanish; Portugal in Portuguese. ArrMada's own pages (home page, Réglages, wizard) follow the browser's language: French, otherwise English (no German, Spanish, Italian or Portuguese pages yet); the script's log and commands stay in French.
@@ -1021,20 +1056,21 @@ Table: Sections of the Settings page
 | 🗄️ More space | extra USB disks, filing order, margin kept free (4.11) |
 | 📚 NAS | collection already stored (read-only), extra folder (writable), everything on the NAS and space granted to the clean-up, NAS account; another account for the extra folder in Expert mode (4.11) |
 | 🔒 Downloads VPN | provider, credentials, country (4.12) |
-| 🔎 Search sites | sites kept in Prowlarr, Cloudflare bypass (4.13) |
-| 🎟️ Private trackers | C411, The Old School, MyAnonamouse, RuTracker accounts…: each with its access note (4.13) |
-| 🔁 Sharing and ratio | seeding policy by disk size, archive reserve, cross-seeding, free torrents (4.13) |
+| 🔎 Search sites | sites kept in Prowlarr, sites in other languages, Cloudflare bypass (4.13) |
+| 🎟️ Private trackers | C411, The Old School, MyAnonamouse, RuTracker accounts… (those of the language, plus the international ones): each with its access note (4.13) |
+| 🔁 Sharing and ratio | each tracker's rules and ratio (set one by one in Expert mode), seeding policy by disk size, archive reserve, cross-seeding, free torrents (4.13) |
 | 📶 Internet connection | priority to the house on a small connection |
 | 📍 Network | server address: lent by the router (DHCP) or fixed, recommended address, warning and « Got it » (3.5) |
 | 🛰️ Remote access | Tailscale yes or no, and its key (3.7) |
 
 **How to use it.** Open a section, change what you want, then **Apply**: the page runs the script again and shows its progress (a few minutes). Services are only cut if the change affects them (VPN, accounts, apps added or removed): avoid the family movie night then. A setting of the background tasks (clean-up, alerts…) cuts nothing. Options that do not apply stay hidden; a changed value is marked **changed here**, which **reset to default** clears.
 
-**Three views, three tabs.** The page is split into three views, each with its card on the home page's Administration page, and tabs at the top to switch between them:
+**Four views, four tabs.** The page is split into four views, each with its card on the home page's Administration page, and tabs at the top to switch between them:
 
 - **⚙️ Settings** (*Réglages* card): the everyday sections, from the family to the modes;
 - **🩺 Ship's health** (*Check-up* card): the check-up, on-demand actions, shutting the server down, and the *Alerts* and *Maintenance* sections;
-- **🗄️ Disks** (*Disks* card): each disk's space, and the *Disk quotas* (table of each kind's space), *Disk clean-up* (preview, run by hand and rules together), *More space* and *NAS* sections.
+- **🗄️ Disks** (*Disks* card): each disk's space, and the *Disk quotas* (table of each kind's space), *Disk clean-up* (preview, run by hand and rules together), *More space* and *NAS* sections;
+- **🔁 Trackers and ratio** (*Trackers and ratio* card, Administration page, download backstage): the *Search sites*, *Private trackers* and *Sharing and ratio* sections, taken out of the everyday settings.
 
 The handy cards of these views:
 
