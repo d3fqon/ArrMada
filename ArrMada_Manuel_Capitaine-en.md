@@ -781,7 +781,7 @@ Thresholds are in « shop » TB: a disk sold as 4 TB shows a bit less (~3.9 TB) 
 
 #### Disk quotas for movies, TV shows, music and books
 
-Each kind of media has **its own disk quota**, set in the **🗄️ Disks** tab, **🥧 Disk quotas** section, with a **slider** per kind. The four sliders are **linked**: raising one takes room from the three others, in proportion, without changing the total; the number field beside it allows precision, with the GB equivalent. A bar shows the split, and **↺ Recommended values** puts everything back as the policy recommends. By default, in % of the media disk, so it adapts by itself to any disk size:
+Each kind of media has **its own disk quota**, set in the **🗄️ Disks** tab, **🥧 Disk quotas** section, with a **slider** per kind. The four sliders are **linked**: raising one takes room from the three others, in proportion, without changing the total; the number field beside it allows precision, with the GB equivalent and an **estimate of what fits**, from the quality in force: « ≈ 169 GB · ~170 movies » in DVD quality, ~70 in 720p, ~35 in 1080p; for TV shows in seasons of 10 episodes, for music in albums (from FLAC to MP3), for books in books. Hovering the estimate recalls the average sizes used. A bar shows the split, and **↺ Recommended values** puts everything back as the policy recommends. By default, in % of the media disk, so it adapts by itself to any disk size:
 
 Table: Default disk quotas
 
