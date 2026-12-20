@@ -690,7 +690,8 @@ Table: The tiers of the seeding policy
 
 | Tier | Disks | Minimum seeding | Target ratio | At most | Archive reserve | Free torrents |
 |---|---|---|---|---|---|---|
-| Thrifty | under 2 TB | 14 days | 2 | 30 days | none | 2 % of the disks (at least 20 GB), 3 a day, 10 GB each |
+| Mini | under 500 GB | 14 days | 1 | 21 days | none | 5 % of the disks (at least 5 GB), 2 a day, 4 GB each |
+| Thrifty | 500 GB to 2 TB | 14 days | 2 | 30 days | none | 2 % of the disks (at least 20 GB), 3 a day, 10 GB each |
 | Normal | 2 to 4 TB | 14 days | 2 | endless * | 5 % of the disks | 3 %, 4 a day, 15 GB each |
 | Generous | 4 to 8 TB | 21 days | 3 | endless * | 10 % of the disks | 4 %, 6 a day, 30 GB each |
 | Archive | 8 TB and more | 30 days | 5 | endless * | 15 % of the disks | 5 %, 10 a day, 60 GB each |
@@ -813,12 +814,13 @@ Table: Storage policies by disk size
 
 | Policy | Disks | Quality | Popular movies (votes, rating) | Clean-up (threshold, intensity) |
 |---|---|---|---|---|
-| Thrifty | under 2 TB | DVD under 500 GB, otherwise 720p | 5000 votes, 7/10 | 85%, firm |
+| Mini | under 500 GB | DVD | 8000 votes, 7.3/10 | 80%, firm |
+| Thrifty | 500 GB to 2 TB | DVD under 500 GB, otherwise 720p | 5000 votes, 7/10 | 85%, firm |
 | Normal | 2 to 4 TB | up to 1080p | 3000 votes, 6.5/10 | 85%, normal |
 | Generous | 4 to 8 TB | up to 1080p | 2000 votes, 6/10, + IMDb Popular | 88%, gentle |
 | Archive | 8 TB and more | up to 1080p | 1000 votes, 5.5/10, + IMDb Popular | 90%, gentle |
 
-Thresholds are in « shop » TB: a disk sold as 4 TB shows a bit less (~3.9 TB) once formatted, and does count as 4 TB. A box at the top of the section shows the measured size, the recommended policy, what it sets, and the table of the four policies.
+Thresholds are in « shop » TB: a disk sold as 4 TB shows a bit less (~3.9 TB) once formatted, and does count as 4 TB. A box at the top of the section shows the measured size, the recommended policy, what it sets, and the table of the five policies. **Mini** is for old laptops and small SSDs given a second life (120 to 500 GB): a single movie quickly weighs 2% of the disk, hence a wider margin (clean-up from 80%), DVD quality, hand-picked popular movies, and a free catalogue cut down to 10% of the disk. A ship that fits in a backpack, but a ship all the same.
 
 #### Disk quotas for movies, TV shows, music and books
 
@@ -833,7 +835,7 @@ Table: Default disk quotas
 | 🎵 Music | 13% | 65 GB | 260 GB |
 | 📖 Books | 2% | 10 GB | 40 GB |
 
-TV shows get as much as movies, since a complete show quickly weighs 40 to 60 GB; music has room for ~200 FLAC albums (300 to 400 MB each) on 500 GB. The total is 85%, the clean-up threshold: the rest is a margin for downloads in progress and free works. On a very small disk, music and books keep a minimum (60 GB and 10 GB: 24% and 4% of a 250 GB disk); on a very big one, they are capped (1.5 TB and 150 GB) and movies and TV shows take the rest: 40% each on 16 TB with the Archive policy. Quotas can also be set in GB (advanced setting *unit of the quotas*): each quota is then set on its own, without a slider.
+TV shows get as much as movies, since a complete show quickly weighs 40 to 60 GB; music has room for ~200 FLAC albums (300 to 400 MB each) on 500 GB. The total is 85%, the clean-up threshold: the rest is a margin for downloads in progress and free works. On a small disk, music and books keep a minimum (60 GB and 10 GB, never more than 20% and 4% of the disk: 25 GB and 5 GB on an old 128 GB laptop); on a very big one, they are capped (1.5 TB and 150 GB) and movies and TV shows take the rest: 40% each on 16 TB with the Archive policy. Quotas can also be set in GB (advanced setting *unit of the quotas*): each quota is then set on its own, without a slider.
 
 Quotas are **soft**: nothing is ever blocked. A kind may go over its quota while the disk has room. They are used at two moments:
 
@@ -1069,7 +1071,7 @@ Table: Sections of the Settings page
 | 📍 Network | server address: lent by the router (DHCP) or fixed, recommended address, warning and « Got it » (3.5) |
 | 🛰️ Remote access | Tailscale yes or no, and its key (3.7) |
 
-**How to use it.** Open a section, change what you want, then **Apply**: the page runs the script again and shows its progress (a few minutes). Services are only cut if the change affects them (VPN, accounts, apps added or removed): avoid the family movie night then. A setting of the background tasks (clean-up, alerts…) cuts nothing. Options that do not apply stay hidden; a changed value is marked **changed here**, which **reset to default** clears.
+**How to use it.** Open a section, change what you want, then **Apply**: the page runs the script again and shows its progress (a few minutes). Services are only cut if the change affects them (VPN, accounts, apps added or removed): avoid the family movie night then. A setting of the background tasks (clean-up, alerts…) cuts nothing. Options that do not apply stay hidden; a changed value is marked **changed here**, which **reset to default** clears. At the bottom of each section, **↺ Defaults for this section** resets all its changed settings at once; at the very bottom, **↺ Reset everything to default** does the same for every section. The list of what changes shows first, and nothing moves before **Apply**. Language, network (VPN, addresses), storage and passwords are never reset: no sawing off the branch you sit on.
 
 **Four views, four tabs.** The page is split into four views, each with its card on the home page's Administration page, and tabs at the top to switch between them:
 
