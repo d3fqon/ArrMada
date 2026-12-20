@@ -611,7 +611,7 @@ appareils bloquer   192.168.1.60
 
 ### 4.3 Download quality and language
 
-**Movies and shows**: in **French**, in a quality that follows the **disk size** (storage policy, 4.5): DVD quality under 500 GB, 720p under 2 TB, up to 1080p beyond. On a small disk, lighter files keep **many more movies**; on a big one, the picture is nicer. Never 4K nor a version filmed in the cinema. Settings page, *Movies and shows* section.
+**Movies and shows**: in **French**, in a quality that follows the **disk size** (storage policy, 4.5): light 720p under 500 GB, 720p under 2 TB, up to 1080p beyond. On a small disk, lighter files keep **many more movies**; on a big one, the picture is nicer. Never 4K nor a version filmed in the cinema. Settings page, *Movies and shows* section.
 
 **A big file is better than no movie at all**: when no version exists in the chosen quality (common for documentaries and arthouse films), 1080p is taken **as a last resort**. If the chosen quality comes out later, the file is replaced once by that lighter version: the disk gets its space back, and nobody waited to see the movie. The 1080p entries are ranked at the very bottom of the « ArrMada VF » profile, below the 720p.
 
@@ -619,7 +619,7 @@ Table: Download quality and language settings
 
 | Variable | Default | Effect |
 |---|---|---|
-| `QUALITY_ALLOW_1080P` | `auto` | `auto`: by storage policy (DVD under 500 GB, 720p under 2 TB, 1080p beyond). `false`: 720p (~1.5 to 4 GB per movie). `true`: up to 1080p (~4 to 10 GB). `sd`: DVD quality (~1 GB) |
+| `QUALITY_ALLOW_1080P` | `auto` | `auto`: by storage policy (light 720p under 500 GB, 720p under 2 TB, 1080p beyond). `leger`: HDLight or x265 720p, capped (~1 to 2.5 GB per movie), DVD quality if not found. `false`: 720p (~1.5 to 4 GB per movie). `true`: up to 1080p (~4 to 10 GB). `sd`: DVD quality (~1 GB) |
 | `QUALITE_SECOURS_1080P` | `true` | 1080p as a last resort when the chosen quality (720p or DVD) cannot be found, replaced later if it comes out. `false`: wait for the chosen quality, even if nothing is ever downloaded |
 | `PREFER_HEVC` | `true` | Prefers HEVC files: 40 % lighter at equal quality, played by all recent devices |
 | `VF_ONLY` | `true` | French versions only (French-from-France preferred); never original with French subtitles |
@@ -633,7 +633,8 @@ Table: Music quality settings
 
 | Variable | Default | Effect |
 |---|---|---|
-| `MUSIQUE_QUALITE_SUIVIS` | `flac` | Followed artists: `flac` (CD quality, ~350 MB per album) or `mp3` |
+| `MUSIQUE_QUALITE_SUIVIS` | `flac` (`mp3` in Mini) | Followed artists: `flac` (CD quality, ~350 MB per album) or `mp3` |
+| `TAILLE_FICHIERS` | `auto` | `auto`: capped files in Mini (and light 720p: at most ~2.6 GB for a 2-hour movie, ~1 GB per episode) and in Thrifty (~4.2 GB per movie); `non`: Radarr and Sonarr original sizes (up to ~12 GB for a 720p). Expert mode |
 | `MUSIQUE_QUALITE_AUTRES` | `mp3` | Other artists: `mp3` (~100 MB per album) or `flac` |
 
 ### 4.4 Automatic movies and shows
@@ -814,13 +815,13 @@ Table: Storage policies by disk size
 
 | Policy | Disks | Quality | Popular movies (votes, rating) | Clean-up (threshold, intensity) |
 |---|---|---|---|---|
-| Mini | under 500 GB | DVD | 8000 votes, 7.3/10 | 80%, firm |
-| Thrifty | 500 GB to 2 TB | DVD under 500 GB, otherwise 720p | 5000 votes, 7/10 | 85%, firm |
+| Mini | under 500 GB | light 720p (~1.4 GB per movie), DVD if not found | 8000 votes, 7.3/10 | 80%, firm |
+| Thrifty | 500 GB to 2 TB | 720p | 5000 votes, 7/10 | 85%, firm |
 | Normal | 2 to 4 TB | up to 1080p | 3000 votes, 6.5/10 | 85%, normal |
 | Generous | 4 to 8 TB | up to 1080p | 2000 votes, 6/10, + IMDb Popular | 88%, gentle |
 | Archive | 8 TB and more | up to 1080p | 1000 votes, 5.5/10, + IMDb Popular | 90%, gentle |
 
-Thresholds are in « shop » TB: a disk sold as 4 TB shows a bit less (~3.9 TB) once formatted, and does count as 4 TB. A box at the top of the section shows the measured size, the recommended policy, what it sets, and the table of the five policies. **Mini** is for old laptops and small SSDs given a second life (120 to 500 GB): a single movie quickly weighs 2% of the disk, hence a wider margin (clean-up from 80%), DVD quality, hand-picked popular movies, and a free catalogue cut down to 10% of the disk. A ship that fits in a backpack, but a ship all the same.
+Thresholds are in « shop » TB: a disk sold as 4 TB shows a bit less (~3.9 TB) once formatted, and does count as 4 TB. A box at the top of the section shows the measured size, the recommended policy, what it sets, and the table of the five policies. **Mini** is for old laptops and small SSDs given a second life (120 to 500 GB): a single movie quickly weighs 2% of the disk, hence a wider margin (clean-up from 80%), hand-picked popular movies, and a free catalogue cut down to 10% of the disk. Quality-wise, neither big files nor mush: **light 720p** (HDLight or x265 releases, HD in the room of a DVD: ~1.4 GB aimed for, 2.6 GB at most for a 2-hour movie, ~0.5 GB per episode), DVD quality only when nothing else exists, replaced as soon as a 720p comes out; and followed artists' music in MP3 320 (~100 MB per album, a third of FLAC, no difference on laptop speakers). Maximum sizes also apply in Thrifty, wider (~4.2 GB per movie). Without them, Radarr would accept up to 12 GB for a mere 720p. A ship that fits in a backpack, but a ship all the same.
 
 #### Disk quotas for movies, TV shows, music and books
 

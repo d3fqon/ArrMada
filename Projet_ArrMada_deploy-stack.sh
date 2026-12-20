@@ -114,9 +114,10 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "HOMER_LOGO", "type": "choix", "label": "Logo de l'accueil", "choix": [["anime", "🏴‍☠️ Le pavillon flotte au vent (conseillé)"], ["fixe", "Logo fixe : la cassette et les tibias"], ["anime-svg", "Le pavillon flotte, version vectorielle : plus net en grand, mais gourmand (à éviter sur un vieux PC ou une télé)"]], "aide": "Le logo en haut à gauche de l'accueil. L'icône de l'onglet et des applis reste le logo fixe."}
  ]},
  {"groupe": "Films et séries", "icone": "🎬", "resume": "téléchargements automatiques, qualité, VF", "options": [
-  {"cle": "QUALITY_ALLOW_1080P", "type": "choix", "label": "Qualité des téléchargements", "choix": [["sd", "Qualité DVD, 480p-576p (~0,7-1,5 Go par film ; 720p à défaut)"], ["false", "720p (~1,5-4 Go par film ; 1080p à défaut)"], ["true", "Jusqu'à 1080p (~4-10 Go par film)"], ["auto", "Automatique : selon la politique de stockage (conseillé)"]], "aide": "Automatique : qualité DVD sous 500 Go de disque, 720p sous 2 To, jusqu'à 1080p au-delà (plus de films dans peu de place, plus belle image quand il y en a). Jamais de 4K ni de copie filmée au cinéma. La qualité DVD suffit sur une télé moyenne, une tablette ou un téléphone.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "QUALITY_ALLOW_1080P", "type": "choix", "label": "Qualité des téléchargements", "choix": [["leger", "720p léger, HDLight ou x265 (~1-2,5 Go par film ; DVD à défaut)"], ["sd", "Qualité DVD, 480p-576p (~0,7-1,5 Go par film ; 720p à défaut)"], ["false", "720p (~1,5-4 Go par film ; 1080p à défaut)"], ["true", "Jusqu'à 1080p (~4-10 Go par film)"], ["auto", "Automatique : selon la politique de stockage (conseillé)"]], "aide": "Automatique : 720p léger sous 500 Go de disque (fichiers plafonnés, aussi légers qu'un DVD mais en HD), 720p sous 2 To, jusqu'à 1080p au-delà (plus de films dans peu de place, plus belle image quand il y en a). Jamais de 4K ni de copie filmée au cinéma. La qualité DVD suffit sur une télé moyenne, une tablette ou un téléphone.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "VF_ONLY", "type": "bool", "label": "Versions doublées uniquement", "aide": "Dans la langue des préréglages : VFF, TRUEFRENCH, MULTi… en français (GERMAN, CASTELLANO, ITA, DUBLADO… dans les autres langues) ; la VO sous-titrée (VOSTFR…) est refusée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
-  {"cle": "QUALITE_SECOURS_1080P", "type": "bool", "label": "1080p si introuvable dans la qualité choisie", "aide": "Dernier recours (~4-10 Go par film), remplacé ensuite par la qualité choisie si elle sort. Désactivé : on attend, quitte à ne jamais rien télécharger.", "si": [{"QUALITY_ALLOW_1080P": ["sd", "false"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "QUALITE_SECOURS_1080P", "type": "bool", "label": "1080p si introuvable dans la qualité choisie", "aide": "Dernier recours (~4-10 Go par film), remplacé ensuite par la qualité choisie si elle sort. Désactivé : on attend, quitte à ne jamais rien télécharger.", "si": [{"QUALITY_ALLOW_1080P": ["leger", "sd", "false"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "TAILLE_FICHIERS", "type": "choix", "label": "Taille maximale des fichiers", "choix": [["auto", "Selon la politique de stockage (conseillé)"], ["non", "Sans limite : tailles d'origine de Radarr et Sonarr"]], "aide": "Automatique : en Mini (et en 720p léger), un film de 2 h pèse au plus ~2,6 Go en 720p (~1,4 Go visé), un épisode ~1 Go ; en Économe, ~4,2 Go par film. Au-delà, rien : d'origine, Radarr accepte jusqu'à ~12 Go pour un film en 720p. Les fichiers déjà là restent.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "Une série demandée qui n'a toujours aucun épisode en VF (ou doublé dans la langue des préréglages) passe en VO avec sous-titres dans cette langue (Bazarr), au lieu d'attendre des mois ou des années. Dès que la VF sort, elle remplace la VO d'elle-même.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
   {"cle": "SERIES_VO_JOURS", "type": "entier", "label": "… au bout de", "min": 1, "max": 365, "unite": "jours", "si": [{"TELECHARGEMENTS": ["true"], "SERIES_VO_SECOURS": ["true"]}], "expert": true},
   {"cle": "PREFER_HEVC", "lie": "QUALITY_ALLOW_1080P", "type": "bool", "label": "Préférer le HEVC (x265)", "aide": "~40 % de place en moins à qualité égale ; lu par tous les appareils récents.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -364,8 +365,9 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "QUOTA_MENAGE_FILMS": {"label": "Clean up movies over their quota", "aide": "Disk full: movies are deleted only if they are over their quota (rules above). Off: the clean-up touches movies only when the disk is critical."},
   "QUOTA_MENAGE_SERIES": {"label": "Clean up TV shows over their quota", "aide": "Disk full: shows never started (after the delay for never-watched movies), then seasons fully watched over a month ago, oldest first. The season is no longer monitored: it does not come back on its own. « classique » tag in Sonarr: never touched."},
   "QUOTA_MENAGE_MUSIQUE": {"label": "Clean up music over its quota", "aide": "Disk full: albums never played in Navidrome (no profile), arrived over 90 days ago, never those of followed artists. The album is no longer monitored in Lidarr."},
-  "QUALITY_ALLOW_1080P": {"label": "Download quality", "aide": "Automatic: DVD quality under 500 GB of disk, 720p under 2 TB, up to 1080p beyond (more movies in little room, a nicer picture when there is room). Never 4K nor camera recordings from theatres. DVD quality is enough on an average TV, a tablet or a phone.", "choix": {"sd": "DVD quality, 480p-576p (~0.7-1.5 GB per movie; 720p if not found)", "false": "720p (~1.5-4 GB per movie; 1080p if not found)", "true": "Up to 1080p (~4-10 GB per movie)", "auto": "Automatic: by storage policy (recommended)"}},
+  "QUALITY_ALLOW_1080P": {"label": "Download quality", "aide": "Automatic: light 720p under 500 GB of disk (capped files, as light as a DVD but in HD), 720p under 2 TB, up to 1080p beyond (more movies in little room, a nicer picture when there is room). Never 4K nor camera recordings from theatres. DVD quality is enough on an average TV, a tablet or a phone.", "choix": {"leger": "Light 720p, HDLight or x265 (~1-2.5 GB per movie; DVD if not found)", "sd": "DVD quality, 480p-576p (~0.7-1.5 GB per movie; 720p if not found)", "false": "720p (~1.5-4 GB per movie; 1080p if not found)", "true": "Up to 1080p (~4-10 GB per movie)", "auto": "Automatic: by storage policy (recommended)"}},
   "VF_ONLY": {"label": "Dubbed versions only", "aide": "In the presets language: GERMAN, CASTELLANO, ITA, DUBLADO, MULTi… (VFF, TRUEFRENCH in French); original audio with subtitles only (VOSTFR, VOSE, SUBBED…) is refused."},
+  "TAILLE_FICHIERS": {"label": "Maximum file size", "choix": {"auto": "By storage policy (recommended)", "non": "No limit: Radarr and Sonarr original sizes"}, "aide": "Automatic: in Mini (and light 720p), a 2-hour movie weighs at most ~2.6 GB in 720p (~1.4 GB aimed for), an episode ~1 GB; in Thrifty, ~4.2 GB per movie. Beyond that, nothing: out of the box, Radarr accepts up to ~12 GB for a 720p movie. Files already there stay."},
   "QUALITE_SECOURS_1080P": {"label": "1080p if not found in the chosen quality", "aide": "Last resort (~4-10 GB per movie), later replaced by the chosen quality if it comes out. Off: wait, even if nothing is ever downloaded."},
   "SERIES_VO_SECOURS": {"label": "TV shows: original audio with subtitles if the dub is late", "aide": "A requested show that still has no episode dubbed in the presets language switches to original audio with subtitles in that language (Bazarr), instead of waiting months or years. As soon as the dub comes out, it replaces the original on its own."},
   "SERIES_VO_JOURS": {"label": "… after", "unite": "days"},
@@ -893,11 +895,11 @@ elif (( DISQUES_GO >= 500 || DISQUES_GO == 0 )); then STOCKAGE_PALIER_CONSEILLE=
 else STOCKAGE_PALIER_CONSEILLE=mini; fi   # vieux portable, petit SSD : chaque Go compte
 CATALOGUE_LIBRE_GO="${CATALOGUE_LIBRE_GO:-$(( DISQUES_GO > 0 && DISQUES_GO < 1000 ? (DISQUES_GO / 10 < 5 ? 5 : DISQUES_GO / 10) : 100 ))}"   # 100 Go ; 10 % d'un disque de moins de 1 To
 STOCKAGE_PALIER=$STOCKAGE_PROFIL; [[ "$STOCKAGE_PROFIL" == auto ]] && STOCKAGE_PALIER=$STOCKAGE_PALIER_CONSEILLE
-# palier -> seuil du ménage, cible, qualité (sd = DVD | false = 720p | true = 1080p), films à succès
+# palier -> seuil du ménage, cible, qualité (leger = 720p plafonné, DVD à défaut | sd = DVD | false = 720p | true = 1080p), films à succès
 #           (votes minimum, note minimum, liste IMDb Popular), intensité du ménage
 stockage_palier() {
   case "$1" in
-    mini)     echo "80 70 sd 8000 7.3 false ferme" ;;   # marge plus large : un seul film pèse vite 2 % d'un petit disque
+    mini)     echo "80 70 leger 8000 7.3 false ferme" ;;   # marge plus large : un seul film pèse vite 2 % d'un petit disque
     econome)  echo "85 75 false 5000 7.0 false ferme" ;;
     normal)   echo "85 75 true 3000 6.5 false normal" ;;
     genereux) echo "88 80 true 2000 6.0 true doux" ;;
@@ -1147,12 +1149,14 @@ WEATHER_CITY="${WEATHER_CITY-$([[ "$LANGUE" == fr ]] && echo Paris)}"   # hors f
 
 # Qualité des téléchargements Radarr/Sonarr (profil "${ARR_PROFILE_NAME}", utilisé aussi par Seerr et les listes auto).
 # Jamais de 4K, Remux, image disque (DVD-R, BR-DISK) ni copie cinéma (CAM/TS).
+#   leger          : 720p plafonné (voir TAILLE_FICHIERS) : versions HDLight ou x265, la HD dans la place d'un DVD
+#                    (~1-2,5 Go par film) ; qualité DVD acceptée à défaut, remplacée dès qu'un 720p sort. Petit disque.
 #   sd             : qualité DVD (DVDRip, WEB 480p, Bluray 480p/576p, ~0,7-1,5 Go par film), préférée ; le 720p reste
 #                    accepté quand aucune version DVD n'existe (fréquent pour les films récents en VF) et est remplacé
-#                    par une version DVD si elle sort ensuite. Pour un petit disque (< 500 Go).
-#   false (défaut) : 720p uniquement (~1,5-4 Go par film) — adapté à un disque de moins de 1 To.
+#                    par une version DVD si elle sort ensuite.
+#   false          : 720p uniquement (~1,5-4 Go par film) — adapté à un disque de moins de 2 To.
 #   true           : 720p à 1080p, 1080p préféré (~4-10 Go par film).
-#   auto (défaut)  : selon la politique de stockage (STOCKAGE_PROFIL) : qualité DVD sous 500 Go, 720p sous 2 To,
+#   auto (défaut)  : selon la politique de stockage (STOCKAGE_PROFIL) : 720p léger sous 500 Go, 720p sous 2 To,
 #                    720p à 1080p au-delà.
 QUALITY_ALLOW_1080P="${QUALITY_ALLOW_1080P:-auto}"
 # Qualité supérieure à défaut (sd et false) : un film ou une série introuvable dans la qualité choisie est pris en 1080p
@@ -1231,7 +1235,7 @@ BINDERY_AUTEURS="${BINDERY_AUTEURS-Guillaume Musso|Mélissa Da Costa|Michel Buss
 #   flac : sans perte, qualité CD (FLAC/ALAC 16 bits, ~300-400 Mo par album) ; un MP3 320 est pris en attendant, puis
 #          remplacé dès qu'une version sans perte sort. Le 24 bits (hi-res) est écarté : 2 à 3 fois plus lourd, inaudible.
 #   mp3  : bonne qualité sans gaspiller le disque : MP3/AAC/OGG 256-320 kb/s ou VBR V0/V2 (~80-150 Mo par album).
-MUSIQUE_QUALITE_SUIVIS="${MUSIQUE_QUALITE_SUIVIS:-flac}"   # artistes suivis (LIDARR_ARTISTS)
+MUSIQUE_QUALITE_SUIVIS="${MUSIQUE_QUALITE_SUIVIS:-$( [[ "$STOCKAGE_PALIER" == mini ]] && echo mp3 || echo flac )}"   # artistes suivis (LIDARR_ARTISTS) ; MP3 sur un disque Mini
 MUSIQUE_QUALITE_AUTRES="${MUSIQUE_QUALITE_AUTRES:-mp3}"    # les autres (ajoutés à la main dans Lidarr)
 # Découvertes musicales : chaque semaine, pour chaque compte Navidrome (admin et famille), N artistes proches de ses
 # goûts (écoutes, favoris) sont ajoutés à Lidarr (dernier album seulement), et sa playlist « Découvertes » est tenue à
@@ -5605,8 +5609,8 @@ function majCurseurs() {
     if (pct) r.style.setProperty("--p", `${x}%`);
     const oct = pct ? cap * x / 100 : Number(x) * 1e9;
     u.textContent = (pct ? `%${cap && x > 0 ? ` ≈ ${go(oct)}` : ""}` : L("Go", "GB")) + (oct > 0 ? ` · ${estimation(k, oct)}` : "");
-    u.title = L("Estimation, d'après la qualité choisie : film ~1 Go en DVD, ~2,5 Go en 720p, ~5 Go jusqu'en 1080p ; saison de 10 épisodes (~0,35 / 0,8 / 1,5 Go l'épisode) ; album ~350 Mo en FLAC, ~100 Mo en MP3 ; livre ~2 Mo.",
-      "Estimate, from the chosen quality: movie ~1 GB in DVD, ~2.5 GB in 720p, ~5 GB up to 1080p; season of 10 episodes (~0.35 / 0.8 / 1.5 GB per episode); album ~350 MB in FLAC, ~100 MB in MP3; book ~2 MB.");
+    u.title = L("Estimation, d'après la qualité choisie : film ~1,4 Go en 720p léger, ~1 Go en DVD, ~2,5 Go en 720p, ~5 Go jusqu'en 1080p ; saison de 10 épisodes (~0,35 / 0,8 / 1,5 Go l'épisode) ; album ~350 Mo en FLAC, ~100 Mo en MP3 ; livre ~2 Mo.",
+      "Estimate, from the chosen quality: movie ~1.4 GB in light 720p, ~1 GB in DVD, ~2.5 GB in 720p, ~5 GB up to 1080p; season of 10 episodes (~0.35 / 0.8 / 1.5 GB per episode); album ~350 MB in FLAC, ~100 MB in MP3; book ~2 MB.");
   }
 }
 // Combien de médias tiennent dans un quota, environ (tailles moyennes selon la qualité en vigueur)
@@ -5614,12 +5618,12 @@ function estimation(k, octets) {
   const qv = valeur("QUALITY_ALLOW_1080P"), P = ((data.politique || {}).paliers || {})[polPalier()] || {};
   const q = !qv || qv === "auto" ? P.qualite : qv, g = octets / 1e9;
   const env = n => n >= 1000 ? (Math.round(n / 100) * 100).toLocaleString(LANGUE) : String(n >= 100 ? Math.round(n / 10) * 10 : Math.round(n));
-  if (k === "QUOTA_FILMS") { const n = env(g / ({sd: 1, false: 2.5, true: 5}[q] || 2.5)); return L(`~${n} films`, `~${n} movies`); }
-  if (k === "QUOTA_SERIES") { const n = env(g / 10 / ({sd: .35, false: .8, true: 1.5}[q] || .8)); return L(`~${n} saisons`, `~${n} seasons`); }
+  if (k === "QUOTA_FILMS") { const n = env(g / ({leger: 1.4, sd: 1, false: 2.5, true: 5}[q] || 2.5)); return L(`~${n} films`, `~${n} movies`); }
+  if (k === "QUOTA_SERIES") { const n = env(g / 10 / ({leger: .45, sd: .35, false: .8, true: 1.5}[q] || .8)); return L(`~${n} saisons`, `~${n} seasons`); }
   if (k === "QUOTA_MUSIQUE") return L(`~${env(g / .35)} à ${env(g / .1)} albums`, `~${env(g / .35)} to ${env(g / .1)} albums`);
   return L(`~${env(g / .002)} livres`, `~${env(g / .002)} books`);
 }
-function polQualite(q) { return {sd: L("qualité DVD", "DVD quality"), false: "720p", true: L("jusqu'à 1080p", "up to 1080p")}[q] || q; }
+function polQualite(q) { return {leger: L("720p léger", "light 720p"), sd: L("qualité DVD", "DVD quality"), false: "720p", true: L("jusqu'à 1080p", "up to 1080p")}[q] || q; }
 function rendrePolitique() {
   const grp = document.querySelector('details.grp[data-groupe="Quotas du disque"]');
   if (!grp || !data) return;
@@ -9344,22 +9348,34 @@ chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/homer-creds.html"; ch
 
 # Page "Aide" (lien du menu) : remplace seulement la liste des services, garde menu et bandeau d'état.
 # Qualité : sd / false (720p) / true (1080p) / auto = selon la politique de stockage (STOCKAGE_QUALITE)
-ARR_ALLOW_1080P=false; ARR_SD=false
+ARR_ALLOW_1080P=false; ARR_SD=false; ARR_LEGER=false
 case "${QUALITY_ALLOW_1080P,,}" in
+  leger) ARR_LEGER=true ;;
   sd) ARR_SD=true ;;
   true) ARR_ALLOW_1080P=true ;;
-  auto) case "$STOCKAGE_QUALITE" in sd) ARR_SD=true ;; true) ARR_ALLOW_1080P=true ;; esac ;;   # politique de stockage
+  auto) case "$STOCKAGE_QUALITE" in leger) ARR_LEGER=true ;; sd) ARR_SD=true ;; true) ARR_ALLOW_1080P=true ;; esac ;;   # politique de stockage
 esac
+# Tailles maximales (Mo par minute, quality definitions de Radarr et Sonarr : réglage global de l'appli) : [plafond, visée]
+# pour la qualité DVD, le 720p et le 1080p. Mini ou 720p léger : 2,6 Go au plus pour un film de 2 h en 720p (HDLight,
+# x265 : la HD dans la place d'un DVD) ; Économe : 4,2 Go. Sinon : tailles d'origine (gardées à la première limite).
+TAILLE_FICHIERS="${TAILLE_FICHIERS:-auto}"; TAILLES_NIVEAU=""
+if [[ "$TAILLE_FICHIERS" != non ]]; then
+  if [[ "$ARR_LEGER" == true || "$STOCKAGE_PALIER" == mini ]]; then TAILLES_NIVEAU=mini TAILLES_VALEURS='{"sd":[12,7],"m":[22,12],"hd":[32,18]}'
+  elif [[ "$STOCKAGE_PALIER" == econome ]]; then TAILLES_NIVEAU=econome TAILLES_VALEURS='{"sd":[17,10],"m":[35,18],"hd":[50,28]}'; fi
+fi
 # Textes de la page d'aide qui dépendent des réglages
 ARR_SECOURS=false; [[ "$ARR_ALLOW_1080P" != true && "${QUALITE_SECOURS_1080P,,}" == true ]] && ARR_SECOURS=true
-if [[ "$ARR_SD" == true ]]; then AIDE_QUALITE="qualité DVD (720p quand il n'existe rien d'autre$( [[ $ARR_SECOURS == true ]] && echo ", 1080p en dernier recours" ))"
+if [[ "$ARR_LEGER" == true ]]; then AIDE_QUALITE="720p léger, aussi peu de place qu'un DVD (qualité DVD quand il n'existe rien d'autre$( [[ $ARR_SECOURS == true ]] && echo ", 1080p en dernier recours" ))"
+elif [[ "$ARR_SD" == true ]]; then AIDE_QUALITE="qualité DVD (720p quand il n'existe rien d'autre$( [[ $ARR_SECOURS == true ]] && echo ", 1080p en dernier recours" ))"
 elif [[ "$ARR_ALLOW_1080P" == true ]]; then AIDE_QUALITE="haute définition (720p à 1080p)"
 else AIDE_QUALITE="haute définition (720p$( [[ $ARR_SECOURS == true ]] && echo ", 1080p quand il n'existe rien d'autre" ))"; fi
 # Libellé court de la qualité choisie (journal, résumé final)
-if [[ "$ARR_SD" == true ]]; then ARR_QUALITE_TXT="qualité DVD (480p-576p), 720p à défaut"
+if [[ "$ARR_LEGER" == true ]]; then ARR_QUALITE_TXT="720p léger (HDLight, x265), qualité DVD à défaut"
+elif [[ "$ARR_SD" == true ]]; then ARR_QUALITE_TXT="qualité DVD (480p-576p), 720p à défaut"
 elif [[ "$ARR_ALLOW_1080P" == true ]]; then ARR_QUALITE_TXT="720p à 1080p"; else ARR_QUALITE_TXT="720p"; fi
 [[ "$ARR_SECOURS" == true ]] && ARR_QUALITE_TXT+=", 1080p en dernier recours (remplacé si la qualité choisie sort)"
-[[ "$ARR_SD" != true && "$ARR_ALLOW_1080P" != true && "$ARR_SECOURS" != true ]] && ARR_QUALITE_TXT+=" uniquement"
+[[ "$ARR_SD" != true && "$ARR_LEGER" != true && "$ARR_ALLOW_1080P" != true && "$ARR_SECOURS" != true ]] && ARR_QUALITE_TXT+=" uniquement"
+[[ -n "$TAILLES_NIVEAU" ]] && ARR_QUALITE_TXT+=", fichiers plafonnés ($( [[ $TAILLES_NIVEAU == mini ]] && echo "~2,6" || echo "~4,2" ) Go au plus pour un film de 2 h en 720p)"
 _mq() { [[ "$1" == flac ]] && echo "en FLAC, qualité CD (un MP3 en attendant)" || echo "en MP3 de bonne qualité"; }
 AIDE_MUSIQUE="Les artistes suivis arrivent $(_mq "$MUSIQUE_QUALITE_SUIVIS"), les autres $(_mq "$MUSIQUE_QUALITE_AUTRES"). Les vidéos YouTube passées en musique par MeTube y sont aussi"
 _adj=$(case "$LANGUE" in de) echo allemande ;; es) echo espagnole ;; it) echo italienne ;; pt-BR) echo brésilienne ;; *) echo française ;; esac)
@@ -19472,6 +19488,8 @@ arr_quality_vf_profile() {
   #  - ARR_SD : qualité DVD (DVD, WEB 480p, Bluray 480p/576p ; pas DVD-R ni SDTV) classée AU-DESSUS du 720p, qui
   #    reste accepté à défaut ; limite (cutoff) = la première qualité DVD : un 720p est remplacé une fois par une
   #    version DVD, puis plus de mise à niveau de qualité (les formats VF, eux, continuent de s'améliorer).
+  #  - ARR_LEGER (petit disque) : 720p, la qualité DVD acceptée SOUS lui, à défaut ; la taille, elle, est plafonnée
+  #    (arr_tailles) : ce sont des 720p HDLight ou x265, la HD dans la place d'un DVD.
   #  - ARR_SECOURS (QUALITE_SECOURS_1080P) : 1080p accepté mais classé TOUT EN BAS, sous la qualité choisie : pris
   #    seulement quand rien d'autre n'existe, et remplacé une fois si la qualité choisie sort (limite inchangée).
   #  - ordre des qualités : toujours celui du modèle de l'appli (un retour du mode DVD au 720p remet tout en place).
@@ -19513,10 +19531,10 @@ arr_quality_vf_profile() {
   modele=$(curl -sf -m 15 -H "X-Api-Key: ${key}" "${base}/qualityprofile/schema") \
     || { warn "${name}: modèle de profil illisible — profil ${ARR_PROFILE_NAME} non configuré."; return 0; }
   [[ -n "$prof" ]] || prof="$modele"
-  newp=$(jq -c --arg n "$ARR_PROFILE_NAME" --argjson hd "$ARR_ALLOW_1080P" --argjson sd "$ARR_SD" --argjson secours "$ARR_SECOURS" --argjson modele "$modele" --argjson vfonly "$( [[ "$VF_ONLY" == true ]] && echo true || echo false )" \
+  newp=$(jq -c --arg n "$ARR_PROFILE_NAME" --argjson hd "$ARR_ALLOW_1080P" --argjson sd "$ARR_SD" --argjson leger "${ARR_LEGER:-false}" --argjson secours "$ARR_SECOURS" --argjson modele "$modele" --argjson vfonly "$( [[ "$VF_ONLY" == true ]] && echo true || echo false )" \
       --argjson vf "$vf" --argjson vost "$vost" --argjson vfq "$vfq" --argjson vo "${PROFIL_VO:-false}" --argjson en "$( [[ "$LANGUE" == en ]] && echo true || echo false )" '
     def cle: if .quality then "q\(.quality.id)" else "g\(.name)" end;
-    def dvd(q): $sd and ((q.name // "") | test("^(DVD|WEBDL-480p|WEBRip-480p|Bluray-480p|Bluray-576p)$"));
+    def dvd(q): ($sd or $leger) and ((q.name // "") | test("^(DVD|WEBDL-480p|WEBRip-480p|Bluray-480p|Bluray-576p)$"));
     def ok(q): (dvd(q) or q.resolution == 720 or (($hd or $secours) and q.resolution == 1080)) and ((q.name // "") | test("remux|raw|br-disk"; "i") | not);
     def est_dvd: if .quality then dvd(.quality) else any(.items[]; dvd(.quality)) end;
     def est_720: (if .quality then .quality.resolution else .items[0].quality.resolution end) == 720;
@@ -19525,7 +19543,8 @@ arr_quality_vf_profile() {
     ($modele.items | to_entries | map({key: (.value | cle), value: .key}) | from_entries) as $rang |
     .name = $n | .upgradeAllowed = true
     | .items |= (sort_by($rang[cle] // 9999)
-                 | if $sd then [.[] | select((est_dvd or est_720) | not)] + [.[] | select(est_720)] + [.[] | select(est_dvd)] else . end
+                 | if $sd then [.[] | select((est_dvd or est_720) | not)] + [.[] | select(est_720)] + [.[] | select(est_dvd)]
+                   elif $leger then [.[] | select(est_dvd)] + [.[] | select(est_dvd | not)] else . end   # DVD sous le 720p
                  | if $secours then [.[] | select(est_1080)] + [.[] | select(est_1080 | not)] else . end
                  | map(if .quality then .allowed = ok(.quality)
                        else (.items |= map(.allowed = ok(.quality))) | .allowed = any(.items[]; .allowed) end))
@@ -19549,6 +19568,33 @@ arr_quality_vf_profile() {
   fi
   local _vf=VF _vost=VOSTFR; [[ "$LANGUE" =~ ^(fr|en)$ ]] || { _vf="Version ${L_ABR}"; _vost="VOST ${L_ABR}"; }
   log "${name} : profil « ${ARR_PROFILE_NAME} » = ${ARR_QUALITE_TXT}$( if [[ "${PROFIL_VO:-false}" == true ]]; then echo ", VO acceptée (${_vost} préférée), ${_vf} toujours au-dessus"; elif [[ "$VF_ONLY" == true ]]; then echo ", ${_vf} obligatoire (${_vost} refusé)"; fi )."
+  return 0
+}
+
+arr_tailles() {
+  # $1=port $2=clé $3=nom : tailles maximales des qualités (TAILLES_NIVEAU, voir TAILLE_FICHIERS). Les tailles d'origine
+  # sont gardées dans reglages/ à la première limite, et remises quand la limite n'a plus lieu d'être (grand disque, « non »).
+  local base="http://127.0.0.1:$1/api/v3" key="$2" name="$3" orig="${BASE_DIR}/reglages/tailles-origine-${3,,}.json" defs body
+  wait_for_port "$1" "$name" || return 0
+  defs=$(curl -sf -m 15 -H "X-Api-Key: ${key}" "${base}/qualitydefinition" | jq -c .) || { warn "${name} : tailles des qualités illisibles."; return 0; }
+  if [[ -z "$TAILLES_NIVEAU" ]]; then
+    [[ -s "$orig" ]] || return 0
+    body=$(jq -c --slurpfile o "$orig" '($o[0] | map({key: (.id | tostring), value: .}) | from_entries) as $m
+      | map(($m[.id | tostring] // {}) as $x | if $x.id then .minSize = $x.minSize | .maxSize = $x.maxSize | .preferredSize = $x.preferredSize else . end)' <<<"$defs") || return 0
+  else
+    [[ -s "$orig" ]] || jq -c 'map({id, minSize, maxSize, preferredSize})' <<<"$defs" > "$orig"
+    body=$(jq -c --argjson t "$TAILLES_VALEURS" '
+      map((.quality.resolution // 0) as $r | (.quality.name // "") as $n
+        | (if ($n | test("remux|raw|br-disk"; "i")) then null elif $r == 1080 then $t.hd elif $r == 720 then $t.m
+           elif ($r == 480 or $r == 576 or $n == "DVD") then $t.sd else null end) as $v
+        | if $v == null then . else (.minSize // 0) as $min | .maxSize = ([$v[0], $min + 1] | max)
+            | .preferredSize = ([([$v[1], $min] | max), .maxSize - 0.5] | min) end)' <<<"$defs") || return 0
+  fi
+  if [[ "$body" != "$defs" ]]; then
+    api_call PUT "${base}/qualitydefinition/update" "$key" "$body" || { warn "${name} : tailles des qualités non réglées (${API_ERR})."; return 0; }
+  fi
+  if [[ -n "$TAILLES_NIVEAU" ]]; then log "${name} : fichiers plafonnés (politique ${TAILLES_NIVEAU} : 720p à $(jq -r .m[0] <<<"$TAILLES_VALEURS") Mo par minute au plus)."
+  else rm -f "$orig"; log "${name} : tailles d'origine des qualités remises."; fi
   return 0
 }
 
@@ -19595,11 +19641,12 @@ if [[ "$DL" == true ]]; then   # sans téléchargements : ni *Arr, ni Prowlarr, 
   arr_quality_vf_profile 7878 "$RADARR_API_KEY" "Radarr"
   # Profil « Économe » (QUOTA_ECONOME) : qualité DVD, 720p à défaut, jamais de 1080p. quotas.py y passe ce qui n'est pas
   # encore téléchargé quand une sorte approche de son quota. Inutile si la qualité choisie est déjà la qualité DVD.
+  arr_tailles 8989 "$SONARR_API_KEY" "Sonarr"; arr_tailles 7878 "$RADARR_API_KEY" "Radarr"
   _eco=false; [[ "$QUOTAS_ACTIFS" == true && "$QUOTA_ECONOME" == true && "$ARR_SD" != true ]] && _eco=true
   if [[ "$_eco" == true ]]; then
     for _a in 8989:Sonarr 7878:Radarr; do
       _k=SONARR_API_KEY; [[ "${_a#*:}" == Radarr ]] && _k=RADARR_API_KEY
-      ARR_PROFILE_NAME="$ARR_PROFILE_ECONOME" ARR_SD=true ARR_ALLOW_1080P=false ARR_SECOURS=false PROFIL_VO=false \
+      ARR_PROFILE_NAME="$ARR_PROFILE_ECONOME" ARR_SD=true ARR_LEGER=false ARR_ALLOW_1080P=false ARR_SECOURS=false PROFIL_VO=false \
         ARR_QUALITE_TXT="qualité DVD (480p-576p), 720p à défaut, pour le partage de la place" arr_quality_vf_profile "${_a%%:*}" "${!_k}" "${_a#*:}"
     done
   fi
@@ -22449,7 +22496,7 @@ ${DX}  Prowlarr      : ${SCHEMA}://prowlarr.${SSO_DOMAIN}     (zéro friction ap
   avertissement de certificat possible si tu tapes https:// à la main.
 
 ${DX}  Téléchargements auto : profil « ${ARR_PROFILE_NAME} » (Radarr, Sonarr, Seerr) =
-${DX}    ${ARR_QUALITE_TXT} (QUALITY_ALLOW_1080P = sd, false, true ou auto)$( [[ "$VF_ONLY" == true ]] && echo ", VF uniquement" )
+${DX}    ${ARR_QUALITE_TXT} (QUALITY_ALLOW_1080P = leger, sd, false, true ou auto)$( [[ "$VF_ONLY" == true ]] && echo ", VF uniquement" )
 ${DX}  Blockbusters : $( [[ "$BLOCKBUSTERS_ENABLED" == true ]] && echo "TMDb populaires (≥ ${BLOCKBUSTERS_MIN_VOTES} votes, note ≥ ${BLOCKBUSTERS_MIN_RATING})$( [[ "$BLOCKBUSTERS_IMDB_POPULAR" == true ]] && echo " + IMDb Popular"), tag « ${BLOCKBUSTERS_TAG} »" || echo "désactivés" )
 ${DX}  Séries à succès : $( [[ "$SERIES_POPULAIRES" == true ]] && echo "TVmaze (note ≥ ${SERIES_POPULAIRES_NOTE}, popularité ≥ ${SERIES_POPULAIRES_POPULARITE}, ${SERIES_POPULAIRES_PAR_SEMAINE}/semaine, 1re saison), tag « ${SERIES_TAG} », plafond ${SERIES_POPULAIRES_PLACE} $( [[ "$SERIES_POPULAIRES_PLACE_UNITE" == Go ]] && echo Go || echo '% du disque'), ménage $( [[ "$SERIES_POPULAIRES_MENAGE" == true ]] && echo "actif (jamais commencées : ${SERIES_POPULAIRES_JOURS} j)" || echo coupé )" || echo "désactivées (SERIES_POPULAIRES=false)" )
 ${DX}  Téléchargement auto : $( [[ "$AUTO_DOWNLOAD" == true ]] && echo "activé (AUTO_DOWNLOAD=true)" || echo "désactivé (AUTO_DOWNLOAD=false) : seuls les films/séries demandés dans Seerr arrivent" )
