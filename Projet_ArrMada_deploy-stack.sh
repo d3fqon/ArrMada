@@ -68,7 +68,7 @@ export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.8.1"
+ARRMADA_VERSION="1.9.0"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -885,13 +885,13 @@ ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
 # dans la même place), ménage ferme ; grand disque : 1080p, beaucoup plus de films, ménage doux.
 STOCKAGE_PROFIL="${STOCKAGE_PROFIL:-auto}"; [[ "$STOCKAGE_PROFIL" =~ ^(auto|mini|econome|normal|genereux|archive)$ ]] || STOCKAGE_PROFIL=auto
 # Taille des disques des médias (Go de 10^9 octets, comme sur l'étiquette ; groupement de disques compris) : un « 4 To »
-# du commerce affiche ~3,9 To une fois formaté, d'où les seuils 1750 / 3500 / 7000 Go.
+# du commerce affiche ~3,9 To une fois formaté, d'où les seuils 440 / 1750 / 3500 / 7000 Go (un « 500 Go » reste Économe).
 _p=$MEDIA_ROOT; while [[ ! -e "$_p" && "$_p" == */* ]]; do _p=${_p%/*}; done
 DISQUES_GO=$(df -B1000000000 --output=size "${_p:-/}" 2>/dev/null | tail -1 | tr -dc '0-9'); DISQUES_GO=${DISQUES_GO:-0}
 if   (( DISQUES_GO >= 7000 )); then STOCKAGE_PALIER_CONSEILLE=archive
 elif (( DISQUES_GO >= 3500 )); then STOCKAGE_PALIER_CONSEILLE=genereux
 elif (( DISQUES_GO >= 1750 )); then STOCKAGE_PALIER_CONSEILLE=normal
-elif (( DISQUES_GO >= 500 || DISQUES_GO == 0 )); then STOCKAGE_PALIER_CONSEILLE=econome
+elif (( DISQUES_GO >= 440 || DISQUES_GO == 0 )); then STOCKAGE_PALIER_CONSEILLE=econome
 else STOCKAGE_PALIER_CONSEILLE=mini; fi   # vieux portable, petit SSD : chaque Go compte
 CATALOGUE_LIBRE_GO="${CATALOGUE_LIBRE_GO:-$(( DISQUES_GO > 0 && DISQUES_GO < 1000 ? (DISQUES_GO / 10 < 5 ? 5 : DISQUES_GO / 10) : 100 ))}"   # 100 Go ; 10 % d'un disque de moins de 1 To
 STOCKAGE_PALIER=$STOCKAGE_PROFIL; [[ "$STOCKAGE_PROFIL" == auto ]] && STOCKAGE_PALIER=$STOCKAGE_PALIER_CONSEILLE
@@ -1518,12 +1518,12 @@ PARTAGE_PROFIL="${PARTAGE_PROFIL:-$([[ "$_partage_perso" == true ]] && echo sur_
 [[ "$PARTAGE_PROFIL" =~ ^(auto|mini|econome|normal|genereux|archive|sur_mesure)$ ]] || PARTAGE_PROFIL=auto
 PARTAGE_PRIORITAIRES="${PARTAGE_PRIORITAIRES-c411}"
 # Taille des disques des médias (Go, 1 Go = 10^9 octets comme sur l'étiquette d'un disque ; groupement de disques
-# compris) : un « 4 To » du commerce affiche ~3,9 To une fois formaté, d'où les seuils 1750 / 3500 / 7000 Go.
+# compris) : un « 4 To » du commerce affiche ~3,9 To une fois formaté, d'où les seuils 440 / 1750 / 3500 / 7000 Go.
 PARTAGE_DISQUES_GO=$DISQUES_GO
 if   (( PARTAGE_DISQUES_GO >= 7000 )); then PARTAGE_PALIER_CONSEILLE=archive
 elif (( PARTAGE_DISQUES_GO >= 3500 )); then PARTAGE_PALIER_CONSEILLE=genereux
 elif (( PARTAGE_DISQUES_GO >= 1750 )); then PARTAGE_PALIER_CONSEILLE=normal
-elif (( PARTAGE_DISQUES_GO >= 500 || PARTAGE_DISQUES_GO == 0 )); then PARTAGE_PALIER_CONSEILLE=econome
+elif (( PARTAGE_DISQUES_GO >= 440 || PARTAGE_DISQUES_GO == 0 )); then PARTAGE_PALIER_CONSEILLE=econome
 else PARTAGE_PALIER_CONSEILLE=mini; fi
 # palier -> partage minimum (j), ratio, au plus (j, 0 = sans fin en bibliothèque), archive (% des disques),
 #           torrents gratuits (% des disques, au moins 20 Go ; 5 Go en mini), par jour, taille max (Go)
