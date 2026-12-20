@@ -273,7 +273,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "PARTAGE_PRIVE_RATIO", "type": "choix", "label": "Puis partage jusqu'au ratio", "choix": [["1", "1 (autant envoyé que reçu)"], ["1.5", "1,5"], ["2", "2"], ["3", "3"], ["5", "5"]], "aide": "Après le partage minimum, le torrent continue jusqu'à avoir envoyé ce multiple de sa taille.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "PARTAGE_PRIVE_JOURS_MAX", "type": "entier", "label": "Partage au plus", "min": 0, "max": 365, "unite": "jours", "aide": "Arrêt au bout de ce temps, même ratio non atteint. 0 = sans fin tant que le fichier est dans la bibliothèque (il ne prend alors aucune place en plus) : le mieux pour le ratio et les points de partage ; une copie qui n'est plus dans la bibliothèque s'arrête au bout de 30 jours, sauf place dans la réserve d'archive.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "PARTAGE_ARCHIVE_GO", "type": "entier", "label": "Réserve d'archive", "min": 0, "max": 200000, "unite": "Go", "aide": "Place pour continuer à partager les copies sorties de la bibliothèque (film remplacé par une meilleure version, ou supprimé), au lieu de les effacer au bout de 30 jours. Gardées d'abord : celles des trackers prioritaires, puis les moins partagées par les autres (c'est là que chaque envoi compte). La réserve rétrécit d'elle-même quand le disque approche du seuil du ménage : jamais un film de la bibliothèque n'est sacrifié pour elle. 0 = pas d'archive.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "PARTAGE_PRIORITAIRES", "type": "texte", "label": "Trackers gardés en premier dans l'archive", "aide": "Noms (ou morceaux d'adresse) séparés par des virgules : c411, blutopia… Leurs copies passent avant les autres dans la réserve d'archive. Par défaut c411, dont les Zen récompensent chaque torrent seedé.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "PARTAGE_PRIORITAIRES", "type": "texte", "motif": "^[A-Za-z0-9., _+-]{0,200}$", "label": "Trackers gardés en premier dans l'archive", "aide": "Noms (ou morceaux d'adresse) séparés par des virgules : c411, blutopia… Leurs copies passent avant les autres dans la réserve d'archive. Par défaut c411, dont les Zen récompensent chaque torrent seedé.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "C411_ZEN", "type": "choix", "label": "C411 : partage permanent pour les Zen", "choix": [["auto", "Automatique : si C411 est renseigné (conseillé)"], ["true", "Toujours"], ["false", "Jamais : règles communes"]], "aide": "C411 paie chaque nuit des Zen (1 Zen = 1 Go de crédit de téléchargement en boutique) selon le nombre de torrents seedés, la part de la journée où ils l'ont été, leur taille et la durée de seed. Avec ce réglage, tout torrent C411 dont le fichier est encore dans la bibliothèque reste en partage sans fin et démarré de force (toute la journée compte), même si « Partage au plus » est réglé autrement ; ses doublons du partage croisé aussi. Aucune place en plus : c'est le même fichier sur le disque.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PARTAGE_BONUS", "type": "choix", "label": "Partage permanent sur les trackers à points de bonus", "choix": [["auto", "Automatique : si l'un d'eux est renseigné (conseillé)"], ["true", "Toujours"], ["false", "Jamais : règles communes"]], "aide": "Comme les Zen de C411, beaucoup de trackers privés (Blutopia, Aither, ShareIsland, HD-Olimpo, MyAnonamouse…) versent des points de bonus au temps de partage, échangeables contre du crédit de téléchargement. Leurs torrents encore dans la bibliothèque restent alors en partage sans fin, même en politique Économe : aucune place en plus (liens physiques). Liste et règles de chaque tracker : encadré en haut de la rubrique.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "TRACKERS_PERSO", "type": "texte", "label": "Réglages par tracker", "masque": true, "expert": true, "motif": "^(?:[A-Za-z0-9+_.-]{1,40}=[0-9]{0,3}/[0-9]{0,2}(?:\\.[0-9])?/(?:auto|oui|non)?(?:,(?!$)|$)){0,40}$", "aide": "Modifiés dans le tableau « Règles de vos trackers », en mode Expert."},
@@ -2559,7 +2559,7 @@ def ok(o, v):  # mêmes règles que arrmada-reglages
     if t == "plage":
         m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", v)
         return m is not None and int(m[1]) <= 24 and int(m[2]) <= 24 and m[1] != m[2]
-    if t in ("texte", "secret"): return re.fullmatch(o["motif"], v) is not None
+    if t in ("texte", "secret"): return re.fullmatch(o.get("motif", r"[^\n\r]{0,200}"), v) is not None
     return False
 
 
@@ -6219,7 +6219,7 @@ def ok(o, v):
     if t == "plage":
         m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", v)
         return m is not None and int(m[1]) <= 24 and int(m[2]) <= 24 and m[1] != m[2]
-    if t in ("texte", "secret"): return re.fullmatch(o["motif"], v) is not None
+    if t in ("texte", "secret"): return re.fullmatch(o.get("motif", r"[^\n\r]{0,200}"), v) is not None
     return False
 
 refus, avant, tests = [], dict(cur), False
@@ -11922,6 +11922,8 @@ fi
 # ${SCHEMA} n'est pas dans .env.generated : podman-compose le laissait vide (languette vers « ://… », public_url du
 # compagnon d'Invidious). Écrit en clair ici, comme les autres valeurs calculées par le script.
 sed -i "s|\${SCHEMA}|${SCHEMA}|g" "${BASE_DIR}/docker-compose.yml"
+# Même cas pour la langue et le pays des préréglages (LANGUE) : interface de Navidrome, langue et région d'Invidious
+sed -i -e "s|\${L_ISO2}|${L_ISO2}|g" -e "s|\${L_TIRET}|${L_TIRET}|g" -e "s|\${L_PAYS}|${L_PAYS}|g" "${BASE_DIR}/docker-compose.yml"
 # Accélération matérielle Intel/AMD : seulement si le GPU est présent (sinon le conteneur refuserait de démarrer)
 # Passe-Cloudflare choisi (Réglages > Sites de recherche) : Byparr prend la place de FlareSolverr, sous le même nom
 [[ "$PASSE_CF" == byparr ]] && sed -i 's|image: ghcr.io/flaresolverr/flaresolverr:latest|image: ghcr.io/thephaseless/byparr:latest|' "${BASE_DIR}/docker-compose.yml"
