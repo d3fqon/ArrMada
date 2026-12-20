@@ -90,6 +90,9 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "LIGHT_MODE", "type": "choix", "label": "Version de la stack", "choix": [["auto", "Automatique : légère sous 5,5 Go de mémoire, complète sinon (conseillé)"], ["false", "Complète (8 Go conseillés)"], ["true", "Légère (vieux PC, 4 Go)"]], "aide": "➕ Complète : un seul mot de passe pour tout (Authentik), Le Pont, YouTube sans pub (Invidious), supervision (Uptime Kuma). ➕ Légère : ~940 Mo de mémoire en moins, et Byparr au lieu de FlareSolverr (encore ~400 Mo) ; ➖ chaque appli garde son propre mot de passe, sans Pont ni Invidious.", "expert": true},
   {"cle": "CATALOGUE_LIBRE", "type": "bool", "label": "Œuvres libres de droit, chaque nuit", "aide": "Films du domaine public (catalogue WikiFlix), musique sous Creative Commons et classiques de la littérature française, ajoutés petit à petit, les plus connus d'abord. 100 % légal, sans compte ni VPN."},
   {"cle": "CATALOGUE_LIBRE_GO", "type": "entier", "label": "Place pour les œuvres libres", "min": 5, "max": 5000, "unite": "Go", "aide": "Le catalogue s'arrête à cette taille, et toujours avant que le disque ne se remplisse (jamais au point de déclencher le ménage).", "si": [{"CATALOGUE_LIBRE": ["true"]}], "expert": true},
+  {"cle": "CATALOGUE_FILMS", "type": "bool", "label": "🎬 Films libres", "si": [{"CATALOGUE_LIBRE": ["true"]}], "aide": "Films du domaine public (WikiFlix). Décoché : ceux déjà là sont retirés, plus aucun n'est ajouté."},
+  {"cle": "CATALOGUE_MUSIQUE", "type": "bool", "label": "🎵 Musique libre", "si": [{"CATALOGUE_LIBRE": ["true"]}], "aide": "Albums sous Creative Commons, dans Navidrome (dossier Libre). Décoché : retirée, plus rien n'est ajouté."},
+  {"cle": "CATALOGUE_LIVRES", "type": "bool", "label": "📖 Livres libres", "si": [{"CATALOGUE_LIBRE": ["true"]}], "aide": "Classiques du domaine public (Projet Gutenberg), dans Calibre-Web. Décoché : retirés, plus rien n'est ajouté."},
   {"cle": "DEMO_MODE", "type": "bool", "label": "Petit échantillon d'œuvres libres tout de suite (démo, ~1,7 Go)", "aide": "Posé dès l'installation, pour visiter le navire sans attendre les œuvres libres de la nuit (rubrique ci-dessus). Désactiver les retire (eux seuls). ⚖️ Hors œuvres libres, ArrMada ne fournit aucune œuvre : vous seul choisissez ce qui entre à bord, et télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal, même avec un VPN.", "expert": true}
  ]},
  {"groupe": "Famille", "icone": "🏠", "resume": "comptes de chacun, interface (Le Pont), page de connexion, météo, Invidious, dossiers « Livres », « Bibliothèque » et « Musique »", "options": [
@@ -197,6 +200,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "CLEANUP_MAX_DELETIONS", "type": "entier", "label": "Films supprimés au plus par passage", "min": 1, "max": 50, "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CLEANUP_CLASSIC_RATING_THRESHOLD", "type": "decimal", "label": "Classiques protégés : note d'au moins", "min": 0, "max": 10, "unite": "/ 10", "aide": "Un film à la fois bien noté et très voté est un « classique » : le ménage n'y touche jamais.", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CLEANUP_CLASSIC_VOTES_THRESHOLD", "type": "entier", "label": "Classiques protégés : votes d'au moins", "min": 100, "max": 1000000, "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "ORPHELINS_MENAGE", "type": "bool", "label": "Copies orphelines : remises dans la bibliothèque, sinon retirées", "si": [{"TELECHARGEMENTS": ["true"]}], "aide": "Ce qui occupe le dossier des téléchargements sans être dans la bibliothèque (film retiré par le ménage, import bloqué, fichier qu'aucun torrent ne tient plus) : d'abord rendu à Radarr, Sonarr ou Lidarr s'il l'attend, sinon retiré. Jamais avant la fin du partage minimum d'un tracker privé. À chaque passage du ménage, même désactivé."},
+  {"cle": "FICHIERS_VERIF", "type": "bool", "label": "Fichiers illisibles : repérés, retirés et recherchés de nouveau", "aide": "Chaque film, épisode et morceau est lu une fois (puis s'il change) : vide, coupé ou en-tête cassé deux passages de suite, il est retiré par son appli qui en cherche une autre version. Un fichier qu'aucune appli ne suit est seulement signalé."},
   {"cle": "CLEANUP_CRITICAL_PERCENT", "type": "entier", "label": "Alerte si le disque reste plein au-delà de", "min": 80, "max": 99, "unite": "%", "aide": "Après le ménage complet : alerte sur les téléphones (rubrique Alertes).", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
  {"groupe": "Plus de place", "icone": "🗄️", "resume": "autres disques internes, disques USB d'appoint (le NAS : rubrique NAS)", "note": "De la place en plus pour les nouveaux téléchargements, ajoutée à celle du serveur. Le dossier d'appoint sur un NAS se règle dans la rubrique NAS, juste en dessous.", "options": [
@@ -408,6 +413,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "CLEANUP_ENABLED": {"label": "Automatic clean-up when the disk fills up"},
   "CLEANUP_INTENSITE": {"label": "Clean-up intensity", "choix": {"auto": "Automatic: by storage policy (recommended)", "doux": "Gentle: keeps for long (unwatched for 8 months, flops under 5/10)", "normal": "Normal (unwatched for 3 months, flops under 5.5/10)", "ferme": "Firm: turns the catalogue over (unwatched for 2 months, flops under 6/10)"}, "aide": "Firm on a small disk: room turns over fast, to let new titles in. Gentle on a big disk: things are kept. Gives their default values to the advanced settings below (delays, flop rating, deletions per pass)."},
   "CLEANUP_DRY_RUN": {"label": "Trial mode (nothing is deleted: the list shows at the top of this section)"},
+  "ORPHELINS_MENAGE": {"label": "Orphan copies: put back in the library, otherwise removed", "aide": "What takes up the downloads folder without being in the library (movie removed by the clean-up, blocked import, file no torrent holds any more): first handed to Radarr, Sonarr or Lidarr if it is waiting for it, otherwise removed. Never before a private tracker's minimum seeding ends. At every clean-up pass, even when it is off."},
+  "FICHIERS_VERIF": {"label": "Unreadable files: found, removed and searched again", "aide": "Each movie, episode and track is read once (then again if it changes): empty, cut short or with a broken header two passes in a row, it is removed by its app, which looks for another version. A file no app follows is only reported."},
   "CLEANUP_THRESHOLD_PERCENT": {"label": "Start cleaning above", "unite": "%"},
   "CLEANUP_TARGET_PERCENT": {"label": "Stop once back below", "unite": "%"},
   "CLEANUP_UNWATCHED_ENABLED": {"label": "Delete movies never watched"},
@@ -508,6 +515,9 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "LIGHT_MODE": {"label": "Stack version", "aide": "➕ Full: one password for everything (Authentik), The Deck, YouTube without ads (Invidious), monitoring (Uptime Kuma). ➕ Light: ~940 MB less memory, and Byparr instead of FlareSolverr (~400 MB more); ➖ each app keeps its own password, no Deck or Invidious.", "choix": {"auto": "Automatic: light under 5.5 GB of memory, full otherwise (recommended)", "false": "Full (8 GB recommended)", "true": "Light (old PC, 4 GB)"}},
   "CATALOGUE_LIBRE": {"label": "Copyright-free works, every night", "aide": "Public-domain movies (WikiFlix catalogue), Creative Commons music and classics of French literature, added little by little, the best known first. 100 % legal, no account, no VPN."},
   "CATALOGUE_LIBRE_GO": {"label": "Space for free works", "aide": "The catalogue stops at this size, and always before the disk fills up (never to the point of triggering the clean-up).", "unite": "GB"},
+  "CATALOGUE_FILMS": {"label": "🎬 Free movies", "aide": "Public-domain movies (WikiFlix). Unticked: those already there are removed, none is added any more."},
+  "CATALOGUE_MUSIQUE": {"label": "🎵 Free music", "aide": "Creative Commons albums, in Navidrome (Libre folder). Unticked: removed, nothing is added any more."},
+  "CATALOGUE_LIVRES": {"label": "📖 Free books", "aide": "Public-domain classics (Project Gutenberg), in Calibre-Web. Unticked: removed, nothing is added any more."},
   "DEMO_MODE": {"label": "Small sample of free works right away (demo, ~1.7 GB)", "aide": "Laid down at installation, to tour the ship without waiting for the nightly free works (section above). Turning it off removes them (and only them). ⚖️ Apart from free works, ArrMada provides no works: you alone choose what comes on board, and downloading a protected work without the rights holders' consent is illegal, even with a VPN."},
   "E2E_TESTS": {"label": "Full tests at every installation (~5 min)", "aide": "Checks the VPN, a torrent, Jellyfin, Navidrome, Calibre-Web and Invidious with real free works, deleted afterwards. On demand: « Full tests » button of the Ship's health card."}
  }
@@ -608,6 +618,8 @@ DEMO_MODE="${DEMO_MODE:-true}"
 #   catalogue-libre.py retirer, en user).
 CATALOGUE_LIBRE="${CATALOGUE_LIBRE:-true}"
 CATALOGUE_LIBRE_GO="${CATALOGUE_LIBRE_GO:-100}"
+# Par sorte (page Réglages) : une sorte décochée est retirée (films, albums, livres du catalogue), et plus rien n'en vient.
+CATALOGUE_FILMS="${CATALOGUE_FILMS:-true}"; CATALOGUE_MUSIQUE="${CATALOGUE_MUSIQUE:-true}"; CATALOGUE_LIVRES="${CATALOGUE_LIVRES:-true}"
 # LIGHT_MODE : version légère pour vieux PC (peu de processeur, 4 Go de RAM). Retire les 3 blocs les plus gourmands,
 #   ~940 Mo de RAM et ~60 % du processeur consommé en continu (mesuré sur la stack complète) :
 #     - Authentik (SSO : authentik-server, authentik-worker, postgresql, authentik-redis), remplacé par l'identification
@@ -918,6 +930,8 @@ read -r _mi_jamais _mi_note _mi_age _mi_max _mi_min <<<"$(menage_intensite "$MEN
 # Ménage auto (actif d'emblée, suppressions réelles). CLEANUP_DRY_RUN=true (ou page Réglages, Ménage, « mode essai »)
 # pour simuler : le timer ne fait alors que noter dans son journal ce qu'il supprimerait.
 CLEANUP_ENABLED="${CLEANUP_ENABLED:-true}"
+ORPHELINS_MENAGE="${ORPHELINS_MENAGE:-true}"   # copies hors bibliothèque : remises dans la bibliothèque, sinon retirées (orphelins.py)
+FICHIERS_VERIF="${FICHIERS_VERIF:-true}"       # fichiers illisibles de la bibliothèque : retirés et recherchés de nouveau
 CLEANUP_DRY_RUN="${CLEANUP_DRY_RUN:-false}"
 CLEANUP_THRESHOLD_PERCENT="${CLEANUP_THRESHOLD_PERCENT:-$_st_seuil}" # déclenche le ménage si le disque dépasse ce % (85 à 90 selon la politique)
 CLEANUP_TARGET_PERCENT="${CLEANUP_TARGET_PERCENT:-$_st_cible}" # arrête de supprimer une fois repassé sous ce %
@@ -4381,6 +4395,7 @@ class H(BaseHTTPRequestHandler):
                 d["miseajour"] = lire(os.path.join(REGL, "maj.json"), {})
                 d["entretien"] = lire(os.path.join(REGL, "entretien.json"), {})
                 d["menage"] = lire(os.path.join(REGL, "menage.json"), {})
+                d["orphelins"] = lire(os.path.join(REGL, "orphelins.json"), {})   # copies orphelines, fichiers illisibles
                 d["quotas"] = lire(os.path.join(REGL, "quotas.json"), {})
                 d["sauvegarde"] = lire(os.path.join(REGL, "sauvegarde.json"), {})
                 d["navire"] = lire(os.path.join(REGL, "navire.json"), {})
@@ -5825,6 +5840,22 @@ function rendreMenage() {
     if (films.length) kids.push(el("details", {}, el("summary", {class: "det"}, L("Voir la liste", "See the list")),
       ...films.map(f => el("div", {class: "det"}, `${f.type ? "" : "🎬 "}${f.titre} — ${go(f.octets)} (${f.raison})`))));
   } else kids.push(el("div", {class: "det"}, L("« Aperçu » montre ce que le ménage supprimerait maintenant et la place gagnée, sans rien toucher.", "« Preview » shows what the clean-up would delete now and the space gained, without touching anything.")));
+  // Copies orphelines et fichiers illisibles (orphelins.py, à chaque passage du ménage)
+  const o = data.orphelins || {};
+  if (o.date) {
+    const rp = o.repris || [], rt = o.retires || [], at = o.attente || [], il = o.illisibles || [];
+    const enAtt = at.reduce((t, x) => t + (x.octets || 0), 0);
+    const parts = [rp.length && L(`${rp.length} remise(s) dans la bibliothèque`, `${rp.length} put back in the library`),
+      rt.length && L(`${rt.length} ${o.essai ? "partirai(en)t" : "retirée(s)"}, ${go(o.libere)}`, `${rt.length} ${o.essai ? "would go" : "removed"}, ${go(o.libere)}`),
+      at.length && L(`${at.length} attendent la fin de leur partage minimum (${go(enAtt)})`, `${at.length} waiting for their minimum seeding to end (${go(enAtt)})`),
+      il.length && L(`${il.length} fichier(s) illisible(s)`, `${il.length} unreadable file(s)`)].filter(Boolean);
+    kids.push(el("div", {class: "det"}, L(`Copies hors bibliothèque, ${quand(o.date)} : `, `Copies outside the library, ${quand(o.date)}: `)
+      + (parts.length ? parts.join(" · ") : L("aucune", "none"))
+      + (o.suivis ? L(` · ${o.suivis} fichiers de la bibliothèque vérifiés`, ` · ${o.suivis} library files checked`) : "")));
+    const lst = [...rp.map(x => `↩️ ${x.nom} (${x.appli})`), ...rt.map(x => `🗑️ ${x.nom} — ${go(x.octets)}`),
+      ...at.map(x => `⏳ ${x.nom} — ${go(x.octets)}`), ...il.map(x => `⚠️ ${x.nom} : ${x.action}`)];
+    if (lst.length) kids.push(el("details", {}, el("summary", {class: "det"}, L("Voir le détail", "See the details")), ...lst.map(t => el("div", {class: "det"}, t))));
+  }
   const enAttente = m.mode === "apercu" || m.mode === "essai";
   box.replaceChildren(el("div", {class: "dsq"}, el("div", {}, ...kids), el("div", {},
     btn(L("🔍 Aperçu", "🔍 Preview"), "menage-apercu"), " ",
@@ -6723,6 +6754,9 @@ CLEANUP_CLASSIC_RATING_THRESHOLD=${CLEANUP_CLASSIC_RATING_THRESHOLD}
 CLEANUP_CLASSIC_VOTES_THRESHOLD=${CLEANUP_CLASSIC_VOTES_THRESHOLD}
 CLEANUP_CRITICAL_PERCENT=${CLEANUP_CRITICAL_PERCENT}
 QUOTAS_ACTIFS=${QUOTAS_ACTIFS}
+ORPHELINS_MENAGE=${ORPHELINS_MENAGE}
+FICHIERS_VERIF=${FICHIERS_VERIF}
+TELECHARGEMENTS=${TELECHARGEMENTS}
 QUOTAS_UNITE=${QUOTAS_UNITE}
 QUOTA_FILMS=${QUOTA_FILMS}
 QUOTA_SERIES=${QUOTA_SERIES}
@@ -13725,12 +13759,24 @@ MANUEL=""
 [[ -n "\${APERCU:-}" ]] && { CLEANUP_DRY_RUN=true; MANUEL=apercu; }
 [[ -n "\${FORCER:-}" ]] && { CLEANUP_DRY_RUN=false; MANUEL=reel; }
 QUOTAS_PY="${BASE_DIR}/scripts/quotas.py"   # partage de la place (QUOTAS_ACTIFS) : qualité légère, ménage par sorte
+# Copies orphelines et fichiers illisibles (orphelins.py), à chaque passage, même ménage désactivé : n'y passe que ce qui
+# prend la place hors de la bibliothèque, et les fichiers illisibles (retirés seulement si leur appli en cherche un autre).
+# Mode essai : la liste, sans rien changer. Aperçu : sans relire les fichiers (trop long pour un bouton).
+oargs=()
+[[ "\${CLEANUP_DRY_RUN}" == "true" ]] && oargs+=(--essai)
+[[ "\${ORPHELINS_MENAGE:-true}" == "true" ]] || oargs+=(--sans-copies)
+[[ "\${FICHIERS_VERIF:-true}" == "true" && "\$MANUEL" != apercu ]] || oargs+=(--sans-verif)
+orph_libere=0
+if [[ "\${ORPHELINS_MENAGE:-true}" == "true" || "\${FICHIERS_VERIF:-true}" == "true" ]]; then
+  orph_libere=\$(TELECHARGEMENTS="\${TELECHARGEMENTS:-true}" python3 -I "${BASE_DIR}/scripts/orphelins.py" "\${oargs[@]}" | tail -1) || orph_libere=0
+  [[ "\$orph_libere" =~ ^[0-9]+\$ ]] || orph_libere=0
+fi
 if [[ "\${CLEANUP_ENABLED:-true}" != "true" && -z "\$MANUEL" ]]; then
   [[ "\${QUOTAS_ACTIFS:-true}" == "true" ]] && { python3 -I "\$QUOTAS_PY" >/dev/null || true; }   # qualité légère seulement
   log "Désactivé (CLEANUP_ENABLED=false), rien à faire."; exit 0
 fi
 candidats=\$(mktemp); trap 'rm -f "\$candidats"' EXIT
-libere=0; usage_debut=null; lieu=""
+libere=\$orph_libere; usage_debut=null; lieu=""   # place déjà rendue par les copies orphelines (comptée en mode essai)
 
 if [[ -z "\${JELLYFIN_API_KEY:-}" ]]; then
   log "JELLYFIN_API_KEY absente de ${ENV_FILE} (créée automatiquement par ${SCRIPT_NAME} quand Jellyfin répond)."
@@ -13798,17 +13844,50 @@ jf_table() {
 }
 age_days_of() { local ts; ts=\$(date -d "\$1" +%s 2>/dev/null) || ts=0; echo \$(( ( \$(date +%s) - ts ) / 86400 )); }
 removed_ids=" "
+# Un film dont le fichier est encore partagé par son torrent (lien physique dans downloads) ne libère rien si le torrent
+# garde sa copie : il part avec son torrent, ou reste tant que ce torrent doit partager (règle d'un tracker privé : le
+# retirer avant serait un « hit and run »). Sans cela, disque plein, le ménage vidait la bibliothèque sans gagner un
+# octet. Torrents : liste écrite par partage-ratio toutes les 15 minutes (hash, à garder 0|1, chemin).
+TORRENTS_TSV="${BASE_DIR}/reglages/torrents.tsv"
+qb_ip=\$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null || true)
+torrents_du_film() {   # \$1 = JSON Radarr : une ligne « hash garder » par torrent qui partage le fichier (« - 1 » : inconnu)
+  local p f d
+  p=\$(jq -r '.movieFile.path // empty' <<<"\$1"); [[ "\$p" == /data/* ]] || return 0
+  f="\${MEDIA_ROOT}\${p#/data}"; [[ -f "\$f" ]] || return 0
+  (( \$(stat -c %h "\$f" 2>/dev/null || echo 1) > 1 )) || return 0
+  while IFS= read -r -d '' d; do
+    [[ -r "\$TORRENTS_TSV" ]] || { echo "- 1"; continue; }
+    awk -F'\\t' -v d="\$d" 'index(d, \$3) == 1 && (length(d) == length(\$3) || substr(d, length(\$3) + 1, 1) == "/") {print \$1, \$2; t = 1; exit}
+      END {if (!t) print "- 1"}' "\$TORRENTS_TSV"
+  done < <(find "\${MEDIA_ROOT}/downloads" -xdev -type f -inum "\$(stat -c %i "\$f")" -print0 2>/dev/null)
+  return 0
+}
 remove_movie() {
   # \$1 = JSON Radarr du film, \$2 = raison
-  local mid mtitle
+  local mid mtitle th="" garde="" h g
   mid=\$(jq -r '.id' <<<"\$1"); mtitle=\$(jq -r '.title' <<<"\$1")
-  if [[ "\${CLEANUP_DRY_RUN}" == "true" ]]; then
-    log "[DRY-RUN] Supprimerait (\${2}) : \${mtitle}"
-  else
-    curl -sf -X DELETE -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie/\${mid}?deleteFiles=true&addImportExclusion=true" >/dev/null \\
-      && log "Supprimé (\${2}) : \${mtitle}" || log "Échec suppression : \${mtitle}"
-  fi
   removed_ids="\${removed_ids}\${mid} "
+  while read -r h g; do
+    [[ -n "\$h" ]] || continue
+    if [[ "\$h" == - ]]; then garde="son fichier est encore partagé par un torrent inconnu"
+    elif [[ "\$g" == 1 ]]; then garde="son torrent doit encore partager (règle du tracker)"
+    else th+="\${th:+|}\${h}"; fi
+  done <<<"\$(torrents_du_film "\$1")"
+  [[ -n "\$th" && -z "\$qb_ip" && -z "\$garde" ]] && garde="qBittorrent injoignable, son torrent garderait la place"
+  if [[ -n "\$garde" ]]; then
+    log "Gardé (\${2}) : \${mtitle} — \${garde} : le supprimer ne libérerait rien."
+    return 0
+  fi
+  if [[ "\${CLEANUP_DRY_RUN}" == "true" ]]; then
+    log "[DRY-RUN] Supprimerait (\${2}) : \${mtitle}\$( [[ -n "\$th" ]] && echo ", avec son torrent")"
+  else
+    # D'abord le torrent (la copie de la bibliothèque reste jusqu'à la suppression du film) : refusé, le film reste
+    if [[ -n "\$th" ]] && ! podman unshare --rootless-netns curl -sf -m 30 -o /dev/null --data "hashes=\${th}&deleteFiles=true" "http://\${qb_ip}:8080/api/v2/torrents/delete"; then
+      log "Gardé (\${2}) : \${mtitle} — qBittorrent a refusé de retirer son torrent."; return 0
+    fi
+    curl -sf -X DELETE -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie/\${mid}?deleteFiles=true&addImportExclusion=true" >/dev/null \\
+      && log "Supprimé (\${2}) : \${mtitle}\$( [[ -n "\$th" ]] && echo ", avec son torrent")" || log "Échec suppression : \${mtitle}"
+  fi
   # Place gagnée, comptée aussi en mode essai (l'occupation simulée en tient compte, voir occupation)
   libere=\$(( libere + \$(jq -r '.sizeOnDisk // 0' <<<"\$1") )); films_libere=\$(( films_libere + \$(jq -r '.sizeOnDisk // 0' <<<"\$1") ))
   jq -nc --arg t "\$mtitle" --arg r "\$2" --argjson o "\$(jq -r '.sizeOnDisk // 0' <<<"\$1")" '{titre:\$t, raison:\$r, octets:\$o}' >> "\$candidats" || true
@@ -13938,6 +14017,341 @@ fi
 CLEANUPSCRIPT
 chmod +x "${BASE_DIR}/scripts/cleanup-by-space.sh"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/cleanup-by-space.sh"
+cat > "${BASE_DIR}/scripts/orphelins.py" <<'ORPHELINS_EOF'
+#!/usr/bin/env python3
+# Généré par __SCRIPT__ : copies orphelines et fichiers illisibles, à chaque passage du ménage (cleanup-by-space).
+#  1. Copies orphelines : ce qui occupe downloads sans être dans la bibliothèque. Torrent terminé dont aucun fichier n'a
+#     de lien vers la bibliothèque (film retiré par le ménage, épisode ou album retiré par les quotas, meilleure version
+#     arrivée), import bloqué ou en échec dans la file de Radarr, Sonarr ou Lidarr, fichier qu'aucun torrent ne tient plus.
+#     D'abord, remonter dans la bibliothèque (import manuel : l'appli reconnaît le film, l'épisode ou l'album qu'elle
+#     attend) ; sinon, ou si c'est déjà tenté sans succès, retiré avec ses fichiers. Jamais avant la fin du partage
+#     minimum d'un tracker privé (liste écrite par partage-ratio : torrents.tsv), ni une copie de la réserve d'archive.
+#  2. Fichiers illisibles : chaque fichier vidéo ou audio de la bibliothèque est lu une fois (ffprobe), puis de nouveau
+#     s'il change ; illisible (vide, coupé, en-tête cassé) deux passages de suite : retiré par son appli, qui en cherche
+#     une autre version (téléchargements actifs). Un fichier qu'aucune appli ne suit est seulement signalé.
+# Usage : orphelins.py [--essai] [--sans-copies] [--sans-verif]   Bilan : reglages/orphelins.json ; dernière ligne de la
+# sortie : octets rendus au disque (lue par le ménage).
+import json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
+
+MEDIA = "__MEDIA__"
+BASE = "__BASE__"
+DL = os.path.join(MEDIA, "downloads")
+ESSAI = "--essai" in sys.argv
+COPIES = "--sans-copies" not in sys.argv
+VERIF = "--sans-verif" not in sys.argv
+CHERCHER = os.environ.get("TELECHARGEMENTS", "true") == "true"
+ETAT_F = os.path.join(BASE, "reglages", "orphelins-etat.json")
+SORTIE = os.path.join(BASE, "reglages", "orphelins.json")
+TSV = os.path.join(BASE, "reglages", "torrents.tsv")
+DELAI = 6 * 3600                  # terminé depuis 6 h (l'appli a eu le temps d'importer)
+DELAI_LIBRE = 24 * 3600           # fichier sans torrent : pas touché depuis un jour
+VERIF_MAX, VERIF_S = 400, 900     # fichiers lus par passage, et temps maximal
+EXT_V = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".ts", ".webm", ".wmv", ".mpg", ".mpeg"}
+EXT_A = {".flac", ".mp3", ".m4a", ".ogg", ".opus", ".wav", ".aac", ".wma", ".alac"}
+EXT_T = {".!qb", ".part", ".partial", ".tmp"}   # restes d'un téléchargement interrompu
+CATS = re.compile(r"^(tv-)?(radarr|sonarr|lidarr)")
+
+
+def log(m): print("[orphelins] " + m, file=sys.stderr, flush=True)
+
+
+ENV = {}
+try:
+    for l in open(os.path.join(BASE, ".env.generated")):
+        k, _, v = l.rstrip("\n").partition("=")
+        ENV[k] = v
+except OSError: pass
+APPS = {"radarr": ("http://127.0.0.1:7878/api/v3", ENV.get("RADARR_API_KEY", "")),
+        "sonarr": ("http://127.0.0.1:8989/api/v3", ENV.get("SONARR_API_KEY", "")),
+        "lidarr": ("http://127.0.0.1:8686/api/v1", ENV.get("LIDARR_API_KEY", ""))}
+
+
+def api(app, chemin, donnees=None, methode=None):
+    u, k = APPS[app]
+    if not k: raise OSError(app + " : pas de clé")
+    req = urllib.request.Request(u + chemin, data=None if donnees is None else json.dumps(donnees).encode(), method=methode,
+                                 headers={"X-Api-Key": k, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        b = r.read()
+        return json.loads(b) if b.strip() else None
+
+
+def joignable(app):
+    try: api(app, "/system/status"); return True
+    except Exception: return False
+
+
+QB_IP = None
+def qb(chemin, donnees=None):
+    global QB_IP
+    if QB_IP is None:
+        QB_IP = subprocess.run(["podman", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", "gluetun"],
+                               capture_output=True, text=True).stdout.strip()
+    if not QB_IP: raise OSError("qBittorrent injoignable")
+    cmd = ["podman", "unshare", "--rootless-netns", "curl", "-sf", "-m", "60"] + (["--data", donnees] if donnees else [])
+    r = subprocess.run(cmd + [f"http://{QB_IP}:8080/api/v2/{chemin}"], capture_output=True, text=True)
+    if r.returncode: raise OSError("qBittorrent injoignable")
+    return json.loads(r.stdout) if r.stdout.strip() else None
+
+
+def hote(p): return MEDIA + p[len("/data"):] if p and p.startswith("/data/") else None
+def appli(p): return "/data" + p[len(MEDIA):]
+
+
+def fichiers(p):
+    if os.path.isfile(p): yield p; return
+    for r, ds, fs in os.walk(p):
+        for f in fs: yield os.path.join(r, f)
+
+
+def plus_gros(p):
+    best = (-1, None)
+    for f in fichiers(p):
+        try: s = os.lstat(f).st_size
+        except OSError: continue
+        if s > best[0]: best = (s, f)
+    return best[1]
+
+
+def lie(p):
+    f = plus_gros(p)
+    try: return f is not None and os.stat(f).st_nlink > 1
+    except OSError: return False
+
+
+def taille(p):
+    t = 0
+    for f in fichiers(p):
+        try: t += os.lstat(f).st_blocks * 512   # place réelle (qBittorrent réserve parfois sans écrire)
+        except OSError: pass
+    return t
+
+
+def recent(p, delai):
+    try:
+        m = max([os.lstat(p).st_mtime] + [os.lstat(f).st_mtime for f in fichiers(p)])
+    except (OSError, ValueError): return True
+    return time.time() - m < delai
+
+
+def nature(p):
+    ext = {os.path.splitext(f)[1].lower() for f in fichiers(p)}
+    return ["lidarr"] if ext & EXT_A and not ext & EXT_V else ["radarr", "sonarr"]
+
+
+def importer(app, q):
+    """Import manuel : les fichiers que l'appli reconnaît (film, épisodes, album attendus), sans refus définitif."""
+    try: items = api(app, "/manualimport?" + urllib.parse.urlencode(dict(q, filterExistingFiles="true"))) or []
+    except Exception as x: log(f"{app} : import impossible à préparer ({x})"); return None
+    ok = []
+    for it in items:
+        if any(r.get("type") == "permanent" for r in it.get("rejections") or []): continue
+        base = {"path": it["path"], "quality": it.get("quality"), "downloadId": it.get("downloadId"), "indexerFlags": it.get("indexerFlags", 0)}
+        if app == "radarr" and it.get("movie"):
+            ok.append(dict(base, movieId=it["movie"]["id"], languages=it.get("languages") or [], releaseGroup=it.get("releaseGroup")))
+        elif app == "sonarr" and it.get("series") and it.get("episodes"):
+            ok.append(dict(base, seriesId=it["series"]["id"], episodeIds=[e["id"] for e in it["episodes"]], languages=it.get("languages") or [],
+                           releaseGroup=it.get("releaseGroup"), releaseType=it.get("releaseType", "singleEpisode")))
+        elif app == "lidarr" and it.get("artist") and it.get("album") and it.get("tracks"):
+            ok.append(dict(base, artistId=it["artist"]["id"], albumId=it["album"]["id"], albumReleaseId=it.get("albumReleaseId"),
+                           trackIds=[t["id"] for t in it["tracks"]], disableReleaseSwitching=False))
+    if ok and not ESSAI:
+        try: api(app, "/command", {"name": "ManualImport", "files": ok, "importMode": "copy"}, "POST")
+        except Exception as x: log(f"{app} : import refusé ({x})"); return None
+    return len(ok)
+
+
+def etat():
+    try: return json.load(open(ETAT_F))
+    except (OSError, ValueError): return {}
+
+
+def copies(e, bilan):
+    """Copies orphelines. Rend les octets libérés."""
+    tent = e.setdefault("tentatives", {})
+    try: torrents = qb("torrents/info") or []
+    except OSError as x: log(f"{x} : copies orphelines non vérifiées."); return 0
+    garder = {}
+    try:
+        for l in open(TSV):
+            c = l.rstrip("\n").split("\t")
+            if len(c) >= 2: garder[c[0]] = c[1] == "1"
+    except OSError: pass
+    ok = {a: joignable(a) for a in APPS}
+    files = {}
+    for a in APPS:
+        if not ok[a]: continue
+        try: files[a] = {r["downloadId"].lower(): r for r in (api(a, "/queue?pageSize=5000") or {}).get("records", []) if r.get("downloadId")}
+        except Exception: ok[a] = False
+    now, libere, vus = time.time(), 0, set()
+    cands = []   # (clé, nom, chemin machine, applis à essayer, hash, file (appli, id), à garder)
+    for t in torrents:
+        p = hote(t.get("content_path", ""))
+        if p and p.startswith(DL + "/"): vus.add(p[len(DL) + 1:].split("/")[0])
+        m = CATS.match(t.get("category") or "")
+        if not m or not p or t.get("progress") != 1 or not 0 < t.get("completion_on", 0) < now - DELAI: continue
+        app = m.group(2)
+        if not ok[app]: continue
+        q = files[app].get(t["hash"])
+        if q and q.get("trackedDownloadState") not in ("importBlocked", "importFailed"): continue   # import en cours
+        if lie(p): continue
+        cands.append((t["hash"], t["name"], p, [app], t["hash"], (app, q["id"]) if q else None, garder.get(t["hash"], t.get("private", False))))
+    try: entrees = os.listdir(DL)
+    except OSError: entrees = []
+    for n in entrees:
+        p = os.path.join(DL, n)
+        if n in vus or n.startswith(".") or os.path.islink(p) or recent(p, DELAI_LIBRE) or lie(p): continue
+        if not any(os.path.splitext(f)[1].lower() in EXT_V | EXT_A for f in fichiers(p)) and taille(p) < 50e6: continue
+        cands.append(("f:" + n, n, p, [a for a in nature(p) if ok[a]], None, None, False))
+    for cle, nom, p, applis, h, fq, garde in cands:
+        o = taille(p)
+        if tent.get(cle, 0) < 2:
+            n = None
+            for a in applis:
+                n = importer(a, {"downloadId": h.upper()} if fq else {"folder": appli(p)})
+                if n: break
+            if n:
+                tent[cle] = tent.get(cle, 0) + 1
+                bilan["repris"].append({"nom": nom, "appli": a, "octets": o})
+                log(f"remonté dans la bibliothèque ({a}) : {nom}" + (" [essai]" if ESSAI else ""))
+                continue
+        if garde:
+            bilan["attente"].append({"nom": nom, "octets": o, "raison": "partage minimum du tracker en cours"})
+            continue
+        bilan["retires"].append({"nom": nom, "octets": o})
+        if ESSAI: libere += o; continue
+        try:
+            if h:
+                qb("torrents/delete", f"hashes={h}&deleteFiles=true")
+                if fq:
+                    try: api(fq[0], f"/queue/{fq[1]}?removeFromClient=false&blocklist=false", methode="DELETE")
+                    except Exception: pass
+            elif os.path.isdir(p): shutil.rmtree(p)
+            else: os.remove(p)
+            libere += o; tent.pop(cle, None)
+            log(f"retiré (copie hors bibliothèque, {o / 1e9:.1f} Go) : {nom}")
+        except (OSError, Exception) as x:
+            bilan["retires"].pop(); log(f"retrait impossible : {nom} ({x})")
+    vivants = {c[0] for c in cands}
+    e["tentatives"] = {k: v for k, v in tent.items() if k in vivants}
+    return libere
+
+
+def lisible(f):
+    """Faux si vide, reste de téléchargement, en-tête illisible, ou coupé avant la fin (téléchargement interrompu)."""
+    try:
+        if os.path.getsize(f) == 0: return False
+    except OSError: return True   # disparu entre-temps : rien à dire
+    ext = os.path.splitext(f)[1].lower()
+    if ext in EXT_T: return False
+    def lance(cmd):
+        try: return subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        except (OSError, subprocess.TimeoutExpired): return None   # pas de ffmpeg ou disque lent : pas de verdict
+    r = lance(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", f])
+    if r is None: return True
+    try: duree = float(r.stdout.strip().splitlines()[0])
+    except (ValueError, IndexError): return False
+    if r.returncode or duree < 1: return False
+    if ext in EXT_A:   # audio (quelques Mo) : lu en entier, sans décoder ; la durée lue doit valoir celle annoncée
+        r = lance(["ffmpeg", "-nostdin", "-v", "quiet", "-stats", "-i", f, "-map", "0:a", "-c", "copy", "-f", "null", "-"])
+        if r is None: return True
+        t = re.findall(r"time=(\d+):(\d+):([\d.]+)", r.stderr)
+        if not t: return False
+        h, m, sec = t[-1]
+        return int(h) * 3600 + int(m) * 60 + float(sec) >= duree * 0.9 - 2
+    # vidéo : seules les 10 dernières secondes sont lues (un fichier coupé s'arrête avant)
+    r = lance(["ffmpeg", "-nostdin", "-v", "error", "-sseof", "-10", "-i", f, "-map", "0:v:0", "-c", "copy", "-f", "null", "-"])
+    return r is None or not re.search(r"ended prematurely|Invalid data found|truncat", r.stderr, re.I)
+
+
+def proprietaire(app, cible):
+    """(id du fichier, id à rechercher) du fichier « cible » (chemin vu par l'appli) dans son appli, ou None."""
+    try:
+        if app == "radarr":
+            for m in api(app, "/movie") or []:
+                mf = m.get("movieFile") or {}
+                if mf.get("path") == cible: return ("/moviefile/" + str(mf["id"]), {"name": "MoviesSearch", "movieIds": [m["id"]]})
+        elif app == "sonarr":
+            for s in api(app, "/series") or []:
+                if not cible.startswith(s.get("path", "\0") + "/"): continue
+                for ef in api(app, f"/episodefile?seriesId={s['id']}") or []:
+                    if ef.get("path") == cible:
+                        eps = [x["id"] for x in api(app, f"/episode?seriesId={s['id']}") or [] if x.get("episodeFileId") == ef["id"]]
+                        return ("/episodefile/" + str(ef["id"]), {"name": "EpisodeSearch", "episodeIds": eps})
+        elif app == "lidarr":
+            for ar in api(app, "/artist") or []:
+                if not cible.startswith(ar.get("path", "\0") + "/"): continue
+                for tf in api(app, f"/trackfile?artistId={ar['id']}") or []:
+                    if tf.get("path") == cible: return ("/trackfile/" + str(tf["id"]), {"name": "AlbumSearch", "albumIds": [tf["albumId"]]})
+    except Exception as x: log(f"{app} : propriétaire introuvable ({x})")
+    return None
+
+
+def verifier(e, bilan):
+    vus = e.setdefault("lus", {})
+    racines = []
+    for a in APPS:
+        try: racines += [(a, hote(r["path"])) for r in api(a, "/rootfolder") or [] if hote(r["path"])]
+        except Exception: pass
+    debut, n, tous = time.time(), 0, set()
+    for a, rac in racines:
+        for r, ds, fs in os.walk(rac):
+            ds[:] = [d for d in ds if not d.startswith(".")]
+            for f in fs:
+                p = os.path.join(r, f)
+                ext = os.path.splitext(f)[1].lower()
+                if ext not in EXT_V | EXT_A | EXT_T: continue
+                tous.add(p)
+                try: st = os.stat(p)
+                except OSError: continue
+                sig = f"{st.st_size}:{int(st.st_mtime)}"
+                v = vus.get(p)
+                if v and v[0] == sig and v[1] == "ok": continue
+                if n >= VERIF_MAX or time.time() - debut > VERIF_S: continue
+                n += 1
+                if lisible(p): vus[p] = [sig, "ok"]; continue
+                if not (v and v[0] == sig and v[1] == "suspect"):
+                    vus[p] = [sig, "suspect"]   # confirmé au prochain passage (pas sur un accroc de lecture)
+                    bilan["illisibles"].append({"nom": os.path.relpath(p, MEDIA), "action": "illisible, vérifié de nouveau au prochain passage"}); continue
+                nom = os.path.relpath(p, MEDIA)
+                pr = proprietaire(a, appli(p))
+                if not pr:
+                    bilan["illisibles"].append({"nom": nom, "action": "signalé (aucune appli ne le suit)"}); continue
+                act = "retiré" + (", autre version cherchée" if CHERCHER else "")
+                if not ESSAI:
+                    try:
+                        api(a, pr[0], methode="DELETE")
+                        if CHERCHER and (pr[1].get("movieIds") or pr[1].get("episodeIds") or pr[1].get("albumIds")): api(a, "/command", pr[1], "POST")
+                        vus.pop(p, None)
+                        log(f"illisible, {act} ({a}) : {nom}")
+                    except Exception as x: act = f"retrait refusé ({x})"
+                bilan["illisibles"].append({"nom": nom, "action": act + (" [essai]" if ESSAI else "")})
+    e["lus"] = {k: v for k, v in vus.items() if k in tous}
+    bilan["lus"] = n
+    bilan["suivis"] = len(tous)
+
+
+def main():
+    e = etat()
+    bilan = {"date": int(time.time()), "essai": ESSAI, "repris": [], "retires": [], "attente": [], "illisibles": [], "lus": 0, "suivis": 0}
+    libere = copies(e, bilan) if COPIES else 0
+    if VERIF: verifier(e, bilan)
+    if not ESSAI:
+        os.makedirs(os.path.dirname(ETAT_F), exist_ok=True)
+        json.dump(e, open(ETAT_F + ".tmp", "w")); os.replace(ETAT_F + ".tmp", ETAT_F)
+    bilan["libere"] = libere
+    json.dump(bilan, open(SORTIE + ".tmp", "w"), ensure_ascii=False); os.chmod(SORTIE + ".tmp", 0o644); os.replace(SORTIE + ".tmp", SORTIE)
+    log(f"bilan : {len(bilan['repris'])} remonté(s), {len(bilan['retires'])} retiré(s) ({libere / 1e9:.0f} Go), "
+        f"{len(bilan['attente'])} en attente du partage minimum, {len(bilan['illisibles'])} illisible(s), {bilan['lus']} fichier(s) lu(s)")
+    print(libere)
+
+
+if __name__ == "__main__":
+    main()
+ORPHELINS_EOF
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__MEDIA__|${MEDIA_ROOT}|; s|__BASE__|${BASE_DIR}|" "${BASE_DIR}/scripts/orphelins.py"
+chmod +x "${BASE_DIR}/scripts/orphelins.py"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/orphelins.py"
+command -v ffprobe >/dev/null || apt-get install -y -qq ffmpeg >/dev/null 2>&1 || warn "ffmpeg absent : fichiers illisibles non vérifiés."
 
 cat > "${USER_SYSTEMD_DIR}/cleanup-by-space.service" <<EOF
 [Unit]
@@ -14891,6 +15305,58 @@ def rafraichir():
     except Exception: pass
 
 
+SORTES = ("films", "musique", "livres")
+TYPES = set(os.environ.get("CATALOGUE_TYPES", " ".join(SORTES)).split())   # sortes voulues (réglages CATALOGUE_FILMS…)
+CLE_ETAT = {"films": "films", "musique": "albums", "livres": "livres"}
+
+
+def present(e, k):
+    if k == "livres": return any(v == "ok" for v in e["livres"].values())
+    d = FILMS if k == "films" else MUSIQUE
+    return any(MARQUE in fs for r, ds, fs in os.walk(d))
+
+
+def retirer_dossier(d):
+    for r, ds, fs in os.walk(d, topdown=False):
+        if MARQUE in fs: shutil.rmtree(r, ignore_errors=True)
+    for r, ds, fs in os.walk(d, topdown=False):
+        if r != d and os.path.isdir(r) and not os.listdir(r): os.rmdir(r)
+
+
+def retirer_livres(e):
+    """Classiques du catalogue retirés de Calibre-Web, reconnus à leur adresse Gutenberg. Rend le nombre retiré."""
+    gids = sorted(g for g, v in e["livres"].items() if v == "ok")
+    if not gids: return 0
+    code = ("import sqlite3, sys\nc = sqlite3.connect('file:/calibre-library/metadata.db?mode=ro', uri=True)\ng = set(sys.argv[1].split(','))\n"
+            "print(','.join(str(b) for b, v in c.execute(\"select book, val from identifiers where type = 'url' and val like '%gutenberg.org/%'\") "
+            "if v.rstrip('/').rsplit('/', 1)[-1] in g))")
+    try:
+        r = subprocess.run(["podman", "exec", "calibreweb", "/lsiopy/bin/python3", "-c", code, ",".join(gids)], capture_output=True, text=True, timeout=120)
+        ids = r.stdout.strip()
+        if r.returncode: return -1
+        if ids and subprocess.run(["podman", "exec", "-u", "abc", "calibreweb", "calibredb", "remove", ids, "--permanent", "--with-library",
+                                   "/calibre-library"], capture_output=True, timeout=900).returncode: return -1
+        return len(ids.split(",")) if ids else 0
+    except (OSError, subprocess.TimeoutExpired): return -1
+
+
+def retirer(e, sortes):
+    """Retire ces sortes du catalogue et oublie leur historique : recochées, elles reviennent depuis le début."""
+    fait = []
+    if "films" in sortes: retirer_dossier(FILMS); fait.append("films")
+    if "musique" in sortes: retirer_dossier(MUSIQUE); fait.append("musique")
+    if "livres" in sortes:
+        n = retirer_livres(e)
+        if n < 0: log("Livres : Calibre-Web injoignable, retrait remis au prochain passage."); sortes = sortes - {"livres"}
+        else: fait.append(f"{n} livre(s)")
+    for k in sortes:
+        e[CLE_ETAT[k]] = {}
+        if k == "musique": e["page_albums"] = 0
+    if not ESSAI: sauver(e)
+    if fait: log("Catalogue libre : retiré(s) : " + ", ".join(fait) + ".")
+    rafraichir()
+
+
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else "ajouter"
     e = etat()
@@ -14900,22 +15366,17 @@ def main():
             print(f"{k} : {ok} ajouté(s), {len(e[k]) - ok} écarté(s) ou en échec")
         print(f"place : films {taille(FILMS) / 1e9:.1f} Go, musique {taille(MUSIQUE) / 1e9:.1f} Go (limite {GO_MAX:.0f} Go, disque < {SEUIL} %)")
         return
-    if action == "retirer":
-        for r, ds, fs in os.walk(FILMS, topdown=False):
-            if MARQUE in fs: shutil.rmtree(r, ignore_errors=True)
-        for r, ds, fs in os.walk(MUSIQUE, topdown=False):
-            if MARQUE in fs: shutil.rmtree(r, ignore_errors=True)
-        for d in (FILMS, MUSIQUE):
-            for r, ds, fs in os.walk(d, topdown=False):
-                if not os.listdir(r) and r != d: os.rmdir(r)
-        log("Films et musique du catalogue libre retirés (les livres restent dans Calibre-Web). L'historique est gardé : rien ne revient.")
-        rafraichir(); return
+    if action == "retirer":   # « retirer [films] [musique] [livres] » : ces sortes (toutes, sans précision)
+        retirer(e, set(sys.argv[2:]) & set(SORTES) or set(SORTES)); return
+    # Sortes décochées (CATALOGUE_FILMS, _MUSIQUE, _LIVRES) : ce qui en reste est retiré, rien n'en est ajouté
+    off = {k for k in SORTES if k not in TYPES and present(e, k)}
+    if off: retirer(e, off)
     os.makedirs(FILMS, exist_ok=True); os.makedirs(MUSIQUE, exist_ok=True)
     if not place_ok(0):
         log(f"Place : limite atteinte ({GO_MAX:.0f} Go ou disque à {SEUIL} %), rien à ajouter cette nuit."); return
-    ajouter_films(e); sauver(e)
-    ajouter_albums(e); sauver(e)
-    ajouter_livres(e); sauver(e)
+    if "films" in TYPES: ajouter_films(e); sauver(e)
+    if "musique" in TYPES: ajouter_albums(e); sauver(e)
+    if "livres" in TYPES: ajouter_livres(e); sauver(e)
     if not ESSAI: rafraichir()
 
 
@@ -14923,6 +15384,9 @@ if __name__ == "__main__":
     main()
 CATLIB_EOF
 _cl_seuil=$(( CLEANUP_THRESHOLD_PERCENT - 10 )); (( _cl_seuil < 50 )) && _cl_seuil=50
+_cl_types=$( [[ "$CATALOGUE_FILMS" == true ]] && echo -n "films "; [[ "$CATALOGUE_MUSIQUE" == true ]] && echo -n "musique "; [[ "$CATALOGUE_LIVRES" == true ]] && echo -n "livres" )
+_cl_off=$( [[ "$CATALOGUE_LIBRE" == true && "$CATALOGUE_FILMS" == true ]] || echo -n "films "; [[ "$CATALOGUE_LIBRE" == true && "$CATALOGUE_MUSIQUE" == true ]] || echo -n "musique "
+           [[ "$CATALOGUE_LIBRE" == true && "$CATALOGUE_LIVRES" == true ]] || echo -n "livres" )
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__MEDIA__|${MEDIA_ROOT}|; s|__BASE__|${BASE_DIR}|; s|__GO__|${CATALOGUE_LIBRE_GO}|; s|__SEUIL__|${_cl_seuil}|; s|__L__|${L_ISO2}|g" "${BASE_DIR}/scripts/catalogue-libre.py"
 chmod +x "${BASE_DIR}/scripts/catalogue-libre.py"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/catalogue-libre.py"
@@ -14934,7 +15398,7 @@ Type=oneshot
 Nice=15
 IOSchedulingClass=idle
 TimeoutStartSec=6h
-Environment=CATALOGUE_LIBRE_GO=${CATALOGUE_LIBRE_GO} CATALOGUE_LIBRE_SEUIL=${_cl_seuil}
+Environment=CATALOGUE_LIBRE_GO=${CATALOGUE_LIBRE_GO} CATALOGUE_LIBRE_SEUIL=${_cl_seuil} "CATALOGUE_TYPES=${_cl_types}"
 ExecStart=/usr/bin/python3 -I ${BASE_DIR}/scripts/catalogue-libre.py
 EOF
 cat > "${USER_SYSTEMD_DIR}/catalogue-libre.timer" <<'EOF'
@@ -14954,6 +15418,13 @@ if [[ "$CATALOGUE_LIBRE" == true ]]; then
   user_systemctl enable --now catalogue-libre.timer || warn "commande systemd --user non appliquée (voir message ci-dessus) — non bloquant."
 else
   user_systemctl disable --now catalogue-libre.timer >/dev/null 2>&1 || true
+fi
+# Catalogue ou sorte désactivés : ce qui en reste est retiré tout de suite (le script ne touche qu'à ce qu'il a ajouté :
+# dossiers marqués, livres reconnus à leur adresse Gutenberg ; un passage sans rien à retirer ne fait rien)
+if [[ -n "${_cl_off// /}" && -s "${BASE_DIR}/catalogue-libre/etat.json" ]]; then
+  _cl_reste=$(runuser -u "$TARGET_USER" -- env -C / "HOME=/home/${TARGET_USER}" "XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER")" \
+    python3 -I "${BASE_DIR}/scripts/catalogue-libre.py" retirer ${_cl_off} 2>&1 | tail -1) || _cl_reste=""
+  [[ "$_cl_reste" == *"retiré(s) :"* ]] && log "${_cl_reste#\[catalogue-libre\] }"
 fi
 
 # Séries en VO sous-titrée (SERIES_VO_SECOURS) : chaque matin, une série sans aucun épisode en VF au bout de
@@ -15539,12 +16010,18 @@ jq -n --argjson an "$arch_n" --argjson ao "$arch_o" --argjson on "$orph_n" --arg
 if (( ARCH_GO > 0 )) && [[ "$avant" != "$arch_n $cede" ]]; then
   log "Réserve d'archive : ${arch_n} copie(s), $(( arch_o / 1000000000 )) Go sur ${ARCH_GO} Go$( (( orph_n > arch_n )) && echo " ; $(( orph_n - arch_n )) autre(s) hors réserve, règle commune")$( [[ $cede == true ]] && echo " (réserve réduite : disque proche du seuil du ménage, ${SEUIL} %)")."
 fi
+# Torrents (hash, à garder 0|1, chemin) pour le ménage (cleanup-by-space, orphelins.py) : à garder = pas fini, partage
+# minimum d'un tracker privé pas encore fait, ou copie de la réserve d'archive. Un film dont le fichier est encore tenu
+# par son torrent n'est supprimé qu'avec lui ; une copie sortie de la bibliothèque n'est retirée qu'une fois libre.
+jq -r --arg dl "__DL__" --arg sa "$sa" '.[] | select(.category != "freeleech") | [.hash, (if .progress < 1 or (.private == true and .seeding_time < .mn) or (.hash as $x | $sa | contains("|" + $x + "|")) then 1 else 0 end),
+    ($dl + (.content_path | ltrimstr("/data/downloads")))] | @tsv' <<<"$list" > "__BASE__/reglages/torrents.tsv.tmp" 2>/dev/null \
+  && mv -f "__BASE__/reglages/torrents.tsv.tmp" "__BASE__/reglages/torrents.tsv"
 # 3. Partage croisé et torrents gratuits : retirés avec leurs fichiers une fois arrêtés (partage fait) ; torrent gratuit
 #    resté incomplet 2 jours (plus personne pour l'envoyer) : retiré aussi.
 vieux=$(( $(date +%s) - 2 * 86400 ))
 h=$(jq -r --argjson m "$min" --argjson v "$vieux" "[.[] | select((.category == \"cross-seed\" or .category == \"freeleech\") and ((${fini} and .seeding_time >= .mn) or (.category == \"freeleech\" and .progress < 1 and .added_on < \$v))) | .hash] | join(\"|\")" <<<"$list")
 if [[ -n "$h" ]]; then
-  jq -r --arg h "|$h|" '.[] | select($h | contains("|" + .hash + "|")) | "retiré (\(.category)) : \(.name), ratio \(.ratio * 100 | floor / 100)"' <<<"$list" | while IFS= read -r l; do log "$l"; done
+  jq -r --arg h "|$h|" '.[] | select(.hash as $x | $h | contains("|" + $x + "|")) | "retiré (\(.category)) : \(.name), ratio \(.ratio * 100 | floor / 100)"' <<<"$list" | while IFS= read -r l; do log "$l"; done
   qb -o /dev/null --data "hashes=${h}&deleteFiles=true" "${QB}/torrents/delete" || log "retrait refusé par qBittorrent."
 fi
 # 4. autobrr : en pause si les torrents gratuits ont atteint leur place ou si le disque approche du seuil du ménage
@@ -18851,11 +19328,15 @@ autobrr_config() {
     | .except_hdr //= [] | .match_other //= [] | .except_other //= [] | .match_release_types //= [] | .formats //= [] | .quality //= []
     | .media //= [] | .origins //= [] | .except_origins //= [] | .bonus //= [] | .external //= []
     | .freeleech = true | .max_size = $max | .max_downloads = $n | .max_downloads_unit = "DAY" | .indexers = $idx
-    | .actions = [{name: "qBittorrent", type: "QBITTORRENT", enabled: true, client_id: $cl, category: "freeleech",
-                   save_path: "/data/downloads/freeleech", tags: "autobrr", paused: false, ignore_rules: false}]') || corps=""
+    | .actions = [((.actions // [])[0] // {}) + {name: "qBittorrent", type: "QBITTORRENT", enabled: true, client_id: $cl, category: "freeleech",
+                   save_path: "/data/downloads/freeleech", tags: "autobrr", paused: false, ignore_rules: false}]') || corps=""   # même action (son id) : pas une de plus à chaque passage
   [[ -n "$corps" ]] && ab -o /dev/null -X PUT -d "$corps" "${A}/filters/${fid}" \
     && log "autobrr : filtre freeleech à jour ($(jq length <<<"$idx") tracker(s) privé(s), ${FREELEECH_PAR_JOUR}/jour au plus, ${FREELEECH_TAILLE_MAX} Go au plus chacun)." \
     || warn "autobrr : filtre freeleech non mis à jour."
+  # Doublons laissés par les versions d'avant (une action ajoutée à chaque passage : un torrent envoyé N fois) : retirés
+  local aid n=0
+  for aid in $(ab "${A}/filters/${fid}" | jq -r '.actions[1:][]?.id // empty'); do ab -o /dev/null -X DELETE "${A}/actions/${aid}" && n=$((n + 1)); done
+  (( n == 0 )) || log "autobrr : ${n} action(s) en double retirée(s) du filtre freeleech."
   rm -f "$J"
   return 0
 }
@@ -19170,7 +19651,7 @@ jellyfin_provision() {
   nom_biblio() { jq -r --arg p "$1" --arg d "$2" '[.[]? | select(any(.Locations[]?; . == $p)) | .Name][0] // $d' <<<"$libs" 2>/dev/null || echo "$2"; }
   add_lib "$BIB_FILMS" "movies" "/media/films"
   add_lib "$BIB_SERIES" "tvshows" "/media/series"
-  [[ "$CATALOGUE_LIBRE" == true ]] && add_lib "$BIB_LIBRES" "movies" "/media/libres/films"   # catalogue libre (domaine public)
+  [[ "$CATALOGUE_LIBRE" == true && "$CATALOGUE_FILMS" == true ]] && add_lib "$BIB_LIBRES" "movies" "/media/libres/films"   # catalogue libre (domaine public)
   local _bm; _bm=$(nom_biblio /media/musique "")
   if [[ "$JELLYFIN_MUSIC" == "true" ]]; then
     add_lib "$BIB_MUSIQUE" "music" "/media/musique"
