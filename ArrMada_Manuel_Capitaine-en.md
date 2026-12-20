@@ -164,7 +164,7 @@ Table: The `INTERFACE` setting (Family section)
 
 **The Guest, for friends passing by.** `INVITE` setting (Family section, on by default): a **🧭 Enter as guest** button on the login page opens the Deck without a password, to watch, listen to and read what is already aboard, nothing more: no requests, no server tracking, no settings, and nothing is remembered. Closed on the server side, not just hidden: the Guest has no Authentik account, and the Deck only answers playback on its route; no other app has such a route. Through the fallback address: `http://server-IP:8120/invite`. What it sees goes through an « Invité » Jellyfin account: to hide movies from the children's friends, give it parental controls. `INVITE=false` removes the button and the route.
 
-**The login page changes outfit.** `THEME_CONNEXION` (Family section): eight themes, from *Navire* (the original treasure map) to *OLED* (deep black). A stylesheet set by hand in Authentik keeps priority.
+**The login page changes outfit.** `THEME_CONNEXION` (Family section): ten themes, from *Navire* (the original treasure map) to *OLED* (deep black), two of them animated: *Aurore* (northern lights behind a frosted-glass card) and *Matrix* (green letters raining down). Animations stop on a device set to reduce motion. A stylesheet set by hand in Authentik keeps priority.
 
 ## 2. Architecture
 
