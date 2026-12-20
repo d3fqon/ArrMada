@@ -4828,7 +4828,7 @@ body.vue-disques #groupes .grp:not([data-groupe="Quotas du disque"],[data-groupe
 .pile i{display:block;height:100%;transition:width .15s}
 .intens-act{padding:8px 16px;font-size:13.5px;border-bottom:1px solid var(--line)}
 .quota-ctl{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
-.quota-ctl .unite{min-width:92px;margin-left:0}
+.quota-ctl .unite{min-width:200px;margin-left:0;cursor:help}
 input.curseur{width:220px;max-width:100%;accent-color:var(--acc);margin:0;cursor:pointer}
 input.curseur[hidden]{display:none}
 .quotas-act table{border-collapse:collapse;width:100%;margin:6px 0}
@@ -5441,8 +5441,21 @@ function majCurseurs() {
     if (document.activeElement !== r) r.value = pct ? x : 0;
     if (document.activeElement !== n) n.value = x;
     if (pct) r.style.setProperty("--p", `${x}%`);
-    u.textContent = pct ? `%${cap && x > 0 ? ` ≈ ${go(cap * x / 100)}` : ""}` : L("Go", "GB");
+    const oct = pct ? cap * x / 100 : Number(x) * 1e9;
+    u.textContent = (pct ? `%${cap && x > 0 ? ` ≈ ${go(oct)}` : ""}` : L("Go", "GB")) + (oct > 0 ? ` · ${estimation(k, oct)}` : "");
+    u.title = L("Estimation, d'après la qualité choisie : film ~1 Go en DVD, ~2,5 Go en 720p, ~5 Go jusqu'en 1080p ; saison de 10 épisodes (~0,35 / 0,8 / 1,5 Go l'épisode) ; album ~350 Mo en FLAC, ~100 Mo en MP3 ; livre ~2 Mo.",
+      "Estimate, from the chosen quality: movie ~1 GB in DVD, ~2.5 GB in 720p, ~5 GB up to 1080p; season of 10 episodes (~0.35 / 0.8 / 1.5 GB per episode); album ~350 MB in FLAC, ~100 MB in MP3; book ~2 MB.");
   }
+}
+// Combien de médias tiennent dans un quota, environ (tailles moyennes selon la qualité en vigueur)
+function estimation(k, octets) {
+  const qv = valeur("QUALITY_ALLOW_1080P"), P = ((data.politique || {}).paliers || {})[polPalier()] || {};
+  const q = !qv || qv === "auto" ? P.qualite : qv, g = octets / 1e9;
+  const env = n => n >= 1000 ? (Math.round(n / 100) * 100).toLocaleString(LANGUE) : String(n >= 100 ? Math.round(n / 10) * 10 : Math.round(n));
+  if (k === "QUOTA_FILMS") { const n = env(g / ({sd: 1, false: 2.5, true: 5}[q] || 2.5)); return L(`~${n} films`, `~${n} movies`); }
+  if (k === "QUOTA_SERIES") { const n = env(g / 10 / ({sd: .35, false: .8, true: 1.5}[q] || .8)); return L(`~${n} saisons`, `~${n} seasons`); }
+  if (k === "QUOTA_MUSIQUE") return L(`~${env(g / .35)} à ${env(g / .1)} albums`, `~${env(g / .35)} to ${env(g / .1)} albums`);
+  return L(`~${env(g / .002)} livres`, `~${env(g / .002)} books`);
 }
 function polQualite(q) { return {sd: L("qualité DVD", "DVD quality"), false: "720p", true: L("jusqu'à 1080p", "up to 1080p")}[q] || q; }
 function rendrePolitique() {

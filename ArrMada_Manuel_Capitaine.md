@@ -710,7 +710,7 @@ Les seuils sont en To « du commerce » : un disque vendu 4 To affiche un peu mo
 
 #### Quotas de place pour les films, les séries, la musique et les livres
 
-Chaque sorte de média a **son quota de place sur le disque**, réglé dans l'onglet **🗄️ Disques**, rubrique **🥧 Quotas du disque**, avec un **curseur** par sorte. Les quatre curseurs sont **liés** : en monter un reprend la place aux trois autres, au prorata, sans changer le total ; le champ chiffré à côté permet d'être précis, avec l'équivalent en Go. Une barre montre la répartition, et **↺ Valeurs conseillées** remet tout comme le conseille la politique. Par défaut, en % du disque des médias, pour s'adapter seul à n'importe quelle taille de disque :
+Chaque sorte de média a **son quota de place sur le disque**, réglé dans l'onglet **🗄️ Disques**, rubrique **🥧 Quotas du disque**, avec un **curseur** par sorte. Les quatre curseurs sont **liés** : en monter un reprend la place aux trois autres, au prorata, sans changer le total ; le champ chiffré à côté permet d'être précis, avec l'équivalent en Go et une **estimation de ce qui y tient**, selon la qualité en vigueur : « ≈ 169 Go · ~170 films » en qualité DVD, ~70 en 720p, ~35 en 1080p ; pour les séries en saisons de 10 épisodes, pour la musique en albums (de FLAC à MP3), pour les livres en livres. Le survol de l'estimation rappelle les tailles moyennes retenues. Une barre montre la répartition, et **↺ Valeurs conseillées** remet tout comme le conseille la politique. Par défaut, en % du disque des médias, pour s'adapter seul à n'importe quelle taille de disque :
 
 Tableau : Quotas du disque par défaut
 
