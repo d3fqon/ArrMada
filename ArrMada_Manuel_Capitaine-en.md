@@ -601,7 +601,7 @@ Table: Accounts prepared by the script
 3. **An age limit for the children** (*Parental control* tab): the maximum rating, and tick *Block items with no rating information* for movies and shows.
 4. **Switch it on** (*Profile* tab): untick *Disable this user*, then *Save*. Its card shows up straight away.
 
-The shared **« famille »** profile always stays without a password or limit: if the children use it alone, give it an age limit too. In Navidrome, nothing to do: everyone signs in with their account name in lower case, as user name and as password (`profil1`…).
+The shared **« famille »** profile (« family » on an English-language install) always stays without a password or limit: if the children use it alone, give it an age limit too. In Navidrome, nothing to do: everyone signs in with their account name in lower case, as user name and as password (`profil1`…). It's the original name: renaming the account in Jellyfin doesn't change it in Navidrome.
 
 The script never touches an account again once it is created: renaming it or setting it up breaks nothing. For more or fewer accounts, change `FAMILLE_MEMBRES`, then run the script again.
 

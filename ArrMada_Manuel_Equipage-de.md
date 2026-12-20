@@ -303,11 +303,11 @@ Tabelle: Häufige Probleme und Lösungen (Nutzer)
 | Plötzlich funktioniert keine Adresse `xxx.jollyrogerNN.home` mehr | Die Adresse des Servers hat sich vielleicht geändert (Router war aus): dem Kapitän Bescheid geben. |
 | Ein Gerät hat keinen Zugang mehr | Es wurde vielleicht als „vernetztes Gerät“ eingestuft: Der Kapitän erlaubt es unter **Appareils** (Geräte). |
 | Es ist langsam | Dem Kapitän **während** der Langsamkeit Bescheid geben: Dann kann er die Ursache finden. |
-| Startseite und alle Dienste antworten ein bis zwei Minuten lang nicht | Eine Installation läuft (neuer Durchlauf des Skripts oder Schaltfläche **Appliquer** der Einstellungsseite): Pi-hole und Traefik starten neu. Abwarten, dann die Seite neu laden. |
+| Startseite und alle Dienste antworten ein bis zwei Minuten lang nicht | Eine Installation läuft (neuer Durchlauf des Skripts oder Schaltfläche **Apply** der Einstellungsseite): Pi-hole und Traefik starten neu. Abwarten, dann die Seite neu laden. |
 | Der Browser spricht von einem Zertifikat oder einer unsicheren Verbindung | Normal: Der Server arbeitet mit `http://`. Die Adresse erneut eingeben, beginnend mit `http://`. |
 | Die Startseite zeigt eine angekündigte Änderung nicht | Die Seite erzwungen neu laden: **Strg+F5** (oder **Cmd+Umschalt+R** auf dem Mac). |
 | Filme oder Musik sind plötzlich verschwunden | Sie liegen wohl auf einer zusätzlichen USB-Festplatte, die ausgeworfen oder abgezogen wurde: Nichts ist verloren, sie kommen zurück, sobald die Festplatte wieder angeschlossen ist. Sonst dem Kapitän Bescheid geben. |
-| Nichts antwortet mehr, nicht einmal die Startseite, und das seit Langem | Der Server ist vielleicht aus (Schaltfläche „Éteindre“ oder Stromausfall): Ein **kurzer** Druck auf den Einschaltknopf des PCs startet ihn wieder, alles kommt nach etwa 3 Minuten von selbst zurück. |
+| Nichts antwortet mehr, nicht einmal die Startseite, und das seit Langem | Der Server ist vielleicht aus (Schaltfläche „Shut down“ oder Stromausfall): Ein **kurzer** Druck auf den Einschaltknopf des PCs startet ihn wieder, alles kommt nach etwa 3 Minuten von selbst zurück. |
 
 ## 12. Das Projekt unterstützen
 
