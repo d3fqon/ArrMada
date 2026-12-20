@@ -158,7 +158,7 @@ Tableau : Le réglage `INTERFACE` (rubrique Famille)
 - **Pas en version légère** (il a besoin d'Authentik). Le dossier `pont/` doit être posé à côté du script.
 - **Autre client torrent** : Le Pont sait lire un Transmission ou un Deluge installé à part (`PONT_TORRENT_KIND`, `PONT_TORRENT_URL`, mode Expert).
 
-**L'Invité, pour les amis de passage.** Réglage `INVITE` (rubrique Famille, allumé par défaut) : un bouton **🧭 Entrer comme invité** sur la page de connexion ouvre Le Pont sans mot de passe, pour regarder, écouter et lire ce qui est déjà à bord, rien de plus : ni demandes, ni suivi du serveur, ni réglages, et rien n'est retenu. Fermé côté serveur, pas seulement caché : l'Invité n'a pas de compte Authentik, et Le Pont ne répond qu'aux lectures sur sa route ; aucune autre appli n'a de telle route. Par l'adresse de secours : `http://IP-du-serveur:8120/invite`. Ce qu'il voit passe par un compte Jellyfin « Invité » : pour cacher des films aux amis des enfants, lui mettre un contrôle parental. `INVITE=false` retire le bouton et la route.
+**L'Invité, pour les amis de passage.** Réglage `INVITE` (rubrique Famille, allumé par défaut) : un bouton **🧭 Entrer comme invité** sur la page de connexion ouvre Le Pont sans mot de passe, pour regarder, écouter et lire ce qui est déjà à bord, rien de plus : ni demandes, ni suivi du serveur, ni réglages, et rien n'est retenu. Fermé côté serveur, pas seulement caché : l'Invité n'a pas de compte Authentik, et Le Pont ne répond qu'aux lectures sur sa route ; aucune autre appli n'a de telle route (seule la carte d'Invidious lui est montrée, puisqu'il s'ouvre sans connexion depuis la maison). Par l'adresse de secours : `http://IP-du-serveur:8120/invite`. Ce qu'il voit passe par un compte Jellyfin « Invité » : pour cacher des films aux amis des enfants, lui mettre un contrôle parental. `INVITE=false` retire le bouton et la route.
 
 **La page de connexion change de tenue.** `THEME_CONNEXION` (rubrique Famille) : dix thèmes, de *Navire* (la carte au trésor d'origine) à *OLED* (noir profond), dont deux animés : *Aurore* (aurore boréale derrière une carte en verre dépoli) et *Matrix* (pluie de lettres vertes). Les animations s'arrêtent sur un appareil réglé pour réduire les mouvements. Une feuille de style mise à la main dans Authentik reste prioritaire.
 
@@ -440,7 +440,7 @@ Tableau : Réglages de qualité (rubrique *Films et séries*)
 
 ### 4.4 Films et séries automatiques
 
-**Les films à succès** (liste « populaires » de TMDb, bien notés et très votés) arrivent seuls dès leur sortie en VOD ou Blu-ray (`BLOCKBUSTERS_ENABLED`). Votes et note minimum suivent la taille du disque (4.5) : 8000 votes et 7,3/10 sur le plus petit, 1000 et 5,5 sur le plus grand, plus la liste « IMDb Popular » à partir de 3,5 To. Quand la place manque (seuil du ménage atteint, ou films à leur quota), la liste se met en pause, et repart seule quand la place revient. Un film supprimé par le ménage ne revient jamais.
+**Les films à succès** (liste « populaires » de TMDb, bien notés et très votés) arrivent seuls dès leur sortie en VOD ou Blu-ray (`BLOCKBUSTERS_ENABLED`). Votes et note minimum suivent la taille du disque (4.5) : 8000 votes et 7,3/10 sur le plus petit, 1000 et 5,5 sur le plus grand, plus la liste « IMDb Popular » à partir du palier Généreux (4 To). Quand la place manque (seuil du ménage atteint, ou films à leur quota), la liste se met en pause, et repart seule quand la place revient. Un film supprimé par le ménage ne revient jamais.
 
 **Les séries à succès** sont **préparées mais pas activées** (`SERIES_POPULAIRES`) : une série pèse vite 10 à 40 Go. Cochées, elles font chercher chaque matin les **nouvelles** séries (moins de 3 ans) très regardées et bien notées (note 7,5, popularité 90), deux par semaine au plus, **première saison seulement** : si la famille accroche, elle demande la suite dans Seerr.
 
@@ -458,13 +458,13 @@ Tableau : Les paliers selon la taille des disques
 
 | Palier | Disques | Qualité | Films à succès (votes, note) | Ménage (seuil, intensité) |
 |---|---|---|---|---|
-| Mini | moins de 500 Go | 720p léger (~1,4 Go par film), DVD à défaut | 8000 votes, 7,3/10 | 80 %, ferme |
-| Économe | 500 Go à 2 To | 720p | 5000 votes, 7/10 | 85 %, ferme |
+| Mini | moins de 450 Go | 720p léger (~1,4 Go par film), DVD à défaut | 8000 votes, 7,3/10 | 80 %, ferme |
+| Économe | 450 Go à 2 To | 720p | 5000 votes, 7/10 | 85 %, ferme |
 | Normal | 2 à 4 To | jusqu'en 1080p | 3000 votes, 6,5/10 | 85 %, normale |
 | Généreux | 4 à 8 To | jusqu'en 1080p | 2000 votes, 6/10, + IMDb Popular | 88 %, douce |
 | Archive | 8 To et plus | jusqu'en 1080p | 1000 votes, 5,5/10, + IMDb Popular | 90 %, douce |
 
-Tailles « du commerce » : un disque vendu 4 To (~3,9 To une fois formaté) compte bien comme 4 To. **Mini** pense aux vieux portables et petits SSD (120 à 500 Go), où un seul film pèse vite 2 % du disque : marge plus large, catalogue libre limité à 10 % du disque, et ni gros fichiers ni bouillie : du **720p léger** (HDLight ou x265, la HD dans la place d'un DVD), la qualité DVD seulement à défaut, et la musique des artistes suivis en MP3 320 (trois fois moins que le FLAC, sans différence sur des enceintes de portable). Un navire qui tient dans un sac à dos, mais un navire quand même.
+Tailles « du commerce » : un disque vendu 4 To (~3,9 To une fois formaté) compte bien comme 4 To. **Mini** pense aux vieux portables et petits SSD (120 à 450 Go), où un seul film pèse vite 2 % du disque : marge plus large, catalogue libre limité à 10 % du disque, et ni gros fichiers ni bouillie : du **720p léger** (HDLight ou x265, la HD dans la place d'un DVD), la qualité DVD seulement à défaut, et la musique des artistes suivis en MP3 320 (trois fois moins que le FLAC, sans différence sur des enceintes de portable). Un navire qui tient dans un sac à dos, mais un navire quand même.
 
 #### Le ménage
 
@@ -492,7 +492,7 @@ Chaque ménage (place, jamais regardés, nanars) a son interrupteur, rubrique **
 
 #### Les quotas : une part du disque par sorte
 
-Chaque sorte de média a **son quota**, réglé par un **curseur** (rubrique **🥧 Quotas du disque**). Les quatre curseurs sont **liés** (en monter un reprend la place aux autres), avec l'équivalent en Go et une **estimation de ce qui y tient** selon la qualité en vigueur (« ≈ 169 Go · ~120 films »). **↺ Valeurs conseillées** remet ceux du palier. Par défaut, en % du disque : films 35 %, séries 35 % (une série complète pèse vite 40 à 60 Go), musique 13 %, livres 2 %. Le total fait 85 %, le seuil du ménage ; le reste sert de marge. Sur un petit disque, musique et livres gardent un minimum (au plus 20 % et 4 % du disque) ; sur un très grand, ils sont plafonnés (1,5 To et 150 Go). Réglage avancé : quotas en Go, chacun seul.
+Chaque sorte de média a **son quota**, réglé par un **curseur** (rubrique **🥧 Quotas du disque**). Les quatre curseurs sont **liés** (en monter un reprend la place aux autres), avec l'équivalent en Go et une **estimation de ce qui y tient** selon la qualité en vigueur (« ≈ 169 Go · ~120 films »). **↺ Valeurs conseillées** remet ceux du palier. Au palier Normal, en % du disque : films 35 %, séries 35 % (une série complète pèse vite 40 à 60 Go), musique 13 %, livres 2 %. Le total égale toujours le **seuil du ménage** du palier (ici 85 %) : sur un autre palier, films et séries se partagent ce qui reste ; au-dessus du seuil, c'est la marge. Sur un petit disque, musique et livres gardent un minimum (au plus 20 % et 4 % du disque) ; sur un très grand, ils sont plafonnés (1,5 To et 150 Go). Réglage avancé : quotas en Go, chacun seul.
 
 Les quotas sont **souples** : rien n'est bloqué tant que le disque a de la place. Ils servent à deux moments :
 
@@ -749,8 +749,8 @@ Tableau : Les paliers de la politique de partage
 
 | Palier | Disques | Partage minimum | Ratio visé | Au plus | Réserve d'archive | Torrents gratuits |
 |---|---|---|---|---|---|---|
-| Mini | moins de 500 Go | 14 jours | 1 | 21 jours | aucune | 5 % des disques (5 Go au moins), 2 par jour, 4 Go chacun |
-| Économe | 500 Go à 2 To | 14 jours | 2 | 30 jours | aucune | 2 % (20 Go au moins), 3 par jour, 10 Go chacun |
+| Mini | moins de 450 Go | 14 jours | 1 | 21 jours | aucune | 5 % des disques (5 Go au moins), 2 par jour, 4 Go chacun |
+| Économe | 450 Go à 2 To | 14 jours | 2 | 30 jours | aucune | 2 % (20 Go au moins), 3 par jour, 10 Go chacun |
 | Normal | 2 à 4 To | 14 jours | 2 | sans fin | 5 % des disques | 3 %, 4 par jour, 15 Go chacun |
 | Généreux | 4 à 8 To | 21 jours | 3 | sans fin | 10 % des disques | 4 %, 6 par jour, 30 Go chacun |
 | Archive | 8 To et plus | 30 jours | 5 | sans fin | 15 % des disques | 5 %, 10 par jour, 60 Go chacun |
@@ -1192,7 +1192,7 @@ Tableau : Ports des adresses de secours (`http://192.168.1.X:port`)
 | 8107 | Radarr | 8115 | Portainer |
 | 8108 | Sonarr | 8116 | Pi-hole |
 | 8117 | Prowlarr | 8118 | Airsonic |
-| 8080 | qBittorrent | | |
+| 8080 | qBittorrent | 8120 | Le Pont |
 
 Tableau : Tâches programmées installées par le script
 
@@ -1210,6 +1210,9 @@ Tableau : Tâches programmées installées par le script
 | `debit-auto` | toutes les 10 min | Part de la ligne laissée aux torrents ; nombre de téléchargements à la fois (4.6) |
 | `cleanup-by-space` | toutes les 2 h | Ménage du disque (4.5) |
 | `series-menage` | toutes les 2 h | Ménage des séries automatiques (4.4) |
+| `catalogue-libre` | chaque nuit, 2 h 40 | Œuvres libres de droit : films, musique, livres (4.7) |
+| `series-populaires` | chaque matin, 5 h 40 | Séries à succès du moment, si elles sont activées (4.4) |
+| `series-vo` | chaque matin, 6 h 20 | Séries sans VF passées en VO sous-titrée (4.3) |
 | `films-rangement` | toutes les 15 min | Films rangés par genre, sous leur titre français (4.7) |
 | `arrmada-stockage-migration` (root) | à la demande | Tout sur le NAS : déplacement des médias du serveur vers le NAS (4.11) |
 | `livres-rangement` | toutes les 30 min | Genres des livres en français ; dossier Bibliothèque par genre puis auteur (manuel de l'équipage, 7) |
@@ -1217,10 +1220,10 @@ Tableau : Tâches programmées installées par le script
 | `partage-ratio` | toutes les 15 min | Partage minimum et ratio visé des trackers privés ; pause d'autobrr si la place manque (4.13) |
 | `decouvertes-musique` | chaque jour, 6 h 40 | Découvertes musicales (manuel de l'équipage, 6) |
 | `disque-sante` (root) | chaque jour, 7 h | Santé des disques (5.5) |
-| `disque-sante test` (root) | dimanche, 3 h 30 | Test court des disques ; test long le premier dimanche du mois (5.5) |
+| `disque-test` (root) | dimanche, 3 h 30 | Test court des disques ; test long le premier dimanche du mois (5.5) |
 | `stack-update` | dimanche, 4 h | Mise à jour des services, vérifiée, avec retour en arrière (5.2) |
 | `arrmada-sauvegarde` (root) | chaque nuit, 2 h 30 | Sauvegarde de la configuration (5.3) |
-| `arrmada-navire-verifier` (root) | chaque matin, vers 7 h | Nouvelle version d'ArrMada ? Rien n'est installé sans votre accord (5.2) |
+| `arrmada-navire-verifier` (root) | chaque matin, entre 6 h 40 et 7 h 40 | Nouvelle version d'ArrMada ? Rien n'est installé sans votre accord (5.2) |
 | `arrmada-redemarrage-nuit` (root) | chaque nuit, 3 h 15 | Redémarre le serveur, seulement si un correctif du système l'exige (5.2) |
 | `arrmada-bilan` (root) | chaque jour, 7 h, et au démarrage | Bilan de santé pour la carte Santé du navire (5.5) |
 | `debit-auto-mesure` | lundi, 3 h 40 | Mesure du débit de la ligne |
@@ -1249,7 +1252,7 @@ Tableau : Commandes et fichiers installés par le script
 
 ## B. Tests de bout en bout
 
-Chaque test fait passer une **vraie œuvre libre** dans la chaîne complète et vérifie qu'elle en ressort avec ses métadonnées. Rien n'est simulé : une source injoignable donne un test « sauté ». Les œuvres sont ensuite supprimées, sauf celles déjà dans la bibliothèque.
+Chaque test fait passer une **vraie œuvre libre** dans la chaîne complète et vérifie qu'elle en ressort avec ses métadonnées. Rien n'est simulé : une source injoignable fait échouer le test (« test sauté » dans le journal, compté comme échec). Les œuvres sont ensuite supprimées, sauf celles déjà dans la bibliothèque.
 
 Tableau : Tests de bout en bout et œuvres libres utilisées
 
