@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Crew manual
 description: "Movies, shows, music, books: the user guide for the whole family"
-version: 21 December 2026 (v1.10.0)
+version: 21 December 2026 (v1.11.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -166,7 +166,7 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 
 **Public-domain treasures.** The **Films libres** (free movies) library fills up on its own, a few movies each night: the great copyright-free classics (Chaplin, Keaton, *Metropolis*, *Battleship Potemkin*…) and short films, the best known first. Free music arrives the same way in Navidrome (« Libre » folder), and classics of French literature in the library. It is all legal, to watch and share with a clear conscience. The captain can also stop there: without downloads, the ship lives on these treasures and your own files, without Seerr or a VPN.
 
-**Your own account.** The « famille » profile (« family » if the ship is set up in English) mixes everything up: a parent's « Continue watching » sits next to the youngest's cartoon. So the server prepares four personal accounts (**Profil1** to **Profil4**), each with its own « Continue watching » list, favourites and history. They stay hidden until the parents have switched them on: that is for them to sort out with the captain. The « famille » profile is always there, with no password.
+**Your own account.** The « famille » profile (« family » if the ship is set up in English) mixes everything up: a parent's « Continue watching » sits next to the youngest's cartoon. So the server prepares four personal accounts (**Profil1** to **Profil4**), each with its own « Continue watching » list, favourites and history. They stay hidden until the parents have switched them on: that is for them to sort out with the captain. The « famille » profile is always there, with no password. The captain creates or activates an account in two minutes (Settings page, 👥 Crew window): one user name and one password, the same for signing in, movies and music.
 
 **In French, please.** When a movie exists in several languages, Jellyfin starts the **French version** by default: out of the box, John Wick speaks the language of Molière. For another language, just for this movie: on its page, **Audio** menu, before starting playback (or the ⚙️ icon during playback). To switch to the original version **once and for all**: profile icon → *Settings* → *Playback* → *Preferred audio language*. A movie with no French version stays in its original language.
 

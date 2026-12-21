@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel de l'équipage
 description: "Films, séries, musique, livres : le mode d'emploi de toute la famille"
-version: 21 décembre 2026 (v1.10.0)
+version: 21 décembre 2026 (v1.11.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -162,7 +162,7 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 
 **Les trésors du domaine public.** La bibliothèque **Films libres** s'enrichit seule, quelques films par nuit : les grands classiques libres de droit (Chaplin, Keaton, *Metropolis*, *Le Cuirassé Potemkine*…) et des courts métrages, les plus connus d'abord. De la musique libre arrive de même dans Navidrome (dossier « Libre »), et des classiques de la littérature française dans la bibliothèque. Tout est légal, à regarder et partager sans arrière-pensée. Le capitaine peut aussi s'en tenir là : sans téléchargements, le navire vit de ces trésors et de vos propres fichiers, sans Seerr ni VPN.
 
-**Son propre compte.** Le profil « famille » mélange tout : le « Reprendre » d'un parent côtoie le dessin animé du petit dernier. Le serveur prépare donc quatre comptes personnels (**Profil1** à **Profil4**), chacun avec sa liste « Reprendre », ses favoris et ce qu'il a déjà vu. Ils restent cachés tant que les parents ne les ont pas activés : c'est à eux de voir avec le capitaine. Le profil « famille », lui, est toujours là, sans mot de passe.
+**Son propre compte.** Le profil « famille » mélange tout : le « Reprendre » d'un parent côtoie le dessin animé du petit dernier. Le serveur prépare donc quatre comptes personnels (**Profil1** à **Profil4**), chacun avec sa liste « Reprendre », ses favoris et ce qu'il a déjà vu. Ils restent cachés tant que les parents ne les ont pas activés : c'est à eux de voir avec le capitaine. Le profil « famille », lui, est toujours là, sans mot de passe. Le capitaine crée ou active un compte en deux minutes (page Réglages, fenêtre 👥 Équipage) : un identifiant et un mot de passe, les mêmes pour la connexion, les films et la musique.
 
 **En français, s'il vous plaît.** Quand un film existe en plusieurs langues, Jellyfin lance d'office la **version française** : plus besoin de supplier John Wick de parler la langue de Molière. Pour une autre langue, juste pour ce film : sur sa fiche, menu **Audio**, avant de lancer la lecture (ou l'icône ⚙️ pendant la lecture). Pour passer en VO **une fois pour toutes** : icône de profil → *Paramètres* → *Lecture* → *Langue audio préférée*. Un film sans VF reste, lui, dans sa langue d'origine.
 

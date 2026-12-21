@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 21 décembre 2026 (v1.10.0)
+version: 21 décembre 2026 (v1.11.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -590,7 +590,16 @@ Tableau : Comptes préparés par le script
 | Profil3 | un ado | « -12 ans » |
 | Profil4 | un enfant | « tous publics » à « 9+ » |
 
-**Activer un compte Jellyfin (5 minutes, une seule fois).** Se connecter à Jellyfin avec le compte `admin` (*Connexion manuelle*), puis *Tableau de bord → Utilisateurs →* le compte :
+**La fenêtre 👥 Équipage (page Réglages, rubrique Famille, bouton « 👥 Gérer l'équipage »).** Elle montre tout le monde : les membres actifs, les profils préparés qui attendent leur matelot, ceux qu'on a désactivés. Un assistant en quatre étapes (qui, quel âge, mot de passe, on vérifie) fait tout d'un coup, sans quitter la page :
+
+- **➕ Nouveau membre**, ou **Activer** un profil préparé : prénom (l'identifiant se propose tout seul, `helene-dupre`), adulte, ado ou enfant, puis un mot de passe. L'assistant en invente un facile à dicter (`Ancre-Mouette-42`) si on n'a pas d'idée. À la fin, il affiche l'identifiant et le mot de passe, avec **Copier** : c'est le moment de les noter, ils ne seront plus montrés.
+- **Un seul identifiant et un seul mot de passe partout** : la page de connexion (Authentik), les films (Jellyfin) et la musique (Navidrome).
+- **L'âge fait le reste** : un ado voit les films jusqu'à « -13 ans », un enfant jusqu'à « -10 ans », et rien de ce qui n'a pas de classification. Côté films, un enfant n'a pas de mot de passe : il clique sur sa carte, comme un grand.
+- **Modifier** (prénom, identifiant, âge) et **Mot de passe** pour les membres actifs. **Désactiver** bloque le compte sans rien effacer (ses « Reprendre la lecture » l'attendent) ; **Réactiver** le rouvre avec un nouveau mot de passe ; **Supprimer**, seulement après l'avoir désactivé, efface pour de bon les trois comptes.
+
+Les mots de passe ne passent que par un fichier lisible par root seul, effacé dès sa lecture : ils ne restent nulle part, ni dans les journaux.
+
+**À la main, sans la fenêtre (version 1.10 et avant).** Se connecter à Jellyfin avec le compte `admin` (*Connexion manuelle*), puis *Tableau de bord → Utilisateurs →* le compte : Se connecter à Jellyfin avec le compte `admin` (*Connexion manuelle*), puis *Tableau de bord → Utilisateurs →* le compte :
 
 1. **Le renommer** (onglet *Profil*) : « Hélène », c'est plus chaleureux que « Profil1 ».
 2. **Un mot de passe pour les adultes** (onglet *Mot de passe*) : un code à 4 chiffres suffit. Sans lui, n'importe qui peut cliquer sur la carte d'un adulte.

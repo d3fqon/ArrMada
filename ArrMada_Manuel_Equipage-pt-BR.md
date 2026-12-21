@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manual da tripulação
 description: "Filmes, séries, música, livros: o guia para a família toda"
-version: 21 de dezembro de 2026 (v1.10.0)
+version: 21 de dezembro de 2026 (v1.11.0)
 contexte: Um PC transformado em central de mídia autônoma
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -166,7 +166,7 @@ Jellyfin e Invidious não precisam desse login em casa. Navidrome, Calibre-Web, 
 
 **Os tesouros do domínio público.** A biblioteca **Filmes livres** se enche sozinha, alguns filmes por noite: os grandes clássicos livres de direitos (Chaplin, Keaton, *Metrópolis*, *O Encouraçado Potemkin*…) e curtas-metragens, os mais conhecidos primeiro. Do mesmo jeito chegam música livre no Navidrome (pasta «Libre») e clássicos da literatura mundial (em inglês) na biblioteca. Tudo legal, para assistir e compartilhar sem preocupação. O capitão pode até parar por aí: sem downloads, o navio vive desses tesouros e dos seus próprios arquivos, sem Seerr e sem VPN.
 
-**Uma conta para cada um.** O perfil «familia» mistura tudo: o «Continuar assistindo» dos pais ao lado do desenho dos pequenos. Por isso o servidor prepara quatro contas pessoais (**Perfil1** a **Perfil4**), cada uma com o seu «Continuar assistindo», os seus favoritos e o que já foi visto. Elas ficam escondidas até os pais as ativarem: eles combinam com o capitão. O perfil «familia» continua sempre lá, sem senha.
+**Uma conta para cada um.** O perfil «familia» mistura tudo: o «Continuar assistindo» dos pais ao lado do desenho dos pequenos. Por isso o servidor prepara quatro contas pessoais (**Perfil1** a **Perfil4**), cada uma com o seu «Continuar assistindo», os seus favoritos e o que já foi visto. Elas ficam escondidas até os pais as ativarem: eles combinam com o capitão. O perfil «familia» continua sempre lá, sem senha. O capitão cria ou ativa uma conta em dois minutos (página Configurações, janela 👥 Tripulação): um usuário e uma senha, os mesmos para entrar, os filmes e a música.
 
 **Em português, por favor.** Quando um filme existe em vários idiomas, o Jellyfin coloca sozinho a **versão dublada em português**: chega de implorar ao John Wick que fale a língua de Machado de Assis. Para outro idioma, só nesse filme: na página dele, o menu **Áudio**, antes de dar play (ou o ícone ⚙️ durante a reprodução). Para passar **de uma vez por todas** à versão original: ícone do perfil → *Configurações* → *Reprodução* → *Idioma de áudio preferido*. Um filme sem versão em português fica no idioma original.
 
