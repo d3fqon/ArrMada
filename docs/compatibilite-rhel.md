@@ -9,7 +9,7 @@ ArrMada vise **Debian 13** : c'est le seul système testé de bout en bout. Ce d
 | Sujet | Comment |
 |---|---|
 | Détection | `OS_FAMILLE=rhel` seulement si `apt-get` est absent, `dnf` présent et `/etc/os-release` dit fedora, rhel ou centos. Sinon : `debian`. |
-| Installation des paquets | `paquets_index`, `paquets_installer`, `paquet_present` (dnf et rpm au lieu d'apt-get et dpkg). Les noms Debian sont traduits par la table `PAQUET_RHEL` (ex. `dnsutils` → `bind-utils`). |
+| Installation des paquets | `paquets_index`, `paquets_installer`, `paquet_present` (dnf et rpm au lieu d'apt-get et dpkg). Les noms Debian sont traduits par la table `PAQUET_RHEL` (ex. `dnsutils` → `bind-utils`). Tous les noms traduits existent dans Fedora 43 (vérifié avec `dnf`), sauf `mergerfs`. |
 | Noms de services | `service_nom` : `ssh` → `sshd`, `smbd` → `smb`, `nmbd` → `nmb`, `wsdd2` → `wsdd`. |
 | Tailscale | Dépôt `.repo` officiel (`fedora`, ou `rhel/<version>`) au lieu du dépôt apt. |
 | Redémarrage de nuit | `needs-restarting -r` (dnf-utils) remplace `/run/reboot-required` ; un `dnf` en cours le reporte, comme `apt`. |
