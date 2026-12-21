@@ -537,7 +537,7 @@ Tableau : Réglages musique, profils et divers
 | `DEMO_MODE` | `true` | Œuvres libres de démonstration (~1,7 Go). Hors démo, ArrMada ne fournit aucune œuvre : vous choisissez ce qui entre à bord, et en êtes responsable (« Le code des pirates ») |
 | `LIGHT_MODE` | `auto` | **Version légère** des PC à moins de ~5,5 Go de mémoire : sans Authentik, Le Pont, Invidious ni Uptime Kuma, Byparr au lieu de FlareSolverr. Rien à voir avec la qualité « 720p léger » (4.5) |
 | `DEBIT_PRIORITE` | `auto` | Sur une petite connexion, les torrents cèdent la place aux heures de pointe et se rattrapent la nuit |
-| `SOURDS_MALENTENDANTS` | `false` | Sous-titres sur chaque film et épisode (Bazarr), adaptés quand ils existent ; compte opensubtitles.com préréglé (`OPENSUBTITLES_*`) |
+| `SOURDS_MALENTENDANTS` | `false` | Sous-titres sur chaque film et épisode (Bazarr), adaptés quand ils existent ; compte opensubtitles.com préréglé (`OPENSUBTITLES_*`). Qui les voit d'office : membre par membre dans 👥 Équipage (4.8), sinon `SOURDS_PROFILS_JELLYFIN` (vide = tout le monde) |
 | `WHISPER` | `auto` | Sous-titres écrits par le serveur en dernier recours (ci-dessous) |
 
 **Réglé une fois, puis à vous.** Sans variable : Radarr nomme les films en français (`Titre (année) - Bluray-1080p.mkv`), Sonarr range `Série (année)/Saison 01/…`, Lidarr un dossier par album avec sa pochette (sans retoucher les fichiers, ce qui abîmerait le torrent), et Jellyfin joue la piste audio de la langue quand elle existe, sinon la VO. Un choix fait ensuite dans l'appli est gardé.
@@ -594,6 +594,7 @@ Tableau : Comptes préparés par le script
 
 - **➕ Nouveau membre**, ou **Activer** un profil préparé : prénom (l'identifiant se propose tout seul, `helene-dupre`), adulte, ado ou enfant, puis un mot de passe. L'assistant en invente un facile à dicter (`Ancre-Mouette-42`) si on n'a pas d'idée. À la fin, il affiche l'identifiant et le mot de passe, avec **Copier** : c'est le moment de les noter, ils ne seront plus montrés.
 - **Un seul identifiant et un seul mot de passe partout** : la page de connexion (Authentik), les films (Jellyfin) et la musique (Navidrome).
+- **🦻 Sous-titres toujours affichés**, une case à l'étape de l'âge : pour un membre sourd ou malentendant, ses films s'ouvrent sous-titrés ; le reste de la famille n'est pas concerné. Avec le *mode sourds et malentendants* (rubrique Sous-titres), un sous-titre est en plus cherché pour chaque film.
 - **L'âge fait le reste** : un ado voit les films jusqu'à « -13 ans », un enfant jusqu'à « -10 ans », et rien de ce qui n'a pas de classification. Côté films, un enfant n'a pas de mot de passe : il clique sur sa carte, comme un grand.
 - **Modifier** (prénom, identifiant, âge) et **Mot de passe** pour les membres actifs. **Désactiver** bloque le compte sans rien effacer (ses « Reprendre la lecture » l'attendent) ; **Réactiver** le rouvre avec un nouveau mot de passe ; **Supprimer**, seulement après l'avoir désactivé, efface pour de bon les trois comptes.
 

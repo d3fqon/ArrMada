@@ -150,8 +150,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "BINDERY_AUTEURS", "type": "texte", "label": "Auteurs suivis", "motif": "^[^\"$`\\\\\\u0000-\\u001f]{0,1000}$", "exemple": "Guillaume Musso|Victor Hugo", "aide": "Séparés par | : leurs livres arrivent seuls dans la Bibliothèque de bord, et les suivants à leur sortie. Grands classiques (Hugo, Zola…) : seulement leurs œuvres connues. Ajoutés une seule fois : un auteur retiré dans Bindery n'est pas remis. Vide = aucun.", "si": [{"AUTO_DOWNLOAD": ["true"], "TELECHARGEMENTS": ["true"]}]}
  ]},
  {"groupe": "Sous-titres", "icone": "💬", "resume": "mode sourds et malentendants", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
-  {"cle": "SOURDS_MALENTENDANTS", "type": "bool", "label": "Mode sourds et malentendants", "aide": "Sous-titres français cherchés pour chaque film et épisode, affichés d'office dans Jellyfin.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "SOURDS_PROFILS_JELLYFIN", "type": "texte", "label": "Profils Jellyfin avec sous-titres permanents", "motif": "^[A-Za-z0-9_. -]{0,200}$", "exemple": "famille Profil1", "aide": "Noms séparés par des espaces. Vide = tous les profils.", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}]},
+  {"cle": "SOURDS_MALENTENDANTS", "type": "bool", "label": "Mode sourds et malentendants", "aide": "Sous-titres français cherchés pour chaque film et épisode, affichés d'office dans Jellyfin. Pour les montrer à un seul membre (sourd ou malentendant) : 👥 Gérer l'équipage (rubrique Famille), case « sous-titres toujours affichés ».", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "SOURDS_PROFILS_JELLYFIN", "type": "texte", "label": "Profils Jellyfin avec sous-titres permanents", "motif": "^[A-Za-z0-9_. -]{0,200}$", "exemple": "famille Profil1", "aide": "Noms séparés par des espaces. Vide = tous les profils. Un membre de la famille se règle plutôt un par un : 👥 Gérer l'équipage (rubrique Famille), case « sous-titres toujours affichés » ; ce réglage-là l'emporte.", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "OPENSUBTITLES_USER", "type": "texte", "label": "Compte OpenSubtitles (facultatif)", "motif": "^[A-Za-z0-9_.@+-]{0,64}$", "aide": "Compte gratuit sur opensubtitles.com : beaucoup plus de sous-titres SDH français.", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "OPENSUBTITLES_PASSWORD", "type": "secret", "label": "Mot de passe OpenSubtitles", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "WHISPER", "type": "choix", "label": "Sous-titres écrits par le serveur (Whisper)", "choix": [["auto", "Automatique : si la machine en a les moyens (AVX2, 4 cœurs, 12 Go)"], ["true", "Toujours (très lent sur une petite machine)"], ["false", "Jamais"]], "aide": "En dernier recours, quand aucun site n'a de sous-titre : le serveur l'écrit lui-même en écoutant le film, dans la langue de ses dialogues. Long (de l'ordre de la durée du film), bridé pour ne pas gêner la lecture.", "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}]},
@@ -397,8 +397,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "DECOUVERTES_PAR_SEMAINE": {"label": "Discoveries per person per week"},
   "AUDIOMUSE": {"label": "Sound analysis of the music (AudioMuse-AI)", "aide": "Every night, the music is « listened to »: « Instant mix » of similar-sounding tracks in Navidrome, mood playlists, free-text search.", "choix": {"auto": "Automatic: if the machine can handle it (AVX2, 4 cores, 12 GB)", "true": "Always (experimental without AVX2, slow on a small machine)", "false": "Never"}},
   "BINDERY_AUTEURS": {"label": "Followed authors", "aide": "Separated by |: their books arrive in the ship's library on their own, and the next ones when they come out. Great classics (Hugo, Zola…): only their well-known works. Added only once: an author removed in Bindery is not put back. Empty = none."},
-  "SOURDS_MALENTENDANTS": {"label": "Deaf and hard-of-hearing mode", "aide": "French subtitles searched for every movie and episode, shown by default in Jellyfin."},
-  "SOURDS_PROFILS_JELLYFIN": {"label": "Jellyfin profiles with permanent subtitles", "aide": "Names separated by spaces. Empty = every profile."},
+  "SOURDS_MALENTENDANTS": {"label": "Deaf and hard-of-hearing mode", "aide": "French subtitles searched for every movie and episode, shown by default in Jellyfin. To show them to one member only (deaf or hard of hearing): 👥 Manage the crew (Family section), « subtitles always shown » box."},
+  "SOURDS_PROFILS_JELLYFIN": {"label": "Jellyfin profiles with permanent subtitles", "aide": "Names separated by spaces. Empty = every profile. A family member is better set one by one: 👥 Manage the crew (Family section), « subtitles always shown » box; that setting wins."},
   "OPENSUBTITLES_USER": {"label": "OpenSubtitles account (optional)", "aide": "Free account on opensubtitles.com: many more French SDH subtitles."},
   "OPENSUBTITLES_PASSWORD": {"label": "OpenSubtitles password"},
   "WHISPER": {"label": "Subtitles written by the server (Whisper)", "aide": "As a last resort, when no website has a subtitle: the server writes it itself by listening to the movie, in the language of its dialogue. Slow (about as long as the movie), throttled so playback is not disturbed.", "choix": {"auto": "Automatic: if the machine can handle it (AVX2, 4 cores, 12 GB)", "true": "Always (very slow on a small machine)", "false": "Never"}},
@@ -4673,12 +4673,15 @@ class H(BaseHTTPRequestHandler):
                 return self.send(400, {"erreur": "identifiant invalide"})
             req["identifiant"] = i
         if d["action"] == "enregistrer":
-            nom, ty, m, an = d.get("nom"), d.get("type"), d.get("mot_de_passe"), d.get("ancien")
+            nom, ty, m, an, sd = d.get("nom"), d.get("type"), d.get("mot_de_passe"), d.get("ancien"), d.get("sourd")
             if not (isinstance(nom, str) and 0 < len(nom.strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", nom)) or ty not in ("adulte", "ado", "enfant") \
                     or not (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip())) \
-                    or not (an in (None, "") or (isinstance(an, str) and ident.fullmatch(an.lower()) and an.lower() not in ("admin", "akadmin", "pont"))):
+                    or not (an in (None, "") or (isinstance(an, str) and ident.fullmatch(an.lower()) and an.lower() not in ("admin", "akadmin", "pont"))) \
+                    or sd not in (None, True, False):
                 return self.send(400, {"erreur": "demande invalide"})
             req.update(nom=nom.strip(), type=ty, mot_de_passe=m or "", ancien=an or "")
+            if sd is not None:
+                req["sourd"] = sd
         os.makedirs(os.path.join(REGL, "equipage"), mode=0o700, exist_ok=True)
         tmp = os.path.join(REGL, "equipage", req["id"])
         with os.fdopen(os.open(tmp + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
@@ -5231,6 +5234,10 @@ body.eq-ouvert{overflow:hidden}
 .eq-champ{display:flex;flex-direction:column;gap:4px}.eq-champ span{font-weight:600;font-size:14px}
 .eq-champ input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .eq-champ small{color:var(--mut);font-size:12.5px}
+.eq-sourd{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.eq-sourd input{margin-top:4px;width:18px;height:18px;flex:none}
+.eq-sourd span{display:flex;flex-direction:column;gap:2px}
+.eq-sourd small{color:var(--mut)}
 .eq-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .eq-type{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;cursor:pointer;font:inherit}
 .eq-type.on{border-color:var(--acc,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.15)}.eq-type small{color:var(--mut);font-size:12px}.eq-ico{font-size:28px}
@@ -5731,7 +5738,8 @@ function eqCarte(m) {
         eqDemander({action: "supprimer", identifiant: m.identifiant}); }}, L("🗑️ Supprimer", "🗑️ Delete")));
   }
   return el("div", {class: "eq-carte" + (m.actif ? "" : " eteint")}, av,
-    el("div", {class: "eq-qui"}, el("b", {}, m.nom || m.identifiant, m.admin ? el("span", {class: "eq-badge"}, "admin") : null),
+    el("div", {class: "eq-qui"}, el("b", {}, m.nom || m.identifiant, m.admin ? el("span", {class: "eq-badge"}, "admin") : null,
+        m.sourd ? el("span", {class: "eq-badge", title: L("Sous-titres toujours affichés", "Subtitles always shown")}, "🦻") : null),
       el("div", {class: "det"}, `${t[0]} ${t[1]} · ${L("identifiant", "user name")} `, el("code", {}, m.identifiant),
         prepare ? L(" · profil préparé, pas encore activé", " · prepared profile, not activated yet") : !m.actif ? L(" · désactivé", " · deactivated") : ""),
       el("div", {class: "eq-puces"}, eqEtatApp(m.connexion, L("Connexion", "Login")), eqEtatApp(m.films, L("Films", "Movies")),
@@ -5758,7 +5766,7 @@ function eqListe(c) {
 function eqAssistant(geste, m) {
   const ancien = m ? m.identifiant : "";
   EQ.b = {geste, ancien, nom: m ? (m.nom || m.identifiant) : "", identifiant: m ? m.identifiant.toLowerCase() : "", identAuto: !m || geste === "activer",
-    type: m ? m.type : "adulte", mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: ""};
+    type: m ? m.type : "adulte", sourd: !!(m && m.sourd), mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: ""};
   if (geste === "activer" && /^(profil|profile|perfil|profilo)\d*$/i.test(EQ.b.nom)) { EQ.b.nom = ""; EQ.b.identifiant = ""; }   // Profil1 → un vrai prénom
   EQ.b.etapes = {creer: ["qui", "age", "mdp", "recap"], activer: ["qui", "age", "mdp", "recap"], modifier: ["qui", "age", "mdp", "recap"],
     mdp: ["mdp", "recap"], reactiver: ["mdp", "recap"]}[geste];
@@ -5800,6 +5808,14 @@ function eqAssistantRendre(c) {
   } else if (etape === "age") {
     zone.append(el("div", {class: "eq-choix"}, ...Object.entries(eqTypes()).map(([k, t]) => el("button", {type: "button", class: "eq-type" + (b.type === k ? " on" : ""),
       onclick: () => { b.type = k; eqRendre(); }}, el("span", {class: "eq-ico"}, t[0]), el("b", {}, t[1]), el("small", {}, t[2])))));
+    // Sourd ou malentendant : réglé pour ce membre seul (sous-titres toujours affichés dans Jellyfin), pas pour toute la famille
+    zone.append(el("label", {class: "eq-sourd"}, el("input", {type: "checkbox", checked: b.sourd, onchange: e => { b.sourd = e.target.checked; eqRendre(); }}),
+      el("span", {}, el("b", {}, L("🦻 Sous-titres toujours affichés", "🦻 Subtitles always shown")),
+        el("small", {}, L("Pour un membre sourd ou malentendant : ses films et épisodes s'ouvrent avec les sous-titres, même dans sa langue. Les autres membres ne sont pas concernés.",
+          "For a deaf or hard-of-hearing member: their movies and episodes open with subtitles, even in their own language. Other members are not affected.")))));
+    if (b.sourd && eqData().sous_titres_cherches === false) zone.append(el("div", {class: "det"},
+      L("Astuce : pour que des sous-titres soient cherchés pour chaque film, activer aussi le « Mode sourds et malentendants » (rubrique Sous-titres). Sans lui, seuls ceux fournis avec le film s'affichent.",
+        "Tip: for subtitles to be fetched for every movie, also turn on the « Deaf and hard-of-hearing mode » (Subtitles section). Without it, only those shipped with the movie are shown.")));
   } else if (etape === "mdp") {
     if (b.geste === "modifier") zone.append(el("label", {class: "eq-coche"}, el("input", {type: "checkbox", checked: b.changerMdp, onchange: e => { b.changerMdp = e.target.checked; eqRendre(); }}),
       L(" Changer aussi le mot de passe", " Also change the password")));
@@ -5820,6 +5836,7 @@ function eqAssistantRendre(c) {
     zone.append(el("div", {class: "eq-recap"}, b.etapes.includes("qui") ? ligne(L("Prénom", "Name"), b.nom.trim()) : null,
       ligne(L("Identifiant", "User name"), b.identifiant + (b.ancien && b.ancien.toLowerCase() !== b.identifiant ? L(` (avant : ${b.ancien})`, ` (was: ${b.ancien})`) : "")),
       b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]}`) : null,
+      b.etapes.includes("age") ? ligne(L("Sous-titres", "Subtitles"), b.sourd ? L("🦻 toujours affichés", "🦻 always shown") : L("comme d'habitude", "as usual")) : null,
       ligne(L("Mot de passe", "Password"), b.changerMdp ? (b.voir ? b.mdp : "•".repeat(Math.min(b.mdp.length, 16))) : L("inchangé", "unchanged"))),
       el("div", {class: "det"}, L("Fait dans les trois applis : connexion (Authentik), films (Jellyfin) et musique (Navidrome). Quelques secondes.",
         "Done in all three apps: login (Authentik), movies (Jellyfin) and music (Navidrome). A few seconds.")));
@@ -5831,7 +5848,7 @@ function eqAssistantRendre(c) {
     if (!dernier) { EQ.etape++; return eqRendre(); }
     EQ.mdpMontre = b.changerMdp ? b.mdp : "";
     eqDemander({action: "enregistrer", identifiant: b.identifiant, ancien: b.ancien || "", nom: (b.etapes.includes("qui") ? b.nom : b.nom || b.identifiant).trim(),
-      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : ""});
+      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : "", ...(b.etapes.includes("age") ? {sourd: b.sourd} : {})});
   };
   zone.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); suivant(); } });
   c.append(el("div", {class: "eq-nav"},
@@ -20694,12 +20711,15 @@ jellyfin_provision() {
   # Mode sourds et malentendants : sous-titres français TOUJOURS affichés (même sur un film en VF) pour les profils de
   # SOURDS_PROFILS_JELLYFIN (vide = tous). Les comptes réglés sont notés : désactiver le mode leur rend le réglage
   # par défaut de Jellyfin (un compte réglé à la main n'est jamais touché).
-  local marque_st="${BASE_DIR}/jellyfin/.sous-titres-toujours" cfg_u noms
+  # Un membre réglé un par un dans la fenêtre 👥 Équipage (case « sous-titres toujours ») n'est plus touché ici.
+  local marque_st="${BASE_DIR}/jellyfin/.sous-titres-toujours" cfg_u noms par_membre
   users=$(curl -sf -H "$A" "${JF}/Users") || users="[]"
+  par_membre=$(jq -c 'keys' "${BASE_DIR}/jellyfin/.sous-titres-equipage" 2>/dev/null) || par_membre="[]"
   if [[ "$SOURDS_MALENTENDANTS" == true ]]; then
     noms="${SOURDS_PROFILS_JELLYFIN:-$(jq -r '[.[]?.Name] | join(" ")' <<<"$users")}"
     for name in $noms; do
       uid=$(jq -r --arg n "$name" '.[]? | select(.Name==$n) | .Id' <<<"$users"); [[ -n "$uid" ]] || continue
+      jq -e --arg u "$uid" 'index($u)' <<<"$par_membre" >/dev/null && continue
       cfg_u=$(jq -c --arg u "$uid" '.[] | select(.Id==$u) | .Configuration' <<<"$users")
       [[ "$(jq -r '.SubtitleMode + "|" + (.SubtitleLanguagePreference // "")' <<<"$cfg_u")" == "Always|${L_ISO3}" ]] && continue
       curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c --arg l "$L_ISO3" '.SubtitleMode="Always" | .SubtitleLanguagePreference=$l' <<<"$cfg_u")" \
@@ -20709,6 +20729,7 @@ jellyfin_provision() {
     log "Jellyfin (sourds et malentendants) : sous-titres français toujours affichés pour : ${noms}."
   elif [[ -s "$marque_st" ]]; then
     for uid in $(sort -u "$marque_st"); do
+      jq -e --arg u "$uid" 'index($u)' <<<"$par_membre" >/dev/null && continue
       cfg_u=$(jq -c --arg u "$uid" '.[]? | select(.Id==$u) | .Configuration' <<<"$users"); [[ -n "$cfg_u" ]] || continue
       curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c '.SubtitleMode="Default" | .SubtitleLanguagePreference=""' <<<"$cfg_u")" \
         "${JF}/Users/${uid}/Configuration" >/dev/null || true
@@ -22462,6 +22483,10 @@ ADMIN_GROUP = "authentik Admins"
 IDENT = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
 TYPES = ("adulte", "ado", "enfant")
 NOTE_MAX = {"ado": 13, "enfant": 10}   # échelle de Jellyfin : FR-12 / PG-13 pour un ado, FR-10 / PG pour un enfant
+# Sous-titres toujours affichés pour un membre sourd ou malentendant (case de l'assistant) ; langue du navire ; les
+# comptes ainsi réglés sont notés dans ST_FICHIER, et le script ne leur applique plus SOURDS_PROFILS_JELLYFIN
+LANG3 = "@LANG3@"; SOURDS_GLOBAL = "@SOURDS@" == "true"
+ST_FICHIER = os.path.join(B, "jellyfin", ".sous-titres-equipage")
 
 
 class Erreur(Exception):
@@ -22614,8 +22639,9 @@ def etat_ecrire(operation=None):
             "films": None if not uj else ("inactif" if pol.get("IsDisabled") else "actif"),
             "musique": None if n is None else ("actif" if un else None),
             "actif": bool((ua and ua.get("is_active")) or (uj and not pol.get("IsDisabled"))),
+            "sourd": ((uj or {}).get("Configuration") or {}).get("SubtitleMode") == "Always",
         })
-    d = {"maj": int(time.time()), "membres": membres, "navidrome": n is not None, "erreur": erreur}
+    d = {"maj": int(time.time()), "membres": membres, "navidrome": n is not None, "erreur": erreur, "sous_titres_cherches": SOURDS_GLOBAL}
     if operation:
         d["operation"] = operation
     else:
@@ -22645,6 +22671,20 @@ def politique_jellyfin(uid, type_, actif):
     jf("POST", f"/Users/{uid}/Policy", p)
 
 
+def sous_titres_jellyfin(uid, sourd):
+    c = jf("GET", f"/Users/{uid}").get("Configuration") or {}
+    if sourd:
+        c.update(SubtitleMode="Always", SubtitleLanguagePreference=LANG3)
+    elif c.get("SubtitleMode") == "Always":
+        c.update(SubtitleMode="Default", SubtitleLanguagePreference="")
+    jf("POST", f"/Users/{uid}/Configuration", c)
+    st = lire_json(ST_FICHIER)
+    st = st if isinstance(st, dict) else {}
+    st[uid] = bool(sourd)
+    os.makedirs(os.path.dirname(ST_FICHIER), exist_ok=True)
+    with open(ST_FICHIER + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(st, f)
+    os.replace(ST_FICHIER + ".tmp", ST_FICHIER)
 def enregistrer(d):
     """Crée ou met à jour un membre dans les trois applis (renommage compris : « ancien » = identifiant actuel)."""
     ident, nom, type_, mdp, ancien = d["identifiant"], d["nom"], d["type"], d.get("mot_de_passe") or "", (d.get("ancien") or d["identifiant"]).lower()
@@ -22657,6 +22697,8 @@ def enregistrer(d):
     fait = []
     # 1. Connexion (Authentik)
     attrs = {**((ua or {}).get("attributes") or {}), "arrmada_type": type_}
+    if isinstance(d.get("sourd"), bool):
+        attrs["arrmada_sourd"] = d["sourd"]
     if ua:
         ak("PATCH", f"/core/users/{ua['pk']}/", {"username": ident, "name": nom, "is_active": True, "attributes": attrs})
         pk = ua["pk"]
@@ -22677,6 +22719,8 @@ def enregistrer(d):
     elif mdp:
         jf("POST", f"/Users/{uid}/Password", {"NewPw": mdp})
     politique_jellyfin(uid, type_, True)
+    if isinstance(d.get("sourd"), bool):
+        sous_titres_jellyfin(uid, d["sourd"])
     fait.append("films")
     # 3. Musique (Navidrome)
     if n is not None:
@@ -22733,7 +22777,8 @@ def valide(d):
     m, an = d.get("mot_de_passe"), d.get("ancien")
     return (isinstance(d.get("nom"), str) and 0 < len(d["nom"].strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", d["nom"])
             and d.get("type") in TYPES and (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip()))
-            and (an in (None, "") or (isinstance(an, str) and IDENT.fullmatch(an.lower()))))
+            and (an in (None, "") or (isinstance(an, str) and IDENT.fullmatch(an.lower())))
+            and d.get("sourd") in (None, True, False))
 
 
 LIBELLE = {"connexion": "connexion", "films": "films", "musique": "musique"}
@@ -22775,7 +22820,7 @@ def main():
 if __name__ == "__main__":
     main()
 EQUIPAGE_EOF
-  sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@PROFILS@|${JELLYFIN_PROFILES}|; s|@MEMBRES@|${FAMILLE_MEMBRES:-}|" /usr/local/sbin/arrmada-equipage
+  sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@PROFILS@|${JELLYFIN_PROFILES}|; s|@MEMBRES@|${FAMILLE_MEMBRES:-}|; s|@LANG3@|${L_ISO3}|; s|@SOURDS@|${SOURDS_MALENTENDANTS}|" /usr/local/sbin/arrmada-equipage
   chmod 750 /usr/local/sbin/arrmada-equipage
   cat > /etc/systemd/system/arrmada-equipage.path <<UNIT_EOF
 [Unit]
