@@ -629,7 +629,7 @@ The small list at the top right switches the page to English; the server's own m
 **Four views, four tabs**, each with its card on the Administration page:
 
 - **⚙️ Settings**: Modes (downloads, free works, light version, demo), Family, Movies and shows, Music, Books, Subtitles, Internet connection, Network (3.5), Remote access (3.7), VPN (4.12);
-- **🩺 Ship's health** (*Bilan* card): the last health check, with a remedy for each point and a **🔧 Repair** button when possible (5.5); apps in degraded mode and their **Install** button; the **🧰 on-demand actions** (*Back up now* 5.3, *Change VPN server* 4.12, *Run the tests*, *Export settings* 3.3); the Alerts (5.5) and Maintenance (5.2) sections; **⏻ Shut down** and **Restart** (to switch back on: a short press on the power button; the BIOS option « Restore on AC power loss » switches it back on by itself after a power cut);
+- **🩺 Ship's health** (*Bilan* card): a dashboard — a green, orange or red banner sums up the last health check, failing points come first with a remedy for each point and a **🔧 Repair** button when possible (5.5), then one tile per healthy point (disks, VPN, memory…, with a gauge for space); the ArrMada version with **🔎 Check** and **⬆️ Update** (greyed out while no version is available); apps in degraded mode and their **Install** button; the **🧰 on-demand actions** (*Back up now* 5.3, *Change VPN server* 4.12, *Run the tests*, *Export settings* 3.3); the Alerts (5.5) and Maintenance (5.2) sections; **⏻ Shut down** and **Restart** (to switch back on: a short press on the power button; the BIOS option « Restore on AC power loss » switches it back on by itself after a power cut);
 - **🗄️ Disks**: each disk's space, **⏏️ Eject** for USB disks, and the Quotas, Clean-up (4.5), More space and NAS (4.11) sections;
 - **🔁 Trackers and ratio**: Search sites, Private trackers, Sharing and ratio (4.13).
 
@@ -879,7 +879,7 @@ Table: The arrmada-maj command (root or user)
 
 #### Changing ships without leaving port: updating ArrMada
 
-ArrMada itself moves on too: new apps, fixes, revised manuals. Every morning, the server asks GitHub for the **latest published version** (never a trial pre-release). It does not install it on its own: you choose the moment. When a version comes out, the **🩺 Ship's health** card of the Settings page announces it, with a link to its release notes and an **Update to 1.2.0** button (or `arrmada-navire mettre-a-jour`, as root). The rest happens on its own, in 10 to 30 minutes:
+ArrMada itself moves on too: new apps, fixes, revised manuals. Every morning, the server asks GitHub for the **latest published version** (never a trial pre-release). It does not install it on its own: you choose the moment. When a version comes out, the **🩺 Ship's health** card of the Settings page announces it, with a link to its release notes and an **Update to 1.2.0** button (greyed out while nothing is available; **🔎 Check** asks GitHub right away instead of waiting for the morning) (or `arrmada-navire mettre-a-jour`, as root). The rest happens on its own, in 10 to 30 minutes:
 
 1. **checked download**: the version's archive and its SHA-256 fingerprint come from GitHub; if the fingerprint does not match (file damaged or tampered with on the way), nothing is installed;
 2. **copy of the current version** (the `/opt/ArrMada` folder and the settings in `/etc/arrmada`), to be able to go back without downloading anything;
