@@ -4590,6 +4590,23 @@ class H(BaseHTTPRequestHandler):
                     and any(isinstance(l, dict) and l.get("code") == c and l.get("reparation") for l in lignes)):
                 return self.send(400, {"erreur": "pas de réparation automatique pour ce code"})
             dossier, ligne = "entretien", f"reparer {c}\n"
+        elif d.get("action") == "ignorer":
+            # « 🔕 Ignorer » une ligne du bilan (liste fermée) : pour une durée en secondes, 0 = pour toujours, -1 = réactiver.
+            # arrmada-doctor-doctor (root) relit bilan-ignores.json au bilan qui suit, et refait un bilan à l'échéance.
+            c, duree = d.get("code"), d.get("duree")
+            if c not in ("ALERTES-ABSENTES",) or type(duree) is not int or not -1 <= duree <= 366 * 86400:
+                return self.send(400, {"erreur": "avertissement ou durée non permis"})
+            chemin = os.path.join(REGL, "bilan-ignores.json")
+            ig = lire(chemin, {})
+            ig = ig if isinstance(ig, dict) else {}
+            if duree == -1:
+                ig.pop(c, None)
+            else:
+                ig[c] = 0 if duree == 0 else int(time.time()) + duree
+            with open(chemin + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(ig, f)
+            os.replace(chemin + ".tmp", chemin)
+            dossier, ligne = "bilan", "bilan\n"
         else:
             nom = d.get("accepter")
             retenus = {c for f in lire(os.path.join(REGL, "maj.json"), {}).get("figees", []) for c in str(f.get("conteneurs", "")).split()}
@@ -5117,6 +5134,8 @@ input:invalid{border-color:var(--ko)}
 .hero-t{font-size:20px;font-weight:700}
 .dsq.pb{border-left:4px solid var(--warn)}.dsq.pb.panne{border-left-color:var(--ko)}
 .tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ign{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 16px 10px;padding:8px 11px;border:1px dashed var(--line);border-radius:10px;font-size:14px}
+.ign span{margin-right:4px}
 .tuile{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);min-width:0}
 .tuile.attention{border-color:var(--warn)}.tuile.panne{border-color:var(--ko)}
 .t-tete{display:flex;align-items:center;gap:6px;font-size:13.5px}.t-tete b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5878,14 +5897,22 @@ function rendreSante(b, m) {
     if (x.action === "reparer" && x.message && (x.etat === "en_cours" || Date.now() / 1000 - (x.maj || 0) < 3600))
       kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + x.message
         + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
-    for (const l of b.lignes.filter(l => l.niveau !== "ok"))
+    for (const l of b.lignes.filter(l => l.niveau !== "ok")) {
       kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {}, `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}`, l.code ? el("code", {class: "code-err"}, l.code) : null),
         el("div", {class: "det"}, l.message), l.remede ? el("div", {class: "det"}, "→ " + l.remede) : null),
         el("div", {class: "boutons"}, rubriqueDe(l) ? el("button", {class: "btn", title: L("Ouvrir la rubrique des réglages concernée", "Open the related settings section"),
           onclick: () => allerRubrique(rubriqueDe(l))}, L("⚙️ Régler", "⚙️ Settings")) : null,
         l.reparation ? el("button", {class: "btn", disabled: occ, title: L("Réparation automatique : ", "Automatic repair: ") + l.reparation,
-          onclick: () => reparer(l)}, occ && x.action === "reparer" && x.etat === "en_cours" ? L("Réparation…", "Repairing…") : L("🔧 Réparer", "🔧 Repair")) : null)));
-    const visibles = b.lignes.filter(l => l.niveau === "ok" && !DEJA_MONTRES.has(l.sujet));   // les problèmes sont juste au-dessus
+          onclick: () => reparer(l)}, occ && x.action === "reparer" && x.etat === "en_cours" ? L("Réparation…", "Repairing…") : L("🔧 Réparer", "🔧 Repair")) : null,
+        IGNORABLES.has(l.code) ? el("button", {class: "btn", "aria-expanded": String(ignorerOuvert === l.code), title: L("Ne plus signaler cet avertissement, pour un temps ou pour toujours", "Stop reporting this warning, for a while or for good"),
+          onclick: () => { ignorerOuvert = ignorerOuvert === l.code ? "" : l.code; rendreSante(data.bilan, data.miseajour); }}, L("🔕 Ignorer", "🔕 Ignore")) : null)));
+      if (ignorerOuvert === l.code) kids.push(el("div", {class: "ign"}, el("span", {}, L("Ne plus le signaler pendant :", "Stop reporting it for:")),
+        ...dureesIgnorer().map(([sec, nom]) => el("button", {class: "btn petit", onclick: () => ignorer(l.code, sec)}, nom))));
+    }
+    const visibles = b.lignes.filter(l => l.niveau === "ok" && !DEJA_MONTRES.has(l.sujet));
+    for (const l of visibles.filter(l => IGNORABLES.has(l.code)))   // avertissement ignoré : le rappeler, et pouvoir le réactiver
+      kids.push(el("div", {class: "ign"}, el("span", {}, `🔕 ${nomSujet(l.sujet)}${L(" : ", ": ")}${l.message}`),
+        el("button", {class: "btn petit", onclick: () => ignorer(l.code, -1)}, L("🔔 Signaler à nouveau", "🔔 Report again"))));   // les problèmes sont juste au-dessus
     kids.push(el("div", {class: "tuiles"}, ...visibles.map(tuile)));
   }
   if (b.redemarrage) kids.push(el("div", {class: "resume"}, b.redemarrage));
@@ -5930,7 +5957,7 @@ function rendreNavire(n) {
   const boutons = [el("button", {class: "btn", disabled: occupe, onclick: () => navire("navire-verifier", n)},
       navireDemande && navireAction === "navire-verifier" ? L("Recherche…", "Checking…") : L("🔎 Rechercher", "🔎 Check")),
     el("button", {class: "btn p", disabled: occupe || !n.disponible || !!n.dev, title: pas, onclick: () => navire("navire-maj", n)},
-      n.disponible ? L(`⬆️ Mettre à jour en ${n.derniere}`, `⬆️ Update to ${n.derniere}`) : L("⬆️ Mettre à jour", "⬆️ Update"))];
+      L("⬆️ Mettre à jour", "⬆️ Update"))];
   if (n.precedente && n.precedente !== n.installee && !n.dev) boutons.push(el("button", {class: "btn", disabled: occupe, onclick: () => navire("navire-retour", n)}, L(`↩️ Revenir à la ${n.precedente}`, `↩️ Back to ${n.precedente}`)));
   out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, L(`Version ${n.installee} `, `Version ${n.installee} `), puce), el("div", {class: "det"}, det, notes ? " · " : "", notes)),
     el("div", {class: "boutons"}, ...boutons)));
@@ -6377,6 +6404,16 @@ async function entretien(corps) {
   const r = await fetch("api/entretien", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify(corps)});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+}
+// « 🔕 Ignorer » : avertissements qu'on peut faire taire (liste fermée, revérifiée par app.py), durées proposées
+const IGNORABLES = new Set(["ALERTES-ABSENTES"]);
+let ignorerOuvert = "";
+const dureesIgnorer = () => [[1800, L("30 minutes", "30 minutes")], [86400, L("1 jour", "1 day")], [7 * 86400, L("1 semaine", "1 week")],
+  [14 * 86400, L("2 semaines", "2 weeks")], [30 * 86400, L("1 mois", "1 month")], [0, L("pour toujours", "for good")]];
+async function ignorer(code, duree) {
+  try { await entretien({action: "ignorer", code, duree}); ignorerOuvert = ""; bilanDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
+  catch (err) { alert(t("Non envoyé : ") + err.message); }
+  setTimeout(charger, 3000);
 }
 async function refaireBilan() {
   try { await entretien({bilan: true}); bilanDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
@@ -10421,6 +10458,7 @@ T = {
  'Se connecter :': 'Sign in:', ' utilisateur ': ' user ', ', mot de passe ': ', password ', '👆 clic = copié': '👆 click = copied',
  'Cliquer sur le profil pour le copier': 'Click the profile to copy it', 'Profil Jellyfin / Seerr :': 'Jellyfin / Seerr profile:',
  ', sans mot de passe': ', no password', 'chacun avec son compte personnel, allumé par les parents': 'everyone with their own account, enabled by the parents',
+ ' en ordre · ': ' in order · ', ' en ordre"': ' in order"', '· ⚠️ Alertes': '· ⚠️ Alerts',
  'VPN actif': 'VPN on', 'VPN <b>coupé</b>': 'VPN <b>down</b>', 'Disque <b>à surveiller</b>': 'Disk <b>to watch</b>', 'Disque ': 'Disk ',
  ' utilisés, ': ' used, ', ' libres': ' free', 'Mémoire : ': 'Memory: ', 'utilisée': 'used', 'santé : ': 'health: ',
  'Ciel dégagé': 'Clear sky', 'Éclaircies': 'Sunny spells', 'Couvert': 'Overcast', 'Brouillard': 'Fog', 'Bruine': 'Drizzle',
@@ -17355,7 +17393,7 @@ if [[ -r "$bj" ]] && jq -e .lignes "$bj" >/dev/null 2>&1; then
   state[@bilan]=$(jq -r '[.lignes[].niveau] | if index("panne") then "ko" elif index("attention") then "wait" else "ok" end' "$bj" 2>/dev/null || echo ok)
   (( $(date +%s) - $(jq -r '.maj // 0' "$bj") > 172800 )) && [[ "${state[@bilan]}" == ok ]] && state[@bilan]='wait'
   btxt=$(jq -r '([.lignes[] | select(.niveau == "ok")] | length) as $o | (.lignes | length) as $n
-      | "✓ \($o)/\($n) en ordre" + ([.lignes[] | select(.niveau != "ok") | (if .niveau == "panne" then " · ✗ " else " · ⚠ " end) + .sujet] | join(""))
+      | "✓ \($o)/\($n) en ordre" + ([.lignes[] | select(.niveau != "ok") | (if .niveau == "panne" then " · ❌ " else " · ⚠️ " end) + .sujet] | join(""))
       + " · " + (.maj | strflocaltime("%d/%m %H:%M"))' "$bj" 2>/dev/null | tr -d '"\\')
 else
   state[@bilan]=ok
@@ -17881,6 +17919,18 @@ LIGNES=()   # niveau|code|réparation|sujet|message|remède
 ok()   { LIGNES+=("ok|||$1|$2|"); }
 att()  { LIGNES+=("attention|${4:-}|${5:-}|$1|$2|${3:-}"); }
 ko()   { LIGNES+=("panne|${4:-}|${5:-}|$1|$2|${3:-}"); }
+# Avertissement ignoré depuis la page Réglages (« 🔕 Ignorer », bilan-ignores.json écrit par la page) : vrai si CODE est
+# ignoré, et IGNORE_JUSQU = échéance (0 = pour toujours). À l'échéance, une minuterie refait le bilan : il réapparaît.
+ignore() {
+  local j; j=$(jq -r --arg c "$1" '.[$c] // empty | numbers | floor' "$BASE/reglages/bilan-ignores.json" 2>/dev/null)
+  [[ "$j" =~ ^[0-9]{1,11}$ ]] || return 1
+  IGNORE_JUSQU=$j; (( j == 0 || j > $(date +%s) )) || return 1
+  if (( j > 0 )) && $PAGE; then
+    systemctl stop arrmada-bilan-reveil.timer 2>/dev/null; systemctl reset-failed arrmada-bilan-reveil.service 2>/dev/null
+    systemd-run --quiet --unit=arrmada-bilan-reveil --on-active=$(( j - $(date +%s) + 5 )) --timer-property=AccuracySec=10s \
+      /usr/bin/systemctl start --no-block arrmada-bilan.service >/dev/null 2>&1 || true
+  fi
+}
 [[ $EUID -eq 0 ]] || { echo "À lancer en root (sudo arrmada-doctor-doctor)."; exit 2; }
 
 # 1. Conteneurs : tous ceux du compose doivent tourner (et être en bonne santé quand ils savent le dire)
@@ -18064,7 +18114,9 @@ fi
 read -r mt ma < <(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t, a}' /proc/meminfo)
 mp=$(( 100 * (mt - ma) / mt ))
 (( mp >= 90 )) && att "Mémoire" "${mp} % utilisée" "$( [[ "$LIGHT" == true ]] && echo "arrêter un service peu utilisé, ou ajouter de la RAM" || echo "Réglages > Modes : version légère, ou ajouter de la RAM" )" MEMOIRE || ok "Mémoire" "${mp} % utilisée"
-if [[ -z "$NTFY" && ! -s "$BASE/scripts/alertes-apprise.txt" ]]; then
+if [[ -z "$NTFY" && ! -s "$BASE/scripts/alertes-apprise.txt" ]] && ignore ALERTES-ABSENTES; then
+  LIGNES+=("ok|ALERTES-ABSENTES||Alertes|aucune ; avertissement ignoré $( ((IGNORE_JUSQU)) && date -d "@$IGNORE_JUSQU" '+jusqu’au %d/%m à %H:%M' || echo 'pour toujours')|")
+elif [[ -z "$NTFY" && ! -s "$BASE/scripts/alertes-apprise.txt" ]]; then
   att "Alertes" "aucune : personne ne sera prévenu d'une panne" "Réglages > Alertes (ntfy sur le téléphone, ou e-mail, Telegram, Discord…)" ALERTES-ABSENTES
 else ok "Alertes" "configurées"; fi
 
