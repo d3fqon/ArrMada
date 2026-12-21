@@ -104,7 +104,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "INTERFACE", "type": "choix", "label": "Interface de la famille : Le Pont (unifiée) ou une carte par appli (classique)", "choix": [["unifie", "Unifiée : Le Pont, un seul endroit pour tout, à la place de l'accueil Homer (conseillé)"], ["classique", "Classique : l'accueil Homer, une carte par application (Le Pont reste disponible à part)"], ["sans", "Sans Le Pont (rien d'installé)"]], "aide": "Le Pont réunit films, séries, musique, demandes, téléchargements et agenda dans une interface moderne, par-dessus tes applis (qui ne sont ni modifiées ni remplacées). Chacun peut aussi basculer sur l'accueil classique depuis son appareil. ➕ Unifiée : tout au même endroit, demander un film en un geste, voir où en sont les téléchargements. ➕ Classique : l'accueil que la famille connaît déjà, une carte par appli ; ➖ il faut savoir quelle appli ouvrir. Pas en version légère (Authentik est nécessaire)."},
   {"cle": "INVITE", "type": "bool", "label": "Compte Invité, sans mot de passe (Le Pont)", "aide": "Un bouton « Entrer comme invité » sur la page de connexion ouvre Le Pont pour regarder, écouter et lire ce qui est déjà là : ni demande, ni réglage, ni appli, et rien n'est retenu (pas de « Reprendre »). Pour les amis de passage. Seulement à la maison : jamais sur un serveur ouvert sur Internet.", "si": [{"INTERFACE": ["unifie", "classique"]}]},
   {"cle": "THEME_CONNEXION", "type": "choix", "label": "Page de connexion : thème", "choix": [["navire", "Navire : carte au trésor (actuel)"], ["brume", "Brume : clair, doux, lanterne dorée"], ["lanterne", "Lanterne : sombre, verre fumé"], ["minuit", "Minuit : sombre, bleu nuit et violet doux"], ["braise", "Braise : sombre, charbon et orange braise"], ["foret", "Forêt : sombre, vert mousse et menthe"], ["oled", "OLED : noir profond, sans couleur"], ["epure", "Épure : sobre et neutre"], ["aurore", "Aurore : sombre, aurore boréale en mouvement, verre dépoli"], ["matrix", "Matrix : pluie de lettres vertes sur fond noir"], ["neige", "Neige : nuit d'hiver, neige qui tombe, verre givré"], ["citrouille", "Citrouille : crépuscule d'automne, feuilles qui tombent"]], "aide": "Aspect de la page où chacun saisit son nom et son mot de passe (Authentik). Le choix s'applique au prochain passage du script. Tant que tu n'as pas mis ta propre feuille de style dans Authentik, elle est remplacée par celle du thème ; Navire redonne l'aspect d'origine d'ArrMada."},
-  {"cle": "THEME_SAISONS", "type": "bool", "label": "Page de connexion : thèmes de saison", "aide": "Neige du 1er décembre au 6 janvier, citrouilles du 24 octobre au 2 novembre, puis retour au thème choisi au-dessus. Le changement se fait tout seul dans la nuit, sans relancer le script."},
+  {"cle": "THEME_SAISONS", "type": "bool", "label": "Page de connexion : thèmes de saison", "aide": "Neige du 1er décembre au 6 janvier (avec le passage du traîneau), citrouilles du 24 octobre au 2 novembre, un poisson le 1er avril, puis retour au thème choisi au-dessus. Le changement se fait tout seul dans la nuit, sans relancer le script."},
   {"cle": "PONT_TORRENT_KIND", "type": "choix", "label": "Client torrent lu par Le Pont", "choix": [["qbittorrent", "qBittorrent : installé et réglé par ArrMada (conseillé)"], ["transmission", "Transmission : très léger, installé à part"], ["deluge", "Deluge : léger, extensible, installé à part"]], "aide": "ArrMada n'installe que qBittorrent : ➕ VPN, port, ménage, partage et *Arr réglés d'office. Transmission ou Deluge : ➕ plus légers ; ➖ à installer et brancher toi-même (VPN, Radarr, Sonarr…), Le Pont ne fait qu'afficher leurs téléchargements. Indique alors aussi son adresse ci-dessous.", "expert": true},
   {"cle": "PONT_TORRENT_URL", "type": "texte", "label": "Adresse du client torrent (autre que qBittorrent)", "motif": "^(https?://[A-Za-z0-9._:-]{1,80}(/[A-Za-z0-9._/-]{0,60})?)?$", "exemple": "http://192.168.1.20:9091", "aide": "Seulement pour Transmission ou Deluge. Vide = qBittorrent d'ArrMada.", "expert": true},
   {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis. En interface unifiée, elle ramène au Pont (et n'apparaît pas sur Le Pont lui-même)."},
@@ -347,7 +347,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "INTERFACE": {"label": "Family interface: The Deck (unified) or one card per app (classic)", "aide": "The Deck (« Le Pont » in French) brings movies, shows, music, requests, downloads and the calendar together in one modern interface on top of your apps, which are neither changed nor replaced. Everyone can also switch to the classic home page from their own device. ➕ Unified: everything in one place, request a movie in one tap, see how downloads are doing. ➕ Classic: the home page the family already knows, one card per app; ➖ you need to know which app to open. Not in the light version (Authentik is required).", "choix": {"unifie": "Unified: The Deck, everything in one place, instead of the Homer home page (recommended)", "classique": "Classic: the Homer home page, one card per application (The Deck stays available separately)", "sans": "No Bridge (nothing installed)"}},
   "INVITE": {"label": "Guest account, no password (The Deck)", "aide": "An « Enter as a guest » button on the sign-in page opens The Deck to watch, listen to and read what is already there: no requests, no settings, no apps, and nothing is kept (no « Resume »). For friends passing by. At home only: never on a server open to the Internet."},
   "THEME_CONNEXION": {"label": "Sign-in page: theme", "aide": "Look of the page where everyone enters their name and password (Authentik). Applied the next time the script runs. Unless you added your own stylesheet in Authentik, it is replaced by the theme's; Ship brings back ArrMada's original look.", "choix": {"navire": "Ship: treasure map (current)", "brume": "Mist: light, soft, golden lantern", "lanterne": "Lantern: dark, smoked glass", "minuit": "Midnight: dark, night blue and soft violet", "braise": "Ember: dark, charcoal and ember orange", "foret": "Forest: dark, moss green and mint", "oled": "OLED: deep black, no color", "epure": "Clean: plain and neutral", "aurore": "Aurora: dark, moving northern lights, frosted glass", "matrix": "Matrix: green letters raining on black", "neige": "Snow: winter night, falling snow, frosted glass", "citrouille": "Pumpkin: autumn dusk, falling leaves"}},
-  "THEME_SAISONS": {"label": "Sign-in page: seasonal themes", "aide": "Snow from December 1 to January 6, pumpkins from October 24 to November 2, then back to the theme chosen above. The switch happens on its own overnight, without running the script again."},
+  "THEME_SAISONS": {"label": "Sign-in page: seasonal themes", "aide": "Snow from December 1 to January 6 (with a sleigh flying by), pumpkins from October 24 to November 2, a fish on April 1, then back to the theme chosen above. The switch happens on its own overnight, without running the script again."},
   "PONT_TORRENT_KIND": {"label": "Torrent client read by The Deck", "aide": "ArrMada only installs qBittorrent: ➕ VPN, port, clean-up, seeding and *Arr set up for you. Transmission or Deluge: ➕ lighter; ➖ to install and wire yourself (VPN, Radarr, Sonarr…), The Deck only shows their downloads. Then also give its address below.", "choix": {"qbittorrent": "qBittorrent: installed and set up by ArrMada (recommended)", "transmission": "Transmission: very light, installed separately", "deluge": "Deluge: light, extensible, installed separately"}},
   "PONT_TORRENT_URL": {"label": "Torrent client address (other than qBittorrent)", "aide": "Only for Transmission or Deluge. Empty = ArrMada's qBittorrent."},
   "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too. With the unified interface it leads to Le Pont (and is not shown on Le Pont itself)."},
@@ -1139,7 +1139,7 @@ PONT_TORRENT_URL="${PONT_TORRENT_URL:-}"
 #   neige (nuit d'hiver, animé) | citrouille (crépuscule d'automne, animé).
 #   Posé comme feuille de style de la marque d'Authentik (sa « Custom CSS »), seulement si tu n'y as pas mis la tienne.
 THEME_CONNEXION="${THEME_CONNEXION:-navire}"; [[ "$THEME_CONNEXION" =~ ^(navire|brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix|neige|citrouille)$ ]] || THEME_CONNEXION=navire
-# THEME_SAISONS : true (défaut) = neige du 1er décembre au 6 janvier, citrouilles du 24 octobre au 2 novembre, puis retour
+# THEME_SAISONS : true (défaut) = neige du 1er décembre au 6 janvier, citrouilles du 24 octobre au 2 novembre, poisson le 1er avril, puis retour
 #   au thème choisi ; une minuterie (arrmada-theme-saison, chaque nuit à 0 h 05) change la page sans relancer le script.
 THEME_SAISONS="${THEME_SAISONS:-true}"; [[ "$THEME_SAISONS" == false ]] || THEME_SAISONS=true
 PONT_ACTIF=false; [[ "$INTERFACE" != sans && "$LIGHT" != true && -f "${SCRIPT_DIR}/pont/app.py" ]] && PONT_ACTIF=true
@@ -21242,10 +21242,27 @@ INVITE_CSS_EOF
 theme_du_jour() {
   local md; md=$((10#$(date +%m%d)))   # mois et jour : 1225 = 25 décembre
   if [[ "$THEME_SAISONS" == true ]] && (( md > 1130 || md < 107 )); then echo neige
+  elif [[ "$THEME_SAISONS" == true ]] && (( md == 401 )); then echo avril
   elif [[ "$THEME_SAISONS" == true ]] && (( md > 1023 && md < 1103 )); then echo citrouille
   else echo "$THEME_CONNEXION"; fi
 }
-authentik_theme_css() {   # $1 = navire|brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix|neige|citrouille : feuille de style de la page de connexion (marque d'Authentik)
+authentik_theme_css() {   # $1 = navire|brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix|neige|citrouille|avril : feuille de style de la page de connexion (marque d'Authentik)
+  if [[ "$1" == avril ]]; then   # 1er avril (THEME_SAISONS) : le thème choisi, avec un poisson collé dans le dos de la carte
+    authentik_theme_css "$THEME_CONNEXION"; cat <<'THEME_EOF'
+/* ArrMada : poisson d'avril (1er avril, thèmes de saison) */
+.pf-c-login__main { position: relative !important; }
+.pf-c-login__main::after { content: ""; position: absolute; z-index: 5; pointer-events: none; top: 14px; right: 16px; width: 76px; height: 48px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='60' viewBox='0 0 96 60'%3E %3Cpath d='M8 30 C20 8 58 6 74 30 C58 54 20 52 8 30 Z' fill='%23fb923c' stroke='%23c2410c' stroke-width='2'/%3E %3Cpath d='M72 30 L92 14 L88 30 L92 46 Z' fill='%23fdba74' stroke='%23c2410c' stroke-width='2' stroke-linejoin='round'/%3E %3Cpath d='M34 16 C30 24 30 36 34 44 M46 15 C42 24 42 36 46 45' stroke='%23c2410c' stroke-width='1.6' fill='none'/%3E %3Ccircle cx='20' cy='27' r='4' fill='%23fff'/%3E%3Ccircle cx='19' cy='27' r='2' fill='%231f2937'/%3E %3Cpath d='M10 34 q3 3 6 1' stroke='%237c2d12' stroke-width='1.5' fill='none'/%3E %3Crect x='52' y='-2' width='14' height='26' rx='1' fill='%23fef3c7' fill-opacity='.75' transform='rotate(28 59 11)'/%3E %3C/svg%3E") no-repeat center / contain; transform: rotate(14deg); transform-origin: 70% 30%;
+  filter: drop-shadow(1px 2px 2px rgba(0,0,0,.3)); animation: arrmada-poisson-colle 4s ease-in-out infinite; }
+@keyframes arrmada-poisson-colle { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(8deg); } }
+ak-drawer::before { content: ""; position: fixed; z-index: 0; pointer-events: none; right: 0; bottom: 12vh; width: 150px; height: 50px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='50' viewBox='0 0 150 50'%3E %3Cg fill='%23fb923c' fill-opacity='.85'%3E %3Cpath d='M70 18 C64 8 46 8 40 18 C46 28 64 28 70 18 Z M38 18 L30 11 L32 18 L30 25 Z'/%3E %3Cpath d='M140 30 C134 20 116 20 110 30 C116 40 134 40 140 30 Z M108 30 L100 23 L102 30 L100 37 Z'/%3E %3Cpath d='M106 12 C101 5 88 5 84 12 C88 19 101 19 106 12 Z M82 12 L76 7 L78 12 L76 17 Z'/%3E%3C/g%3E %3Cg fill='%23fff'%3E%3Ccircle cx='65' cy='16' r='1.6'/%3E%3Ccircle cx='135' cy='28' r='1.6'/%3E%3Ccircle cx='102' cy='10.5' r='1.2'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain; transform: translate3d(200px, 0, 0); animation: arrmada-banc 38s linear infinite 2s; }
+@keyframes arrmada-banc { 0% { transform: translate3d(200px, 0, 0); } 15% { transform: translate3d(calc(-50vw + 75px), -12px, 0); }
+  30% { transform: translate3d(calc(-100vw - 60px), 6px, 0); } 100% { transform: translate3d(calc(-100vw - 60px), 6px, 0); } }
+@media (prefers-reduced-motion: reduce) { .pf-c-login__main::after, ak-drawer::before { animation: none; } }
+THEME_EOF
+    return 0
+  fi
   case "$1" in
     brume) cat <<'THEME_EOF'
 /* ArrMada-theme:brume : clair, brume marine et lanterne */
@@ -21545,6 +21562,15 @@ label, .pf-c-form__label-text { color: #d6e2fa !important; font-weight: 600; }
 .pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { filter: brightness(1.06); }
 .pf-c-button.pf-m-secondary { border-radius: 14px !important; background: rgba(255,255,255,.06) !important; }
 .pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #a9bad9 !important; }
+/* Le traîneau du Père Noël passe de temps en temps au-dessus de la carte */
+ak-drawer::before { content: ""; position: fixed; z-index: 0; pointer-events: none; left: 0; top: 6px; width: 200px; height: 51px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='66' viewBox='0 0 260 66'%3E %3Cg fill='%23e6eeff' stroke='%23e6eeff' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M72 48 C110 46 140 41 230 40' stroke-width='1' fill='none' stroke-opacity='.8'/%3E %3Cpath d='M38 36 C70 30 110 34 140 37' stroke-width='.9' fill='none' stroke-opacity='.7'/%3E %3Ccircle cx='19' cy='36' r='10'/%3E %3Cpath d='M8 58 L12 40 H52 L58 47 H72 L69 58 Z'/%3E %3Cpath d='M2 62 H70 Q80 62 82 54' stroke-width='2.4' fill='none'/%3E %3Cpath d='M24 58 v4 M56 58 v4' stroke-width='2'/%3E %3Cellipse cx='34' cy='36' rx='9' ry='10'/%3E %3Ccircle cx='35' cy='24' r='5'/%3E %3Cpath d='M30 22 L40 21 L44 13 Z'/%3E%3Ccircle cx='45' cy='13' r='2'/%3E %3Cellipse cx='108' cy='40' rx='15' ry='6.5'/%3E %3Cpath d='M118 37 L126 25 L131 27 L123 41 Z'/%3E %3Cellipse cx='132' cy='25' rx='6.5' ry='3.6' transform='rotate(12 132 25)'/%3E %3Cpath d='M93 37 l-5 -4' stroke-width='2.4'/%3E %3Cpath d='M126 23 l-3 -10 M124.5 18 l-5 -2 M129 22 l2 -10 M130 17 l5 -2' stroke-width='1.8' fill='none'/%3E %3Cpath d='M117 43 l7 4 l4 -3 M114 44 l6 8 M99 43 l-8 3 l-4 -2 M102 44 l-6 8' stroke-width='2.6' fill='none'/%3E%3Cellipse cx='158' cy='40' rx='15' ry='6.5'/%3E %3Cpath d='M168 37 L176 25 L181 27 L173 41 Z'/%3E %3Cellipse cx='182' cy='25' rx='6.5' ry='3.6' transform='rotate(12 182 25)'/%3E %3Cpath d='M143 37 l-5 -4' stroke-width='2.4'/%3E %3Cpath d='M176 23 l-3 -10 M174.5 18 l-5 -2 M179 22 l2 -10 M180 17 l5 -2' stroke-width='1.8' fill='none'/%3E %3Cpath d='M167 43 l7 4 l4 -3 M164 44 l6 8 M149 43 l-8 3 l-4 -2 M152 44 l-6 8' stroke-width='2.6' fill='none'/%3E%3Cellipse cx='208' cy='40' rx='15' ry='6.5'/%3E %3Cpath d='M218 37 L226 25 L231 27 L223 41 Z'/%3E %3Cellipse cx='232' cy='25' rx='6.5' ry='3.6' transform='rotate(12 232 25)'/%3E %3Cpath d='M193 37 l-5 -4' stroke-width='2.4'/%3E %3Cpath d='M226 23 l-3 -10 M224.5 18 l-5 -2 M229 22 l2 -10 M230 17 l5 -2' stroke-width='1.8' fill='none'/%3E %3Cpath d='M217 43 l7 4 l4 -3 M214 44 l6 8 M199 43 l-8 3 l-4 -2 M202 44 l-6 8' stroke-width='2.6' fill='none'/%3E%3Ccircle cx='239' cy='27' r='2.4' fill='%23f87171' stroke='none'/%3E %3C/g%3E%3C/svg%3E") no-repeat center / contain; filter: drop-shadow(0 0 6px rgba(191,219,254,.55));
+  transform: translate3d(-300px, 0, 0); animation: arrmada-traineau 45s linear infinite 3s; }
+@keyframes arrmada-traineau { 0% { transform: translate3d(-240px, 14px, 0) rotate(-3deg); }
+  12% { transform: translate3d(calc(50vw - 100px), 0, 0) rotate(-1deg); }
+  24% { transform: translate3d(calc(100vw + 40px), -40px, 0) rotate(-5deg); } 100% { transform: translate3d(calc(100vw + 40px), -40px, 0); } }
+@media (max-width: 600px) { ak-drawer::before { width: 150px; height: 38px; top: 2px; } }
+@media (prefers-reduced-motion: reduce) { ak-drawer::before { animation: none; } }
 THEME_EOF
     ;;
     citrouille) cat <<'THEME_EOF'
@@ -21871,7 +21897,7 @@ theme_saison_installer() {
     rm -rf /etc/arrmada/theme-connexion; systemctl daemon-reload; return 0
   fi
   install -d -m 755 "$D"
-  for t in "$THEME_CONNEXION" neige citrouille; do   # contenu identique à celui posé par le script : pas de changement inutile
+  for t in "$THEME_CONNEXION" neige citrouille avril; do   # contenu identique à celui posé par le script : pas de changement inutile
     printf '%s' "$(authentik_theme_css "$t")$(authentik_css_invite)" > "$D/${t}.css.tmp" && mv -f "$D/${t}.css.tmp" "$D/${t}.css" \
       || { warn "Thèmes de saison : feuille « ${t} » non écrite (disque plein ?)."; return 0; }
   done
@@ -21880,12 +21906,12 @@ theme_saison_installer() {
 #!/usr/bin/env bash
 # arrmada-theme-saison — généré par @SCRIPT_NAME@ (arrmada-theme-saison.timer, chaque jour à 0 h 05 et 12 h 05).
 # Pose sur la page de connexion le thème du jour : neige du 1er décembre au 6 janvier, citrouilles du 24 octobre au
-# 2 novembre, sinon le thème choisi (Réglages > Famille). Ne touche jamais une feuille de style écrite à la main.
+# 2 novembre, poisson d'avril le 1er avril, sinon le thème choisi (Réglages > Famille). Ne touche jamais une feuille de style écrite à la main.
 set -uo pipefail
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 D=/etc/arrmada/theme-connexion ENVF="@ENV@" AK=http://127.0.0.1:9100/api/v3
 md=$((10#$(date +%m%d))); t=$(head -c 40 "$D/choisi" 2>/dev/null | tr -cd 'a-z'); t=${t:-navire}
-if (( md > 1130 || md < 107 )); then t=neige; elif (( md > 1023 && md < 1103 )); then t=citrouille; fi
+if (( md > 1130 || md < 107 )); then t=neige; elif (( md == 401 )); then t=avril; elif (( md > 1023 && md < 1103 )); then t=citrouille; fi
 [[ -s "$D/${t}.css" ]] || { echo "Feuille du thème « ${t} » absente : relancer le script."; exit 1; }
 tok=$(awk -F= '$1=="AUTHENTIK_BOOTSTRAP_TOKEN"{sub(/^[^=]*=/, ""); print; exit}' "$ENVF" 2>/dev/null)
 [[ -n "$tok" ]] || { echo "Jeton d'Authentik introuvable : rien à faire."; exit 0; }
@@ -21904,7 +21930,7 @@ THEMESAISON
   chmod 750 /usr/local/sbin/arrmada-theme-saison
   cat > /etc/systemd/system/arrmada-theme-saison.service <<'EOF'
 [Unit]
-Description=Thème de saison de la page de connexion (neige, citrouilles)
+Description=Thème de saison de la page de connexion (neige, citrouilles, poisson d'avril)
 After=network-online.target
 [Service]
 Type=oneshot
