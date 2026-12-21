@@ -34,7 +34,7 @@ for o in opts:
         erreurs.append(f"schéma : {o['cle']} sans traduction anglaise")
 
 compose = heredoc(r"docker-compose\.yml\" <<'COMPOSE'$", "COMPOSE")
-env = heredoc(r'^cat > "\$ENV_FILE" <<EOF$', "EOF")
+env = heredoc(r'^cat > "(\$ENV_FILE|\$\{ENV_FILE\}\.tmp)" <<EOF$', "EOF")
 dans_env = set(re.findall(r"^([A-Za-z_][A-Za-z0-9_]*)=", env, re.M))
 par_sed = set(re.findall(r"s\|\\\$\{([A-Za-z_][A-Za-z0-9_]*)\}\|", src))
 for v in sorted(set(re.findall(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", compose)) - dans_env - par_sed):

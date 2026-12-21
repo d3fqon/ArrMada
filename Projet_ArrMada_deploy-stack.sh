@@ -2135,8 +2135,12 @@ abordage_telecharger() {   # $1 = langue à télécharger en premier
   install -d -m 755 -o nobody -g nogroup "$d" 2>/dev/null || return 0
   # yt-dlp à jour (YouTube change souvent : celui de Debian prend vite du retard), rafraîchi au bout d'un mois
   if [[ ! -s "${d}/yt-dlp" ]] || [[ -n "$(find "${d}/yt-dlp" -mtime +30 2>/dev/null)" ]]; then
-    curl -fsSL --max-time 120 -o "${d}/yt-dlp.tmp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
+    # vérifié contre la liste d'empreintes de la même version (fichier tronqué ou abîmé en route : jamais lancé)
+    curl -fsSL --retry 2 --max-time 120 -o "${d}/yt-dlp.tmp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
+      && curl -fsSL --retry 2 --max-time 30 -o "${d}/yt-dlp.sums" https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS \
+      && [[ "$(awk '$2 == "yt-dlp" {print $1; exit}' "${d}/yt-dlp.sums")" == "$(sha256sum "${d}/yt-dlp.tmp" | cut -d' ' -f1)" ]] \
       && mv -f "${d}/yt-dlp.tmp" "${d}/yt-dlp" || rm -f "${d}/yt-dlp.tmp"
+    rm -f "${d}/yt-dlp.sums"
   fi
   [[ -s "${d}/yt-dlp" ]] || return 0
   for l in "$1" fr en de es it pt-BR; do
@@ -2144,7 +2148,7 @@ abordage_telecharger() {   # $1 = langue à télécharger en premier
     deja=false; for x in m4a webm opus mp3; do [[ -s "${d}/${l}.${x}" ]] && deja=true; done
     [[ "$deja" == true ]] && continue
     # sans les droits de root : yt-dlp n'écrit que dans ce dossier
-    timeout 300 setpriv --reuid=nobody --regid=nogroup --clear-groups -- env HOME="$d" python3 "${d}/yt-dlp" -q --no-warnings \
+    timeout 300 setpriv --reuid=nobody --regid=nogroup --clear-groups -- env HOME="$d" python3 -I "${d}/yt-dlp" -q --no-warnings \
       --no-playlist --no-cache-dir -f 'bestaudio[ext=m4a]/bestaudio' --max-filesize 25M -o "${d}/${l}.%(ext)s" \
       "https://www.youtube.com/watch?v=${ABORDAGE_YT[$l]}" >/dev/null 2>&1 || true
   done
@@ -3523,7 +3527,7 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$
   done < <(lsblk -J -p -o NAME,FSTYPE,HOTPLUG,MOUNTPOINT 2>/dev/null | jq -r '.. | objects | select(.fstype != null and (.hotplug == true or .hotplug == "1")) | [.name, .fstype, (.mountpoint // "")] | @tsv')
   [[ -f /var/backups/arrmada/depot/config ]] && depots=$(jq -c '. + [{chemin: "/var/backups/arrmada/depot", disque: "disque du serveur"}]' <<<"$depots")
   if [[ "$depots" != "[]" ]] && ! command -v restic >/dev/null 2>&1; then
-    log "Assistant : sauvegarde ArrMada trouvée, installation de restic pour pouvoir la reprendre…"; apt-get install -y -qq restic >/dev/null 2>&1 || true
+    log "Assistant : sauvegarde ArrMada trouvée, installation de restic pour pouvoir la reprendre…"; apt-get install -y -qq restic >/dev/null 2>&1 || warn "Assistant : restic non installé (réseau ?) — la sauvegarde trouvée ne pourra pas être reprise d'ici."
   fi
   command -v restic >/dev/null 2>&1 || depots="[]"
   jq -n --argjson d "$depots" --arg s "$SCRIPT_DIR" --argjson neuf "$([[ -f "${BASE_DIR}/.env.generated" ]] && echo false || echo true)" \
@@ -6754,7 +6758,7 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
         _ts_ssh=${SSH_CONNECTION:-}
         if [[ "${_ts_ssh%% *}" =~ ^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\. || "${_ts_ssh%% *}" == fd7a:115c:a1e0:* ]]; then
           warn "Tailscale : passage sur la clé permanente remis à plus tard (script lancé via Tailscale, la connexion serait coupée) — relancer depuis la maison ou la page Réglages."
-          tailscale set "${_ts_opts[@]}" || true
+          tailscale set "${_ts_opts[@]}" || warn "Tailscale : options (passerelle, routes) non appliquées — voir tailscale status, puis relancer."
         elif tailscale up --force-reauth --auth-key="$_ts_cle" "${_ts_tags[@]}" "${_ts_opts[@]}" --timeout=60s; then
           log "Tailscale : serveur passé sur la clé permanente (${TS_TAG}) : plus d'expiration à surveiller."
         else
@@ -6806,7 +6810,10 @@ fi
 ANCIEN_NOM=$(awk -F= '$1=="NODE_NAME"{print $2; exit}' "$ENV_FILE" 2>/dev/null) || ANCIEN_NOM=""
 [[ "$ANCIEN_NOM" == "$NODE_NAME" ]] && ANCIEN_NOM=""
 [[ -n "$ANCIEN_NOM" ]] && log "Changement de pavillon : ${ANCIEN_NOM} devient ${NODE_NAME} (adresses *.${SSO_DOMAIN}, ${NODE_NAME}.local) : tout est mis à jour."
-cat > "$ENV_FILE" <<EOF
+# Écrit à côté puis mis en place d'un coup (mv) : disque plein ou coupure = l'ancien fichier reste entier, jamais un
+# fichier tronqué ni lisible par tous (créé en 600 avant d'y écrire les mots de passe).
+( umask 077; : > "${ENV_FILE}.tmp" )
+cat > "${ENV_FILE}.tmp" <<EOF
 NODE_NAME=${NODE_NAME}
 TZ=${HOTE_TZ}
 PUID=${TARGET_UID}
@@ -6881,8 +6888,10 @@ ND_AGENTS=${ND_AGENTS}
 WHISPER_MODELE=${WHISPER_MODELE}
 WHISPER_CPUS=${WHISPER_CPUS}
 EOF
-chmod 600 "$ENV_FILE"
-chown "${TARGET_USER}:${TARGET_USER}" "$ENV_FILE"
+chmod 600 "${ENV_FILE}.tmp"
+chown "${TARGET_USER}:${TARGET_USER}" "${ENV_FILE}.tmp"
+grep -q '^WHISPER_CPUS=' "${ENV_FILE}.tmp" || die "Fichier des secrets (${ENV_FILE}.tmp) incomplet : disque plein ?"
+mv -f "${ENV_FILE}.tmp" "$ENV_FILE"
 
 ###############################################################################
 # 3b. STOCKAGE : DOSSIERS DU NAS (LECTURE SEULE) ET DOSSIER RÉSEAU « LIVRES »
@@ -12561,7 +12570,7 @@ for ref in "${A_INSTALLER[@]}"; do
     done < <(podman container inspect "$c" --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}' 2>/dev/null)
   done
 done
-ls -1dt "$DIR"/sauvegardes/*/ 2>/dev/null | tail -n +4 | xargs -r rm -rf   # on garde les 3 dernières
+ls -1dt "${DIR:?}"/sauvegardes/*/ 2>/dev/null | tail -n +4 | xargs -r rm -rf   # on garde les 3 dernières
 systemctl --user start podman-compose-stack.service
 
 # 4. Contrôle : chaque appli mise à jour doit tourner (et être « en bonne santé » si elle sait le dire) après 90 s
@@ -12764,7 +12773,9 @@ verifier() {
 # Remet la version d'avant (fichiers du dossier, puis /etc/arrmada) depuis la copie faite avant la mise à jour
 remettre() {
   [[ -f "$V/precedente/$NOM" ]] || return 1
-  rm -rf "${DIR}.ratee"; mv "$DIR" "${DIR}.ratee" && cp -a "$V/precedente" "$DIR" || { [[ -d "$DIR" ]] || mv "${DIR}.ratee" "$DIR"; return 1; }
+  rm -rf "${DIR:?}.ratee"; mv "$DIR" "${DIR}.ratee" || return 1
+  # copie interrompue (disque plein) : la copie partielle est retirée et la version ratée remise, jamais un mélange
+  cp -a "$V/precedente" "$DIR" || { rm -rf "${DIR:?}"; mv "${DIR}.ratee" "$DIR"; return 1; }
   rm -f "$DIR/.etc-arrmada.tar.gz"; rm -rf "${DIR}.ratee"
   [[ -s "$V/precedente/.etc-arrmada.tar.gz" ]] && tar xzf "$V/precedente/.etc-arrmada.tar.gz" -C /
   return 0
@@ -12794,7 +12805,11 @@ mettre_a_jour() {
   # Copie de la version en place (dossier + /etc/arrmada) : de quoi revenir en arrière sans rien télécharger
   etat '. + {message: "Copie de la version en place…"}'
   rm -rf "$V/precedente.tmp" && cp -a "$DIR" "$V/precedente.tmp" && tar czf "$V/precedente.tmp/.etc-arrmada.tar.gz" -C / etc/arrmada \
-    && rm -rf "$V/precedente" && mv "$V/precedente.tmp" "$V/precedente" || echec "copie de la version en place impossible (place sur le disque ?) : rien n'a changé."
+    || echec "copie de la version en place impossible (place sur le disque ?) : rien n'a changé."
+  # l'ancienne copie n'est effacée qu'une fois la nouvelle en place : jamais sans version de secours
+  rm -rf "$V/precedente.old"; { [[ ! -e "$V/precedente" ]] || mv "$V/precedente" "$V/precedente.old"; } && mv "$V/precedente.tmp" "$V/precedente" \
+    || { [[ -e "$V/precedente" ]] || mv "$V/precedente.old" "$V/precedente" 2>/dev/null; echec "copie de la version en place impossible à ranger : rien n'a changé."; }
+  rm -rf "$V/precedente.old"
   chmod 700 "$V/precedente"
   # Sauvegarde complète (réglages et bases des applis), si elle est en service
   if systemctl is-enabled -q arrmada-sauvegarde.timer 2>/dev/null; then
@@ -13046,8 +13061,10 @@ case "${1:-show}" in
     # Mot de passe effacé et ancien gardé de côté : le script en invente un et le pose partout à la place de l'ancien
     a=$(valeur AUTHENTIK_BOOTSTRAP_PASSWORD)
     cp -p "$ENV" "${ENV}.before-password"
-    sed -i -e 's/^AUTHENTIK_BOOTSTRAP_PASSWORD=.*/AUTHENTIK_BOOTSTRAP_PASSWORD=/' "$ENV"
-    sed -i '/^ADMIN_PASSWORD_PREVIOUS=/d' "$ENV"; echo "ADMIN_PASSWORD_PREVIOUS=${a}" >> "$ENV"
+    # écrit à côté puis mis en place d'un coup : une coupure ne laisse jamais un fichier sans l'un ni l'autre mot de passe
+    ( umask 077; { sed -e 's/^AUTHENTIK_BOOTSTRAP_PASSWORD=.*/AUTHENTIK_BOOTSTRAP_PASSWORD=/' -e '/^ADMIN_PASSWORD_PREVIOUS=/d' "$ENV"
+      echo "ADMIN_PASSWORD_PREVIOUS=${a}"; } > "${ENV}.tmp" ) && chown --reference="$ENV" "${ENV}.tmp" && mv -f "${ENV}.tmp" "$ENV" \
+      || { rm -f "${ENV}.tmp"; echo "Could not write ${ENV} (disk full?): nothing changed." >&2; exit 1; }
     relancer "" ;;
   link) lien "${2:-}" ;;
   mail-test) essai_mail ;;
@@ -13192,7 +13209,7 @@ paquets=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-200)
 reports=$(jq -r 'if .etat == "reporte" then .reports else 0 end' "$ETAT" 2>/dev/null || echo 0)
 report() {
   reports=$((reports + 1))
-  jq -n --arg r "$1" --argjson n "$reports" --arg p "$paquets" '{etat:"reporte", raison:$r, reports:$n, paquets:$p, maj:(now|floor)}' > "$ETAT"
+  jq -n --arg r "$1" --argjson n "$reports" --arg p "$paquets" '{etat:"reporte", raison:$r, reports:$n, paquets:$p, maj:(now|floor)}' > "${ETAT}.tmp" && mv -f "${ETAT}.tmp" "$ETAT"
   logger -t arrmada-redemarrage "redémarrage reporté à la nuit prochaine (${reports}) : $1"; exit 0
 }
 uenv() { runuser -u "$U" -- env -C / "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
@@ -13209,7 +13226,7 @@ if (( reports < 7 )); then
     | jq '[.[] | select(.NowPlayingItem and (.PlayState.IsPaused | not))] | length' 2>/dev/null || echo 0)
   (( ${n:-0} > 0 )) && report "lecture en cours dans Jellyfin"
 fi
-jq -n --arg p "$paquets" '{etat:"fait", paquets:$p, date:(now|floor), reports:0}' > "$ETAT"
+jq -n --arg p "$paquets" '{etat:"fait", paquets:$p, date:(now|floor), reports:0}' > "${ETAT}.tmp" && mv -f "${ETAT}.tmp" "$ETAT"
 logger -t arrmada-redemarrage "redémarrage de nuit pour un correctif du système : ${paquets}"
 systemctl reboot
 REBOOTNUIT
@@ -13925,17 +13942,17 @@ if [[ -z "\${JELLYFIN_API_KEY:-}" ]]; then
   exit 0
 fi
 
-radarr_movies=\$(curl -sf -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie") || { log "Radarr injoignable, on réessaiera au prochain passage du timer."; exit 0; }
+radarr_movies=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie") || { log "Radarr injoignable, on réessaiera au prochain passage du timer."; exit 0; }
 films_total=\$(jq '[.[].sizeOnDisk // 0] | add // 0' <<<"\$radarr_movies"); films_libere=0
 
 # Tag "classique" = protection totale (Matrix/Jurassic Park/Terminator taggés
 # au provisioning, Marvel et le reste à tagger à la main dans Radarr).
-classic_tag_id=\$(curl -sf -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/tag" 2>/dev/null \\
+classic_tag_id=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/tag" 2>/dev/null \\
   | jq -r '.[] | select(.label=="classique") | .id' 2>/dev/null) || classic_tag_id=""
 # Films ajoutés par les listes automatiques (blockbusters) : jamais auto-protégés par la note (presque tous ont une
 # bonne note : le disque se remplirait de films protégés que personne ne regarde). Le tag "classique" posé à la main
 # les protège quand même.
-auto_tag_id=\$(curl -sf -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/tag" 2>/dev/null \\
+auto_tag_id=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/tag" 2>/dev/null \\
   | jq -r '.[] | select(.label=="${BLOCKBUSTERS_TAG}") | .id' 2>/dev/null) || auto_tag_id=""
 is_protected() {
   [[ -z "\$classic_tag_id" ]] && return 1
@@ -13961,22 +13978,22 @@ if [[ -n "\$classic_tag_id" ]]; then
     [[ "\$is_classic" == "1" ]] || continue
     mid=\$(jq -r '.id' <<<"\$m"); mtitle=\$(jq -r '.title' <<<"\$m")
     jq --argjson t "\$classic_tag_id" '.tags += [\$t]' <<<"\$m" | \\
-      curl -sf -X PUT -H "X-Api-Key: \${RADARR_API_KEY}" -H "Content-Type: application/json" \\
+      curl -sf -m 120 -X PUT -H "X-Api-Key: \${RADARR_API_KEY}" -H "Content-Type: application/json" \\
         -d @- "\${RADARR_URL}/movie/\${mid}" >/dev/null \\
       && log "Auto-tagué 'classique' : \${mtitle} (note \${rating}, \${votes} votes)" \\
       || true
   done
   # Recharge la liste : les tags viennent de changer pour certains films
-  radarr_movies=\$(curl -sf -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie") || true
+  radarr_movies=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie") || true
 fi
 
 # --- Jellyfin : nombre de lectures cumulé (tous profils) par film, du moins vu au plus vu ---
 jf_table() {
   local users uid tmp
-  users=\$(curl -sf -H "Authorization: MediaBrowser Token=\"\${JELLYFIN_API_KEY}\"" "\${JELLYFIN_URL}/Users" | jq -r '.[].Id') || return 1
+  users=\$(curl -sf -m 120 -H "Authorization: MediaBrowser Token=\"\${JELLYFIN_API_KEY}\"" "\${JELLYFIN_URL}/Users" | jq -r '.[].Id') || return 1
   tmp=\$(mktemp)
   for uid in \$users; do
-    curl -sf -H "Authorization: MediaBrowser Token=\"\${JELLYFIN_API_KEY}\"" -G "\${JELLYFIN_URL}/Items" --data-urlencode "userId=\${uid}" --data-urlencode "IncludeItemTypes=Movie" --data-urlencode "Recursive=true" --data-urlencode "Fields=ProviderIds" \\
+    curl -sf -m 120 -H "Authorization: MediaBrowser Token=\"\${JELLYFIN_API_KEY}\"" -G "\${JELLYFIN_URL}/Items" --data-urlencode "userId=\${uid}" --data-urlencode "IncludeItemTypes=Movie" --data-urlencode "Recursive=true" --data-urlencode "Fields=ProviderIds" \\
       | jq -c '[.Items[]? | select(.ProviderIds.Tmdb != null) | {tmdb: (.ProviderIds.Tmdb|tonumber), name: .Name, plays: (.UserData.PlayCount // 0)}]' >> "\$tmp" || true
   done
   jq -s 'add // [] | group_by(.tmdb) | map({tmdb: .[0].tmdb, name: .[0].name, plays: (map(.plays)|add)}) | sort_by(.plays)' "\$tmp"
@@ -14026,7 +14043,7 @@ remove_movie() {
     if [[ -n "\$th" ]] && ! podman unshare --rootless-netns curl -sf -m 30 -o /dev/null --data "hashes=\${th}&deleteFiles=true" "http://\${qb_ip}:8080/api/v2/torrents/delete"; then
       log "Gardé (\${2}) : \${mtitle} — qBittorrent a refusé de retirer son torrent."; return 0
     fi
-    curl -sf -X DELETE -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie/\${mid}?deleteFiles=true&addImportExclusion=true" >/dev/null \\
+    curl -sf -m 120 -X DELETE -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie/\${mid}?deleteFiles=true&addImportExclusion=true" >/dev/null \\
       && log "Supprimé (\${2}) : \${mtitle}\$( [[ -n "\$th" ]] && echo ", avec son torrent")" || log "Échec suppression : \${mtitle}"
   fi
   # Place gagnée, comptée aussi en mode essai (l'occupation simulée en tient compte, voir occupation)
