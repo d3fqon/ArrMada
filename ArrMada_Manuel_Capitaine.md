@@ -299,7 +299,7 @@ Tableau : Les questions de l'assistant
 |---|---|
 | 🧭 Cap | Œuvres libres de droit (cochées d'office) et, en option, téléchargements d'œuvres protégées : avertissement, VPN à prendre soi-même, responsabilité à confirmer d'une case |
 | 🔒 VPN | Avec les téléchargements seulement : fournisseur, identifiant et mot de passe **OpenVPN** (pour PIA : `p1234567`, pas l'e-mail) |
-| 🏠 Équipage | Profil partagé et comptes personnels (4.8), mode sourds et malentendants, météo, logo, sujet ntfy des alertes (5.5) |
+| 🏠 Équipage | Profil partagé et comptes personnels (4.8), mode sourds et malentendants (au moins un compte à cocher : qui voit les sous-titres), météo, logo, sujet ntfy des alertes (5.5) |
 | 🎬 Cargaison | Version complète ou légère, mode démo, téléchargements automatiques, Tailscale (3.7) |
 | 📍 Adresse du navire | Prêtée par la box, ou **fixe** (conseillé, 3.5) : l'assistant en propose une |
 
@@ -594,7 +594,7 @@ Tableau : Comptes préparés par le script
 
 - **➕ Nouveau membre**, ou **Activer** un profil préparé : prénom (l'identifiant se propose tout seul, `helene-dupre`), adulte, ado ou enfant, puis un mot de passe. L'assistant en invente un facile à dicter (`Ancre-Mouette-42`) si on n'a pas d'idée. À la fin, il affiche l'identifiant et le mot de passe, avec **Copier** : c'est le moment de les noter, ils ne seront plus montrés.
 - **Un seul identifiant et un seul mot de passe partout** : la page de connexion (Authentik), les films (Jellyfin) et la musique (Navidrome).
-- **🦻 Sous-titres toujours affichés**, une case à l'étape de l'âge : pour un membre sourd ou malentendant, ses films s'ouvrent sous-titrés ; le reste de la famille n'est pas concerné. Avec le *mode sourds et malentendants* (rubrique Sous-titres), un sous-titre est en plus cherché pour chaque film.
+- **🦻 Sous-titres toujours affichés**, une case à l'étape de l'âge : pour un membre sourd ou malentendant, ses films s'ouvrent sous-titrés ; le reste de la famille n'est pas concerné. Avec le *mode sourds et malentendants* (rubrique Sous-titres), un sous-titre est en plus cherché pour chaque film ; s'il est coupé, l'assistant propose de l'activer à la fin (puis **Appliquer**).
 - **L'âge fait le reste** : un ado voit les films jusqu'à « -13 ans », un enfant jusqu'à « -10 ans », et rien de ce qui n'a pas de classification. Côté films, un enfant n'a pas de mot de passe : il clique sur sa carte, comme un grand.
 - **Modifier** (prénom, identifiant, âge) et **Mot de passe** pour les membres actifs. **Désactiver** bloque le compte sans rien effacer (ses « Reprendre la lecture » l'attendent) ; **Réactiver** le rouvre avec un nouveau mot de passe ; **Supprimer**, seulement après l'avoir désactivé, efface pour de bon les trois comptes.
 

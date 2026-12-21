@@ -303,7 +303,7 @@ Table: The wizard's questions
 |---|---|
 | 🧭 Course | Free works (ticked by default) and, optionally, downloads of protected works: warning, VPN to get yourself, responsibility to confirm with a tick box |
 | 🔒 VPN | With downloads only: provider, **OpenVPN** username and password (for PIA: `p1234567`, not the e-mail) |
-| 🏠 Crew | Shared profile and personal accounts (4.8), deaf and hard-of-hearing mode, weather, logo, ntfy alert topic (5.5) |
+| 🏠 Crew | Shared profile and personal accounts (4.8), deaf and hard-of-hearing mode (at least one account to tick: who sees subtitles), weather, logo, ntfy alert topic (5.5) |
 | 🎬 Cargo | Full or light version, demo mode, automatic downloads, Tailscale (3.7) |
 | 📍 Ship's address | Lent by the router, or **fixed** (recommended, 3.5): the wizard suggests one |
 
@@ -598,7 +598,7 @@ Table: Accounts prepared by the script
 
 - **➕ New member**, or **Activate** a prepared profile: first name (the user name suggests itself, `helen-smith`), adult, teen or child, then a password. The assistant makes up an easy-to-dictate one (`Anchor-Seagull-42`) if you're short of ideas. At the end it shows the user name and password, with **Copy**: now is the time to write them down, they won't be shown again.
 - **One user name and one password everywhere**: the sign-in page (Authentik), movies (Jellyfin) and music (Navidrome).
-- **🦻 Subtitles always shown**, a box at the age step: for a deaf or hard-of-hearing member, their movies open with subtitles; the rest of the family is not affected. With the *deaf and hard-of-hearing mode* (Subtitles section), a subtitle is also fetched for every movie.
+- **🦻 Subtitles always shown**, a box at the age step: for a deaf or hard-of-hearing member, their movies open with subtitles; the rest of the family is not affected. With the *deaf and hard-of-hearing mode* (Subtitles section), a subtitle is also fetched for every movie; if it is off, the assistant offers to turn it on at the end (then **Apply**).
 - **Age does the rest**: a teen sees movies rated up to « 13 », a child up to « 10 », and nothing without a rating. On the movie side, a child has no password: they click their card, like the grown-ups.
 - **Edit** (first name, user name, age) and **Password** for active members. **Deactivate** blocks the account without deleting anything (their « Continue watching » waits for them); **Reactivate** reopens it with a new password; **Delete**, only once deactivated, removes all three accounts for good.
 

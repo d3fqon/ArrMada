@@ -2940,7 +2940,7 @@ const UI_EN = {
   "⭐ conseillé": "⭐ recommended",
   "L'intérêt :": "Why:", "L'impact :": "Trade-off:", "Désactivé :": "Switched off:",
   "Les comptes à préparer": "Accounts to prepare",
-  "Qui voit les sous-titres": "Who sees subtitles",
+  "Qui voit les sous-titres": "Who sees subtitles", "Aucun compte pour l'instant : en ajouter un ci-dessus.": "No account yet: add one above.", "Cochez au moins un compte : celui de la personne sourde ou malentendante.": "Tick at least one account: the deaf or hard-of-hearing person's.",
   "Films à succès ajoutés tout seuls": "Hit movies added on their own",
   "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Picked among the movies currently showing, from viewers' ratings and number of reviews on TMDb (The Movie Database, themoviedb.org), once out on video.",
   "Films à succès": "Hit movies",
@@ -3046,7 +3046,7 @@ const compte = k => Object.assign({}, COMPTES[k], en() ? COMPTES_EN[k] : {});
 // Textes propres à l'assistant (sinon : ceux de la page Réglages)
 const AIDE_VPN = {
   SOURDS_MALENTENDANTS: "Pour un membre de la famille sourd ou malentendant : un sous-titre français est cherché tout seul pour chaque film et épisode, de préférence « SDH » (les dialogues, mais aussi les bruits, la musique et qui parle), et il s'affiche d'office dans Jellyfin, même en VF. Ajoute une appli de plus (Bazarr, ~200 Mo de mémoire).",
-  SOURDS_PROFILS_JELLYFIN: "Les comptes qui voient toujours les sous-titres, séparés par des espaces (ex. famille Profil3). Vide = tout le monde.",
+  SOURDS_PROFILS_JELLYFIN: "Les comptes qui voient toujours les sous-titres. Les autres ne les ont pas d'office (bouton CC). Se change ensuite compte par compte : page Réglages, 👥 Gérer l'équipage.",
   OPENSUBTITLES_USER: "Facultatif : un compte gratuit sur opensubtitles.com (pas .org) donne beaucoup plus de sous-titres SDH français (20 par jour). Sans compte, d'autres sources gratuites sont utilisées.",
   FAMILLE_MEMBRES: "« Nom:type » séparés par des espaces ; type = adulte, ado ou enfant (pour conseiller le bon contrôle parental). Les noms se changent ensuite dans les applis.",
   ALERTES_NTFY: "Un nom secret a été tiré au sort pour vous. Pour recevoir sur votre téléphone les alertes du serveur (panne, disque presque plein…) : installez l'appli gratuite ntfy (Android, iPhone), touchez « + » et abonnez-vous à ce nom. Vide = pas d'alerte.",
@@ -3056,7 +3056,7 @@ const AIDE_VPN = {
 };
 const AIDE_VPN_EN = {
   SOURDS_MALENTENDANTS: "For a deaf or hard-of-hearing family member: a subtitle in the crew's language (French or English, see the first step) is fetched on its own for every movie and episode, preferably « SDH » (the dialogue, but also sounds, music and who is speaking), and it shows by default in Jellyfin, even with French audio. Adds one more app (Bazarr, ~200 MB of memory).",
-  SOURDS_PROFILS_JELLYFIN: "The accounts that always see subtitles, separated by spaces (e.g. famille Profil3). Empty = everyone.",
+  SOURDS_PROFILS_JELLYFIN: "The accounts that always see subtitles. The others don't get them by default (CC button). Can be changed later account by account: settings page, 👥 Manage the crew.",
   OPENSUBTITLES_USER: "Optional: a free account on opensubtitles.com (not .org) gives many more SDH subtitles (20 a day). Without an account, other free sources are used.",
   FAMILLE_MEMBRES: "« Name:type » separated by spaces; type = adulte (adult), ado (teen) or enfant (child), to suggest the right parental control. Names can be changed later in the apps.",
   ALERTES_NTFY: "A secret name has been drawn at random for you. To get the server's alerts on your phone (failure, disk almost full…): install the free ntfy app (Android, iPhone), tap « + » and subscribe to this name. Empty = no alerts.",
@@ -3146,13 +3146,30 @@ function visible(k) {
 }
 function valide(k) {
   if (k.startsWith("@")) return "";
+  if (k === "SOURDS_PROFILS_JELLYFIN" && vals.SOURDS_MALENTENDANTS === "true" && !(vals[k] || "").trim())
+    return t("Cochez au moins un compte : celui de la personne sourde ou malentendante.");
   const o = opt(k), v = vals[k] ?? "";
   if (S.requis.includes(k) && visible(k) && !v && !(S.valeurs[k] || {}).deja) return t("Obligatoire.");
   if ((o.type === "texte" || o.type === "secret") && v && !new RegExp(o.motif).test(v)) return t("Forme non permise") + (o.exemple ? t(" (exemple : ") + o.exemple + ")" : "") + ".";
   return "";
 }
 
+// « Qui voit les sous-titres » : une case par compte (profils partagés et comptes préparés), au moins une cochée
+function comptesSousTitres() {
+  const n = (vals["@FAMILLE"] === "true" || vals.JELLYFIN_PROFILES ? (vals.JELLYFIN_PROFILES || "") : "").split(/\s+/)
+    .concat(vals["@PERSO"] === "true" ? (vals.FAMILLE_MEMBRES || "").split(/\s+/).map(x => x.split(":")[0]) : []);
+  return [...new Set(n.filter(Boolean))];
+}
+function casesSousTitres() {
+  const choisis = (vals.SOURDS_PROFILS_JELLYFIN || "").split(/\s+/).filter(Boolean), l = comptesSousTitres();
+  if (!l.length) return `<div class="aide">${t("Aucun compte pour l'instant : en ajouter un ci-dessus.")}</div>`;
+  return l.map(n => `<label class="accord"><input type="checkbox" data-st="${esc(n)}" ${choisis.includes(n) ? "checked" : ""}> ${esc(n)}</label>`).join("");
+}
 function champ(k) {
+  if (k === "SOURDS_PROFILS_JELLYFIN") {
+    return `<div class="opt" id="o-${k}"><span class="lab">${t("Qui voit les sous-titres")} *</span><div id="st-cases">${casesSousTitres()}</div>` +
+      `<div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" id="e-${k}"></div></div>`;
+  }
   if (k === "@AVERT_IP") {   // acquittement définitif de l'avertissement (gardé dans AVERT_IP_VU)
     return `<div class="opt" id="o-@AVERT_IP"><label class="accord"><input type="checkbox" id="f-@AVERT_IP" data-k="AVERT_IP_VU" ${vals.AVERT_IP_VU === "true" ? "checked" : ""}>` +
       ` ${t("J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).")}</label></div>`;
@@ -3293,6 +3310,16 @@ function rafraichir() {
   const av = document.getElementById("avert-vpn"); if (av) av.hidden = vals.TELECHARGEMENTS !== "true";
   const pav = document.getElementById("pav-cap"); if (pav) pav.innerHTML = pavillonCap();
   (e.cles || []).forEach(k => { const d = document.getElementById("o-" + k); if (d) d.hidden = !visible(k); });
+  const st = document.getElementById("st-cases");
+  if (st) {
+    const l = comptesSousTitres();   // un compte retiré de la liste n'est plus choisi
+    vals.SOURDS_PROFILS_JELLYFIN = (vals.SOURDS_PROFILS_JELLYFIN || "").split(/\s+/).filter(n => l.includes(n)).join(" ");
+    st.innerHTML = casesSousTitres();
+    st.querySelectorAll("[data-st]").forEach(i => i.addEventListener("change", () => {
+      vals.SOURDS_PROFILS_JELLYFIN = [...st.querySelectorAll("[data-st]:checked")].map(x => x.dataset.st).join(" ");
+      document.getElementById("e-SOURDS_PROFILS_JELLYFIN").textContent = "";
+    }));
+  }
 }
 
 function barre() {
@@ -5814,8 +5841,8 @@ function eqAssistantRendre(c) {
         el("small", {}, L("Pour un membre sourd ou malentendant : ses films et épisodes s'ouvrent avec les sous-titres, même dans sa langue. Les autres membres ne sont pas concernés.",
           "For a deaf or hard-of-hearing member: their movies and episodes open with subtitles, even in their own language. Other members are not affected.")))));
     if (b.sourd && eqData().sous_titres_cherches === false) zone.append(el("div", {class: "det"},
-      L("Astuce : pour que des sous-titres soient cherchés pour chaque film, activer aussi le « Mode sourds et malentendants » (rubrique Sous-titres). Sans lui, seuls ceux fournis avec le film s'affichent.",
-        "Tip: for subtitles to be fetched for every movie, also turn on the « Deaf and hard-of-hearing mode » (Subtitles section). Without it, only those shipped with the movie are shown.")));
+      L("Le « Mode sourds et malentendants » n'est pas activé : seuls les sous-titres fournis avec le film s'afficheront. Il s'active en un clic à la fin de l'assistant (un sous-titre est alors cherché pour chaque film).",
+        "The « Deaf and hard-of-hearing mode » is off: only subtitles shipped with the movie will be shown. It can be turned on in one click at the end of the assistant (a subtitle is then fetched for every movie).")));
   } else if (etape === "mdp") {
     if (b.geste === "modifier") zone.append(el("label", {class: "eq-coche"}, el("input", {type: "checkbox", checked: b.changerMdp, onchange: e => { b.changerMdp = e.target.checked; eqRendre(); }}),
       L(" Changer aussi le mot de passe", " Also change the password")));
@@ -5870,7 +5897,19 @@ function eqFin(c) {
           `Write it down and hand it over: it will not be shown again. Log in on the usual login page${b.type === "enfant" ? "; on the TV, pick the profile in Jellyfin, without a password" : "; in Jellyfin and Navidrome, the same user name and password"}.`)));
     }
   } else if (ok) c.append(el("p", {}, L("Comptes mis à jour : ", "Accounts updated: ") + r.message + "."));
-  else c.append(el("div", {class: "eq-err"}, r.message || L("pas de réponse", "no answer")), el("div", {class: "det"}, L("Rien n'est perdu : corriger puis réessayer. Le journal : ", "Nothing is lost: fix it and try again. The log: "), el("code", {}, "journalctl -t arrmada-equipage")));
+  // Membre sourd alors que le mode est coupé : le proposer (Bazarr installé, sous-titres cherchés), pour les seuls membres cochés
+  if (ok && b.sourd && eqData().sous_titres_cherches === false && valeur("SOURDS_MALENTENDANTS") !== "true" && valeur("TELECHARGEMENTS") === "true")
+    c.append(el("div", {class: "eq-sourd"}, el("span", {},
+      el("b", {}, L("🦻 Chercher aussi un sous-titre pour chaque film ?", "🦻 Also fetch a subtitle for every movie?")),
+      el("small", {}, L("Le « Mode sourds et malentendants » installe l'appli Bazarr : elle trouve un sous-titre pour chaque film et épisode, de préférence adapté (bruits, musique, qui parle). Seuls les membres cochés 🦻 les voient d'office. La page Réglages se relance pour l'installer (quelques minutes).",
+        "The « Deaf and hard-of-hearing mode » installs the Bazarr app: it finds a subtitle for every movie and episode, preferably an adapted one (sounds, music, who is speaking). Only members ticked 🦻 see them by default. The settings page runs again to install it (a few minutes).")),
+      el("div", {}, el("button", {class: "btn p", type: "button", onclick: () => {
+        const sourds = new Set([...(eqData().membres || []).filter(m => m.sourd).map(m => m.identifiant), b.identifiant]);
+        modifs.SOURDS_MALENTENDANTS = "true";
+        if (!valeur("SOURDS_PROFILS_JELLYFIN")) modifs.SOURDS_PROFILS_JELLYFIN = [...sourds].join(" ");   // jamais « tout le monde » par ce chemin
+        EQ.mdpMontre = ""; EQ.b = {}; EQ.ecran = "liste"; eqFermer(); rendre(true); allerRubrique("Sous-titres");
+      }}, L("Activer le mode (puis « Appliquer »)", "Turn the mode on (then « Apply »)"))))));
+  if (!ok) c.append(el("div", {class: "eq-err"}, r.message || L("pas de réponse", "no answer")), el("div", {class: "det"}, L("Rien n'est perdu : corriger puis réessayer. Le journal : ", "Nothing is lost: fix it and try again. The log: "), el("code", {}, "journalctl -t arrmada-equipage")));
   c.append(el("div", {class: "eq-nav"}, !ok && b.geste ? el("button", {class: "btn", type: "button", onclick: () => { EQ.ecran = "assistant"; eqRendre(); }}, L("← Corriger", "← Fix it")) : el("span"),
     el("button", {class: "btn p", type: "button", onclick: () => { EQ.mdpMontre = ""; EQ.b = {}; EQ.ecran = "liste"; eqRendre(); }}, L("Terminé", "Done"))));
 }
