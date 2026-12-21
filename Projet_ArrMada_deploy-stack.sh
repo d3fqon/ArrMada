@@ -1590,6 +1590,33 @@ log()  { echo -e "\e[1;32m[$(date '+%H:%M:%S')] [ArrMada]\e[0m $*"; }
 warn() { echo -e "\e[1;33m[$(date '+%H:%M:%S')] [ArrMada][WARN]\e[0m $*"; }
 die()  { echo -e "\e[1;31m[$(date '+%H:%M:%S')] [ArrMada][ERREUR]\e[0m $*" >&2; exit 1; }
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Famille du système : debian (Debian, Ubuntu… : la cible, testée) ou rhel (Fedora, RHEL, Rocky, Alma : PRÉPARATOIRE,
+# non testé de bout en bout). Toutes les installations passent par ces fonctions : sous Debian, elles lancent
+# exactement les mêmes commandes qu'avant (apt-get, dpkg) ; sous rhel, dnf et rpm, avec les noms de paquets traduits.
+# Ce qui reste propre à Debian (mises à jour automatiques, motd, zram, pare-feu face à firewalld, SELinux) : voir
+# docs/compatibilite-rhel.md.
+# ---------------------------------------------------------------------------------------------------------------------
+OS_FAMILLE=debian
+if [[ -r /etc/os-release ]] && ! command -v apt-get >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+  case " $(. /etc/os-release; echo "${ID:-} ${ID_LIKE:-}") " in *" fedora "*|*" rhel "*|*" centos "*) OS_FAMILLE=rhel ;; esac
+fi
+# Nom Debian -> nom Fedora/RHEL (vide = inutile là-bas ; absent de la table = même nom)
+declare -A PAQUET_RHEL=([dnsutils]=bind-utils [iputils-ping]=iputils [librsvg2-bin]=librsvg2-tools [zram-tools]=zram-generator
+  [unattended-upgrades]=dnf-automatic [sqlite3]=sqlite [avahi-utils]=avahi-tools [avahi-daemon]=avahi [nfs-common]=nfs-utils
+  [dbus-user-session]="" [uidmap]=shadow-utils [iproute2]=iproute [procps]=procps-ng [shellcheck]=ShellCheck
+  [smbclient]=samba-client [wsdd2]=wsdd [sshfs]=fuse-sshfs [ffmpeg]=ffmpeg-free [apprise]=python3-apprise)
+paquets_rhel() { local p; for p in "$@"; do if [[ -v "PAQUET_RHEL[$p]" ]]; then [[ -n "${PAQUET_RHEL[$p]}" ]] && echo "${PAQUET_RHEL[$p]}"; else echo "$p"; fi; done; }
+# paquets_installer NOM… (noms Debian) : même code de retour qu'apt-get ; la sortie est celle de l'outil
+paquets_installer() {
+  if [[ "$OS_FAMILLE" == rhel ]]; then local l; mapfile -t l < <(paquets_rhel "$@"); (( ${#l[@]} )) || return 0; dnf install -y -q "${l[@]}"
+  else apt-get install -y -qq "$@"; fi
+}
+paquets_index() { if [[ "$OS_FAMILLE" == rhel ]]; then dnf makecache -q; else apt-get update -qq; fi; }
+paquet_present() { if [[ "$OS_FAMILLE" == rhel ]]; then local n; n=$(paquets_rhel "$1"); [[ -z "$n" ]] || rpm -q "$n" >/dev/null 2>&1; else dpkg -s "$1" >/dev/null 2>&1; fi; }
+# Noms de services qui diffèrent (Debian -> Fedora/RHEL)
+service_nom() { [[ "$OS_FAMILLE" == rhel ]] && case "$1" in ssh) echo sshd; return ;; smbd) echo smb; return ;; nmbd) echo nmb; return ;; wsdd2) echo wsdd; return ;; esac; echo "$1"; }
+
 # Jalons majeurs avec pourcentage, pour ne pas donner l'impression que le
 # script est bloqué sur les étapes longues (paquets, images...). TOTAL_STEPS
 # doit matcher le nombre d'appels à step() plus bas (pas critique si décalé
@@ -1676,6 +1703,13 @@ own_root_items() {
 
 [[ $EUID -eq 0 ]] || die "Ce script doit être exécuté en root."
 id -u "$TARGET_USER" &>/dev/null || die "L'utilisateur '$TARGET_USER' n'existe pas."
+if [[ "$OS_FAMILLE" == rhel ]]; then
+  warn "Fedora/RHEL : prise en charge PRÉPARATOIRE, non testée de bout en bout (ArrMada vise Debian 13). Ce qui manque : docs/compatibilite-rhel.md."
+  # Les dossiers montés dans les conteneurs n'ont pas encore d'étiquette SELinux (:Z) : en mode Enforcing, les applis
+  # ne pourraient rien lire ni écrire. On s'arrête avant d'avoir touché à quoi que ce soit.
+  [[ "$(getenforce 2>/dev/null)" != Enforcing ]] \
+    || die "SELinux est en mode Enforcing : pas encore pris en charge (docs/compatibilite-rhel.md). Rien n'a été modifié."
+fi
 # Une seule exécution à la fois (y compris celle lancée par la page web « Réglages », qui attend la fin de celle-ci)
 if _p=$(cat /run/arrmada-deploy.pid 2>/dev/null) && [[ -n "$_p" && "$_p" != "$$" ]] && grep -qaF "$SCRIPT_NAME" "/proc/${_p}/cmdline" 2>/dev/null; then
   die "Le script tourne déjà (PID ${_p}, lancé à la main ou par la page Réglages) : attendre qu'il finisse."
@@ -2514,7 +2548,7 @@ assistant_premier_lancement() {
   local dir=/run/arrmada-assistant port=80 ip k v rc
   # Machine neuve (image « cloud » de Debian, installation minimale) : ni Python ni jq ne sont garantis.
   if ! command -v python3 >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1 || ! command -v ping >/dev/null 2>&1; then
-    log "Assistant : installation de Python, jq et ping…"; apt-get update -qq && apt-get install -y -qq python3 jq iputils-ping >/dev/null
+    log "Assistant : installation de Python, jq et ping…"; paquets_index && paquets_installer python3 jq iputils-ping >/dev/null
   fi
   rm -rf "$dir"; install -d -m 700 "$dir"
   printf '%s\n' "$REGLAGES_SCHEMA" > "${dir}/schema.json"
@@ -3527,7 +3561,7 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$
   done < <(lsblk -J -p -o NAME,FSTYPE,HOTPLUG,MOUNTPOINT 2>/dev/null | jq -r '.. | objects | select(.fstype != null and (.hotplug == true or .hotplug == "1")) | [.name, .fstype, (.mountpoint // "")] | @tsv')
   [[ -f /var/backups/arrmada/depot/config ]] && depots=$(jq -c '. + [{chemin: "/var/backups/arrmada/depot", disque: "disque du serveur"}]' <<<"$depots")
   if [[ "$depots" != "[]" ]] && ! command -v restic >/dev/null 2>&1; then
-    log "Assistant : sauvegarde ArrMada trouvée, installation de restic pour pouvoir la reprendre…"; apt-get install -y -qq restic >/dev/null 2>&1 || warn "Assistant : restic non installé (réseau ?) — la sauvegarde trouvée ne pourra pas être reprise d'ici."
+    log "Assistant : sauvegarde ArrMada trouvée, installation de restic pour pouvoir la reprendre…"; paquets_installer restic >/dev/null 2>&1 || warn "Assistant : restic non installé (réseau ?) — la sauvegarde trouvée ne pourra pas être reprise d'ici."
   fi
   command -v restic >/dev/null 2>&1 || depots="[]"
   jq -n --argjson d "$depots" --arg s "$SCRIPT_DIR" --argjson neuf "$([[ -f "${BASE_DIR}/.env.generated" ]] && echo false || echo true)" \
@@ -3564,8 +3598,8 @@ fi
 # Peut contenir des mots de passe en clair : root écrit, TARGET_USER lit (comme .env.generated), personne d'autre.
 { chown "root:${TARGET_USER}" "$(readlink -f "$0")" && chmod 640 "$(readlink -f "$0")"; } 2>/dev/null || true
 step "Mise à jour et installation des paquets système..."
-apt-get update -qq
-apt-get install -y -qq podman podman-compose netavark aardvark-dns avahi-daemon uidmap slirp4netns \
+paquets_index
+paquets_installer podman podman-compose netavark aardvark-dns avahi-daemon uidmap slirp4netns \
   procps iproute2 dnsutils \
   fuse-overlayfs openssl jq curl sqlite3 dbus-user-session librsvg2-bin nftables arp-scan zram-tools unattended-upgrades smartmontools shellcheck \
   qrencode python3 iputils-ping >/dev/null
@@ -4107,7 +4141,7 @@ fi
 # acceptés tant qu'aucune clé n'est installée, pour ne pas fermer la porte : voir la doc (Sécurité).
 if [[ -d /etc/ssh/sshd_config.d ]]; then
   printf '# Généré par Projet_ArrMada_deploy-stack.sh\nX11Forwarding no\n' > /etc/ssh/sshd_config.d/99-stack.conf
-  if sshd -t 2>/dev/null; then systemctl reload ssh 2>/dev/null || true
+  if sshd -t 2>/dev/null; then systemctl reload "$(service_nom ssh)" 2>/dev/null || true
   else rm -f /etc/ssh/sshd_config.d/99-stack.conf; warn "SSH : configuration refusée par sshd -t, réglage X11 ignoré."; fi
 fi
 
@@ -6730,10 +6764,17 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
     # d'Ubuntu, « noble », n'existe pas dans le dépôt Debian : l'installation échouait sous Ubuntu).
     _codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
     _distrib=$(. /etc/os-release && echo "$ID"); [[ "$_distrib" == ubuntu ]] || _distrib=debian
+    if [[ "$OS_FAMILLE" == rhel ]]; then   # dépôt .repo de Tailscale : fedora, ou rhel/<version majeure>
+      _ts_repo=fedora; [[ "$(. /etc/os-release && echo "$ID")" == fedora ]] || _ts_repo="rhel/$(. /etc/os-release && echo "${VERSION_ID%%.*}")"
+      curl -fsSL -m 30 "https://pkgs.tailscale.com/stable/${_ts_repo}/tailscale.repo" -o /etc/yum.repos.d/tailscale.repo \
+        && dnf install -y -q tailscale >/dev/null \
+        || warn "Tailscale : installation impossible (dépôt pkgs.tailscale.com injoignable ?) — accès distant non configuré."
+    else
     curl -fsSL "https://pkgs.tailscale.com/stable/${_distrib}/${_codename}.noarmor.gpg" -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
       && curl -fsSL "https://pkgs.tailscale.com/stable/${_distrib}/${_codename}.tailscale-keyring.list" -o /etc/apt/sources.list.d/tailscale.list \
       && apt-get update -qq && apt-get install -y -qq tailscale >/dev/null \
       || warn "Tailscale : installation impossible (dépôt pkgs.tailscale.com injoignable ?) — accès distant non configuré."
+    fi
   fi
   if command -v tailscale >/dev/null; then
     systemctl enable --now tailscaled >/dev/null 2>&1 || true
@@ -6918,9 +6959,9 @@ _paquets+=(smbclient nfs-common avahi-utils sshpass)   # arrmada-nas-sonde : rec
 [[ "$STOCKAGE_DISQUES_INTERNES" == true ]] && _paquets+=(mergerfs attr)   # attr : réglage du pool à chaud
 [[ "$STOCKAGE_NAS_SEUL" == true ]] && _paquets+=(rsync)   # déplacement des médias du serveur vers le NAS (reprise possible)
 _manque=()
-for _p in $(printf '%s\n' "${_paquets[@]}" | sort -u); do dpkg -s "$_p" >/dev/null 2>&1 || _manque+=("$_p"); done
+for _p in $(printf '%s\n' "${_paquets[@]}" | sort -u); do paquet_present "$_p" || _manque+=("$_p"); done
 if (( ${#_manque[@]} )); then
-  apt-get install -y -qq "${_manque[@]}" >/dev/null 2>&1 || warn "Stockage : paquets ${_manque[*]} non installés (réseau ?) — relancer le script."
+  paquets_installer "${_manque[@]}" >/dev/null 2>&1 || warn "Stockage : paquets ${_manque[*]} non installés (réseau ?) — relancer le script."
 fi
 
 # ── Dossiers du NAS : liste et identifiants (root seul), lus par arrmada-nas
@@ -7497,7 +7538,7 @@ preparer_vierge() {   # $1 disque vierge → une partition ext4 sur tout le disq
 }
 internes() {
   [[ "${C[internes]}" == true ]] || { rm -f "$OCCUPES"; return 0; }
-  command -v mergerfs >/dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mergerfs attr >/dev/null 2>&1 || { log "Disques internes : mergerfs non installé (réseau ?)."; return 1; }; }
+  command -v mergerfs >/dev/null || { if command -v apt-get >/dev/null; then DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mergerfs attr; else dnf install -y -q mergerfs attr; fi >/dev/null 2>&1 || { log "Disques internes : mergerfs non installé (réseau ?)."; return 1; }; }
   local sys d taille modele dev uuid fs mp label ajoute ecartes c estsys occupes=() sonde="$RUN/sonde-interne"
   sys=$(disques_systeme | sort -u)
   while IFS=$'\t' read -r d taille modele; do
@@ -8716,12 +8757,12 @@ EOF
     printf 'famille\nfamille\n' | smbpasswd -s -a arrmada-famille >/dev/null 2>&1 && APPAREIL_MUSIQUE=true \
       || warn "Dossier réseau Musique : compte famille non posé (smbpasswd -a arrmada-famille)."
   elif id arrmada-famille >/dev/null 2>&1; then smbpasswd -x arrmada-famille >/dev/null 2>&1 || true; fi
-  systemctl disable --now nmbd >/dev/null 2>&1 || true   # NetBIOS inutile (adresse .local par Avahi, wsdd2 pour Windows)
-  systemctl enable smbd >/dev/null 2>&1 || true
-  if (( _smb_change )) || ! systemctl is-active --quiet smbd; then
-    systemctl restart smbd || warn "Dossier réseau Livres : Samba ne démarre pas → journalctl -u smbd"
+  systemctl disable --now "$(service_nom nmbd)" >/dev/null 2>&1 || true   # NetBIOS inutile (adresse .local par Avahi, wsdd2 pour Windows)
+  systemctl enable "$(service_nom smbd)" >/dev/null 2>&1 || true
+  if (( _smb_change )) || ! systemctl is-active --quiet "$(service_nom smbd)"; then
+    systemctl restart "$(service_nom smbd)" || warn "Dossier réseau Livres : Samba ne démarre pas → journalctl -u smbd"
   fi
-  systemctl enable --now wsdd2 >/dev/null 2>&1 || true
+  systemctl enable --now "$(service_nom wsdd2)" >/dev/null 2>&1 || true
   # Annonce sur le réseau (Finder du Mac, gestionnaires de fichiers Linux) : la machine apparaît d'elle-même
   cat > /etc/avahi/services/arrmada-smb.service <<'EOF'
 <?xml version="1.0" standalone='no'?>
@@ -8736,7 +8777,7 @@ EOF
 elif [[ "$PARTAGE_LIVRES" == true || "$PARTAGE_MUSIQUE" == true ]]; then
   warn "Dossiers réseau « Livres » / « Musique » : Samba absent (installation ratée plus haut) — relancer le script."
 else
-  systemctl disable --now smbd wsdd2 >/dev/null 2>&1 || true
+  systemctl disable --now "$(service_nom smbd)" "$(service_nom wsdd2)" >/dev/null 2>&1 || true
   rm -f /etc/avahi/services/arrmada-smb.service
 fi
 
@@ -13208,6 +13249,10 @@ cat > /usr/local/sbin/arrmada-redemarrage-nuit <<'REBOOTNUIT'
 # un correctif de sécurité ne doit pas attendre indéfiniment). État : /var/lib/arrmada/redemarrage.json
 set -uo pipefail
 U="@USER@" ENVF="@ENV@" ETAT=/var/lib/arrmada/redemarrage.json
+# Fedora/RHEL (préparatoire) : pas de /run/reboot-required ; « needs-restarting -r » (dnf-utils) répond 1 s'il faut redémarrer
+if [[ ! -f /run/reboot-required ]] && ! command -v apt-get >/dev/null && command -v needs-restarting >/dev/null; then
+  needs-restarting -r >/dev/null 2>&1 || echo "noyau ou bibliothèques système" > /run/reboot-required
+fi
 [[ -f /run/reboot-required ]] || exit 0
 mkdir -p /var/lib/arrmada
 paquets=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-200)
@@ -13224,7 +13269,7 @@ systemctl is-active -q arrmada-reglages.service && report "installation en cours
 systemctl is-active -q arrmada-stockage-migration.service && report "médias en route vers le NAS"
 uenv systemctl --user is-active -q stack-update.service stack-maj-demande.service && report "mise à jour des applis en cours"
 # (unattended-upgrade-shutdown, lui, tourne en permanence : seuls apt, dpkg et unattended-upgrade au travail comptent)
-{ pgrep -x 'dpkg|apt|apt-get' || pgrep -f '^/usr/bin/python3 /usr/bin/unattended-upgrade'; } >/dev/null && report "installation de correctifs en cours"
+{ pgrep -x 'dpkg|apt|apt-get|dnf|rpm' || pgrep -f '^/usr/bin/python3 /usr/bin/unattended-upgrade'; } >/dev/null && report "installation de correctifs en cours"
 if (( reports < 7 )); then
   cle=$(awk -F= '$1=="JELLYFIN_API_KEY"{print $2; exit}' "$ENVF" 2>/dev/null)
   n=$(curl -sf -m 10 -H "Authorization: MediaBrowser Token=\"${cle}\"" "http://127.0.0.1:8096/Sessions?activeWithinSeconds=900" 2>/dev/null \
@@ -13266,7 +13311,7 @@ fi
 # de nuit. Copie locale (disque USB d'appoint, sinon NAS d'appoint, sinon disque du serveur) et, si demandé, une
 # seconde copie hors de la maison (SAUVEGARDE_DISTANTE : Storage Box en SFTP, serveur restic REST).
 if [[ "$SAUVEGARDE_AUTO" == true ]] && ! command -v restic >/dev/null 2>&1; then
-  apt-get install -y -qq restic >/dev/null 2>&1 || warn "Sauvegarde : restic non installé (réseau ?) — relancer le script."
+  paquets_installer restic >/dev/null 2>&1 || warn "Sauvegarde : restic non installé (réseau ?) — relancer le script."
 fi
 ( umask 077; printf '%s\n' "$SAUVEGARDE_DISTANTE" > /etc/arrmada/sauvegarde-distante )
 cat > /usr/local/sbin/arrmada-sauvegarde <<'ARRSAUV'
@@ -14527,7 +14572,7 @@ if __name__ == "__main__":
 ORPHELINS_EOF
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__MEDIA__|${MEDIA_ROOT}|; s|__BASE__|${BASE_DIR}|" "${BASE_DIR}/scripts/orphelins.py"
 chmod +x "${BASE_DIR}/scripts/orphelins.py"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/orphelins.py"
-command -v ffprobe >/dev/null || apt-get install -y -qq ffmpeg >/dev/null 2>&1 || warn "ffmpeg absent : fichiers illisibles non vérifiés."
+command -v ffprobe >/dev/null || paquets_installer ffmpeg >/dev/null 2>&1 || warn "ffmpeg absent : fichiers illisibles non vérifiés."
 
 cat > "${USER_SYSTEMD_DIR}/cleanup-by-space.service" <<EOF
 [Unit]
@@ -17095,7 +17140,7 @@ if [[ -n "$ALERTES_AUTRES" ]]; then
   [[ "$ALERTES_AUTRES" == *[\"\'\`\$\\]* || $(wc -w <<<"$ALERTES_AUTRES") -gt 5 ]] && _ap_ok=false
   if [[ "$_ap_ok" == true ]]; then
     APPRISE_URLS=$(tr -s '[:space:]' ' ' <<<"$ALERTES_AUTRES" | sed 's/^ //; s/ $//')
-    command -v apprise >/dev/null || apt-get install -y -qq apprise >/dev/null 2>&1 \
+    command -v apprise >/dev/null || paquets_installer apprise >/dev/null 2>&1 \
       || warn "Alertes : paquet apprise non installé (réseau ?) — autres canaux inactifs jusqu'au prochain lancement."
   else
     warn "ALERTES_AUTRES invalide : jusqu'à 5 adresses Apprise (ex. tgram://JETON/ID, mailto://…) séparées par des espaces, sans guillemets ni \$ ni \\. Autres canaux désactivés."
@@ -20271,7 +20316,7 @@ tv_freebox() {
     fi
     return 0
   fi
-  command -v ffmpeg >/dev/null || apt-get install -y -qq ffmpeg >/dev/null 2>&1 \
+  command -v ffmpeg >/dev/null || paquets_installer ffmpeg >/dev/null 2>&1 \
     || { warn "TV en direct : ffmpeg non installé (apt) — TV non activée."; return 0; }
   cat > /usr/local/sbin/tv-freebox <<'TVFREEBOX_EOF'
 #!/usr/bin/env python3
@@ -20553,7 +20598,7 @@ tv_internet() {
     fi
     return 0
   fi
-  command -v ffprobe >/dev/null || apt-get install -y -qq ffmpeg >/dev/null 2>&1 \
+  command -v ffprobe >/dev/null || paquets_installer ffmpeg >/dev/null 2>&1 \
     || { warn "TV en direct : ffmpeg non installé (apt) — TV par Internet non activée."; return 0; }
   cat > /usr/local/sbin/tv-internet <<'TVINTERNET_EOF'
 #!/usr/bin/env python3
