@@ -4579,6 +4579,13 @@ class H(BaseHTTPRequestHandler):
                     or (d["action"] == "navire-maj" and not n.get("disponible")) or (d["action"] == "navire-retour" and not n.get("precedente")):
                 return self.send(400, {"erreur": "rien à faire"})
             dossier, ligne = "navire", ("mettre-a-jour" if d["action"] == "navire-maj" else "retour") + "\n"
+        elif d.get("action") == "navire-installer":
+            # Version précise choisie dans la liste déroulante (plus ancienne ou plus récente) : seulement une de navire.json
+            n, v = lire(os.path.join(REGL, "navire.json"), {}), d.get("version")
+            if n.get("dev") or n.get("etat") in ("en_cours", "attente") or not isinstance(v, str) or v == n.get("installee") \
+                    or not re.fullmatch(r"[0-9]+(\.[0-9]+){1,3}", v) or not any(isinstance(x, dict) and x.get("v") == v for x in n.get("versions", [])):
+                return self.send(400, {"erreur": "version non installable"})
+            dossier, ligne = "navire", f"installer {v}\n"
         elif d.get("action") in ("sauvegarde", "vpn", "menage-apercu", "menage", "export"):
             # Gestes à la demande (arrmada-entretien.path, root) : sauvegarder, changer de serveur VPN, ménage
             dossier, ligne = "entretien", d["action"] + "\n"
@@ -5170,6 +5177,10 @@ body.vue-sante #bar:not(.show){display:none}
 details.dsq{display:block}
 details.dsq summary{cursor:pointer;color:var(--mut);font-size:13.5px}
 details.dsq .det{padding:3px 0 0 20px}
+details.versions .ver-choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 4px 20px}
+details.versions .ver-sel{flex:1 1 320px;min-width:0;max-width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+details.versions .ver-notes{margin:6px 0 4px;padding-left:40px;font-size:14px}
+details.versions .ver-notes li{margin:3px 0}
 .resume{padding:10px 16px;color:var(--mut);font-size:13.5px;border-bottom:1px solid var(--line)}
 .msg{padding:10px 16px;background:var(--accbg);font-size:14px}
 .note{padding:10px 16px;background:var(--accbg);font-size:13.5px;border-bottom:1px solid var(--line)}
@@ -5961,12 +5972,47 @@ function rendreNavire(n) {
   if (n.precedente && n.precedente !== n.installee && !n.dev) boutons.push(el("button", {class: "btn", disabled: occupe, onclick: () => navire("navire-retour", n)}, L(`↩️ Revenir à la ${n.precedente}`, `↩️ Back to ${n.precedente}`)));
   out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, L(`Version ${n.installee} `, `Version ${n.installee} `), puce), el("div", {class: "det"}, det, notes ? " · " : "", notes)),
     el("div", {class: "boutons"}, ...boutons)));
+  out.push(...rendreVersions(n, occupe));
   if (n.message && n.etat) out.push(el("div", {class: "resume"},
     ({en_cours: "⏳ ", attente: "⏳ ", echec: "❌ ", retour: "↩️ ", ok: "✅ "}[n.etat] || "") + n.message + (n.fin && !occupe ? ` · ${quand(n.fin)}` : "")));
   else if (navireDemande) out.push(el("div", {class: "resume"}, "⏳ " + t("démarrage…")));
   return out;
 }
-let navireAction = "";
+let navireAction = "", navireChoix = "";
+// Liste déroulante de toutes les versions publiées (navire.json, versions) : titre, date, début des notes, installer
+const cmpVersion = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+  for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+function rendreVersions(n, occupe) {
+  const vs = (n.versions || []).filter(x => x && x.v);
+  if (!vs.length || n.dev) return [];
+  if (!vs.some(x => x.v === navireChoix)) navireChoix = (vs.find(x => x.v !== n.installee) || vs[0]).v;
+  const ch = vs.find(x => x.v === navireChoix), titre = x => (LANGUE === "en" ? x.en : x.fr) || "";
+  const jour = x => x.date ? new Date(x.date + "T12:00:00").toLocaleDateString(LANGUE === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "short", year: "numeric"}) : "";
+  const sel = el("select", {class: "ver-sel", "aria-label": L("Version", "Version"), onchange: e => { navireChoix = e.target.value; rendreSante(data.bilan, data.miseajour); }},
+    ...vs.map(x => el("option", {value: x.v, selected: x.v === navireChoix}, `${x.v}${titre(x) ? ` « ${titre(x)} »` : ""} · ${jour(x)}`
+      + (x.v === n.installee ? L(" (installée)", " (installed)") : x.v === n.derniere ? L(" (dernière)", " (latest)") : ""))));
+  const notes = (LANGUE === "en" ? ch.notes_en : ch.notes_fr) || [], sens = cmpVersion(ch.v, n.installee);
+  const bouton = el("button", {class: "btn", disabled: occupe || !sens, onclick: () => navireInstaller(ch, n)},
+    !sens ? L("✅ Installée", "✅ Installed") : sens < 0 ? L(`↩️ Revenir à la ${ch.v}`, `↩️ Go back to ${ch.v}`) : L(`⬆️ Installer la ${ch.v}`, `⬆️ Install ${ch.v}`));
+  return [el("details", {class: "dsq versions", repli: "navire-versions"},
+    el("summary", {}, L(`📜 Toutes les versions (${vs.length}) : revenir à une ancienne`, `📜 All versions (${vs.length}): go back to an older one`)),
+    el("div", {class: "ver-choix"}, sel, bouton),
+    notes.length ? el("ul", {class: "ver-notes"}, ...notes.map(x => el("li", {}, x))) : el("div", {class: "det"}, L("Pas de résumé pour cette version.", "No summary for this version.")),
+    el("div", {class: "det"}, ch.url ? el("a", {href: ch.url, target: "_blank", rel: "noopener"}, L("Notes de version complètes", "Full release notes")) : null,
+      ch.url ? " · " : "", L("Une sauvegarde est faite d'abord ; si la version choisie échoue, celle en place revient toute seule. Une ancienne version n'a pas forcément cette liste, mais « ⬆️ Mettre à jour » ramène toujours à la dernière.",
+        "A backup is made first; if the chosen version fails, the current one comes back on its own. An older version may not have this list, but « ⬆️ Update » always brings you back to the latest.")))];
+}
+async function navireInstaller(x, n) {
+  const ancien = cmpVersion(x.v, n.installee) < 0;
+  if (!confirm(ancien
+    ? L(`Revenir à ArrMada ${x.v}, plus ancienne que la ${n.installee} en place ?\n\nUne sauvegarde est faite d'abord, le téléchargement est vérifié, puis le script de la ${x.v} tourne (10 à 30 min ; applis coupées quelques minutes si besoin). Les nouveautés venues après la ${x.v} disparaissent. Si elle échoue, la ${n.installee} revient toute seule.`,
+        `Go back to ArrMada ${x.v}, older than the installed ${n.installee}?\n\nA backup is made first, the download is checked, then the ${x.v} script runs (10 to 30 min; apps down for a few minutes if needed). Features added after ${x.v} go away. If it fails, ${n.installee} comes back on its own.`)
+    : L(`Installer ArrMada ${x.v} à la place de la ${n.installee} ?\n\nUne sauvegarde est faite d'abord, le téléchargement est vérifié, puis le script tourne (10 à 30 min). Si elle échoue, la ${n.installee} revient toute seule.`,
+        `Install ArrMada ${x.v} instead of ${n.installee}?\n\nA backup is made first, the download is checked, then the script runs (10 to 30 min). If it fails, ${n.installee} comes back on its own.`))) return;
+  try { await entretien({action: "navire-installer", version: x.v}); navireDemande = Date.now() / 1000; navireAction = "navire-installer"; rendreSante(data.bilan, data.miseajour); }
+  catch (err) { alert(t("Non envoyé : ") + err.message); }
+  setTimeout(charger, 3000);
+}
 async function navire(action, n) {
   if (action !== "navire-verifier" && !confirm(action === "navire-maj"
     ? L(`Mettre ArrMada à jour, de la ${n.installee} à la ${n.derniere} ?\n\nUne sauvegarde est faite d'abord, le téléchargement est vérifié, puis le script tourne (10 à 30 min ; applis coupées quelques minutes si besoin). Si la nouvelle version échoue, l'ancienne revient toute seule.`,
@@ -13197,6 +13243,8 @@ cat > /usr/local/sbin/arrmada-navire <<'NAVIRE_EOF'
 #   arrmada-navire mettre-a-jour   installe la dernière version : sauvegarde, téléchargement vérifié (SHA-256), relance
 #                                  du script ; s'il échoue, retour tout seul à la version d'avant (10 à 30 min en tout)
 #   arrmada-navire retour          revient à la version d'avant la dernière mise à jour (fichiers et réglages)
+#   arrmada-navire installer X.Y.Z installe une version publiée précise (plus ancienne ou plus récente), même procédure
+#   arrmada-navire versions        les versions publiées qu'on peut installer, avec le début de leurs notes
 #   arrmada-navire journal         les 40 dernières lignes du journal
 # Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter (le script le réécrit en tournant).
 {
@@ -13240,6 +13288,21 @@ verifier() {
   [[ "$tag" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { etat '. + {erreur: "réponse de GitHub illisible"}'; return 1; }
   etat '. + {derniere: $t, url: $u, verifie: (now | floor), disponible: $n} | del(.erreur)' --arg t "$tag" --arg u "$url" \
     --argjson n "$(plus_recente "$tag" "${inst:-0}" && echo true || echo false)"
+  # Toutes les versions publiées installables (liste déroulante de la page Réglages) : ni pré-version ni brouillon, avec
+  # l'archive vérifiable, à partir de la 1.2.1 (première avec ce bouton, pour pouvoir en revenir) ; nom et début des notes
+  j=$(curl -fsSL -m 30 -H 'Accept: application/vnd.github+json' "$API/releases?per_page=50" 2>/dev/null) || return 0
+  j=$(jq -c --argjson min "[1,2,1]" '
+    def puces($drapeau): ((.body // "") | gsub("\r"; "") | split("\n#") | map(select(split("\n")[0] | contains($drapeau))) | .[0] // "")
+      | split("\n") | map(select(startswith("- ")) | .[2:] | gsub("\\*\\*|\\*|`"; "") | if length > 170 then .[:167] + "…" else . end) | .[:4];
+    [.[] | select((.draft | not) and (.prerelease | not)) | (.tag_name | ltrimstr("v")) as $v
+      | select(($v | test("^[0-9]+(\\.[0-9]+){1,3}$")) and ($v | split(".") | map(tonumber)) >= $min)
+      | select(any(.assets[]?; .name == "ArrMada.tar.gz.sha256"))
+      | [(.name // "") | scan("«\\s*([^»]*?)\\s*»") | .[0]] as $n
+      | {v: $v, fr: ($n[0] // ""), en: ($n[1] // $n[0] // ""), date: (.published_at // "" | .[:10]), url: (.html_url // ""),
+         notes_fr: puces("🇫🇷"), notes_en: puces("🇬🇧")}]
+    | sort_by(.v | split(".") | map(tonumber)) | reverse | .[:30]' <<<"$j" 2>/dev/null) || return 0
+  [[ "$j" == \[* ]] && etat '. + {versions: $l}' --argjson l "$j"
+  return 0
 }
 
 # Remet la version d'avant (fichiers du dossier, puis /etc/arrmada) depuis la copie faite avant la mise à jour
@@ -13261,7 +13324,14 @@ mettre_a_jour() {
   while script_en_cours; do etat '. + {etat: "attente", message: "Une installation tourne déjà : mise à jour juste après elle."}'; sleep 10; done
   verifier || { etat '. + {etat: "echec", message: ("Vérification impossible : " + (.erreur // "?"))}'; exit 1; }
   inst=$(jq -r .installee "$ETAT"); cible=$(jq -r .derniere "$ETAT")
-  [[ "$(jq -r .disponible "$ETAT")" == true || "${FORCER:-}" == 1 ]] || { echo "ArrMada ${inst} est déjà la dernière version."; exit 0; }
+  if [[ -n "${CIBLE:-}" ]]; then   # version précise (liste déroulante, ou arrmada-navire installer X.Y.Z)
+    jq -e --arg c "$CIBLE" 'any(.versions[]?; .v == $c)' "$ETAT" >/dev/null \
+      || { etat '. + {etat: "echec", message: $m, fin: (now | floor)}' --arg m "Version ${CIBLE} inconnue ou pas installable (arrmada-navire versions) : rien n'a changé."; echo "Version ${CIBLE} inconnue ou pas installable (arrmada-navire versions)."; exit 1; }
+    [[ "$CIBLE" == "$inst" ]] && { echo "ArrMada ${inst} est déjà installé."; exit 0; }
+    cible=$CIBLE
+  else
+    [[ "$(jq -r .disponible "$ETAT")" == true || "${FORCER:-}" == 1 ]] || { echo "ArrMada ${inst} est déjà la dernière version."; exit 0; }
+  fi
   echec() { etat '. + {etat: "echec", message: $m, fin: (now | floor)}' --arg m "$1"; dire "Mise à jour vers ${cible} : $1"; exit 1; }
   etat '. + {etat: "en_cours", message: "Téléchargement et vérification…", debut: (now | floor), vers: $c, de: $i}' --arg c "$cible" --arg i "$inst"
   T=$(mktemp -d /var/tmp/arrmada-navire.XXXXXX); trap 'rm -rf "$T"' EXIT
@@ -13345,12 +13415,22 @@ case "${1:-etat}" in
   retour) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }; retour "${2:-}" ;;
   demandes)   # boutons de la page Réglages (arrmada-navire.path) : une demande à la fois, revérifiée ici
     shopt -s nullglob; a=""
-    for f in "$B"/reglages/navire/*.req; do a=$(head -c 20 "$f" | tr -cd 'a-z-'); rm -f "$f"; done
+    for f in "$B"/reglages/navire/*.req; do a=$(head -n1 "$f" | head -c 40 | tr -cd 'a-z0-9. -'); rm -f "$f"; done
     case "$a" in
+      "installer "*) v=${a#installer }; [[ "$v" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] && CIBLE=$v mettre_a_jour ;;
       mettre-a-jour) mettre_a_jour ;;
       retour) retour --oui ;;
       verifier) verifier >/dev/null 2>&1 || true ;;   # navire.json mis à jour par etat(), même en cas d'erreur (GitHub injoignable)
     esac ;;
+  installer) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }
+    [[ "${2:-}" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { echo "Usage : arrmada-navire installer X.Y.Z (liste : arrmada-navire versions)"; exit 2; }
+    if [[ -t 0 && "${3:-}" != --oui ]]; then
+      read -r -p "Installer ArrMada ${2} à la place de la $(version_de "$SCRIPT") (sauvegarde d'abord, retour tout seul en cas d'échec) ? (oui/non) " r
+      [[ "$r" == oui ]] || { echo "Rien n'a changé."; exit 0; }
+    fi
+    CIBLE=$2 mettre_a_jour ;;
+  versions) verifier >/dev/null 2>&1
+    jq -r --arg i "$(version_de "$SCRIPT")" '.versions[]? | "\(.v)\(if .v == $i then " (installée)" else "" end)  \(.date)  « \(.fr) »\n" + (.notes_fr | map("    - " + .) | join("\n"))' "$ETAT" ;;
   journal) tail -n 40 "$LOG" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' || echo "Journal vide." ;;
   *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
