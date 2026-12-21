@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuale dell'equipaggio
 description: "Film, serie, musica, libri: la guida per tutta la famiglia"
-version: 21 dicembre 2026 (v1.10.0)
+version: 21 dicembre 2026 (v1.11.0)
 contexte: Un PC trasformato in centro multimediale autonomo
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -166,7 +166,7 @@ Jellyfin e Invidious non hanno bisogno di questo accesso in casa. Navidrome, Cal
 
 **I tesori del pubblico dominio.** La libreria **Film liberi** si riempie da sola, qualche film a notte: i grandi classici liberi da diritti (Chaplin, Keaton, *Metropolis*, *La corazzata Potëmkin*…) e cortometraggi, i più noti per primi. Allo stesso modo arriva musica libera in Navidrome (cartella «Libre») e classici della letteratura mondiale (in inglese) in biblioteca. Tutto legale, da guardare e condividere senza pensieri. Il capitano può anche fermarsi qui: senza download, la nave vive di questi tesori e dei tuoi file, senza Seerr e senza VPN.
 
-**Un account per ciascuno.** Il profilo «famiglia» mescola tutto: il «Continua a guardare» dei genitori accanto ai cartoni dei più piccoli. Per questo il server prepara quattro account personali (**Profilo1**–**Profilo4**), ognuno con il suo «Continua a guardare», i suoi preferiti e ciò che ha già visto. Restano nascosti finché i genitori non li attivano: ne parlano con il capitano. Il profilo «famiglia» resta sempre lì, senza password.
+**Un account per ciascuno.** Il profilo «famiglia» mescola tutto: il «Continua a guardare» dei genitori accanto ai cartoni dei più piccoli. Per questo il server prepara quattro account personali (**Profilo1**–**Profilo4**), ognuno con il suo «Continua a guardare», i suoi preferiti e ciò che ha già visto. Restano nascosti finché i genitori non li attivano: ne parlano con il capitano. Il profilo «famiglia» resta sempre lì, senza password. Il capitano crea o attiva un account in due minuti (pagina Impostazioni, finestra 👥 Equipaggio): un nome utente e una password, gli stessi per l'accesso, i film e la musica.
 
 **In italiano, per favore.** Quando un film esiste in più lingue, Jellyfin fa partire da solo la **versione italiana**: niente più suppliche a John Wick perché parli la lingua di Dante. Per un'altra lingua, solo per quel film: nella sua scheda, il menu **Audio**, prima di avviare (o l'icona ⚙️ durante la riproduzione). Per passare **una volta per tutte** alla versione originale: icona del profilo → *Impostazioni* → *Riproduzione* → *Lingua audio preferita*. Un film senza versione italiana resta nella sua lingua originale.
 

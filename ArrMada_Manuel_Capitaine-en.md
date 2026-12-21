@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 21 December 2026 (v1.10.0)
+version: 21 December 2026 (v1.11.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -594,7 +594,16 @@ Table: Accounts prepared by the script
 | Profil3 | a teenager | « 12+ » |
 | Profil4 | a child | « all audiences » to « 9+ » |
 
-**Switching on a Jellyfin account (5 minutes, only once).** Sign in to Jellyfin with the `admin` account (*Manual login*), then *Dashboard → Users →* the account:
+**The 👥 Crew window (Settings page, Family section, « 👥 Manage the crew » button).** It shows everyone: active members, prepared profiles waiting for their sailor, and the deactivated ones. A four-step assistant (who, how old, password, check) does it all in one go, without leaving the page:
+
+- **➕ New member**, or **Activate** a prepared profile: first name (the user name suggests itself, `helen-smith`), adult, teen or child, then a password. The assistant makes up an easy-to-dictate one (`Anchor-Seagull-42`) if you're short of ideas. At the end it shows the user name and password, with **Copy**: now is the time to write them down, they won't be shown again.
+- **One user name and one password everywhere**: the sign-in page (Authentik), movies (Jellyfin) and music (Navidrome).
+- **Age does the rest**: a teen sees movies rated up to « 13 », a child up to « 10 », and nothing without a rating. On the movie side, a child has no password: they click their card, like the grown-ups.
+- **Edit** (first name, user name, age) and **Password** for active members. **Deactivate** blocks the account without deleting anything (their « Continue watching » waits for them); **Reactivate** reopens it with a new password; **Delete**, only once deactivated, removes all three accounts for good.
+
+Passwords only go through a file that root alone can read, deleted as soon as it's read: they stay nowhere, not even in the logs.
+
+**By hand, without the window (version 1.10 and earlier).** Sign in to Jellyfin with the `admin` account (*Manual login*), then *Dashboard → Users →* the account: Sign in to Jellyfin with the `admin` account (*Manual login*), then *Dashboard → Users →* the account:
 
 1. **Rename it** (*Profile* tab): « Helen » is warmer than « Profil1 ».
 2. **A password for the adults** (*Password* tab): a 4-digit code is enough. Without it, anyone can click an adult's card.

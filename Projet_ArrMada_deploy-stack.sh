@@ -68,7 +68,7 @@ export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.10.0"
+ARRMADA_VERSION="1.11.0"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -18195,7 +18195,7 @@ read -r mt ma < <(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t, a}
 mp=$(( 100 * (mt - ma) / mt ))
 (( mp >= 90 )) && att "Mémoire" "${mp} % utilisée" "$( [[ "$LIGHT" == true ]] && echo "arrêter un service peu utilisé, ou ajouter de la RAM" || echo "Réglages > Modes : version légère, ou ajouter de la RAM" )" MEMOIRE || ok "Mémoire" "${mp} % utilisée"
 if [[ -z "$NTFY" && ! -s "$BASE/scripts/alertes-apprise.txt" ]] && ignore ALERTES-ABSENTES; then
-  LIGNES+=("ok|ALERTES-ABSENTES||Alertes|aucune ; avertissement ignoré $( ((IGNORE_JUSQU)) && date -d "@$IGNORE_JUSQU" '+jusqu’au %d/%m à %H:%M' || echo 'pour toujours')|")
+  LIGNES+=("ok|ALERTES-ABSENTES||Alertes|aucune ; avertissement ignoré $( ((IGNORE_JUSQU)) && date -d "@$IGNORE_JUSQU" "+jusqu'au %d/%m à %H:%M" || echo 'pour toujours')|")
 elif [[ -z "$NTFY" && ! -s "$BASE/scripts/alertes-apprise.txt" ]]; then
   att "Alertes" "aucune : personne ne sera prévenu d'une panne" "Réglages > Alertes (ntfy sur le téléphone, ou e-mail, Telegram, Discord…)" ALERTES-ABSENTES
 else ok "Alertes" "configurées"; fi

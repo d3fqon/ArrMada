@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Handbuch der Crew
 description: "Filme, Serien, Musik, Bücher: die Anleitung für die ganze Familie"
-version: 21. Dezember 2026 (v1.10.0)
+version: 21. Dezember 2026 (v1.11.0)
 contexte: Ein PC als selbstständiges Medienzentrum
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -166,7 +166,7 @@ Jellyfin und Invidious brauchen diese Anmeldung zu Hause nicht. Navidrome, Calib
 
 **Die Schätze der Gemeinfreiheit.** Die Bibliothek **Freie Filme** füllt sich von selbst, ein paar Filme pro Nacht: die großen gemeinfreien Klassiker (Chaplin, Keaton, *Metropolis*, *Panzerkreuzer Potemkin*…) und Kurzfilme, die bekanntesten zuerst. Ebenso kommt freie Musik in Navidrome an (Ordner „Libre“) und Klassiker der Weltliteratur (auf Englisch) in die Bibliothek. Alles legal, zum Ansehen und Teilen ohne Hintergedanken. Der Kapitän kann es auch dabei belassen: Ohne Downloads lebt das Schiff von diesen Schätzen und Ihren eigenen Dateien, ohne Seerr und ohne VPN.
 
-**Ein eigenes Konto.** Das Profil „Familie“ mischt alles: Das „Weiterschauen“ der Eltern steht neben dem Zeichentrickfilm der Kleinsten. Der Server bereitet deshalb vier persönliche Konten vor (**Profil1** bis **Profil4**), jedes mit eigener „Weiterschauen“-Liste, eigenen Favoriten und dem, was schon gesehen wurde. Sie bleiben verborgen, bis die Eltern sie freischalten: Das klären sie mit dem Kapitän. Das Profil „Familie“ ist immer da, ohne Passwort.
+**Ein eigenes Konto.** Das Profil „Familie“ mischt alles: Das „Weiterschauen“ der Eltern steht neben dem Zeichentrickfilm der Kleinsten. Der Server bereitet deshalb vier persönliche Konten vor (**Profil1** bis **Profil4**), jedes mit eigener „Weiterschauen“-Liste, eigenen Favoriten und dem, was schon gesehen wurde. Sie bleiben verborgen, bis die Eltern sie freischalten: Das klären sie mit dem Kapitän. Das Profil „Familie“ ist immer da, ohne Passwort. Der Kapitän legt ein Konto in zwei Minuten an oder schaltet es frei (Seite Einstellungen, Fenster 👥 Crew): ein Benutzername und ein Passwort, dieselben für die Anmeldung, Filme und Musik.
 
 **Auf Deutsch, bitte.** Gibt es einen Film in mehreren Sprachen, startet Jellyfin von selbst die **deutsche Fassung**: Niemand muss John Wick mehr anflehen, die Sprache Goethes zu sprechen. Für eine andere Sprache, nur für diesen Film: auf seiner Seite das Menü **Audio**, vor dem Abspielen (oder das Symbol ⚙️ während der Wiedergabe). Um **ein für alle Mal** auf Originalton umzustellen: Profilsymbol → *Einstellungen* → *Wiedergabe* → *Bevorzugte Audiosprache*. Ein Film ohne deutsche Fassung bleibt in seiner Originalsprache.
 
