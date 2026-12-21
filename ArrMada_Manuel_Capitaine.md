@@ -744,6 +744,8 @@ Prowlarr sait sur quels sites chercher un film, une série, un album ou un livre
 
 Un tracker **privé** n'accepte que ses membres : moins de faux fichiers, de meilleures versions (VF, HD, FLAC), des téléchargements rapides. En échange, il faut **partager** et garder un bon **ratio** (envoyé divisé par reçu). Rubrique **🎟️ Trackers privés** : remplir le champ d'un tracker où l'on a un compte, et il rejoint Prowlarr seul. Les champs sont facultatifs et jamais réaffichés. La rubrique montre les trackers internationaux 🌍 et ceux de la langue, plus tout compte déjà renseigné ; en mode Expert, **Trackers privés des autres langues aussi** les montre tous, avec leur drapeau et la même étiquette « surtout en … » : un tracker allemand sert le cinéma allemand, beaucoup moins la VF.
 
+**Inscriptions ouvertes.** Presque tous les trackers privés sont sur invitation, et s'ouvrent parfois quelques jours, sans prévenir. Le navire lit **toutes les 6 heures** la page d'inscription publique de chaque tracker connu (*Signaler les inscriptions ouvertes*, activé d'office) : en tête de la rubrique 🎟️ Trackers privés, ceux qui sont ouverts, avec leur lien, et à côté de chaque tracker une pastille (*inscriptions ouvertes ↗*, *sur invitation*, *état inconnu*). Quand s'ouvre un tracker de votre langue (ou international) où vous n'avez pas encore de compte : une **alerte**, une puce 🎟️ dans **Le Pont** pour le capitaine et une ligne sur l'accueil classique. Les adresses passent par un DNS chiffré (Cloudflare) : les box françaises bloquent certains trackers, C411 compris. La lecture d'une page n'est pas infaillible (un site peut afficher un formulaire puis refuser) : le lien mène à la page, à vous de voir. Et toujours : une invitation ne s'achète ni ne s'échange, c'est le bannissement assuré.
+
 #### Combien de temps un torrent privé partage-t-il ?
 
 Les trackers privés sanctionnent le *hit and run* (télécharger puis disparaître). Partager ne prend **aucune place en plus** tant que le film est dans la bibliothèque : c'est le même fichier sur le disque (lien physique). D'où cette règle, vérifiée toutes les 15 minutes, dans l'ordre :
@@ -765,7 +767,7 @@ Tableau : Les paliers de la politique de partage
 | Généreux | 4 à 8 To | 21 jours | 3 | sans fin | 10 % des disques | 4 %, 6 par jour, 30 Go chacun |
 | Archive | 8 To et plus | 30 jours | 5 | sans fin | 15 % des disques | 5 %, 10 par jour, 60 Go chacun |
 
-**Sur mesure** (Expert) rend chaque valeur modifiable (un champ vide reprend celle du palier, en grisé). En Expert aussi, le tableau des trackers devient modifiable, tracker par tracker (partage minimum, jamais sous la règle du site ; ratio visé ; sans fin *auto/oui/non*) : réglage `TRACKERS_PERSO`, valeurs marquées ✎.
+**Sur mesure** (Expert) rend chaque valeur modifiable (un champ vide reprend celle du palier, en grisé). Le bouton **✏️ Régler chaque tracker**, sous le tableau des trackers (il passe en mode Expert), le rend modifiable tracker par tracker (partage minimum, jamais sous la règle du site ; ratio visé ; sans fin *auto/oui/non*) : réglage `TRACKERS_PERSO`, valeurs marquées ✎ ; **↺** remet un tracker aux valeurs communes.
 
 **La réserve d'archive** garde en partage, sans limite, les copies sorties de la bibliothèque, tant qu'elles tiennent dans sa part du disque : d'abord celles des **trackers prioritaires** (Expert, `c411` d'office), puis les **moins partagées par les autres** (là où chaque envoi compte). Elle **cède d'elle-même** quand le disque dépasse le seuil du ménage moins 5 % : jamais un film de la bibliothèque n'est sacrifié pour elle.
 
@@ -781,7 +783,7 @@ Tableau : Les paliers de la politique de partage
 
 #### Les trackers pris en charge
 
-En tête de la rubrique 🔁 Partage et ratio, un tableau montre pour chaque tracker renseigné le partage minimum appliqué, celui qu'exige le site, son ratio minimum et le **ratio de vos torrents** ; un avertissement s'affiche s'il passe sous le minimum du site (le compte peut avoir du crédit en plus, à vérifier sur le site). Les règles ci-dessous viennent des règlements et des revues de la communauté (relevées le 20/12/2026), arrondies au-dessus ; le règlement de chacun fait foi. Le partage minimum de la politique (14 jours au moins) les couvre déjà toutes.
+En tête de la rubrique 🔁 Partage et ratio, un tableau montre pour chaque tracker renseigné le partage minimum appliqué, celui qu'exige le site, son ratio minimum et le **ratio de vos torrents** ; un avertissement s'affiche s'il passe sous le minimum du site. Ce ratio-là ne compte que les torrents du navire : le compte, lui, a souvent du crédit en plus (crédit de départ, bonus, Zen changés en boutique). Lire le vrai ratio sur le site et le donner avec **✏️ Indiquer le ratio du compte** : il remplace le calcul dans l'avertissement pendant 30 jours (le temps de le relire), **↺ Effacer** revient au calcul. Ce n'est qu'un affichage : ni le partage ni la protection du ratio n'en dépendent. Les règles ci-dessous viennent des règlements et des revues de la communauté (relevées le 20/12/2026), arrondies au-dessus ; le règlement de chacun fait foi. Le partage minimum de la politique (14 jours au moins) les couvre déjà toutes.
 
 Tableau : Trackers privés pris en charge
 

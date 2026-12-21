@@ -242,6 +242,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  ]},
  {"groupe": "Trackers privés", "icone": "🎟️", "resume": "comptes des trackers privés : plus de sources, meilleure qualité", "note": "Tous facultatifs : remplir le champ d'un tracker où l'on a un compte, il est ajouté à Prowlarr tout seul. Au 30/11/2026, tous sont sur invitation ou entretien. ⚠️ Ne jamais acheter ni échanger une invitation : c'est interdit partout (bannissement de toute la chaîne d'invitation) et souvent une arnaque. Trackers en français, anglais, allemand, espagnol, italien et portugais (drapeau du pays). Partage minimum : chaque torrent d'un tracker privé reste en partage au moins 14 jours, plus si le site l'exige (règles contre le « hit and run »), sans place en plus sur le disque. Règles de chaque tracker : rubrique Partage et ratio.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
   {"cle": "TRACKERS_AUTRES_LANGUES", "type": "bool", "label": "Trackers privés des autres langues aussi", "aide": "D'office, seuls les trackers de la langue des préréglages s'affichent, plus les internationaux (🌍) et les spécialisés (📚 livres, 🎵 musique). Activé : les trackers populaires des autres langues s'affichent aussi, avec leur drapeau et la langue pour laquelle ils sont faits : un tracker allemand a surtout des versions allemandes, utile pour les films et séries de ce pays ou pour qui parle la langue. Un tracker déjà renseigné reste toujours affiché.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "TRACKERS_INSCRIPTIONS", "type": "bool", "label": "Signaler les inscriptions ouvertes", "aide": "Toutes les 6 heures, le navire lit la page d'inscription publique de chaque tracker privé connu. S'il s'ouvre (souvent pour quelques jours seulement) et que vous n'y avez pas encore de compte : alerte, puce dans Le Pont et ligne sur l'accueil. L'état de chaque site s'affiche ci-dessous.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "C411_API_KEY", "type": "secret", "label": "🇫🇷 C411 : clé API", "motif": "^[A-Za-z0-9_-]{0,128}$", "aide": "Compte C411 nécessaire (sur invitation) ; clé à créer sur c411.org, page Intégrations API. Jamais réaffichée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "C411_API_KEY": "*"}]},
   {"cle": "TRACKER_TOS", "type": "secret", "label": "🇫🇷 The Old School : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste (films, séries, musique, jeux ; ~270 000 torrents), gratuit. Inscriptions fermées au 30/11/2026 : invitation d'un membre, ou candidature lors d'un recrutement annoncé sur le site. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_TOS": "*"}]},
   {"cle": "TRACKER_GENFREE", "type": "secret", "label": "🇫🇷 Generation-Free : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste. A perdu sa base en 2025 et repart de zéro : catalogue encore modeste. Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_GENFREE": "*"}]},
@@ -466,6 +467,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "TRACKER_HDF": {"label": "🇫🇷 HD-Forever: API key", "aide": "French, HD and 4K only, very curated. Invitation only on 30/11/2026. Key: profile > API. Never shown again."},
   "TRACKER_YGG": {"label": "🇫🇷 YggReborn: passkey", "aide": "French, general, YggTorrent's heir: the biggest catalogue in French. Signups when announced on the site. Passkey: profile. Never shown again."},
   "TRACKERS_AUTRES_LANGUES": {"label": "Private trackers of the other languages too", "aide": "By default, only the trackers of the presets language show, plus international ones (🌍) and specialised ones (📚 books, 🎵 music). On: popular trackers of the other languages show too, with their flag and the language they are made for: a German tracker mostly has German versions, useful for that country's movies and shows or for those who speak the language. A tracker already filled in always stays shown."},
+  "TRACKERS_INSCRIPTIONS": {"label": "Report open signups", "aide": "Every 6 hours, the ship reads the public signup page of each known private tracker. If one opens (often for a few days only) and you have no account there yet: alert, chip in Le Pont and a line on the home page. Each site's status is shown below."},
   "TRACKER_SYNDIKAT": {"label": "🇩🇪 TorrentSyndikat: API key", "aide": "German, general (movies and shows in German), one of the biggest German-speaking ones. Invitation only. Key: profile. Never shown again."},
   "TRACKER_DASUNERWARTETE": {"label": "🇩🇪 Das Unerwartete: API key", "aide": "German, general. Invitation only. Key: profile > Settings > API. Never shown again."},
   "TRACKER_HDOLIMPO": {"label": "🇪🇸 HD-Olimpo: API key", "aide": "Spanish, HD movies and shows (Castilian). Invitation only. Key: profile > Settings > API. Never shown again."},
@@ -1571,6 +1573,7 @@ TRACKERS_PERSO="${TRACKERS_PERSO-}"
 [[ "$TRACKERS_PERSO" =~ ^([A-Za-z0-9+_.-]{1,40}=[0-9]{0,3}/[0-9]{0,2}(\.[0-9])?/(auto|oui|non)?(,|$))*$ ]] || { echo "[ArrMada][WARN] TRACKERS_PERSO illisible : ignoré." >&2; TRACKERS_PERSO=""; }
 SITES_AUTRES_LANGUES="${SITES_AUTRES_LANGUES:-false}"
 TRACKERS_AUTRES_LANGUES="${TRACKERS_AUTRES_LANGUES:-false}"   # page Réglages seulement : affiche les trackers privés des autres langues
+TRACKERS_INSCRIPTIONS="${TRACKERS_INSCRIPTIONS:-true}"; [[ "$TRACKERS_INSCRIPTIONS" == false ]] || TRACKERS_INSCRIPTIONS=true   # inscriptions ouvertes des trackers privés (toutes les 6 h)
 PARTAGE_BONUS="${PARTAGE_BONUS:-auto}"; [[ "$PARTAGE_BONUS" =~ ^(auto|true|false)$ ]] || PARTAGE_BONUS=auto
 RATIO_GARDE_ABANDON_H="${RATIO_GARDE_ABANDON_H:-12}"
 RATIO_GARDE_REPRISE_H="${RATIO_GARDE_REPRISE_H:-24}"
@@ -4492,6 +4495,8 @@ class H(BaseHTTPRequestHandler):
                 d["alimentation"] = lire(os.path.join(REGL, "alimentation.json"), {})
                 d["bilan"] = lire(os.path.join(REGL, "bilan.json"), {})
                 d["navire_pause"] = lire(os.path.join(REGL, "navire-pause.json"), {})
+                d["inscriptions"] = lire(os.path.join(REGL, "inscriptions.json"), {})
+                d["ratio_compte"] = lire(os.path.join(REGL, "ratio-compte.json"), {})
                 d["miseajour"] = lire(os.path.join(REGL, "maj.json"), {})
                 d["entretien"] = lire(os.path.join(REGL, "entretien.json"), {})
                 d["menage"] = lire(os.path.join(REGL, "menage.json"), {})
@@ -4619,6 +4624,21 @@ class H(BaseHTTPRequestHandler):
             chemin = os.path.join(REGL, "navire-pause.json")
             with open(chemin + ".tmp", "w", encoding="utf-8") as f:
                 json.dump({} if duree == -1 else {"jusqu": int(time.time()) + duree}, f)
+            os.replace(chemin + ".tmp", chemin)
+            return self.send(202, {"ok": True})
+        elif d.get("action") == "ratio-compte":
+            # Ratio réel du compte sur un tracker, lu par l'utilisateur sur le site (crédit de départ, bonus, Zen achetés…) :
+            # remplace, 30 jours, le ratio calculé sur les seuls torrents du navire dans l'avertissement. null = effacer.
+            nom, ratio = d.get("tracker"), d.get("ratio")
+            if not isinstance(nom, str) or not re.fullmatch(r"[A-Za-z0-9+ ._-]{1,40}", nom) \
+                    or not (ratio is None or (type(ratio) in (int, float) and 0 <= ratio <= 1000)):
+                return self.send(400, {"erreur": "valeur non permise"})
+            chemin = os.path.join(REGL, "ratio-compte.json")
+            rc = {k: v for k, v in lire(chemin, {}).items() if isinstance(v, dict)}
+            if ratio is None: rc.pop(nom, None)
+            else: rc[nom] = {"ratio": round(float(ratio), 2), "date": int(time.time())}
+            with open(chemin + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(rc, f)
             os.replace(chemin + ".tmp", chemin)
             return self.send(202, {"ok": True})
         elif d.get("action") == "navire-installer":
@@ -5259,13 +5279,16 @@ details.versions .ver-notes li{margin:3px 0}
 .reseau-act .det{padding:8px 16px 0;font-size:13.5px}
 .reseau-act .avert{margin-top:8px}
 .partage-act{padding:8px 16px 10px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.insc-act{padding:10px 16px;font-size:13.5px;border-bottom:1px solid var(--line)}.insc-act .det{color:var(--mut);padding-top:3px}
+.insc-ouv{color:var(--ok)}.insc-ouv a{font-weight:bold}
+.insc-puce{white-space:nowrap;font-size:11.5px;font-weight:normal;text-decoration:none;margin-left:4px;vertical-align:middle}
 .partage-act .det{padding:3px 0}
 .partage-act table{border-collapse:collapse;margin-top:6px;font-size:13px}
 .partage-act td,.partage-act th{padding:3px 10px 3px 0;text-align:left;white-space:nowrap}
 .partage-act th{color:var(--mut);font-weight:normal}
 .partage-act tr.ici td{font-weight:bold}
 .partage-act td.ko{color:var(--ko);font-weight:bold}
-.partage-act input.tr-perso{width:76px;padding:4px 6px}.partage-act select.tr-perso{padding:4px 6px}
+.partage-act input.tr-perso{width:76px;padding:4px 6px}.rc-saisie{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.btn.lien{border-color:transparent;background:none;padding:2px 4px}.partage-act select.tr-perso{padding:4px 6px}
 .partage-act .avert{margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn)}
 .partage-act .tw{overflow-x:auto}
 .gestes-ip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -5655,7 +5678,7 @@ function rendre(tout = true) {
   $("#annuler").disabled = !n;
   $("#appliquer").textContent = occupe ? t("Installation en cours…") : t("Appliquer");
   $("#bar").classList.toggle("show", n > 0);
-  rendreNas(); rendreReseau(); rendrePartage(); rendrePolitique(); rendreIntensite();
+  rendreNas(); rendreReseau(); rendreInscriptions(); rendrePartage(); rendrePolitique(); rendreIntensite();
 }
 
 function rendreEtat() {
@@ -6469,6 +6492,47 @@ function rendreReseau() {
   const ph = {IP_FIXE: conseil, IP_PASSERELLE: r.passerelle || "", IP_DNS: (r.dns || []).filter(d => !d.includes(":")).join(" ")};
   for (const [k, v] of Object.entries(ph)) { const i = grp.querySelector(`.opt[data-cle="${k}"] input`); if (i && v) i.placeholder = v; }
 }
+// Inscriptions des trackers privés (trackers-inscriptions, toutes les 6 h) : résumé en tête de la rubrique, et pastille
+// sur la ligne de chaque tracker (ouvertes, avec le lien ; sur invitation ; page illisible)
+function rendreInscriptions() {
+  const grp = document.querySelector('details.grp[data-groupe="Trackers privés"]');
+  if (!grp || !data) return;
+  const ins = data.inscriptions || {}, sites = ins.sites || [];
+  let box = grp.querySelector(".insc-act");
+  if (!sites.length || valeur("TRACKERS_INSCRIPTIONS") === "false") { if (box) box.remove(); grp.querySelectorAll(".insc-puce").forEach(x => x.remove()); return; }
+  if (!box) { box = el("div", {class: "insc-act"}); (grp.querySelector(".note") || grp.querySelector("summary")).after(box); }
+  const ouverts = sites.filter(x => x.etat === "ouvert"), fermes = sites.filter(x => x.etat === "ferme").length, flous = sites.filter(x => x.etat === "inconnu").length;
+  const lien = x => el("a", {href: x.url, target: "_blank", rel: "noopener"}, x.nom);
+  const kids = [];
+  if (ouverts.length) {
+    kids.push(el("div", {class: "insc-ouv"}, el("b", {}, L("🟢 Inscriptions ouvertes en ce moment : ", "🟢 Signups open right now: ")),
+      ...ouverts.flatMap((x, i) => [i ? ", " : "", lien(x), x.compte ? L(" (vous y avez un compte)", " (you have an account)") : ""])));
+    kids.push(el("div", {class: "det"}, L("Souvent pour quelques jours seulement : s'inscrire vite, lire les règles du site (partage minimum, ratio), puis coller sa clé dans le champ du tracker ci-dessous.",
+      "Often for a few days only: sign up quickly, read the site's rules (minimum seeding, ratio), then paste your key in the tracker's field below.")));
+  } else kids.push(el("div", {}, el("b", {}, L("🔒 Aucune inscription ouverte en ce moment.", "🔒 No signups open right now."))));
+  kids.push(el("div", {class: "det"}, L(`${sites.length} trackers vérifiés ${quand(ins.maj)} : ${ouverts.length} ouvert(s), ${fermes} sur invitation`, `${sites.length} trackers checked ${quand(ins.maj)}: ${ouverts.length} open, ${fermes} invite-only`)
+    + (flous ? L(`, ${flous} illisible(s)`, `, ${flous} unreadable`) : "") + L(". Nouvelle vérification toutes les 6 heures ; une ouverture envoie une alerte.", ". Checked again every 6 hours; an opening sends an alert.")));
+  box.replaceChildren(...kids);
+  for (const x of sites) {   // pastille à côté du nom de chaque tracker
+    const row = grp.querySelector(`.opt[data-cle="${x.id === "C411" ? "C411_API_KEY" : "TRACKER_" + x.id}"]`), lab = row && row.querySelector(".lab");
+    if (!lab) continue;
+    const [cls, txt, titre] = x.etat === "ouvert" ? ["ok", L("inscriptions ouvertes ↗", "signups open ↗"), L(`Ouvertes ${quand(x.depuis)}`, `Open ${quand(x.depuis)}`)]
+      : x.etat === "ferme" ? ["", L("sur invitation", "invite-only"), L(`Fermées ${quand(x.depuis)}`, `Closed ${quand(x.depuis)}`)]
+      : ["", L("état inconnu", "status unknown"), x.detail || ""];
+    const p = x.etat === "ouvert" ? el("a", {class: "insc-puce puce " + cls, href: x.url, target: "_blank", rel: "noopener", title: titre}, txt)
+      : el("span", {class: "insc-puce puce " + cls, title: titre}, txt);
+    const vieux = lab.querySelector(".insc-puce"); vieux ? vieux.replaceWith(p) : lab.append(" ", p);
+  }
+}
+let ratioSaisie = "";
+async function ratioCompte(nom, v) {
+  const x = v === null ? null : Number(String(v).replace(",", "."));
+  if (x !== null && !(String(v).trim() !== "" && x >= 0 && x <= 1000)) { alert(L("Un nombre, par exemple 1,25.", "A number, for example 1.25.")); return; }
+  try { await entretien({action: "ratio-compte", tracker: nom, ratio: x}); ratioSaisie = ""; document.activeElement.blur();
+    data.ratio_compte = {...(data.ratio_compte || {})}; if (x === null) delete data.ratio_compte[nom]; else data.ratio_compte[nom] = {ratio: Math.round(x * 100) / 100, date: Math.floor(Date.now() / 1000)};
+    rendrePartage(); }
+  catch (err) { alert(t("Non envoyé : ") + err.message); }
+}
 function rendrePartage() {
   const grp = document.querySelector('details.grp[data-groupe="Partage et ratio"]');
   if (!grp || !data) return;
@@ -6515,23 +6579,50 @@ function rendrePartage() {
   const lirePerso = () => Object.fromEntries((val("TRACKERS_PERSO") || "").split(",").filter(Boolean).map(x => {
     const [n, rest = ""] = x.split("="), [pj = "", pr = "", pp = ""] = rest.split("/"); return [n.replace(/_/g, " "), {j: pj, r: pr, p: pp}]; }));
   const perso = lirePerso();
-  const poser = (nom, champ, x) => {   // relu à chaque fois : plusieurs champs changés sans réaffichage entre eux
-    const P = lirePerso(); P[nom] = {...(P[nom] || {j: "", r: "", p: ""}), [champ]: x};
+  const ecrire = P => {
     const txt = Object.entries(P).filter(([, y]) => y.j || y.r || (y.p && y.p !== "auto")).map(([n, y]) => `${n.replace(/ /g, "_")}=${y.j}/${y.r}/${y.p}`).join(",");
     const cur = (data.valeurs.TRACKERS_PERSO || {}).v || "";
     if (txt === cur && !retraits.has("TRACKERS_PERSO")) delete modifs.TRACKERS_PERSO; else modifs.TRACKERS_PERSO = txt;
     setTimeout(() => rendre(false), 0);   // une fois le focus posé sur le champ suivant (le tableau n'est pas refait pendant la saisie)
   };
+  const poser = (nom, champ, x) => {   // relu à chaque fois : plusieurs champs changés sans réaffichage entre eux
+    const P = lirePerso(); P[nom] = {...(P[nom] || {j: "", r: "", p: ""}), [champ]: x}; ecrire(P);
+  };
+  const remettre = nom => { const P = lirePerso(); delete P[nom]; ecrire(P); };   // « ↺ » : le tracker revient aux valeurs communes
   if (trs.length) {
     const jmin = Number(v.jours) || 0, j = n => L(`${n} j`, `${n} d`), pt = e.par_tracker || {};
     const rat = x => { const s = pt[x.nom]; return s && s.recu > 0 ? s.envoye / s.recu : null; };
-    for (const x of trs) {   // ratio de ses torrents sous le minimum du site : prévenir
-      const q = rat(x);
-      if (q !== null && x.ratio_min && q < Number(x.ratio_min))
+    // Ratio réel du compte (lu sur le site, saisi ici, valable 30 jours) : il compte le crédit de départ, les bonus et les Zen
+    const rc = data.ratio_compte || {}, compte = x => { const c = rc[x.nom]; return c && Date.now() / 1000 - c.date < 30 * 86400 ? c : null; };
+    const saisie = x => ratioSaisie === x.nom ? el("span", {class: "rc-saisie"},
+        el("input", {type: "number", min: 0, max: 1000, step: 0.01, class: "tr-perso", "aria-label": L(`Ratio du compte ${x.nom}`, `${x.nom} account ratio`),
+          value: compte(x) ? compte(x).ratio : "", onkeydown: ev => { if (ev.key === "Enter") ev.target.nextSibling.click(); }}),
+        el("button", {class: "btn petit p", type: "button", onclick: ev => ratioCompte(x.nom, ev.target.previousSibling.value)}, L("Enregistrer", "Save")),
+        el("button", {class: "btn petit", type: "button", onclick: () => { ratioSaisie = ""; document.activeElement.blur(); rendrePartage(); }}, L("Annuler", "Cancel")))
+      : el("button", {class: "btn petit", type: "button", onclick: () => { ratioSaisie = x.nom; rendrePartage(); setTimeout(() => { const i = document.querySelector(".rc-saisie input"); if (i) i.focus(); }, 0); }},
+          compte(x) ? L("✏️ Modifier", "✏️ Change") : L("✏️ Indiquer le ratio du compte", "✏️ Enter the account ratio"));
+    const effacer = x => compte(x) ? el("button", {class: "btn petit", type: "button", title: L("Revenir au ratio calculé sur les torrents du navire", "Back to the ratio computed from the ship's torrents"),
+      onclick: () => ratioCompte(x.nom, null)}, L("↺ Effacer", "↺ Clear")) : null;
+    const enAvert = new Set();
+    for (const x of trs) {   // ratio sous le minimum du site : prévenir (ratio du compte s'il a été indiqué, sinon celui des torrents)
+      const q = rat(x), c = compte(x), min = Number(x.ratio_min);
+      if (!x.ratio_min || ratioSaisie === x.nom && !c && !(q !== null && q < min)) continue;
+      if (c ? c.ratio < min : q !== null && q < min) enAvert.add(x.nom);
+      if (c) { if (c.ratio < min) kids.push(el("div", {class: "avert"}, el("b", {}, L(`⚠️ ${x.nom} : ratio du compte ${r(c.ratio)} (indiqué ${quand(c.date)}), sous le minimum du site (${r(x.ratio_min)}).`,
+          `⚠️ ${x.nom}: account ratio ${c.ratio} (entered ${quand(c.date)}), below the site's minimum (${x.ratio_min}).`)), " ", saisie(x), " ", effacer(x))); }
+      else if (q !== null && q < min)
         kids.push(el("div", {class: "avert"}, el("b", {}, L(`⚠️ ${x.nom} : ratio de vos torrents ${r(q.toFixed(2))}, sous le minimum du site (${r(x.ratio_min)}).`,
           `⚠️ ${x.nom}: your torrents' ratio is ${q.toFixed(2)}, below the site's minimum (${x.ratio_min}).`)), " ",
-          L("Le compte peut avoir du crédit en plus (bonus, Zen, crédit de départ) : vérifier son ratio sur le site. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé ; la protection du ratio coupe les recherches sur ce site s'il bloque.",
-            "The account may have extra credit (bonus, Zen, starting credit): check its ratio on the site. To climb back: let it seed (Generous or Archive policy, archive reserve), free torrents and cross-seeding; ratio protection stops searches on this site if it blocks.")));
+          L("C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.",
+            "This is the ratio of the ship's torrents only: the account may have extra credit (bonus, Zen, starting credit). Read its ratio on the site and enter it here: it replaces this computation for 30 days. To climb back: let it seed (Generous or Archive policy, archive reserve), free torrents and cross-seeding."),
+          " ", saisie(x)));
+    }
+    for (const x of trs) {   // sans avertissement : le ratio du compte indiqué, ou le bouton pour l'indiquer
+      if (!x.ratio_min || enAvert.has(x.nom)) continue;
+      const c = compte(x);
+      kids.push(el("div", {class: "det rc-ligne"}, el("b", {}, L(`${x.nom} : ratio du compte `, `${x.nom}: account ratio `)),
+        c ? L(`${r(c.ratio)} (indiqué ${quand(c.date)}, gardé 30 jours) `, `${c.ratio} (entered ${quand(c.date)}, kept 30 days) `)
+          : L("pas indiqué (seul celui des torrents du navire est connu) ", "not entered (only the ship's torrents' ratio is known) "), saisie(x), " ", effacer(x)));
     }
     kids.push(el("div", {class: "det"}, el("b", {}, L("Règles de vos trackers", "Your trackers' rules")),
       L(" (relevées le 20/12/2026 ; à vérifier sur chaque site, qui peut les changer)", " (noted on 20/12/2026; to be checked on each site, which may change them)")));
@@ -6542,7 +6633,9 @@ function rendrePartage() {
         const perm = P.p === "oui" || (P.p !== "non" && x.permanent);
         const champ = (c, attrs, valeur, txt) => expert ? el("input", {...attrs, value: valeur, "aria-label": `${x.nom} : ${txt}`, class: "tr-perso",
           onchange: ev => poser(x.nom, c, ev.target.value.trim())}) : null;
-        return el("tr", {}, el("td", {}, x.nom),
+        const regle = P.j || P.r || (P.p && P.p !== "auto");
+        return el("tr", {}, el("td", {}, x.nom, expert && regle ? el("button", {class: "btn petit lien", type: "button", title: L("Remettre ce tracker aux valeurs communes", "Reset this tracker to the common values"),
+          onclick: () => remettre(x.nom)}, " ↺") : null),
         el("td", {}, expert ? champ("j", {type: "number", min: x.jours_site || 1, max: 365, step: 1, placeholder: String(Math.max(jmin, x.jours_site))}, P.j || "", L("partage minimum", "minimum seeding"))
           : j(jx) + (P.j ? " ✎" : "")),
         el("td", {}, x.jours_site ? j(x.jours_site) : "–"),
@@ -6558,10 +6651,10 @@ function rendrePartage() {
           x.bonus === "zen" ? L("Zen", "Zen") : x.bonus === "oui" ? L("points de bonus", "bonus points") : "",
           ].filter(Boolean).join(" · ") || "–")); }))));
     kids.push(el("div", {class: "det"}, expert
-      ? L("Mode Expert : chaque tracker se règle à part (vide = valeur commune ; jamais moins que la règle du site), puis « Appliquer ». ✎ = réglé à la main.",
-          "Expert mode: each tracker is set on its own (empty = common value; never below the site's rule), then « Apply ». ✎ = set by hand.")
-      : L("Pour régler un tracker à part (partage, ratio, partage sans fin, comme pour les Zen de C411) : mode Expert.",
-          "To set a tracker on its own (seeding, ratio, endless seeding, as for C411's Zen): Expert mode.")));
+      ? L("Chaque tracker se règle à part (vide = valeur commune ; jamais moins que la règle du site), puis « Appliquer ». ↺ remet un tracker aux valeurs communes.",
+          "Each tracker is set on its own (empty = common value; never below the site's rule), then « Apply ». ↺ resets a tracker to the common values.")
+      : el("span", {}, L("Pour régler un tracker à part (partage, ratio visé, partage sans fin, comme pour les Zen de C411) : ", "To set a tracker on its own (seeding, target ratio, endless seeding, as for C411's Zen): "),
+          el("button", {class: "btn petit", type: "button", onclick: () => choisirMode(true)}, L("✏️ Régler chaque tracker", "✏️ Set each tracker")))));
   }
   const ligne = (k, x) => el("tr", {class: k === pal && !sm ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, L(`${x.jours} j`, `${x.jours} d`)), el("td", {}, r(x.ratio)),
     el("td", {}, x.jours_max == 0 ? "∞" : L(`${x.jours_max} j`, `${x.jours_max} d`)), el("td", {}, arch(x)), el("td", {}, go(x.fl_go * 1e9)));
@@ -10681,6 +10774,7 @@ T = {
  'Cliquer sur le profil pour le copier': 'Click the profile to copy it', 'Profil Jellyfin / Seerr :': 'Jellyfin / Seerr profile:',
  ', sans mot de passe': ', no password', 'chacun avec son compte personnel, allumé par les parents': 'everyone with their own account, enabled by the parents',
  ' en ordre · ': ' in order · ', ' en ordre"': ' in order"', '· ⚠️ Alertes': '· ⚠️ Alerts',
+ 'Inscriptions ouvertes : ': 'Open signups: ', '(page Réglages, Trackers privés)': '(Settings page, Private trackers)',
  'VPN actif': 'VPN on', 'VPN <b>coupé</b>': 'VPN <b>down</b>', 'Disque <b>à surveiller</b>': 'Disk <b>to watch</b>', 'Disque ': 'Disk ',
  ' utilisés, ': ' used, ', ' libres': ' free', 'Mémoire : ': 'Memory: ', 'utilisée': 'used', 'santé : ': 'health: ',
  'Ciel dégagé': 'Clear sky', 'Éclaircies': 'Sunny spells', 'Couvert': 'Overcast', 'Brouillard': 'Fog', 'Bruine': 'Drizzle',
@@ -17153,6 +17247,120 @@ chown -R "${TARGET_USER}:${TARGET_USER}" "$USER_SYSTEMD_DIR"
 user_systemctl daemon-reload || warn "commande systemd --user non appliquée (voir message ci-dessus) — non bloquant."
 minuteries_dl partage-ratio.timer
 
+# Inscriptions des trackers privés (TRACKERS_INSCRIPTIONS) : toutes les 6 heures, lecture de la page d'inscription
+# publique de chaque tracker connu. « Ouvert » seulement si le formulaire est là (deux champs de mot de passe) et
+# qu'aucune phrase ne dit « fermé » ou « sur invitation » ; sinon fermé, ou inconnu (site injoignable, page illisible).
+# Adresses résolues par DNS chiffré (Cloudflare) : les box françaises bloquent certains trackers (C411 → ::1).
+# Écrit reglages/inscriptions.json (page Réglages, Le Pont, Homer) ; alerte quand s'ouvre un site sans compte ici.
+cat > "${BASE_DIR}/scripts/trackers-inscriptions.py" <<'INSCRIPTIONS_PY'
+#!/usr/bin/env python3
+# Généré par __SCRIPT__ : inscriptions ouvertes sur les trackers privés (trackers-inscriptions.timer, toutes les 6 h).
+import html, json, os, re, subprocess, time
+SORTIE = "__BASE__/reglages/inscriptions.json"
+ALERTE = "__BASE__/scripts/alerte.sh"
+COMPTES = set("__COMPTES__".split())          # trackers déjà renseignés (clé, passkey…) : pas à signaler
+LANGUES = set("__LANGUES__".split())          # langues affichées (LANGUE, + toutes si TRACKERS_AUTRES_LANGUES)
+SITES = [  # identifiant | nom | page d'inscription | langue (int = international, livres, musique)
+ ("C411", "C411", "https://c411.org/register", "fr"),
+ ("TOS", "The Old School", "https://theoldschool.cc/register", "fr"),
+ ("GENFREE", "Generation-Free", "https://generation-free.org/register", "fr"),
+ ("ABN", "ABN", "https://abn.lol/Home/Register", "fr"),
+ ("HDF", "HD-Forever", "https://hdf.world/register.php", "fr"),
+ ("YGG", "YggReborn", "https://yggreborn.org/register", "fr"),
+ ("SYNDIKAT", "TorrentSyndikat", "https://torrent-syndikat.org/signup.php", "de"),
+ ("DASUNERWARTETE", "Das Unerwartete", "https://dasunerwartete.biz/register", "de"),
+ ("HDOLIMPO", "HD-Olimpo", "https://hd-olimpo.club/register", "es"),
+ ("TORRENTEROS", "Torrenteros", "https://torrenteros.org/register", "es"),
+ ("SHAREISLAND", "ShareIsland", "https://shareisland.org/register", "it"),
+ ("ITATORRENTS", "ItaTorrents", "https://itatorrents.xyz/register", "it"),
+ ("ASC", "Amigos Share Club", "https://cliente.amigos-share.club/register", "pt-BR"),
+ ("CAPYBARA", "CapybaraBR", "https://capybarabr.com/register", "pt-BR"),
+ ("TORRENTLEECH", "TorrentLeech", "https://www.torrentleech.org/user/account/signup", "int"),
+ ("FILELIST", "FileList", "https://filelist.io/signup.php", "int"),
+ ("IPTORRENTS", "IPTorrents", "https://iptorrents.com/signup.php", "int"),
+ ("BLUTOPIA", "Blutopia", "https://blutopia.cc/register", "int"),
+ ("AITHER", "Aither", "https://aither.cc/register", "int"),
+ ("BEYONDHD", "BeyondHD", "https://beyond-hd.me/register", "int"),
+ ("ONLYENCODES", "OnlyEncodes+", "https://onlyencodes.cc/register", "int"),
+ ("MAM", "MyAnonamouse", "https://www.myanonamouse.net/signup.php", "int"),
+ ("ORPHEUS", "Orpheus", "https://orpheus.network/register.php", "int"),
+ ("REDACTED", "Redacted", "https://redacted.sh/register.php", "int"),
+]
+MOTS = r"(?:regist\w*|inscri\w*|sign-?\s?ups?|cadastro|anmeldung)"
+ETAT = r"(?:disabled|closed|ferm[ée]e?s?|d[ée]sactiv[ée]e?s?|desativad[oa]|deshabilitad[oa]|cerrad[oa]s?|chius[eoa]|geschlossen|fechad[oa]s?)"
+FERME = re.compile(MOTS + r"[^.!?]{0,60}?" + ETAT + "|" + ETAT + r"[^.!?]{0,30}?" + MOTS
+    + r"|invite[ -]?only|invitation (?:is )?required|need an? invite|invite code|code d'invitation|uniquement sur invitation|besoin d'une invitation"
+    + r"|necesitar[áa]s una invitaci[óo]n|mit einladung|su invito|precisar de um convite|registro restrito|limit \(?\d*\)? has been exceeded|geschlossene community", re.I)
+VENTE = re.compile(r"for sale|zum verkauf|à vendre|domain erwerben|buy this domain", re.I)
+
+def sonde(url):
+    r = subprocess.run(["curl", "-s", "-L", "-m", "25", "--max-filesize", "3000000", "--doh-url", "https://cloudflare-dns.com/dns-query",
+        "-A", "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0", "-w", "\n%{http_code} %{url_effective}", url],
+        capture_output=True, text=True, errors="ignore")
+    corps, _, fin = r.stdout.rpartition("\n"); code, _, final = fin.partition(" ")
+    if not code.startswith("2"): return "inconnu", "injoignable" if code in ("", "000") else f"HTTP {code}"
+    t = html.unescape(re.sub(r"<script.*?</script>|<style.*?</style>", " ", corps, flags=re.S | re.I))
+    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))
+    if VENTE.search(t): return "inconnu", "domaine à vendre"
+    if FERME.search(t): return "ferme", ""
+    if re.search(r"/log-?in|/signin", final, re.I): return "ferme", "renvoi vers la connexion"
+    mdp = [x for x in re.findall(r"<input[^>]*>", corps, re.I) if re.search(r"type=[\"']?password", x, re.I) and not re.search(r"\sdisabled(?=[\s>=/])", x)]
+    return ("ouvert", "") if len(mdp) >= 2 else ("inconnu", "page sans formulaire lisible")
+
+try: avant = {s["id"]: s for s in json.load(open(SORTIE)).get("sites", [])}
+except Exception: avant = {}
+maintenant, sites, nouveaux = int(time.time()), [], []
+for i, nom, url, lang in SITES:
+    etat, detail = sonde(url)
+    a = avant.get(i, {})
+    if etat == "inconnu" and a.get("etat") in ("ouvert", "ferme") and maintenant - a.get("vu", 0) < 2 * 86400:
+        etat, vu = a["etat"], a.get("vu", 0)   # un raté passager (site lent) ne change rien pendant 2 jours
+    else: vu = maintenant if etat != "inconnu" else a.get("vu", 0)
+    depuis = a.get("depuis", maintenant) if a.get("etat") == etat else maintenant
+    signaler = etat == "ouvert" and i not in COMPTES and (lang == "int" or lang in LANGUES)
+    if signaler and a.get("etat") != "ouvert" and avant: nouveaux.append(nom)
+    sites.append({"id": i, "nom": nom, "url": url, "lang": lang, "etat": etat, "detail": detail, "depuis": depuis, "vu": vu,
+                  "compte": i in COMPTES, "signaler": signaler})
+with open(SORTIE + ".tmp", "w", encoding="utf-8") as f: json.dump({"maj": maintenant, "sites": sites}, f, ensure_ascii=False)
+os.chmod(SORTIE + ".tmp", 0o644); os.replace(SORTIE + ".tmp", SORTIE)
+if nouveaux:
+    subprocess.run([ALERTE, "Inscriptions ouvertes", "Inscriptions ouvertes sur " + ", ".join(nouveaux)
+        + " (souvent pour peu de temps). Page Réglages, rubrique Trackers privés.", "3"], capture_output=True)
+INSCRIPTIONS_PY
+_comptes=""; [[ -n "$C411_API_KEY" ]] && _comptes="C411"
+while IFS='|' read -r _ _v _; do [[ -n "$_v" && -n "${!_v:-}" ]] && _comptes+=" ${_v#TRACKER_}"; done <<<"$TRACKERS_PRIVES"
+_langues="$LANGUE"; [[ "$TRACKERS_AUTRES_LANGUES" == true ]] && _langues="fr en de es it pt-BR"
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__BASE__|${BASE_DIR}|g; s|__COMPTES__|${_comptes# }|; s|__LANGUES__|${_langues}|" "${BASE_DIR}/scripts/trackers-inscriptions.py"
+chmod 755 "${BASE_DIR}/scripts/trackers-inscriptions.py"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/trackers-inscriptions.py"
+cat > "${USER_SYSTEMD_DIR}/trackers-inscriptions.service" <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : inscriptions ouvertes sur les trackers privés
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=${BASE_DIR}/scripts/trackers-inscriptions.py
+EOF
+cat > "${USER_SYSTEMD_DIR}/trackers-inscriptions.timer" <<'EOF'
+[Unit]
+Description=Inscriptions ouvertes sur les trackers privés (toutes les 6 h)
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=6h
+RandomizedDelaySec=30min
+Persistent=true
+[Install]
+WantedBy=timers.target
+EOF
+chown -R "${TARGET_USER}:${TARGET_USER}" "$USER_SYSTEMD_DIR"
+user_systemctl daemon-reload || true
+if [[ "$TRACKERS_INSCRIPTIONS" == true && "$DL" == true ]]; then
+  minuteries_dl trackers-inscriptions.timer
+  [[ -s "${BASE_DIR}/reglages/inscriptions.json" ]] || user_systemctl start --no-block trackers-inscriptions.service || true
+else
+  user_systemctl disable --now trackers-inscriptions.timer >/dev/null 2>&1 || true
+  rm -f "${BASE_DIR}/reglages/inscriptions.json"
+fi
+
 # Priorité à la maison sur les petites connexions (DEBIT_PRIORITE, voir CONFIG) : mesure du débit Internet (hors VPN,
 # c'est la ligne de la box qui compte), puis limites de qBittorrent selon l'heure. Tout passe par l'API de qBittorrent
 # (limites globales, 0 = illimité) : rien à régler dans son interface, et une limite posée à la main y est remplacée
@@ -17754,6 +17962,10 @@ if [[ -n "$WEATHER_LAT" ]]; then
   fi
 fi
 
+# Inscriptions ouvertes sur un tracker privé où le navire n'a pas de compte (trackers-inscriptions.timer, toutes les 6 h)
+insc_json=$(jq -c '[.sites[]? | select(.signaler == true) | {nom, url}]' "${BASE_DIR}/reglages/inscriptions.json" 2>/dev/null) || insc_json="[]"
+[[ -n "$insc_json" ]] || insc_json="[]"
+insc_html=$(jq -r 'map("<a href=\"\(.url)\" target=\"_blank\" rel=\"noopener\">\(.nom | @html)</a>") | join(", ")' <<<"$insc_json" 2>/dev/null)
 if (( ${#down[@]} > 0 )); then
   style="is-danger"; title="${#down[@]} service(s) en panne : $(IFS=,; echo "${down[*]}" | sed 's/,/, /g')"
 elif (( wait > 0 )); then
@@ -17775,15 +17987,16 @@ if [[ -d "${BASE_DIR}/pont/data" ]]; then
   dlibre=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}')
   nav=$(jq -c '{installee, derniere, disponible: (.disponible == true and (.dev | not))}' "${BASE_DIR}/reglages/navire.json" 2>/dev/null) || nav=null
   [[ -n "$nav" ]] || nav=null
-  jq -n --argjson arrmada "$nav" --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
+  jq -n --argjson arrmada "$nav" --argjson inscriptions "${insc_json:-[]}" --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
     --arg load "$load" --argjson mpct "${mpct:-0}" --arg mem "$mem" --argjson maj "$(date +%s)" --arg applis "$applis" \
-    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj, arrmada:$arrmada,
+    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj, arrmada:$arrmada, inscriptions:$inscriptions,
       applis:[$applis | split("\n")[] | select(length > 0) | split("\t") | {id:.[0], etat:.[1], statut:.[2]}]}' \
     > "${BASE_DIR}/pont/data/systeme.json.tmp" 2>/dev/null && mv -f "${BASE_DIR}/pont/data/systeme.json.tmp" "${BASE_DIR}/pont/data/systeme.json" \
     || rm -f "${BASE_DIR}/pont/data/systeme.json.tmp"
 fi
 content+="<div class=\"st-line st-split\">${login}<div class=\"st-metrics\">${vpn:+<span>${vpn}</span>}<span class=\"${dcls}\" title=\"Disque : ${disk:-?}${dsante_txt:+ — santé : ${dsante_txt}}\">${dicon}${dlib}</span><span class=\"${ccls}\" title=\"Processeur (charge moyenne 1/5/15 min : ${load})\">${cicon}<span class=\"st-mot\">CPU </span>${cpu} %</span><span class=\"${mcls}\" title=\"Mémoire : ${mem}\">${micon}<span class=\"st-mot\">RAM </span>${mpct} %</span></div></div>"
 [[ -n "$dots" ]] && content+="<div class=\"st-line\">${dots}</div>"
+[[ -n "$insc_html" ]] && content+="<div class=\"st-line st-insc\">🎟️ Inscriptions ouvertes : ${insc_html} <span class=\"st-mot\">(page Réglages, Trackers privés)</span></div>"
 content+="${rest}"
 
 tmp=$(mktemp "${out}.XXXXXX") || exit 1
