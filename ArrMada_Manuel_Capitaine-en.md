@@ -541,7 +541,7 @@ Table: Music, profile and miscellaneous settings
 | `DEMO_MODE` | `true` | Free demo works (~1.7 GB). Outside the demo, ArrMada provides no works: you choose what comes aboard, and are responsible for it (« The pirates' code ») |
 | `LIGHT_MODE` | `auto` | **Light version** for PCs with less than ~5.5 GB of memory: no Authentik, Deck, Invidious or Uptime Kuma, Byparr instead of FlareSolverr. Nothing to do with « light 720p » quality (4.5) |
 | `DEBIT_PRIORITE` | `auto` | On a small connection, torrents give way at peak hours and catch up at night |
-| `SOURDS_MALENTENDANTS` | `false` | Subtitles on every movie and episode (Bazarr), adapted ones when they exist; preset opensubtitles.com account (`OPENSUBTITLES_*`) |
+| `SOURDS_MALENTENDANTS` | `false` | Subtitles on every movie and episode (Bazarr), adapted ones when they exist; preset opensubtitles.com account (`OPENSUBTITLES_*`). Who sees them by default: member by member in 👥 Crew (4.8), otherwise `SOURDS_PROFILS_JELLYFIN` (empty = everyone) |
 | `WHISPER` | `auto` | Subtitles written by the server as a last resort (below) |
 
 **Set once, then yours.** Without a variable: Radarr names movies in French (`Title (year) - Bluray-1080p.mkv`), Sonarr files `Show (year)/Saison 01/…`, Lidarr one folder per album with its cover (without touching the files, which would damage the torrent), and Jellyfin plays the audio track of the language when there is one, otherwise the original. A choice made later in the app is kept.
@@ -598,6 +598,7 @@ Table: Accounts prepared by the script
 
 - **➕ New member**, or **Activate** a prepared profile: first name (the user name suggests itself, `helen-smith`), adult, teen or child, then a password. The assistant makes up an easy-to-dictate one (`Anchor-Seagull-42`) if you're short of ideas. At the end it shows the user name and password, with **Copy**: now is the time to write them down, they won't be shown again.
 - **One user name and one password everywhere**: the sign-in page (Authentik), movies (Jellyfin) and music (Navidrome).
+- **🦻 Subtitles always shown**, a box at the age step: for a deaf or hard-of-hearing member, their movies open with subtitles; the rest of the family is not affected. With the *deaf and hard-of-hearing mode* (Subtitles section), a subtitle is also fetched for every movie.
 - **Age does the rest**: a teen sees movies rated up to « 13 », a child up to « 10 », and nothing without a rating. On the movie side, a child has no password: they click their card, like the grown-ups.
 - **Edit** (first name, user name, age) and **Password** for active members. **Deactivate** blocks the account without deleting anything (their « Continue watching » waits for them); **Reactivate** reopens it with a new password; **Delete**, only once deactivated, removes all three accounts for good.
 
