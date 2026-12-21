@@ -5241,10 +5241,13 @@ function razGroupes(grps, fr, en) {
 }
 const LIB = {en_cours: t("⏳ Application en cours"), attente: t("⏳ En attente"), ok: t("✅ Réglages appliqués"), echec: t("❌ Échec"), refus: t("⚠️ Rien n'a été appliqué")};
 
+// Blocs repliables reconstruits à chaque rafraîchissement (30 s) : « repli: clé » garde leur état ouvert/fermé
+const DEPLIES = new Set();
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
     if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "repli") { e.open = DEPLIES.has(v); e.addEventListener("toggle", () => e.open ? DEPLIES.add(v) : DEPLIES.delete(v)); }
     else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v);
   }
   for (const c of kids) if (c !== null && c !== undefined) e.append(c);
@@ -5627,7 +5630,6 @@ async function navire(action, n) {
   setTimeout(charger, 3000);
 }
 // Dernière mise à jour des applis : « Installées : appli v1 → v2 ; … » en tableau (Appli, Avant, Après) ; sinon le texte
-let majOuvert = false;
 function tableauMaj(d, auto) {
   const msg = d.message || "", i = msg.indexOf(" : ");
   const lignes = i > 0 ? msg.slice(i + 3).split(" ; ").map(x => x.match(/^(\S+) (.+?) → (.+)$/)) : [];
@@ -5639,10 +5641,9 @@ function tableauMaj(d, auto) {
   const rows = lignes.map(([, nom, a, b]) => { const [x, y] = ver(a, b);
     return el("tr", {}, el("td", {}, nom), el("td", {class: "mut"}, x), el("td", {}, y ? "→ " + y : "")); });
   const n = lignes.length, res = d.resultat && d.resultat !== "ok" ? ` · ${d.resultat}` : "";
-  const det = el("details", {class: "dsq", ontoggle: e => { majOuvert = e.target.open; }}, el("summary", {}, `${tete} · ` + L(`${n} appli${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour`, `${n} app${n > 1 ? "s" : ""} updated`) + res),
+  const det = el("details", {class: "dsq", repli: "maj-applis"}, el("summary", {}, `${tete} · ` + L(`${n} appli${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour`, `${n} app${n > 1 ? "s" : ""} updated`) + res),
     el("table", {class: "tmaj"}, el("thead", {}, el("tr", {}, el("th", {}, L("Appli", "App")), el("th", {}, L("Avant", "Before")), el("th", {}, L("Après", "After")))),
       el("tbody", {}, ...rows)));
-  det.open = majOuvert;   // reste ouvert d'un rafraîchissement à l'autre (toutes les 30 s)
   return det;
 }
 // Gestes à la demande : sauvegarder, changer de serveur VPN, tests complets, ménage (aperçu, puis pour de vrai)
@@ -6020,7 +6021,7 @@ function rendreMenage() {
           `${films.length} item(s) ${vrai ? "deleted" : "would go"}, ${vrai ? "" : "≈ "}${go(m.total)} ${vrai ? "freed" : "gained"}`)
       : L("rien à supprimer", "nothing to delete"))
       + (m.usage != null && m.seuil ? L(` · disque à ${m.usage} % (ménage au-delà de ${m.seuil} %, jusqu'à ${m.cible} %)`, ` · disk at ${m.usage}% (clean-up above ${m.seuil}%, down to ${m.cible}%)`) : "")));
-    if (films.length) kids.push(el("details", {}, el("summary", {class: "det"}, L("Voir la liste", "See the list")),
+    if (films.length) kids.push(el("details", {repli: "menage-liste"}, el("summary", {class: "det"}, L("Voir la liste", "See the list")),
       ...films.map(f => el("div", {class: "det"}, `${f.type ? "" : "🎬 "}${f.titre} — ${go(f.octets)} (${f.raison})`))));
   } else kids.push(el("div", {class: "det"}, L("« Aperçu » montre ce que le ménage supprimerait maintenant et la place gagnée, sans rien toucher.", "« Preview » shows what the clean-up would delete now and the space gained, without touching anything.")));
   // Copies orphelines et fichiers illisibles (orphelins.py, à chaque passage du ménage)
@@ -6037,7 +6038,7 @@ function rendreMenage() {
       + (o.suivis ? L(` · ${o.suivis} fichiers de la bibliothèque vérifiés`, ` · ${o.suivis} library files checked`) : "")));
     const lst = [...rp.map(x => `↩️ ${x.nom} (${x.appli})`), ...rt.map(x => `🗑️ ${x.nom} — ${go(x.octets)}`),
       ...at.map(x => `⏳ ${x.nom} — ${go(x.octets)}`), ...il.map(x => `⚠️ ${x.nom} : ${x.action}`)];
-    if (lst.length) kids.push(el("details", {}, el("summary", {class: "det"}, L("Voir le détail", "See the details")), ...lst.map(t => el("div", {class: "det"}, t))));
+    if (lst.length) kids.push(el("details", {repli: "orphelins-detail"}, el("summary", {class: "det"}, L("Voir le détail", "See the details")), ...lst.map(t => el("div", {class: "det"}, t))));
   }
   const enAttente = m.mode === "apercu" || m.mode === "essai";
   box.replaceChildren(el("div", {class: "dsq"}, el("div", {}, ...kids), el("div", {},
@@ -21260,6 +21261,11 @@ ak-drawer::before { content: ""; position: fixed; z-index: 0; pointer-events: no
 @keyframes arrmada-banc { 0% { transform: translate3d(200px, 0, 0); } 15% { transform: translate3d(calc(-50vw + 75px), -12px, 0); }
   30% { transform: translate3d(calc(-100vw - 60px), 6px, 0); } 100% { transform: translate3d(calc(-100vw - 60px), 6px, 0); } }
 @media (prefers-reduced-motion: reduce) { .pf-c-login__main::after, ak-drawer::before { animation: none; } }
+ak-drawer::after { content: ""; position: fixed; z-index: 0; pointer-events: none; left: 7vw; bottom: 0; width: 60px; height: 240px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='240' viewBox='0 0 60 240'%3E%3Cg fill='none' stroke='%237dd3fc' stroke-opacity='.75' stroke-width='1.5'%3E %3Ccircle cx='20' cy='220' r='5'/%3E%3Ccircle cx='34' cy='180' r='3.5'/%3E%3Ccircle cx='16' cy='140' r='6'/%3E%3Ccircle cx='40' cy='100' r='3'/%3E%3Ccircle cx='24' cy='60' r='4.5'/%3E%3Ccircle cx='36' cy='20' r='2.5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain; transform: translate3d(0, 240px, 0); animation: arrmada-bulles 16s linear infinite; }
+@keyframes arrmada-bulles { 0% { transform: translate3d(0, 240px, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate3d(14px, calc(-50vh + 120px), 0); }
+  90% { opacity: 1; } 100% { transform: translate3d(-6px, -100vh, 0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ak-drawer::after { animation: none; opacity: 0; } }
 THEME_EOF
     return 0
   fi
@@ -21612,6 +21618,19 @@ label, .pf-c-form__label-text { color: #fed7aa !important; font-weight: 600; }
 .pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { filter: brightness(1.07); }
 .pf-c-button.pf-m-secondary { border-radius: 12px !important; background: rgba(255,255,255,.04) !important; }
 .pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #d6a77a !important; }
+/* Une sorcière passe sur son balai, des chauves-souris battent des ailes dans un coin */
+ak-drawer::before, ak-drawer::after { content: ""; position: fixed; z-index: 0; pointer-events: none; }
+ak-drawer::before { left: 0; top: 4px; width: 140px; height: 84px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='90' viewBox='0 -10 150 90'%3E %3Cg fill='%231a0d1f' stroke='%231a0d1f' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M30 56 L140 46' stroke-width='3' fill='none'/%3E %3Cpath d='M32 56 L4 44 L8 52 L0 56 L8 60 L4 70 Z'/%3E %3Cpath d='M62 52 L56 38 Q60 24 74 22 L86 26 L92 44 L84 50 Z'/%3E %3Cpath d='M58 40 Q40 36 30 46 Q44 44 56 50 Z'/%3E %3Ccircle cx='80' cy='18' r='6'/%3E %3Cpath d='M71 13 L90 12 Q82 4 76 -3 Q70 -9 60 -7 Q68 0 71 13 Z'/%3E %3Cpath d='M64 13 H96' stroke-width='2.5'/%3E %3Cpath d='M86 28 L100 38 L104 46' stroke-width='3' fill='none'/%3E %3Cpath d='M78 50 L88 62 L96 60' stroke-width='3.5' fill='none'/%3E %3Cpath d='M38 48 q-2 -8 4 -10 l2 -5 l2 5 q6 2 3 10 Z'/%3E%3Cpath d='M36 50 q-8 2 -10 -4' stroke-width='2' fill='none'/%3E %3C/g%3E%3Ccircle cx='83' cy='17' r='1' fill='%23fbbf24'/%3E%3Ccircle cx='44' cy='40' r='.9' fill='%23fde047'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 0 5px rgba(251,146,60,.6)); transform: translate3d(-180px, 0, 0); animation: arrmada-sorciere 40s linear infinite 4s; }
+@keyframes arrmada-sorciere { 0% { transform: translate3d(-180px, 40px, 0) rotate(-6deg); } 8% { transform: translate3d(calc(33vw - 70px), 0, 0) rotate(3deg); }
+  16% { transform: translate3d(calc(66vw - 70px), 26px, 0) rotate(-4deg); } 24% { transform: translate3d(calc(100vw + 40px), -10px, 0) rotate(-8deg); }
+  100% { transform: translate3d(calc(100vw + 40px), -10px, 0); } }
+ak-drawer::after { right: 5vw; top: 16vh; width: 160px; height: 70px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='70' viewBox='0 0 160 70'%3E%3Cg fill='%231a0d1f'%3E%3Cpath transform='translate(4 20) scale(1)' d='M0 0 Q6 -10 14 -6 Q16 -2 18 -4 L20 -9 L22 -4 Q24 -2 26 -6 Q34 -10 40 0 Q34 -3 30 1 Q26 -2 24 2 Q20 6 16 2 Q14 -2 10 1 Q6 -3 0 0 Z'/%3E%3Cpath transform='translate(70 46) scale(0.8)' d='M0 0 Q6 -10 14 -6 Q16 -2 18 -4 L20 -9 L22 -4 Q24 -2 26 -6 Q34 -10 40 0 Q34 -3 30 1 Q26 -2 24 2 Q20 6 16 2 Q14 -2 10 1 Q6 -3 0 0 Z'/%3E%3Cpath transform='translate(112 14) scale(0.65)' d='M0 0 Q6 -10 14 -6 Q16 -2 18 -4 L20 -9 L22 -4 Q24 -2 26 -6 Q34 -10 40 0 Q34 -3 30 1 Q26 -2 24 2 Q20 6 16 2 Q14 -2 10 1 Q6 -3 0 0 Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 0 4px rgba(251,146,60,.45)); animation: arrmada-chauves-vol 13s ease-in-out infinite, arrmada-chauves-ailes .32s ease-in-out infinite alternate; }
+@keyframes arrmada-chauves-vol { 0%, 100% { translate: 0 0; } 25% { translate: -40px 18px; } 50% { translate: -10px 40px; } 75% { translate: 25px 12px; } }
+@keyframes arrmada-chauves-ailes { from { scale: 1 1; } to { scale: 1 .55; } }
+@media (max-width: 600px) { ak-drawer::before { width: 100px; height: 60px; } ak-drawer::after { width: 110px; height: 48px; top: 2px; right: 2vw; } }
+@media (prefers-reduced-motion: reduce) { ak-drawer::before, ak-drawer::after { animation: none; } }
 THEME_EOF
     ;;
     matrix) cat <<'THEME_EOF'
@@ -22011,14 +22030,17 @@ final_check() {
   # Routes protégées lues dans le compose (routers ayant le middleware de connexion) : rien en dur ici.
   #   complet : middleware authentik@docker, attendu = 302 vers auth.${SSO_DOMAIN} ;
   #   léger   : middleware connexion@docker (Traefik), attendu = 401 sans identifiants, et accès avec admin + mot de passe.
-  local r sub redir mw ok_routes=() bad_routes=() code2
+  local r sub hote redir mw ok_routes=() bad_routes=() code2
   [[ "$LIGHT" == true ]] && mw=connexion || mw=authentik
   while IFS= read -r r; do
-    sub=$(grep -oP "routers\.${r}\.rule: Host\(.\K[a-z0-9-]+(?=\.)" "${BASE_DIR}/docker-compose.yml" | head -1)
+    # Nom complet de la règle (la racine du Pont est le domaine lui-même : « sous-domaine.domaine » n'y existe pas)
+    hote=$(grep -oP "routers\.${r}\.rule: Host\(.\K[^\`'\"]+" "${BASE_DIR}/docker-compose.yml" | head -1)
+    hote=${hote//\$\{SSO_DOMAIN\}/$SSO_DOMAIN}; sub=${hote%%.*}
     [[ -z "$sub" ]] && continue
-    read -r code redir < <(curl -s -o /dev/null -m 10 -w '%{http_code} %{redirect_url}\n' -H "Host: ${sub}.${SSO_DOMAIN}" http://127.0.0.1/ 2>/dev/null || echo "000")
+    [[ "$hote" == "$SSO_DOMAIN" ]] && sub=$hote
+    read -r code redir < <(curl -s -o /dev/null -m 10 -w '%{http_code} %{redirect_url}\n' -H "Host: ${hote}" http://127.0.0.1/ 2>/dev/null || echo "000")
     if [[ "$LIGHT" == true ]]; then
-      code2=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -u "admin:${AUTHENTIK_BOOTSTRAP_PASSWORD}" -H "Host: ${sub}.${SSO_DOMAIN}" http://127.0.0.1/ 2>/dev/null) || code2=000
+      code2=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -u "admin:${AUTHENTIK_BOOTSTRAP_PASSWORD}" -H "Host: ${hote}" http://127.0.0.1/ 2>/dev/null) || code2=000
       if [[ "$code" == "401" && "$code2" != "401" && "$code2" != "000" ]]; then ok_routes+=("$sub"); else bad_routes+=("${sub}:${code}/${code2}"); fi
     elif [[ "$code" == "302" && "$redir" == *"auth.${SSO_DOMAIN}"* ]]; then ok_routes+=("$sub"); else bad_routes+=("${sub}:${code}"); fi
   done < <(grep -oP "routers\.\K[a-z0-9-]+(?=\.middlewares: ${mw}@docker)" "${BASE_DIR}/docker-compose.yml" | sort -u)
