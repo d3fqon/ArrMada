@@ -5664,8 +5664,16 @@ function rendrePolitique() {
     : L(`films à succès : ${votes} votes et ${r(note)}/10 au moins`, `popular movies: ${votes} votes and ${r(note)}/10 at least`);
   const ci = valeur("CLEANUP_INTENSITE") || "auto", inten = ci === "auto" ? P.intensite : ci;
   const INOMS = {doux: L("douce", "gentle"), normal: L("normale", "normal"), ferme: L("ferme", "firm")};
-  const kids = [el("div", {class: "det"}, el("b", {}, L(`💽 Disques des médias : ${go(p.disques_go * 1e9)}`, `💽 Media disks: ${go(p.disques_go * 1e9)}`)),
-      ` → ${L("politique conseillée : ", "recommended policy: ")}${NOMS[p.conseille] || p.conseille}`),
+  // Tranches de taille de chaque politique : mêmes seuils que le script (440 / 1750 / 3500 / 7000 Go, partie 0)
+  const SEUILS = {econome: 440, normal: 1750, genereux: 3500, archive: 7000}, ORD = ["mini", "econome", "normal", "genereux", "archive"];
+  const tGo = g => g >= 1000 ? r(g / 1000) + L(" To", " TB") : g + L(" Go", " GB");
+  const tranche = k => { const a = SEUILS[k], b = SEUILS[ORD[ORD.indexOf(k) + 1]];
+    return !a ? "< " + tGo(b) : !b ? "≥ " + tGo(a) : `${tGo(a)} – ${tGo(b)}`; };
+  const kids = [el("div", {class: "det"}, el("b", {}, p.disques_go ? L(`💽 Disques des médias : ${go(p.disques_go * 1e9)}`, `💽 Media disks: ${go(p.disques_go * 1e9)}`)
+        : L("💽 Taille des disques non mesurée", "💽 Media disk size not measured")),
+      ` → ${L("politique conseillée : ", "recommended policy: ")}${NOMS[p.conseille] || p.conseille}`
+      + (p.disques_go ? L(` (tranche ${tranche(p.conseille)}, tableau ci-dessous)`, ` (${tranche(p.conseille)} range, table below)`)
+        : L(" par prudence", " to be safe"))),
     el("div", {class: "det"}, el("b", {}, (NOMS[pal] || pal) + L(" : ", ": ")), `${qual} · ${bb} · `
       + L(`ménage au-delà de ${P.seuil} % (jusqu'à ${P.cible} %), intensité ${INOMS[inten] || inten}`, `clean-up above ${P.seuil}% (down to ${P.cible}%), ${INOMS[inten] || inten} intensity`)
       + (prof !== p.profil ? L(" (après enregistrement)", " (once saved)") : "") + ".")];
@@ -5682,11 +5690,11 @@ function rendrePolitique() {
         quotaBase = null; rendre(true); }}, L("↺ Valeurs conseillées", "↺ Recommended values"))));
   }
   const pc = L(" %", "%");
-  const ligne = (k, x) => el("tr", {class: k === pal ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, polQualite(x.qualite)),
+  const ligne = (k, x) => el("tr", {class: k === pal ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, tranche(k)), el("td", {}, polQualite(x.qualite)),
     el("td", {}, `${x.bb_votes} · ${r(x.bb_note)}/10${x.bb_imdb ? " + IMDb" : ""}`), el("td", {}, `${x.seuil}${pc} · ${INOMS[x.intensite]}`),
     el("td", {}, `${x.quotas.films} / ${x.quotas.series} / ${x.quotas.musique} / ${x.quotas.livres}${pc}`));
   kids.push(el("div", {class: "tw"}, el("table", {},
-    el("tr", {}, ...[L("Politique", "Policy"), L("Qualité", "Quality"), L("Films à succès", "Popular movies"), L("Ménage", "Clean-up"),
+    el("tr", {}, ...[L("Politique", "Policy"), L("Disques", "Disks"), L("Qualité", "Quality"), L("Films à succès", "Popular movies"), L("Ménage", "Clean-up"),
       L("Quotas 🎬/📺/🎵/📖", "Quotas 🎬/📺/🎵/📖")].map(x => el("th", {}, x))),
     ...["mini", "econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
   box.replaceChildren(...kids);
