@@ -5240,7 +5240,10 @@ details.dsq .det{padding:3px 0 0 20px}
 @keyframes nav-vague{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 .nav-ligne{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .nav-ligne .puce{margin-left:0}.nav-ligne .det{color:var(--mut);font-size:13px;margin-top:3px}
-.nav-pause{background:var(--bg)}
+.nav-auto.pause{background:var(--warnbg)}.nav-auto.coupee b{color:var(--warn)}
+.nav-auto.choix{background:var(--bg)}
+.nav-duree{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25;padding:6px 14px}.nav-duree small{color:var(--mut);font-size:11.5px}
+.nav-annuler{border-color:transparent;background:none;color:var(--mut)}
 .nav-carte details.versions summary{cursor:pointer;color:var(--mut);font-size:13.5px}
 .nav-carte details.versions .ver-choix{padding:10px 0 4px}.nav-carte details.versions .ver-notes{padding-left:20px;font-size:13.5px}
 .nav-carte details.versions>.det{color:var(--mut);font-size:13px}
@@ -6104,30 +6107,45 @@ let navireAction = "", navireChoix = "", pauseOuverte = false;
 // Installation automatique d'ArrMada (ARRMADA_MAJ_AUTO, arrmada-navire auto) : quand, et « ⏸️ Suspendre » pour un temps
 function rendreAuto(n, vd) {
   if (n.dev || !n.installee) return [];
-  const jours = /^\d+$/.test(n.auto || "") ? +n.auto : null, p = (data.navire_pause || {}).jusqu || 0, enPause = p > Date.now() / 1000;
+  const jours = /^\d+$/.test(n.auto || "") ? +n.auto : null, maintenant = Date.now() / 1000;
+  const p = (data.navire_pause || {}).jusqu || 0, enPause = p > maintenant;
   const jour = ts => new Date(ts * 1000).toLocaleDateString(LANGUE === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "long"});
-  const regler = el("button", {class: "btn petit", type: "button", title: L("Délai ou arrêt : rubrique Entretien", "Delay or off: Maintenance section"), onclick: () => allerRubrique("Entretien")}, "⚙️");
-  let etat, detail = "", cls = "ok", boutons;
-  if (jours === null) { etat = L("coupée", "off"); cls = "warn"; detail = L("Déconseillé : un navire qui ne se met plus à jour garde ses défauts et ses failles.", "Not recommended: a ship that no longer updates keeps its bugs and security holes."); boutons = [regler]; }
-  else if (enPause) { etat = L(`en pause jusqu'au ${jour(p)}`, `paused until ${jour(p)}`); cls = "warn";
-    boutons = [el("button", {class: "btn petit", type: "button", onclick: () => pauseNavire(-1)}, L("▶️ Reprendre", "▶️ Resume")), regler]; }
-  else {
-    etat = jours === 7 ? L("une semaine après chaque sortie", "one week after each release") : jours === 30 ? L("un mois après chaque sortie", "one month after each release")
-      : L(`${jours} jours après chaque sortie`, `${jours} days after each release`);
-    const q = n.disponible && vd && vd.date ? Math.max(Date.parse(vd.date + "T03:30:00") / 1000 + jours * 86400, Date.now() / 1000) : 0;
-    detail = q && n.auto_essai === n.derniere ? L(`La ${n.derniere} a déjà raté une fois : elle ne sera pas retentée toute seule, cliquez sur « Mettre à jour » quand vous voulez.`, `${n.derniere} already failed once: it won't be retried automatically, click « Update » whenever you like.`)
-      : q ? L(`Sans rien faire, la ${n.derniere} s'installera la nuit vers le ${jour(q)}.`, `If you do nothing, ${n.derniere} will install itself at night around ${jour(q)}.`)
-      : L("La nuit, jamais le dimanche, avec sauvegarde et retour possible.", "At night, never on Sundays, with backup and possible return.");
-    boutons = [el("button", {class: "btn petit", type: "button", "aria-expanded": String(pauseOuverte), onclick: () => { pauseOuverte = !pauseOuverte; rendreSante(data.bilan, data.miseajour); }},
-      L("⏸️ Suspendre", "⏸️ Pause")), regler];
+  const btn = (txt, f, cls) => el("button", {class: "btn petit" + (cls ? " " + cls : ""), type: "button", onclick: f}, txt);
+  const regler = btn(L("⚙️ Régler", "⚙️ Settings"), () => allerRubrique("Entretien"));
+  // Date prévue de l'installation toute seule (au plus tôt la fin de la pause), ou 0
+  const sortie = n.disponible && vd && vd.date ? Date.parse(vd.date + "T03:30:00") / 1000 : 0;
+  const prevue = debut => jours === null || !sortie || n.auto_essai === n.derniere ? 0 : Math.max(sortie + jours * 86400, debut);
+  const ligne = (cls, titre, detail, boutons) => [el("div", {class: "nav-ligne nav-auto " + cls},
+    el("div", {}, el("b", {}, titre), detail ? el("div", {class: "det"}, detail) : null), el("div", {class: "boutons"}, ...boutons))];
+  if (jours === null) return ligne("coupee", L("🔄 Mise à jour automatique : coupée", "🔄 Automatic update: off"),
+    L("Déconseillé : un navire qui ne se met plus à jour garde ses défauts et ses failles.", "Not recommended: a ship that no longer updates keeps its bugs and security holes."), [regler]);
+  const rythme = jours === 7 ? L("une semaine après chaque sortie", "one week after each release") : jours === 30 ? L("un mois après chaque sortie", "one month after each release")
+    : L(`${jours} jours après chaque sortie`, `${jours} days after each release`);
+  const rate = n.disponible && n.auto_essai === n.derniere ? L(`La ${n.derniere} a déjà raté une fois : elle ne sera pas retentée toute seule, cliquez sur « Mettre à jour » quand vous voulez.`,
+    `${n.derniere} already failed once: it won't be retried automatically, click « Update » whenever you like.`) : "";
+  if (enPause) {
+    const q = prevue(p);
+    return ligne("pause", L(`⏸️ Mise à jour automatique en pause jusqu'au ${jour(p)}`, `⏸️ Automatic update paused until ${jour(p)}`),
+      rate || (q && q <= p ? L(`La ${n.derniere} attend : elle s'installera la première nuit après la pause.`, `${n.derniere} is waiting: it will install itself the first night after the pause.`)
+        : q ? L(`Ensuite, la ${n.derniere} s'installera la nuit vers le ${jour(q)}.`, `Afterwards, ${n.derniere} will install itself at night around ${jour(q)}.`)
+        : L(`Ensuite, reprise normale : ${rythme}.`, `Afterwards, back to normal: ${rythme}.`)),
+      [btn(L("▶️ Reprendre maintenant", "▶️ Resume now"), () => pauseNavire(-1))]);
   }
-  const out = [el("div", {class: "nav-ligne"}, el("div", {}, el("b", {}, L("🔄 Mise à jour automatique : ", "🔄 Automatic update: ")), el("span", {class: "puce " + cls}, etat),
-    detail ? el("div", {class: "det"}, detail) : null), el("div", {class: "boutons"}, ...boutons))];
-  if (pauseOuverte && jours !== null && !enPause) out.push(el("div", {class: "nav-ligne nav-pause"},
-    el("span", {class: "det"}, L("Suspendre pendant (déconseillé au-delà de quelques semaines) :", "Pause for (not recommended beyond a few weeks):")),
-    el("div", {class: "boutons"}, ...[[7 * 86400, L("1 semaine", "1 week")], [30 * 86400, L("1 mois", "1 month")], [91 * 86400, L("3 mois", "3 months")]].map(([sec, nom]) =>
-      el("button", {class: "btn petit", type: "button", onclick: () => pauseNavire(sec)}, nom)))));
-  return out;
+  if (pauseOuverte) {
+    // La ligne se change en choix de durée, avec la date de fin sous chaque bouton
+    const choix = [[7, L("1 semaine", "1 week")], [30, L("1 mois", "1 month")], [91, L("3 mois", "3 months")]];
+    return [el("div", {class: "nav-ligne nav-auto choix"},
+      el("div", {}, el("b", {}, L("⏸️ Suspendre la mise à jour automatique pendant…", "⏸️ Pause the automatic update for…")),
+        el("div", {class: "det"}, L("Vous pourrez toujours mettre à jour à la main. Au-delà de quelques semaines, c'est déconseillé.", "You can still update by hand. Beyond a few weeks, not recommended."))),
+      el("div", {class: "boutons"}, ...choix.map(([j, nom]) => el("button", {class: "btn petit nav-duree", type: "button", onclick: () => pauseNavire(j * 86400)},
+        el("b", {}, nom), el("small", {}, L(`jusqu'au ${jour(maintenant + j * 86400)}`, `until ${jour(maintenant + j * 86400)}`)))),
+        btn(L("Annuler", "Cancel"), () => { pauseOuverte = false; rendreSante(data.bilan, data.miseajour); }, "nav-annuler")))];
+  }
+  const q = prevue(maintenant);
+  return ligne("", L(`🔄 Mise à jour automatique : ${rythme}`, `🔄 Automatic update: ${rythme}`),
+    rate || (q ? L(`Sans rien faire, la ${n.derniere} s'installera la nuit vers le ${jour(q)}.`, `If you do nothing, ${n.derniere} will install itself at night around ${jour(q)}.`)
+      : L("La nuit, jamais le dimanche, avec sauvegarde et retour possible.", "At night, never on Sundays, with backup and possible return.")),
+    [btn(L("⏸️ Suspendre…", "⏸️ Pause…"), () => { pauseOuverte = true; rendreSante(data.bilan, data.miseajour); }), regler]);
 }
 async function pauseNavire(duree) {
   try { await entretien({action: "navire-pause", duree}); pauseOuverte = false;
