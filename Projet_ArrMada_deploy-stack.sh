@@ -5222,6 +5222,29 @@ body.vue-sante #bar:not(.show){display:none}
 details.dsq{display:block}
 details.dsq summary{cursor:pointer;color:var(--mut);font-size:13.5px}
 details.dsq .det{padding:3px 0 0 20px}
+.nav-carte{margin:0 16px 14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.nav-carte>*{padding:12px 16px}.nav-carte>*+*{border-top:1px solid var(--line)}
+.nav-tete{display:flex;align-items:center;gap:14px}
+.nav-ico{font-size:30px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--accbg);flex:none}
+.nav-qui{flex:1;min-width:0}.nav-qui .det .puce{margin-left:0}
+.nav-v{font-size:17px;font-weight:700}.nav-nom{font-weight:500;color:var(--mut)}
+.nav-zone .det{color:var(--mut);font-size:13px;margin-top:4px}
+.nav-neuf{background:var(--accbg);border-left:4px solid var(--acc)}
+.nav-ok{color:var(--ok);font-weight:600}.nav-ok .det{font-weight:400}
+.nav-ko{background:var(--kobg);border-left:4px solid var(--ko)}
+.nav-notes{margin:8px 0;padding-left:20px;font-size:14px}.nav-notes li{margin:3px 0}
+.nav-act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}
+.nav-barre{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 2px}
+.nav-barre i{display:block;height:100%;width:0;background:var(--acc);transition:width .6s}
+.nav-barre.vague i{width:35%;animation:nav-vague 1.6s ease-in-out infinite}
+@keyframes nav-vague{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.nav-ligne{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nav-ligne .puce{margin-left:0}.nav-ligne .det{color:var(--mut);font-size:13px;margin-top:3px}
+.nav-pause{background:var(--bg)}
+.nav-carte details.versions summary{cursor:pointer;color:var(--mut);font-size:13.5px}
+.nav-carte details.versions .ver-choix{padding:10px 0 4px}.nav-carte details.versions .ver-notes{padding-left:20px;font-size:13.5px}
+.nav-carte details.versions>.det{color:var(--mut);font-size:13px}
+@media (max-width:600px){.nav-carte{margin:0 10px 12px}.nav-ico{width:42px;height:42px;font-size:24px}.nav-tete{flex-wrap:wrap}}
 details.versions .ver-choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 4px 20px}
 details.versions .ver-sel{flex:1 1 320px;min-width:0;max-width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
 details.versions .ver-notes{margin:6px 0 4px;padding-left:40px;font-size:14px}
@@ -6033,54 +6056,77 @@ function navireEnCours() {
 }
 function rendreNavire(n) {
   if (!n.installee) return [];
-  const occupe = navireEnCours(), out = [el("h2", {}, "⛵ ArrMada")];
-  const notes = n.url ? el("a", {href: n.url, target: "_blank", rel: "noopener"}, L("notes de version", "release notes")) : null;
-  const puce = n.disponible ? el("span", {class: "puce warn"}, L(`${n.derniere} disponible`, `${n.derniere} available`))
-    : n.derniere ? el("span", {class: "puce ok"}, L("à jour", "up to date")) : el("span", {class: "puce"}, L("pas encore vérifié", "not checked yet"));
-  const det = [n.verifie ? L(`Recherche du ${quand(n.verifie)}`, `Checked ${quand(n.verifie)}`) : "", n.erreur ? "⚠️ " + n.erreur : "",
-    n.dev ? L("copie de développement : mise à jour par git", "development copy: update with git") : ""].filter(Boolean).join(" · ");
-  const pas = !n.disponible ? L("Aucune nouvelle version : rien à installer.", "No new version: nothing to install.")
-    : n.dev ? L("Copie de développement : mise à jour par git.", "Development copy: update with git.") : "";
-  const boutons = [el("button", {class: "btn", disabled: occupe, onclick: () => navire("navire-verifier", n)},
-      navireDemande && navireAction === "navire-verifier" ? L("Recherche…", "Checking…") : L("🔎 Rechercher", "🔎 Check")),
-    el("button", {class: "btn p", disabled: occupe || !n.disponible || !!n.dev, title: pas, onclick: () => navire("navire-maj", n)},
-      L("⬆️ Mettre à jour", "⬆️ Update"))];
-  if (n.precedente && n.precedente !== n.installee && !n.dev) boutons.push(el("button", {class: "btn", disabled: occupe, onclick: () => navire("navire-retour", n)}, L(`↩️ Revenir à la ${n.precedente}`, `↩️ Back to ${n.precedente}`)));
-  out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, L(`Version ${n.installee} `, `Version ${n.installee} `), puce), el("div", {class: "det"}, det, notes ? " · " : "", notes)),
-    el("div", {class: "boutons"}, ...boutons)));
-  out.push(...rendreAuto(n));
-  out.push(...rendreVersions(n, occupe));
-  if (n.message && n.etat) out.push(el("div", {class: "resume"},
-    ({en_cours: "⏳ ", attente: "⏳ ", echec: "❌ ", retour: "↩️ ", ok: "✅ "}[n.etat] || "") + n.message + (n.fin && !occupe ? ` · ${quand(n.fin)}` : "")));
-  else if (navireDemande) out.push(el("div", {class: "resume"}, "⏳ " + t("démarrage…")));
-  return out;
+  const occupe = navireEnCours(), vs = (n.versions || []).filter(x => x && x.v);
+  const titre = x => x ? (LANGUE === "en" ? x.en : x.fr) || "" : "";
+  const jourV = x => x && x.date ? new Date(x.date + "T12:00:00").toLocaleDateString(LANGUE === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "long", year: "numeric"}) : "";
+  const vi = vs.find(x => x.v === n.installee), vd = vs.find(x => x.v === n.derniere);
+  const enCours = n.etat === "en_cours" || n.etat === "attente" || (!!navireDemande && navireAction !== "navire-verifier");
+  // En-tête : la version en place, son nom, l'état, et « Vérifier » (discret)
+  const etatPuce = enCours ? el("span", {class: "puce"}, L("⏳ mise à jour en cours", "⏳ update running"))
+    : n.dev ? el("span", {class: "puce"}, L("copie de développement", "development copy"))
+    : n.disponible ? el("span", {class: "puce warn"}, L(`⬆️ ${n.derniere} disponible`, `⬆️ ${n.derniere} available`))
+    : n.derniere ? el("span", {class: "puce ok"}, L("✅ à jour", "✅ up to date")) : el("span", {class: "puce"}, L("pas encore vérifié", "not checked yet"));
+  const verif = el("button", {class: "btn petit", type: "button", disabled: occupe, title: L("Demander tout de suite à GitHub s'il y a une nouvelle version", "Ask GitHub right now whether there is a new version"),
+    onclick: () => navire("navire-verifier", n)}, navireDemande && navireAction === "navire-verifier" ? L("Recherche…", "Checking…") : L("🔎 Vérifier", "🔎 Check"));
+  const kids = [el("div", {class: "nav-tete"}, el("div", {class: "nav-ico", "aria-hidden": "true"}, "⛵"),
+    el("div", {class: "nav-qui"}, el("div", {class: "nav-v"}, L(`Version ${n.installee}`, `Version ${n.installee}`), titre(vi) ? el("span", {class: "nav-nom"}, ` « ${titre(vi)} »`) : null),
+      el("div", {class: "det"}, etatPuce, n.verifie ? ` ${L(`vérifié ${quand(n.verifie)}`, `checked ${quand(n.verifie)}`)}` : "", n.erreur ? ` · ⚠️ ${n.erreur}` : "")),
+    verif)];
+  // Au milieu : l'installation en cours, la version qui attend, ou « c'est la dernière »
+  if (enCours) {
+    const m = n.etat === "en_cours" && /~(\d{1,3})%\]/.exec(n.message || ""), pc = m ? Math.min(100, +m[1]) : null;
+    const barre = el("div", {class: "nav-barre"}, el("i")); if (pc !== null) barre.firstChild.style.width = pc + "%"; else barre.classList.add("vague");
+    kids.push(el("div", {class: "nav-zone"}, el("b", {}, n.vers ? L(`Installation de la ${n.vers}…`, `Installing ${n.vers}…`) : L("Démarrage…", "Starting…")), barre,
+      el("div", {class: "det"}, n.etat === "en_cours" || n.etat === "attente" ? (n.message || "").replace(/\[\d+\/\d+ ~\d+%\] ?/, "· ") : t("démarrage…"))));
+  } else {
+  if (n.etat === "echec" || n.etat === "retour") {
+    kids.push(el("div", {class: "nav-zone nav-ko"}, el("b", {}, n.etat === "retour" ? L("↩️ Dernière mise à jour annulée", "↩️ Last update rolled back") : L("❌ Dernière mise à jour pas aboutie", "❌ Last update not completed")),
+      el("div", {class: "det"}, n.message || "", n.fin ? ` · ${quand(n.fin)}` : "")));
+  }
+  if (n.disponible && !n.dev) {
+    const notes = (LANGUE === "en" ? (vd || {}).notes_en : (vd || {}).notes_fr) || [];
+    kids.push(el("div", {class: "nav-zone nav-neuf"},
+      el("div", {class: "nav-v"}, L(`✨ Nouveau : ${n.derniere}`, `✨ New: ${n.derniere}`), titre(vd) ? el("span", {class: "nav-nom"}, ` « ${titre(vd)} »`) : null,
+        vd && vd.date ? el("span", {class: "det"}, ` · ${jourV(vd)}`) : null),
+      notes.length ? el("ul", {class: "nav-notes"}, ...notes.slice(0, 3).map(x => el("li", {}, x))) : null,
+      el("div", {class: "nav-act"}, el("button", {class: "btn p", type: "button", onclick: () => navire("navire-maj", n)}, L("⬆️ Mettre à jour maintenant", "⬆️ Update now")),
+        n.url ? el("a", {href: n.url, target: "_blank", rel: "noopener"}, L("Toutes les nouveautés ↗", "Everything new ↗")) : null),
+      el("div", {class: "det"}, L("Sauvegarde d'abord, 10 à 30 minutes, retour tout seul à la version actuelle si ça coince.", "Backup first, 10 to 30 minutes, automatic return to the current version if anything goes wrong."))));
+  } else if (n.derniere && !n.dev && n.etat !== "echec" && n.etat !== "retour") {
+    kids.push(el("div", {class: "nav-zone nav-ok"}, L("✅ C'est la dernière version.", "✅ This is the latest version."),
+      n.etat === "ok" && n.fin && Date.now() / 1000 - n.fin < 7 * 86400 ? el("span", {class: "det"}, ` ${L(`Installée ${quand(n.fin)}.`, `Installed ${quand(n.fin)}.`)}`) : null));
+  }
+  }
+  kids.push(...rendreAuto(n, enCours ? null : vd), ...rendreVersions(n, occupe));
+  return [el("h2", {}, "⛵ ArrMada"), el("div", {class: "nav-carte"}, ...kids)];
 }
 let navireAction = "", navireChoix = "", pauseOuverte = false;
 // Installation automatique d'ArrMada (ARRMADA_MAJ_AUTO, arrmada-navire auto) : quand, et « ⏸️ Suspendre » pour un temps
-function rendreAuto(n) {
+function rendreAuto(n, vd) {
   if (n.dev || !n.installee) return [];
   const jours = /^\d+$/.test(n.auto || "") ? +n.auto : null, p = (data.navire_pause || {}).jusqu || 0, enPause = p > Date.now() / 1000;
   const jour = ts => new Date(ts * 1000).toLocaleDateString(LANGUE === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "long"});
-  const regler = el("button", {class: "btn petit", type: "button", onclick: () => allerRubrique("Entretien")}, L("⚙️ Régler", "⚙️ Settings"));
-  let txt;
-  if (jours === null) txt = L("🔄 Installation automatique : coupée (déconseillé, un navire qui ne se met plus à jour garde ses défauts et ses failles).",
-    "🔄 Automatic install: off (not recommended, a ship that no longer updates keeps its bugs and security holes).");
-  else if (enPause) txt = L(`⏸️ Installation automatique en pause jusqu'au ${jour(p)}.`, `⏸️ Automatic install paused until ${jour(p)}.`);
+  const regler = el("button", {class: "btn petit", type: "button", title: L("Délai ou arrêt : rubrique Entretien", "Delay or off: Maintenance section"), onclick: () => allerRubrique("Entretien")}, "⚙️");
+  let etat, detail = "", cls = "ok", boutons;
+  if (jours === null) { etat = L("coupée", "off"); cls = "warn"; detail = L("Déconseillé : un navire qui ne se met plus à jour garde ses défauts et ses failles.", "Not recommended: a ship that no longer updates keeps its bugs and security holes."); boutons = [regler]; }
+  else if (enPause) { etat = L(`en pause jusqu'au ${jour(p)}`, `paused until ${jour(p)}`); cls = "warn";
+    boutons = [el("button", {class: "btn petit", type: "button", onclick: () => pauseNavire(-1)}, L("▶️ Reprendre", "▶️ Resume")), regler]; }
   else {
-    const d = (n.versions || []).find(x => x.v === n.derniere), quandMaj = n.disponible && d && d.date ? Math.max(Date.parse(d.date + "T03:30:00") / 1000 + jours * 86400, Date.now() / 1000) : 0;
-    txt = (jours === 7 ? L("🔄 Installation automatique : une semaine après la sortie d'une version, la nuit.", "🔄 Automatic install: one week after a version comes out, at night.")
-      : L(`🔄 Installation automatique : ${jours} jours après la sortie d'une version, la nuit.`, `🔄 Automatic install: ${jours} days after a version comes out, at night.`))
-      + (quandMaj ? L(` La ${n.derniere} s'installera toute seule vers le ${jour(quandMaj)}.`, ` ${n.derniere} will install itself around ${jour(quandMaj)}.`) : "");
+    etat = jours === 7 ? L("une semaine après chaque sortie", "one week after each release") : jours === 30 ? L("un mois après chaque sortie", "one month after each release")
+      : L(`${jours} jours après chaque sortie`, `${jours} days after each release`);
+    const q = n.disponible && vd && vd.date ? Math.max(Date.parse(vd.date + "T03:30:00") / 1000 + jours * 86400, Date.now() / 1000) : 0;
+    detail = q && n.auto_essai === n.derniere ? L(`La ${n.derniere} a déjà raté une fois : elle ne sera pas retentée toute seule, cliquez sur « Mettre à jour » quand vous voulez.`, `${n.derniere} already failed once: it won't be retried automatically, click « Update » whenever you like.`)
+      : q ? L(`Sans rien faire, la ${n.derniere} s'installera la nuit vers le ${jour(q)}.`, `If you do nothing, ${n.derniere} will install itself at night around ${jour(q)}.`)
+      : L("La nuit, jamais le dimanche, avec sauvegarde et retour possible.", "At night, never on Sundays, with backup and possible return.");
+    boutons = [el("button", {class: "btn petit", type: "button", "aria-expanded": String(pauseOuverte), onclick: () => { pauseOuverte = !pauseOuverte; rendreSante(data.bilan, data.miseajour); }},
+      L("⏸️ Suspendre", "⏸️ Pause")), regler];
   }
-  const boutons = jours === null ? [regler] : enPause
-    ? [el("button", {class: "btn petit", type: "button", onclick: () => pauseNavire(-1)}, L("▶️ Reprendre", "▶️ Resume")), regler]
-    : [el("button", {class: "btn petit", type: "button", "aria-expanded": String(pauseOuverte), onclick: () => { pauseOuverte = !pauseOuverte; rendreSante(data.bilan, data.miseajour); }},
-        L("⏸️ Suspendre", "⏸️ Pause")), regler];
-  const out = [el("div", {class: "ign"}, el("span", {}, txt), ...boutons)];
-  if (pauseOuverte && jours !== null && !enPause) out.push(el("div", {class: "ign"},
-    el("span", {}, L("Pas de mise à jour toute seule pendant (déconseillé au-delà de quelques semaines) :", "No automatic update for (not recommended beyond a few weeks):")),
-    ...[[7 * 86400, L("1 semaine", "1 week")], [30 * 86400, L("1 mois", "1 month")], [91 * 86400, L("3 mois", "3 months")]].map(([sec, nom]) =>
-      el("button", {class: "btn petit", type: "button", onclick: () => pauseNavire(sec)}, nom))));
+  const out = [el("div", {class: "nav-ligne"}, el("div", {}, el("b", {}, L("🔄 Mise à jour automatique : ", "🔄 Automatic update: ")), el("span", {class: "puce " + cls}, etat),
+    detail ? el("div", {class: "det"}, detail) : null), el("div", {class: "boutons"}, ...boutons))];
+  if (pauseOuverte && jours !== null && !enPause) out.push(el("div", {class: "nav-ligne nav-pause"},
+    el("span", {class: "det"}, L("Suspendre pendant (déconseillé au-delà de quelques semaines) :", "Pause for (not recommended beyond a few weeks):")),
+    el("div", {class: "boutons"}, ...[[7 * 86400, L("1 semaine", "1 week")], [30 * 86400, L("1 mois", "1 month")], [91 * 86400, L("3 mois", "3 months")]].map(([sec, nom]) =>
+      el("button", {class: "btn petit", type: "button", onclick: () => pauseNavire(sec)}, nom)))));
   return out;
 }
 async function pauseNavire(duree) {
@@ -6104,8 +6150,10 @@ function rendreVersions(n, occupe) {
   const notes = (LANGUE === "en" ? ch.notes_en : ch.notes_fr) || [], sens = cmpVersion(ch.v, n.installee);
   const bouton = el("button", {class: "btn", disabled: occupe || !sens, onclick: () => navireInstaller(ch, n)},
     !sens ? L("✅ Installée", "✅ Installed") : sens < 0 ? L(`↩️ Revenir à la ${ch.v}`, `↩️ Go back to ${ch.v}`) : L(`⬆️ Installer la ${ch.v}`, `⬆️ Install ${ch.v}`));
-  return [el("details", {class: "dsq versions", repli: "navire-versions"},
-    el("summary", {}, L(`📜 Toutes les versions (${vs.length}) : revenir à une ancienne`, `📜 All versions (${vs.length}): go back to an older one`)),
+  return [el("details", {class: "versions", repli: "navire-versions"},
+    el("summary", {}, L("📜 Autres versions : revenir en arrière", "📜 Other versions: go back")),
+    n.precedente && n.precedente !== n.installee ? el("div", {class: "ver-choix"}, el("span", {class: "det"}, L(`Version d'avant la dernière mise à jour, gardée sur le serveur : ${n.precedente}.`, `Version from before the last update, kept on the server: ${n.precedente}.`)),
+      el("button", {class: "btn", type: "button", disabled: occupe, onclick: () => navire("navire-retour", n)}, L(`↩️ Revenir à la ${n.precedente}`, `↩️ Back to ${n.precedente}`))) : null,
     el("div", {class: "ver-choix"}, sel, bouton),
     notes.length ? el("ul", {class: "ver-notes"}, ...notes.map(x => el("li", {}, x))) : el("div", {class: "det"}, L("Pas de résumé pour cette version.", "No summary for this version.")),
     el("div", {class: "det"}, ch.url ? el("a", {href: ch.url, target: "_blank", rel: "noopener"}, L("Notes de version complètes", "Full release notes")) : null,
