@@ -96,7 +96,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "DEMO_MODE", "type": "bool", "label": "Petit échantillon d'œuvres libres tout de suite (démo, ~1,7 Go)", "aide": "Posé dès l'installation, pour visiter le navire sans attendre les œuvres libres de la nuit (rubrique ci-dessus). Désactiver les retire (eux seuls). ⚖️ Hors œuvres libres, ArrMada ne fournit aucune œuvre : vous seul choisissez ce qui entre à bord, et télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal, même avec un VPN.", "expert": true}
  ]},
  {"groupe": "Famille", "icone": "🏠", "resume": "comptes de chacun, interface (Le Pont), page de connexion, météo, Invidious, dossiers « Livres », « Bibliothèque » et « Musique »", "options": [
-  {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Comptes personnels (Jellyfin et Navidrome)", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "« Nom:type » séparés par des espaces (adulte, ado ou enfant). Ajouter un nom crée un compte ; en retirer un ne supprime rien."},
+  {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "« Nom:type » séparés par des espaces (adulte, ado ou enfant). Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
   {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte en ligne, profils, contrôle parental et TV en direct réglés d'office. Plex est propriétaire et demande un compte plex.tv ; l'accélération matérielle et la lecture hors de la maison sont payantes (Plex Pass). Jellyfin reste installé en coulisses (demandes, ménage du disque). À la première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
@@ -338,7 +338,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "Modes": {"groupe": "Modes", "resume": "language, downloads, free works, full or light version"}
  },
  "options": {
-  "FAMILLE_MEMBRES": {"label": "Personal accounts (Jellyfin and Navidrome)", "aide": "« Name:type » separated by spaces (adulte = adult, ado = teen, enfant = child). Adding a name creates an account; removing one deletes nothing."},
+  "FAMILLE_MEMBRES": {"label": "Profiles prepared at install time (Jellyfin and Navidrome)", "aide": "« Name:type » separated by spaces (adulte = adult, ado = teen, enfant = child). Profiles created disabled, only once; removing one deletes nothing. To create, activate or change an account: « 👥 Manage the crew » button at the top of this section."},
   "JELLYFIN_PROFILES": {"label": "Shared Jellyfin profiles, no password", "aide": "Clickable cards on the Jellyfin home screen, no password. Separated by spaces. Empty = none."},
   "JELLYFIN_MUSIC": {"label": "Music in Jellyfin too", "aide": "By default, music has its own app (Navidrome)."},
   "LANGUE": {"label": "Language of the presets", "aide": "Chosen at installation, it sets the language of the movies and shows searched for, of subtitles, of metadata (Jellyfin, Seerr, Radarr), of the apps, and the starting selection (radios, YouTube channels, authors, free books, search sites). ArrMada's own pages follow the browser's language. Changing it later applies to the next movies and settings: those already there keep theirs.", "choix": {"fr": "Français: French audio, radios, authors and channels", "de": "Deutsch: German dub, original with subtitles as a fallback", "es": "Español: Spanish dub, original with subtitles as a fallback", "it": "Italiano: Italian dub, original with subtitles as a fallback", "pt-BR": "Português (Brasil): Brazilian dub, original with subtitles as a fallback", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
@@ -4453,6 +4453,8 @@ class H(BaseHTTPRequestHandler):
                 except OSError:
                     return self.send(404, {"erreur": "export introuvable : le refaire"})
                 return self.send(200, corps, "text/plain; charset=utf-8")
+            if self.path == "/api/equipage":   # fenêtre « Équipage » : la liste seule (aucun mot de passe), relue pendant une demande
+                return self.send(200, lire(os.path.join(REGL, "equipage.json"), {}))
             if self.path == "/api/reglages":
                 d = lire(os.path.join(REGL, "reglages.json"), {"maj": 0, "schema": [], "valeurs": {}})
                 d["etat"] = lire(os.path.join(REGL, "etat.json"), {})
@@ -4467,6 +4469,7 @@ class H(BaseHTTPRequestHandler):
                 d["quotas"] = lire(os.path.join(REGL, "quotas.json"), {})
                 d["sauvegarde"] = lire(os.path.join(REGL, "sauvegarde.json"), {})
                 d["navire"] = lire(os.path.join(REGL, "navire.json"), {})
+                d["equipage"] = lire(os.path.join(REGL, "equipage.json"), {})
                 d["nas"] = lire(os.path.join(REGL, "nas.json"), {})
                 d["reseau"] = lire(os.path.join(REGL, "reseau.json"), {})
                 d["partage"] = lire(os.path.join(REGL, "partage.json"), {})
@@ -4507,6 +4510,8 @@ class H(BaseHTTPRequestHandler):
                 return self.post_entretien()
             if self.path == "/api/nas":
                 return self.post_nas()
+            if self.path == "/api/equipage":
+                return self.post_equipage()
             return self.post_stockage() if self.path == "/api/stockage" else self.post_reglages()
         if self.path != "/api/action":
             return self.send(404, {"erreur": "introuvable"})
@@ -4621,6 +4626,37 @@ class H(BaseHTTPRequestHandler):
             req.update(cible=c, utilisateur=u, mot_de_passe=m, appoint=d.get("appoint") is True)
         os.makedirs(os.path.join(REGL, "nas"), mode=0o700, exist_ok=True)
         tmp = os.path.join(REGL, "nas", req["id"])
+        with os.fdopen(os.open(tmp + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
+            json.dump(req, f)
+        os.replace(tmp + ".tmp", tmp + ".req")
+        self.send(202, {"ok": True, "id": req["id"]})
+
+    def post_equipage(self):
+        # Fenêtre « Équipage » : créer, modifier, désactiver, supprimer un membre ; arrmada-equipage (root) revérifie tout.
+        # Le mot de passe ne passe que par un fichier 600, effacé à la lecture ; il n'est jamais écrit ailleurs.
+        try:
+            n = min(int(self.headers.get("Content-Length", 0)), 4096)
+            d = json.loads(self.rfile.read(n))
+        except (ValueError, TypeError):
+            d = None
+        ident = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
+        if not isinstance(d, dict) or d.get("action") not in ("etat", "enregistrer", "desactiver", "supprimer"):
+            return self.send(400, {"erreur": "demande invalide"})
+        req = {"action": d["action"], "id": secrets.token_hex(8)}
+        if d["action"] != "etat":
+            i = d.get("identifiant")
+            if not (isinstance(i, str) and ident.fullmatch(i)) or i in ("admin", "akadmin", "pont"):
+                return self.send(400, {"erreur": "identifiant invalide"})
+            req["identifiant"] = i
+        if d["action"] == "enregistrer":
+            nom, ty, m, an = d.get("nom"), d.get("type"), d.get("mot_de_passe"), d.get("ancien")
+            if not (isinstance(nom, str) and 0 < len(nom.strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", nom)) or ty not in ("adulte", "ado", "enfant") \
+                    or not (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip())) \
+                    or not (an in (None, "") or (isinstance(an, str) and ident.fullmatch(an.lower()) and an.lower() not in ("admin", "akadmin", "pont"))):
+                return self.send(400, {"erreur": "demande invalide"})
+            req.update(nom=nom.strip(), type=ty, mot_de_passe=m or "", ancien=an or "")
+        os.makedirs(os.path.join(REGL, "equipage"), mode=0o700, exist_ok=True)
+        tmp = os.path.join(REGL, "equipage", req["id"])
         with os.fdopen(os.open(tmp + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
             json.dump(req, f)
         os.replace(tmp + ".tmp", tmp + ".req")
@@ -5137,6 +5173,46 @@ details.dsq .det{padding:3px 0 0 20px}
 .btn.d{border-color:var(--ko);color:var(--ko)}
 @media (max-width:600px){.opt{grid-template-columns:minmax(0,1fr)}.opt .ctl{justify-self:start}input[type=text],input[type=password]{width:100%}.opt .ctl{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.eq-entree{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+body.eq-ouvert{overflow:hidden}
+.eq-fond{position:fixed;inset:0;z-index:50;background:rgba(10,15,25,.55);display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px;overflow:auto}
+.eq-fond[hidden]{display:none}
+.eq-boite{background:var(--card);color:var(--txt);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);width:100%;max-width:620px}
+.eq-tete{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.eq-tete h2{margin:0;font-size:18px}.eq-x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--mut);padding:4px 8px}
+.eq-corps{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.eq-intro{margin:0;font-size:13.5px;color:var(--mut)}
+.eq-carte{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.eq-carte.eteint .eq-av,.eq-carte.eteint .eq-qui{opacity:.6}
+.eq-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px}
+.eq-qui b{font-size:15px}.eq-qui .det{font-size:12.5px;color:var(--mut)}
+.eq-badge{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:8px;background:#fde68a;color:#78350f;font-weight:600}
+.eq-puces{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.eq-puce{font-size:11.5px;padding:2px 7px;border-radius:9px;border:1px solid var(--line)}
+.eq-puce.ok{background:var(--okbg);color:var(--ok)}.eq-puce.off{background:var(--bg);color:var(--mut)}.eq-puce.non{color:var(--mut)}
+.eq-act{display:flex;flex-direction:column;gap:6px;align-items:stretch}.eq-act .btn{white-space:nowrap}
+.btn.danger{color:var(--ko)}
+.eq-pied{display:flex;justify-content:center;padding-top:4px}
+.eq-err{background:var(--kobg);border:1px solid var(--line);color:var(--ko);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.eq-etapes{display:flex;gap:6px;list-style:none;margin:0;padding:0;counter-reset:e}
+.eq-etapes li{flex:1;font-size:12px;color:var(--mut);padding-top:8px;border-top:4px solid var(--line);counter-increment:e}
+.eq-etapes li::before{content:counter(e) ". "}.eq-etapes li.fait{border-color:#86efac}.eq-etapes li.ici{border-color:var(--acc,#2563eb);color:inherit;font-weight:600}
+.eq-etape{display:flex;flex-direction:column;gap:12px;min-height:170px}
+.eq-champ{display:flex;flex-direction:column;gap:4px}.eq-champ span{font-weight:600;font-size:14px}
+.eq-champ input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+.eq-champ small{color:var(--mut);font-size:12.5px}
+.eq-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.eq-type{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;cursor:pointer;font:inherit}
+.eq-type.on{border-color:var(--acc,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.15)}.eq-type small{color:var(--mut);font-size:12px}.eq-ico{font-size:28px}
+.eq-boutons-mdp{display:flex;gap:8px;flex-wrap:wrap}
+.eq-recap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.eq-ligne{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line)}.eq-ligne:last-child{border-bottom:0}
+.eq-ligne span{color:var(--mut)}.eq-ligne b{word-break:break-all;text-align:right}
+.eq-nav{display:flex;justify-content:space-between;gap:10px;padding-top:6px}
+.eq-carton{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px dashed var(--line);border-radius:12px;padding:10px 14px}
+.eq-carton pre{margin:0;font-size:15px;white-space:pre-wrap;word-break:break-all}
+.eq-travail{text-align:center;padding:30px 0;color:var(--mut)}
+@media (max-width:600px){.eq-carte{grid-template-columns:40px 1fr}.eq-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.eq-choix{grid-template-columns:1fr}.eq-fond{padding:0}.eq-boite{border-radius:0;min-height:100%}}
 </style>
 </head>
 <body>
@@ -5361,6 +5437,9 @@ function rendre(tout = true) {
           el("span", {class: "perso", hidden: true}), el("span", {class: "nav", hidden: true}), el("span", {class: "nmod", hidden: true})));
       if (grp.note) box.append(el("div", {class: "note"}, grp.note));
       if (grp.groupe === "NAS") box.append(el("div", {class: "nas-outils", id: "nas-outils"}));
+      if (grp.groupe === "Famille" && data.equipage && data.equipage.maj) box.append(el("div", {class: "eq-entree"},
+        el("button", {class: "btn p", type: "button", onclick: () => equipageOuvrir()}, L("👥 Gérer l'équipage", "👥 Manage the crew")),
+        el("span", {class: "det"}, L("créer un compte, changer un mot de passe, activer ou désactiver quelqu'un", "create an account, change a password, activate or deactivate someone"))));
       if (grp.groupe === "Sites de recherche") box.append(sitesPublics());
       box.append(el("div", {class: "opt tete"}, el("div", {class: "auto", hidden: true})));
       for (const o of grp.options) {
@@ -5546,6 +5625,214 @@ function tuile(l) {
     el("div", {class: "t-val"}, court(l.message))];
   if (pc) { const j = el("div", {class: "jauge"}, el("i")); j.firstChild.style.width = pc[1] + "%"; if (+pc[1] >= 90) j.firstChild.className = "plein"; kids.push(j); }
   return el("div", {class: "tuile " + l.niveau, title: `${l.sujet} : ${l.message}`}, ...kids);
+}
+// ───── Fenêtre « Équipage » : comptes de la famille (connexion Authentik, films Jellyfin, musique Navidrome) ─────
+// Un assistant pas à pas dans une fenêtre au-dessus de la page : qui, âge, mot de passe, récapitulatif. La demande
+// part à arrmada-equipage (root) ; la liste revient sans aucun mot de passe. Retirer = désactiver ; supprimer ensuite.
+const EQ = {ecran: "liste", b: {}, etape: 0, attente: null, resultat: null, minuterie: null, vu: 0};
+const eqTypes = () => ({adulte: ["🧑", L("Adulte", "Adult"), L("Tout le catalogue. Un mot de passe partout.", "The whole catalogue. A password everywhere.")],
+  ado: ["🧑‍🎓", L("Ado", "Teen"), L("Films et séries jusqu'à « -12 ans » (PG-13).", "Movies and shows up to PG-13 (FR « -12 »).")],
+  enfant: ["🧒", L("Enfant", "Child"), L("Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.", "All audiences (PG at most), unrated movies blocked; no password in Jellyfin, easier on the TV.")]});
+const eqMots = () => LANGUE === "fr" ? ["Ancre", "Boussole", "Corsaire", "Perroquet", "Voilier", "Lagune", "Baleine", "Mouette", "Comete", "Corail", "Lanterne", "Phare", "Hamac", "Coquillage", "Tortue", "Mangue", "Galion", "Moussaillon"]
+  : ["Anchor", "Compass", "Parrot", "Treasure", "Lagoon", "Whale", "Seagull", "Comet", "Coral", "Lantern", "Lighthouse", "Hammock", "Seashell", "Turtle", "Mango", "Galleon", "Captain", "Harbor"];
+function eqHasard(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function eqInventer() { const mots = eqMots(), m = () => mots[eqHasard(mots.length)]; let a = m(), b = m(); while (b === a) b = m(); return `${a}-${b}-${10 + eqHasard(90)}`; }
+function eqIdent(nom) { return nom.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9._-]/g, "").replace(/^[._-]+/, "").slice(0, 32); }
+const eqData = () => (data && data.equipage) || {};
+function eqFenetre() {
+  let f = $("#eq");
+  if (!f) {
+    f = el("div", {id: "eq", class: "eq-fond", hidden: true, onclick: e => { if (e.target === f) eqFermer(); }},
+      el("div", {class: "eq-boite", role: "dialog", "aria-modal": "true", "aria-labelledby": "eq-titre"},
+        el("div", {class: "eq-tete"}, el("h2", {id: "eq-titre"}), el("button", {class: "eq-x", type: "button", title: L("Fermer", "Close"), onclick: eqFermer}, "✕")),
+        el("div", {class: "eq-corps"})));
+    document.body.append(f);
+    addEventListener("keydown", e => { if (!f.hidden && e.key === "Escape") eqFermer(); });
+  }
+  return f;
+}
+function equipageOuvrir() {
+  const f = eqFenetre(); f.hidden = false; document.body.classList.add("eq-ouvert");
+  EQ.ecran = "liste"; eqRendre(); eqDemander({action: "etat"}, true);
+}
+function eqFermer() { const f = $("#eq"); if (f) f.hidden = true; document.body.classList.remove("eq-ouvert"); clearTimeout(EQ.minuterie); EQ.b = {}; }
+async function eqDemander(corps, discret) {
+  try {
+    const r = await fetch("api/equipage", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify(corps)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+    if (!discret) { EQ.attente = j.id; EQ.resultat = null; EQ.ecran = "travail"; eqRendre(); }
+    eqSuivre();
+  } catch (err) { if (!discret) { EQ.resultat = {etat: "echec", message: err.message}; EQ.ecran = "fin"; eqRendre(); } }
+}
+async function eqSuivre() {
+  clearTimeout(EQ.minuterie);
+  try {
+    const d = await (await fetch("api/equipage", {cache: "no-store"})).json();
+    if (data) data.equipage = d;
+    const op = d.operation || {};
+    if (EQ.attente && op.id === EQ.attente && op.etat !== "en_cours") { EQ.resultat = op; EQ.attente = null; EQ.ecran = "fin"; }
+    if (EQ.ecran === "liste" || EQ.ecran === "fin" || d.maj !== EQ.vu) { EQ.vu = d.maj; if (EQ.ecran !== "assistant") eqRendre(); }
+  } catch (e) {}
+  if (!$("#eq").hidden && (EQ.attente || Date.now() / 1000 - (eqData().maj || 0) > 20)) EQ.minuterie = setTimeout(eqSuivre, 1500);
+}
+const eqPuce = (ico, txt, cls) => el("span", {class: "eq-puce " + cls}, ico + " " + txt);
+function eqEtatApp(v, nom) {
+  return v === "actif" ? eqPuce("✅", nom, "ok") : v === "inactif" ? eqPuce("⏸️", nom, "off") : eqPuce("—", nom, "non");
+}
+function eqCarte(m) {
+  const t = eqTypes()[m.type] || eqTypes().adulte, prepare = !m.connexion;
+  const teinte = [...m.identifiant].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  const av = el("div", {class: "eq-av"}, (m.nom || m.identifiant).slice(0, 1).toUpperCase()); av.style.background = `hsl(${teinte} 55% 42%)`;
+  const actions = [];
+  if (prepare) actions.push(el("button", {class: "btn p", type: "button", onclick: () => eqAssistant("activer", m)}, L("✨ Activer", "✨ Activate")));
+  else if (m.actif) {
+    actions.push(el("button", {class: "btn", type: "button", onclick: () => eqAssistant("modifier", m)}, L("✏️ Modifier", "✏️ Edit")));
+    actions.push(el("button", {class: "btn", type: "button", onclick: () => eqAssistant("mdp", m)}, L("🔑 Mot de passe", "🔑 Password")));
+    if (!m.admin) actions.push(el("button", {class: "btn", type: "button", onclick: () => {
+      if (confirm(L(`Désactiver ${m.nom} ?\n\nSes comptes sont bloqués mais gardés (historique, « Reprendre la lecture ») ; on peut le réactiver ensuite.`,
+                    `Deactivate ${m.nom}?\n\nThe accounts are blocked but kept (history, « Continue watching »); they can be reactivated later.`)))
+        eqDemander({action: "desactiver", identifiant: m.identifiant}); }}, L("⏸️ Désactiver", "⏸️ Deactivate")));
+  } else {
+    actions.push(el("button", {class: "btn p", type: "button", onclick: () => eqAssistant("reactiver", m)}, L("▶️ Réactiver", "▶️ Reactivate")));
+    actions.push(el("button", {class: "btn danger", type: "button", onclick: () => {
+      if (confirm(L(`Supprimer définitivement ${m.nom} ?\n\nSes comptes de connexion, de films et de musique sont effacés, avec son historique. Irréversible.`,
+                    `Delete ${m.nom} for good?\n\nThe login, movie and music accounts are erased, with their history. This cannot be undone.`)))
+        eqDemander({action: "supprimer", identifiant: m.identifiant}); }}, L("🗑️ Supprimer", "🗑️ Delete")));
+  }
+  return el("div", {class: "eq-carte" + (m.actif ? "" : " eteint")}, av,
+    el("div", {class: "eq-qui"}, el("b", {}, m.nom || m.identifiant, m.admin ? el("span", {class: "eq-badge"}, "admin") : null),
+      el("div", {class: "det"}, `${t[0]} ${t[1]} · ${L("identifiant", "user name")} `, el("code", {}, m.identifiant),
+        prepare ? L(" · profil préparé, pas encore activé", " · prepared profile, not activated yet") : !m.actif ? L(" · désactivé", " · deactivated") : ""),
+      el("div", {class: "eq-puces"}, eqEtatApp(m.connexion, L("Connexion", "Login")), eqEtatApp(m.films, L("Films", "Movies")),
+        eqData().navidrome === false ? null : eqEtatApp(m.musique, L("Musique", "Music")))),
+    el("div", {class: "eq-act"}, ...actions));
+}
+function eqListe(c) {
+  const d = eqData(), ms = d.membres || [];
+  $("#eq-titre").textContent = L("👥 L'équipage", "👥 The crew");
+  c.append(el("p", {class: "eq-intro"}, L("Chacun son compte : un identifiant et un mot de passe pour se connecter, ses films et sa musique, son « Reprendre la lecture ». Le capitaine (compte admin) se gère à part : ",
+    "One account each: a user name and a password to log in, their own movies and music, their own « Continue watching ». The captain (admin account) is managed apart: "),
+    el("code", {}, "arrmada-password"), L(", ou « Mot de passe oublié ? » sur la page de connexion.", ", or « Forgot password? » on the login page.")));
+  if (d.erreur) c.append(el("div", {class: "eq-err"}, L("⚠️ Liste incomplète : ", "⚠️ Incomplete list: ") + d.erreur));
+  if (!d.maj) c.append(el("div", {class: "det"}, L("⏳ Lecture des comptes…", "⏳ Reading the accounts…")));
+  const op = d.operation || {};
+  if (op.etat === "echec" && Date.now() / 1000 - (op.maj || 0) < 600) c.append(el("div", {class: "eq-err"}, `❌ ${op.identifiant} : ${op.message}`));
+  const rang = m => m.actif ? 0 : !m.connexion ? 1 : 2;   // actifs, puis profils préparés, puis désactivés
+  for (const m of [...ms].sort((x, y) => rang(x) - rang(y))) c.append(eqCarte(m));
+  if (d.maj && !ms.length) c.append(el("div", {class: "det"}, L("Personne pour l'instant : ajoutez le premier membre de l'équipage.", "Nobody yet: add the first crew member.")));
+  c.append(el("div", {class: "eq-pied"}, el("button", {class: "btn p", type: "button", onclick: () => eqAssistant("creer", null)}, L("➕ Ajouter quelqu'un", "➕ Add someone"))));
+}
+// Assistant : étapes selon le geste. creer/activer : qui, âge, mot de passe, récap ; modifier : qui, âge, (mot de passe), récap ;
+// mdp : mot de passe, récap ; reactiver : mot de passe (obligatoire : la musique avait été verrouillée), récap.
+function eqAssistant(geste, m) {
+  const ancien = m ? m.identifiant : "";
+  EQ.b = {geste, ancien, nom: m ? (m.nom || m.identifiant) : "", identifiant: m ? m.identifiant.toLowerCase() : "", identAuto: !m || geste === "activer",
+    type: m ? m.type : "adulte", mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: ""};
+  if (geste === "activer" && /^(profil|profile|perfil|profilo)\d*$/i.test(EQ.b.nom)) { EQ.b.nom = ""; EQ.b.identifiant = ""; }   // Profil1 → un vrai prénom
+  EQ.b.etapes = {creer: ["qui", "age", "mdp", "recap"], activer: ["qui", "age", "mdp", "recap"], modifier: ["qui", "age", "mdp", "recap"],
+    mdp: ["mdp", "recap"], reactiver: ["mdp", "recap"]}[geste];
+  EQ.etape = 0; EQ.ecran = "assistant"; eqRendre();
+}
+function eqVerifier(etape) {
+  const b = EQ.b, autres = (eqData().membres || []).filter(x => x.identifiant.toLowerCase() !== (b.ancien || "").toLowerCase());
+  if (etape === "qui") {
+    if (!b.nom.trim()) return L("Le prénom (ou le surnom) manque.", "The first name (or nickname) is missing.");
+    if (/[<>]/.test(b.nom) || b.nom.trim().length > 40) return L("Prénom trop long, ou avec < >.", "Name too long, or with < >.");
+    if (!/^[a-z0-9][a-z0-9._-]{0,31}$/.test(b.identifiant)) return L("Identifiant : lettres sans accent, chiffres, point, tiret (32 au plus), en minuscules.", "User name: lowercase letters without accents, digits, dot, dash (32 at most).");
+    if (["admin", "akadmin", "pont"].includes(b.identifiant)) return L("Cet identifiant est réservé.", "This user name is reserved.");
+    if (autres.some(x => x.identifiant.toLowerCase() === b.identifiant)) return L("Cet identifiant est déjà pris.", "This user name is already taken.");
+  }
+  if (etape === "mdp" && b.changerMdp) {
+    if (b.mdp.length < 8) return L("8 caractères au moins.", "At least 8 characters.");
+    if (b.mdp !== b.mdp.trim()) return L("Pas d'espace au début ni à la fin.", "No space at the start or the end.");
+    if (b.mdp !== b.mdp2) return L("Les deux mots de passe ne sont pas pareils.", "The two passwords differ.");
+  }
+  return "";
+}
+function eqAssistantRendre(c) {
+  const b = EQ.b, etape = b.etapes[EQ.etape], dernier = EQ.etape === b.etapes.length - 1;
+  const titres = {creer: L("➕ Nouveau membre", "➕ New member"), activer: L("✨ Activer un profil", "✨ Activate a profile"), modifier: L(`✏️ ${b.nom}`, `✏️ ${b.nom}`),
+    mdp: L(`🔑 Mot de passe de ${b.nom}`, `🔑 ${b.nom}'s password`), reactiver: L(`▶️ Réactiver ${b.nom}`, `▶️ Reactivate ${b.nom}`)};
+  $("#eq-titre").textContent = titres[b.geste];
+  const noms = {qui: L("Qui", "Who"), age: L("Âge", "Age"), mdp: L("Mot de passe", "Password"), recap: L("Vérifier", "Check")};
+  c.append(el("ol", {class: "eq-etapes"}, ...b.etapes.map((e, i) => el("li", {class: i < EQ.etape ? "fait" : i === EQ.etape ? "ici" : ""}, noms[e]))));
+  const zone = el("div", {class: "eq-etape"});
+  const champ = (lib, props, aide) => el("label", {class: "eq-champ"}, el("span", {}, lib), el("input", props), aide ? el("small", {}, aide) : null);
+  if (etape === "qui") {
+    zone.append(champ(L("Prénom ou surnom", "First name or nickname"), {type: "text", maxlength: 40, value: b.nom, autocomplete: "off", placeholder: L("ex. Hélène", "e.g. Helen"),
+      oninput: e => { b.nom = e.target.value; if (b.identAuto) { b.identifiant = eqIdent(b.nom); const i = $("#eq-ident"); if (i) i.value = b.identifiant; } }},
+      L("Affiché dans les applis.", "Shown in the apps.")),
+      champ(L("Identifiant de connexion", "User name"), {id: "eq-ident", type: "text", maxlength: 32, value: b.identifiant, autocomplete: "off", spellcheck: "false",
+        oninput: e => { b.identAuto = false; b.identifiant = e.target.value.toLowerCase(); }},
+        L("Ce qu'on tape pour se connecter : en minuscules, sans accent. Le même pour la connexion, les films et la musique.", "What is typed to log in: lowercase, no accents. The same for login, movies and music.")));
+    if (b.geste === "modifier" && b.ancien) zone.append(el("div", {class: "det"}, L("Changer l'identifiant renomme aussi ses comptes de films et de musique : son historique suit.", "Changing the user name also renames the movie and music accounts: the history follows.")));
+  } else if (etape === "age") {
+    zone.append(el("div", {class: "eq-choix"}, ...Object.entries(eqTypes()).map(([k, t]) => el("button", {type: "button", class: "eq-type" + (b.type === k ? " on" : ""),
+      onclick: () => { b.type = k; eqRendre(); }}, el("span", {class: "eq-ico"}, t[0]), el("b", {}, t[1]), el("small", {}, t[2])))));
+  } else if (etape === "mdp") {
+    if (b.geste === "modifier") zone.append(el("label", {class: "eq-coche"}, el("input", {type: "checkbox", checked: b.changerMdp, onchange: e => { b.changerMdp = e.target.checked; eqRendre(); }}),
+      L(" Changer aussi le mot de passe", " Also change the password")));
+    if (b.changerMdp) {
+      const typ = b.voir ? "text" : "password";
+      zone.append(champ(L("Mot de passe", "Password"), {id: "eq-m1", type: typ, value: b.mdp, autocomplete: "new-password", oninput: e => { b.mdp = e.target.value; }},
+        L("8 caractères au moins. Le même pour la connexion, les films et la musique.", "At least 8 characters. The same for login, movies and music.")),
+        champ(L("Encore une fois", "Once more"), {id: "eq-m2", type: typ, value: b.mdp2, autocomplete: "new-password", oninput: e => { b.mdp2 = e.target.value; }}),
+        el("div", {class: "eq-boutons-mdp"},
+          el("button", {class: "btn", type: "button", onclick: () => { b.mdp = b.mdp2 = eqInventer(); b.voir = true; eqRendre(); }}, L("🎲 En inventer un", "🎲 Make one up")),
+          el("button", {class: "btn", type: "button", onclick: () => { b.voir = !b.voir; eqRendre(); }}, b.voir ? L("🙈 Cacher", "🙈 Hide") : L("👁️ Voir", "👁️ Show"))));
+      if (b.type === "enfant") zone.append(el("div", {class: "det"}, L("Enfant : ce mot de passe sert à la connexion et à la musique ; sur la télé, son profil de films s'ouvre sans mot de passe.",
+        "Child: this password is for login and music; on the TV, the movie profile opens without a password.")));
+      if (b.geste === "reactiver") zone.append(el("div", {class: "det"}, L("Un nouveau mot de passe est nécessaire : la musique avait été verrouillée à la désactivation.", "A new password is needed: music was locked when deactivating.")));
+    }
+  } else {
+    const t = eqTypes()[b.type], ligne = (k, v) => el("div", {class: "eq-ligne"}, el("span", {}, k), el("b", {}, v));
+    zone.append(el("div", {class: "eq-recap"}, b.etapes.includes("qui") ? ligne(L("Prénom", "Name"), b.nom.trim()) : null,
+      ligne(L("Identifiant", "User name"), b.identifiant + (b.ancien && b.ancien.toLowerCase() !== b.identifiant ? L(` (avant : ${b.ancien})`, ` (was: ${b.ancien})`) : "")),
+      b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]}`) : null,
+      ligne(L("Mot de passe", "Password"), b.changerMdp ? (b.voir ? b.mdp : "•".repeat(Math.min(b.mdp.length, 16))) : L("inchangé", "unchanged"))),
+      el("div", {class: "det"}, L("Fait dans les trois applis : connexion (Authentik), films (Jellyfin) et musique (Navidrome). Quelques secondes.",
+        "Done in all three apps: login (Authentik), movies (Jellyfin) and music (Navidrome). A few seconds.")));
+  }
+  if (b.erreur) zone.append(el("div", {class: "eq-err"}, "⚠️ " + b.erreur));
+  c.append(zone);
+  const suivant = () => {
+    b.erreur = eqVerifier(etape); if (b.erreur) return eqRendre();
+    if (!dernier) { EQ.etape++; return eqRendre(); }
+    EQ.mdpMontre = b.changerMdp ? b.mdp : "";
+    eqDemander({action: "enregistrer", identifiant: b.identifiant, ancien: b.ancien || "", nom: (b.etapes.includes("qui") ? b.nom : b.nom || b.identifiant).trim(),
+      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : ""});
+  };
+  zone.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); suivant(); } });
+  c.append(el("div", {class: "eq-nav"},
+    el("button", {class: "btn", type: "button", onclick: () => { if (EQ.etape) { EQ.etape--; b.erreur = ""; eqRendre(); } else { EQ.ecran = "liste"; eqRendre(); } }}, EQ.etape ? L("← Retour", "← Back") : L("Annuler", "Cancel")),
+    el("button", {class: "btn p", type: "button", onclick: suivant}, dernier ? ({creer: L("Créer", "Create"), activer: L("Activer", "Activate"), reactiver: L("Réactiver", "Reactivate")}[b.geste] || L("Enregistrer", "Save")) : L("Suivant →", "Next →"))));
+  setTimeout(() => { const i = zone.querySelector("input:not([type=checkbox])"); if (i && document.activeElement.tagName !== "INPUT") i.focus(); }, 0);
+}
+function eqFin(c) {
+  const r = EQ.resultat || {}, b = EQ.b || {}, ok = r.etat === "ok";
+  $("#eq-titre").textContent = ok ? L("✅ C'est fait", "✅ Done") : L("❌ Pas abouti", "❌ Not done");
+  if (ok && b.geste) {
+    c.append(el("p", {}, {creer: L(`Bienvenue à bord, ${b.nom.trim()} !`, `Welcome aboard, ${b.nom.trim()}!`), activer: L(`Bienvenue à bord, ${b.nom.trim()} !`, `Welcome aboard, ${b.nom.trim()}!`)}[b.geste]
+      || L("Comptes mis à jour : ", "Accounts updated: ") + r.message + "."));
+    if (EQ.mdpMontre) {
+      const txt = `${L("Identifiant : ", "User name: ")}${b.identifiant}\n${L("Mot de passe : ", "Password: ")}${EQ.mdpMontre}`;
+      c.append(el("div", {class: "eq-carton"}, el("pre", {}, txt), el("button", {class: "btn", type: "button", onclick: e => {
+        navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { e.target.textContent = L("✅ Copié", "✅ Copied"); }); }}, L("📋 Copier", "📋 Copy"))),
+        el("div", {class: "det"}, L(`À noter et à donner : il ne sera plus affiché. Se connecter sur la page de connexion habituelle${b.type === "enfant" ? " ; sur la télé, choisir son profil dans Jellyfin, sans mot de passe" : " ; dans Jellyfin et Navidrome, le même identifiant et le même mot de passe"}.`,
+          `Write it down and hand it over: it will not be shown again. Log in on the usual login page${b.type === "enfant" ? "; on the TV, pick the profile in Jellyfin, without a password" : "; in Jellyfin and Navidrome, the same user name and password"}.`)));
+    }
+  } else if (ok) c.append(el("p", {}, L("Comptes mis à jour : ", "Accounts updated: ") + r.message + "."));
+  else c.append(el("div", {class: "eq-err"}, r.message || L("pas de réponse", "no answer")), el("div", {class: "det"}, L("Rien n'est perdu : corriger puis réessayer. Le journal : ", "Nothing is lost: fix it and try again. The log: "), el("code", {}, "journalctl -t arrmada-equipage")));
+  c.append(el("div", {class: "eq-nav"}, !ok && b.geste ? el("button", {class: "btn", type: "button", onclick: () => { EQ.ecran = "assistant"; eqRendre(); }}, L("← Corriger", "← Fix it")) : el("span"),
+    el("button", {class: "btn p", type: "button", onclick: () => { EQ.mdpMontre = ""; EQ.b = {}; EQ.ecran = "liste"; eqRendre(); }}, L("Terminé", "Done"))));
+}
+function eqRendre() {
+  const f = eqFenetre(), c = f.querySelector(".eq-corps"); c.replaceChildren();
+  if (EQ.ecran === "assistant") eqAssistantRendre(c);
+  else if (EQ.ecran === "travail") { $("#eq-titre").textContent = L("⏳ Un instant…", "⏳ One moment…"); c.append(el("p", {class: "eq-travail"}, L("Connexion, films, musique : les comptes se mettent à jour.", "Login, movies, music: the accounts are being updated."))); }
+  else if (EQ.ecran === "fin") eqFin(c);
+  else eqListe(c);
 }
 // « → Réglages > Alertes … » dans le remède d'une alerte : bouton « Régler » qui ouvre cette rubrique, dans sa vue
 const VUE_GROUPE = {"Alertes": "sante", "Entretien": "sante", "Quotas du disque": "disques", "Ménage du disque": "disques", "Plus de place": "disques",
@@ -22012,14 +22299,379 @@ EOF
   systemctl enable --now arrmada-theme-saison.timer >/dev/null 2>&1 || warn "Thèmes de saison : minuterie non activée."
 }
 
+# Fenêtre « Équipage » de la page Réglages : un membre = un compte de connexion (Authentik), de films (Jellyfin) et de
+# musique (Navidrome), au même identifiant et au même mot de passe. La page dépose une demande dans reglages/equipage/
+# (fichier 600, effacé à la lecture) ; arrmada-equipage (root) la fait et écrit l'état, sans mot de passe, dans
+# reglages/equipage.json. Version légère (pas d'Authentik) : retiré.
+equipage_installer() {
+  if [[ "${1:-}" == retirer ]]; then
+    systemctl disable --now arrmada-equipage.path >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/arrmada-equipage.path /etc/systemd/system/arrmada-equipage.service /usr/local/sbin/arrmada-equipage "${BASE_DIR}/reglages/equipage.json"
+    rm -rf "${BASE_DIR}/reglages/equipage"; systemctl daemon-reload; return 0
+  fi
+  install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 700 "${BASE_DIR}/reglages/equipage"
+  cat > /usr/local/sbin/arrmada-equipage <<'EQUIPAGE_EOF'
+#!/usr/bin/python3 -I
+# arrmada-equipage — comptes de l'équipage, fenêtre « Équipage » de la page Réglages (généré par @SCRIPT_NAME@, lancé
+# en root par arrmada-equipage.path). Un membre = un compte Authentik (connexion), Jellyfin (films) et Navidrome (musique)
+# au même identifiant et au même mot de passe ; pour un enfant, Jellyfin reste sans mot de passe, avec une limite d'âge.
+# La page dépose une demande (fichier 600, mot de passe compris, effacé à la lecture) ; l'état, sans aucun mot de passe,
+# est écrit dans reglages/equipage.json. Retirer quelqu'un le DÉSACTIVE (historique gardé) ; supprimer est un second geste.
+import glob, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.request
+os.environ["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"   # runuser, podman, logger : même lancé à la main
+B = "@BASE_DIR@"; U = "@USER@"; REGL = os.path.join(B, "reglages"); DEM = os.path.join(REGL, "equipage")
+ETAT = os.path.join(REGL, "equipage.json"); ENVF = os.path.join(B, ".env.generated")
+AK = "http://127.0.0.1:9100/api/v3"; JF = "http://127.0.0.1:8096"
+ADMIN_GROUP = "authentik Admins"
+IDENT = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
+TYPES = ("adulte", "ado", "enfant")
+NOTE_MAX = {"ado": 13, "enfant": 10}   # échelle de Jellyfin : FR-12 / PG-13 pour un ado, FR-10 / PG pour un enfant
+
+
+class Erreur(Exception):
+    pass
+
+
+def env():
+    v = {}
+    try:
+        for l in open(ENVF, encoding="utf-8"):
+            if "=" in l and not l.startswith("#"):
+                k, _, x = l.rstrip("\n").partition("=")
+                v[k] = x.strip().strip("'\"")
+    except OSError:
+        pass
+    return v
+
+
+E = env()
+
+
+def http(methode, url, entetes, corps=None, delai=20):
+    donnees = None if corps is None else json.dumps(corps).encode()
+    r = urllib.request.Request(url, data=donnees, method=methode, headers={**entetes, **({"Content-Type": "application/json"} if donnees else {})})
+    try:
+        with urllib.request.urlopen(r, timeout=delai) as rep:
+            t = rep.read()
+            return json.loads(t) if t.strip() else {}
+    except urllib.error.HTTPError as e:
+        raise Erreur(f"{url.split('/')[2]} a répondu {e.code} : {e.read()[:200].decode(errors='replace')}")
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise Erreur(f"{url.split('/')[2]} injoignable ({e})")
+
+
+def ak(methode, chemin, corps=None):
+    return http(methode, AK + chemin, {"Authorization": "Bearer " + E.get("AUTHENTIK_BOOTSTRAP_TOKEN", "")}, corps)
+
+
+def jf(methode, chemin, corps=None):
+    return http(methode, JF + chemin, {"Authorization": f'MediaBrowser Token="{E.get("JELLYFIN_API_KEY", "")}"'}, corps)
+
+
+# Navidrome n'a pas de port publié : curl dans le réseau des conteneurs (rootless), tout passé par l'entrée standard
+# (jamais un mot de passe ni un jeton sur la ligne de commande, visible de tous dans ps).
+def uenv(*cmd, entree=None):
+    uid = subprocess.run(["id", "-u", U], capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["runuser", "-u", U, "--", "env", "-C", "/", f"HOME=/home/{U}", f"XDG_RUNTIME_DIR=/run/user/{uid}", *cmd],
+                          input=entree, capture_output=True, text=True, timeout=60)
+
+
+ND_IP = None
+ND_TOK = None
+
+
+def cfg(v):
+    return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def nd(methode, chemin, corps=None):
+    global ND_IP, ND_TOK
+    if ND_IP is None:
+        try:
+            ND_IP = uenv("podman", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", "navidrome").stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            ND_IP = ""
+        if not ND_IP:
+            raise Erreur("Navidrome n'est pas lancé")
+    lignes = [f"url = {cfg(f'http://{ND_IP}:4533{chemin}')}", f"request = {cfg(methode)}", "silent", "max-time = 20",
+              'write-out = "\\n%{http_code}"', 'header = "Content-Type: application/json"']
+    if chemin != "/auth/login":
+        if ND_TOK is None:
+            ND_TOK = nd("POST", "/auth/login", {"username": "admin", "password": E.get("AUTHENTIK_BOOTSTRAP_PASSWORD", "")}).get("token")
+            if not ND_TOK:
+                raise Erreur("Navidrome : connexion admin impossible")
+        lignes.append(f"header = {cfg('x-nd-authorization: Bearer ' + ND_TOK)}")
+    if corps is not None:
+        lignes.append(f"data-binary = {cfg(json.dumps(corps))}")
+    try:
+        r = uenv("podman", "unshare", "--rootless-netns", "curl", "-K", "-", entree="\n".join(lignes) + "\n")
+    except (OSError, subprocess.SubprocessError) as e:
+        raise Erreur(f"Navidrome injoignable ({type(e).__name__})")
+    texte, _, code = r.stdout.rpartition("\n")
+    if not code.isdigit() or int(code) >= 300:
+        raise Erreur(f"Navidrome a répondu {code or 'rien'} : {texte[:200]}")
+    try:
+        return json.loads(texte) if texte.strip() else {}
+    except ValueError:
+        return {}
+
+
+def exclus_jellyfin():
+    noms = {"admin"}
+    noms.update(p.lower() for p in "@PROFILS@".split())   # profils partagés (« famille »…), sans mot de passe
+    try:
+        noms.add(open(os.path.join(B, "jellyfin", ".compte-invite"), encoding="utf-8").read().split("|")[0].strip().lower())
+    except OSError:
+        pass
+    return noms
+
+
+def comptes():
+    """Les comptes des trois applis, indexés par identifiant en minuscules."""
+    a, j, n = {}, {}, {}
+    for u in ak("GET", "/core/users/?page_size=500&type=internal").get("results", []):
+        nom = u.get("username", "")
+        if nom in ("admin", "akadmin") or nom.startswith("ak-") or u.get("path", "").startswith("goauthentik.io"):
+            continue
+        a[nom.lower()] = u
+    ex = exclus_jellyfin()
+    for u in jf("GET", "/Users"):
+        if u.get("Name", "").lower() not in ex:
+            j[u["Name"].lower()] = u
+    try:
+        for u in nd("GET", "/api/user"):
+            if u.get("userName", "").lower() not in ("admin", "pont"):
+                n[u["userName"].lower()] = u
+    except Erreur:
+        n = None   # Navidrome absent ou arrêté : on le dit, sans bloquer le reste
+    return a, j, n
+
+
+# Profils préparés par le script (FAMILLE_MEMBRES, « Nom:type ») : leur type, tant qu'ils n'ont pas de compte de connexion
+PREPARES = {x.split(":")[0].lower(): (x.split(":") + ["adulte"])[1] for x in "@MEMBRES@".split()}
+
+
+def type_de(a, j, cle=""):
+    t = ((a or {}).get("attributes") or {}).get("arrmada_type") or (None if a else PREPARES.get(cle))
+    if t in TYPES:
+        return t
+    m = ((j or {}).get("Policy") or {}).get("MaxParentalRating")
+    return "adulte" if m is None else "enfant" if m <= NOTE_MAX["enfant"] else "ado"
+
+
+def etat_ecrire(operation=None):
+    try:
+        a, j, n = comptes()
+        erreur = ""
+    except Erreur as e:
+        a, j, n, erreur = {}, {}, {}, str(e)
+    membres = []
+    for cle in sorted(set(a) | set(j) | set(n or {})):
+        ua, uj, un = a.get(cle), j.get(cle), (n or {}).get(cle)
+        pol = (uj or {}).get("Policy") or {}
+        membres.append({
+            "identifiant": (ua or {}).get("username") or cle,
+            "nom": (ua or {}).get("name") or (un or {}).get("name") or (uj or {}).get("Name"),
+            "type": type_de(ua, uj, cle),
+            "admin": bool(ua and any(g.get("name") == ADMIN_GROUP for g in ua.get("groups_obj") or [])),
+            "connexion": None if not ua else ("actif" if ua.get("is_active") else "inactif"),
+            "films": None if not uj else ("inactif" if pol.get("IsDisabled") else "actif"),
+            "musique": None if n is None else ("actif" if un else None),
+            "actif": bool((ua and ua.get("is_active")) or (uj and not pol.get("IsDisabled"))),
+        })
+    d = {"maj": int(time.time()), "membres": membres, "navidrome": n is not None, "erreur": erreur}
+    if operation:
+        d["operation"] = operation
+    else:
+        d["operation"] = (lire_json(ETAT).get("operation") or {})
+    tmp = ETAT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.chmod(tmp, 0o644)
+    subprocess.run(["chown", f"{U}:{U}", tmp])
+    os.replace(tmp, ETAT)
+
+
+def lire_json(f):
+    try:
+        return json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def politique_jellyfin(uid, type_, actif):
+    p = jf("GET", f"/Users/{uid}")["Policy"]
+    p.update(IsDisabled=not actif, IsHidden=False, IsAdministrator=False, EnableContentDeletion=False)
+    if type_ == "adulte":
+        p.update(MaxParentalRating=None, BlockUnratedItems=[])
+    else:
+        p.update(MaxParentalRating=NOTE_MAX[type_], BlockUnratedItems=["Movie", "Series"] if type_ == "enfant" else [])
+    jf("POST", f"/Users/{uid}/Policy", p)
+
+
+def enregistrer(d):
+    """Crée ou met à jour un membre dans les trois applis (renommage compris : « ancien » = identifiant actuel)."""
+    ident, nom, type_, mdp, ancien = d["identifiant"], d["nom"], d["type"], d.get("mot_de_passe") or "", (d.get("ancien") or d["identifiant"]).lower()
+    a, j, n = comptes()
+    if ident.lower() != ancien and (ident.lower() in a or ident.lower() in j or (n and ident.lower() in n)):
+        raise Erreur(f"l'identifiant « {ident} » est déjà pris")
+    ua, uj, un = a.get(ancien), j.get(ancien), (n or {}).get(ancien)
+    if not mdp and not ua:
+        raise Erreur("un mot de passe est nécessaire pour la première connexion")
+    fait = []
+    # 1. Connexion (Authentik)
+    attrs = {**((ua or {}).get("attributes") or {}), "arrmada_type": type_}
+    if ua:
+        ak("PATCH", f"/core/users/{ua['pk']}/", {"username": ident, "name": nom, "is_active": True, "attributes": attrs})
+        pk = ua["pk"]
+    else:
+        pk = ak("POST", "/core/users/", {"username": ident, "name": nom, "is_active": True, "path": "arrmada", "type": "internal", "attributes": attrs})["pk"]
+    if mdp:
+        ak("POST", f"/core/users/{pk}/set_password/", {"password": mdp})
+    fait.append("connexion")
+    # 2. Films (Jellyfin) : même nom que la connexion (Le Pont les relie par ce nom)
+    if uj:
+        uid = uj["Id"]
+        if uj["Name"] != ident:
+            u = jf("GET", f"/Users/{uid}"); u["Name"] = ident; jf("POST", f"/Users/{uid}", u)
+    else:
+        uid = jf("POST", "/Users/New", {"Name": ident})["Id"]
+    if type_ == "enfant":
+        jf("POST", f"/Users/{uid}/Password", {"ResetPassword": True})
+    elif mdp:
+        jf("POST", f"/Users/{uid}/Password", {"NewPw": mdp})
+    politique_jellyfin(uid, type_, True)
+    fait.append("films")
+    # 3. Musique (Navidrome)
+    if n is not None:
+        corps = {"userName": ident.lower(), "name": nom, "isAdmin": False}
+        if mdp:
+            corps["password"] = mdp
+        if un:
+            nd("PUT", f"/api/user/{un['id']}", {**corps, "id": un["id"]})
+        elif mdp:
+            nd("POST", "/api/user", corps)
+        fait.append("musique")
+    return fait
+
+
+def desactiver(ident):
+    a, j, n = comptes()
+    k = ident.lower(); fait = []
+    if k in a:
+        ak("PATCH", f"/core/users/{a[k]['pk']}/", {"is_active": False}); fait.append("connexion")
+    if k in j:
+        p = jf("GET", f"/Users/{j[k]['Id']}")["Policy"]; p["IsDisabled"] = True; jf("POST", f"/Users/{j[k]['Id']}/Policy", p); fait.append("films")
+    if n and k in n:   # Navidrome ne sait pas désactiver : mot de passe tiré au hasard, jamais montré
+        u = n[k]; nd("PUT", f"/api/user/{u['id']}", {"id": u["id"], "userName": u["userName"], "name": u.get("name", ""), "isAdmin": False,
+                                                    "password": secrets.token_urlsafe(24)}); fait.append("musique")
+    if not fait:
+        raise Erreur(f"aucun compte « {ident} »")
+    return fait
+
+
+def supprimer(ident):
+    a, j, n = comptes()
+    k = ident.lower()
+    if (k in a and a[k].get("is_active")) or (k in j and not (j[k].get("Policy") or {}).get("IsDisabled")):
+        raise Erreur("le désactiver d'abord")
+    fait = []
+    if k in a:
+        ak("DELETE", f"/core/users/{a[k]['pk']}/"); fait.append("connexion")
+    if k in j:
+        jf("DELETE", f"/Users/{j[k]['Id']}"); fait.append("films")
+    if n and k in n:
+        nd("DELETE", f"/api/user/{n[k]['id']}"); fait.append("musique")
+    return fait
+
+
+def valide(d):
+    if not isinstance(d, dict) or d.get("action") not in ("etat", "enregistrer", "desactiver", "supprimer"):
+        return False
+    if d["action"] == "etat":
+        return True
+    if not (isinstance(d.get("identifiant"), str) and IDENT.fullmatch(d["identifiant"])):
+        return False
+    if d["action"] != "enregistrer":
+        return True
+    m, an = d.get("mot_de_passe"), d.get("ancien")
+    return (isinstance(d.get("nom"), str) and 0 < len(d["nom"].strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", d["nom"])
+            and d.get("type") in TYPES and (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip()))
+            and (an in (None, "") or (isinstance(an, str) and IDENT.fullmatch(an.lower()))))
+
+
+LIBELLE = {"connexion": "connexion", "films": "films", "musique": "musique"}
+
+
+def main():
+    demandes = []
+    for f in sorted(glob.glob(os.path.join(DEM, "*.req")), key=os.path.getmtime):
+        try:
+            demandes.append(json.load(open(f, encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
+        finally:
+            try: os.remove(f)
+            except OSError: pass
+    if not demandes:
+        etat_ecrire(); return
+    for d in demandes:
+        if not valide(d):
+            continue
+        if d["action"] == "etat":
+            etat_ecrire(); continue
+        op = {"id": str(d.get("id", ""))[:16], "action": d["action"], "identifiant": d["identifiant"], "etat": "en_cours", "maj": int(time.time())}
+        etat_ecrire({**op, "message": "En cours…"})
+        try:
+            fait = {"enregistrer": enregistrer, "desactiver": lambda x: desactiver(x["identifiant"]),
+                    "supprimer": lambda x: supprimer(x["identifiant"])}[d["action"]](d)
+            op.update(etat="ok", message=", ".join(LIBELLE[x] for x in fait))
+        except Erreur as e:
+            op.update(etat="echec", message=str(e)[:300])
+        except Exception as e:   # jamais de trace avec un mot de passe : le type seul
+            op.update(etat="echec", message=f"erreur inattendue ({type(e).__name__})")
+        d.pop("mot_de_passe", None)
+        op["maj"] = int(time.time())
+        etat_ecrire(op)
+        subprocess.run(["logger", "-t", "arrmada-equipage", f"{op['action']} {op['identifiant']} : {op['etat']} ({op['message']})"])
+
+
+if __name__ == "__main__":
+    main()
+EQUIPAGE_EOF
+  sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@PROFILS@|${JELLYFIN_PROFILES}|; s|@MEMBRES@|${FAMILLE_MEMBRES:-}|" /usr/local/sbin/arrmada-equipage
+  chmod 750 /usr/local/sbin/arrmada-equipage
+  cat > /etc/systemd/system/arrmada-equipage.path <<UNIT_EOF
+[Unit]
+Description=Fenêtre « Équipage » de la page Réglages (comptes de la famille)
+[Path]
+PathExistsGlob=${BASE_DIR}/reglages/equipage/*.req
+[Install]
+WantedBy=paths.target
+UNIT_EOF
+  cat > /etc/systemd/system/arrmada-equipage.service <<UNIT_EOF
+[Unit]
+Description=${DISPLAY_NAME} : comptes de l'équipage (connexion, films, musique)
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-equipage
+TimeoutStartSec=10min
+UNIT_EOF
+  systemctl daemon-reload
+  systemctl enable --now arrmada-equipage.path >/dev/null 2>&1 || warn "Page Réglages : fenêtre Équipage inactive."
+  systemctl start --no-block arrmada-equipage.service >/dev/null 2>&1 || true   # premier état (liste des membres)
+}
+
 if [[ "$LIGHT" == true ]]; then
   step "Connexion : identification intégrée à Traefik (version légère, pas d'Authentik)..."
   log "Pages d'administration protégées par Traefik : utilisateur admin, même mot de passe (déjà appliqué au compose)."
   theme_saison_installer retirer
+  equipage_installer retirer
 else
   step "Configuration du SSO (Authentik)..."
   authentik_provision_sso
   theme_saison_installer
+  equipage_installer
 fi
 if (( ${#ADMIN_PW_OLDS[@]} )); then
   if (( PW_ROTATE_FAIL )); then
