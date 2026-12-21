@@ -21176,9 +21176,9 @@ INVITE_CSS_EOF
 }
 # Thème du jour : celui de la saison (THEME_SAISONS) ou le thème choisi. Mêmes dates que arrmada-theme-saison.
 theme_du_jour() {
-  local md; md=$(date +%m%d)
-  if [[ "$THEME_SAISONS" == true ]] && { [[ "$md" > 1130 ]] || [[ "$md" < 0107 ]]; }; then echo neige
-  elif [[ "$THEME_SAISONS" == true && "$md" > 1023 && "$md" < 1103 ]]; then echo citrouille
+  local md; md=$((10#$(date +%m%d)))   # mois et jour : 1225 = 25 décembre
+  if [[ "$THEME_SAISONS" == true ]] && (( md > 1130 || md < 107 )); then echo neige
+  elif [[ "$THEME_SAISONS" == true ]] && (( md > 1023 && md < 1103 )); then echo citrouille
   else echo "$THEME_CONNEXION"; fi
 }
 authentik_theme_css() {   # $1 = navire|brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix|neige|citrouille : feuille de style de la page de connexion (marque d'Authentik)
@@ -21820,8 +21820,8 @@ theme_saison_installer() {
 set -uo pipefail
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 D=/etc/arrmada/theme-connexion ENVF="@ENV@" AK=http://127.0.0.1:9100/api/v3
-md=$(date +%m%d); t=$(head -c 40 "$D/choisi" 2>/dev/null | tr -cd 'a-z'); t=${t:-navire}
-if [[ "$md" > 1130 || "$md" < 0107 ]]; then t=neige; elif [[ "$md" > 1023 && "$md" < 1103 ]]; then t=citrouille; fi
+md=$((10#$(date +%m%d))); t=$(head -c 40 "$D/choisi" 2>/dev/null | tr -cd 'a-z'); t=${t:-navire}
+if (( md > 1130 || md < 107 )); then t=neige; elif (( md > 1023 && md < 1103 )); then t=citrouille; fi
 [[ -s "$D/${t}.css" ]] || { echo "Feuille du thème « ${t} » absente : relancer le script."; exit 1; }
 tok=$(awk -F= '$1=="AUTHENTIK_BOOTSTRAP_TOKEN"{sub(/^[^=]*=/, ""); print; exit}' "$ENVF" 2>/dev/null)
 [[ -n "$tok" ]] || { echo "Jeton d'Authentik introuvable : rien à faire."; exit 0; }
