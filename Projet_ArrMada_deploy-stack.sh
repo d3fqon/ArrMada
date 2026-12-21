@@ -17843,6 +17843,10 @@ if [[ "${1:-}" == reparer ]]; then
       sleep 20 ;;
     pile) echo "Relance de toute la pile (deux à cinq minutes)…"; pile || ok_r=false; sleep 30 ;;
     taches)
+      # Minuteries de bilan de santé (<id 64 hex>-….timer) d'un conteneur disparu (arrêt brutal, machine saturée) :
+      # elles échouent à chaque passage et l'erreur revenait aussitôt après « Réparer ».
+      for t in $(upt 20 systemctl --user list-timers --all --plain --no-legend 2>/dev/null | grep -oE '\b[0-9a-f]{64}-[0-9a-f]+\.timer\b' | sort -u); do
+        upt 20 podman container exists "${t%%-*}" || upt 20 systemctl --user stop "$t" >/dev/null 2>&1; done
       for t in $(systemctl --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /^arrmada-.*\.service$/ {print $1}'); do
         systemctl reset-failed "$t" 2>/dev/null; systemctl start --no-block "$t" >/dev/null 2>&1; done
       for t in $(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /\.service$/ {print $1}'); do
