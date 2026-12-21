@@ -748,6 +748,8 @@ Prowlarr knows which sites to search for a movie, show, album or book, and keeps
 
 A **private** tracker only accepts its members: fewer fake files, better versions (French, HD, FLAC), fast downloads. In return, you must **seed** and keep a good **ratio** (uploaded divided by downloaded). **🎟️ Private trackers** section: fill in the field of a tracker where you have an account, and it joins Prowlarr on its own. The fields are optional and never shown again. The section shows the international 🌍 trackers and those of the language, plus any account already filled in; in Expert mode, **Private trackers in the other languages too** shows them all, with their flag and the same « mostly … » label: a German tracker serves German cinema, much less the French version.
 
+**Open signups.** Nearly all private trackers are invite-only, and sometimes open for a few days, without warning. Every **6 hours**, the ship reads the public signup page of each known tracker (*Report open signups*, on by default): at the top of the 🎟️ Private trackers section, the open ones, with their link, and next to each tracker a pill (*signups open ↗*, *invite-only*, *status unknown*). When a tracker of your language (or an international one) where you have no account yet opens: an **alert**, a 🎟️ chip in **Le Pont** for the captain and a line on the classic home page. Addresses go through encrypted DNS (Cloudflare): French ISP boxes block some trackers, C411 included. Reading a page is not foolproof (a site may show a form and then refuse): the link leads to the page, your call. And as always: an invitation is never bought or traded, that's a guaranteed ban.
+
 #### How long does a private torrent seed?
 
 Private trackers punish *hit and run* (download then vanish). Seeding takes **no extra space** while the movie is in the library: it's the same file on the disk (hard link). Hence this rule, checked every 15 minutes, in order:
@@ -769,7 +771,7 @@ Table: Sharing policy tiers
 | Généreux | 4 to 8 TB | 21 days | 3 | forever | 10% of the disks | 4%, 6 a day, 30 GB each |
 | Archive | 8 TB and more | 30 days | 5 | forever | 15% of the disks | 5%, 10 a day, 60 GB each |
 
-**Custom** (Expert) makes every value editable (an empty field takes the tier's, in grey). In Expert mode too, the trackers table becomes editable, tracker by tracker (minimum seeding, never below the site's rule; target ratio; forever *auto/yes/no*): `TRACKERS_PERSO` setting, values marked ✎.
+**Custom** (Expert) makes every value editable (an empty field takes the tier's, in grey). The **✏️ Set each tracker** button, under the trackers table (it switches to Expert mode), makes it editable tracker by tracker (minimum seeding, never below the site's rule; target ratio; forever *auto/yes/no*): `TRACKERS_PERSO` setting, values marked ✎; **↺** resets a tracker to the common values.
 
 **The archive reserve** keeps seeding, without limit, the copies that left the library, as long as they fit in its share of the disk: first those of **priority trackers** (Expert, `c411` by default), then the **least seeded by others** (where each upload counts). It **gives way by itself** when the disk goes over the clean-up threshold minus 5%: a library movie is never sacrificed for it.
 
@@ -785,7 +787,7 @@ Table: Sharing policy tiers
 
 #### Supported trackers
 
-At the top of the 🔁 Sharing and ratio section, a table shows for each tracker filled in the minimum seeding applied, the one the site requires, its minimum ratio and the **ratio of your torrents**; a warning shows if it drops below the site's minimum (the account may have extra credit, check on the site). The rules below come from the rules pages and community reviews (noted on 20/12/2026), rounded up; each site's rules prevail. The policy's minimum seeding (14 days at least) already covers them all.
+At the top of the 🔁 Sharing and ratio section, a table shows for each tracker filled in the minimum seeding applied, the one the site requires, its minimum ratio and the **ratio of your torrents**; a warning shows if it drops below the site's minimum. That ratio only counts the ship's torrents: the account itself often has extra credit (starting credit, bonus, Zen spent in the shop). Read the real ratio on the site and give it with **✏️ Enter the account ratio**: it replaces the computation in the warning for 30 days (time to read it again), **↺ Clear** goes back to the computation. It is display only: neither seeding nor ratio protection depend on it. The rules below come from the rules pages and community reviews (noted on 20/12/2026), rounded up; each site's rules prevail. The policy's minimum seeding (14 days at least) already covers them all.
 
 Table: Supported private trackers
 
