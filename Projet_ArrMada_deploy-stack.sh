@@ -17774,6 +17774,12 @@ log "Vérification des ports (nettoyage des process orphelins d'un éventuel arr
 for p in 53 80 443 8096 32400 9000 9100 9696 8787 8989 7878 8686; do free_orphaned_port "$p"; done   # ports publiés sur l'hôte par le compose
 
 step "Pré-téléchargement des images (pour que le 'up -d' qui suit soit quasi instantané et ne grignote pas la fenêtre de 5 min du bootstrap Portainer)..."
+# Place libre où Podman range les images (dossier de TARGET_USER) : une première installation en télécharge ~15 Go.
+# Disque presque plein = images coupées en plein milieu et erreurs obscures : on le dit clairement avant.
+_libre_go=$(df -B1000000000 --output=avail "$(getent passwd "$TARGET_USER" | cut -d: -f6)" 2>/dev/null | tail -1 | tr -dc '0-9')
+if [[ -n "$_libre_go" ]] && (( _libre_go < 20 )); then
+  warn "Place libre pour les images des applis : ${_libre_go} Go seulement (il en faut ~15 pour une première installation) — faire de la place (podman image prune) si des téléchargements échouent."
+fi
 pull_cmd="cd ${BASE_DIR} && XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER") podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml pull"
 if [[ "$MAJ_SURVEILLEES" == true ]]; then
   # Mises à jour surveillées : ici, seulement les images ABSENTES (nouvelle appli, première installation). Une nouvelle
