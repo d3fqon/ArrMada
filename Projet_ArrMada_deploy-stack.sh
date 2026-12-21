@@ -17301,6 +17301,9 @@ U="@USER@" BASE="@BASE_DIR@" ENVF="@ENV@" MEDIA="@MEDIA_ROOT@" DOM="@DOM@" NODE=
 # Réglages en vigueur au dernier déploiement (posés par le script)
 REBOOT="@REBOOT@" MAJ_SURV="@MAJ_SURV@" NTFY="@NTFY@" METEO="@METEO@" TAILSCALE="@TAILSCALE@" SOURDS="@SOURDS@" VPN_PF="@VPN_PF@" VPN_FOURN="@VPN_FOURN@" DL="@DL@"
 up() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
+# Même chose, borné dans le temps ($1 = secondes) : un podman figé ne doit pas figer le bilan (ni faire croire à tort que
+# toutes les applis sont arrêtées). Code 124 = délai dépassé.
+upt() { local t=$1; shift; timeout -k 5 "$t" runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
 val() { awk -F= -v k="$1" '$1==k{sub(/^[^=]*=/, ""); print; exit}' "$ENVF" 2>/dev/null; }
 
 # ---------------------------------------------------------------------------------------------- contacts extérieurs
@@ -17345,26 +17348,26 @@ if [[ "${1:-}" == reparer ]]; then
   r=$(jq -r --arg c "$code" '[.lignes[]? | select(.code == $c) | .reparation][0] // empty' "$bj" 2>/dev/null)
   if ! jq -e --arg c "$code" 'any(.lignes[]?; .code == $c)' "$bj" >/dev/null 2>&1; then echo "Rien à réparer : $code n'apparaît plus dans le bilan."; exit 0; fi
   [[ -n "$r" ]] || { echo "Pas de réparation automatique pour $code : suivre le conseil affiché."; exit 3; }
-  pile() { up systemctl --user restart podman-compose-stack >/dev/null 2>&1; }
+  pile() { upt 600 systemctl --user restart podman-compose-stack >/dev/null 2>&1; }
   ok_r=true
   case "$r" in
     relancer:*)
       IFS=',' read -r -a cts <<<"${r#relancer:}"; manque=false
-      for c in "${cts[@]}"; do [[ "$c" =~ ^[a-z0-9_.-]{1,40}$ ]] && up podman container exists "$c" || manque=true; done
+      for c in "${cts[@]}"; do [[ "$c" =~ ^[a-z0-9_.-]{1,40}$ ]] && upt 20 podman container exists "$c" || manque=true; done
       if $manque; then echo "Une appli manque : relance de toute la pile (deux à cinq minutes)…"; pile || ok_r=false
-      else echo "Relance de ${cts[*]}…"; up podman restart -t 15 "${cts[@]}" >/dev/null 2>&1 || ok_r=false; fi
+      else echo "Relance de ${cts[*]}…"; upt 300 podman restart -t 15 "${cts[@]}" >/dev/null 2>&1 || ok_r=false; fi
       sleep 20 ;;
     pile) echo "Relance de toute la pile (deux à cinq minutes)…"; pile || ok_r=false; sleep 30 ;;
     taches)
       for t in $(systemctl --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /^arrmada-.*\.service$/ {print $1}'); do
         systemctl reset-failed "$t" 2>/dev/null; systemctl start --no-block "$t" >/dev/null 2>&1; done
-      for t in $(up systemctl --user --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /\.service$/ {print $1}'); do
-        up systemctl --user reset-failed "$t" 2>/dev/null; up systemctl --user start --no-block "$t" >/dev/null 2>&1; done
-      systemctl reset-failed 2>/dev/null; up systemctl --user reset-failed 2>/dev/null; sleep 15 ;;
+      for t in $(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /\.service$/ {print $1}'); do
+        upt 20 systemctl --user reset-failed "$t" 2>/dev/null; upt 20 systemctl --user start --no-block "$t" >/dev/null 2>&1; done
+      systemctl reset-failed 2>/dev/null; upt 20 systemctl --user reset-failed 2>/dev/null; sleep 15 ;;
     vpn) echo "Changement de serveur VPN…"; up "$BASE/scripts/vpn-debit.sh" changer >/dev/null 2>&1
-      for _ in $(seq 18); do up podman healthcheck run gluetun >/dev/null 2>&1 && break; sleep 5; done; sleep 10 ;;
-    vpn-voisins) up systemctl --user start vpn-voisins.service >/dev/null 2>&1 || ok_r=false; sleep 10 ;;
-    fuite) echo "qBittorrent arrêté (protection) : relancer le script pour le remettre derrière le VPN."; up podman stop -t 5 qbittorrent >/dev/null 2>&1 || ok_r=false ;;
+      for _ in $(seq 18); do upt 30 podman healthcheck run gluetun >/dev/null 2>&1 && break; sleep 5; done; sleep 10 ;;
+    vpn-voisins) upt 300 systemctl --user start vpn-voisins.service >/dev/null 2>&1 || ok_r=false; sleep 10 ;;
+    fuite) echo "qBittorrent arrêté (protection) : relancer le script pour le remettre derrière le VPN."; upt 30 podman stop -t 5 qbittorrent >/dev/null 2>&1 || ok_r=false ;;
     heure) timedatectl set-ntp true || ok_r=false; sleep 10 ;;
     sauvegarde) systemctl start arrmada-sauvegarde.service >/dev/null 2>&1 || ok_r=false ;;
     menage-apercu) up env APERCU=1 "$BASE/scripts/cleanup-by-space.sh" >/dev/null 2>&1 || ok_r=false
@@ -17394,9 +17397,15 @@ ko()   { LIGNES+=("panne|${4:-}|${5:-}|$1|$2|${3:-}"); }
 
 # 1. Conteneurs : tous ceux du compose doivent tourner (et être en bonne santé quand ils savent le dire)
 declare -A st=()
-while IFS='|' read -r n s; do [[ -n "$n" ]] && st[$n]=$s; done < <(up podman ps -a --format '{{.Names}}|{{.Status}}' 2>/dev/null)
+ps_sortie=$(upt 60 podman ps -a --format '{{.Names}}|{{.Status}}' 2>/dev/null); ps_rc=$?
+while IFS='|' read -r n s; do [[ -n "$n" ]] && st[$n]=$s; done <<< "$ps_sortie"
 mauvais=() lents=() total=0 absents=0
-while read -r n; do
+if (( ps_rc != 0 )); then
+  # podman ne répond pas : impossible de savoir quelles applis tournent. On le dit, au lieu de « tout est arrêté ».
+  ko "Podman" "$( (( ps_rc == 124 )) && echo "ne répond pas (pas de réponse en 60 s)" || echo "en erreur (code ${ps_rc})") : état des applis et du VPN inconnu" \
+     "su - $U -c 'podman ps' ; si rien ne vient : su - $U -c 'systemctl --user restart podman-compose-stack', ou redémarrer le serveur" PODMAN pile
+fi
+(( ps_rc == 0 )) && while read -r n; do
   [[ -n "$n" ]] || continue; total=$((total+1)); s=${st[$n]:-absent}
   if [[ "$s" == Up* && "$s" != *unhealthy* ]]; then [[ "$s" == *starting* ]] && lents+=("$n")
   else mauvais+=("$n (${s%% (*})"); [[ "$s" == absent ]] && absents=$((absents+1)); fi
@@ -17406,11 +17415,11 @@ if (( ${#mauvais[@]} )); then
      "voir pourquoi : su - $U -c 'podman logs --tail 40 ${mauvais[0]%% *}' ; relancer tout : su - $U -c 'systemctl --user restart podman-compose-stack'" \
      APP-ARRET "$(if (( absents )); then echo pile; else echo "relancer:$(printf '%s\n' "${mauvais[@]}" | awk '{print $1}' | paste -sd,)"; fi)"
 elif (( ${#lents[@]} )); then att "Applis" "en cours de démarrage : ${lents[*]}" "attendre 2 minutes puis relancer le bilan" APP-DEMARRAGE
-else ok "Applis" "les ${total} tournent"; fi
+elif (( ps_rc == 0 )); then ok "Applis" "les ${total} tournent"; fi
 
 # 2. Services de fond (minuteries, montages) en échec
 f_sys=$(systemctl --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ')
-f_usr=$(up systemctl --user --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ')
+f_usr=$(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ')
 if [[ -n "$f_sys$f_usr" ]]; then
   att "Tâches de fond" "en échec : ${f_sys}${f_sys:+ }${f_usr}" \
       "lire l'erreur : $( [[ -n "$f_sys" ]] && echo "journalctl -u ${f_sys%% *} -n 30" || echo "su - $U -c 'journalctl --user -u ${f_usr%% *} -n 30'" ) ; elles réessaient seules à leur prochain passage" \
@@ -17420,17 +17429,17 @@ else ok "Tâches de fond" "aucune en échec"; fi
 # 3. VPN : actif, et l'adresse vue d'Internet par qBittorrent n'est PAS celle de la maison
 ip_pub() { local u r; for u in https://ipinfo.io/ip https://api.ipify.org https://ifconfig.co/ip https://icanhazip.com; do
   r=$("$@" curl -sf -m 10 "$u" 2>/dev/null | tr -d '[:space:]') || r=""; [[ "$r" =~ ^[0-9a-f.:]{7,45}$ ]] && { echo "$r"; return; }; done; }
-if [[ "$DL" != true ]]; then
-  :   # sans téléchargements (TELECHARGEMENTS=false) : pas de VPN, rien à vérifier
+if [[ "$DL" != true ]] || (( ps_rc != 0 )); then
+  :   # sans téléchargements (TELECHARGEMENTS=false) : pas de VPN ; podman muet : déjà signalé plus haut
 elif [[ "${st[gluetun]:-}" != *"(healthy)"* ]]; then
   ko "VPN" "coupé : les téléchargements et les recherches sont arrêtés (c'est voulu, pour ne pas exposer la maison)" \
      "su - $U -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN" VPN-COUPE vpn
 else
-  maison=$(ip_pub); vpn=$(ip_pub up podman exec qbittorrent)
+  maison=$(ip_pub); vpn=$(ip_pub upt 50 podman exec qbittorrent)
   if [[ -z "$vpn" ]]; then att "VPN" "actif, mais qBittorrent n'atteint pas Internet" "su - $U -c 'systemctl --user start vpn-voisins'" VPN-INTERNET vpn-voisins
   elif [[ -n "$maison" && "$vpn" == "$maison" ]]; then ko "VPN" "FUITE : qBittorrent sort avec l'adresse de la maison (${maison})" "arrêter qBittorrent tout de suite : su - $U -c 'podman stop qbittorrent', puis relancer le script" VPN-FUITE fuite
   else
-    pf=""; [[ "$VPN_PF" == on ]] && { pf=$(up podman exec gluetun cat /tmp/gluetun/forwarded_port 2>/dev/null | tr -cd 0-9); pf=${pf:-aucun}; }
+    pf=""; [[ "$VPN_PF" == on ]] && { pf=$(upt 20 podman exec gluetun cat /tmp/gluetun/forwarded_port 2>/dev/null | tr -cd 0-9); pf=${pf:-aucun}; }
     if [[ "$pf" == aucun ]]; then att "VPN" "actif (adresse ${vpn}), mais pas de port redirigé : partage des torrents ralenti" "réparé tout seul en 30 min au plus (vpn-debit) ; sinon : su - $U -c '${BASE}/scripts/vpn-debit.sh changer'" VPN-PORT vpn
     else ok "VPN" "actif, adresse vue d'Internet ${vpn}${maison:+ (maison : ${maison})}${pf:+, port redirigé ${pf}}"; fi
   fi
