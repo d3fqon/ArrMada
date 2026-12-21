@@ -4258,6 +4258,12 @@ ICONES["/favicon-reglages.svg"] = (b'<svg xmlns="http://www.w3.org/2000/svg" vie
     b'<g fill="#2563eb" stroke="#fff" stroke-width="2.4"><circle cx="9" cy="20" r="3.2"/><circle cx="16" cy="11" r="3.2"/><circle cx="23" cy="17" r="3.2"/></g></svg>')
 REGL = "/reglages"
 PAGE_REGLAGES = open(os.path.join(os.path.dirname(__file__), "reglages.html"), "rb").read()
+# Vignettes des thèmes de la page de connexion (apercu/<thème>.webp), lues une fois : absentes = pas d'aperçu
+APERCUS = {}
+_d = os.path.join(os.path.dirname(__file__), "themes")
+for _f in (os.listdir(_d) if os.path.isdir(_d) else []):
+    if re.fullmatch(r"[a-z]{2,20}\.webp", _f):
+        APERCUS["/apercu/" + _f] = open(os.path.join(_d, _f), "rb").read()
 
 
 def lire(chemin, defaut):
@@ -4394,6 +4400,8 @@ class H(BaseHTTPRequestHandler):
         if self.reglages():
             if self.path == "/":
                 return self.send(200, PAGE_REGLAGES, "text/html; charset=utf-8")
+            if self.path in APERCUS:
+                return self.send(200, APERCUS[self.path], "image/webp", "public, max-age=86400")
             if self.path == "/api/export":   # réglages exportés (une seule fois, effacés aussitôt)
                 fx = os.path.join(REGL, "export", "arrmada-reglages.conf")
                 try:
@@ -4970,6 +4978,8 @@ body.vue-disques #groupes .grp:not([data-groupe="Quotas du disque"],[data-groupe
 .pile{display:flex;height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 2px}
 .pile i{display:block;height:100%;transition:width .15s}
 .intens-act{padding:8px 16px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.theme-ctl{display:inline-flex;flex-direction:column;gap:8px;max-width:100%}
+.theme-ctl img{width:240px;max-width:100%;aspect-ratio:480/238;border-radius:8px;border:1px solid #d0d5dd;background:#e5e7eb}
 .quota-ctl{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
 .quota-ctl .unite{min-width:200px;margin-left:0;cursor:help}
 input.curseur{width:220px;max-width:100%;accent-color:var(--acc);margin:0;cursor:pointer}
@@ -5193,6 +5203,13 @@ function controle(o, cur) {
     const s = el("select", {"aria-label": o.label, onchange: e => change(e.target.value)},
       ...o.choix.map(([val, lib]) => el("option", {value: val, selected: val === v}, lib)));
     if (!o.choix.some(c => c[0] === v)) s.prepend(el("option", {value: v, selected: true}, v));
+    if (o.cle === "THEME_CONNEXION") {   // vignette du thème choisi (avant même « Appliquer ») ; absente : rien d'affiché
+      const img = el("img", {alt: L("Aperçu du thème", "Theme preview"), loading: "lazy"});
+      img.onerror = () => { img.hidden = true; }; img.onload = () => { img.hidden = false; };
+      const voir = x => { img.src = `apercu/${encodeURIComponent(x)}.webp`; };
+      voir(v); s.addEventListener("change", e => voir(e.target.value));
+      return el("span", {class: "theme-ctl"}, s, img);
+    }
     return s;
   }
   const attrs = {"aria-label": o.label, placeholder: o.exemple || "", spellcheck: "false", autocomplete: "off"};
@@ -6119,6 +6136,11 @@ charger();
 </html>
 REGLAGESWEB_EOF
 sed -i "s|http://__NODE__.local/|http://${NODE_NAME}.local/|" "${BASE_DIR}/appareils/app/reglages.html"
+# Vignettes des thèmes de connexion (dossier du dépôt à côté du script ; absent : la page s'en passe)
+install -d -m 755 "${BASE_DIR}/appareils/app/themes"
+if compgen -G "${SCRIPT_DIR}/ArrMada_Documentation_images/themes/*.webp" >/dev/null; then
+  cp -f "${SCRIPT_DIR}/ArrMada_Documentation_images/themes/"*.webp "${BASE_DIR}/appareils/app/themes/" && chmod 644 "${BASE_DIR}/appareils/app/themes/"*.webp
+fi
 install -d -m 755 /etc/arrmada
 printf '%s\n' "$REGLAGES_SCHEMA" > /etc/arrmada/reglages-schema.json; chmod 644 /etc/arrmada/reglages-schema.json
 [[ -f "$REGLAGES_CONF" ]] && chmod 600 "$REGLAGES_CONF"
