@@ -167,6 +167,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  ]},
  {"groupe": "Entretien", "icone": "🧰", "resume": "mises à jour, redémarrage de nuit, sauvegarde, tests", "note": "Les gestes à la demande (sauvegarder maintenant, tests complets, changer de serveur VPN) sont juste au-dessus ; le ménage du disque, dans l'onglet Disques.", "options": [
   {"cle": "MAJ_SURVEILLEES", "type": "bool", "label": "Vérifier chaque nouvelle version avant de l'installer", "aide": "Mode normal : dernière version automatique. Version majeure, ports ou dossiers qui changent, « breaking change » dans les notes : l'appli passe en mode dégradé (elle garde sa version) et on décide d'un clic (Santé du navire, en haut de cette page). Décoché : tout s'installe. Une appli qui ne redémarre pas est toujours remise à sa version d'avant."},
+  {"cle": "ARRMADA_MAJ_AUTO", "type": "choix", "label": "Nouvelle version d'ArrMada installée toute seule", "choix": [["7", "Une semaine après sa sortie (conseillé)"], ["30", "Un mois après sa sortie"], ["non", "Jamais : je clique moi-même sur « Mettre à jour » (déconseillé)"]], "aide": "La nuit (vers 3 h 30, jamais le dimanche, jour des mises à jour des applis), avec le même filet que le bouton : sauvegarde d'abord, archive vérifiée, retour tout seul à la version d'avant si ça coince. Une semaine d'attente laisse le temps de corriger une version ratée avant qu'elle n'arrive chez vous. Une version qui a échoué n'est pas réessayée : la suivante, si. Pour une pause seulement : « ⏸️ Suspendre » sur la carte 🩺 Santé du navire. « Jamais » est déconseillé : un navire qui ne se met plus à jour garde ses défauts et ses failles."},
   {"cle": "REDEMARRAGE_AUTO", "type": "bool", "label": "Redémarrer la nuit quand un correctif du système l'exige", "aide": "Les correctifs de Debian s'installent seuls chaque matin ; ceux du noyau ne servent qu'après un redémarrage. Il a lieu la nuit suivante (3 minutes de coupure), jamais pendant un film ni pendant une installation."},
   {"cle": "REDEMARRAGE_HEURE", "type": "texte", "label": "Heure du redémarrage de nuit", "motif": "^(?:[01]?[0-9]|2[0-3]):[0-5][0-9]$", "exemple": "3:15", "si": [{"REDEMARRAGE_AUTO": ["true"]}], "expert": true},
   {"cle": "SAUVEGARDE_AUTO", "type": "bool", "label": "Sauvegarde automatique chaque nuit (2 h 30)", "aide": "Comptes, historique de visionnage, réglages des applis, livres et le script : tout ce qui ne se retélécharge pas (pas les films ni la musique). Copie restic : ~2 Go la première fois, puis quelques Mo par nuit. Gardée 7 jours, 4 semaines et 6 mois. Les applis sont figées une à deux minutes pendant la copie, jamais Jellyfin pendant un film. ⚠️ Copie non chiffrée : elle contient tous les mots de passe des applis et du VPN. Le disque d'appoint se garde comme un trousseau de clés. Sert aussi à monter un autre serveur à partir de celui-ci. Restaurer : manuel du capitaine, 5.3."},
@@ -410,6 +411,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "SMTP_MOT_DE_PASSE": {"label": "Mailbox password, for sending", "aide": "Gmail, Yahoo, AOL, iCloud: an « app password », not the usual one (Gmail: myaccount.google.com/apppasswords, two-step verification on; Yahoo, AOL: account security; iCloud: account.apple.com, app-specific passwords). Orange, Free, SFR, La Poste, Libero: the usual password; GMX, WEB.DE: the usual password, once POP3/IMAP access is allowed in their settings. A test e-mail is sent after each change. Never shown again."},
   "ALERTES_AUTRES": {"label": "Other channels: e-mail, Telegram, Discord…", "aide": "Apprise addresses separated by spaces, e.g. mailto://me:app-password@gmail.com or discord://ID/TOKEN (list: github.com/caronc/apprise/wiki). Same alerts as ntfy. Never shown again; « reset to default » removes them all."},
   "MAJ_SURVEILLEES": {"label": "Check every new version before installing it", "aide": "Normal mode: latest version, automatically. Major version, changed ports or folders, « breaking change » in the notes: the app goes into degraded mode (it keeps its version) and you decide in one click (Ship's health, at the top of this page). Unticked: everything installs. An app that does not restart is always rolled back to its previous version."},
+  "ARRMADA_MAJ_AUTO": {"label": "New ArrMada version installed on its own", "aide": "At night (around 3:30 am, never on Sundays, the app update day), with the same safety net as the button: backup first, checked archive, automatic return to the previous version if anything goes wrong. A week's wait leaves time to fix a bad version before it reaches you. A version that failed is not retried: the next one is. For a pause only: « ⏸️ Pause » on the 🩺 Ship's health card. « Never » is not recommended: a ship that no longer updates keeps its bugs and security holes.", "choix": {"7": "One week after its release (recommended)", "30": "One month after its release", "non": "Never: I click « Update » myself (not recommended)"}},
   "REDEMARRAGE_AUTO": {"label": "Restart at night when a system fix requires it", "aide": "Debian fixes install on their own every morning; kernel fixes only apply after a restart. It happens the following night (3 minutes of downtime), never during a movie nor during an installation."},
   "REDEMARRAGE_HEURE": {"label": "Night restart time"},
   "SAUVEGARDE_AUTO": {"label": "Automatic backup every night (2:30 am)", "aide": "Accounts, watch history, app settings, books and the script: everything that cannot be downloaded again (not movies or music). restic copy: ~2 GB the first time, then a few MB per night. Kept 7 days, 4 weeks and 6 months. Apps are frozen for one or two minutes during the copy, never Jellyfin during a movie. ⚠️ Not encrypted: it holds every app and VPN password. Keep the extra disk like a bunch of keys. Also handy to set up another server from this one. Restoring: captain's manual, 5.3."},
@@ -1034,6 +1036,7 @@ MAJ_SURVEILLEES="${MAJ_SURVEILLEES:-true}"
 # mise à jour des applis, un déplacement vers le NAS, ou si quelqu'un regarde un film (au plus 7 nuits pour le film).
 # 3 h 15 : la maison dort, avant la mise à jour du dimanche (4 h) et la mesure du débit du lundi (3 h 40).
 REDEMARRAGE_AUTO="${REDEMARRAGE_AUTO:-true}"
+ARRMADA_MAJ_AUTO="${ARRMADA_MAJ_AUTO:-7}"; [[ "$ARRMADA_MAJ_AUTO" =~ ^(7|30|non)$ ]] || ARRMADA_MAJ_AUTO=7
 REDEMARRAGE_HEURE="${REDEMARRAGE_HEURE:-3:15}"
 [[ "$REDEMARRAGE_HEURE" =~ ^([01]?[0-9]|2[0-3]):[0-5][0-9]$ ]] || REDEMARRAGE_HEURE="3:15"
 # Sauvegarde automatique de la configuration (arrmada-sauvegarde, restic, non chiffrée) chaque nuit à 2 h 30 : comptes,
@@ -4488,6 +4491,7 @@ class H(BaseHTTPRequestHandler):
                 d["stockage"] = lire(os.path.join(REGL, "stockage.json"), {})
                 d["alimentation"] = lire(os.path.join(REGL, "alimentation.json"), {})
                 d["bilan"] = lire(os.path.join(REGL, "bilan.json"), {})
+                d["navire_pause"] = lire(os.path.join(REGL, "navire-pause.json"), {})
                 d["miseajour"] = lire(os.path.join(REGL, "maj.json"), {})
                 d["entretien"] = lire(os.path.join(REGL, "entretien.json"), {})
                 d["menage"] = lire(os.path.join(REGL, "menage.json"), {})
@@ -4606,6 +4610,17 @@ class H(BaseHTTPRequestHandler):
                     or (d["action"] == "navire-maj" and not n.get("disponible")) or (d["action"] == "navire-retour" and not n.get("precedente")):
                 return self.send(400, {"erreur": "rien à faire"})
             dossier, ligne = "navire", ("mettre-a-jour" if d["action"] == "navire-maj" else "retour") + "\n"
+        elif d.get("action") == "navire-pause":
+            # « ⏸️ Suspendre » l'installation automatique d'ArrMada : durée en secondes (au plus un an), -1 = reprendre.
+            # arrmada-navire auto (root) relit ce fichier comme un simple nombre ; rien d'autre à lancer.
+            duree = d.get("duree")
+            if type(duree) is not int or not (duree == -1 or 0 < duree <= 366 * 86400):
+                return self.send(400, {"erreur": "durée non permise"})
+            chemin = os.path.join(REGL, "navire-pause.json")
+            with open(chemin + ".tmp", "w", encoding="utf-8") as f:
+                json.dump({} if duree == -1 else {"jusqu": int(time.time()) + duree}, f)
+            os.replace(chemin + ".tmp", chemin)
+            return self.send(202, {"ok": True})
         elif d.get("action") == "navire-installer":
             # Version précise choisie dans la liste déroulante (plus ancienne ou plus récente) : seulement une de navire.json
             n, v = lire(os.path.join(REGL, "navire.json"), {}), d.get("version")
@@ -5587,6 +5602,11 @@ function rendre(tout = true) {
       erreurs++; row.hidden = false; row.closest("details").open = true;
       row.append(el("div", {class: "err"}, o.type === "plage" ? t("Format attendu : début-fin en heures, ex. 18-24.") :
         o.min !== undefined ? `${t("Entre")} ${o.min} ${t("et")} ${o.max}.` : t("Caractères non permis.")));
+    } else if (cle === "SOURDS_PROFILS_JELLYFIN" && modifs.SOURDS_MALENTENDANTS === "true" && !String(valeur(cle) || "").trim()) {
+      // mode allumé ici : au moins un profil, jamais « tout le monde » par mégarde (vide = tous, pour les navires d'avant)
+      erreurs++; row.hidden = false; row.closest("details").open = true;
+      row.append(el("div", {class: "err"}, L("Au moins un profil : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).",
+        "At least one profile: the deaf or hard-of-hearing person's (or, for a family member, the 🦻 box in 👥 Manage the crew).")));
     }
   }
   $("#m-auto").setAttribute("aria-pressed", !expert); $("#m-expert").setAttribute("aria-pressed", expert);
@@ -6028,13 +6048,47 @@ function rendreNavire(n) {
   if (n.precedente && n.precedente !== n.installee && !n.dev) boutons.push(el("button", {class: "btn", disabled: occupe, onclick: () => navire("navire-retour", n)}, L(`↩️ Revenir à la ${n.precedente}`, `↩️ Back to ${n.precedente}`)));
   out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, L(`Version ${n.installee} `, `Version ${n.installee} `), puce), el("div", {class: "det"}, det, notes ? " · " : "", notes)),
     el("div", {class: "boutons"}, ...boutons)));
+  out.push(...rendreAuto(n));
   out.push(...rendreVersions(n, occupe));
   if (n.message && n.etat) out.push(el("div", {class: "resume"},
     ({en_cours: "⏳ ", attente: "⏳ ", echec: "❌ ", retour: "↩️ ", ok: "✅ "}[n.etat] || "") + n.message + (n.fin && !occupe ? ` · ${quand(n.fin)}` : "")));
   else if (navireDemande) out.push(el("div", {class: "resume"}, "⏳ " + t("démarrage…")));
   return out;
 }
-let navireAction = "", navireChoix = "";
+let navireAction = "", navireChoix = "", pauseOuverte = false;
+// Installation automatique d'ArrMada (ARRMADA_MAJ_AUTO, arrmada-navire auto) : quand, et « ⏸️ Suspendre » pour un temps
+function rendreAuto(n) {
+  if (n.dev || !n.installee) return [];
+  const jours = /^\d+$/.test(n.auto || "") ? +n.auto : null, p = (data.navire_pause || {}).jusqu || 0, enPause = p > Date.now() / 1000;
+  const jour = ts => new Date(ts * 1000).toLocaleDateString(LANGUE === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "long"});
+  const regler = el("button", {class: "btn petit", type: "button", onclick: () => allerRubrique("Entretien")}, L("⚙️ Régler", "⚙️ Settings"));
+  let txt;
+  if (jours === null) txt = L("🔄 Installation automatique : coupée (déconseillé, un navire qui ne se met plus à jour garde ses défauts et ses failles).",
+    "🔄 Automatic install: off (not recommended, a ship that no longer updates keeps its bugs and security holes).");
+  else if (enPause) txt = L(`⏸️ Installation automatique en pause jusqu'au ${jour(p)}.`, `⏸️ Automatic install paused until ${jour(p)}.`);
+  else {
+    const d = (n.versions || []).find(x => x.v === n.derniere), quandMaj = n.disponible && d && d.date ? Math.max(Date.parse(d.date + "T03:30:00") / 1000 + jours * 86400, Date.now() / 1000) : 0;
+    txt = (jours === 7 ? L("🔄 Installation automatique : une semaine après la sortie d'une version, la nuit.", "🔄 Automatic install: one week after a version comes out, at night.")
+      : L(`🔄 Installation automatique : ${jours} jours après la sortie d'une version, la nuit.`, `🔄 Automatic install: ${jours} days after a version comes out, at night.`))
+      + (quandMaj ? L(` La ${n.derniere} s'installera toute seule vers le ${jour(quandMaj)}.`, ` ${n.derniere} will install itself around ${jour(quandMaj)}.`) : "");
+  }
+  const boutons = jours === null ? [regler] : enPause
+    ? [el("button", {class: "btn petit", type: "button", onclick: () => pauseNavire(-1)}, L("▶️ Reprendre", "▶️ Resume")), regler]
+    : [el("button", {class: "btn petit", type: "button", "aria-expanded": String(pauseOuverte), onclick: () => { pauseOuverte = !pauseOuverte; rendreSante(data.bilan, data.miseajour); }},
+        L("⏸️ Suspendre", "⏸️ Pause")), regler];
+  const out = [el("div", {class: "ign"}, el("span", {}, txt), ...boutons)];
+  if (pauseOuverte && jours !== null && !enPause) out.push(el("div", {class: "ign"},
+    el("span", {}, L("Pas de mise à jour toute seule pendant (déconseillé au-delà de quelques semaines) :", "No automatic update for (not recommended beyond a few weeks):")),
+    ...[[7 * 86400, L("1 semaine", "1 week")], [30 * 86400, L("1 mois", "1 month")], [91 * 86400, L("3 mois", "3 months")]].map(([sec, nom]) =>
+      el("button", {class: "btn petit", type: "button", onclick: () => pauseNavire(sec)}, nom))));
+  return out;
+}
+async function pauseNavire(duree) {
+  try { await entretien({action: "navire-pause", duree}); pauseOuverte = false;
+    data.navire_pause = duree === -1 ? {} : {jusqu: Math.floor(Date.now() / 1000) + duree}; rendreSante(data.bilan, data.miseajour); }
+  catch (err) { alert(t("Non envoyé : ") + err.message); }
+  setTimeout(charger, 2000);
+}
 // Liste déroulante de toutes les versions publiées (navire.json, versions) : titre, date, début des notes, installer
 const cmpVersion = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
   for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
@@ -13301,11 +13355,14 @@ cat > /usr/local/sbin/arrmada-navire <<'NAVIRE_EOF'
 #   arrmada-navire retour          revient à la version d'avant la dernière mise à jour (fichiers et réglages)
 #   arrmada-navire installer X.Y.Z installe une version publiée précise (plus ancienne ou plus récente), même procédure
 #   arrmada-navire versions        les versions publiées qu'on peut installer, avec le début de leurs notes
+#   arrmada-navire auto            (minuterie de nuit) vérifie, puis installe la dernière version si elle est sortie
+#                                  depuis assez longtemps (ARRMADA_MAJ_AUTO) ; jamais le dimanche, ni pendant une pause
+#                                  (bouton « Suspendre » : reglages/navire-pause.json), ni deux fois une version ratée
 #   arrmada-navire journal         les 40 dernières lignes du journal
 # Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter (le script le réécrit en tournant).
 {
 set -uo pipefail
-SCRIPT="@SCRIPT@" DEPOT="@DEPOT@" B="@BASE_DIR@" U="@USER@"
+SCRIPT="@SCRIPT@" DEPOT="@DEPOT@" B="@BASE_DIR@" U="@USER@" AUTO="@AUTO@"   # AUTO : jours d'attente avant d'installer seul (ARRMADA_MAJ_AUTO), ou « non »
 DIR=$(dirname -- "$SCRIPT") NOM=$(basename -- "$SCRIPT")
 V=/var/lib/arrmada/navire ETAT=/var/lib/arrmada/navire/etat.json LOG=/var/log/arrmada-navire.log VERROU=/run/arrmada-deploy.pid
 API="${DEPOT/https:\/\/github.com\//https://api.github.com/repos/}"
@@ -13336,7 +13393,7 @@ verifier() {
   inst=$(version_de "$SCRIPT")
   [[ -f "$V/precedente/$NOM" ]] && prec=$(version_de "$V/precedente/$NOM")
   [[ "$prec" == "$inst" ]] && prec=""
-  etat '. + {installee: $i, precedente: $p, dev: $d}' --arg i "${inst:-?}" --arg p "$prec" --argjson d "$(dev && echo true || echo false)"
+  etat '. + {installee: $i, precedente: $p, dev: $d, auto: $a}' --arg i "${inst:-?}" --arg p "$prec" --argjson d "$(dev && echo true || echo false)" --arg a "$AUTO"
   [[ "$DEPOT" == https://github.com/*/* ]] || { etat '. + {erreur: "dépôt inconnu (ARRMADA_DEPOT)"}'; return 1; }
   j=$(curl -fsSL -m 30 -H 'Accept: application/vnd.github+json' "$API/releases/latest" 2>/dev/null) \
     || { etat '. + {erreur: "GitHub injoignable", verifie: (now | floor)}'; return 1; }
@@ -13487,13 +13544,33 @@ case "${1:-etat}" in
     CIBLE=$2 mettre_a_jour ;;
   versions) verifier >/dev/null 2>&1
     jq -r --arg i "$(version_de "$SCRIPT")" '.versions[]? | "\(.v)\(if .v == $i then " (installée)" else "" end)  \(.date)  « \(.fr) »\n" + (.notes_fr | map("    - " + .) | join("\n"))' "$ETAT" ;;
+  auto) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }
+    verifier >/dev/null 2>&1 || exit 0
+    [[ "$AUTO" =~ ^[0-9]+$ ]] || exit 0
+    dev && exit 0
+    [[ "$(jq -r '.disponible // false' "$ETAT")" == true ]] || exit 0
+    h=$(date +%-H); (( h >= 2 && h < 7 )) || exit 0   # la nuit seulement (minuterie rattrapée au démarrage : on attend la nuit)
+    [[ "$(date +%u)" == 7 ]] && exit 0   # dimanche : les applis se mettent à jour à 4 h, pas les deux la même nuit
+    # pause demandée depuis la page (« ⏸️ Suspendre ») : fichier écrit par la page, relu ici comme un simple nombre
+    p=$(jq -r '.jusqu // empty | numbers | floor' "$B/reglages/navire-pause.json" 2>/dev/null)
+    [[ "$p" =~ ^[0-9]{1,11}$ ]] && (( p > $(date +%s) )) && { echo "Installation automatique en pause jusqu'au $(date -d "@$p" '+%d/%m/%Y')."; exit 0; }
+    d=$(jq -r '.derniere' "$ETAT")
+    # une version déjà essayée et ratée (ou rendue) n'est pas réessayée toute seule : on attend la suivante
+    [[ "$(jq -r '.auto_essai // ""' "$ETAT")" == "$d" ]] && exit 0
+    sortie=$(jq -r --arg d "$d" '[.versions[]? | select(.v == $d) | .date][0] // ""' "$ETAT")
+    [[ "$sortie" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || exit 0
+    age=$(( ( $(date +%s) - $(date -d "$sortie" +%s) ) / 86400 ))
+    (( age >= AUTO )) || { echo "ArrMada ${d} est sortie il y a ${age} jour(s) : installation toute seule à ${AUTO} jours."; exit 0; }
+    dire "Installation automatique d'ArrMada ${d} (sortie il y a ${age} jours, ARRMADA_MAJ_AUTO=${AUTO})."
+    etat '. + {auto_essai: $d}' --arg d "$d"
+    mettre_a_jour ;;
   journal) tail -n 40 "$LOG" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' || echo "Journal vide." ;;
   *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 exit 0
 }
 NAVIRE_EOF
-sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@DEPOT@|${ARRMADA_DEPOT%/}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|" /usr/local/sbin/arrmada-navire
+sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|@DEPOT@|${ARRMADA_DEPOT%/}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@AUTO@|${ARRMADA_MAJ_AUTO}|" /usr/local/sbin/arrmada-navire
 chmod 755 /usr/local/sbin/arrmada-navire
 
 # Mot de passe d'administration oublié : arrmada-password (root, par SSH ou à l'écran du serveur ; commande et messages
@@ -13786,21 +13863,22 @@ Description=${DISPLAY_NAME} : nouvelle version d'ArrMada ?
 After=network-online.target
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/arrmada-navire verifier
+ExecStart=/usr/local/sbin/arrmada-navire auto
+TimeoutStartSec=4h
 EOF
 cat > /etc/systemd/system/arrmada-navire-verifier.timer <<EOF
 [Unit]
-Description=Nouvelle version d'ArrMada ? (chaque jour ; rien n'est installé sans accord)
+Description=Nouvelle version d'ArrMada ? (chaque nuit ; installée toute seule après le délai d'ARRMADA_MAJ_AUTO)
 [Timer]
-OnCalendar=*-*-* 06:40:00
-RandomizedDelaySec=1h
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=30min
 Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
 systemctl daemon-reload
 systemctl enable --now arrmada-navire.path arrmada-navire-verifier.timer >/dev/null 2>&1 || warn "Mise à jour d'ArrMada : vérification quotidienne non activée."
-systemctl start --no-block arrmada-navire-verifier.service >/dev/null 2>&1 || true
+( /usr/local/sbin/arrmada-navire verifier >/dev/null 2>&1 & )   # état à jour pour la page, sans rien installer pendant le script
 
 # Redémarrage de nuit pour les correctifs du système (REDEMARRAGE_AUTO)
 cat > /usr/local/sbin/arrmada-redemarrage-nuit <<'REBOOTNUIT'
@@ -17629,9 +17707,11 @@ login=${creds%%$'\n'*}; rest=""; [[ "$creds" == *$'\n'* ]] && rest=${creds#*$'\n
 if [[ -d "${BASE_DIR}/pont/data" ]]; then
   if [[ -z "$vpn" ]]; then vetat=""; elif [[ "$vpn" == *st-alert* ]]; then vetat=coupe; else vetat=ok; fi
   dlibre=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}')
-  jq -n --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
+  nav=$(jq -c '{installee, derniere, disponible: (.disponible == true and (.dev | not))}' "${BASE_DIR}/reglages/navire.json" 2>/dev/null) || nav=null
+  [[ -n "$nav" ]] || nav=null
+  jq -n --argjson arrmada "$nav" --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
     --arg load "$load" --argjson mpct "${mpct:-0}" --arg mem "$mem" --argjson maj "$(date +%s)" --arg applis "$applis" \
-    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj,
+    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj, arrmada:$arrmada,
       applis:[$applis | split("\n")[] | select(length > 0) | split("\t") | {id:.[0], etat:.[1], statut:.[2]}]}' \
     > "${BASE_DIR}/pont/data/systeme.json.tmp" 2>/dev/null && mv -f "${BASE_DIR}/pont/data/systeme.json.tmp" "${BASE_DIR}/pont/data/systeme.json" \
     || rm -f "${BASE_DIR}/pont/data/systeme.json.tmp"
@@ -18196,7 +18276,8 @@ if [[ -r "$mj" ]]; then
   vieux=$(( ( $(date +%s) - $(jq -r '.derniere.debut // 0' "$mj") ) / 86400 ))
   (( vieux > 15 )) && att "Mises à jour" "aucune depuis ${vieux} jours" "su - $U -c 'systemctl --user status stack-update.timer'" MAJ-ANCIENNE
 fi
-# 7a. ArrMada lui-même (arrmada-navire) : une nouvelle version n'est qu'une information (bouton sur la page Réglages)
+# 7a. ArrMada lui-même (arrmada-navire) : une nouvelle version est un point à surveiller (orange sur la carte de l'accueil),
+# avec le bouton de la page Réglages, et l'installation toute seule la nuit après le délai d'ARRMADA_MAJ_AUTO
 nj=/var/lib/arrmada/navire/etat.json
 if [[ -s "$nj" ]]; then
   ni=$(jq -r '.installee // "?"' "$nj"); nd=$(jq -r '.derniere // ""' "$nj"); nf=$(jq -r '.fin // 0' "$nj")
@@ -18204,7 +18285,7 @@ if [[ -s "$nj" ]]; then
     att "Mise à jour d'ArrMada" "$(jq -r .message "$nj")" "arrmada-navire journal" NAVIRE-MAJ
   elif [[ "$(jq -r '.dev // false' "$nj")" == true ]]; then ok "Version d'ArrMada" "${ni} (copie de développement)"
   elif [[ "$(jq -r '.disponible // false' "$nj")" == true ]]; then
-    ok "Version d'ArrMada" "${ni} ; la ${nd} est sortie : page Réglages (Santé du navire) > Mettre à jour, ou arrmada-navire mettre-a-jour"
+    att "Version d'ArrMada" "${ni} ; la ${nd} est sortie" "page Réglages (Santé du navire) > ⬆️ Mettre à jour$( [[ "$(jq -r '.auto // ""' "$nj")" =~ ^[0-9]+$ ]] && echo " ; sinon elle s'installe toute seule la nuit, $(jq -r .auto "$nj") jours après sa sortie" ), ou arrmada-navire mettre-a-jour" ARRMADA-MAJ
   elif [[ -n "$nd" ]]; then ok "Version d'ArrMada" "${ni}, la dernière"; fi
 fi
 # 7b. Sauvegarde de la configuration (arrmada-sauvegarde)

@@ -11,7 +11,7 @@ fr: {
   nav_accueil: "Accueil", nav_decouvrir: "Découvrir", nav_encours: "En cours", nav_calendrier: "Calendrier", nav_etat: "État des applications", nav_reglages: "Mes préférences", compte_t: "Mon compte et mot de passe", deconnexion: "Se déconnecter", profil_menu: "Mon profil",
   chercher: "Chercher un film ou une série", invite: "Invité", classique_lien: "Ouvrir l'accueil classique",
   bonjour: "Bonjour", bonsoir: "Bonsoir", tout_ok: "Tout est en ordre", pannes: n => `${n} application${n > 1 ? "s ne répondent" : " ne répond"} pas`,
-  sys_vpn_ok: "VPN actif", sys_vpn_ko: "VPN coupé", sys_disque: "Disque", sys_libres: "libres", sys_disque_att: "Disque à surveiller", sys_disque_panne: "Disque en panne", sys_cpu: "Processeur", sys_ram: "Mémoire",
+  sys_vpn_ok: "VPN actif", sys_vpn_ko: "VPN coupé", sys_disque: "Disque", sys_libres: "libres", sys_disque_att: "Disque à surveiller", sys_arrmada: v => `ArrMada ${v} disponible`, sys_disque_panne: "Disque en panne", sys_cpu: "Processeur", sys_ram: "Mémoire",
   reprendre: "Reprendre", recents: "Ajouts récents", musique: "Musique récente", prochainement: "Prochainement", demandes: "Mes demandes",
   en_cours_titre: "En cours", en_cours_sous: "Ce qui arrive sur le serveur", via: "via", tout_voir: "Tout voir", ouvrir: n => `Ouvrir ${n}`,
   sans_lien_t: "Aucun compte Jellyfin à ton nom", sans_lien: n => `Demande à l'administrateur de créer le compte « ${n} » dans Jellyfin : tes reprises et les nouveautés apparaîtront ici.`,
@@ -49,7 +49,7 @@ en: {
   nav_accueil: "Home", nav_decouvrir: "Discover", nav_encours: "In progress", nav_calendrier: "Calendar", nav_etat: "App status", nav_reglages: "My preferences", compte_t: "My account and password", deconnexion: "Sign out", profil_menu: "My profile",
   chercher: "Search movies and shows", invite: "Guest", classique_lien: "Open the classic home page",
   bonjour: "Good morning", bonsoir: "Good evening", tout_ok: "Everything is running", pannes: n => `${n} app${n > 1 ? "s are" : " is"} not responding`,
-  sys_vpn_ok: "VPN on", sys_vpn_ko: "VPN down", sys_disque: "Disk", sys_libres: "free", sys_disque_att: "Disk needs attention", sys_disque_panne: "Disk failing", sys_cpu: "Processor", sys_ram: "Memory",
+  sys_vpn_ok: "VPN on", sys_vpn_ko: "VPN down", sys_disque: "Disk", sys_libres: "free", sys_disque_att: "Disk needs attention", sys_arrmada: v => `ArrMada ${v} available`, sys_disque_panne: "Disk failing", sys_cpu: "Processor", sys_ram: "Memory",
   reprendre: "Continue watching", recents: "Recently added", musique: "New music", prochainement: "Coming up", demandes: "My requests",
   en_cours_titre: "In progress", en_cours_sous: "What is arriving on the server", via: "via", tout_voir: "See all", ouvrir: n => `Open ${n}`,
   sans_lien_t: "No Jellyfin account in your name", sans_lien: n => `Ask the administrator to create the account “${n}” in Jellyfin: your resume list and new releases will show up here.`,
@@ -87,7 +87,7 @@ de: {
   nav_accueil: "Start", nav_decouvrir: "Entdecken", nav_encours: "Unterwegs", nav_calendrier: "Kalender", nav_etat: "Zustand der Apps", nav_reglages: "Meine Einstellungen", compte_t: "Mein Konto und Passwort", deconnexion: "Abmelden", profil_menu: "Mein Profil",
   chercher: "Film oder Serie suchen", invite: "Gast", classique_lien: "Klassische Startseite öffnen",
   bonjour: "Guten Tag", bonsoir: "Guten Abend", tout_ok: "Alles läuft", pannes: n => `${n} App${n > 1 ? "s antworten" : " antwortet"} nicht`,
-  sys_vpn_ok: "VPN aktiv", sys_vpn_ko: "VPN getrennt", sys_disque: "Festplatte", sys_libres: "frei", sys_disque_att: "Festplatte prüfen", sys_disque_panne: "Festplatte defekt", sys_cpu: "Prozessor", sys_ram: "Arbeitsspeicher",
+  sys_vpn_ok: "VPN aktiv", sys_vpn_ko: "VPN getrennt", sys_disque: "Festplatte", sys_libres: "frei", sys_disque_att: "Festplatte prüfen", sys_arrmada: v => `ArrMada ${v} verfügbar`, sys_disque_panne: "Festplatte defekt", sys_cpu: "Prozessor", sys_ram: "Arbeitsspeicher",
   reprendre: "Weiterschauen", recents: "Neu hinzugefügt", musique: "Neue Musik", prochainement: "Demnächst", demandes: "Meine Wünsche",
   en_cours_titre: "Unterwegs", en_cours_sous: "Was gerade auf den Server kommt", via: "über", tout_voir: "Alle anzeigen", ouvrir: n => `${n} öffnen`,
   sans_lien_t: "Kein Jellyfin-Konto auf deinen Namen", sans_lien: n => `Bitte den Administrator, das Konto „${n}“ in Jellyfin anzulegen: Weiterschauen und Neuheiten erscheinen dann hier.`,
@@ -125,7 +125,7 @@ es: {
   nav_accueil: "Inicio", nav_decouvrir: "Descubrir", nav_encours: "En curso", nav_calendrier: "Calendario", nav_etat: "Estado de las aplicaciones", nav_reglages: "Mis preferencias", compte_t: "Mi cuenta y contraseña", deconnexion: "Cerrar sesión", profil_menu: "Mi perfil",
   chercher: "Buscar una película o una serie", invite: "Invitado", classique_lien: "Abrir el inicio clásico",
   bonjour: "Buenos días", bonsoir: "Buenas noches", tout_ok: "Todo en orden", pannes: n => `${n} aplicaci${n > 1 ? "ones no responden" : "ón no responde"}`,
-  sys_vpn_ok: "VPN activa", sys_vpn_ko: "VPN cortada", sys_disque: "Disco", sys_libres: "libres", sys_disque_att: "Disco a vigilar", sys_disque_panne: "Disco averiado", sys_cpu: "Procesador", sys_ram: "Memoria",
+  sys_vpn_ok: "VPN activa", sys_vpn_ko: "VPN cortada", sys_disque: "Disco", sys_libres: "libres", sys_disque_att: "Disco a vigilar", sys_arrmada: v => `ArrMada ${v} disponible`, sys_disque_panne: "Disco averiado", sys_cpu: "Procesador", sys_ram: "Memoria",
   reprendre: "Seguir viendo", recents: "Añadidos recientemente", musique: "Música reciente", prochainement: "Próximamente", demandes: "Mis peticiones",
   en_cours_titre: "En curso", en_cours_sous: "Lo que está llegando al servidor", via: "vía", tout_voir: "Ver todo", ouvrir: n => `Abrir ${n}`,
   sans_lien_t: "No hay ninguna cuenta de Jellyfin a tu nombre", sans_lien: n => `Pide al administrador que cree la cuenta «${n}» en Jellyfin: lo que estés viendo y las novedades aparecerán aquí.`,
@@ -163,7 +163,7 @@ it: {
   nav_accueil: "Home", nav_decouvrir: "Scopri", nav_encours: "In corso", nav_calendrier: "Calendario", nav_etat: "Stato delle app", nav_reglages: "Le mie preferenze", compte_t: "Il mio account e password", deconnexion: "Esci", profil_menu: "Il mio profilo",
   chercher: "Cerca un film o una serie", invite: "Ospite", classique_lien: "Apri la home classica",
   bonjour: "Buongiorno", bonsoir: "Buonasera", tout_ok: "Tutto in ordine", pannes: n => `${n} app non ${n > 1 ? "rispondono" : "risponde"}`,
-  sys_vpn_ok: "VPN attiva", sys_vpn_ko: "VPN interrotta", sys_disque: "Disco", sys_libres: "liberi", sys_disque_att: "Disco da controllare", sys_disque_panne: "Disco guasto", sys_cpu: "Processore", sys_ram: "Memoria",
+  sys_vpn_ok: "VPN attiva", sys_vpn_ko: "VPN interrotta", sys_disque: "Disco", sys_libres: "liberi", sys_disque_att: "Disco da controllare", sys_arrmada: v => `ArrMada ${v} disponibile`, sys_disque_panne: "Disco guasto", sys_cpu: "Processore", sys_ram: "Memoria",
   reprendre: "Continua a guardare", recents: "Aggiunti di recente", musique: "Musica recente", prochainement: "Prossimamente", demandes: "Le mie richieste",
   en_cours_titre: "In corso", en_cours_sous: "Quello che sta arrivando sul server", via: "tramite", tout_voir: "Vedi tutto", ouvrir: n => `Apri ${n}`,
   sans_lien_t: "Nessun account Jellyfin a tuo nome", sans_lien: n => `Chiedi all'amministratore di creare l'account «${n}» in Jellyfin: quello che stai guardando e le novità compariranno qui.`,
@@ -201,7 +201,7 @@ it: {
   nav_accueil: "Início", nav_decouvrir: "Descobrir", nav_encours: "Em andamento", nav_calendrier: "Calendário", nav_etat: "Estado dos aplicativos", nav_reglages: "Minhas preferências", compte_t: "Minha conta e senha", deconnexion: "Sair", profil_menu: "Meu perfil",
   chercher: "Buscar um filme ou uma série", invite: "Convidado", classique_lien: "Abrir o início clássico",
   bonjour: "Bom dia", bonsoir: "Boa noite", tout_ok: "Tudo em ordem", pannes: n => `${n} aplicativo${n > 1 ? "s não respondem" : " não responde"}`,
-  sys_vpn_ok: "VPN ativa", sys_vpn_ko: "VPN caída", sys_disque: "Disco", sys_libres: "livres", sys_disque_att: "Disco a vigiar", sys_disque_panne: "Disco com defeito", sys_cpu: "Processador", sys_ram: "Memória",
+  sys_vpn_ok: "VPN ativa", sys_vpn_ko: "VPN caída", sys_disque: "Disco", sys_libres: "livres", sys_disque_att: "Disco a vigiar", sys_arrmada: v => `ArrMada ${v} disponível`, sys_disque_panne: "Disco com defeito", sys_cpu: "Processador", sys_ram: "Memória",
   reprendre: "Continuar assistindo", recents: "Adicionados recentemente", musique: "Música recente", prochainement: "Em breve", demandes: "Meus pedidos",
   en_cours_titre: "Em andamento", en_cours_sous: "O que está chegando ao servidor", via: "via", tout_voir: "Ver tudo", ouvrir: n => `Abrir ${n}`,
   sans_lien_t: "Nenhuma conta do Jellyfin no seu nome", sans_lien: n => `Peça ao administrador para criar a conta “${n}” no Jellyfin: o que você está assistindo e as novidades vão aparecer aqui.`,
@@ -969,6 +969,11 @@ function bandeauInfos(sante, sys) {
     const d = y.disque || {}, ds = d.sante === "attention" ? "sys_disque_att" : d.sante === "panne" ? "sys_disque_panne" : "";
     infos.push(puce(!!ds || d.pct >= 90, d.libre ? `${d.libre} ${t("sys_libres")}` : "", icone("disque", "📂"), ds ? t(ds) : `${t("sys_disque")} ${d.pct} %`));
     infos.push(puce(y.cpu >= 90, `${t("sys_cpu")} · ${y.charge || ""}`, icone("cpu", "⚡"), `CPU ${y.cpu} %`));
+    // Nouvelle version d'ArrMada (pour le capitaine) : lien vers la carte 🩺 de la page Réglages
+    if (me.admin && y.arrmada && y.arrmada.disponible && y.arrmada.derniere) {
+      const p = puce(true, `${y.arrmada.installee || ""} → ${y.arrmada.derniere}`, h("span", { "aria-hidden": "true" }, "⬆️"), t("sys_arrmada", y.arrmada.derniere));
+      infos.push(me.reglages ? h("a", { class: p.className, href: me.reglages.replace(/\/?$/, "/") + "#sante", title: p.title }, ...p.childNodes) : p);
+    }
     infos.push(puce((y.ram || {}).pct >= 90, `${t("sys_ram")} : ${(y.ram || {}).detail || ""}`, icone("ram", "📊"), `RAM ${(y.ram || {}).pct} %`));
   }
   return h("div", { class: "bandeau-infos" }, infos);
