@@ -1252,7 +1252,7 @@ Tableau : Commandes et fichiers installés par le script
 
 ## B. Tests de bout en bout
 
-Chaque test fait passer une **vraie œuvre libre** dans la chaîne complète et vérifie qu'elle en ressort avec ses métadonnées. Rien n'est simulé : une source injoignable fait échouer le test (« test sauté » dans le journal, compté comme échec). Les œuvres sont ensuite supprimées, sauf celles déjà dans la bibliothèque.
+Chaque test fait passer une **vraie œuvre libre** dans la chaîne complète et vérifie qu'elle en ressort avec ses métadonnées. Rien n'est simulé : une source injoignable (site d'œuvres libres en panne) ne fait pas échouer le test : il est marqué ⏭️ « sauté » et compté à part, car le serveur n'y est pour rien. Les œuvres sont ensuite supprimées, sauf celles déjà dans la bibliothèque.
 
 Tableau : Tests de bout en bout et œuvres libres utilisées
 

@@ -1256,7 +1256,7 @@ Table: Commands and files installed by the script
 
 ## B. End-to-end tests
 
-Each test sends a **real free work** through the whole chain and checks that it comes out with its metadata. Nothing is simulated: an unreachable source fails the test (« test sauté » in the log, counted as a failure). The works are then deleted, except those already in the library.
+Each test sends a **real free work** through the whole chain and checks that it comes out with its metadata. Nothing is simulated: an unreachable source (a free-works site that is down) does not fail the test: it is marked ⏭️ « sauté » (skipped) and counted apart, since the server is not to blame. The works are then deleted, except those already in the library.
 
 Table: End-to-end tests and free works used
 
