@@ -21759,6 +21759,8 @@ E2E_TORRENT_HASH="dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c"
 E2E_RESULTS=()
 e2e_ok() { log "  ✅ $1"; E2E_RESULTS+=("OK"); }
 e2e_ko() { warn "  ❌ $1"; E2E_RESULTS+=("KO"); }
+# Source EXTÉRIEURE injoignable (site d'œuvres libres en panne) : rien à reprocher au serveur, compté à part.
+e2e_saute() { log "  ⏭️  $1"; E2E_RESULTS+=("SAUTE"); }
 e2e_wait() {
   # $1 = délai max en s, suite = commande : réessayée toutes les 5 s jusqu'à ce qu'elle réussisse
   local timeout="$1" waited=0; shift
@@ -21964,7 +21966,7 @@ e2e_jellyfin() {
   else
     tmp=$(mktemp)
     if ! curl -sfL -m 600 -o "$tmp" "$E2E_FILM_URL" || (( $(stat -c %s "$tmp") < 50000000 )); then
-      rm -f "$tmp"; e2e_ko "Jellyfin : film libre « ${title} » non téléchargeable (${E2E_FILM_URL%/*/*}) — test sauté."; return 0
+      rm -f "$tmp"; e2e_saute "Jellyfin : film libre « ${title} » non téléchargeable (${E2E_FILM_URL%/*/*}) — test sauté."; return 0
     fi
     # podman unshare : écrit même dans un dossier de genre créé par Radarr (autre propriétaire)
     user_podman unshare sh -c 'mkdir -p "$1" && cat > "$1/$2"' _ "${MEDIA_ROOT}/${dir}" "$file" <"$tmp"; rm -f "$tmp"
@@ -22026,7 +22028,7 @@ e2e_navidrome() {
     real=1; title=$(jq -r .title <<<"$E2E_MUSIC_TAGS"); want=$(jq -r .artist <<<"$E2E_MUSIC_TAGS")
   else
     rm -f "$tmp"; rm -rf "${MEDIA_ROOT:?}/${dir}"
-    e2e_ko "Navidrome : morceau libre (${E2E_MUSIC_URL%%/music*}) non téléchargeable — test sauté."; return 0
+    e2e_saute "Navidrome : morceau libre (${E2E_MUSIC_URL%%/music*}) non téléchargeable — test sauté."; return 0
   fi
   rm -f "$tmp"
   e2e_nd startScan.view >/dev/null
@@ -22094,7 +22096,7 @@ print(" ".join(str(r[0]) for r in c.execute("select id from books where title=?"
   else
     tmp=$(mktemp)
     if ! curl -sfL -m 120 -A "ArrMada-e2e (test unique, Projet_ArrMada_deploy-stack.sh)" -o "$tmp" "$E2E_BOOK_URL" || (( $(stat -c %s "$tmp") < 50000 )); then
-      rm -f "$tmp"; e2e_ko "Calibre-Web : livre libre « ${title} » non téléchargeable (${E2E_BOOK_URL%%/ebooks*}) — test sauté."; return 0
+      rm -f "$tmp"; e2e_saute "Calibre-Web : livre libre « ${title} » non téléchargeable (${E2E_BOOK_URL%%/ebooks*}) — test sauté."; return 0
     fi
     # Déposé comme depuis un ordinateur : dossier réseau Livres, login admin (le fichier appartient alors à abc, l'UID
     # de CWA, qui peut le supprimer après import). Sans partage : posé directement par abc.
@@ -22345,11 +22347,16 @@ e2e_tests() {
   e2e_metube
   e2e_reglages
   (( torrent )) && e2e_torrent_check
-  for r in "${E2E_RESULTS[@]}"; do [[ "$r" == OK ]] && ok=$((ok+1)); done
-  if (( ok == ${#E2E_RESULTS[@]} )); then
-    log "  Tests de bout en bout : ${ok}/${#E2E_RESULTS[@]} OK — la chaîne complète fonctionne."
+  local saute=0 joues
+  for r in "${E2E_RESULTS[@]}"; do [[ "$r" == OK ]] && ok=$((ok+1)); [[ "$r" == SAUTE ]] && saute=$((saute+1)); done
+  joues=$(( ${#E2E_RESULTS[@]} - saute ))
+  local s_txt=""; (( saute )) && s_txt=" (${saute} sauté(s) : site d'œuvres libres injoignable, voir les ⏭️ ; rien à réparer ici)"
+  if (( joues == 0 )); then
+    warn "  Tests de bout en bout : aucun n'a pu être joué${s_txt}."
+  elif (( ok == joues )); then
+    log "  Tests de bout en bout : ${ok}/${joues} OK${s_txt} — la chaîne complète fonctionne."
   else
-    warn "  Tests de bout en bout : ${ok}/${#E2E_RESULTS[@]} OK — voir les ❌ ci-dessus. Relancer le script est sans risque."
+    warn "  Tests de bout en bout : ${ok}/${joues} OK${s_txt} — voir les ❌ ci-dessus. Relancer le script est sans risque."
   fi
   return 0
 }
