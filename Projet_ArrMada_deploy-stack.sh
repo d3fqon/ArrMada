@@ -5090,9 +5090,10 @@ input:invalid{border-color:var(--ko)}
 .puce{font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin-left:6px;background:var(--line);color:var(--mut);vertical-align:2px}
 .puce.ok{background:var(--okbg);color:var(--ok)}.puce.warn{background:var(--warnbg);color:var(--warn)}
 .boutons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.gestes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:14px 16px}
-.geste{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg)}
-.geste .det{flex:1;font-size:12.5px;color:var(--mut)}.geste b{font-size:14px}.geste .btn{align-self:flex-start}
+.gestes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 16px}
+@media (max-width:860px){.gestes{grid-template-columns:repeat(2,1fr)}}@media (max-width:480px){.gestes{grid-template-columns:1fr}}
+.geste{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg)}
+.geste .det{flex:1;font-size:12.5px;color:var(--mut)}.geste b{font-size:14px}.geste .btn{align-self:center}
 details.dsq>summary{cursor:pointer;color:var(--mut);font-size:13.5px}
 .pied{padding:10px 16px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line)}
 body.vue-sante .mode,body.vue-sante .raz-tout{display:none!important}
@@ -5212,7 +5213,8 @@ function vue() {
     const a = document.createElement("a"); a.href = k === "reglages" ? "#reglages" : "#" + k; a.textContent = T[k];
     if (k === v) a.className = "on"; return a; }));
 }
-addEventListener("hashchange", () => { vue(); scrollTo(0, 0); });
+let aOuvrir = null;   // rubrique à ouvrir après un changement de vue (bouton « Régler » de la santé du navire)
+addEventListener("hashchange", () => { vue(); scrollTo(0, 0); if (aOuvrir) { ouvrirRubrique(aOuvrir); aOuvrir = null; } });
 vue();
 let data = null, timer = null, envoi = false;
 // Mode « Automatique » (par défaut) : les réglages avancés sont masqués, le script les choisit (valeurs adaptées à
@@ -5528,14 +5530,44 @@ const ICONE_SUJET = {"Applis": "📦", "Tâches de fond": "⏱️", "VPN": "🔒
   "Mémoire": "🧠", "Alertes": "🔔", "Podman": "🐳"};
 const SUJET_EN = {"Applis": "Apps", "Tâches de fond": "Background tasks", "Adresse du serveur": "Server address", "Page d'accueil": "Home page",
   "Santé des disques": "Disk health", "Système": "System", "Heure": "Clock", "Mémoire": "Memory", "Alertes": "Alerts"};
+// Noms affichés : « Place (/) » → Stockage (un autre disque garde son chemin), Mémoire (RAM), Adresse IP
+const NOM_SUJET = {"Mémoire": ["Mémoire (RAM)", "Memory (RAM)"], "Adresse du serveur": ["Adresse IP", "IP address"]};
+function nomSujet(x) {
+  const p = /^Place \((.*)\)$/.exec(x);
+  if (p) return L("Stockage", "Storage") + (p[1] === "/" ? "" : ` (${p[1]})`);
+  if (NOM_SUJET[x]) return L(...NOM_SUJET[x]);
+  return LANGUE === "en" ? (SUJET_EN[x] || x) : x;   // messages : en français (bilan)
+}
 const court = m => { const x = String(m || "").split(/ \(| : |, adresse| — /)[0]; return x.length > 46 ? x.slice(0, 44) + "…" : x; };
 function tuile(l) {
   const pc = /(\d{1,3}) ?% (utilisé|used)/.exec(l.message || ""), ico = ICONE_SUJET[l.sujet] || (l.sujet.startsWith("Place") ? "🗄️" : "•");
-  const nom = LANGUE === "en" ? (SUJET_EN[l.sujet] || l.sujet.replace(/^Place /, "Space ")) : l.sujet;   // messages : en français (bilan)
+  const nom = nomSujet(l.sujet);
   const kids = [el("div", {class: "t-tete"}, el("span", {class: "t-ico"}, ico), el("b", {}, nom), el("i", {class: "pt " + l.niveau})),
     el("div", {class: "t-val"}, court(l.message))];
   if (pc) { const j = el("div", {class: "jauge"}, el("i")); j.firstChild.style.width = pc[1] + "%"; if (+pc[1] >= 90) j.firstChild.className = "plein"; kids.push(j); }
   return el("div", {class: "tuile " + l.niveau, title: `${l.sujet} : ${l.message}`}, ...kids);
+}
+// « → Réglages > Alertes … » dans le remède d'une alerte : bouton « Régler » qui ouvre cette rubrique, dans sa vue
+const VUE_GROUPE = {"Alertes": "sante", "Entretien": "sante", "Quotas du disque": "disques", "Ménage du disque": "disques", "Plus de place": "disques",
+  "NAS": "disques", "Sites de recherche": "ratio", "Trackers privés": "ratio", "Partage et ratio": "ratio"};
+function rubriqueDe(l) {
+  const m = /Réglages\s*>\s*(?:rubrique\s+)?([^>:()\n,;.«»]+)/.exec(l.remede || "");
+  const nom = m ? m[1].trim() : "";
+  if (!nom) return null;
+  if (nom === "Serveur") return "#serveur";
+  const g = (data.schema || []).find(g => g.groupe === nom || g.groupe.startsWith(nom + " ") || nom.startsWith(g.groupe));
+  return g ? g.groupe : null;
+}
+function ouvrirRubrique(g) {
+  const box = g.startsWith("#") ? $(g) : [...document.querySelectorAll("#groupes .grp")].find(x => x.dataset.groupe === g);
+  if (!box) return;
+  if (box.tagName === "DETAILS") box.open = true;
+  box.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function allerRubrique(g) {
+  if (!g.startsWith("#")) ouverts.add(g);
+  const v = g.startsWith("#") ? "sante" : VUE_GROUPE[g] || "reglages", ici = (location.hash.slice(1) || "reglages") === v;
+  if (ici) ouvrirRubrique(g); else { aOuvrir = g; location.hash = v; }
 }
 function rendreSante(b, m) {
   const box = $("#sante");
@@ -5560,10 +5592,12 @@ function rendreSante(b, m) {
       kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + x.message
         + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
     for (const l of b.lignes.filter(l => l.niveau !== "ok"))
-      kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {}, `${NIV[l.niveau] || ""} ${l.sujet}`, l.code ? el("code", {class: "code-err"}, l.code) : null),
+      kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {}, `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}`, l.code ? el("code", {class: "code-err"}, l.code) : null),
         el("div", {class: "det"}, l.message), l.remede ? el("div", {class: "det"}, "→ " + l.remede) : null),
+        el("div", {class: "boutons"}, rubriqueDe(l) ? el("button", {class: "btn", title: L("Ouvrir la rubrique des réglages concernée", "Open the related settings section"),
+          onclick: () => allerRubrique(rubriqueDe(l))}, L("⚙️ Régler", "⚙️ Settings")) : null,
         l.reparation ? el("button", {class: "btn", disabled: occ, title: L("Réparation automatique : ", "Automatic repair: ") + l.reparation,
-          onclick: () => reparer(l)}, occ && x.action === "reparer" && x.etat === "en_cours" ? L("Réparation…", "Repairing…") : L("🔧 Réparer", "🔧 Repair")) : el("span")));
+          onclick: () => reparer(l)}, occ && x.action === "reparer" && x.etat === "en_cours" ? L("Réparation…", "Repairing…") : L("🔧 Réparer", "🔧 Repair")) : null)));
     const visibles = b.lignes.filter(l => l.niveau === "ok" && !DEJA_MONTRES.has(l.sujet));   // les problèmes sont juste au-dessus
     kids.push(el("div", {class: "tuiles"}, ...visibles.map(tuile)));
   }
@@ -11458,6 +11492,8 @@ __PLEX_DRI__
     image: docker.io/library/postgres:16-alpine
     container_name: invidious-db
     restart: unless-stopped
+    stop_signal: SIGINT          # arrêt rapide : PostgreSQL déconnecte ses clients (SIGTERM attendait qu'ils partent)
+    stop_grace_period: 60s
     environment:
       POSTGRES_DB: invidious
       POSTGRES_USER: invidious
@@ -11479,6 +11515,8 @@ __PLEX_DRI__
     image: docker.io/library/postgres:15-alpine   # version prévue par AudioMuse-AI
     container_name: audiomuse-db
     restart: unless-stopped
+    stop_signal: SIGINT          # arrêt rapide : PostgreSQL déconnecte ses clients (SIGTERM attendait qu'ils partent)
+    stop_grace_period: 60s
     environment:
       POSTGRES_DB: audiomusedb
       POSTGRES_USER: audiomuse
@@ -11837,6 +11875,8 @@ __PLEX_DRI__
     image: docker.io/library/postgres:16-alpine
     container_name: postgresql
     restart: unless-stopped
+    stop_signal: SIGINT          # arrêt rapide : PostgreSQL déconnecte ses clients (SIGTERM attendait qu'ils partent)
+    stop_grace_period: 60s
     environment:
       POSTGRES_DB: authentik
       POSTGRES_USER: authentik
@@ -12460,6 +12500,9 @@ Wants=network-online.target
 Type=oneshot
 RemainAfterExit=yes
 TimeoutStartSec=900
+# Arrêt (« down ») de ~40 conteneurs : 90 s par défaut ne suffisaient pas ; systemd coupait l'arrêt en route et laissait
+# des conteneurs sans conmon (« conmon exited prematurely »), PostgreSQL à moitié arrêté et Authentik en boucle.
+TimeoutStopSec=900
 WorkingDirectory=${BASE_DIR}
 ExecStart=/usr/bin/podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml up -d
 ExecStop=/usr/bin/podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml down
