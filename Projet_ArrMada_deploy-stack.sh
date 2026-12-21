@@ -103,7 +103,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Non : Navidrome seul (conseillé)"], ["complement", "Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic-Advanced à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : plus léger, plus moderne, paroles, découvertes et radios réglées d'office. Airsonic-Advanced (interface classique, podcasts) est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste installé en coulisses (découvertes, ménage du disque)."},
   {"cle": "INTERFACE", "type": "choix", "label": "Interface de la famille : Le Pont (unifiée) ou une carte par appli (classique)", "choix": [["unifie", "Unifiée : Le Pont, un seul endroit pour tout, à la place de l'accueil Homer (conseillé)"], ["classique", "Classique : l'accueil Homer, une carte par application (Le Pont reste disponible à part)"], ["sans", "Sans Le Pont (rien d'installé)"]], "aide": "Le Pont réunit films, séries, musique, demandes, téléchargements et agenda dans une interface moderne, par-dessus tes applis (qui ne sont ni modifiées ni remplacées). Chacun peut aussi basculer sur l'accueil classique depuis son appareil. ➕ Unifiée : tout au même endroit, demander un film en un geste, voir où en sont les téléchargements. ➕ Classique : l'accueil que la famille connaît déjà, une carte par appli ; ➖ il faut savoir quelle appli ouvrir. Pas en version légère (Authentik est nécessaire)."},
   {"cle": "INVITE", "type": "bool", "label": "Compte Invité, sans mot de passe (Le Pont)", "aide": "Un bouton « Entrer comme invité » sur la page de connexion ouvre Le Pont pour regarder, écouter et lire ce qui est déjà là : ni demande, ni réglage, ni appli, et rien n'est retenu (pas de « Reprendre »). Pour les amis de passage. Seulement à la maison : jamais sur un serveur ouvert sur Internet.", "si": [{"INTERFACE": ["unifie", "classique"]}]},
-  {"cle": "THEME_CONNEXION", "type": "choix", "label": "Page de connexion : thème", "choix": [["navire", "Navire : carte au trésor (actuel)"], ["brume", "Brume : clair, doux, lanterne dorée"], ["lanterne", "Lanterne : sombre, verre fumé"], ["minuit", "Minuit : sombre, bleu nuit et violet doux"], ["braise", "Braise : sombre, charbon et orange braise"], ["foret", "Forêt : sombre, vert mousse et menthe"], ["oled", "OLED : noir profond, sans couleur"], ["epure", "Épure : sobre et neutre"], ["aurore", "Aurore : sombre, aurore boréale en mouvement, verre dépoli"], ["matrix", "Matrix : pluie de lettres vertes sur fond noir"]], "aide": "Aspect de la page où chacun saisit son nom et son mot de passe (Authentik). Le choix s'applique au prochain passage du script. Tant que tu n'as pas mis ta propre feuille de style dans Authentik, elle est remplacée par celle du thème ; Navire redonne l'aspect d'origine d'ArrMada."},
+  {"cle": "THEME_CONNEXION", "type": "choix", "label": "Page de connexion : thème", "choix": [["navire", "Navire : carte au trésor (actuel)"], ["brume", "Brume : clair, doux, lanterne dorée"], ["lanterne", "Lanterne : sombre, verre fumé"], ["minuit", "Minuit : sombre, bleu nuit et violet doux"], ["braise", "Braise : sombre, charbon et orange braise"], ["foret", "Forêt : sombre, vert mousse et menthe"], ["oled", "OLED : noir profond, sans couleur"], ["epure", "Épure : sobre et neutre"], ["aurore", "Aurore : sombre, aurore boréale en mouvement, verre dépoli"], ["matrix", "Matrix : pluie de lettres vertes sur fond noir"], ["neige", "Neige : nuit d'hiver, neige qui tombe, verre givré"], ["citrouille", "Citrouille : crépuscule d'automne, feuilles qui tombent"]], "aide": "Aspect de la page où chacun saisit son nom et son mot de passe (Authentik). Le choix s'applique au prochain passage du script. Tant que tu n'as pas mis ta propre feuille de style dans Authentik, elle est remplacée par celle du thème ; Navire redonne l'aspect d'origine d'ArrMada."},
+  {"cle": "THEME_SAISONS", "type": "bool", "label": "Page de connexion : thèmes de saison", "aide": "Neige du 1er décembre au 6 janvier, citrouilles du 24 octobre au 2 novembre, puis retour au thème choisi au-dessus. Le changement se fait tout seul dans la nuit, sans relancer le script."},
   {"cle": "PONT_TORRENT_KIND", "type": "choix", "label": "Client torrent lu par Le Pont", "choix": [["qbittorrent", "qBittorrent : installé et réglé par ArrMada (conseillé)"], ["transmission", "Transmission : très léger, installé à part"], ["deluge", "Deluge : léger, extensible, installé à part"]], "aide": "ArrMada n'installe que qBittorrent : ➕ VPN, port, ménage, partage et *Arr réglés d'office. Transmission ou Deluge : ➕ plus légers ; ➖ à installer et brancher toi-même (VPN, Radarr, Sonarr…), Le Pont ne fait qu'afficher leurs téléchargements. Indique alors aussi son adresse ci-dessous.", "expert": true},
   {"cle": "PONT_TORRENT_URL", "type": "texte", "label": "Adresse du client torrent (autre que qBittorrent)", "motif": "^(https?://[A-Za-z0-9._:-]{1,80}(/[A-Za-z0-9._/-]{0,60})?)?$", "exemple": "http://192.168.1.20:9091", "aide": "Seulement pour Transmission ou Deluge. Vide = qBittorrent d'ArrMada.", "expert": true},
   {"cle": "BOUTON_ACCUEIL", "type": "bool", "label": "Bouton « retour à l'accueil » dans les applis", "aide": "Une petite languette au pavillon pirate, au bord gauche des pages web (Jellyfin, Navidrome, Seerr…), ramène à l'accueil d'un clic. Jellyfin a en plus un lien « Accueil ArrMada » dans son menu, aussi dans ses applis. En interface unifiée, elle ramène au Pont (et n'apparaît pas sur Le Pont lui-même)."},
@@ -345,7 +346,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: lighter, more modern, lyrics, discoveries and radios set up for you. Airsonic-Advanced (classic interface, podcasts) is heavier (~400 MB) and evolves slowly. Navidrome stays installed behind the scenes (discoveries, disk clean-up).", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
   "INTERFACE": {"label": "Family interface: The Deck (unified) or one card per app (classic)", "aide": "The Deck (« Le Pont » in French) brings movies, shows, music, requests, downloads and the calendar together in one modern interface on top of your apps, which are neither changed nor replaced. Everyone can also switch to the classic home page from their own device. ➕ Unified: everything in one place, request a movie in one tap, see how downloads are doing. ➕ Classic: the home page the family already knows, one card per app; ➖ you need to know which app to open. Not in the light version (Authentik is required).", "choix": {"unifie": "Unified: The Deck, everything in one place, instead of the Homer home page (recommended)", "classique": "Classic: the Homer home page, one card per application (The Deck stays available separately)", "sans": "No Bridge (nothing installed)"}},
   "INVITE": {"label": "Guest account, no password (The Deck)", "aide": "An « Enter as a guest » button on the sign-in page opens The Deck to watch, listen to and read what is already there: no requests, no settings, no apps, and nothing is kept (no « Resume »). For friends passing by. At home only: never on a server open to the Internet."},
-  "THEME_CONNEXION": {"label": "Sign-in page: theme", "aide": "Look of the page where everyone enters their name and password (Authentik). Applied the next time the script runs. Unless you added your own stylesheet in Authentik, it is replaced by the theme's; Ship brings back ArrMada's original look.", "choix": {"navire": "Ship: treasure map (current)", "brume": "Mist: light, soft, golden lantern", "lanterne": "Lantern: dark, smoked glass", "minuit": "Midnight: dark, night blue and soft violet", "braise": "Ember: dark, charcoal and ember orange", "foret": "Forest: dark, moss green and mint", "oled": "OLED: deep black, no color", "epure": "Clean: plain and neutral", "aurore": "Aurora: dark, moving northern lights, frosted glass", "matrix": "Matrix: green letters raining on black"}},
+  "THEME_CONNEXION": {"label": "Sign-in page: theme", "aide": "Look of the page where everyone enters their name and password (Authentik). Applied the next time the script runs. Unless you added your own stylesheet in Authentik, it is replaced by the theme's; Ship brings back ArrMada's original look.", "choix": {"navire": "Ship: treasure map (current)", "brume": "Mist: light, soft, golden lantern", "lanterne": "Lantern: dark, smoked glass", "minuit": "Midnight: dark, night blue and soft violet", "braise": "Ember: dark, charcoal and ember orange", "foret": "Forest: dark, moss green and mint", "oled": "OLED: deep black, no color", "epure": "Clean: plain and neutral", "aurore": "Aurora: dark, moving northern lights, frosted glass", "matrix": "Matrix: green letters raining on black", "neige": "Snow: winter night, falling snow, frosted glass", "citrouille": "Pumpkin: autumn dusk, falling leaves"}},
+  "THEME_SAISONS": {"label": "Sign-in page: seasonal themes", "aide": "Snow from December 1 to January 6, pumpkins from October 24 to November 2, then back to the theme chosen above. The switch happens on its own overnight, without running the script again."},
   "PONT_TORRENT_KIND": {"label": "Torrent client read by The Deck", "aide": "ArrMada only installs qBittorrent: ➕ VPN, port, clean-up, seeding and *Arr set up for you. Transmission or Deluge: ➕ lighter; ➖ to install and wire yourself (VPN, Radarr, Sonarr…), The Deck only shows their downloads. Then also give its address below.", "choix": {"qbittorrent": "qBittorrent: installed and set up by ArrMada (recommended)", "transmission": "Transmission: very light, installed separately", "deluge": "Deluge: light, extensible, installed separately"}},
   "PONT_TORRENT_URL": {"label": "Torrent client address (other than qBittorrent)", "aide": "Only for Transmission or Deluge. Empty = ArrMada's qBittorrent."},
   "BOUTON_ACCUEIL": {"label": "« Back to home » button in the apps", "aide": "A small pirate-flag tab on the left edge of web pages (Jellyfin, Navidrome, Seerr…) brings you back home in one click. Jellyfin also gets an « Accueil ArrMada » link in its menu, in its apps too. With the unified interface it leads to Le Pont (and is not shown on Le Pont itself)."},
@@ -1133,9 +1135,13 @@ INTERFACE="${INTERFACE:-unifie}"; [[ "$INTERFACE" =~ ^(unifie|classique|sans)$ ]
 PONT_TORRENT_KIND="${PONT_TORRENT_KIND:-qbittorrent}"; [[ "$PONT_TORRENT_KIND" =~ ^(qbittorrent|transmission|deluge)$ ]] || PONT_TORRENT_KIND=qbittorrent
 PONT_TORRENT_URL="${PONT_TORRENT_URL:-}"
 # THEME_CONNEXION : aspect de la page de connexion d'Authentik : navire (défaut, l'aspect d'ArrMada) | brume et epure (clairs) |
-#   lanterne, minuit, braise, foret, oled (sombres) | aurore (sombre, animé) | matrix (pluie de lettres vertes, animé).
+#   lanterne, minuit, braise, foret, oled (sombres) | aurore (sombre, animé) | matrix (pluie de lettres vertes, animé) |
+#   neige (nuit d'hiver, animé) | citrouille (crépuscule d'automne, animé).
 #   Posé comme feuille de style de la marque d'Authentik (sa « Custom CSS »), seulement si tu n'y as pas mis la tienne.
-THEME_CONNEXION="${THEME_CONNEXION:-navire}"; [[ "$THEME_CONNEXION" =~ ^(navire|brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix)$ ]] || THEME_CONNEXION=navire
+THEME_CONNEXION="${THEME_CONNEXION:-navire}"; [[ "$THEME_CONNEXION" =~ ^(navire|brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix|neige|citrouille)$ ]] || THEME_CONNEXION=navire
+# THEME_SAISONS : true (défaut) = neige du 1er décembre au 6 janvier, citrouilles du 24 octobre au 2 novembre, puis retour
+#   au thème choisi ; une minuterie (arrmada-theme-saison, chaque nuit à 0 h 05) change la page sans relancer le script.
+THEME_SAISONS="${THEME_SAISONS:-true}"; [[ "$THEME_SAISONS" == false ]] || THEME_SAISONS=true
 PONT_ACTIF=false; [[ "$INTERFACE" != sans && "$LIGHT" != true && -f "${SCRIPT_DIR}/pont/app.py" ]] && PONT_ACTIF=true
 # INVITE : compte Invité du Pont. Bouton « Entrer comme invité » sur la page de connexion (Authentik), qui ouvre Le Pont
 #   SANS mot de passe, en lecture seule : films, séries, musique et livres déjà là ; ni demande, ni réglage, ni appli,
@@ -21101,7 +21107,14 @@ authentik_css_invite() {
   position: static !important; inset: auto !important; border: 0 !important; height: auto !important; }
 INVITE_CSS_EOF
 }
-authentik_theme_css() {   # $1 = navire|brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix : feuille de style de la page de connexion (marque d'Authentik)
+# Thème du jour : celui de la saison (THEME_SAISONS) ou le thème choisi. Mêmes dates que arrmada-theme-saison.
+theme_du_jour() {
+  local md; md=$(date +%m%d)
+  if [[ "$THEME_SAISONS" == true ]] && { [[ "$md" > 1130 ]] || [[ "$md" < 0107 ]]; }; then echo neige
+  elif [[ "$THEME_SAISONS" == true && "$md" > 1023 && "$md" < 1103 ]]; then echo citrouille
+  else echo "$THEME_CONNEXION"; fi
+}
+authentik_theme_css() {   # $1 = navire|brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix|neige|citrouille : feuille de style de la page de connexion (marque d'Authentik)
   case "$1" in
     brume) cat <<'THEME_EOF'
 /* ArrMada-theme:brume : clair, brume marine et lanterne */
@@ -21363,6 +21376,87 @@ label, .pf-c-form__label-text { color: #c7d0ea !important; font-weight: 600; }
 .pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #94a3c4 !important; }
 THEME_EOF
     ;;
+    neige) cat <<'THEME_EOF'
+/* ArrMada-theme:neige : nuit d'hiver, neige qui tombe, verre givré */
+html, body, :host { --ak-accent: #93c5fd; }
+html { background: #0a1428 !important; }
+body { background: #0a1428 !important; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+html::before, body::before, body::after, html::after { content: ""; position: fixed; pointer-events: none; will-change: transform; }
+body::before { inset: 0; z-index: 0; background: radial-gradient(70% 45% at 50% 110%, rgba(191,219,254,.35) 0%, rgba(191,219,254,0) 70%),
+  radial-gradient(50% 35% at 85% 0%, rgba(129,140,248,.30) 0%, rgba(129,140,248,0) 70%),
+  linear-gradient(180deg, #071023 0%, #0c1d3d 60%, #1b335c 100%) !important; }
+html::before { left: 0; right: 0; top: -400px; height: calc(100% + 400px); z-index: 0; opacity: .8; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='130' cy='60' r='1.1' fill-opacity='0.38'/%3E%3Ccircle cx='214' cy='146' r='0.6' fill-opacity='0.53'/%3E%3Ccircle cx='15' cy='173' r='0.7' fill-opacity='0.38'/%3E%3Ccircle cx='170' cy='331' r='0.7' fill-opacity='0.43'/%3E%3Ccircle cx='251' cy='379' r='1.1' fill-opacity='0.49'/%3E%3Ccircle cx='391' cy='19' r='1.3' fill-opacity='0.45'/%3E%3Ccircle cx='58' cy='47' r='0.8' fill-opacity='0.64'/%3E%3Ccircle cx='72' cy='233' r='1.1' fill-opacity='0.48'/%3E%3Ccircle cx='219' cy='25' r='0.6' fill-opacity='0.42'/%3E%3Ccircle cx='272' cy='171' r='0.9' fill-opacity='0.55'/%3E%3Ccircle cx='181' cy='120' r='1.2' fill-opacity='0.59'/%3E%3Ccircle cx='98' cy='230' r='1.0' fill-opacity='0.66'/%3E%3Ccircle cx='292' cy='115' r='1.4' fill-opacity='0.39'/%3E%3Ccircle cx='167' cy='303' r='0.7' fill-opacity='0.52'/%3E%3Ccircle cx='16' cy='267' r='1.2' fill-opacity='0.55'/%3E%3Ccircle cx='350' cy='125' r='1.2' fill-opacity='0.56'/%3E%3Ccircle cx='232' cy='182' r='1.3' fill-opacity='0.68'/%3E%3Ccircle cx='190' cy='266' r='0.6' fill-opacity='0.60'/%3E%3Ccircle cx='259' cy='397' r='1.3' fill-opacity='0.45'/%3E%3Ccircle cx='154' cy='267' r='0.6' fill-opacity='0.51'/%3E%3Ccircle cx='67' cy='47' r='0.6' fill-opacity='0.62'/%3E%3Ccircle cx='52' cy='99' r='0.9' fill-opacity='0.65'/%3E%3Ccircle cx='32' cy='180' r='1.0' fill-opacity='0.66'/%3E%3Ccircle cx='328' cy='346' r='0.8' fill-opacity='0.50'/%3E%3Ccircle cx='144' cy='354' r='1.4' fill-opacity='0.40'/%3E%3Ccircle cx='70' cy='93' r='0.8' fill-opacity='0.52'/%3E%3Ccircle cx='236' cy='105' r='0.6' fill-opacity='0.50'/%3E%3Ccircle cx='148' cy='227' r='1.4' fill-opacity='0.59'/%3E%3Ccircle cx='206' cy='247' r='1.1' fill-opacity='0.37'/%3E%3Ccircle cx='360' cy='312' r='1.3' fill-opacity='0.63'/%3E%3Ccircle cx='157' cy='160' r='0.7' fill-opacity='0.57'/%3E%3Ccircle cx='25' cy='27' r='0.8' fill-opacity='0.41'/%3E%3Ccircle cx='136' cy='21' r='0.6' fill-opacity='0.40'/%3E%3Ccircle cx='41' cy='145' r='0.6' fill-opacity='0.66'/%3E%3Ccircle cx='246' cy='59' r='0.8' fill-opacity='0.47'/%3E%3Ccircle cx='146' cy='49' r='1.3' fill-opacity='0.70'/%3E%3Ccircle cx='186' cy='194' r='0.7' fill-opacity='0.39'/%3E%3Ccircle cx='137' cy='106' r='1.3' fill-opacity='0.41'/%3E%3Ccircle cx='9' cy='380' r='1.0' fill-opacity='0.40'/%3E%3Ccircle cx='217' cy='11' r='1.0' fill-opacity='0.69'/%3E%3Ccircle cx='345' cy='278' r='0.8' fill-opacity='0.48'/%3E%3Ccircle cx='67' cy='309' r='1.0' fill-opacity='0.62'/%3E%3Ccircle cx='132' cy='89' r='1.2' fill-opacity='0.69'/%3E%3Ccircle cx='341' cy='322' r='1.3' fill-opacity='0.61'/%3E%3Ccircle cx='91' cy='207' r='0.9' fill-opacity='0.36'/%3E%3Ccircle cx='11' cy='112' r='0.8' fill-opacity='0.59'/%3E%3Ccircle cx='383' cy='179' r='1.3' fill-opacity='0.70'/%3E%3Ccircle cx='382' cy='146' r='0.8' fill-opacity='0.43'/%3E%3Ccircle cx='79' cy='82' r='1.1' fill-opacity='0.67'/%3E%3Ccircle cx='336' cy='192' r='1.1' fill-opacity='0.63'/%3E%3Ccircle cx='34' cy='264' r='1.3' fill-opacity='0.62'/%3E%3Ccircle cx='300' cy='191' r='0.7' fill-opacity='0.63'/%3E%3Ccircle cx='133' cy='320' r='1.4' fill-opacity='0.49'/%3E%3Ccircle cx='161' cy='379' r='1.2' fill-opacity='0.41'/%3E%3Ccircle cx='51' cy='60' r='1.3' fill-opacity='0.63'/%3E%3Ccircle cx='58' cy='331' r='1.4' fill-opacity='0.58'/%3E%3Ccircle cx='140' cy='219' r='0.7' fill-opacity='0.35'/%3E%3Ccircle cx='388' cy='260' r='1.0' fill-opacity='0.68'/%3E%3Ccircle cx='174' cy='349' r='1.3' fill-opacity='0.42'/%3E%3Ccircle cx='101' cy='117' r='0.8' fill-opacity='0.56'/%3E%3Ccircle cx='104' cy='168' r='0.7' fill-opacity='0.67'/%3E%3Ccircle cx='142' cy='183' r='1.1' fill-opacity='0.67'/%3E%3Ccircle cx='168' cy='367' r='1.0' fill-opacity='0.54'/%3E%3Ccircle cx='209' cy='7' r='1.0' fill-opacity='0.41'/%3E%3Ccircle cx='2' cy='320' r='0.7' fill-opacity='0.52'/%3E%3Ccircle cx='290' cy='223' r='0.9' fill-opacity='0.53'/%3E%3Ccircle cx='222' cy='314' r='0.7' fill-opacity='0.55'/%3E%3Ccircle cx='99' cy='111' r='1.2' fill-opacity='0.53'/%3E%3Ccircle cx='225' cy='304' r='1.3' fill-opacity='0.51'/%3E%3Ccircle cx='245' cy='202' r='1.0' fill-opacity='0.59'/%3E%3C/g%3E%3C/svg%3E") repeat !important; animation: arrmada-neige-loin 28s linear infinite; }
+body::after { left: 0; right: 0; top: -500px; height: calc(100% + 500px); z-index: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='226' cy='267' r='2.0' fill-opacity='0.88'/%3E%3Ccircle cx='350' cy='438' r='2.5' fill-opacity='0.64'/%3E%3Ccircle cx='280' cy='472' r='2.4' fill-opacity='0.60'/%3E%3Ccircle cx='61' cy='221' r='1.5' fill-opacity='0.63'/%3E%3Ccircle cx='37' cy='335' r='2.3' fill-opacity='0.86'/%3E%3Ccircle cx='77' cy='358' r='2.2' fill-opacity='0.60'/%3E%3Ccircle cx='441' cy='484' r='1.7' fill-opacity='0.88'/%3E%3Ccircle cx='199' cy='244' r='2.6' fill-opacity='0.84'/%3E%3Ccircle cx='81' cy='216' r='2.0' fill-opacity='0.67'/%3E%3Ccircle cx='98' cy='159' r='2.3' fill-opacity='0.56'/%3E%3Ccircle cx='277' cy='220' r='1.4' fill-opacity='0.67'/%3E%3Ccircle cx='312' cy='256' r='1.5' fill-opacity='0.89'/%3E%3Ccircle cx='394' cy='486' r='1.5' fill-opacity='0.64'/%3E%3Ccircle cx='20' cy='389' r='1.7' fill-opacity='0.60'/%3E%3Ccircle cx='211' cy='456' r='2.4' fill-opacity='0.64'/%3E%3Ccircle cx='75' cy='460' r='2.1' fill-opacity='0.80'/%3E%3Ccircle cx='45' cy='29' r='2.2' fill-opacity='0.70'/%3E%3Ccircle cx='36' cy='469' r='2.2' fill-opacity='0.83'/%3E%3Ccircle cx='42' cy='428' r='1.5' fill-opacity='0.85'/%3E%3Ccircle cx='227' cy='170' r='2.1' fill-opacity='0.87'/%3E%3Ccircle cx='134' cy='65' r='2.0' fill-opacity='0.63'/%3E%3Ccircle cx='55' cy='81' r='1.5' fill-opacity='0.62'/%3E%3Ccircle cx='156' cy='153' r='2.3' fill-opacity='0.65'/%3E%3Ccircle cx='250' cy='89' r='1.8' fill-opacity='0.56'/%3E%3Ccircle cx='125' cy='8' r='2.3' fill-opacity='0.74'/%3E%3Ccircle cx='95' cy='237' r='2.5' fill-opacity='0.59'/%3E%3Ccircle cx='409' cy='216' r='2.0' fill-opacity='0.84'/%3E%3Ccircle cx='197' cy='253' r='2.2' fill-opacity='0.89'/%3E%3C/g%3E%3C/svg%3E") repeat !important; animation: arrmada-neige-moyen 16s linear infinite; }
+html::after { left: -40px; right: -40px; top: -600px; height: calc(100% + 600px); z-index: 2; opacity: .75; filter: blur(1.5px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='206' cy='499' r='4.8' fill-opacity='0.72'/%3E%3Ccircle cx='243' cy='209' r='3.1' fill-opacity='0.55'/%3E%3Ccircle cx='42' cy='445' r='3.6' fill-opacity='0.56'/%3E%3Ccircle cx='51' cy='505' r='5.2' fill-opacity='0.73'/%3E%3Ccircle cx='169' cy='145' r='3.7' fill-opacity='0.66'/%3E%3Ccircle cx='95' cy='267' r='3.7' fill-opacity='0.84'/%3E%3Ccircle cx='584' cy='328' r='3.6' fill-opacity='0.84'/%3E%3Ccircle cx='186' cy='214' r='3.0' fill-opacity='0.63'/%3E%3Ccircle cx='285' cy='302' r='3.5' fill-opacity='0.68'/%3E%3C/g%3E%3C/svg%3E") repeat !important; animation: arrmada-neige-pres 10s linear infinite; }
+@keyframes arrmada-neige-loin { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-40px, 400px, 0); } }
+@keyframes arrmada-neige-moyen { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(30px, 500px, 0); } }
+@keyframes arrmada-neige-pres { from { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(25px, 300px, 0); } to { transform: translate3d(0, 600px, 0); } }
+@media (prefers-reduced-motion: reduce) { html::before, body::after, html::after { animation: none; } }
+ak-flow-executor { position: relative; z-index: 1; }
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: rgba(226, 236, 255, .14) !important;
+  --ak-c-login__main--Color: #f1f5ff !important;
+  --ak-c-login__main--BoxShadow: inset 0 1px 0 rgba(255,255,255,.25), 0 0 0 1px rgba(255,255,255,.16), 0 40px 100px -40px rgba(0,0,0,.85), 0 0 80px -30px rgba(147,197,253,.5) !important;
+  --pf-global--Color--100: #f1f5ff; --pf-global--Color--200: #c7d4ee; --pf-global--Color--300: #9aaccf;
+  --pf-global--BackgroundColor--100: rgba(8,16,36,.55); --pf-global--BackgroundColor--200: rgba(20,34,64,.55);
+  --pf-global--BorderColor--100: rgba(255,255,255,.2); --pf-global--BorderColor--200: rgba(255,255,255,.1);
+  --pf-global--primary-color--100: #93c5fd; --pf-global--primary-color--200: #bfdbfe;
+  --pf-global--active-color--100: #93c5fd; --pf-global--link--Color: #bfdbfe; --pf-global--link--Color--hover: #e0ecff;
+  --pf-global--danger-color--100: #fca5a5;
+  border-radius: 28px !important; overflow: hidden; backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 76px !important; width: auto !important; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+.pf-c-title, h1 { font-weight: 700; letter-spacing: -.02em; color: #ffffff !important; }
+label, .pf-c-form__label-text { color: #d6e2fa !important; font-weight: 600; }
+.pf-c-form-control { border-radius: 14px !important; min-height: 48px; background: rgba(6,14,32,.55) !important; color: #f1f5ff !important; border: 1px solid rgba(255,255,255,.18) !important; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { outline: 2px solid rgba(147,197,253,.6); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: linear-gradient(120deg, #e0f2fe 0%, #93c5fd 55%, #a5b4fc 100%) !important; color: #0b1530 !important; border-radius: 14px !important; min-height: 48px; font-weight: 700; border: 0 !important; box-shadow: 0 10px 30px -12px rgba(147,197,253,.85); }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { filter: brightness(1.06); }
+.pf-c-button.pf-m-secondary { border-radius: 14px !important; background: rgba(255,255,255,.06) !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #a9bad9 !important; }
+THEME_EOF
+    ;;
+    citrouille) cat <<'THEME_EOF'
+/* ArrMada-theme:citrouille : crépuscule d'automne, feuilles qui tombent, citrouilles qui luisent */
+html, body, :host { --ak-accent: #fb923c; }
+html { background: #160b1f !important; }
+body { background: #160b1f !important; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+html::before, body::before, body::after, html::after { content: ""; position: fixed; pointer-events: none; will-change: transform; }
+body::before { inset: 0; z-index: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='110'%3E%3Cg transform='translate(70 90) scale(1.6)'%3E%3Cellipse cx='-9' cy='0' rx='12' ry='14' fill='%23c2410c'/%3E%3Cellipse cx='9' cy='0' rx='12' ry='14' fill='%23c2410c'/%3E%3Cellipse cx='0' cy='0' rx='13' ry='15' fill='%23ea580c'/%3E%3Cpath d='M-1-14q2-8 7-9' stroke='%233f6212' stroke-width='3' fill='none'/%3E%3Cpath d='M-9-3l4-5 4 5zM1-3l4-5 4 5zM-10 5q10 9 20 0l-3 2-3-2-4 3-4-3-3 2z' fill='%23fde047'/%3E%3C/g%3E%3Cg transform='translate(190 90) scale(1.0)'%3E%3Cellipse cx='-9' cy='0' rx='12' ry='14' fill='%23c2410c'/%3E%3Cellipse cx='9' cy='0' rx='12' ry='14' fill='%23c2410c'/%3E%3Cellipse cx='0' cy='0' rx='13' ry='15' fill='%23ea580c'/%3E%3Cpath d='M-1-14q2-8 7-9' stroke='%233f6212' stroke-width='3' fill='none'/%3E%3Cpath d='M-9-3l4-5 4 5zM1-3l4-5 4 5zM-10 5q10 9 20 0l-3 2-3-2-4 3-4-3-3 2z' fill='%23fde047'/%3E%3C/g%3E%3Cg transform='translate(470 90) scale(1.3)'%3E%3Cellipse cx='-9' cy='0' rx='12' ry='14' fill='%23c2410c'/%3E%3Cellipse cx='9' cy='0' rx='12' ry='14' fill='%23c2410c'/%3E%3Cellipse cx='0' cy='0' rx='13' ry='15' fill='%23ea580c'/%3E%3Cpath d='M-1-14q2-8 7-9' stroke='%233f6212' stroke-width='3' fill='none'/%3E%3Cpath d='M-9-3l4-5 4 5zM1-3l4-5 4 5zM-10 5q10 9 20 0l-3 2-3-2-4 3-4-3-3 2z' fill='%23fde047'/%3E%3C/g%3E%3C/svg%3E") repeat-x left bottom / 600px 110px,
+  radial-gradient(circle 46px at 80% 18%, rgba(254,243,199,.95) 0%, rgba(254,243,199,.95) 92%, rgba(254,215,170,0) 100%),
+  radial-gradient(circle 160px at 80% 18%, rgba(254,215,170,.28) 0%, rgba(254,215,170,0) 100%),
+  radial-gradient(80% 40% at 50% 105%, rgba(249,115,22,.45) 0%, rgba(249,115,22,0) 70%),
+  linear-gradient(180deg, #1a0b2e 0%, #3b1240 45%, #7c2d12 100%) !important; animation: arrmada-lueur 5s ease-in-out infinite alternate; }
+html::before { left: 0; right: 0; top: -520px; height: calc(100% + 520px); z-index: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cg fill-opacity='0.55'%3E%3Cg transform='translate(3 137) rotate(144) scale(0.53)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23f97316'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(205 156) rotate(30) scale(0.69)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23dc2626'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(444 81) rotate(282) scale(0.77)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23dc2626'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(203 170) rotate(54) scale(0.80)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23dc2626'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(334 23) rotate(321) scale(0.75)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23b45309'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(382 422) rotate(189) scale(0.54)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23dc2626'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(296 423) rotate(247) scale(0.50)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23ea580c'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(44 22) rotate(345) scale(0.69)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23b45309'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(435 290) rotate(225) scale(0.69)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23ea580c'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(254 2) rotate(269) scale(0.74)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23dc2626'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(467 48) rotate(268) scale(0.66)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23b45309'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(131 39) rotate(263) scale(0.58)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23ea580c'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(120 338) rotate(304) scale(0.64)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23f97316'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(249 356) rotate(222) scale(0.73)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23ea580c'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(40 77) rotate(268) scale(0.58)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23f59e0b'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(323 69) rotate(175) scale(0.64)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23f97316'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat !important; animation: arrmada-feuilles-loin 30s linear infinite; }
+html::after { left: -80px; right: -80px; top: -700px; height: calc(100% + 700px); z-index: 2; opacity: .85; filter: blur(1px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cg fill-opacity='0.9'%3E%3Cg transform='translate(485 473) rotate(186) scale(1.25)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23b45309'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(326 537) rotate(198) scale(1.60)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23f59e0b'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(685 655) rotate(165) scale(1.11)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23dc2626'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(678 315) rotate(76) scale(1.23)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23ea580c'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(52 63) rotate(94) scale(1.47)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23f59e0b'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate(93 574) rotate(319) scale(1.35)'%3E%3Cpath d='M0-14C7-10 10-3 8 5 6 11 2 14 0 16-2 14-6 11-8 5-10-3-7-10 0-14Z' fill='%23f59e0b'/%3E%3Cpath d='M0-12V16' stroke='%233b1d0a' stroke-opacity='.45' stroke-width='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat !important; animation: arrmada-feuilles-pres 14s linear infinite; }
+@keyframes arrmada-feuilles-loin { from { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-40px, 260px, 0); } to { transform: translate3d(0, 520px, 0); } }
+@keyframes arrmada-feuilles-pres { from { transform: translate3d(0, 0, 0) rotate(0deg); } 25% { transform: translate3d(50px, 175px, 0) rotate(1deg); } 50% { transform: translate3d(0, 350px, 0); } 75% { transform: translate3d(-50px, 525px, 0) rotate(-1deg); } to { transform: translate3d(0, 700px, 0); } }
+@keyframes arrmada-lueur { from { filter: brightness(.92); } to { filter: brightness(1.08); } }
+@media (prefers-reduced-motion: reduce) { html::before, html::after, body::before { animation: none; } }
+ak-flow-executor { position: relative; z-index: 1; }
+.pf-c-login__main {
+  --ak-c-login__main--BackgroundColor: rgba(28, 12, 30, .62) !important;
+  --ak-c-login__main--Color: #fff7ed !important;
+  --ak-c-login__main--BoxShadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(251,146,60,.22), 0 40px 100px -40px rgba(0,0,0,.9), 0 0 90px -30px rgba(249,115,22,.55) !important;
+  --pf-global--Color--100: #fff7ed; --pf-global--Color--200: #fed7aa; --pf-global--Color--300: #d6a77a;
+  --pf-global--BackgroundColor--100: rgba(20,8,22,.6); --pf-global--BackgroundColor--200: rgba(40,16,40,.6);
+  --pf-global--BorderColor--100: rgba(251,146,60,.28); --pf-global--BorderColor--200: rgba(251,146,60,.14);
+  --pf-global--primary-color--100: #fb923c; --pf-global--primary-color--200: #f59e0b;
+  --pf-global--active-color--100: #fb923c; --pf-global--link--Color: #fdba74; --pf-global--link--Color--hover: #ffedd5;
+  --pf-global--danger-color--100: #fda4af;
+  border-radius: 24px !important; overflow: hidden; backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+.pf-c-login__main-header img, .pf-c-login__main-header .branding-logo { max-height: 76px !important; width: auto !important; filter: drop-shadow(0 6px 18px rgba(0,0,0,.5)); }
+.pf-c-title, h1 { font-weight: 700; letter-spacing: -.02em; color: #fff7ed !important; }
+label, .pf-c-form__label-text { color: #fed7aa !important; font-weight: 600; }
+.pf-c-form-control { border-radius: 12px !important; min-height: 48px; background: rgba(18,6,20,.6) !important; color: #fff7ed !important; border: 1px solid rgba(251,146,60,.25) !important; }
+.pf-c-form-control:focus-within, .pf-c-form-control:focus { outline: 2px solid rgba(251,146,60,.6); outline-offset: 1px; }
+.pf-c-button.pf-m-primary { background: linear-gradient(120deg, #fbbf24 0%, #f97316 55%, #dc2626 100%) !important; color: #1c0a00 !important; border-radius: 12px !important; min-height: 48px; font-weight: 700; border: 0 !important; box-shadow: 0 10px 30px -12px rgba(249,115,22,.9); }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { filter: brightness(1.07); }
+.pf-c-button.pf-m-secondary { border-radius: 12px !important; background: rgba(255,255,255,.04) !important; }
+.pf-c-login__footer, .pf-c-login__footer a, [part="footer"] { color: #d6a77a !important; }
+THEME_EOF
+    ;;
     matrix) cat <<'THEME_EOF'
 /* ArrMada-theme:matrix : pluie de lettres vertes sur fond noir */
 html, body, :host { --ak-accent: #22e06b; }
@@ -21413,9 +21507,9 @@ THEME_EOF
   esac
   # Correctif commun (Authentik 2025+) : la carte ne lit plus --ak-c-login__main--BackgroundColor posé sur elle-même (elle
   # restait blanche, titre blanc sur blanc), le fond « carte au trésor » (body::before) passait devant le fond du thème, et
-  # sur téléphone un voile blanc (.pf-c-login::before) recouvrait tout. Aurore et Matrix dessinent leur propre body::before.
+  # sur téléphone un voile blanc (.pf-c-login::before) recouvrait tout. Aurore, Matrix, Neige et Citrouille dessinent leur propre body::before.
   case "$1" in
-    brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix) cat <<'THEME_EOF'
+    brume|lanterne|minuit|braise|foret|oled|epure|aurore|matrix|neige|citrouille) cat <<'THEME_EOF'
 /* ArrMada : correctif commun des thèmes */
 .pf-c-login__main { background-color: var(--ak-c-login__main--BackgroundColor) !important; color: var(--ak-c-login__main--Color) !important; box-shadow: var(--ak-c-login__main--BoxShadow) !important; }
 .pf-c-login::before { background: transparent !important; }
@@ -21513,7 +21607,7 @@ authentik_provision_sso() {
       curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" "${AK}/core/brands/${brand_uuid}/" -d "$(jq -nc \
         --arg l "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/$([[ -s "${BASE_DIR}/homer/icons/logo-anime.webp" ]] && echo logo-anime.webp || echo logo.svg)" \
         --arg fav "${SCHEMA}://accueil.${SSO_DOMAIN}/assets/icons/logo.svg" \
-        --arg c "$(authentik_theme_css "$THEME_CONNEXION")$(authentik_css_invite)" \
+        --arg c "$(authentik_theme_css "$(theme_du_jour)")$(authentik_css_invite)" \
         '{branding_logo:$l, branding_favicon:$fav, branding_custom_css:$c}')" >/dev/null 2>&1 || warn "Authentik : logo de la page de connexion non appliqué."
     fi
   fi
@@ -21634,12 +21728,79 @@ authentik_provision_sso() {
     || warn "Traefik : les routes protégées ne redirigent toujours pas vers Authentik (HTTP ${code}) — voir le bilan ci-dessous."
 }
 
+# Thèmes de saison (THEME_SAISONS) : les feuilles du thème choisi, de la neige et des citrouilles sont rangées dans
+# /etc/arrmada/theme-connexion ; arrmada-theme-saison (minuterie, 0 h 05 et 12 h 05) pose celle du jour sur la marque
+# d'Authentik, à la même condition que le script (feuille vide ou d'ArrMada : une feuille écrite à la main n'est jamais
+# touchée). Sans Authentik (version légère) ou THEME_SAISONS=false : minuterie retirée, le thème choisi reste.
+theme_saison_installer() {
+  local D=/etc/arrmada/theme-connexion t
+  if [[ "$THEME_SAISONS" != true || "${1:-}" == retirer ]]; then
+    systemctl disable --now arrmada-theme-saison.timer >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/arrmada-theme-saison.timer /etc/systemd/system/arrmada-theme-saison.service /usr/local/sbin/arrmada-theme-saison
+    rm -rf /etc/arrmada/theme-connexion; systemctl daemon-reload; return 0
+  fi
+  install -d -m 755 "$D"
+  for t in "$THEME_CONNEXION" neige citrouille; do   # contenu identique à celui posé par le script : pas de changement inutile
+    printf '%s' "$(authentik_theme_css "$t")$(authentik_css_invite)" > "$D/${t}.css.tmp" && mv -f "$D/${t}.css.tmp" "$D/${t}.css" \
+      || { warn "Thèmes de saison : feuille « ${t} » non écrite (disque plein ?)."; return 0; }
+  done
+  printf '%s\n' "$THEME_CONNEXION" > "$D/choisi"
+  cat > /usr/local/sbin/arrmada-theme-saison <<'THEMESAISON'
+#!/usr/bin/env bash
+# arrmada-theme-saison — généré par @SCRIPT_NAME@ (arrmada-theme-saison.timer, chaque jour à 0 h 05 et 12 h 05).
+# Pose sur la page de connexion le thème du jour : neige du 1er décembre au 6 janvier, citrouilles du 24 octobre au
+# 2 novembre, sinon le thème choisi (Réglages > Famille). Ne touche jamais une feuille de style écrite à la main.
+set -uo pipefail
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+D=/etc/arrmada/theme-connexion ENVF="@ENV@" AK=http://127.0.0.1:9100/api/v3
+md=$(date +%m%d); t=$(head -c 40 "$D/choisi" 2>/dev/null | tr -cd 'a-z'); t=${t:-navire}
+if [[ "$md" > 1130 || "$md" < 0107 ]]; then t=neige; elif [[ "$md" > 1023 && "$md" < 1103 ]]; then t=citrouille; fi
+[[ -s "$D/${t}.css" ]] || { echo "Feuille du thème « ${t} » absente : relancer le script."; exit 1; }
+tok=$(awk -F= '$1=="AUTHENTIK_BOOTSTRAP_TOKEN"{sub(/^[^=]*=/, ""); print; exit}' "$ENVF" 2>/dev/null)
+[[ -n "$tok" ]] || { echo "Jeton d'Authentik introuvable : rien à faire."; exit 0; }
+H="Authorization: Bearer ${tok}"
+uuid=$(curl -sf -m 15 -H "$H" "${AK}/core/brands/" | jq -r '[.results[] | select(.default)][0].brand_uuid // empty') || uuid=""
+[[ -n "$uuid" ]] || { echo "Authentik ne répond pas : nouvel essai au prochain passage."; exit 0; }
+cur=$(curl -sf -m 15 -H "$H" "${AK}/core/brands/${uuid}/") || { echo "Authentik ne répond pas : nouvel essai au prochain passage."; exit 0; }
+css=$(jq -r '.branding_custom_css // ""' <<<"$cur")
+[[ -z "$css" || "$css" == *ArrMada* ]] || { echo "Feuille de style personnelle dans Authentik : laissée telle quelle."; exit 0; }
+[[ "$css" == "$(cat "$D/${t}.css")" ]] && exit 0
+curl -sf -m 20 -X PATCH -H "$H" -H "Content-Type: application/json" "${AK}/core/brands/${uuid}/" \
+  -d "$(jq -n --rawfile c "$D/${t}.css" '{branding_custom_css: $c}')" >/dev/null \
+  && echo "Page de connexion : thème « ${t} »." || { echo "Authentik a refusé le changement de thème."; exit 1; }
+THEMESAISON
+  sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@ENV@|${ENV_FILE}|" /usr/local/sbin/arrmada-theme-saison
+  chmod 750 /usr/local/sbin/arrmada-theme-saison
+  cat > /etc/systemd/system/arrmada-theme-saison.service <<'EOF'
+[Unit]
+Description=Thème de saison de la page de connexion (neige, citrouilles)
+After=network-online.target
+[Service]
+Type=oneshot
+TimeoutStartSec=120
+ExecStart=/usr/local/sbin/arrmada-theme-saison
+EOF
+  cat > /etc/systemd/system/arrmada-theme-saison.timer <<'EOF'
+[Unit]
+Description=Thème de saison de la page de connexion (chaque jour à 0 h 05 et 12 h 05)
+[Timer]
+OnCalendar=*-*-* 00,12:05:00
+Persistent=true
+[Install]
+WantedBy=timers.target
+EOF
+  systemctl daemon-reload
+  systemctl enable --now arrmada-theme-saison.timer >/dev/null 2>&1 || warn "Thèmes de saison : minuterie non activée."
+}
+
 if [[ "$LIGHT" == true ]]; then
   step "Connexion : identification intégrée à Traefik (version légère, pas d'Authentik)..."
   log "Pages d'administration protégées par Traefik : utilisateur admin, même mot de passe (déjà appliqué au compose)."
+  theme_saison_installer retirer
 else
   step "Configuration du SSO (Authentik)..."
   authentik_provision_sso
+  theme_saison_installer
 fi
 if (( ${#ADMIN_PW_OLDS[@]} )); then
   if (( PW_ROTATE_FAIL )); then

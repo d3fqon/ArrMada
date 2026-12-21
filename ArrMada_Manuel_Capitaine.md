@@ -160,7 +160,7 @@ Tableau : Le réglage `INTERFACE` (rubrique Famille)
 
 **L'Invité, pour les amis de passage.** Réglage `INVITE` (rubrique Famille, allumé par défaut) : un bouton **🧭 Entrer comme invité** sur la page de connexion ouvre Le Pont sans mot de passe, pour regarder, écouter et lire ce qui est déjà à bord, rien de plus : ni demandes, ni suivi du serveur, ni réglages, et rien n'est retenu. Fermé côté serveur, pas seulement caché : l'Invité n'a pas de compte Authentik, et Le Pont ne répond qu'aux lectures sur sa route ; aucune autre appli n'a de telle route (seule la carte d'Invidious lui est montrée, puisqu'il s'ouvre sans connexion depuis la maison). Par l'adresse de secours : `http://IP-du-serveur:8120/invite`. Ce qu'il voit passe par un compte Jellyfin « Invité » : pour cacher des films aux amis des enfants, lui mettre un contrôle parental. `INVITE=false` retire le bouton et la route.
 
-**La page de connexion change de tenue.** `THEME_CONNEXION` (rubrique Famille) : dix thèmes, de *Navire* (la carte au trésor d'origine) à *OLED* (noir profond), dont deux animés : *Aurore* (aurore boréale derrière une carte en verre dépoli) et *Matrix* (pluie de lettres vertes). Les animations s'arrêtent sur un appareil réglé pour réduire les mouvements. Une feuille de style mise à la main dans Authentik reste prioritaire.
+**La page de connexion change de tenue.** `THEME_CONNEXION` (rubrique Famille) : douze thèmes, de *Navire* (la carte au trésor d'origine) à *OLED* (noir profond), dont quatre animés : *Aurore* (aurore boréale derrière une carte en verre dépoli), *Matrix* (pluie de lettres vertes), *Neige* et *Citrouille*. La page Réglages montre une vignette du thème avant de l'appliquer. Avec `THEME_SAISONS` (activé d'office), la page met d'elle-même la neige du 1er décembre au 6 janvier et les citrouilles du 24 octobre au 2 novembre, puis reprend le thème choisi : la minuterie `arrmada-theme-saison` s'en charge la nuit, sans relancer le script. Les animations s'arrêtent sur un appareil réglé pour réduire les mouvements. Une feuille de style mise à la main dans Authentik reste prioritaire.
 
 ## 2. Architecture
 
@@ -1224,6 +1224,7 @@ Tableau : Tâches programmées installées par le script
 | `stack-update` | dimanche, 4 h | Mise à jour des services, vérifiée, avec retour en arrière (5.2) |
 | `arrmada-sauvegarde` (root) | chaque nuit, 2 h 30 | Sauvegarde de la configuration (5.3) |
 | `arrmada-navire-verifier` (root) | chaque matin, entre 6 h 40 et 7 h 40 | Nouvelle version d'ArrMada ? Rien n'est installé sans votre accord (5.2) |
+| `arrmada-theme-saison` (root) | chaque jour à 0 h 05 et 12 h 05 | Thème de saison de la page de connexion : neige, citrouilles, puis le thème choisi (`THEME_SAISONS`) |
 | `arrmada-redemarrage-nuit` (root) | chaque nuit, 3 h 15 | Redémarre le serveur, seulement si un correctif du système l'exige (5.2) |
 | `arrmada-bilan` (root) | chaque jour, 7 h, et au démarrage | Bilan de santé pour la carte Santé du navire (5.5) |
 | `debit-auto-mesure` | lundi, 3 h 40 | Mesure du débit de la ligne |

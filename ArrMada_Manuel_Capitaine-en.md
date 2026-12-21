@@ -164,7 +164,7 @@ Table: The `INTERFACE` setting (Family section)
 
 **The Guest, for friends passing by.** `INVITE` setting (Family section, on by default): a **🧭 Enter as guest** button on the login page opens the Deck without a password, to watch, listen to and read what is already aboard, nothing more: no requests, no server tracking, no settings, and nothing is remembered. Closed on the server side, not just hidden: the Guest has no Authentik account, and the Deck only answers playback on its route; no other app has such a route (only the Invidious card is shown to it, since Invidious opens without login from home). Through the fallback address: `http://server-IP:8120/invite`. What it sees goes through an « Invité » Jellyfin account: to hide movies from the children's friends, give it parental controls. `INVITE=false` removes the button and the route.
 
-**The login page changes outfit.** `THEME_CONNEXION` (Family section): ten themes, from *Navire* (the original treasure map) to *OLED* (deep black), two of them animated: *Aurore* (northern lights behind a frosted-glass card) and *Matrix* (green letters raining down). Animations stop on a device set to reduce motion. A stylesheet set by hand in Authentik keeps priority.
+**The login page changes outfit.** `THEME_CONNEXION` (Family section): twelve themes, from *Navire* (the original treasure map) to *OLED* (deep black), four of them animated: *Aurore* (northern lights behind a frosted-glass card), *Matrix* (green letters raining down), *Neige* (snow) and *Citrouille* (pumpkin). The Settings page shows a thumbnail of the theme before you apply it. With `THEME_SAISONS` (on by default), the page puts on snow from December 1 to January 6 and pumpkins from October 24 to November 2 by itself, then goes back to the chosen theme: the `arrmada-theme-saison` timer takes care of it overnight, without running the script again. Animations stop on a device set to reduce motion. A stylesheet set by hand in Authentik keeps priority.
 
 ## 2. Architecture
 
@@ -1228,6 +1228,7 @@ Table: Scheduled tasks installed by the script
 | `stack-update` | Sunday, 4 am | Service updates, checked, with rollback (5.2) |
 | `arrmada-sauvegarde` (root) | every night, 2:30 am | Backup of the configuration (5.3) |
 | `arrmada-navire-verifier` (root) | every morning, between 6:40 and 7:40 am | New version of ArrMada? Nothing is installed without your go-ahead (5.2) |
+| `arrmada-theme-saison` (root) | every day at 0:05 and 12:05 | Seasonal theme of the login page: snow, pumpkins, then the chosen theme (`THEME_SAISONS`) |
 | `arrmada-redemarrage-nuit` (root) | every night, 3:15 am | Restarts the server, only if a system fix requires it (5.2) |
 | `arrmada-bilan` (root) | every day, 7 am, and at start-up | Health check for the Ship's health card (5.5) |
 | `debit-auto-mesure` | Monday, 3:40 am | Measures the line's speed |
