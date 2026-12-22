@@ -11,6 +11,8 @@
   Filme, Serien, Musik, Bücher, Live-TV und YouTube ohne Werbung, mit einem einzigen Konto.
 </p>
 
+<p align="center"><sub>ℹ️ Nicht zu verwechseln mit <a href="https://github.com/tristenlammi/Arrmada">tristenlammi/Arrmada</a>, einer einzelnen App, die die « *Arr »-Apps ersetzt: ArrMada installiert und pflegt den ganzen Heimserver um sie herum.</sub></p>
+
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Neueste Version herunterladen</b></a> ·
   <a href="ArrMada_Manuel_Equipage-de.md">Handbuch der Crew</a> ·
