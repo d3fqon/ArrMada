@@ -978,6 +978,7 @@ function bandeauInfos(sante, sys) {
     const ins = me.admin && Array.isArray(y.inscriptions) ? y.inscriptions.filter(x => x && x.nom && /^https:\/\//.test(x.url || "")) : [];
     if (ins.length) {
       const p = puce(true, ins.map(x => x.nom).join(", "), h("span", { "aria-hidden": "true" }, "🎟️"), t("sys_insc", ins.map(x => x.nom).join(", ")));
+      p.className = "info bonne";
       infos.push(ins.length === 1 ? h("a", { class: p.className, href: ins[0].url, target: "_blank", rel: "noopener", title: p.title }, ...p.childNodes)
         : me.reglages ? h("a", { class: p.className, href: me.reglages.replace(/\/?$/, "/") + "#reglages", title: p.title }, ...p.childNodes) : p);
     }
