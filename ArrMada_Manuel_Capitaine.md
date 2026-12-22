@@ -318,6 +318,7 @@ Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repri
 
 #### Installation 100 % automatique
 
+- **Clé USB** (un PC vide, sans Linux) : `ArrMada-USB.iso`, jointe à chaque version, copiée sur une clé avec balenaEtcher (ou Rufus en mode DD). C'est l'installateur officiel de Debian 13, dressé à ne poser aucune question : on choisit sa langue au menu, ⚠️ le disque est effacé (s'il y en a plusieurs, l'installateur demande lequel, il ne tire jamais au sort), réseau par câble obligatoire. Au redémarrage, l'écran affiche `http://jollyroger01.local` : l'assistant attend là. Aucun démarrage automatique depuis la clé : oubliée dans le PC, elle ne réinstalle rien, son menu propose « Démarrer le système déjà installé ». Pour la fabriquer soi-même : `bash usb/fabriquer-cle.sh`.
 - **Proxmox VE** : dans le shell de l'hôte, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` crée la machine virtuelle (Debian 13 vérifiée, UEFI, Secure Boot), la démarre et affiche l'adresse de l'assistant. Une VM plutôt qu'un conteneur LXC : Podman sans root, le pare-feu et Tailscale y demanderaient des privilèges qui annulent l'isolation.
 - **cloud-init** (toute machine virtuelle) : `cloud-init/arrmada.yaml` du dépôt, rempli (nom, fuseau, VPN, famille, clés Tailscale et SSH) et donné comme *user data* à une image *cloud* de Debian 13, installe tout au premier démarrage, sans assistant (suivi : `journalctl -fu arrmada-premier-demarrage`). ⚠️ Il contient des mots de passe.
 

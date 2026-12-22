@@ -1,0 +1,29 @@
+{
+  "name": "ArrMada",
+  "slug": "arrmada-vm",
+  "categories": [13],
+  "date_created": "2027-06-15",
+  "type": "vm",
+  "updateable": false,
+  "privileged": false,
+  "interface_port": 80,
+  "documentation": "https://github.com/d3fqon/ArrMada/blob/main/ArrMada_Manuel_Capitaine-en.md",
+  "website": "https://github.com/d3fqon/ArrMada",
+  "repository": "https://github.com/d3fqon/ArrMada",
+  "logo": "https://raw.githubusercontent.com/d3fqon/ArrMada/main/ArrMada_Documentation_images/logo.svg",
+  "architectures": ["amd64"],
+  "platforms": ["pve"],
+  "description": "Family media server in one VM: Jellyfin or Plex, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent behind a VPN, Seerr, Navidrome, single sign-on and ad blocking, on rootless Podman. A web wizard asks the language, VPN and family accounts on first boot. Six languages.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "vm/arrmada-vm.sh",
+      "resources": { "cpu": 4, "ram": 8192, "hdd": 128, "os": "debian", "version": "13" }
+    }
+  ],
+  "default_credentials": { "username": null, "password": null },
+  "notes": [
+    { "text": "First boot downloads and installs everything (20-60 min). The setup wizard opens on http://<VM-IP>/ after 2-5 minutes.", "type": "info" },
+    { "text": "Made for a home network: nothing is opened to the Internet.", "type": "info" }
+  ]
+}

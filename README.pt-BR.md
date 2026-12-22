@@ -87,6 +87,8 @@ O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **
 
 ## 🚀 Instalação
 
+**O mais fácil: o pendrive** (um PC parado, sem saber nada de Linux). Baixe [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), grave-o num pendrive com o [balenaEtcher](https://etcher.balena.io), ligue o PC ao roteador com um cabo e dê boot pelo pendrive. Escolha o idioma no menu: ⚠️ **o disco do PC é apagado**, e depois tudo se instala sozinho. Quando a tela mostrar `http://jollyroger01.local`, abra esse endereço num celular ou computador da casa: o assistente assume. Já tem Debian ou Ubuntu? A linha abaixo faz o mesmo.
+
 No servidor, cole **uma única linha** no terminal. **Debian** (pede a senha de root):
 
 ```bash
