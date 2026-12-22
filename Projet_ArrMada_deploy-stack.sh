@@ -5084,8 +5084,8 @@ cat > "${BASE_DIR}/appareils/app/reglages.html" <<'REGLAGESWEB_EOF'
 <title>Réglages du navire</title>
 <link rel="icon" type="image/svg+xml" href="favicon-reglages.svg">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#6b7280;--line:#e3e6eb;--ok:#16a34a;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--accbg:#e8effd;--shadow:0 1px 3px rgba(0,0,0,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#9aa3b2;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--accbg:#1a2740;--shadow:none}}
+:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#6b7280;--line:#e3e6eb;--ok:#16a34a;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--accbg:#e8effd;--shadow:0 1px 3px rgba(0,0,0,.06);--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s0:#94a3b8}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#9aa3b2;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--accbg:#1a2740;--shadow:none;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s0:#64748b}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 110px}
@@ -5371,7 +5371,7 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 .tuile.attention{border-left-color:var(--warn);background:linear-gradient(120deg,var(--warnbg),var(--card) 80%)}
 .tuile.panne{border-left-color:var(--ko);background:linear-gradient(120deg,var(--kobg),var(--card) 80%)}
 .t-ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--bg);font-size:14px}
-.tuile .jauge{height:6px}.tuile .jauge i{background:linear-gradient(90deg,#22c55e,#2563eb)}.tuile .jauge i.plein{background:linear-gradient(90deg,#f59e0b,#dc2626)}
+.tuile .jauge{height:6px}.tuile .jauge i{background:var(--acc)}.tuile .jauge i.plein{background:var(--ko)}
 .geste{background:var(--card);border-top:4px solid hsl(var(--gh,215) 65% 60%);transition:transform .12s,box-shadow .12s}
 .geste:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .geste:nth-child(1){--gh:215}.geste:nth-child(2){--gh:28}.geste:nth-child(3){--gh:150}.geste:nth-child(4){--gh:268}
@@ -5387,9 +5387,9 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 .anneau-l li{display:contents}.anneau-l li.det{display:block;grid-column:1/-1;color:var(--mut);font-size:12.5px;margin-top:4px}
 .anneau-l i{width:12px;height:12px;border-radius:4px;display:block}.anneau-l i.libre{background:var(--line)}
 .anneau-l b{font-variant-numeric:tabular-nums;text-align:right}
-.quotas-act .barre{height:9px}.quotas-act .barre i{background:linear-gradient(90deg,#22c55e,#16a34a)}
-.quotas-act .barre i.att{background:linear-gradient(90deg,#fbbf24,#d97706)}.quotas-act .barre i.ko{background:linear-gradient(90deg,#f87171,#dc2626)}
-.pile{height:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.quotas-act .barre{height:9px}.quotas-act .barre i{background:var(--ok)}
+.quotas-act .barre i.att{background:#f59e0b}.quotas-act .barre i.ko{background:var(--ko)}
+.pile{height:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}.pile i+i{border-left:2px solid var(--card)}
 .politique-act tr.ici td,.partage-act tr.ici td{background:hsl(var(--h,215) 85% 95%)}
 .politique-act tr.ici td:first-child,.partage-act tr.ici td:first-child{border-radius:6px 0 0 6px;padding-left:6px}
 /* Tableau de bord du ratio */
@@ -5782,12 +5782,13 @@ function anneauDisque() {
   const q = (data && data.quotas) || {}, ty = q.types || {};
   if (!q.capacite || q.usage == null || !Object.keys(ty).length) return null;
   const cap = q.capacite, utilise = cap * q.usage / 100;
-  const parts = [["films", L("🎬 Films", "🎬 Movies"), "#2563eb"], ["series", L("📺 Séries", "📺 TV shows"), "#7c3aed"], ["musique", L("🎵 Musique", "🎵 Music"), "#db2777"],
-    ["livres", L("📖 Livres", "📖 Books"), "#d97706"]].filter(([k]) => ty[k] && ty[k].octets != null).map(([k, n, c]) => [n, ty[k].octets, c]);
+  const parts = [["films", L("🎬 Films", "🎬 Movies"), "var(--s1)"], ["series", L("📺 Séries", "📺 TV shows"), "var(--s2)"], ["musique", L("🎵 Musique", "🎵 Music"), "var(--s3)"],
+    ["livres", L("📖 Livres", "📖 Books"), "var(--s4)"]].filter(([k]) => ty[k] && ty[k].octets != null).map(([k, n, c]) => [n, ty[k].octets, c]);
   const medias = parts.reduce((x, p) => x + p[1], 0);
-  parts.push([L("🧩 Le reste (système, téléchargements, applis)", "🧩 The rest (system, downloads, apps)"), Math.max(0, utilise - medias), "#94a3b8"]);
+  parts.push([L("🧩 Le reste (système, téléchargements, applis)", "🧩 The rest (system, downloads, apps)"), Math.max(0, utilise - medias), "var(--s0)"]);
   let acc = 0;
-  const arcs = parts.map(([, o, c]) => { const d = acc; acc += 100 * o / cap; return `${c} ${d.toFixed(2)}% ${acc.toFixed(2)}%`; });
+  const arcs = parts.filter(([, o]) => o > 0).map(([, o, c]) => { const d = acc; acc += 100 * o / cap; const f = Math.max(d, acc - .6);
+    return `${c} ${d.toFixed(2)}% ${f.toFixed(2)}%, var(--card) ${f.toFixed(2)}% ${acc.toFixed(2)}%`; });   // 0,6 % de séparation après chaque part
   const libre = Math.max(0, cap - utilise);
   return el("div", {class: "anneau"},
     el("div", {class: "anneau-g", role: "img", style: `background:conic-gradient(${arcs.join(",")}, var(--line) ${acc.toFixed(2)}% 100%)`,
@@ -6487,7 +6488,7 @@ function rendrePolitique() {
       + L(`ménage au-delà de ${P.seuil} % (jusqu'à ${P.cible} %), intensité ${INOMS[inten] || inten}`, `clean-up above ${P.seuil}% (down to ${P.cible}%), ${INOMS[inten] || inten} intensity`)
       + (prof !== p.profil ? L(" (après enregistrement)", " (once saved)") : "") + ".")];
   if (valeur("QUOTAS_ACTIFS") !== "false" && enPct()) {
-    const COUL = {QUOTA_FILMS: "#2563eb", QUOTA_SERIES: "#7c3aed", QUOTA_MUSIQUE: "#db2777", QUOTA_LIVRES: "#d97706"};
+    const COUL = {QUOTA_FILMS: "var(--s1)", QUOTA_SERIES: "var(--s2)", QUOTA_MUSIQUE: "var(--s3)", QUOTA_LIVRES: "var(--s4)"};
     const ICO = {QUOTA_FILMS: "🎬", QUOTA_SERIES: "📺", QUOTA_MUSIQUE: "🎵", QUOTA_LIVRES: "📖"};
     const tot = QUOTAS.reduce((x, k) => x + qActuel(k), 0), conseil = QUOTAS.every(k => qActuel(k) === qDefaut(k) && !pageSet(k));
     kids.push(el("div", {class: "pile", role: "img", "aria-label": L(`Répartition du disque : ${tot} % en quotas`, `Disk split: ${tot}% in quotas`)},
