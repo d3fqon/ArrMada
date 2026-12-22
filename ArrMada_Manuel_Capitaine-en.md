@@ -291,7 +291,7 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-Afterwards, the Settings page's **Update** button does better: backup first, rollback on failure (5.2). Manual install: unpack `ArrMada.tar.gz` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from that folder, which must stay in place (the Settings page reruns the script from there).
+Afterwards, the Settings page's **⬆️ Update now** button does better: backup first, rollback on failure (5.2). Manual install: unpack `ArrMada.tar.gz` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from that folder, which must stay in place (the Settings page reruns the script from there).
 
 #### The first-run wizard
 
@@ -592,19 +592,19 @@ Table: Accounts prepared by the script
 | Profil1 | an adult | none |
 | Profil2 | an adult | none |
 | Profil3 | a teenager | « 12+ » |
-| Profil4 | a child | « all audiences » to « 9+ » |
+| Profil4 | a child | « all audiences » to « 10+ » |
 
 **The 👥 Crew window (Settings page, Family section, « 👥 Manage the crew » button).** It shows everyone: active members, prepared profiles waiting for their sailor, and the deactivated ones. A four-step assistant (who, how old, password, check) does it all in one go, without leaving the page:
 
 - **➕ New member**, or **Activate** a prepared profile: first name (the user name suggests itself, `helen-smith`), adult, teen or child, then a password. The assistant makes up an easy-to-dictate one (`Anchor-Seagull-42`) if you're short of ideas. At the end it shows the user name and password, with **Copy**: now is the time to write them down, they won't be shown again.
 - **One user name and one password everywhere**: the sign-in page (Authentik), movies (Jellyfin) and music (Navidrome).
 - **🦻 Subtitles always shown**, a box at the age step: for a deaf or hard-of-hearing member, their movies open with subtitles; the rest of the family is not affected. With the *deaf and hard-of-hearing mode* (Subtitles section), a subtitle is also fetched for every movie; if it is off, the assistant offers to turn it on at the end (then **Apply**).
-- **Age does the rest**: a teen sees movies rated up to « 13 », a child up to « 10 », and nothing without a rating. On the movie side, a child has no password: they click their card, like the grown-ups.
+- **Age does the rest**: a teen sees movies rated up to « PG-13 » (FR « -12 »), a child up to « 10+ », and nothing without a rating. On the movie side, a child has no password: they click their card, like the grown-ups.
 - **Edit** (first name, user name, age) and **Password** for active members. **Deactivate** blocks the account without deleting anything (their « Continue watching » waits for them); **Reactivate** reopens it with a new password; **Delete**, only once deactivated, removes all three accounts for good.
 
 Passwords only go through a file that root alone can read, deleted as soon as it's read: they stay nowhere, not even in the logs.
 
-**By hand, without the window (version 1.10 and earlier).** Sign in to Jellyfin with the `admin` account (*Manual login*), then *Dashboard → Users →* the account: Sign in to Jellyfin with the `admin` account (*Manual login*), then *Dashboard → Users →* the account:
+**By hand, without the window (version 1.10 and earlier).** Sign in to Jellyfin with the `admin` account (*Manual login*), then *Dashboard → Users →* the account:
 
 1. **Rename it** (*Profile* tab): « Helen » is warmer than « Profil1 ».
 2. **A password for the adults** (*Password* tab): a 4-digit code is enough. Without it, anyone can click an adult's card.
@@ -891,7 +891,7 @@ Table: The arrmada-maj command (root or user)
 
 #### Changing ships without leaving port: updating ArrMada
 
-ArrMada itself moves on too: new apps, fixes, revised manuals. Every night, the server asks GitHub for the **latest published version** (never a trial pre-release). A new version is first announced: orange point in the check-up and on the home page card, « ⬆️ ArrMada … available » chip in Le Pont for the captain. You can install it whenever you like; otherwise it **installs itself at night, one week after its release** (never on Sundays, the apps' day): time enough for a bad version to be fixed before it reaches you. The delay can be set (Maintenance section, `ARRMADA_MAJ_AUTO`: one week, one month, or never) and paused in one click (**⏸️ Pause**: one week, one month, three months). Switching it off for good is possible but not recommended: a ship that no longer updates keeps its bugs and security holes, like a hull nobody careens any more. A version that failed is not retried on its own: the next one is. Everything is driven from the **⛵ ArrMada** panel of the **🩺 Ship's health** card (Settings page): at the top, the installed version and its name, a pill (✅ up to date, ⬆️ new version, ⏳ running) and **🔎 Check**, which asks GitHub again without waiting for the night. When a version comes out, a blue « ✨ New » box presents it (name, date, first novelties) with the big **⬆️ Update now** button; during the install, a progress bar; if something went wrong, a red box says so. Just below, the **🔄 Automatic update** line tells when it will install itself, with **⏸️ Pause** and ⚙️ to set the delay. At the very bottom, **📜 Other versions** unrolls the list of published versions, each with its christening name, its date and the start of its notes: pick one, then **⬆️ Install …** to turn back time (the version from before the last update even has its own **↩️ Back to …** button) (or `arrmada-navire installer 1.9.0`, as root; `arrmada-navire versions` for the list). Same safety net as an update: backup first, and automatic return if anything goes wrong. The past didn't have all of today's buttons, but **⬆️ Update** always brings you back to the present (or `arrmada-navire mettre-a-jour`, as root). The rest happens on its own, in 10 to 30 minutes:
+ArrMada itself moves on too: new apps, fixes, revised manuals. Every night, the server asks GitHub for the **latest published version** (never a trial pre-release). A new version is first announced: orange point in the health check and on the home page card, « ⬆️ ArrMada … available » chip in Le Pont for the captain. You can install it whenever you like; otherwise it **installs itself at night, one week after its release** (never on Sundays, the apps' day): time enough for a bad version to be fixed before it reaches you. The delay can be set (Maintenance section, `ARRMADA_MAJ_AUTO`: one week, one month, or never) and paused in one click (**⏸️ Pause**: one week, one month, three months). Switching it off for good is possible but not recommended: a ship that no longer updates keeps its bugs and security holes, like a hull nobody careens any more. A version that failed is not retried on its own: the next one is. Everything is driven from the **⛵ ArrMada** panel of the **🩺 Ship's health** card (Settings page): at the top, the installed version and its name, a pill (✅ up to date, ⬆️ new version, ⏳ running) and **🔎 Check**, which asks GitHub again without waiting for the night. When a version comes out, a blue « ✨ New » box presents it (name, date, first novelties) with the big **⬆️ Update now** button; during the install, a progress bar; if something went wrong, a red box says so. Just below, the **🔄 Automatic update** line tells when it will install itself, with **⏸️ Pause** and ⚙️ to set the delay. At the very bottom, **📜 Other versions** unrolls the list of published versions, each with its christening name, its date and the start of its notes: pick one, then **⬆️ Install …** to turn back time (the version from before the last update even has its own **↩️ Back to …** button; or `arrmada-navire installer 1.9.0`, as root; `arrmada-navire versions` for the list). Same safety net as an update: backup first, and automatic return if anything goes wrong. The past didn't have all of today's buttons, but **⬆️ Update** always brings you back to the present (or `arrmada-navire mettre-a-jour`, as root). The rest happens on its own, in 10 to 30 minutes:
 
 1. **checked download**: the version's archive and its SHA-256 fingerprint come from GitHub; if the fingerprint does not match (file damaged or tampered with on the way), nothing is installed;
 2. **copy of the current version** (the `/opt/ArrMada` folder and the settings in `/etc/arrmada`), to be able to go back without downloading anything;
@@ -1046,7 +1046,7 @@ These addresses contain tokens: they are never shown again and stay in a file re
 
 #### The health check: the ship's doctor's round
 
-The status bar and Uptime Kuma tell **whether** a service is running; the **health check** tells **what is wrong and what to do**. It runs every morning around 7 am, at start-up, and on demand (**Run the check-up again** button of the 🩺 Ship's health card, or `arrmada-doctor-doctor` as root). It changes nothing: it looks. Every point to review carries a stable **code** (`APP-ARRET`, `VPN-COUPE`, `DNS-KO`, `PLACE-HAUTE`…), handy to look for help or to note a failure. When the failure has a safe remedy, a **🔧 Repair** button appears on its line: restart the stopped app, reconnect the VPN or switch servers, restart a background task, set the clock right, run a backup, prepare a clean-up preview (nothing is deleted without your consent). The ship only performs actions known in advance, from a closed list; the page only sends the code, and the ship's doctor reads the remedy back from its own check-up, then runs the check-up again to show the result. No button? Then the decision is yours (tracker blocking, disk wearing out, alerts to set up): follow the advice on the line. From the command line: `arrmada-doctor-doctor reparer CODE` (root).
+The status bar and Uptime Kuma tell **whether** a service is running; the **health check** tells **what is wrong and what to do**. It runs every morning around 7 am, at start-up, and on demand (**Run the health check again** button of the 🩺 Ship's health card, or `arrmada-doctor-doctor` as root). It changes nothing: it looks. Every point to review carries a stable **code** (`APP-ARRET`, `VPN-COUPE`, `DNS-KO`, `PLACE-HAUTE`…), handy to look for help or to note a failure. When the failure has a safe remedy, a **🔧 Repair** button appears on its line: restart the stopped app, reconnect the VPN or switch servers, restart a background task, set the clock right, run a backup, prepare a clean-up preview (nothing is deleted without your consent). The ship only performs actions known in advance, from a closed list; the page only sends the code, and the ship's doctor reads the remedy back from its own health check, then runs the health check again to show the result. No button? Then the decision is yours (tracker blocking, disk wearing out, alerts to set up): follow the advice on the line. From the command line: `arrmada-doctor-doctor reparer CODE` (root).
 
 > 🎸 *Doctor Doctor*, the UFO song the PA plays before every Iron Maiden concert: when it rings out, the crew knows the show is starting. Here, it is the ship's doctor walking the gangways.
 
@@ -1086,7 +1086,7 @@ Table: Damage: services, network and access (administrator)
 | The `.home` addresses do not work on one device | It does not use the server as DNS: normal, it switches to fallback mode (crew manual, 1). |
 | « Le VPN hisse les voiles » (the VPN is setting sail) or « Bad Gateway » on qBittorrent, Prowlarr or Bindery; status bar « VPN (Gluetun), qBittorrent… en panne » | The VPN restarted without its passengers, or they stopped. The `vpn-voisins` safeguard restarts them within a minute, then restarts the searches. Otherwise, as `user`: `podman start gluetun`, then `podman restart qbittorrent prowlarr flaresolverr bindery`. |
 | Seerr requests « processing » but qBittorrent empty | The searches failed during a VPN outage. Restart them, as `user`: `/srv/containers/scripts/vpn-voisins.sh recherche` (or Radarr/Sonarr → *Wanted → Search All*). |
-| « No forwarded port » in the check-up | Repaired on its own within 30 min (`vpn-debit`, 4.12). Otherwise: `vpn-debit.sh changer`. |
+| « No forwarded port » in the health check | Repaired on its own within 30 min (`vpn-debit`, 4.12). Otherwise: `vpn-debit.sh changer`. |
 | Very slow downloads | Saturated VPN server: `vpn-debit` switches on its own (4.12; log: `journalctl _SYSTEMD_USER_UNIT=vpn-debit.service`). Otherwise, try other regions. |
 | qBittorrent: torrents « queued » while nothing moves | Limit changed by hand in qBittorrent, so no longer adjusted (4.6): *Options → BitTorrent → Torrent Queueing*. |
 | Downloads blocked, « VPN coupé » (VPN down) | VPN credentials or country: Settings page, VPN section. Detail: `podman logs gluetun`. |
@@ -1147,7 +1147,7 @@ For the rest, the ship's security comes down to a few simple rules:
 - **Downloads only go out through the VPN.** If it drops, they stop.
 - **Do not share the script as is** if it contains your credentials in plain text. Those entered on the Settings page are stored apart, readable by root only.
 - **Disks and NAS protected**: a USB disk without an `ArrMada` folder is never touched, the NAS collection never changed.
-- **Only « Livres » and « Bibliothèque » are shared** on the network, with a password.
+- **Only « Livres », « Bibliothèque » and « Musique » are shared** on the network, with a password (« Musique »: `famille` account, read-only).
 
 #### Never expose it to the Internet
 
@@ -1245,7 +1245,7 @@ Table: Scheduled tasks installed by the script
 | `arrmada-bilan` (root) | every day, 7 am, and at start-up | Health check for the Ship's health card (5.5) |
 | `debit-auto-mesure` | Monday, 3:40 am | Measures the line's speed |
 | `prowlarr-entretien` | Monday, 5:30 am | List of search sites (4.13) |
-| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-nas-sonde`, `arrmada-bilan`, `arrmada-navire` (root), `stack-maj-demande` | on demand | Settings page buttons: apply, shut down, eject, run the check-up again, install an update, update ArrMada or go back |
+| `arrmada-reglages`, `arrmada-alimentation`, `arrmada-stockage-demande`, `arrmada-nas-sonde`, `arrmada-bilan`, `arrmada-navire` (root), `stack-maj-demande` | on demand | Settings page buttons: apply, shut down, eject, run the health check again, install an update, update ArrMada or go back |
 | `tv-freebox` (root) | all the time | Live TV, with a Freebox |
 | `tv-internet` (root) | every morning, 5:20 | Live TV over the Internet: channel list, tests, guide |
 
@@ -1264,7 +1264,7 @@ Table: Commands and files installed by the script
 | `/var/log/arrmada-reglages.log` | Settings page log (root only) |
 | `/var/log/arrmada-shellcheck.log` | Code review at each run (shellcheck): the script and every script it generates; empty when all is well |
 | `/srv/containers/homer/` | Home page files, icons, and a copy of the manuals (`doc/`) |
-| `/etc/samba/smb.conf` | « Livres » network folder (rewritten at each run of the script) |
+| `/etc/samba/smb.conf` | « Livres », « Bibliothèque » and « Musique » network folders (rewritten at each run of the script) |
 | `/etc/update-motd.d/20-arrmada`, `/etc/issue` | Terminal welcome message and login screen |
 
 ## B. End-to-end tests
@@ -1312,6 +1312,7 @@ This manual's technical terms, in everyday words.
 - **Degraded mode**: an app keeping its version, the new one waiting for your go-ahead (5.2).
 - **DHCP**: the router's service that gives each device an IP address (and a DNS). A **static lease** (reservation) always gives the server the same one.
 - **DNS**: the network's directory, which translates a name (`jellyfin.jollyrogerNN.home`) into an IP address. The server's one also refuses ad addresses.
+- **E-reader**: an electronic-ink tablet made for reading books (Kobo, Kindle…).
 - **Fallback address**: a service address that works without DNS, of the form `http://192.168.1.X:81xx`. The home page uses it on its own when a device does not use the server as DNS.
 - **File system**: the way a disk stores its files: **ext4** (Linux, recommended), **exFAT** and **NTFS** (readable on Windows and Mac), **FAT32** (old, 4 GB per file at most).
 - **Firewall**: the gangway's guard, who decides which devices get in, and through which door (see *Port*).
@@ -1328,7 +1329,6 @@ This manual's technical terms, in everyday words.
 **L – P**
 
 - **LAN** (local network): the devices connected to the router, over Wi-Fi or cable. The opposite: the Internet, the open sea.
-- **E-reader**: an electronic-ink tablet made for reading books (Kobo, Kindle…).
 - **Light**: three meanings not to mix up. The **light version** (`LIGHT_MODE`, 4.7) removes apps on PCs with little memory; **light 720p** is the Mini tier's movie quality (4.5); **reduced quality** takes over near a full quota (« ArrMada Économe » profile, 4.5).
 - **`.local`**: the name a machine announces itself under on the home network (**mDNS**, or *Bonjour*; Avahi on the server). `jollyrogerNN.local` is the ship in person (home page, Livres folder, SSH): no setting, but only one name per machine.
 - **MAC address**: the network card's serial number, burnt in at the factory. The firewall uses it to recognise a device whose IP address changes.
@@ -1392,6 +1392,6 @@ Table: ArrMada and HolyArrs in short
 | Strengths | Everything linked from installation; no dependency on a third-party server | Five-minute trial, signed releases, 44 languages, a real community |
 | Maturity | Personal project, a single captain, French-speaking | 2,400 stars, young and very active (nine releases in five days) |
 
-HolyArrs figures: its GitHub repository. **ArrMada's limits**: 13,000 lines of Bash tied to their captain, a whole machine, some thirty containers, and dependency on the original apps.
+HolyArrs figures: its GitHub repository. **ArrMada's limits**: 24,000 lines of Bash tied to their captain, a whole machine, some thirty containers, and dependency on the original apps.
 
 **Which to choose?** HolyArrs if you already have a NAS, Plex or Jellyfin and a downloader, or to try in five minutes. ArrMada if you start from scratch with a PC and want the whole digital home ready to use, VPN included, that the family uses without help. And if HolyArrs matures, it could one day replace the \*Arr on board.

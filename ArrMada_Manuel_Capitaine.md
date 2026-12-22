@@ -287,7 +287,7 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-Ensuite, le bouton **Mettre à jour** de la page Réglages fait mieux : sauvegarde d'abord, retour arrière en cas d'échec (5.2). Installation à la main : décompresser `ArrMada.tar.gz` de la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest) et lancer `bash Projet_ArrMada_deploy-stack.sh` en root depuis ce dossier, qui doit rester à demeure (la page Réglages relance le script de là).
+Ensuite, le bouton **⬆️ Mettre à jour maintenant** de la page Réglages fait mieux : sauvegarde d'abord, retour arrière en cas d'échec (5.2). Installation à la main : décompresser `ArrMada.tar.gz` de la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest) et lancer `bash Projet_ArrMada_deploy-stack.sh` en root depuis ce dossier, qui doit rester à demeure (la page Réglages relance le script de là).
 
 #### L'assistant de premier lancement
 
@@ -588,19 +588,19 @@ Tableau : Comptes préparés par le script
 | Profil1 | un adulte | aucune |
 | Profil2 | un adulte | aucune |
 | Profil3 | un ado | « -12 ans » |
-| Profil4 | un enfant | « tous publics » à « 9+ » |
+| Profil4 | un enfant | « tous publics » à « -10 ans » |
 
 **La fenêtre 👥 Équipage (page Réglages, rubrique Famille, bouton « 👥 Gérer l'équipage »).** Elle montre tout le monde : les membres actifs, les profils préparés qui attendent leur matelot, ceux qu'on a désactivés. Un assistant en quatre étapes (qui, quel âge, mot de passe, on vérifie) fait tout d'un coup, sans quitter la page :
 
 - **➕ Nouveau membre**, ou **Activer** un profil préparé : prénom (l'identifiant se propose tout seul, `helene-dupre`), adulte, ado ou enfant, puis un mot de passe. L'assistant en invente un facile à dicter (`Ancre-Mouette-42`) si on n'a pas d'idée. À la fin, il affiche l'identifiant et le mot de passe, avec **Copier** : c'est le moment de les noter, ils ne seront plus montrés.
 - **Un seul identifiant et un seul mot de passe partout** : la page de connexion (Authentik), les films (Jellyfin) et la musique (Navidrome).
 - **🦻 Sous-titres toujours affichés**, une case à l'étape de l'âge : pour un membre sourd ou malentendant, ses films s'ouvrent sous-titrés ; le reste de la famille n'est pas concerné. Avec le *mode sourds et malentendants* (rubrique Sous-titres), un sous-titre est en plus cherché pour chaque film ; s'il est coupé, l'assistant propose de l'activer à la fin (puis **Appliquer**).
-- **L'âge fait le reste** : un ado voit les films jusqu'à « -13 ans », un enfant jusqu'à « -10 ans », et rien de ce qui n'a pas de classification. Côté films, un enfant n'a pas de mot de passe : il clique sur sa carte, comme un grand.
+- **L'âge fait le reste** : un ado voit les films jusqu'à « -12 ans » (PG-13), un enfant jusqu'à « -10 ans », et rien de ce qui n'a pas de classification. Côté films, un enfant n'a pas de mot de passe : il clique sur sa carte, comme un grand.
 - **Modifier** (prénom, identifiant, âge) et **Mot de passe** pour les membres actifs. **Désactiver** bloque le compte sans rien effacer (ses « Reprendre la lecture » l'attendent) ; **Réactiver** le rouvre avec un nouveau mot de passe ; **Supprimer**, seulement après l'avoir désactivé, efface pour de bon les trois comptes.
 
 Les mots de passe ne passent que par un fichier lisible par root seul, effacé dès sa lecture : ils ne restent nulle part, ni dans les journaux.
 
-**À la main, sans la fenêtre (version 1.10 et avant).** Se connecter à Jellyfin avec le compte `admin` (*Connexion manuelle*), puis *Tableau de bord → Utilisateurs →* le compte : Se connecter à Jellyfin avec le compte `admin` (*Connexion manuelle*), puis *Tableau de bord → Utilisateurs →* le compte :
+**À la main, sans la fenêtre (version 1.10 et avant).** Se connecter à Jellyfin avec le compte `admin` (*Connexion manuelle*), puis *Tableau de bord → Utilisateurs →* le compte :
 
 1. **Le renommer** (onglet *Profil*) : « Hélène », c'est plus chaleureux que « Profil1 ».
 2. **Un mot de passe pour les adultes** (onglet *Mot de passe*) : un code à 4 chiffres suffit. Sans lui, n'importe qui peut cliquer sur la carte d'un adulte.
@@ -887,7 +887,7 @@ Tableau : La commande arrmada-maj (root ou user)
 
 #### Changer de navire sans quitter le port : la mise à jour d'ArrMada
 
-ArrMada lui-même évolue aussi : nouvelles applis, corrections, manuels revus. Chaque nuit, le serveur demande à GitHub quelle est la **dernière version publiée** (jamais une pré-version d'essai). Une version neuve est d'abord signalée : point orange au bilan et sur la carte de l'accueil, puce « ⬆️ ArrMada … disponible » dans Le Pont pour le capitaine. Vous pouvez l'installer quand vous voulez ; sinon, elle **s'installe toute seule la nuit, une semaine après sa sortie** (jamais le dimanche, jour des applis) : le temps qu'une version ratée soit corrigée avant d'arriver chez vous. Ce délai se règle (rubrique Entretien, `ARRMADA_MAJ_AUTO` : une semaine, un mois, ou jamais) et se met en pause d'un clic (**⏸️ Suspendre** : une semaine, un mois, trois mois). Couper pour de bon est possible mais déconseillé : un navire qui ne se met plus à jour garde ses défauts et ses failles, comme un bateau qu'on ne carène plus. Une version qui a échoué n'est pas réessayée toute seule : on attend la suivante. Tout se pilote depuis la fiche **⛵ ArrMada** de la carte **🩺 Santé du navire** (page Réglages) : en tête, la version en place et son nom, une pastille (✅ à jour, ⬆️ nouvelle version, ⏳ en cours) et **🔎 Vérifier**, qui repose la question à GitHub sans attendre la nuit. Quand une version sort, un encadré bleu « ✨ Nouveau » la présente (nom, date, premières nouveautés) avec le gros bouton **⬆️ Mettre à jour maintenant** ; pendant l'installation, une barre de progression ; si ça a coincé, un encadré rouge le dit. Juste dessous, la ligne **🔄 Mise à jour automatique** annonce la date à laquelle elle s'installera d'elle-même, avec **⏸️ Suspendre** et ⚙️ pour régler le délai. Tout en bas, **📜 Autres versions** déroule la liste des versions publiées, chacune avec son nom de baptême, sa date et le début de ses notes : choisir puis **⬆️ Installer la …** pour remonter le temps (la version d'avant la dernière mise à jour a même son bouton direct **↩️ Revenir à la …**) (ou `arrmada-navire installer 1.9.0`, en root ; `arrmada-navire versions` pour la liste). Même filet de sécurité qu'une mise à jour : sauvegarde d'abord, et retour tout seul si ça coince. Le passé n'avait pas tous les boutons d'aujourd'hui, mais **⬆️ Mettre à jour** y ramène toujours au présent (ou `arrmada-navire mettre-a-jour`, en root). La suite se fait seule, en 10 à 30 minutes :
+ArrMada lui-même évolue aussi : nouvelles applis, corrections, manuels revus. Chaque nuit, le serveur demande à GitHub quelle est la **dernière version publiée** (jamais une pré-version d'essai). Une version neuve est d'abord signalée : point orange au bilan et sur la carte de l'accueil, puce « ⬆️ ArrMada … disponible » dans Le Pont pour le capitaine. Vous pouvez l'installer quand vous voulez ; sinon, elle **s'installe toute seule la nuit, une semaine après sa sortie** (jamais le dimanche, jour des applis) : le temps qu'une version ratée soit corrigée avant d'arriver chez vous. Ce délai se règle (rubrique Entretien, `ARRMADA_MAJ_AUTO` : une semaine, un mois, ou jamais) et se met en pause d'un clic (**⏸️ Suspendre** : une semaine, un mois, trois mois). Couper pour de bon est possible mais déconseillé : un navire qui ne se met plus à jour garde ses défauts et ses failles, comme un bateau qu'on ne carène plus. Une version qui a échoué n'est pas réessayée toute seule : on attend la suivante. Tout se pilote depuis la fiche **⛵ ArrMada** de la carte **🩺 Santé du navire** (page Réglages) : en tête, la version en place et son nom, une pastille (✅ à jour, ⬆️ nouvelle version, ⏳ en cours) et **🔎 Vérifier**, qui repose la question à GitHub sans attendre la nuit. Quand une version sort, un encadré bleu « ✨ Nouveau » la présente (nom, date, premières nouveautés) avec le gros bouton **⬆️ Mettre à jour maintenant** ; pendant l'installation, une barre de progression ; si ça a coincé, un encadré rouge le dit. Juste dessous, la ligne **🔄 Mise à jour automatique** annonce la date à laquelle elle s'installera d'elle-même, avec **⏸️ Suspendre** et ⚙️ pour régler le délai. Tout en bas, **📜 Autres versions** déroule la liste des versions publiées, chacune avec son nom de baptême, sa date et le début de ses notes : choisir puis **⬆️ Installer la …** pour remonter le temps (la version d'avant la dernière mise à jour a même son bouton direct **↩️ Revenir à la …** ; ou `arrmada-navire installer 1.9.0`, en root ; `arrmada-navire versions` pour la liste). Même filet de sécurité qu'une mise à jour : sauvegarde d'abord, et retour tout seul si ça coince. Le passé n'avait pas tous les boutons d'aujourd'hui, mais **⬆️ Mettre à jour** y ramène toujours au présent (ou `arrmada-navire mettre-a-jour`, en root). La suite se fait seule, en 10 à 30 minutes :
 
 1. **téléchargement vérifié** : l'archive de la version et son empreinte SHA-256 viennent de GitHub ; si l'empreinte ne correspond pas (fichier abîmé ou trafiqué en route), rien n'est installé ;
 2. **copie de la version en place** (dossier `/opt/ArrMada` et réglages de `/etc/arrmada`), pour pouvoir revenir en arrière sans rien télécharger ;
@@ -1143,7 +1143,7 @@ Pour le reste, la sécurité du navire tient en quelques règles simples :
 - **Les téléchargements ne sortent que par le VPN.** S'il tombe, ils s'arrêtent.
 - **Ne partagez pas le script tel quel** s'il contient vos identifiants en clair. Ceux saisis sur la page Réglages sont rangés à part, lisibles par root seul.
 - **Disques et NAS protégés** : un disque USB sans dossier `ArrMada` n'est jamais touché, la collection du NAS jamais modifiée.
-- **Seuls « Livres » et « Bibliothèque » sont partagés** sur le réseau, avec mot de passe.
+- **Seuls « Livres », « Bibliothèque » et « Musique » sont partagés** sur le réseau, avec mot de passe (« Musique » : compte `famille`, en lecture seule).
 
 #### Ne jamais l'exposer sur Internet
 
@@ -1260,7 +1260,7 @@ Tableau : Commandes et fichiers installés par le script
 | `/var/log/arrmada-reglages.log` | Journal de la page Réglages (root seul) |
 | `/var/log/arrmada-shellcheck.log` | Relecture du code à chaque lancement (shellcheck) : le script et tous les scripts qu'il génère ; vide quand tout va bien |
 | `/srv/containers/homer/` | Pages de l'accueil, icônes, et copie des deux manuels (`doc/`) |
-| `/etc/samba/smb.conf` | Dossier réseau « Livres » (réécrit à chaque passage du script) |
+| `/etc/samba/smb.conf` | Dossiers réseau « Livres », « Bibliothèque » et « Musique » (réécrit à chaque passage du script) |
 | `/etc/update-motd.d/20-arrmada`, `/etc/issue` | Message d'accueil du terminal et écran de connexion |
 
 ## B. Tests de bout en bout
@@ -1388,6 +1388,6 @@ Tableau : ArrMada et HolyArrs en bref
 | Points forts | Tout est relié dès l'installation ; aucune dépendance à un serveur tiers | Essai en cinq minutes, versions signées, 44 langues, une vraie communauté |
 | Maturité | Projet personnel, un seul capitaine, en français | 2 400 étoiles, jeune et très actif (neuf versions en cinq jours) |
 
-Chiffres de HolyArrs : son dépôt GitHub. **Les limites d'ArrMada** : 13 000 lignes de Bash liées à leur capitaine, une machine entière, une trentaine de conteneurs, et la dépendance aux applis d'origine.
+Chiffres de HolyArrs : son dépôt GitHub. **Les limites d'ArrMada** : 24 000 lignes de Bash liées à leur capitaine, une machine entière, une trentaine de conteneurs, et la dépendance aux applis d'origine.
 
 **Lequel choisir ?** HolyArrs si vous avez déjà un NAS, Plex ou Jellyfin et un téléchargeur, ou pour essayer en cinq minutes. ArrMada si vous partez de zéro avec un PC et voulez toute la maison numérique prête à l'emploi, VPN compris, que la famille utilise sans aide. Et si HolyArrs mûrit, il pourrait un jour remplacer les \*Arr à bord.
