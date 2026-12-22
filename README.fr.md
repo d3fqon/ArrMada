@@ -6,6 +6,7 @@
 
 <p align="center">
   <b>Un script tout-en-un pour le serveur multimédia de toute la famille, et bien plus encore.</b><br>
+  <sub>Auto-hébergé · Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Authentik SSO · Pi-hole</sub><br>
   Sur un simple PC, même ancien.<br>
   Films, séries, musique, livres, TV en direct et YouTube sans pub, avec un seul compte.<br>
   <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i>
