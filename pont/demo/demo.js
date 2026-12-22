@@ -83,9 +83,17 @@ const PISTES = {
   "Peer Gynt": [["Au matin", 236], ["La Mort d'Åse", 286], ["Danse d'Anitra", 214], ["Dans l'antre du roi de la montagne", 152], ["Chanson de Solveig", 330]],
   "Les Quatre Saisons": [["Le Printemps", 610], ["L'Été", 652], ["L'Automne", 668], ["L'Hiver", 548]],
   "Boléro": [["Boléro", 948]] };
+const LIS = { possible: true, expediteur: "capitaine@gmail.com", adresse: "", dernier: {} };
 window.PONT_DEMO_API = async (chemin, corps) => {
   await sleep(110);
   const [p, qs] = chemin.split("?"); const q = new URLSearchParams(qs || "");
+  if (p === "/api/liseuse") {   // démo : l'adresse reste dans la page, rien ne part
+    const q = Math.floor(Date.now() / 1000);
+    if (corps === undefined) return LIS;
+    if (corps.action === "adresse") { LIS.adresse = corps.adresse ? corps.adresse.replace(/^(.{2}).*@/, "$1•••@") : ""; LIS.dernier = { etat: corps.adresse ? "adresse" : "efface", quand: q }; }
+    if (corps.action === "envoi") { const l = LIVRES[+corps.id - 1]; LIS.dernier = { etat: "envoye", quand: q, livre: +corps.id, titre: l ? l[0] : "" }; }
+    return { ok: true, quand: q };
+  }
   if (corps !== undefined) {
     if (p === "/api/request") { const x = D.decouvrir.find(d => d.id === corps.id); if (x) x.statut = "demande"; return { ok: true }; }
     const x = DL.find(d => d.id === corps.id);

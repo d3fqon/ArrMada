@@ -487,3 +487,10 @@ body.en-lecture .lecteur-musique { display: none; }
 .livre-corps { display: grid; gap: 14px; }
 .livre-corps .formats { display: flex; flex-wrap: wrap; gap: 10px; }
 .livre-corps .note-livre { margin: 0; font-size: 13px; color: var(--sourdine); }
+.livre-corps .liseuse { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--trait); }
+.livre-corps .liseuse:empty { display: none; }
+.liseuse-form { display: grid; gap: 10px; }
+.liseuse-form label { display: grid; gap: 6px; font-weight: 600; }
+.liseuse-form input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--trait);
+  background: var(--ecume); color: var(--encre); }   /* 16 px : sous cette taille, iPhone zoome au toucher */
+.liseuse-form input:focus { outline: none; border-color: var(--action-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 45%, transparent); }

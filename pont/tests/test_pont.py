@@ -725,3 +725,47 @@ class TestMarqueEtMeteo(Base):
                 APP.CFG._d.pop("ville", None)
                 APP.CFG["services"].pop("metube", None)
                 os.remove(meteo)
+
+
+class TestLiseuse(Base):
+    """Envoi sur la liseuse : le Pont ne fait que déposer une demande validée ; l'état revient de l'hôte, masqué."""
+    def setUp(self):
+        super().setUp()
+        self.envois = tempfile.mkdtemp()
+        APP.ENVOIS = self.envois
+        with open(os.path.join(os.path.dirname(os.environ["PONT_CONFIG"]), "liseuses.json"), "w") as f:
+            json.dump({"possible": True, "expediteur": "cap@gmail.com", "membres": {
+                "alice": {"adresse": "al•••@kindle.com", "service": "kindle", "dernier": {"etat": "envoye", "quand": 5, "livre": 1}}}}, f)
+
+    def demandes(self):
+        out = []
+        for n in sorted(os.listdir(self.envois)):
+            with open(os.path.join(self.envois, n)) as f:
+                out.append((n.endswith(".req"), json.load(f)))
+        return out
+
+    def test_etat_par_membre(self):
+        c, r, _ = requete(self.base, "/api/liseuse", identite=ALICE)
+        self.assertEqual((c, r["possible"], r["adresse"], r["expediteur"], r["dernier"]["etat"]), (200, True, "al•••@kindle.com", "cap@gmail.com", "envoye"))
+        self.assertEqual(requete(self.base, "/api/liseuse", identite=("bob", False))[1]["adresse"], "")   # rien de l'adresse d'alice
+        self.assertEqual(requete(self.base, "/api/liseuse")[0], 401)                                       # anonyme
+
+    def test_demandes_deposees(self):
+        X = {"X-Pont": "1"}
+        self.assertEqual(requete(self.base, "/api/liseuse", "POST", {"action": "envoi", "id": "12"}, ALICE, X)[0], 200)
+        self.assertEqual(requete(self.base, "/api/liseuse", "POST", {"action": "adresse", "adresse": " Moi@Kindle.com "}, ALICE, X)[0], 200)
+        d = sorted([x[1] for x in self.demandes()], key=lambda x: x["action"])
+        self.assertTrue(all(x[0] for x in self.demandes()))
+        self.assertEqual(d, [{"action": "adresse", "nom": "alice", "adresse": "moi@kindle.com"}, {"action": "envoi", "nom": "alice", "livre": 12}])
+
+    def test_refus(self):
+        X = {"X-Pont": "1"}
+        for corps in ({"action": "adresse", "adresse": "moi@gmail.com"}, {"action": "envoi", "id": "../1"}, {"action": "envoi", "id": "1" * 10},
+                      {"action": "tout"}):
+            self.assertEqual(requete(self.base, "/api/liseuse", "POST", corps, ALICE, X)[0], 400, corps)
+        self.assertEqual(requete(self.base, "/api/liseuse", "POST", {"action": "envoi", "id": "1"}, ALICE)[0], 403)        # sans X-Pont
+        self.assertEqual(requete(self.base, "/api/liseuse", "POST", {"action": "envoi", "id": "1"}, None, X)[0], 401)      # anonyme
+        self.assertEqual(self.demandes(), [])
+        for i in range(30):
+            open(os.path.join(self.envois, f"{i}.req"), "w").write("{}")
+        self.assertEqual(requete(self.base, "/api/liseuse", "POST", {"action": "envoi", "id": "1"}, ALICE, X)[0], 409)      # hôte en retard

@@ -160,7 +160,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  {"groupe": "Alertes", "icone": "🔔", "resume": "prévenir les téléphones en cas de souci, mot de passe oublié", "options": [
   {"cle": "ALERTES_NTFY", "type": "texte", "label": "Alertes sur les téléphones (sujet ntfy)", "motif": "^(?:(?:https?://[A-Za-z0-9.:-]+/)?[A-Za-z0-9_-]{1,64}/?)?$", "exemple": "arrmada-k7f2q9xw", "aide": "Installer l'appli ntfy (Android, iPhone) et s'abonner à ce sujet. Choisir un nom difficile à deviner : c'est la seule clé. Vide = pas d'alerte."},
   {"cle": "ALERTES_AUTRES", "lie": "ALERTES_NTFY", "type": "secret", "label": "Autres canaux : e-mail, Telegram, Discord…", "motif": "^(?:[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}(?:\\s+[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}){0,4})?$", "exemple": "tgram://JETON_DU_BOT/ID_DU_CHAT", "aide": "Adresses Apprise séparées par des espaces, ex. mailto://moi:mot-de-passe-appli@gmail.com ou discord://ID/JETON (liste : github.com/caronc/apprise/wiki). Mêmes alertes que ntfy. Jamais réaffiché ; « remettre par défaut » pour tout retirer.", "expert": true},
-  {"cle": "CAPITAINE_EMAIL", "type": "texte", "label": "E-mail du capitaine (mot de passe oublié)", "motif": "^(?:[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,24})?$", "exemple": "capitaine@gmail.com", "aide": "Le lien « Mot de passe oublié ? » de la page de connexion envoie un lien à usage unique (15 min, depuis la maison) aux téléphones abonnés aux alertes et à cette adresse. Pas de serveur de messagerie à gérer : le navire écrit par la boîte elle-même (Gmail, Yahoo, iCloud, AOL, Orange, Free, SFR, La Poste, GMX, WEB.DE, Libero : reconnus tout seuls). Outlook/Hotmail et Proton ne le permettent pas : prendre une adresse Gmail. Vide = téléphones seulement."},
+  {"cle": "CAPITAINE_EMAIL", "type": "texte", "label": "E-mail du capitaine (facultatif)", "motif": "^(?:[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,24})?$", "exemple": "capitaine@gmail.com", "aide": "Pour recevoir le lien « Mot de passe oublié ? » et envoyer des livres sur les liseuses. Le navire écrit par cette boîte : la plupart des fournisseurs marchent (Gmail, Yahoo, Orange, Free…), sauf Outlook et Proton.", "si_vide": "⚠️ Sans e-mail : « Mot de passe oublié ? » par les téléphones seulement, et pas d'envoi des livres sur les liseuses (Kindle, PocketBook) depuis Le Pont."},
   {"cle": "SMTP_SERVEUR", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Serveur d'envoi des e-mails (SMTP)", "motif": "^(?:[A-Za-z0-9.-]{1,190}(?::[0-9]{2,5})?)?$", "exemple": "smtp.exemple.fr:465", "aide": "Vide = trouvé d'après l'adresse (grands fournisseurs). À donner seulement pour un autre fournisseur : son serveur SMTP, port 465 = SSL, sinon STARTTLS.", "expert": true},
   {"cle": "SMTP_COMPTE", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Compte du serveur d'envoi", "motif": "^[^\\s\"'`$\\\\]{0,128}$", "exemple": "capitaine@exemple.fr", "aide": "Vide = l'adresse du capitaine (le cas général). Les e-mails partent de ce compte, vers le capitaine.", "expert": true},
   {"cle": "SMTP_MOT_DE_PASSE", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "secret", "label": "Mot de passe de la boîte, pour l'envoi", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "aide": "Gmail, Yahoo, AOL, iCloud : un « mot de passe d'application », pas le mot de passe habituel (Gmail : myaccount.google.com/apppasswords, double authentification activée ; Yahoo, AOL : Sécurité du compte ; iCloud : account.apple.com, mots de passe pour app). Orange, Free, SFR, La Poste, Libero : le mot de passe habituel ; GMX, WEB.DE : le mot de passe habituel, une fois l'accès POP3/IMAP autorisé dans leurs réglages. Un e-mail d'essai part à chaque changement. Jamais réaffiché."}
@@ -406,7 +406,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "WHISPER": {"label": "Subtitles written by the server (Whisper)", "aide": "As a last resort, when no website has a subtitle: the server writes it itself by listening to the movie, in the language of its dialogue. Slow (about as long as the movie), throttled so playback is not disturbed.", "choix": {"auto": "Automatic: if the machine can handle it (AVX2, 4 cores, 12 GB)", "true": "Always (very slow on a small machine)", "false": "Never"}},
   "WHISPER_MODELE": {"label": "Whisper model", "choix": {"auto": "Automatic: depending on the machine", "base": "base: fast, rough", "small": "small: good balance", "medium": "medium: accurate, 3 times slower"}},
   "ALERTES_NTFY": {"label": "Alerts on phones (ntfy topic)", "aide": "Install the ntfy app (Android, iPhone) and subscribe to this topic. Pick a name that is hard to guess: it is the only key. Empty = no alerts."},
-  "CAPITAINE_EMAIL": {"label": "Captain's e-mail (forgotten password)", "aide": "The login page's « Forgot password? » link sends a one-time link (15 min, from home) to the phones subscribed to the alerts and to this address. No mail server to run: the ship writes through the mailbox itself (Gmail, Yahoo, iCloud, AOL, Orange, Free, SFR, La Poste, GMX, WEB.DE, Libero: recognised on their own). Outlook/Hotmail and Proton do not allow it: use a Gmail address. Empty = phones only."},
+  "CAPITAINE_EMAIL": {"label": "Captain's e-mail (optional)", "aide": "To receive the « Forgot password? » link and send books to e-readers. The ship writes through this mailbox: most providers work (Gmail, Yahoo, iCloud, GMX…), except Outlook and Proton.", "si_vide": "⚠️ Without an e-mail: « Forgot password? » through the phones only, and no sending books to e-readers (Kindle, PocketBook) from The Deck."},
   "SMTP_SERVEUR": {"label": "Outgoing mail server (SMTP)", "aide": "Empty = found from the address (major providers). Only for another provider: its SMTP server, port 465 = SSL, otherwise STARTTLS."},
   "SMTP_COMPTE": {"label": "Outgoing mail server account", "aide": "Empty = the captain's address (the usual case). E-mails are sent from this account to the captain."},
   "SMTP_MOT_DE_PASSE": {"label": "Mailbox password, for sending", "aide": "Gmail, Yahoo, AOL, iCloud: an « app password », not the usual one (Gmail: myaccount.google.com/apppasswords, two-step verification on; Yahoo, AOL: account security; iCloud: account.apple.com, app-specific passwords). Orange, Free, SFR, La Poste, Libero: the usual password; GMX, WEB.DE: the usual password, once POP3/IMAP access is allowed in their settings. A test e-mail is sent after each change. Never shown again."},
@@ -2828,6 +2828,7 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .opt .lab{font-weight:600;display:block;margin-bottom:6px}
 .opt .aide{color:var(--mut);font-size:13px;margin-top:5px}
 .opt .aide.pour{margin-top:4px}
+.opt .aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:8px}
 .opt .err{color:var(--ko);font-size:13px;margin-top:4px}
 .ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ligne .lab{margin:0;flex:1}
@@ -3117,7 +3118,7 @@ function traduireSchema() {
   S.opts = {};
   S.schema.forEach(g => g.options.forEach(o0 => {
     const o = Object.assign({}, o0), to = tr[o.cle] || {};
-    for (const f of ["label", "aide", "unite"]) if (to[f] && o[f]) o[f] = to[f];
+    for (const f of ["label", "aide", "unite", "si_vide"]) if (to[f] && o[f]) o[f] = to[f];
     if (o.choix && to.choix) o.choix = o.choix.map(([v, l]) => [v, to.choix[v] || l]);
     S.opts[o.cle] = o;
   }));
@@ -3223,7 +3224,8 @@ function champ(k) {
     const ph = o.type === "secret" && deja ? t("déjà renseigné (laisser vide pour le garder)") : (o.exemple ? t("ex. ") + o.exemple : "");
     h = `<label class="lab" for="f-${k}">${k === "FAMILLE_MEMBRES" ? t("Les comptes à préparer") : k === "SOURDS_PROFILS_JELLYFIN" ? t("Qui voit les sous-titres") : lab}</label><input type="${ty}" id="f-${k}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false">`;
   }
-  return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}<div class="err" id="e-${k}"></div></div>`;
+  const vide = o.si_vide ? `<div class="aide avert" id="v-${k}"${String(v).trim() ? " hidden" : ""}>${esc(o.si_vide)}</div>` : "";   // ex. pas d'e-mail du capitaine
+  return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}${vide}<div class="err" id="e-${k}"></div></div>`;
 }
 
 // Étape « Le cap » : le pavillon suit les choix. Œuvres libres seules = drapeau de la langue choisie (dessiné : les
@@ -3315,7 +3317,8 @@ function rafraichir() {
   const e = ETAPES[pos];
   const av = document.getElementById("avert-vpn"); if (av) av.hidden = vals.TELECHARGEMENTS !== "true";
   const pav = document.getElementById("pav-cap"); if (pav) pav.innerHTML = pavillonCap();
-  (e.cles || []).forEach(k => { const d = document.getElementById("o-" + k); if (d) d.hidden = !visible(k); });
+  (e.cles || []).forEach(k => { const d = document.getElementById("o-" + k); if (d) d.hidden = !visible(k);
+    const w = document.getElementById("v-" + k); if (w) w.hidden = !!String(vals[k] ?? "").trim(); });
   const st = document.getElementById("st-cases");
   if (st) {
     const l = comptesSousTitres();   // un compte retiré de la liste n'est plus choisi
@@ -4285,7 +4288,7 @@ fi
 # 3. ARBORESCENCE & SECRETS
 ###############################################################################
 step "Création de l'arborescence ${BASE_DIR}..."
-mkdir -p "$BASE_DIR"/{pont/app,pont/data,plex,airsonic,whisper,bazarr,portainer,pihole/etc-pihole,pihole/etc-dnsmasq,homer,jellyfin/config,jellyfin/cache,navidrome,cwa,gluetun,qbittorrent/qBittorrent,sonarr,radarr,bindery/config,bindery/books,crossseed,autobrr,lidarr,prowlarr,uptimekuma,seerr,scripts,authentik/postgresql,authentik/redis,authentik/media,authentik/certs,invidious/db,audiomuse/db,appareils/app,appareils/demandes,reglages/demandes}
+mkdir -p "$BASE_DIR"/{pont/app,pont/data,pont/envois,plex,airsonic,whisper,bazarr,portainer,pihole/etc-pihole,pihole/etc-dnsmasq,homer,jellyfin/config,jellyfin/cache,navidrome,cwa,gluetun,qbittorrent/qBittorrent,sonarr,radarr,bindery/config,bindery/books,crossseed,autobrr,lidarr,prowlarr,uptimekuma,seerr,scripts,authentik/postgresql,authentik/redis,authentik/media,authentik/certs,invidious/db,audiomuse/db,appareils/app,appareils/demandes,reglages/demandes}
 # Le Pont (service pont-web) : interface unifiée par-dessus les applis. Ses fichiers (pont/app.py et pont/web/) sont posés
 # à côté du script, comme les manuels : copiés ici, montés en lecture seule dans un conteneur Python sans rien d'autre.
 if [[ "$PONT_ACTIF" == true ]]; then
@@ -5122,6 +5125,7 @@ details.grp>summary .nmod{font-size:12px;font-weight:600;border-radius:6px;paddi
 .opt.modif{background:var(--accbg)}
 .lab{font-weight:600}
 .aide{grid-column:1/-1;color:var(--mut);font-size:13px;margin-top:-2px}
+.aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:2px}
 .src{font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--accbg);color:var(--acc);white-space:nowrap}
 .src.lancement{background:var(--warnbg);color:var(--warn)}
 .src.av{background:var(--line);color:var(--mut)}
@@ -5469,7 +5473,7 @@ function traduireSchema(d) {
     g.nom = tg.groupe || g.groupe;
     for (const o of g.options) {
       const to = (en.options || {})[o.cle] || {};
-      for (const k of ["label", "aide", "unite"]) if (to[k] && o[k]) o[k] = to[k];
+      for (const k of ["label", "aide", "unite", "si_vide"]) if (to[k] && o[k]) o[k] = to[k];
       if (o.choix && to.choix) o.choix = o.choix.map(([v, lib]) => [v, to.choix[v] || lib]);
     }
   }
@@ -5670,6 +5674,7 @@ function rendre(tout = true) {
           row.append(el("div", {class: "nas-test", hidden: true}));
         }
         if (o.aide) row.append(el("div", {class: "aide"}, o.aide));
+        if (o.si_vide) row.append(el("div", {class: "aide avert"}, o.si_vide));   // tant que c'est vide (ex. pas d'e-mail du capitaine)
         if (!o.expert) row.append(el("div", {class: "auto", hidden: true}));
         box.append(row);
       }
@@ -5685,6 +5690,7 @@ function rendre(tout = true) {
     const o = data.schema.flatMap(g => g.options).find(x => x.cle === row.dataset.cle);
     // Réglage avancé en mode Automatique : masqué, sauf s'il a une modification en attente (rien de caché ne part)
     row.hidden = !!o.masque || !visible(o.si) || (o.expert && !expert && !(o.cle in modifs) && !retraits.has(o.cle));
+    const av = row.querySelector(".aide.avert"); if (av) av.hidden = !!String(valeur(o.cle) ?? "").trim();
   }
   for (const box of document.querySelectorAll("details.grp")) {
     const grp = data.schema.find(g => g.groupe === box.dataset.groupe);
@@ -12711,6 +12717,7 @@ __PONT_INVITE__
       - ./pont/app:/app:ro
       - ./pont/data:/data:ro
       - ${MEDIA_ROOT}/livres:/livres:ro   # bibliothèque Calibre : onglet « Livres » (lecture seule)
+      - ./pont/envois:/envois   # seul dossier écrit : demandes d'envoi sur les liseuses (lues par arrmada-liseuse)
     read_only: true
     cpu_shares: 128
     networks: [media_net]
@@ -14107,6 +14114,211 @@ Type=oneshot
 ExecStart=/usr/local/sbin/arrmada-password link web
 EOF
 systemctl daemon-reload; systemctl enable --now arrmada-password.path >/dev/null 2>&1 || warn "Lien « Mot de passe oublié ? » inactif (unité systemd)."
+# Envoi d'un livre sur la liseuse (Kindle, PocketBook) depuis Le Pont : par la boîte du capitaine (Gmail, Yahoo…), comme
+# « Mot de passe oublié ? ». Pas de serveur de messagerie ici. Le Pont dépose une demande dans pont/envois (seul dossier
+# qu'il peut écrire) ; root la lit, vérifie tout (membre, adresse de liseuse, livre de la bibliothèque) et envoie.
+# Adresses complètes : root seul (/etc/arrmada/liseuses.json) ; Le Pont n'en voit qu'une version masquée.
+install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/pont/envois"
+cat > /usr/local/sbin/arrmada-liseuse <<'LISEUSE_EOF'
+#!/usr/bin/env bash
+# arrmada-liseuse : envoie les livres demandés depuis Le Pont sur les liseuses (Kindle, PocketBook) par e-mail.
+#   arrmada-liseuse        traite les demandes en attente (lancé par arrmada-liseuse.path)
+#   arrmada-liseuse maj    refait seulement l'état lu par Le Pont (après un changement de réglages)
+set -uo pipefail
+EMAIL="" SMTP_SERVEUR="" SMTP_COMPTE="" SMTP_MOT_DE_PASSE="" NAVIRE="" LANGUE=fr
+# shellcheck disable=SC1091
+[[ -r /etc/arrmada/oubli.conf ]] && source /etc/arrmada/oubli.conf
+export EMAIL SMTP_SERVEUR SMTP_COMPTE NAVIRE LANGUE
+SMTP_MDP="$SMTP_MOT_DE_PASSE" exec timeout 900 python3 -I - "${1:-}" <<'PY'
+import json, os, re, smtplib, sqlite3, ssl, stat, sys, time, unicodedata
+from contextlib import closing
+from email.message import EmailMessage
+D, PUB, PRIV = "@BASE_DIR@/pont/envois", "@BASE_DIR@/pont/data/liseuses.json", "/etc/arrmada/liseuses.json"
+LIVRES, PROPRIO = "@MEDIA_ROOT@/livres", "@USER@"
+E = os.environ
+RE_NOM = re.compile(r"[A-Za-z0-9][A-Za-z0-9._@+-]{0,63}")
+RE_ADR = re.compile(r"[a-z0-9][a-z0-9._%+-]{0,63}@(kindle\.com|free\.kindle\.com|pbsync\.com)")
+# Formats acceptés par chaque service, du meilleur au moins bon (Amazon refuse MOBI et AZW3 depuis 2022)
+FORMATS = {"kindle": ["EPUB", "PDF", "TXT"], "pbsync": ["EPUB", "FB2", "MOBI", "PDF", "TXT"]}
+TAILLE_MAX = 18_000_000   # pièce jointe ≤ 25 Mo une fois encodée (limite de Gmail et des autres)
+PAR_JOUR = 20
+POSSIBLE = bool(E.get("EMAIL") and E.get("SMTP_SERVEUR") and E.get("SMTP_MDP"))
+EXPEDITEUR = E.get("SMTP_COMPTE") if "@" in E.get("SMTP_COMPTE", "") else E.get("EMAIL", "")
+
+
+def lire(chemin, defaut):
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            v = json.load(f)
+        return v if isinstance(v, type(defaut)) else defaut
+    except (OSError, ValueError):
+        return defaut
+
+
+def ecrire(chemin, v, proprio=None):
+    tmp = chemin + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(v, f, ensure_ascii=False)
+    if proprio:
+        try:
+            import pwd
+            p = pwd.getpwnam(proprio); os.chown(tmp, p.pw_uid, p.pw_gid)
+        except (KeyError, OSError):
+            pass
+    os.replace(tmp, chemin)
+
+
+def masque(a):
+    nom, _, dom = a.partition("@")
+    return (nom[:2] + "•••" if len(nom) > 2 else "•••") + "@" + dom
+
+
+def livre(ident, service):
+    """(chemin, nom de fichier, titre, format) du meilleur format accepté, pris dans la bibliothèque et nulle part ailleurs."""
+    db = os.path.join(LIVRES, "metadata.db")
+    with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=10)) as c:
+        r = c.execute("SELECT path, title FROM books WHERE id = ?", (ident,)).fetchone()
+        if not r:
+            raise LookupError("introuvable")
+        dispo = {f.upper(): n for f, n in c.execute("SELECT format, name FROM data WHERE book = ?", (ident,))}
+    racine = os.path.realpath(LIVRES)
+    for fmt in FORMATS[service]:
+        if fmt in dispo:
+            f = os.path.realpath(os.path.join(racine, r[0], f"{dispo[fmt]}.{fmt.lower()}"))
+            if f.startswith(racine + os.sep) and os.path.isfile(f):
+                return f, f"{dispo[fmt]}.{fmt.lower()}", r[1] or dispo[fmt], fmt
+    raise LookupError("format")
+
+
+def nom_fichier(n):   # sans accents ni signes : certains services coupent les noms en UTF-8
+    n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()
+    n = re.sub(r"[^A-Za-z0-9._ -]+", "", n).strip() or "livre.epub"
+    return n[-120:]
+
+
+def envoyer(adresse, chemin, nom, titre, fmt):
+    hote, _, port = E["SMTP_SERVEUR"].partition(":"); port = int(port or 587)
+    m = EmailMessage(); m["Subject"] = titre[:200]; m["From"] = EXPEDITEUR; m["To"] = adresse
+    m.set_content(f"{titre}\n\n-- \n{E.get('NAVIRE', '')} (ArrMada)")
+    with open(chemin, "rb") as f:
+        donnees = f.read(TAILLE_MAX + 1)
+    if len(donnees) > TAILLE_MAX:
+        raise OverflowError
+    types = {"EPUB": ("application", "epub+zip"), "PDF": ("application", "pdf"), "FB2": ("application", "x-fictionbook+xml"),
+             "MOBI": ("application", "x-mobipocket-ebook"), "TXT": ("text", "plain")}
+    m.add_attachment(donnees, maintype=types[fmt][0], subtype=types[fmt][1], filename=nom_fichier(nom))
+    ctx = ssl.create_default_context()
+    s = smtplib.SMTP_SSL(hote, port, context=ctx, timeout=60) if port == 465 else smtplib.SMTP(hote, port, timeout=60)
+    try:
+        if port != 465:
+            s.starttls(context=ctx)
+        if E.get("SMTP_COMPTE"):
+            s.login(E["SMTP_COMPTE"], E.get("SMTP_MDP", ""))
+        s.send_message(m)
+    finally:
+        try:
+            s.quit()
+        except smtplib.SMTPException:
+            pass
+
+
+def traiter(priv, d):
+    nom, action, maintenant = str(d.get("nom", "")), d.get("action"), int(time.time())
+    if not RE_NOM.fullmatch(nom):
+        return
+    m = priv.setdefault(nom, {})
+    if action == "adresse":
+        a = str(d.get("adresse", "")).strip().lower()
+        if not a:
+            m.pop("adresse", None); m["dernier"] = {"etat": "efface", "quand": maintenant}
+        elif RE_ADR.fullmatch(a):
+            m["adresse"] = a; m["dernier"] = {"etat": "adresse", "quand": maintenant}
+        else:
+            m["dernier"] = {"etat": "adresse-invalide", "quand": maintenant}
+        return
+    if action != "envoi":
+        return
+    ident = d.get("livre")
+    if not isinstance(ident, int) or not 0 < ident < 10**9:
+        return
+    envois = [x for x in m.get("envois", []) if isinstance(x, int) and x > maintenant - 86400]
+    m["envois"] = envois
+    res = {"quand": maintenant, "livre": ident}
+    if not POSSIBLE:
+        res["etat"] = "pas-de-mail"
+    elif not m.get("adresse"):
+        res["etat"] = "pas-d-adresse"
+    elif len(envois) >= PAR_JOUR:
+        res["etat"] = "quota"
+    else:
+        service = "pbsync" if m["adresse"].endswith("@pbsync.com") else "kindle"
+        try:
+            chemin, fichier, titre, fmt = livre(ident, service)
+            res["titre"] = titre[:200]
+            envoyer(m["adresse"], chemin, fichier, titre, fmt)
+            res["etat"], res["format"] = "envoye", fmt
+            envois.append(maintenant)
+        except LookupError as e:
+            res["etat"] = "format" if str(e) == "format" else "introuvable"
+        except OverflowError:
+            res["etat"] = "trop-gros"
+        except (smtplib.SMTPAuthenticationError, smtplib.SMTPServerDisconnected):
+            res["etat"] = "refus"
+        except (OSError, smtplib.SMTPException, sqlite3.Error) as e:
+            res["etat"] = "echec"; print(f"{nom}: {type(e).__name__}: {e}", file=sys.stderr)
+    m["dernier"] = res
+    print(f"{nom}: livre {ident} -> {res['etat']}")
+
+
+priv = lire(PRIV, {})
+if sys.argv[1:] != ["maj"] and os.path.isdir(D):
+    for n in sorted(os.listdir(D))[:100]:
+        if not n.endswith(".req"):
+            continue
+        p = os.path.join(D, n)
+        try:   # jamais suivre un lien posé par le conteneur ; on lit un peu, puis on efface
+            fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as f:
+                ok = stat.S_ISREG(os.fstat(f.fileno()).st_mode)
+                brut = f.read(4096) if ok else b""
+        except OSError:
+            brut = b""
+        try:
+            os.unlink(p)
+        except OSError:
+            pass
+        try:
+            d = json.loads(brut or b"{}")
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            traiter(priv, d)
+ecrire(PRIV, priv)
+ecrire(PUB, {"possible": POSSIBLE, "expediteur": EXPEDITEUR if POSSIBLE else "", "maj": int(time.time()),
+             "membres": {k: {"adresse": masque(v["adresse"]) if v.get("adresse") else "", "service": ("pbsync" if v.get("adresse", "").endswith("@pbsync.com") else "kindle") if v.get("adresse") else "",
+                             "dernier": v.get("dernier", {})} for k, v in priv.items()}}, PROPRIO)
+PY
+LISEUSE_EOF
+sed -i "s|@BASE_DIR@|${BASE_DIR}|g; s|@MEDIA_ROOT@|${MEDIA_ROOT}|g; s|@USER@|${TARGET_USER}|g" /usr/local/sbin/arrmada-liseuse
+chmod 755 /usr/local/sbin/arrmada-liseuse
+cat > /etc/systemd/system/arrmada-liseuse.path <<EOF
+[Unit]
+Description=Livres à envoyer sur les liseuses (demandés depuis Le Pont)
+[Path]
+PathExistsGlob=${BASE_DIR}/pont/envois/*.req
+[Install]
+WantedBy=paths.target
+EOF
+cat > /etc/systemd/system/arrmada-liseuse.service <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : livres envoyés sur les liseuses par e-mail
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-liseuse
+EOF
+systemctl daemon-reload; systemctl enable --now arrmada-liseuse.path >/dev/null 2>&1 || warn "Envoi sur les liseuses inactif (unité systemd)."
+[[ -d "${BASE_DIR}/pont/data" ]] && { /usr/local/sbin/arrmada-liseuse maj >/dev/null 2>&1 || warn "Envoi sur les liseuses : état non écrit pour Le Pont."; }
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/reglages/navire"
 cat > /etc/systemd/system/arrmada-navire.path <<EOF
 [Unit]

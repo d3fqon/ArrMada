@@ -233,6 +233,7 @@ Bom saber:
 
 - Leitor digital (KOReader, Moon+ Reader…): catálogo OPDS `http://calibreweb.jollyrogerNN.home/opds`.
 - Kobo: a sincronização é pedida ao capitão, que a ativa de uma vez por todas (Calibre-Web → Admin → Configuração → Kobo Sync); depois os livros chegam sozinhos ao leitor.
+- **Kindle ou PocketBook**: no Convés, na ficha de um livro, **📧 Enviar para meu leitor**. Na primeira vez, informe o endereço do leitor (…@kindle.com ou …@pbsync.com); a ficha explica onde encontrá-lo e qual endereço aprovar na Amazon (o do capitão). Depois basta um clique: o livro chega em poucos minutos. Só é possível se o capitão tiver configurado o e-mail dele.
 - Pedir um livro: **http://bindery.jollyrogerNN.home** → seguir um autor ou procurar um título; ele chega sozinho no Calibre-Web.
 
 ![Bindery: os autores seguidos («Monitored»). O botão verde «Add Author» segue um novo; os livros dele chegarão sozinhos no Calibre-Web.](ArrMada_Documentation_images/bindery.png "Bindery: os autores seguidos")
