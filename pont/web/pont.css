@@ -291,6 +291,7 @@ section.bloc { margin: 0 0 40px; }
 .bandeau-infos a.info:hover { border-color: var(--encre-2); color: var(--encre); }
 .bandeau-infos .ico-st { width: 20px; height: 20px; flex: none; }
 .bandeau-infos .info.alerte { color: var(--pavillon); border-color: var(--pavillon); font-weight: 700; }
+.bandeau-infos .info.bonne { color: var(--ok); border-color: var(--ok); font-weight: 700; }   /* bonne nouvelle (inscriptions ouvertes) */
 
 /* ───────── vos applis ───────── */
 .applis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
