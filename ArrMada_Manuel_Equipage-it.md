@@ -42,7 +42,7 @@ La parola ha conservato un profumo d'avventura, dall'*Isola del tesoro* alle rad
 
 **Le navi, infine,** si chiamano **Jolly Roger** con un numero: è il nome della bandiera pirata (ogni capitano aveva la sua), e anche quello della nave di Capitan Uncino in *Peter Pan*. Il capitano di ArrMada non ha né uncino né coccodrillo alle calcagna: solo un tic-tac regolare, quello degli aggiornamenti, la domenica alle 4 del mattino. Il numero evita che due navi della rete si contendano lo stesso nome.
 
-> La bandiera è pirata, ma l'equipaggio rispetta le regole. ArrMada non fornisce alcuna opera: configura programmi esistenti. Senza download, la nave imbarca solo opere libere e i vostri file. Con i download, va a prendere ciò che l'equipaggio chiede e le novità che il capitano le ha permesso di seguire: ognuno resta responsabile delle proprie richieste, perché scaricare o condividere un film, della musica o un libro protetti senza il permesso degli autori è illegale, anche con una VPN.
+> La bandiera è pirata, ma l'equipaggio rispetta le regole. ArrMada non fornisce alcuna opera: configura programmi esistenti. Senza download, la nave imbarca solo opere libere e i tuoi file. Con i download, va a prendere ciò che l'equipaggio chiede e le novità che il capitano le ha permesso di seguire: ognuno resta responsabile delle proprie richieste, perché scaricare o condividere un film, un brano musicale o un libro protetti senza il permesso degli autori è illegale, anche con una VPN.
 
 ## L'equipaggio
 

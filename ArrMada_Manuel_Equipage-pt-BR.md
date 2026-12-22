@@ -42,7 +42,7 @@ A palavra guardou um ar de aventura, da *Ilha do Tesouro* às rádios piratas. O
 
 **Os navios, por fim,** se chamam **Jolly Roger** com um número: é o nome da bandeira pirata (cada capitão tinha a sua), e também o do navio do Capitão Gancho em *Peter Pan*. O capitão do ArrMada não tem gancho nem crocodilo no seu encalço: só um tique-taque regular, o das atualizações, aos domingos às 4 da manhã. O número evita que dois navios da rede disputem o mesmo nome.
 
-> A bandeira é pirata, mas a tripulação respeita as regras. O ArrMada não fornece nenhuma obra: ele configura programas que já existem. Sem downloads, o navio só traz a bordo obras livres e os seus próprios arquivos. Com eles, busca o que a tripulação pede e as novidades que o capitão deixou ele acompanhar: cada um é responsável pelos seus pedidos, porque baixar ou compartilhar um filme, música ou um livro protegidos sem a permissão dos autores é ilegal, mesmo com uma VPN.
+> A bandeira é pirata, mas a tripulação respeita as regras. O ArrMada não fornece nenhuma obra: ele configura programas que já existem. Sem downloads, o navio só traz a bordo obras livres e os seus próprios arquivos. Com eles, busca o que a tripulação pede e as novidades que o capitão deixou ele acompanhar: cada um é responsável pelos seus pedidos, porque baixar ou compartilhar um filme, uma música ou um livro protegidos sem a permissão dos autores é ilegal, mesmo com uma VPN.
 
 ## A tripulação
 
@@ -211,7 +211,7 @@ Bom saber:
 
 - Celular: um aplicativo «Subsonic» — Symfonium (Android, o mais completo), Amperfy (iPhone), Substreamer (Android, iPhone). Servidor: `http://navidrome.jollyrogerNN.home`. Usuário e senha: **a mesma palavra**, o nome do seu perfil em minúsculas (`perfil1`, `perfil2`…). Dá para trocar no Navidrome (ícone do perfil → *Pessoal*) se fizer questão.
 - **No computador, com o VLC**: a mesma página (📲 *Instalar neste aparelho*) traz **ArrMada-Radios** (todas as rádios de bordo, sem passar pelo Navidrome) e **ArrMada-Musique** (toda a música da casa, pela pasta de rede **Musique**, conta `famille`, senha `famille`, só leitura). Dois cliques, e o VLC toca.
-- **Cada um com a sua conta**: as suas playlists, os seus favoritos e os seus «ouvidos recentemente» são seus. Chega da playlist «soneca» de um atropelada pelo metal do outro (e vice-versa).
+- **Cada um com a sua conta**: as suas playlists, os seus favoritos e os seus «ouvidos recentemente» são seus. Chega da playlist «soneca» de um, atropelada pelo metal do outro (e vice-versa).
 - **Descobertas**: toda semana, a sua playlist «Découvertes» (descobertas) sugere dois artistas parecidos com o que você ouve e curte (o coração ♥). Quanto mais corações, mais ela acerta.
 - **Biografias e letras**: biografias dos artistas e letras que passam enquanto você ouve.
 
