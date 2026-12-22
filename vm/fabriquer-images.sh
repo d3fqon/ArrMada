@@ -5,7 +5,7 @@
 # Fabrique, à partir de l'image officielle de Debian 13 (« nocloud », noyau complet : pilotes de tous les hyperviseurs) :
 #   ArrMada-VM.qcow2 : TrueNAS SCALE, Unraid, Proxmox VE, virt-manager / KVM
 #   ArrMada-VM.ova   : VMware ESXi, VMware Workstation / Fusion, VirtualBox
-# Au premier démarrage, la VM agrandit son disque, télécharge ArrMada (empreinte vérifiée) et ouvre l'assistant web
+# Au premier démarrage, la VM installe ses outils d'invité, agrandit son disque, télécharge ArrMada (empreinte vérifiée) et ouvre l'assistant web
 # (langue, VPN, famille…) sur http://jollyroger01.local, adresse aussi affichée sur sa console.
 # Builds, from the official Debian 13 image, a qcow2 (TrueNAS, Unraid, Proxmox, KVM) and an OVA (ESXi, Workstation,
 # VirtualBox). On first boot the VM grows its disk, downloads ArrMada (checksum verified) and opens the web wizard.
@@ -53,9 +53,20 @@ head -1 "$T/premier" | grep -q '^#!' || sed -i '1i #!/bin/bash' "$T/premier"
 sed -i 's/ARRMADA_ASSISTANT=non bash/ARRMADA_ASSISTANT=oui bash/' "$T/premier"
 bash -n "$T/premier"
 
-# Avant tout : le système de fichiers prend tout le disque virtuel (agrandi ou non par l'utilisateur à l'import).
-cat > "$T/agrandir" <<'EOF'
+# Avant tout : paquets utiles (selon l'hyperviseur), puis le système de fichiers prend tout le disque virtuel
+# (agrandi ou non à l'import). Installés au premier démarrage : l'image se fabrique sans réseau.
+cat > "$T/preparer" <<'EOF'
 #!/bin/sh
+export DEBIAN_FRONTEND=noninteractive
+p="avahi-daemon libnss-mdns cloud-guest-utils wget ca-certificates"
+case "$(systemd-detect-virt 2>/dev/null)" in
+  kvm|qemu) p="$p qemu-guest-agent" ;;
+  vmware) p="$p open-vm-tools" ;;
+  oracle) p="$p virtualbox-guest-utils" ;;
+esac
+for i in 1 2 3 4 5 6 7 8 9 10; do apt-get update -qq && break; sleep 15; done
+apt-get install -y -qq $p || apt-get install -y -qq avahi-daemon libnss-mdns cloud-guest-utils wget ca-certificates || true
+systemctl start qemu-guest-agent open-vm-tools 2>/dev/null || true   # l'hyperviseur voit l'adresse de la VM tout de suite
 racine=$(findmnt -n -o SOURCE /)
 disque=/dev/$(lsblk -n -o PKNAME "$racine" | head -n1)
 part=$(cat "/sys/class/block/$(basename "$racine")/partition")
@@ -71,7 +82,7 @@ ConditionPathExists=!/var/lib/arrmada-installation.fait
 
 [Service]
 Type=oneshot
-ExecStartPre=/usr/local/sbin/arrmada-agrandir-disque
+ExecStartPre=-/usr/local/sbin/arrmada-preparer
 ExecStart=/usr/bin/systemd-run --unit=arrmada-premier-demarrage --description=ArrMada /bin/sh -c '/usr/local/sbin/arrmada-premier-demarrage && touch /var/lib/arrmada-installation.fait'
 
 [Install]
@@ -86,17 +97,16 @@ qemu-img resize -q "$T/vm.qcow2" "$TAILLE"
 echo "→ Personnalisation / customising (quelques minutes)…"
 LIBGUESTFS_BACKEND=${LIBGUESTFS_BACKEND:-direct} virt-customize -q -a "$T/vm.qcow2" \
   --hostname "$NOM" \
-  --install avahi-daemon,libnss-mdns,qemu-guest-agent,open-vm-tools,cloud-guest-utils,wget,ca-certificates,python3,jq \
+  --no-network \
   --run-command 'getent passwd 1000 >/dev/null || useradd -m -u 1000 -s /bin/bash capitaine' \
   --root-password disabled \
   --mkdir /etc/issue.d --mkdir /etc/arrmada \
   --upload "$T/premier:/usr/local/sbin/arrmada-premier-demarrage" --chmod 0700:/usr/local/sbin/arrmada-premier-demarrage \
-  --upload "$T/agrandir:/usr/local/sbin/arrmada-agrandir-disque" --chmod 0755:/usr/local/sbin/arrmada-agrandir-disque \
+  --upload "$T/preparer:/usr/local/sbin/arrmada-preparer" --chmod 0755:/usr/local/sbin/arrmada-preparer \
   --upload "$T/arrmada-installation.service:/etc/systemd/system/arrmada-installation.service" \
   --upload "$T/arrmada.issue:/etc/issue.d/arrmada.issue" \
   --write '/etc/apt/apt.conf.d/90arrmada-attente:DPkg::Lock::Timeout "1200";' \
   --run-command 'systemctl enable arrmada-installation.service' \
-  --run-command 'apt-get clean' \
   --truncate /etc/machine-id \
   || meurt "virt-customize a échoué / failed"
 
