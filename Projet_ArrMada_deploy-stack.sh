@@ -648,7 +648,7 @@ CATALOGUE_FILMS="${CATALOGUE_FILMS:-true}"; CATALOGUE_MUSIQUE="${CATALOGUE_MUSIQ
 #   Défaut : false (œuvres libres seules) sur une machine neuve ; un navire déjà installé garde sa valeur en vigueur
 #   (true avant ce changement de défaut, quand la clé n'était écrite nulle part).
 if [[ -z "${TELECHARGEMENTS:-}" ]]; then
-  TELECHARGEMENTS=$(sed -n 's/^TELECHARGEMENTS=//p' /etc/arrmada/reglages-en-vigueur.conf 2>/dev/null | tail -n1)
+  TELECHARGEMENTS=$(sed -n 's/^TELECHARGEMENTS=//p' /etc/arrmada/reglages-en-vigueur.conf 2>/dev/null | tail -n1 || true)   # fichier absent (machine neuve) : sed rend 2, pipefail l'arrêterait
   [[ -z "$TELECHARGEMENTS" && -e /etc/arrmada/reglages-en-vigueur.conf ]] && TELECHARGEMENTS=true
 fi
 TELECHARGEMENTS="${TELECHARGEMENTS:-false}"
@@ -895,7 +895,7 @@ STOCKAGE_PROFIL="${STOCKAGE_PROFIL:-auto}"; [[ "$STOCKAGE_PROFIL" =~ ^(auto|mini
 # Taille des disques des médias (Go de 10^9 octets, comme sur l'étiquette ; groupement de disques compris) : un « 4 To »
 # du commerce affiche ~3,9 To une fois formaté, d'où les seuils 440 / 1750 / 3500 / 7000 Go (un « 500 Go » reste Économe).
 _p=$MEDIA_ROOT; while [[ ! -e "$_p" && "$_p" == */* ]]; do _p=${_p%/*}; done
-DISQUES_GO=$(df -B1000000000 --output=size "${_p:-/}" 2>/dev/null | tail -1 | tr -dc '0-9'); DISQUES_GO=${DISQUES_GO:-0}
+DISQUES_GO=$(df -B1000000000 --output=size "${_p:-/}" 2>/dev/null | tail -1 | tr -dc '0-9' || true); DISQUES_GO=${DISQUES_GO:-0}
 if   (( DISQUES_GO >= 7000 )); then STOCKAGE_PALIER_CONSEILLE=archive
 elif (( DISQUES_GO >= 3500 )); then STOCKAGE_PALIER_CONSEILLE=genereux
 elif (( DISQUES_GO >= 1750 )); then STOCKAGE_PALIER_CONSEILLE=normal
@@ -3563,7 +3563,7 @@ for l in sys.stdin.read().splitlines():
     out[k] = {"v": "", "deja": v != ""} if schema.get(k, {}).get("type") == "secret" else {"v": v}
 json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "${dir}/schema.json" "${dir}/valeurs.json"
   ss -Hltn 'sport = :80' 2>/dev/null | grep -q . && port=8099   # port 80 déjà pris : un autre port
-  ip=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i + 1); exit}}')
+  ip=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i + 1); exit}}' || true)
   [[ -n "$ip" ]] || ip=$(hostname -I 2>/dev/null | awk '{print $1}')
   local url="http://${ip:-<adresse-du-serveur>}/"
   [[ $port == 80 ]] || url="http://${ip:-<adresse-du-serveur>}:${port}/"
@@ -7584,7 +7584,7 @@ JELLYFIN_API_KEY=$(load_or_gen JELLYFIN_API_KEY 'true')   # créée automatiquem
 # comme pour les autres options (avant, la valeur de la 1re installation l'emportait et l'interrupteur restait sans effet).
 
 # IP LAN de la machine, pour le DNS wildcard Pi-hole (*.${SSO_DOMAIN} -> cette IP)
-NODE_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '/src/{for(i=1;i<=NF;i++) if ($i=="src") print $(i+1)}')
+NODE_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '/src/{for(i=1;i<=NF;i++) if ($i=="src") print $(i+1)}' || true)
 [[ -z "$NODE_IP" ]] && die "Impossible de détecter l'IP LAN de la machine (nécessaire pour le SSO)."
 # Adresse fixe posée par ArrMada : c'est elle qui compte, même si l'ancienne (prêtée par la box) sert encore de source
 # jusqu'au prochain redémarrage
@@ -8182,7 +8182,7 @@ attendre() {
 # ── Conteneurs : un conteneur démarré avant le pool (ou avant un pool redémarré) voit encore l'ancien dossier
 conteneurs() {
   local c dst src hote dedans rel=() j id
-  id=$(findmnt -n -o ID,FSTYPE --mountpoint "$MEDIA" 2>/dev/null | tail -n1 | tr -s ' ' '-'); id=${id:-aucun}
+  id=$(findmnt -n -o ID,FSTYPE --mountpoint "$MEDIA" 2>/dev/null | tail -n1 | tr -s ' ' '-' || true); id=${id:-aucun}
   [[ "${1:-}" != forcer && "$(cat "$RUN/pool-verifie" 2>/dev/null)" == "$id" ]] && return 0   # pool inchangé depuis la dernière vérification
   for c in $(up ps --format '{{.Names}}' 2>/dev/null); do
     j=$(up inspect "$c" --format '{{range .Mounts}}{{.Source}}|{{.Destination}}{{"\n"}}{{end}}' 2>/dev/null) || continue
@@ -8266,7 +8266,7 @@ ejecter() {
   rmdir "$p" 2>/dev/null
   touch "$RUN/ejecte-$uuid"
   # 3. Mise hors tension du port USB (comme « Éjecter » sous Windows) : le disque s'arrête et disparaît
-  disque=$(lsblk -n -p -o PKNAME "$dev" 2>/dev/null | head -n1); disque=${disque:-$dev}
+  disque=$(lsblk -n -p -o PKNAME "$dev" 2>/dev/null | head -n1 || true); disque=${disque:-$dev}
   usbdev=$(readlink -f "/sys/block/${disque##*/}/device" 2>/dev/null)
   while [[ -n "$usbdev" && "$usbdev" != / && ! -e "$usbdev/idVendor" ]]; do usbdev=${usbdev%/*}; done
   echo 1 > "/sys/block/${disque##*/}/device/delete" 2>/dev/null
@@ -9454,7 +9454,7 @@ fi
 # 4. Livres du NAS -> import-livres : COPIÉS (CWA supprime ce qu'il a importé), par lots pour ne pas l'engorger.
 if [[ -n "${SRC[livres]:-}" ]] && monte "${POINT[livres]}"; then
   touch "$VU"; chmod 600 "$VU"
-  attente=$(find "$MEDIA/import-livres" -type f 2>/dev/null | wc -l)
+  attente=$(find "$MEDIA/import-livres" -type f 2>/dev/null | wc -l || true)
   if (( attente < 20 )); then
     tmpd="$MEDIA/.nas-copie"; mkdir -p "$tmpd"; chmod 700 "$tmpd"   # même disque qu'import-livres : arrivée d'un bloc
     nouveaux=$(LC_ALL=C comm -23 <(find "${POINT[livres]}" -type f -regextype posix-extended -iregex ".*\.(${EXT})" \
@@ -9720,8 +9720,8 @@ cat > /etc/update-motd.d/20-arrmada <<'MOTD'
 #!/bin/bash
 # Généré par __SCRIPT__ : adresses pour joindre le serveur, état, conseil de réservation d'IP.
 B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' C=$'\e[36m' N=$'\e[0m'
-dev=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev") print $(i+1)}' | head -1)
-ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1)
+dev=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev") print $(i+1)}' | head -1 || true)
+ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1 || true)
 mac=$(cat "/sys/class/net/${dev}/address" 2>/dev/null)
 want=$(awk -F= '$1=="NODE_IP"{print $2}' "__ENV__" 2>/dev/null)
 # Adresse fixe d'ArrMada posée sans redémarrer : elle répond déjà, l'ancienne sert de source jusqu'au redémarrage
@@ -9805,7 +9805,7 @@ chmod 755 /etc/update-motd.d/20-arrmada
 mkdir -p /etc/arrmada
 cat > /usr/local/sbin/ip-reservee <<'IPRES'
 #!/bin/bash
-ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1)
+ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1 || true)
 [[ -n "$ip" ]] || { echo "Adresse IP introuvable." >&2; exit 1; }
 echo "$ip" > /etc/arrmada/ip-reservee && echo "Noté : ${ip} est réservée dans la box. L'avertissement du message d'accueil disparaît."
 IPRES
@@ -14163,7 +14163,7 @@ if [[ ! -f /run/reboot-required ]] && ! command -v apt-get >/dev/null && command
 fi
 [[ -f /run/reboot-required ]] || exit 0
 mkdir -p /var/lib/arrmada
-paquets=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-200)
+paquets=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-200 || true)
 reports=$(jq -r 'if .etat == "reporte" then .reports else 0 end' "$ETAT" 2>/dev/null || echo 0)
 report() {
   reports=$((reports + 1))
@@ -14308,7 +14308,7 @@ case ${1:-lancer} in
     if [[ "${2:-}" == tout ]]; then
       snap=${3:-latest}
       [[ "$snap" =~ ^([0-9a-f]{8,64}|latest)$ ]] || { echo "Usage : arrmada-sauvegarde restaurer tout [ID] (ID : arrmada-sauvegarde liste)"; exit 2; }
-      quand=$(rd "$R" snapshots --json --tag arrmada "$snap" 2>/dev/null | jq -r 'last | .time // empty' | cut -c1-16 | tr T ' ')
+      quand=$(rd "$R" snapshots --json --tag arrmada "$snap" 2>/dev/null | jq -r 'last | .time // empty' | cut -c1-16 | tr T ' ' || true)
       [[ -n "$quand" ]] || { echo "Sauvegarde « $snap » introuvable dans $R (arrmada-sauvegarde liste)."; exit 1; }
       [[ -t 0 ]] || { echo "À lancer dans un terminal (une confirmation est demandée)."; exit 2; }
       echo "Remettre TOUTE la configuration telle qu'elle était le ${quand} (sauvegarde « ${snap} », dépôt ${R}) :"
@@ -14415,7 +14415,7 @@ rd "$R" "${garde[@]}" >/dev/null 2>&1 \
 if [[ $(date +%d) == 01 ]] && ! rd "$R" check --read-data-subset=5% >/dev/null 2>&1; then
   etat_ecrit echec "contrôle mensuel : dépôt abîmé (${R}) → restic -r ${R} check" "$OUL" "$(( $(date +%s) - debut ))"; exit 1
 fi
-taille=$(du -sh "$R" 2>/dev/null | cut -f1)
+taille=$(du -sh "$R" 2>/dev/null | cut -f1 || true)
 etat_ecrit ok "$(grep -o 'Added to the repository: [^(]*' <<<"$sortie" | sed 's/Added to the repository: /ajouté : /' | head -1)" \
   "$OUL" "$(( $(date +%s) - debut ))" "${taille:-?}"
 log "Sauvegarde faite sur ${OUL} en $(( $(date +%s) - debut )) s (dépôt : ${taille:-?})."
@@ -17198,7 +17198,7 @@ fi
 # 4. autobrr : en pause si les torrents gratuits ont atteint leur place ou si le disque approche du seuil du ménage
 if [[ "$FL" == true ]]; then
   go=$(jq '[.[] | select(.category == "freeleech") | .size] | add // 0 | . / 1073741824 | floor' <<<"$list")
-  pct=$(df --output=pcent __DL__ 2>/dev/null | tail -1 | tr -dc '0-9'); pct=${pct:-100}   # mesure ratée : rien n'est relancé
+  pct=$(df --output=pcent __DL__ 2>/dev/null | tail -1 | tr -dc '0-9' || true); pct=${pct:-100}   # mesure ratée : rien n'est relancé
   voulu=null
   if (( go >= FL_GO || pct >= SEUIL - 5 )); then voulu=false; elif (( go * 10 < FL_GO * 8 && pct < SEUIL - 10 )); then voulu=true; fi
   if [[ "$voulu" != null ]]; then
@@ -17766,7 +17766,7 @@ mesure() {   # débit du tunnel en Mb/s (mesure + torrents) ; échec = service d
   local r q
   # Chronométré DANS le conteneur (/proc/uptime) : le temps de lancement de « podman exec » ne compte pas.
   r=$(podman exec gluetun sh -c 'a=$(cut -d" " -f1 /proc/uptime)
-    n=$(timeout 20 wget -q -O - "https://speed.cloudflare.com/__down?bytes=25000000" 2>/dev/null | wc -c)
+    n=$(timeout 20 wget -q -O - "https://speed.cloudflare.com/__down?bytes=25000000" 2>/dev/null | wc -c || true)
     b=$(cut -d" " -f1 /proc/uptime); echo "$n $a $b"' 2>/dev/null) || return 1
   q=$(qb_recu); [[ "$q" =~ ^[0-9]+$ ]] || q=0
   awk -v r="$r" -v q="$q" 'BEGIN{ split(r, x, " "); d = x[3] - x[2]
@@ -17803,7 +17803,7 @@ noter() {   # historique des 96 dernières mesures (deux jours) et état lisible
 # vieille de quelques semaines fait réclamer à un serveur le certificat d'un autre (« certificate is valid for
 # Server-10836-10a, not Server-10836-5a ») et la redirection de port échoue en boucle. Mise à jour par le tunnel.
 PF=__PF__
-FOURN=$(podman inspect -f '{{range .Config.Env}}{{println .}}{{end}}' gluetun 2>/dev/null | sed -n 's/^VPN_SERVICE_PROVIDER=//p')
+FOURN=$(podman inspect -f '{{range .Config.Env}}{{println .}}{{end}}' gluetun 2>/dev/null | sed -n 's/^VPN_SERVICE_PROVIDER=//p' || true)
 liste_serveurs() {
   [[ -n "$FOURN" && "$FOURN" != custom ]] || return 1
   # Dans Gluetun lui-même : passe par le tunnel, écrit dans son dossier /gluetun (Gluetun est dans un pod : un
@@ -17856,7 +17856,7 @@ sleep 90
 v=$(mesure) || exit 0
 lent "$v" || { noter "$v" "$seuil" normal; log "Ralentissement passager : ${v} Mb/s, rien à changer."; exit 0; }
 maintenant=$(date +%s)
-dernier=$(tail -n 1 "$DIR/vpn-changements.txt" 2>/dev/null | cut -d' ' -f1); dernier=${dernier:-0}
+dernier=$(tail -n 1 "$DIR/vpn-changements.txt" 2>/dev/null | cut -d' ' -f1 || true); dernier=${dernier:-0}
 aujourdhui=$(grep -c " $(date +%F)$" "$DIR/vpn-changements.txt" 2>/dev/null); aujourdhui=${aujourdhui:-0}
 if (( maintenant - dernier < 7200 )); then
   noter "$v" "$seuil" lent; log "Toujours lent (${v} Mb/s), mais serveur déjà changé il y a moins de 2 h : on patiente."; exit 0
@@ -18016,7 +18016,7 @@ fi
 if ! grep -qE '^\s*container_name:\s*gluetun\s*$' "${BASE_DIR}/docker-compose.yml"; then vpn=""   # sans téléchargements : pas de VPN
 else [[ "${st[gluetun]:-}" == *"(healthy)"* ]] && vpn='<span class="st-mot-box" title="VPN actif"><img class="st-img" src="assets/icons/st-vpn.svg" alt="VPN actif"><span class="st-mot">VPN actif</span></span>' \
   || vpn='<img class="st-img" src="assets/icons/st-vpn-off.svg" alt=""><span class="st-alert">VPN <b>coupé</b></span>'; fi
-disk=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $5" utilisés, "$4" libres"}')
+disk=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $5" utilisés, "$4" libres"}' || true)
 read -r dpct < <(df -P "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $5+0}')
 (( ${dpct:-0} >= 90 )) && dcls="st-alert" || dcls=""; dicon='<img class="st-img" src="assets/icons/st-disque.svg" alt="">'
 # Santé SMART (disque-sante.timer, root) : « Disque à surveiller / en panne » en rouge, détail au survol
@@ -18091,7 +18091,7 @@ login=${creds%%$'\n'*}; rest=""; [[ "$creds" == *$'\n'* ]] && rest=${creds#*$'\n
 # Mêmes mesures pour le Pont (accueil unifié) : pont/data/systeme.json, lu par /api/systeme (hors invités)
 if [[ -d "${BASE_DIR}/pont/data" ]]; then
   if [[ -z "$vpn" ]]; then vetat=""; elif [[ "$vpn" == *st-alert* ]]; then vetat=coupe; else vetat=ok; fi
-  dlibre=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}')
+  dlibre=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}' || true)
   nav=$(jq -c '{installee, derniere, disponible: (.disponible == true and (.dev | not))}' "${BASE_DIR}/reglages/navire.json" 2>/dev/null) || nav=null
   [[ -n "$nav" ]] || nav=null
   jq -n --argjson arrmada "$nav" --argjson inscriptions "${insc_json:-[]}" --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
@@ -18374,8 +18374,8 @@ up stats --no-stream --format '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}' 2>/dev/null
   | sort -t'|' -k2 -rn | head -6 | awk -F'|' '{printf "  %-22s CPU %-8s RAM %s\n", $1, $2, $3}'
 
 echo; echo "== Temps de réponse (ms) =="
-d1=$(dig +tries=1 +time=3 "@${IP}" "sonarr.${DOM}" 2>/dev/null | awk '/Query time/{print $4}')
-d2=$(dig +tries=1 +time=3 "@${IP}" "example.org" 2>/dev/null | awk '/Query time/{print $4}')
+d1=$(dig +tries=1 +time=3 "@${IP}" "sonarr.${DOM}" 2>/dev/null | awk '/Query time/{print $4}' || true)
+d2=$(dig +tries=1 +time=3 "@${IP}" "example.org" 2>/dev/null | awk '/Query time/{print $4}' || true)
 echo "  DNS Pi-hole : nom local ${d1:-ÉCHEC} ms, nom Internet ${d2:-ÉCHEC} ms"
 [[ -z "$d1" || -z "$d2" ]] && verdict+=("DNS Pi-hole ne répond pas : tous les appareils du LAN attendent leur DNS (podman logs pihole).")
 [[ -n "$d2" ]] && (( d2 > 300 )) && verdict+=("DNS lent (${d2} ms pour un nom Internet) : chaque nouvelle page attend le DNS (Pi-hole, ou VPN/box).")
@@ -18558,8 +18558,8 @@ elif (( ${#lents[@]} )); then att "Applis" "en cours de démarrage : ${lents[*]}
 elif (( ps_rc == 0 )); then ok "Applis" "les ${total} tournent"; fi
 
 # 2. Services de fond (minuteries, montages) en échec
-f_sys=$(systemctl --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ')
-f_usr=$(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ')
+f_sys=$(systemctl --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ' || true)
+f_usr=$(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ' || true)
 if [[ -n "$f_sys$f_usr" ]]; then
   att "Tâches de fond" "en échec : ${f_sys}${f_sys:+ }${f_usr}" \
       "lire l'erreur : $( [[ -n "$f_sys" ]] && echo "journalctl -u ${f_sys%% *} -n 30" || echo "su - $U -c 'journalctl --user -u ${f_usr%% *} -n 30'" ) ; elles réessaient seules à leur prochain passage" \
@@ -18608,13 +18608,13 @@ for a in "Sonarr 8989 v3 sonarr" "Radarr 7878 v3 radarr" "Lidarr 8686 v1 lidarr"
 done
 
 # 5. Réseau de la maison : adresse inchangée, DNS (Pi-hole), page d'accueil
-ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1); want=$(val NODE_IP)
+ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1 || true); want=$(val NODE_IP)
 [[ -n "$want" ]] && ip -4 -o addr show 2>/dev/null | grep -qF "inet ${want}/" && ip=$want   # adresse fixe posée sans redémarrer
 if [[ -n "$want" && -n "$ip" && "$ip" != "$want" ]]; then
   ko "Adresse du serveur" "a changé (${want} → ${ip}) : les adresses *.${DOM} ne marchent plus" "réserver ${want} dans la box pour ce serveur et redémarrer, ou relancer le script" IP-CHANGEE
 else ok "Adresse du serveur" "${ip:-?}"; fi
-r=$(dig +short +tries=1 +time=3 "@${ip:-127.0.0.1}" "accueil.${DOM}" 2>/dev/null | head -n1)
-r2=$(dig +short +tries=1 +time=3 "@${ip:-127.0.0.1}" "debian.org" 2>/dev/null | head -n1)
+r=$(dig +short +tries=1 +time=3 "@${ip:-127.0.0.1}" "accueil.${DOM}" 2>/dev/null | head -n1 || true)
+r2=$(dig +short +tries=1 +time=3 "@${ip:-127.0.0.1}" "debian.org" 2>/dev/null | head -n1 || true)
 if [[ -z "$r" || -z "$r2" ]]; then ko "DNS (Pi-hole)" "ne répond pas$( [[ -n "$r" ]] && echo " pour les noms d'Internet" ) : les appareils de la maison n'ouvrent plus rien" "su - $U -c 'podman restart pihole'" DNS-KO relancer:pihole
 else ok "DNS (Pi-hole)" "répond (accueil.${DOM} → ${r})"; fi
 code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "Host: ${NODE}.local" http://127.0.0.1/ 2>/dev/null)
@@ -18622,7 +18622,7 @@ code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "Host: ${NODE}.local" htt
 
 # 6. Place et santé des disques
 for d in / "$MEDIA"; do
-  p=$(df -P "$d" 2>/dev/null | awk 'NR==2{print $5+0}'); l=$(df -P -h "$d" 2>/dev/null | awk 'NR==2{print $4}')
+  p=$(df -P "$d" 2>/dev/null | awk 'NR==2{print $5+0}' || true); l=$(df -P -h "$d" 2>/dev/null | awk 'NR==2{print $4}')
   [[ -n "$p" ]] || continue
   if (( p >= 97 )); then ko "Place ($d)" "${p} % utilisés, ${l} libres : les applis vont s'arrêter" "Réglages > Ménage du disque, ou Plus de place" PLACE-PLEINE menage-apercu
   elif (( p >= 90 )); then att "Place ($d)" "${p} % utilisés, ${l} libres" "Réglages > Ménage du disque, ou Plus de place" PLACE-HAUTE menage-apercu
@@ -18694,7 +18694,7 @@ else
 fi
 RB=""; rj=/var/lib/arrmada/redemarrage.json
 if [[ -f /run/reboot-required ]]; then
-  pk=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-80)
+  pk=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-80 || true)
   nr=$(jq -r 'if .etat == "reporte" then .reports else 0 end' "$rj" 2>/dev/null || echo 0)
   if [[ -z "$REBOOT" ]]; then
     att "Système" "un correctif attend un redémarrage (${pk})" "Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Mises à jour)" SYSTEME-CORRECTIF
@@ -22090,7 +22090,7 @@ bazarr_provision() {
   local ln; ln=$(case "$LANGUE" in en) echo English ;; de) echo Deutsch ;; es) echo Español ;; it) echo Italiano ;; pt-BR) echo "Português (Brasil)" ;; *) echo Français ;; esac)
   local nom_profil="${ln} (sourds et malentendants)"; [[ "$sourds" == true ]] || nom_profil="${ln} (VO sous-titrée)"
   for try in $(seq 1 30); do   # clé créée par Bazarr au 1er démarrage
-    key=$(awk '/^auth:/{f=1; next} f && /^[a-z]/{exit} f && $1=="apikey:"{print $2; exit}' "$cfg" 2>/dev/null | tr -d "'\"")
+    key=$(awk '/^auth:/{f=1; next} f && /^[a-z]/{exit} f && $1=="apikey:"{print $2; exit}' "$cfg" 2>/dev/null | tr -d "'\"" || true)
     [[ -n "$key" ]] && break; sleep 2
   done
   [[ -n "$key" ]] || { warn "Bazarr : clé API introuvable dans ${cfg} — sous-titres à configurer à la main."; return 0; }
@@ -23989,7 +23989,7 @@ e2e_metube() {
     e2e_mt_forget; rm -rf "${MEDIA_ROOT:?}/musique/YouTube/${dir}"; return 0
   fi
   secs=$(( $(date +%s) - t0 ))
-  file=$(find "${MEDIA_ROOT}/musique/YouTube/${dir}" -name '*.mp3' -size +1M 2>/dev/null | head -1)
+  file=$(find "${MEDIA_ROOT}/musique/YouTube/${dir}" -name '*.mp3' -size +1M 2>/dev/null | head -1 || true)
   if [[ -z "$file" ]]; then
     e2e_ko "MeTube : téléchargement annoncé terminé mais aucun MP3 dans ${MEDIA_ROOT}/musique/YouTube/${dir}."
   else
