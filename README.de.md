@@ -6,6 +6,7 @@
 
 <p align="center">
   <b>Ein All-in-one-Skript für den Medienserver der ganzen Familie, und noch viel mehr.</b><br>
+  <sub>Selbst gehostet · Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Authentik SSO · Pi-hole</sub><br>
   Auf einem einfachen PC, auch einem alten.<br>
   Filme, Serien, Musik, Bücher, Live-TV und YouTube ohne Werbung, mit einem einzigen Konto.
 </p>

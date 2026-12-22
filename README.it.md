@@ -6,6 +6,7 @@
 
 <p align="center">
   <b>Uno script tutto in uno per il media server di tutta la famiglia, e molto altro.</b><br>
+  <sub>Self-hosted · Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Authentik SSO · Pi-hole</sub><br>
   Su un semplice PC, anche vecchio.<br>
   Film, serie, musica, libri, TV in diretta e YouTube senza pubblicità, con un solo account.
 </p>
