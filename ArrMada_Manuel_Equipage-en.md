@@ -233,6 +233,7 @@ Good to know:
 
 - E-reader (KOReader, Moon+ Reader…): OPDS catalogue `http://calibreweb.jollyrogerNN.home/opds`.
 - Kobo: ask the captain for syncing, they switch it on once and for all (Calibre-Web → Admin → Configuration → Kobo sync); after that, books arrive on the e-reader on their own.
+- **Kindle or PocketBook**: in The Deck, on a book's page, **📧 Send to my e-reader**. The first time, give the e-reader's address (…@kindle.com or …@pbsync.com); the page explains where to find it, and which address to approve at Amazon (the captain's). Then one click is enough: the book arrives within a few minutes. Only possible if the captain has set their e-mail.
 - Ask for a book: **http://bindery.jollyrogerNN.home** → follow an author or search for a title; it arrives in Calibre-Web on its own.
 
 ![Bindery: the followed authors (« Monitored »). The green « Add author » button follows a new one; their books will arrive in Calibre-Web on their own.](ArrMada_Documentation_images/bindery.png "Bindery: the followed authors")

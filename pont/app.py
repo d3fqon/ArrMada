@@ -35,6 +35,7 @@ TOKEN = os.environ.get("APPAREILS_TOKEN", "")      # ajouté par Traefik : prouv
 PORT = int(os.environ.get("PONT_PORT", "8080"))
 UA = "ArrMada-Pont/1"
 LIVRES = os.environ.get("PONT_LIVRES", "/livres")   # bibliothèque Calibre, en lecture seule
+ENVOIS = os.environ.get("PONT_ENVOIS", "/envois")   # demandes d'envoi sur les liseuses, lues par root (arrmada-liseuse)
 
 
 # ───────────────────────────── configuration ─────────────────────────────
@@ -656,6 +657,53 @@ def fichier_livre(ident, fmt):
     if not f.startswith(racine + os.sep) or not os.path.isfile(f):
         return None, ""
     return f, f"{r[1]}.{fmt.lower()}"
+
+
+# Envoi sur la liseuse (Kindle, PocketBook) : le Pont dépose seulement une demande ; l'hôte (root) vérifie tout et envoie
+# par la boîte du capitaine. L'état (adresse masquée, dernier envoi) revient dans /data/liseuses.json.
+def liseuse(nom):
+    try:
+        with open(os.path.join(os.path.dirname(CONFIG_PATH), "liseuses.json"), encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    m = (d.get("membres") or {}).get(nom) or {}
+    return {"possible": bool(d.get("possible")), "expediteur": d.get("expediteur", ""), "adresse": m.get("adresse", ""),
+            "service": m.get("service", ""), "dernier": m.get("dernier") or {}}
+
+
+RE_LISEUSE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@(kindle\.com|free\.kindle\.com|pbsync\.com)")
+
+
+def demande_liseuse(moi, corps):
+    action = corps.get("action")
+    if action == "adresse":
+        a = str(corps.get("adresse", "")).strip().lower()
+        if a and not RE_LISEUSE.fullmatch(a):
+            raise ValueError("adresse-invalide")
+        d = {"action": "adresse", "nom": moi["nom"], "adresse": a}
+    elif action == "envoi":
+        ident = str(corps.get("id", ""))
+        if not ident.isdigit() or len(ident) > 9:
+            raise ValueError("identifiant invalide")
+        d = {"action": "envoi", "nom": moi["nom"], "livre": int(ident)}
+    else:
+        raise ValueError("action inconnue")
+    try:
+        en_attente = sum(n.endswith(".req") for n in os.listdir(ENVOIS))
+    except OSError:
+        raise Upstream("envoi indisponible")
+    if en_attente >= 30:   # l'hôte ne suit plus : on n'empile pas
+        raise PermissionError("occupe")
+    try:
+        n = secrets.token_hex(8)
+        tmp = os.path.join(ENVOIS, f".{n}.tmp")
+        with open(tmp, "x", encoding="utf-8") as f:
+            json.dump(d, f)
+        os.replace(tmp, os.path.join(ENVOIS, f"{n}.req"))
+    except OSError:
+        raise Upstream("envoi indisponible")
+    return {"ok": True, "quand": int(time.time())}
 
 # ───────────────────────────── clients de téléchargement (au choix) ─────────────────────────────
 class Torrents:
@@ -1350,6 +1398,10 @@ class H(BaseHTTPRequestHandler):
             if not ident.isdigit() or len(ident) > 9 or not svc("calibreweb"):
                 return self.envoyer(400, {"erreur": "identifiant invalide"})
             return self.envoyer(200, isole(lambda: livre(ident)))
+        if chemin == "/api/liseuse":
+            if not moi["authentifie"] or not moi["nom"]:
+                return self.envoyer(401, {"erreur": "connexion-requise"})
+            return self.envoyer(200, liseuse(moi["nom"]))
         if chemin == "/api/discover":
             requete = (q.get("q") or [""])[0].strip()[:120]
             brut = (q.get("page") or ["1"])[0]
@@ -1590,6 +1642,8 @@ class H(BaseHTTPRequestHandler):
                 return self.envoyer(200, lecture_progres(moi, corps))
             if self.path == "/api/lecture/fin":
                 return self.envoyer(200, lecture_fin(moi, corps))
+            if self.path == "/api/liseuse":
+                return self.envoyer(200, demande_liseuse(moi, corps))
             if self.path == "/api/request":
                 return self.envoyer(200, demander(moi, corps))
             if self.path in ("/api/downloads/pause", "/api/downloads/reprise", "/api/downloads/supprimer"):

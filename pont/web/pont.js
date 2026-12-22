@@ -497,36 +497,102 @@ fr: { invite_nom: "Invité", mode_invite: "Mode invité", invite_bandeau: "Mode 
   musique_err: "Ce titre ne passe pas dans le navigateur : on passe au suivant.", lecteur_fermer: "Fermer le lecteur",
   livre_lire: "Lire", livre_telecharger: f => `Télécharger (${f})`, livre_rien: "Aucun format lisible ici.",
   livre_note: "PDF : s'ouvre dans le navigateur. EPUB et les autres : se téléchargent et s'ouvrent dans l'appli de lecture (Livres, Play Livres, KOReader…).",
+  lis_envoyer: "Envoyer à ma liseuse", lis_vers: a => `Envoyer à ma liseuse (${a})`, lis_changer: "Changer l'adresse", lis_adresse: "Adresse e-mail de la liseuse",
+  lis_aide_kindle: e => `Kindle : l'adresse « Envoyer vers Kindle » (…@kindle.com) se trouve sur le site d'Amazon, Contenus et appareils, Préférences, Paramètres des documents personnels. Au même endroit, ajouter ${e} aux e-mails approuvés, sinon Amazon jette le livre.`,
+  lis_aide_pb: e => `PocketBook : l'adresse …@pbsync.com se trouve dans la liseuse, Réglages, Comptes et synchronisation, Send-to-PocketBook. Au premier envoi, PocketBook demande de confirmer l'expéditeur ${e}.`,
+  lis_enregistrer: "Enregistrer", lis_oublier: "Oublier l'adresse", lis_invalide: "Adresse refusée : il faut une adresse …@kindle.com ou …@pbsync.com.",
+  lis_adresse_ok: "Adresse enregistrée.", lis_adresse_oubliee: "Adresse oubliée.", lis_demande: "Envoi en cours…", lis_ok: x => `📧 « ${x} » est parti vers la liseuse : il arrive en quelques minutes.`,
+  lis_e_format: "Cette liseuse n'accepte aucun des formats de ce livre (il faut EPUB ou PDF).", "lis_e_trop-gros": "Livre trop lourd pour un e-mail (18 Mo au plus).",
+  lis_e_quota: "20 envois par jour au plus : on réessaie demain.", lis_e_refus: "La boîte e-mail du capitaine refuse l'envoi (mot de passe) : prévenir le capitaine.",
+  lis_e_echec: "L'envoi a échoué (réseau ou boîte du capitaine) : réessayer plus tard.", lis_e_introuvable: "Livre introuvable dans la bibliothèque.",
+  "lis_e_pas-de-mail": "Pas d'e-mail du capitaine : l'envoi sur liseuse est coupé.", "lis_e_pas-d-adresse": "Donner d'abord l'adresse de la liseuse.",
+  lis_e_attente: "Le serveur n'a pas encore répondu : le livre partira sans doute un peu plus tard.",
+  lis_pas_mail: "Envoi sur liseuse (Kindle, PocketBook) : il s'active en donnant l'e-mail du capitaine et son mot de passe d'envoi (page Réglages, Alertes).",
   demo_musique: "Démo : sur votre serveur, l'album se joue ici, même écran éteint.", demo_livre: "Démo : sur votre serveur, le livre s'ouvre ou se télécharge ici." },
 en: { invite_nom: "Guest", mode_invite: "Guest mode", invite_bandeau: "Guest mode: movies, shows, music and books, with nothing kept of what is watched.", se_connecter: "Sign in",
   ecouter_album: "Play the album", n_pistes: n => n > 1 ? `${n} tracks` : `${n} track`, piste_prec: "Previous track", piste_suiv: "Next track", jouer: "Play", pause_t: "Pause",
   musique_err: "This track does not play in the browser: skipping to the next one.", lecteur_fermer: "Close the player",
   livre_lire: "Read", livre_telecharger: f => `Download (${f})`, livre_rien: "No readable format here.",
   livre_note: "PDF: opens in the browser. EPUB and the others: download, then open in a reading app (Books, Play Books, KOReader…).",
+  lis_envoyer: "Send to my e-reader", lis_vers: a => `Send to my e-reader (${a})`, lis_changer: "Change the address", lis_adresse: "E-reader's e-mail address",
+  lis_aide_kindle: e => `Kindle: the « Send to Kindle » address (…@kindle.com) is on Amazon's website, Content and Devices, Preferences, Personal Document Settings. In the same place, add ${e} to the approved e-mails, or Amazon throws the book away.`,
+  lis_aide_pb: e => `PocketBook: the …@pbsync.com address is in the e-reader, Settings, Accounts and Synchronization, Send-to-PocketBook. On the first sending, PocketBook asks to confirm the sender ${e}.`,
+  lis_enregistrer: "Save", lis_oublier: "Forget the address", lis_invalide: "Address refused: it must be a …@kindle.com or …@pbsync.com address.",
+  lis_adresse_ok: "Address saved.", lis_adresse_oubliee: "Address forgotten.", lis_demande: "Sending…", lis_ok: x => `📧 « ${x} » is on its way to the e-reader: it arrives within a few minutes.`,
+  lis_e_format: "This e-reader accepts none of this book's formats (EPUB or PDF needed).", "lis_e_trop-gros": "Book too heavy for an e-mail (18 MB at most).",
+  lis_e_quota: "20 sendings a day at most: try again tomorrow.", lis_e_refus: "The captain's mailbox refuses to send (password): tell the captain.",
+  lis_e_echec: "Sending failed (network or captain's mailbox): try again later.", lis_e_introuvable: "Book not found in the library.",
+  "lis_e_pas-de-mail": "No captain's e-mail: sending to e-readers is off.", "lis_e_pas-d-adresse": "Give the e-reader's address first.",
+  lis_e_attente: "The server has not answered yet: the book will probably leave a bit later.",
+  lis_pas_mail: "Sending to e-readers (Kindle, PocketBook): turns on once the captain's e-mail and its sending password are given (Settings page, Alerts).",
   demo_musique: "Demo: on your server, the album plays here, even with the screen off.", demo_livre: "Demo: on your server, the book opens or downloads here." },
 de: { invite_nom: "Gast", mode_invite: "Gastmodus", invite_bandeau: "Gastmodus: Filme, Serien, Musik und Bücher, ohne dass etwas vom Angesehenen gespeichert wird.", se_connecter: "Anmelden",
   ecouter_album: "Album abspielen", n_pistes: n => n > 1 ? `${n} Titel` : `${n} Titel`, piste_prec: "Vorheriger Titel", piste_suiv: "Nächster Titel", jouer: "Abspielen", pause_t: "Pause",
   musique_err: "Dieser Titel läuft nicht im Browser: weiter zum nächsten.", lecteur_fermer: "Player schließen",
   livre_lire: "Lesen", livre_telecharger: f => `Herunterladen (${f})`, livre_rien: "Hier ist kein lesbares Format vorhanden.",
   livre_note: "PDF: öffnet sich im Browser. EPUB und andere: herunterladen und in einer Lese-App öffnen (Bücher, Play Bücher, KOReader…).",
+  lis_envoyer: "An meinen E-Reader senden", lis_vers: a => `An meinen E-Reader senden (${a})`, lis_changer: "Adresse ändern", lis_adresse: "E-Mail-Adresse des E-Readers",
+  lis_aide_kindle: e => `Kindle: Die „Send to Kindle“-Adresse (…@kindle.com) steht auf der Amazon-Website unter Inhalte und Geräte, Einstellungen, Einstellungen für persönliche Dokumente. Dort auch ${e} zu den genehmigten E-Mail-Adressen hinzufügen, sonst verwirft Amazon das Buch.`,
+  lis_aide_pb: e => `PocketBook: Die Adresse …@pbsync.com steht im E-Reader unter Einstellungen, Konten und Synchronisation, Send-to-PocketBook. Beim ersten Versand bittet PocketBook, den Absender ${e} zu bestätigen.`,
+  lis_enregistrer: "Speichern", lis_oublier: "Adresse vergessen", lis_invalide: "Adresse abgelehnt: Es muss eine Adresse …@kindle.com oder …@pbsync.com sein.",
+  lis_adresse_ok: "Adresse gespeichert.", lis_adresse_oubliee: "Adresse vergessen.", lis_demande: "Wird gesendet…", lis_ok: x => `📧 „${x}“ ist zum E-Reader unterwegs: Es kommt in wenigen Minuten an.`,
+  lis_e_format: "Dieser E-Reader nimmt keines der Formate dieses Buchs an (EPUB oder PDF nötig).", "lis_e_trop-gros": "Buch zu groß für eine E-Mail (höchstens 18 MB).",
+  lis_e_quota: "Höchstens 20 Sendungen pro Tag: morgen erneut versuchen.", lis_e_refus: "Das Postfach des Kapitäns verweigert den Versand (Passwort): dem Kapitän Bescheid geben.",
+  lis_e_echec: "Versand fehlgeschlagen (Netzwerk oder Postfach des Kapitäns): später erneut versuchen.", lis_e_introuvable: "Buch nicht in der Bibliothek gefunden.",
+  "lis_e_pas-de-mail": "Keine E-Mail des Kapitäns: Der Versand an E-Reader ist aus.", "lis_e_pas-d-adresse": "Zuerst die Adresse des E-Readers angeben.",
+  lis_e_attente: "Der Server hat noch nicht geantwortet: Das Buch geht wohl etwas später raus.",
+  lis_pas_mail: "Versand an E-Reader (Kindle, PocketBook): wird aktiv, sobald die E-Mail des Kapitäns und ihr Versandpasswort angegeben sind (Seite Einstellungen, Alarme).",
   demo_musique: "Demo: Auf deinem Server läuft das Album hier, auch bei ausgeschaltetem Bildschirm.", demo_livre: "Demo: Auf deinem Server öffnet sich das Buch hier oder wird heruntergeladen." },
 es: { invite_nom: "Invitado", mode_invite: "Modo invitado", invite_bandeau: "Modo invitado: películas, series, música y libros, sin guardar nada de lo que se ve.", se_connecter: "Iniciar sesión",
   ecouter_album: "Escuchar el álbum", n_pistes: n => n > 1 ? `${n} canciones` : `${n} canción`, piste_prec: "Canción anterior", piste_suiv: "Canción siguiente", jouer: "Reproducir", pause_t: "Pausa",
   musique_err: "Esta canción no se reproduce en el navegador: pasamos a la siguiente.", lecteur_fermer: "Cerrar el reproductor",
   livre_lire: "Leer", livre_telecharger: f => `Descargar (${f})`, livre_rien: "Ningún formato legible aquí.",
   livre_note: "PDF: se abre en el navegador. EPUB y los demás: se descargan y se abren en una app de lectura (Libros, Play Libros, KOReader…).",
+  lis_envoyer: "Enviar a mi lector", lis_vers: a => `Enviar a mi lector (${a})`, lis_changer: "Cambiar la dirección", lis_adresse: "Dirección de correo del lector",
+  lis_aide_kindle: e => `Kindle: la dirección «Enviar a Kindle» (…@kindle.com) está en la web de Amazon, Contenido y dispositivos, Preferencias, Configuración de documentos personales. En el mismo sitio, añadir ${e} a los correos aprobados; si no, Amazon tira el libro.`,
+  lis_aide_pb: e => `PocketBook: la dirección …@pbsync.com está en el lector, Ajustes, Cuentas y sincronización, Send-to-PocketBook. En el primer envío, PocketBook pide confirmar el remitente ${e}.`,
+  lis_enregistrer: "Guardar", lis_oublier: "Olvidar la dirección", lis_invalide: "Dirección rechazada: tiene que ser una dirección …@kindle.com o …@pbsync.com.",
+  lis_adresse_ok: "Dirección guardada.", lis_adresse_oubliee: "Dirección olvidada.", lis_demande: "Enviando…", lis_ok: x => `📧 «${x}» va camino del lector: llega en unos minutos.`,
+  lis_e_format: "Este lector no acepta ninguno de los formatos de este libro (hace falta EPUB o PDF).", "lis_e_trop-gros": "Libro demasiado pesado para un correo (18 MB como máximo).",
+  lis_e_quota: "20 envíos al día como máximo: se vuelve a intentar mañana.", lis_e_refus: "El buzón del capitán rechaza el envío (contraseña): avisar al capitán.",
+  lis_e_echec: "El envío ha fallado (red o buzón del capitán): reintentar más tarde.", lis_e_introuvable: "Libro no encontrado en la biblioteca.",
+  "lis_e_pas-de-mail": "Sin correo del capitán: el envío a lectores está desactivado.", "lis_e_pas-d-adresse": "Primero hay que dar la dirección del lector.",
+  lis_e_attente: "El servidor aún no ha respondido: el libro saldrá seguramente un poco más tarde.",
+  lis_pas_mail: "Envío a lectores (Kindle, PocketBook): se activa al dar el correo del capitán y su contraseña de envío (página Ajustes, Alertas).",
   demo_musique: "Demo: en tu servidor, el álbum suena aquí, incluso con la pantalla apagada.", demo_livre: "Demo: en tu servidor, el libro se abre o se descarga aquí." },
 it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: "Modalità ospite: film, serie, musica e libri, senza conservare nulla di ciò che si guarda.", se_connecter: "Accedi",
   ecouter_album: "Ascolta l'album", n_pistes: n => n > 1 ? `${n} brani` : `${n} brano`, piste_prec: "Brano precedente", piste_suiv: "Brano successivo", jouer: "Riproduci", pause_t: "Pausa",
   musique_err: "Questo brano non si riproduce nel browser: si passa al successivo.", lecteur_fermer: "Chiudi il lettore",
   livre_lire: "Leggi", livre_telecharger: f => `Scarica (${f})`, livre_rien: "Nessun formato leggibile qui.",
   livre_note: "PDF: si apre nel browser. EPUB e gli altri: si scaricano e si aprono in un'app di lettura (Libri, Play Libri, KOReader…).",
+  lis_envoyer: "Invia al mio e-reader", lis_vers: a => `Invia al mio e-reader (${a})`, lis_changer: "Cambia indirizzo", lis_adresse: "Indirizzo e-mail dell'e-reader",
+  lis_aide_kindle: e => `Kindle: l'indirizzo «Invia a Kindle» (…@kindle.com) si trova sul sito di Amazon, Contenuti e dispositivi, Preferenze, Impostazioni documenti personali. Nello stesso punto, aggiungere ${e} agli indirizzi approvati, altrimenti Amazon butta via il libro.`,
+  lis_aide_pb: e => `PocketBook: l'indirizzo …@pbsync.com si trova nell'e-reader, Impostazioni, Account e sincronizzazione, Send-to-PocketBook. Al primo invio, PocketBook chiede di confermare il mittente ${e}.`,
+  lis_enregistrer: "Salva", lis_oublier: "Dimentica l'indirizzo", lis_invalide: "Indirizzo rifiutato: serve un indirizzo …@kindle.com o …@pbsync.com.",
+  lis_adresse_ok: "Indirizzo salvato.", lis_adresse_oubliee: "Indirizzo dimenticato.", lis_demande: "Invio in corso…", lis_ok: x => `📧 «${x}» è in viaggio verso l'e-reader: arriva in pochi minuti.`,
+  lis_e_format: "Questo e-reader non accetta nessuno dei formati del libro (serve EPUB o PDF).", "lis_e_trop-gros": "Libro troppo pesante per un'e-mail (18 MB al massimo).",
+  lis_e_quota: "Al massimo 20 invii al giorno: si riprova domani.", lis_e_refus: "La casella del capitano rifiuta l'invio (password): avvisare il capitano.",
+  lis_e_echec: "Invio non riuscito (rete o casella del capitano): riprovare più tardi.", lis_e_introuvable: "Libro non trovato nella biblioteca.",
+  "lis_e_pas-de-mail": "Nessuna e-mail del capitano: l'invio agli e-reader è spento.", "lis_e_pas-d-adresse": "Prima indicare l'indirizzo dell'e-reader.",
+  lis_e_attente: "Il server non ha ancora risposto: il libro partirà probabilmente un po' più tardi.",
+  lis_pas_mail: "Invio agli e-reader (Kindle, PocketBook): si attiva indicando l'e-mail del capitano e la sua password di invio (pagina Impostazioni, Avvisi).",
   demo_musique: "Demo: sul tuo server, l'album suona qui, anche a schermo spento.", demo_livre: "Demo: sul tuo server, il libro si apre o si scarica qui." },
 "pt-BR": { invite_nom: "Convidado", mode_invite: "Modo convidado", invite_bandeau: "Modo convidado: filmes, séries, música e livros, sem guardar nada do que é assistido.", se_connecter: "Entrar",
   ecouter_album: "Ouvir o álbum", n_pistes: n => n > 1 ? `${n} faixas` : `${n} faixa`, piste_prec: "Faixa anterior", piste_suiv: "Próxima faixa", jouer: "Tocar", pause_t: "Pausar",
   musique_err: "Esta faixa não toca no navegador: indo para a próxima.", lecteur_fermer: "Fechar o player",
   livre_lire: "Ler", livre_telecharger: f => `Baixar (${f})`, livre_rien: "Nenhum formato legível aqui.",
   livre_note: "PDF: abre no navegador. EPUB e os outros: são baixados e abertos num app de leitura (Livros, Play Livros, KOReader…).",
+  lis_envoyer: "Enviar para meu leitor", lis_vers: a => `Enviar para meu leitor (${a})`, lis_changer: "Trocar o endereço", lis_adresse: "Endereço de e-mail do leitor",
+  lis_aide_kindle: e => `Kindle: o endereço «Enviar para Kindle» (…@kindle.com) fica no site da Amazon, Conteúdo e dispositivos, Preferências, Configurações de documentos pessoais. No mesmo lugar, adicione ${e} aos e-mails aprovados, senão a Amazon descarta o livro.`,
+  lis_aide_pb: e => `PocketBook: o endereço …@pbsync.com fica no leitor, Configurações, Contas e sincronização, Send-to-PocketBook. No primeiro envio, a PocketBook pede para confirmar o remetente ${e}.`,
+  lis_enregistrer: "Salvar", lis_oublier: "Esquecer o endereço", lis_invalide: "Endereço recusado: precisa ser um endereço …@kindle.com ou …@pbsync.com.",
+  lis_adresse_ok: "Endereço salvo.", lis_adresse_oubliee: "Endereço esquecido.", lis_demande: "Enviando…", lis_ok: x => `📧 «${x}» está a caminho do leitor: chega em poucos minutos.`,
+  lis_e_format: "Este leitor não aceita nenhum dos formatos deste livro (precisa de EPUB ou PDF).", "lis_e_trop-gros": "Livro pesado demais para um e-mail (18 MB no máximo).",
+  lis_e_quota: "No máximo 20 envios por dia: tente de novo amanhã.", lis_e_refus: "A caixa de e-mail do capitão recusa o envio (senha): avise o capitão.",
+  lis_e_echec: "O envio falhou (rede ou caixa do capitão): tente mais tarde.", lis_e_introuvable: "Livro não encontrado na biblioteca.",
+  "lis_e_pas-de-mail": "Sem e-mail do capitão: o envio para leitores está desligado.", "lis_e_pas-d-adresse": "Informe primeiro o endereço do leitor.",
+  lis_e_attente: "O servidor ainda não respondeu: o livro deve sair um pouco mais tarde.",
+  lis_pas_mail: "Envio para leitores (Kindle, PocketBook): ativa-se ao informar o e-mail do capitão e a senha de envio (página Configurações, Alertas).",
   demo_musique: "Demo: no seu servidor, o álbum toca aqui, mesmo com a tela apagada.", demo_livre: "Demo: no seu servidor, o livro abre ou é baixado aqui." }
 };
 for (const [k, v] of Object.entries(TXT_INVITE)) Object.assign(TXT[k], v);
@@ -953,6 +1019,54 @@ async function ouvrirLivre(b) {
   corps.replaceChildren(r.resume ? h("p", { class: "resume" }, r.resume) : "",
     boutons.length ? h("div", { class: "formats" }, boutons) : h("div", { class: "vide" }, t("livre_rien")),
     boutons.length ? h("p", { class: "note-livre" }, t("livre_note")) : "");
+  if (!me.invite && boutons.length) { const zone = h("div", { class: "liseuse" }); corps.append(zone); liseuse(zone, b); }
+}
+/* Envoyer à ma liseuse (Kindle, PocketBook) : par la boîte e-mail du capitaine. Le Pont dépose la demande, le serveur envoie
+   puis note le résultat ; on le guette quelques secondes. */
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function guetterLiseuse(quand, ok, fois = 30) {
+  for (let i = 0; i < fois; i++) {
+    await pause(DEMO ? 600 : 2000);
+    let L; try { L = await api("/api/liseuse"); } catch (_) { continue; }
+    if (((L.dernier || {}).quand || 0) >= quand && ok(L.dernier)) return L;
+  }
+  return null;
+}
+async function liseuse(zone, b) {
+  let L; try { L = await api("/api/liseuse"); } catch (_) { zone.replaceChildren(); return; }
+  if (!L.possible) { zone.replaceChildren(me.admin ? h("p", { class: "note-livre" }, t("lis_pas_mail")) : ""); return; }
+  const formulaire = () => {
+    const champ = h("input", { type: "email", inputmode: "email", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "nom@kindle.com" });
+    const enregistrer = async (a, btn) => {
+      btn.disabled = true;
+      let r; try { r = await api("/api/liseuse", { action: "adresse", adresse: a }); } catch (e) { btn.disabled = false; toast(t(e.code === "adresse-invalide" ? "lis_invalide" : "lis_e_echec"), true); return; }
+      const fin = await guetterLiseuse(r.quand || 0, d => ["adresse", "efface", "adresse-invalide"].includes(d.etat), 10);
+      if (fin && fin.dernier.etat === "adresse-invalide") { btn.disabled = false; toast(t("lis_invalide"), true); return; }
+      toast(t(fin ? (a ? "lis_adresse_ok" : "lis_adresse_oubliee") : "lis_e_attente"), !fin);
+      liseuse(zone, b);
+    };
+    zone.replaceChildren(h("form", { class: "liseuse-form", onsubmit: e => { e.preventDefault(); enregistrer(champ.value.trim(), e.submitter || e.target.querySelector("button")); } },
+      h("label", {}, t("lis_adresse"), champ),
+      h("p", { class: "note-livre" }, t("lis_aide_kindle", L.expediteur)),
+      h("p", { class: "note-livre" }, t("lis_aide_pb", L.expediteur)),
+      h("div", { class: "formats" }, h("button", { type: "submit", class: "btn" }, t("lis_enregistrer")),
+        L.adresse ? h("button", { type: "button", class: "btn discret", onclick: e => enregistrer("", e.currentTarget) }, t("lis_oublier")) : null,
+        h("button", { type: "button", class: "btn discret", onclick: () => liseuse(zone, b) }, t("annuler")))));
+    champ.focus();
+  };
+  const envoyer = async btn => {
+    btn.disabled = true; toast(t("lis_demande"));
+    let r; try { r = await api("/api/liseuse", { action: "envoi", id: b.id }); } catch (e) { btn.disabled = false; toast(t("lis_e_echec"), true); return; }
+    const fin = await guetterLiseuse(r.quand || 0, d => String(d.livre) === String(b.id) && !!d.etat);
+    btn.disabled = false;
+    if (!fin) { toast(t("lis_e_attente"), true); return; }
+    const d = fin.dernier;
+    if (d.etat === "envoye") toast(t("lis_ok", d.titre || b.titre)); else toast(t("lis_e_" + d.etat), true);
+  };
+  zone.replaceChildren(L.adresse
+    ? h("div", { class: "formats" }, h("button", { type: "button", class: "btn discret", onclick: e => envoyer(e.currentTarget) }, "📧 ", t("lis_vers", L.adresse)),
+        h("button", { type: "button", class: "btn discret", onclick: formulaire }, t("lis_changer")))
+    : h("div", { class: "formats" }, h("button", { type: "button", class: "btn discret", onclick: formulaire }, "📧 ", t("lis_envoyer"))));
 }
 function bandeauInfos(sante, sys) {
   const ko = sante.filter(s => s.ok === false), m = me.meteo, infos = [];
