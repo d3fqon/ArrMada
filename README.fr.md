@@ -140,6 +140,8 @@ Si votre box est trop bridée, un **routeur du commerce** branché derrière ell
 
 **Le plus simple : la clé USB** (un PC à recycler, rien à savoir de Linux). Télécharger [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), la copier sur une clé USB avec [balenaEtcher](https://etcher.balena.io), brancher le PC à la box par un câble et le démarrer sur la clé. Choisir sa langue dans le menu : ⚠️ **le disque du PC est effacé**, puis tout s'installe tout seul. Quand l'écran affiche `http://jollyroger01.local`, ouvrir cette adresse depuis un téléphone ou un ordinateur de la maison : l'assistant prend le relais. Debian ou Ubuntu déjà installé ? La ligne ci-dessous fait la même chose.
 
+**Machine virtuelle prête à importer** : [`ArrMada-VM.qcow2`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.qcow2) pour TrueNAS SCALE, Unraid et Proxmox VE, [`ArrMada-VM.ova`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.ova) pour VMware ESXi, VMware Workstation et VirtualBox. L'importer (4 cœurs et 8 Go de mémoire conseillés, réseau en mode pont), la démarrer : sa console affiche l'adresse de l'assistant. Le disque s'agrandit tout seul si on l'agrandit (64 Go par défaut).
+
 Sur le serveur, copier-coller **une seule ligne** dans le terminal, selon le système :
 
 **Debian** (mot de passe de root demandé) :

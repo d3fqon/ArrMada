@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 21 décembre 2026 (v1.13.0)
+version: 22 décembre 2026 (v1.14.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -319,6 +319,7 @@ Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repri
 #### Installation 100 % automatique
 
 - **Clé USB** (un PC vide, sans Linux) : `ArrMada-USB.iso`, jointe à chaque version, copiée sur une clé avec balenaEtcher (ou Rufus en mode DD). C'est l'installateur officiel de Debian 13, dressé à ne poser aucune question : on choisit sa langue au menu, ⚠️ le disque est effacé (s'il y en a plusieurs, l'installateur demande lequel, il ne tire jamais au sort), réseau par câble obligatoire. Au redémarrage, l'écran affiche `http://jollyroger01.local` : l'assistant attend là. Aucun démarrage automatique depuis la clé : oubliée dans le PC, elle ne réinstalle rien, son menu propose « Démarrer le système déjà installé ». Pour la fabriquer soi-même : `bash usb/fabriquer-cle.sh`.
+- **Machine virtuelle prête à importer**, jointe à chaque version : `ArrMada-VM.qcow2` (TrueNAS SCALE, Unraid, Proxmox VE, virt-manager) et `ArrMada-VM.ova` (VMware ESXi, Workstation, VirtualBox). Debian 13 officiel, disque de 64 Go qui ne pèse que ce qu'il contient ; 4 cœurs et 8 Go de mémoire conseillés, réseau en mode pont (en NAT, la maison ne la verrait pas). Au premier démarrage, elle agrandit son disque à la taille donnée à l'import, télécharge ArrMada et affiche sur sa console l'adresse de l'assistant. Aucun mot de passe système : tout se fait par le web, comme un vrai navire de croisière. Pour les fabriquer soi-même : `bash vm/fabriquer-images.sh`.
 - **Proxmox VE** : dans le shell de l'hôte, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` crée la machine virtuelle (Debian 13 vérifiée, UEFI, Secure Boot), la démarre et affiche l'adresse de l'assistant. Une VM plutôt qu'un conteneur LXC : Podman sans root, le pare-feu et Tailscale y demanderaient des privilèges qui annulent l'isolation.
 - **cloud-init** (toute machine virtuelle) : `cloud-init/arrmada.yaml` du dépôt, rempli (nom, fuseau, VPN, famille, clés Tailscale et SSH) et donné comme *user data* à une image *cloud* de Debian 13, installe tout au premier démarrage, sans assistant (suivi : `journalctl -fu arrmada-premier-demarrage`). ⚠️ Il contient des mots de passe.
 

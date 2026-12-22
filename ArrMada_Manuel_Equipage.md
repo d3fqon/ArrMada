@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel de l'équipage
 description: "Films, séries, musique, livres : le mode d'emploi de toute la famille"
-version: 21 décembre 2026 (v1.13.0)
+version: 22 décembre 2026 (v1.14.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
