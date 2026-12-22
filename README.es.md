@@ -11,6 +11,8 @@
   Películas, series, música, libros, TV en directo y YouTube sin anuncios, con una sola cuenta.
 </p>
 
+<p align="center"><sub>ℹ️ No confundir con <a href="https://github.com/tristenlammi/Arrmada">tristenlammi/Arrmada</a>, una sola aplicación que sustituye a las apps « *Arr »: ArrMada instala y cuida todo el servidor de casa a su alrededor.</sub></p>
+
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Descargar la última versión</b></a> ·
   <a href="ArrMada_Manuel_Equipage-es.md">Manual de la tripulación</a> ·
