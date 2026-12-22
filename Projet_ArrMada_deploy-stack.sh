@@ -5341,6 +5341,78 @@ body.eq-ouvert{overflow:hidden}
 .eq-carton pre{margin:0;font-size:15px;white-space:pre-wrap;word-break:break-all}
 .eq-travail{text-align:center;padding:30px 0;color:var(--mut)}
 @media (max-width:600px){.eq-carte{grid-template-columns:40px 1fr}.eq-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.eq-choix{grid-template-columns:1fr}.eq-fond{padding:0}.eq-boite{border-radius:0;min-height:100%}}
+/* ── Habillage : une couleur par rubrique (--h), onglets colorés, tuiles teintées, anneau du disque, tableau de bord du ratio ── */
+header h1{font-size:24px;letter-spacing:-.2px}
+body.vue-reglages{--vh:220}body.vue-sante{--vh:150}body.vue-disques{--vh:268}body.vue-ratio{--vh:25}
+header{padding-bottom:10px;border-bottom:3px solid hsl(var(--vh) 75% 55% / .35)}
+.vues{margin-top:12px}
+.vues a{font-weight:500;transition:transform .12s,box-shadow .12s}
+.vues a:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.vues a[data-v=reglages]{--th:220}.vues a[data-v=sante]{--th:150}.vues a[data-v=disques]{--th:268}.vues a[data-v=ratio]{--th:25}
+.vues a:not(.on){border-color:hsl(var(--th) 60% 80%)}
+.vues a.on{background:linear-gradient(135deg,hsl(var(--th) 75% 50%),hsl(calc(var(--th) + 25) 70% 45%));border-color:transparent;box-shadow:0 2px 8px hsl(var(--th) 70% 45% / .35)}
+details.grp{border-left:4px solid hsl(var(--h,215) 65% 58%)}
+details.grp[open]>summary{background:linear-gradient(90deg,hsl(var(--h,215) 85% 96%),var(--card) 70%)}
+details.grp>summary h2{display:flex;align-items:center;gap:10px}
+.g-ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:18px;flex:none;background:hsl(var(--h,215) 85% 93%);box-shadow:inset 0 0 0 1px hsl(var(--h,215) 60% 85%)}
+details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transform .15s}
+.opt.modif{box-shadow:inset 3px 0 0 var(--acc)}
+.mode .seg button[aria-pressed=true]{background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.btn.p{background:linear-gradient(135deg,#2563eb,#4f46e5);border-color:transparent;box-shadow:0 2px 6px rgba(37,99,235,.3)}
+.btn.p:disabled{box-shadow:none}
+.btn:not(:disabled):hover{filter:brightness(1.04);border-color:hsl(220 60% 75%)}
+.bar.show{background:linear-gradient(90deg,var(--accbg),hsl(260 80% 96%))}
+/* Santé du navire */
+.hero{background:linear-gradient(120deg,var(--okbg),var(--card))}
+.hero.attention{background:linear-gradient(120deg,var(--warnbg),var(--card))}.hero.panne{background:linear-gradient(120deg,var(--kobg),var(--card))}
+.hero-t{font-size:22px}
+.tuile{background:var(--card);border-left:4px solid var(--ok);transition:transform .12s,box-shadow .12s}
+.tuile:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.tuile.attention{border-left-color:var(--warn);background:linear-gradient(120deg,var(--warnbg),var(--card) 80%)}
+.tuile.panne{border-left-color:var(--ko);background:linear-gradient(120deg,var(--kobg),var(--card) 80%)}
+.t-ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--bg);font-size:14px}
+.tuile .jauge{height:6px}.tuile .jauge i{background:linear-gradient(90deg,#22c55e,#2563eb)}.tuile .jauge i.plein{background:linear-gradient(90deg,#f59e0b,#dc2626)}
+.geste{background:var(--card);border-top:4px solid hsl(var(--gh,215) 65% 60%);transition:transform .12s,box-shadow .12s}
+.geste:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.geste:nth-child(1){--gh:215}.geste:nth-child(2){--gh:28}.geste:nth-child(3){--gh:150}.geste:nth-child(4){--gh:268}
+.geste b{font-size:15px}
+#serveur{border-left:4px solid hsl(0 65% 60%)}
+.btn.d{color:var(--ko);border-color:hsl(0 70% 80%)}
+/* Anneau du disque */
+.anneau{display:flex;align-items:center;gap:22px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.anneau-g{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.anneau-c{width:88px;height:88px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.anneau-c b{font-size:22px}.anneau-c span{font-size:12px;color:var(--mut)}
+.anneau-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:14px;flex:1;min-width:220px}
+.anneau-l li{display:contents}.anneau-l li.det{display:block;grid-column:1/-1;color:var(--mut);font-size:12.5px;margin-top:4px}
+.anneau-l i{width:12px;height:12px;border-radius:4px;display:block}.anneau-l i.libre{background:var(--line)}
+.anneau-l b{font-variant-numeric:tabular-nums;text-align:right}
+.quotas-act .barre{height:9px}.quotas-act .barre i{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.quotas-act .barre i.att{background:linear-gradient(90deg,#fbbf24,#d97706)}.quotas-act .barre i.ko{background:linear-gradient(90deg,#f87171,#dc2626)}
+.pile{height:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.politique-act tr.ici td,.partage-act tr.ici td{background:hsl(var(--h,215) 85% 95%)}
+.politique-act tr.ici td:first-child,.partage-act tr.ici td:first-child{border-radius:6px 0 0 6px;padding-left:6px}
+/* Tableau de bord du ratio */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);border-top:4px solid var(--line)}
+.kpi.ok{border-top-color:var(--ok)}.kpi.warn{border-top-color:#f59e0b}.kpi.ko{border-top-color:var(--ko)}.kpi.acc{border-top-color:var(--acc)}.kpi.mut{border-top-color:#94a3b8}
+.kpi-t{font-size:12.5px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.kpi-v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi.ko .kpi-v{color:var(--ko)}.kpi.warn .kpi-v{color:var(--warn)}.kpi.ok .kpi-v{color:var(--ok)}
+.kpi-s{font-size:12px;color:var(--mut)}
+.kpi-j,.mini-j{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.kpi-j i,.mini-j i{display:block;height:100%;background:var(--acc)}
+.kpi.ok .kpi-j i,.mini-j.ok i{background:var(--ok)}.kpi.warn .kpi-j i,.mini-j.warn i{background:#f59e0b}.kpi.ko .kpi-j i,.mini-j.ko i{background:var(--ko)}
+.mini-j{width:90px;margin-top:3px}
+.partage-act th{white-space:normal;vertical-align:bottom;max-width:110px}
+#sante h2,#disques>h2{background:linear-gradient(90deg,hsl(var(--vh,215) 70% 96%),var(--card) 60%)}
+@media (prefers-color-scheme:dark){
+  details.grp[open]>summary{background:linear-gradient(90deg,hsl(var(--h,215) 35% 18%),var(--card) 70%)}
+  .g-ico{background:hsl(var(--h,215) 35% 22%);box-shadow:inset 0 0 0 1px hsl(var(--h,215) 35% 32%)}
+  .politique-act tr.ici td,.partage-act tr.ici td{background:hsl(var(--h,215) 30% 20%)}
+  .bar.show{background:var(--accbg)}
+  #sante h2,#disques>h2{background:linear-gradient(90deg,hsl(var(--vh,215) 30% 18%),var(--card) 60%)}
+}
 </style>
 </head>
 <body>
@@ -5355,10 +5427,10 @@ body.eq-ouvert{overflow:hidden}
   <section id="sante" class="grp" hidden></section>
   <section id="disques" class="grp" hidden></section>
   <div id="groupes"><div class="vide" data-t>Chargement…</div></div>
-  <section id="serveur" class="grp"><h2 data-t>⏻ Serveur</h2>
+  <section id="serveur" class="grp"><h2 data-t>🔌 Serveur</h2>
     <div id="alim-msg"></div>
     <div class="srv"><p data-t>Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.</p>
-      <button class="btn" id="redemarrer" data-t>🔄 Redémarrer</button><button class="btn d" id="eteindre" data-t>⏻ Éteindre</button></div>
+      <button class="btn" id="redemarrer" data-t>🔄 Redémarrer</button><button class="btn d" id="eteindre" data-t>🔌 Éteindre</button></div>
   </section>
 </div>
 <div id="bar" class="bar"><div class="in">
@@ -5377,7 +5449,7 @@ const LANGUE = (() => {
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
   return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
-const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "⚠️ Erreur d'affichage de la page": "⚠️ Page display error", " — recharger la page ; si elle revient, la signaler (ArrMada, GitHub).": " — reload the page; if it comes back, report it (ArrMada, GitHub).", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "⏻ Demande d'extinction envoyée…": "⏻ Shutdown request sent…", "⏻ Serveur": "⏻ Server", "⏻ Éteindre": "⏻ Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🔁 Trackers et ratio": "🔁 Trackers and ratio", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
+const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "réglages avancés masqués : le script les règle, leur valeur est rappelée en gris sous l'option concernée. Mode Expert pour les changer.": "advanced settings hidden: the script sets them, their value is recalled in grey under the related option. Expert mode to change them.", "Réglé par le script :": "Set by the script:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Masqués en mode Automatique : le script les règle. Mode Expert pour les changer.": "Hidden in Automatic mode: the script sets them. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Ouvrir une rubrique, changer ce qu'on veut, puis « Appliquer » : le serveur se met à jour tout seul en quelques minutes. Les services ne redémarrent que si le changement les touche (VPN, comptes, applis…). En cas de doute, ne rien toucher : tout marche sans.": "Open a section, change what you want, then « Apply »: the server updates itself in a few minutes. Services only restart if the change affects them (VPN, accounts, apps…). When in doubt, touch nothing: everything works without it.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre et relance le script (quelques minutes).": "« Apply » saves and runs the script again (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "⚠️ Erreur d'affichage de la page": "⚠️ Page display error", " — recharger la page ; si elle revient, la signaler (ArrMada, GitHub).": " — reload the page; if it comes back, report it (ArrMada, GitHub).", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "🔌 Demande d'extinction envoyée…": "🔌 Shutdown request sent…", "🔌 Serveur": "🔌 Server", "🔌 Éteindre": "🔌 Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🔁 Trackers et ratio": "🔁 Trackers and ratio", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
 const t = s => (UI[LANGUE] && UI[LANGUE][s]) || s;
 const nb = (n, un, plusieurs) => `${n} ${t(n > 1 ? plusieurs : un)}`;
 let modifs = {}, retraits = new Set();
@@ -5414,9 +5486,13 @@ function vue() {
   $("header h1").textContent = T[v];
   document.title = T[v].replace(/^\S+ /, "");
   $("#vues").replaceChildren(...Object.keys(T).map(k => {
-    const a = document.createElement("a"); a.href = k === "reglages" ? "#reglages" : "#" + k; a.textContent = T[k];
+    const a = document.createElement("a"); a.href = k === "reglages" ? "#reglages" : "#" + k; a.textContent = T[k]; a.dataset.v = k;
     if (k === v) a.className = "on"; return a; }));
 }
+// Teinte de chaque rubrique (pastille de l'icône, liseré, en-tête ouvert) : une couleur par famille de réglages
+const TEINTE = {"Modes": 220, "Famille": 28, "Films et séries": 352, "Musique": 318, "Livres": 38, "Sous-titres": 190, "Alertes": 46, "Entretien": 165,
+  "Quotas du disque": 268, "Ménage du disque": 135, "Plus de place": 205, "NAS": 245, "VPN des téléchargements": 200, "Sites de recherche": 212,
+  "Trackers privés": 335, "Partage et ratio": 150, "Connexion Internet": 182, "Réseau": 12, "Accès à distance": 258};
 let aOuvrir = null;   // rubrique à ouvrir après un changement de vue (bouton « Régler » de la santé du navire)
 addEventListener("hashchange", () => { vue(); scrollTo(0, 0); if (aOuvrir) { ouvrirRubrique(aOuvrir); aOuvrir = null; } });
 vue();
@@ -5559,9 +5635,9 @@ function rendre(tout = true) {
   if (tout || !$("#groupes").dataset.ok) {
     const g = $("#groupes"); g.replaceChildren(); g.dataset.ok = "1";
     for (const grp of data.schema) {
-      const box = el("details", {class: "grp", "data-groupe": grp.groupe, open: ouverts.has(grp.groupe),
+      const box = el("details", {class: "grp", "data-groupe": grp.groupe, open: ouverts.has(grp.groupe), style: `--h:${TEINTE[grp.groupe] ?? 215}`,
         ontoggle: e => e.target.open ? ouverts.add(grp.groupe) : ouverts.delete(grp.groupe)},
-        el("summary", {}, el("h2", {}, `${grp.icone} ${grp.nom || grp.groupe}`), el("span", {class: "res"}, grp.resume || ""),
+        el("summary", {}, el("h2", {}, el("span", {class: "g-ico", "aria-hidden": "true"}, grp.icone), grp.nom || grp.groupe), el("span", {class: "res"}, grp.resume || ""),
           el("span", {class: "perso", hidden: true}), el("span", {class: "nav", hidden: true}), el("span", {class: "nmod", hidden: true})));
       if (grp.note) box.append(el("div", {class: "note"}, grp.note));
       if (grp.groupe === "NAS") box.append(el("div", {class: "nas-outils", id: "nas-outils"}));
@@ -5701,6 +5777,26 @@ const ETATS = {actif: "✅ branché", absent: "⚪ débranché", ejecte: "⏏️
 for (const d of [PRIO, ETATS]) for (const k in d) d[k] = t(d[k]);
 const go = b => LANGUE === "en" ? (b >= 1e12 ? (b / 1e12).toFixed(1) + " TB" : Math.round(b / 1e9) + " GB")
   : b >= 1e12 ? (b / 1e12).toFixed(1).replace(".", ",") + " To" : Math.round(b / 1e9) + " Go";
+// Anneau : ce qu'occupe chaque sorte de média sur le disque des médias (mesure du ménage, quotas.json), le reste, la place libre
+function anneauDisque() {
+  const q = (data && data.quotas) || {}, ty = q.types || {};
+  if (!q.capacite || q.usage == null || !Object.keys(ty).length) return null;
+  const cap = q.capacite, utilise = cap * q.usage / 100;
+  const parts = [["films", L("🎬 Films", "🎬 Movies"), "#2563eb"], ["series", L("📺 Séries", "📺 TV shows"), "#7c3aed"], ["musique", L("🎵 Musique", "🎵 Music"), "#db2777"],
+    ["livres", L("📖 Livres", "📖 Books"), "#d97706"]].filter(([k]) => ty[k] && ty[k].octets != null).map(([k, n, c]) => [n, ty[k].octets, c]);
+  const medias = parts.reduce((x, p) => x + p[1], 0);
+  parts.push([L("🧩 Le reste (système, téléchargements, applis)", "🧩 The rest (system, downloads, apps)"), Math.max(0, utilise - medias), "#94a3b8"]);
+  let acc = 0;
+  const arcs = parts.map(([, o, c]) => { const d = acc; acc += 100 * o / cap; return `${c} ${d.toFixed(2)}% ${acc.toFixed(2)}%`; });
+  const libre = Math.max(0, cap - utilise);
+  return el("div", {class: "anneau"},
+    el("div", {class: "anneau-g", role: "img", style: `background:conic-gradient(${arcs.join(",")}, var(--line) ${acc.toFixed(2)}% 100%)`,
+      "aria-label": L(`Disque des médias occupé à ${q.usage} %`, `Media disk ${q.usage}% used`)},
+      el("div", {class: "anneau-c"}, el("b", {}, `${q.usage} %`), el("span", {}, L("occupé", "used")))),
+    el("ul", {class: "anneau-l"}, ...parts.map(([n, o, c]) => el("li", {}, el("i", {style: `background:${c}`}), el("span", {}, n), el("b", {}, go(o)))),
+      el("li", {}, el("i", {class: "libre"}), el("span", {}, L("✨ Libre", "✨ Free")), el("b", {}, go(libre))),
+      el("li", {class: "det"}, L(`sur ${go(cap)} · mesuré ${quand(q.date)}`, `of ${go(cap)} · measured ${quand(q.date)}`))));
+}
 function rendreDisques(st) {
   const box = $("#disques");
   if (!st || !st.disques) { box.hidden = true; return false; }
@@ -5710,6 +5806,7 @@ function rendreDisques(st) {
     ? (LANGUE === "en" ? `Total space ${go(st.taille)}, ${go(st.libre)} free · new files: ${PRIO[st.priorite] || st.priorite} · ${st.marge} GB kept free per disk`
       : `Place totale ${go(st.taille)}, dont ${go(st.libre)} libres · nouveaux fichiers : ${PRIO[st.priorite] || st.priorite} · ${st.marge} Go gardés libres par disque`)
     : t("Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.")));
+  const anneau = anneauDisque(); if (anneau) kids.push(anneau);
   const enCours = (st.message || "").startsWith("Éjection");
   if (st.message) kids.push(el("div", {class: "msg"}, st.message));   // déjà limité à 10 min par arrmada-stockage
   for (const d of st.disques) {
@@ -6564,15 +6661,22 @@ function rendrePartage() {
     + (prof !== p.profil ? L(" (après enregistrement)", " (once saved)") : "") + "."));
   if (p.prioritaires && v.archive_go > 0)
     kids.push(el("div", {class: "det"}, L(`Gardés en premier dans l'archive : ${p.prioritaires.split(",").join(", ")}.`, `Kept first in the archive: ${p.prioritaires.split(",").join(", ")}.`)));
-  if (e.maj) {
-    const a = e.archive || {}, ratio = e.recu > 0 ? r((e.envoye / e.recu).toFixed(2)) : "–";
-    kids.push(el("div", {class: "det"}, el("b", {}, L("Maintenant : ", "Right now: ")),
-      L(`${e.en_partage} torrent(s) privé(s) en partage sur ${e.prives}, ${go(e.envoye)} envoyés pour ${go(e.recu)} reçus (ratio ${ratio})`,
-        `${e.en_partage} private torrent(s) seeding out of ${e.prives}, ${go(e.envoye)} sent for ${go(e.recu)} received (ratio ${ratio})`)
-      + (a.budget > 0 ? L(` ; archive : ${a.n} copie(s), ${go(a.octets)} sur ${go(a.budget)}`, `; archive: ${a.n} cop(ies), ${go(a.octets)} of ${go(a.budget)}`)
-        + (a.hors_n > 0 ? L(`, ${a.hors_n} hors réserve (règle commune)`, `, ${a.hors_n} outside the reserve (common rule)`) : "")
-        + (a.cede ? L(" — réduite : disque proche du seuil du ménage", " — shrunk: disk near the clean-up threshold") : "") : "") + "."));
+  if (e.maj) {   // tableau de bord : torrents en partage, envoyé, reçu, ratio (jauge : vert dès 1, orange dès 0,5)
+    const a = e.archive || {}, q = e.recu > 0 ? e.envoye / e.recu : null, ratio = q === null ? "–" : r(q.toFixed(2));
+    const coul = q === null ? "" : q >= 1 ? "ok" : q >= .5 ? "warn" : "ko";
+    const kpi = (ico, titre, val, sous, cls, jauge) => el("div", {class: "kpi " + (cls || "")}, el("div", {class: "kpi-t"}, el("span", {"aria-hidden": "true"}, ico), titre),
+      el("div", {class: "kpi-v"}, val), sous ? el("div", {class: "kpi-s"}, sous) : null,
+      jauge != null ? el("div", {class: "kpi-j"}, el("i", {style: `width:${Math.max(3, Math.min(100, jauge))}%`})) : null);
+    kids.push(el("div", {class: "kpis"},
+      kpi("🌱", L("En partage", "Seeding"), `${e.en_partage} / ${e.prives}`, L("torrents privés", "private torrents"), "ok", e.prives ? 100 * e.en_partage / e.prives : 0),
+      kpi("⬆️", L("Envoyé", "Sent"), go(e.envoye), L("aux autres membres", "to other members"), "acc"),
+      kpi("⬇️", L("Reçu", "Received"), go(e.recu), L("téléchargé", "downloaded"), "mut"),
+      kpi("⚖️", L("Ratio des torrents", "Torrents' ratio"), ratio, L(`visé : ${r(v.ratio)}`, `target: ${r(v.ratio)}`), coul, q === null ? null : 100 * q / Math.max(1, Number(v.ratio) || 1))));
+    if (a.budget > 0) kids.push(el("div", {class: "det"}, L(`🗃️ Réserve d'archive : ${a.n} copie(s), ${go(a.octets)} sur ${go(a.budget)}`, `🗃️ Archive reserve: ${a.n} cop(ies), ${go(a.octets)} of ${go(a.budget)}`)
+      + (a.hors_n > 0 ? L(`, ${a.hors_n} hors réserve (règle commune)`, `, ${a.hors_n} outside the reserve (common rule)`) : "")
+      + (a.cede ? L(" — réduite : disque proche du seuil du ménage", " — shrunk: disk near the clean-up threshold") : "") + "."));
   }
+
   // Règles de chaque tracker renseigné : partage minimum appliqué (le plus long du réglage et de la règle du site)
   const trs = p.trackers || [];
   // Réglages par tracker (TRACKERS_PERSO « Nom=jours/ratio/sans fin », virgules) : lus, et réécrits par le tableau en mode Expert
@@ -6646,7 +6750,8 @@ function rendrePartage() {
           : (perm ? L("oui", "yes") : L("non", "no")) + (P.p && P.p !== "auto" ? " ✎" : "")),
         el("td", {}, x.ratio_min ? r(x.ratio_min) : "–"),
         el("td", {class: rat(x) !== null && x.ratio_min && rat(x) < Number(x.ratio_min) ? "ko" : ""}, rat(x) === null ? "–"
-          : L(`ratio ${r(rat(x).toFixed(2))} (${pt[x.nom].n})`, `ratio ${rat(x).toFixed(2)} (${pt[x.nom].n})`)),
+          : el("div", {}, L(`ratio ${r(rat(x).toFixed(2))} (${pt[x.nom].n})`, `ratio ${rat(x).toFixed(2)} (${pt[x.nom].n})`),
+             el("div", {class: "mini-j " + (x.ratio_min && rat(x) < Number(x.ratio_min) ? "ko" : rat(x) >= 1 ? "ok" : "warn")}, el("i", {style: `width:${Math.max(4, Math.min(100, 100 * rat(x)))}%`})))),
         el("td", {}, [x.cross_seed ? "" : L("partage croisé interdit : pas fait", "cross-seeding forbidden: not done"),
           x.bonus === "zen" ? L("Zen", "Zen") : x.bonus === "oui" ? L("points de bonus", "bonus points") : "",
           ].filter(Boolean).join(" · ") || "–")); }))));
@@ -6800,7 +6905,7 @@ async function alimentation(action) {
     const r = await fetch("api/alimentation", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify({action})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
-    rendreAlim({message: action === "eteindre" ? t("⏻ Demande d'extinction envoyée…") : t("🔄 Demande de redémarrage envoyée…"), maj: Date.now() / 1000});
+    rendreAlim({message: action === "eteindre" ? t("🔌 Demande d'extinction envoyée…") : t("🔄 Demande de redémarrage envoyée…"), maj: Date.now() / 1000});
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
   setTimeout(charger, 3000);
 }
@@ -7248,7 +7353,7 @@ if { [[ -n "$p" ]] && grep -qaF "@SCRIPT_NAME@" "/proc/${p}/cmdline" 2>/dev/null
   etat "⚠️ Refusé : une installation est en cours (relance du script). Réessayer une fois qu'elle sera finie."; exit 0
 fi
 if [[ "$action" == eteindre ]]; then
-  etat "⏻ Extinction en cours… Pour rallumer le serveur : un appui sur le bouton marche du PC (tout redémarre seul en 3 min environ)."
+  etat "🔌 Extinction en cours… Pour rallumer le serveur : un appui sur le bouton marche du PC (tout redémarre seul en 3 min environ)."
   logger -t arrmada-alimentation "extinction demandée depuis la page Réglages"; sleep 3; systemctl poweroff --no-block
 else
   etat "🔄 Redémarrage en cours… Le serveur revient seul dans 3 minutes environ (recharger la page ensuite)."
