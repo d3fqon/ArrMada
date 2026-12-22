@@ -2723,7 +2723,7 @@ class H(BaseHTTPRequestHandler):
         self.send(404, {"erreur": "introuvable"})
 
     def lire(self):
-        n = int(self.headers.get("Content-Length") or 0)
+        n = max(0, int(self.headers.get("Content-Length") or 0))
         if n > 60000: raise ValueError("trop long")
         d = json.loads(self.rfile.read(n) or b"{}")
         if not isinstance(d, dict): raise ValueError("forme")
@@ -4552,7 +4552,7 @@ class H(BaseHTTPRequestHandler):
         if self.path != "/api/action":
             return self.send(404, {"erreur": "introuvable"})
         try:
-            n = min(int(self.headers.get("Content-Length", 0)), 4096)
+            n = min(max(0, int(self.headers.get("Content-Length", 0))), 4096)
             d = json.loads(self.rfile.read(n))
             action, mac = d["action"], d["mac"].lower()
             nom = re.sub(r'[|"\\`$<>{}\r\n]', "", str(d.get("nom", "")))[:40].strip()
@@ -4570,7 +4570,7 @@ class H(BaseHTTPRequestHandler):
     def post_alimentation(self):
         # Boutons « Éteindre » / « Redémarrer » : arrmada-alimentation (root) revérifie et refuse pendant une installation.
         try:
-            n = min(int(self.headers.get("Content-Length", 0)), 256)
+            n = min(max(0, int(self.headers.get("Content-Length", 0))), 256)
             action = json.loads(self.rfile.read(n))["action"]
         except (ValueError, KeyError, TypeError, AttributeError):
             action = ""
@@ -4587,7 +4587,7 @@ class H(BaseHTTPRequestHandler):
         # Carte « Santé du navire » : refaire le bilan (arrmada-bilan.path, root), ou installer la version qui attend d'une
         # appli en mode dégradé (stack-maj-demande.path) ; seul un conteneur que maj.json met en mode dégradé est accepté.
         try:
-            n = min(int(self.headers.get("Content-Length", 0)), 512)
+            n = min(max(0, int(self.headers.get("Content-Length", 0))), 512)
             d = json.loads(self.rfile.read(n))
         except (ValueError, TypeError):
             d = {}
@@ -4693,7 +4693,7 @@ class H(BaseHTTPRequestHandler):
         # Rubrique NAS : « Chercher les partages du réseau » et « Tester » ; arrmada-nas-sonde (root) revérifie tout.
         # Le mot de passe à essayer (tapé mais pas encore appliqué) ne passe que par un fichier 600, effacé à la lecture.
         try:
-            n = min(int(self.headers.get("Content-Length", 0)), 2048)
+            n = min(max(0, int(self.headers.get("Content-Length", 0))), 2048)
             d = json.loads(self.rfile.read(n))
         except (ValueError, TypeError):
             d = None
@@ -4721,7 +4721,7 @@ class H(BaseHTTPRequestHandler):
         # Fenêtre « Équipage » : créer, modifier, désactiver, supprimer un membre ; arrmada-equipage (root) revérifie tout.
         # Le mot de passe ne passe que par un fichier 600, effacé à la lecture ; il n'est jamais écrit ailleurs.
         try:
-            n = min(int(self.headers.get("Content-Length", 0)), 4096)
+            n = min(max(0, int(self.headers.get("Content-Length", 0))), 4096)
             d = json.loads(self.rfile.read(n))
         except (ValueError, TypeError):
             d = None
@@ -4754,7 +4754,7 @@ class H(BaseHTTPRequestHandler):
     def post_stockage(self):
         # Bouton « Éjecter » : seulement un disque USB que l'état dit éjectable ; arrmada-stockage revérifie en root.
         try:
-            n = min(int(self.headers.get("Content-Length", 0)), 1024)
+            n = min(max(0, int(self.headers.get("Content-Length", 0))), 1024)
             nom = json.loads(self.rfile.read(n))["ejecter"]
             ok = isinstance(nom, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,32}", nom) is not None \
                 and any(x.get("id") == nom and x.get("ejectable") for x in lire(os.path.join(REGL, "stockage.json"), {}).get("disques", []))
@@ -4775,7 +4775,7 @@ class H(BaseHTTPRequestHandler):
             return self.send(404, {"erreur": "introuvable"})
         cles = {o["cle"] for g in lire(os.path.join(REGL, "reglages.json"), {}).get("schema", []) for o in g["options"]}
         try:
-            n = int(self.headers.get("Content-Length", 0))
+            n = max(0, int(self.headers.get("Content-Length", 0)))
             if n > 32768:
                 raise ValueError
             d = json.loads(self.rfile.read(n))
@@ -7030,9 +7030,10 @@ fi
 install -d -m 755 /etc/arrmada
 printf '%s\n' "$REGLAGES_SCHEMA" > /etc/arrmada/reglages-schema.json; chmod 644 /etc/arrmada/reglages-schema.json
 [[ -f "$REGLAGES_CONF" ]] && chmod 600 "$REGLAGES_CONF"
+_secrets=" $(jq -r '[.. | objects | select(.type? == "secret") | .cle] | join(" ")' <<<"$REGLAGES_SCHEMA") "   # « lie » ou « si » avant « type » : comptés aussi
 { for _k in $REGLAGES_CLES; do
     _v=${REGLAGES_VALEUR[$_k]-}; _d=false
-    if grep -qE "\"cle\": \"${_k}\", \"type\": \"secret\"" <<<"$REGLAGES_SCHEMA"; then [[ -n "$_v" ]] && _d=true; _v=""; fi   # jamais réaffiché
+    if [[ "$_secrets" == *" ${_k} "* ]]; then [[ -n "$_v" ]] && _d=true; _v=""; fi   # jamais réaffiché
     printf '%s\t%s\t%s\t%s\n' "$_k" "$_v" "${REGLAGES_SOURCE[$_k]:-script}" "$_d"
   done; } | jq -R -s --argjson s "$REGLAGES_SCHEMA" --argjson en "$REGLAGES_EN" '{maj: (now | floor), schema: $s, en: $en, valeurs: (split("\n") | map(select(length > 0)
       | split("\t") | {key: .[0], value: {v: .[1], source: .[2], defini: (.[3] == "true")}}) | from_entries)}' \
