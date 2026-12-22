@@ -87,6 +87,8 @@ ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige H
 
 ## 🚀 Installation
 
+**Am einfachsten: der USB-Stick** (ein ausgedienter PC, keine Linux-Kenntnisse nötig). [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso) herunterladen, mit [balenaEtcher](https://etcher.balena.io) auf einen USB-Stick schreiben, den PC per Kabel mit dem Router verbinden und vom Stick starten. Im Menü die Sprache wählen: ⚠️ **die Festplatte des PCs wird gelöscht**, dann installiert sich alles von selbst. Sobald der Bildschirm `http://jollyroger01.local` zeigt, diese Adresse auf einem Handy oder Computer im Heimnetz öffnen: der Assistent übernimmt. Debian oder Ubuntu schon installiert? Die Zeile unten erledigt dasselbe.
+
 Auf dem Server **eine einzige Zeile** ins Terminal einfügen. **Debian** (fragt nach dem root-Passwort):
 
 ```bash

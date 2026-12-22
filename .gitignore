@@ -29,6 +29,7 @@
 !/ArrMada_Documentation_outils/
 !/cloud-init/
 !/proxmox/
+!/usb/
 !/docs/
 __pycache__/
 *.pyc

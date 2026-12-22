@@ -148,6 +148,8 @@ If your router is too locked down, a standard **retail router** plugged in behin
 
 ## 🚀 Installation
 
+**The easiest: the USB stick** (a spare PC, no Linux knowledge needed). Download [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), copy it to a USB stick with [balenaEtcher](https://etcher.balena.io), plug the PC into the router with a cable and start it from the stick. Choose your language in the menu: ⚠️ **the PC's disk is erased**, then everything installs on its own. When the screen shows `http://jollyroger01.local`, open that address from a phone or a computer at home: the wizard takes over. Debian or Ubuntu already installed? The single line below does the same.
+
 On the server, paste **a single line** into the terminal, depending on the system:
 
 **Debian** (asks for the root password):

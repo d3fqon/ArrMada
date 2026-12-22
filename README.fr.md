@@ -138,6 +138,8 @@ Si votre box est trop bridée, un **routeur du commerce** branché derrière ell
 
 ## 🚀 Installation
 
+**Le plus simple : la clé USB** (un PC à recycler, rien à savoir de Linux). Télécharger [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), la copier sur une clé USB avec [balenaEtcher](https://etcher.balena.io), brancher le PC à la box par un câble et le démarrer sur la clé. Choisir sa langue dans le menu : ⚠️ **le disque du PC est effacé**, puis tout s'installe tout seul. Quand l'écran affiche `http://jollyroger01.local`, ouvrir cette adresse depuis un téléphone ou un ordinateur de la maison : l'assistant prend le relais. Debian ou Ubuntu déjà installé ? La ligne ci-dessous fait la même chose.
+
 Sur le serveur, copier-coller **une seule ligne** dans le terminal, selon le système :
 
 **Debian** (mot de passe de root demandé) :
