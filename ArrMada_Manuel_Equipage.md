@@ -16,7 +16,7 @@ ArrMada est le serveur multimédia de la maison : films, séries, musique, livre
 >
 > C'est un clin d'œil au nom du projet, ArrMada (« Pourquoi « ArrMada » ? », plus bas), et à une ribambelle de références, de *Peter Pan* à *Pirates des Caraïbes*. Pas besoin d'avoir le pied marin : chaque image est expliquée la première fois qu'elle apparaît, et le petit lexique, à la fin, traduit les mots techniques en langage de terrien.
 
-**Une seule adresse à retenir : http://jollyrogerNN.local.** Tout part de là : un clic sur une carte de l'accueil, et c'est parti. Le chapitre 1 explique comment l'ouvrir, le chapitre 11 quoi faire si quelque chose coince.
+**Une seule adresse à retenir : http://jollyrogerNN.local.** Tout part de là : un clic sur une carte de l'accueil, et c'est parti. Le chapitre 1 explique comment l'ouvrir, le chapitre 11 quoi faire si quelque chose coince. Un mot inconnu ? Le petit lexique, à la fin, l'explique en une phrase.
 
 > Dans ce manuel, `jollyrogerNN` est le nom du serveur et `192.168.1.X` son adresse. Chez vous, le capitaine vous donne les vrais (par exemple `jollyroger01`) : il suffit de les remplacer.
 

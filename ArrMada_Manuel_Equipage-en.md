@@ -335,6 +335,7 @@ The slightly technical words met in this manual, in everyday words.
 - **Metadata**: everything that describes a work without being part of it: title, year, poster, summary, album cover, author's name.
 - **NAS**: a box of disks plugged into the network that stores files for the whole household. The server can keep or read films, music and books there.
 - **OPDS**: a book catalogue that e-readers and reading apps can browse to download a book straight from the server's library.
+- **Screenshot**: many images in this manual come from a French server: on yours, the words are in English.
 - **SDH**: subtitles « for the deaf and hard of hearing »: the dialogue, but also sounds, music and who is speaking (« [door slams] »).
 - **Server**: a computer that stays on to provide services to the other devices. Here, the PC that runs ArrMada (an old one does the job very well).
 - **SMB / Samba**: Windows' file-sharing language, also understood by Macs and NAS. The « Livres » and « Bibliothèque » network folders are SMB shares; Samba is the software that speaks it on the server.

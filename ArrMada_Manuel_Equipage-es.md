@@ -18,7 +18,7 @@ ArrMada es el servidor multimedia de la casa: películas, series, música, libro
 
 > 🇫🇷 **Un barco llegado de Francia.** ArrMada nació en Francia. Configurado en español, trae las películas en versión doblada al español, con subtítulos en español, y las aplicaciones hablan español. Algunas cosas se quedan en inglés o en francés: la página de inicio (en inglés), algunas capturas de este manual y los nombres de las carpetas de red (*Livres*, *Bibliothèque*).
 
-> 🦜 **Unas palabras del loro sobre esta traducción.** El autor no es bilingüe, por mucho que le gustaría hablar todas las lenguas de los siete mares. Solo los manuales en francés salen de su propia pluma: este es una traducción automática que nadie a bordo ha revisado (el inglés se revisó en parte, pero tampoco ahí el autor domina del todo el idioma). Si una frase suena a loro que repite lo que oyó en el puerto, ya sabe por qué: las correcciones son más que bienvenidas en el repositorio del proyecto.
+> 🦜 **Unas palabras del loro sobre esta traducción.** El autor no es bilingüe, por mucho que le gustaría hablar todas las lenguas de los siete mares. Solo los manuales en francés salen de su propia pluma: este es una traducción automática que nadie a bordo ha revisado (el inglés se revisó en parte, pero tampoco ahí el autor domina del todo el idioma). Si una frase suena a loro que repite lo que oyó en el puerto, ya sabes por qué: las correcciones son más que bienvenidas en el repositorio del proyecto.
 
 **Una sola dirección que recordar: http://jollyrogerNN.local.** Todo empieza ahí: un clic en una tarjeta de la página de inicio y listo. El capítulo 1 explica cómo abrirla, el 11 qué hacer si algo falla. ¿Una palabra desconocida? El pequeño glosario del final la explica en una frase.
 
@@ -42,7 +42,7 @@ La palabra ha conservado un aire de aventura, de *La isla del tesoro* a las radi
 
 **Los barcos, por último,** se llaman **Jolly Roger** con un número: es el nombre de la bandera pirata (cada capitán tenía la suya), y también el del barco del Capitán Garfio en *Peter Pan*. El capitán de ArrMada no tiene ni garfio ni cocodrilo pisándole los talones: solo un tic-tac regular, el de las actualizaciones, los domingos a las 4 de la mañana. El número evita que dos barcos de la red se disputen el mismo nombre.
 
-> La bandera es pirata, pero la tripulación respeta las reglas. ArrMada no proporciona ninguna obra: configura programas existentes. Sin descargas, el barco solo sube a bordo obras libres y sus propios archivos. Con ellas, busca lo que pide la tripulación y las novedades que el capitán le dejó seguir: cada uno es responsable de sus peticiones, porque descargar o compartir una película, música o un libro protegidos sin el permiso de sus autores es ilegal, incluso con una VPN.
+> La bandera es pirata, pero la tripulación respeta las reglas. ArrMada no proporciona ninguna obra: configura programas existentes. Sin descargas, el barco solo sube a bordo obras libres y sus propios archivos. Con ellas, busca lo que pide la tripulación y las novedades que el capitán le dejó seguir: cada uno es responsable de sus peticiones, porque descargar o compartir una película, una música o un libro protegidos sin el permiso de sus autores es ilegal, incluso con una VPN.
 
 ## La tripulación
 
@@ -77,7 +77,7 @@ Normalmente, un aficionado tarda semanas en montar un servidor así: instalar ca
 - **Una casa más tranquila**: anuncios bloqueados en todos los aparatos, y descargas que pasan por un túnel discreto (VPN).
 - **Un barco que se cuida solo**: actualizaciones comprobadas antes de instalarse, limpieza del disco, revisión de salud cada mañana, alerta al capitán si algo va mal.
 
-> **Unas palabras desde a bordo.** Detrás de cada tarjeta de la página de inicio hay horas de pruebas y averías: un script de más de 16 000 líneas, más de 130 opciones, una treintena de pruebas en cada instalación. Si no tienes nada que hacer, es gracias al trabajo del capitán. Un gracias o un vaso de ron siempre le alegra.
+> **Unas palabras de a bordo.** Detrás de cada tarjeta de la página de inicio hay horas de pruebas y averías: un script de más de 16 000 líneas, más de 130 opciones, una treintena de pruebas en cada instalación. Si no tienes nada que hacer, es gracias al trabajo del capitán. Un gracias o un vaso de ron siempre le alegra.
 
 **El barco en sección.** Un barco es como un iceberg: solo se ve la punta. En **cubierta**, la familia: inicio, películas, música, libros. En la **bodega**, una pequeña tripulación trabaja día y noche, sin pedir nunca descanso ni ron.
 
