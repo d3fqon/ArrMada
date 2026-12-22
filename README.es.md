@@ -89,6 +89,8 @@ ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **pri
 
 **Lo más fácil: la memoria USB** (un PC viejo, sin saber nada de Linux). Descarga [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), cópiala en una memoria USB con [balenaEtcher](https://etcher.balena.io), conecta el PC al router con un cable y arráncalo desde la memoria. Elige tu idioma en el menú: ⚠️ **el disco del PC se borra**, y luego todo se instala solo. Cuando la pantalla muestre `http://jollyroger01.local`, abre esa dirección desde un móvil o un ordenador de casa: el asistente toma el relevo. ¿Ya tienes Debian o Ubuntu? La línea de abajo hace lo mismo.
 
+**Máquina virtual lista para importar**: [`ArrMada-VM.qcow2`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.qcow2) para TrueNAS SCALE, Unraid y Proxmox VE, [`ArrMada-VM.ova`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.ova) para VMware ESXi, VMware Workstation y VirtualBox. Impórtala (4 núcleos y 8 GB de RAM recomendados, red en modo puente) y arráncala: su consola muestra la dirección del asistente. El disco crece solo si lo amplías (64 GB por defecto).
+
 En el servidor, pega **una sola línea** en el terminal. **Debian** (pide la contraseña de root):
 
 ```bash

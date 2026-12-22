@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 21 December 2026 (v1.13.0)
+version: 22 December 2026 (v1.14.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -323,6 +323,7 @@ A NAS overflow folder and the off-site copy are never taken over.
 #### Fully automatic install
 
 - **USB stick** (an empty PC, no Linux): `ArrMada-USB.iso`, attached to every release, written to a stick with balenaEtcher (or Rufus in DD mode). It is the official Debian 13 installer, trained to ask no question: pick your language in the menu, ⚠️ the disk is erased (with several disks, the installer asks which one, it never draws lots), wired network required. After the restart, the screen shows `http://jollyroger01.local`: the wizard waits there. The stick never boots on its own: forgotten in the PC, it reinstalls nothing, and its menu offers "Boot the installed system". To build it yourself: `bash usb/fabriquer-cle.sh`.
+- **Ready-to-import virtual machine**, attached to every release: `ArrMada-VM.qcow2` (TrueNAS SCALE, Unraid, Proxmox VE, virt-manager) and `ArrMada-VM.ova` (VMware ESXi, Workstation, VirtualBox). Official Debian 13, a 64 GB disk that only weighs what it holds; 4 cores and 8 GB of RAM recommended, bridged network (behind NAT, the house would not see it). On first boot it grows its disk to the size given at import, downloads ArrMada and shows the wizard's address on its console. No system password: everything happens on the web, like a proper cruise ship. To build them yourself: `bash vm/fabriquer-images.sh`.
 - **Proxmox VE**: in the host's shell, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` creates the virtual machine (verified Debian 13, UEFI, Secure Boot), starts it and shows the wizard's address. A VM rather than an LXC container: rootless Podman, the firewall and Tailscale would need privileges there that cancel the isolation.
 - **cloud-init** (any virtual machine): the repository's `cloud-init/arrmada.yaml`, filled in (name, time zone, VPN, family, Tailscale and SSH keys) and given as *user data* to a Debian 13 *cloud* image, installs everything on first boot, with no wizard (follow-up: `journalctl -fu arrmada-premier-demarrage`). ⚠️ It holds passwords.
 

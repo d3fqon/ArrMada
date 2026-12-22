@@ -30,6 +30,7 @@
 !/cloud-init/
 !/proxmox/
 !/usb/
+!/vm/
 !/docs/
 __pycache__/
 *.pyc
