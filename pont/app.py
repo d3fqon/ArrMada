@@ -405,7 +405,10 @@ def demander(identite, corps):
     envoi = {"mediaType": t, "mediaId": mid}
     if t == "tv":
         saisons = corps.get("saisons", "all")
-        envoi["seasons"] = "all" if saisons == "all" else [int(x) for x in saisons]
+        if saisons != "all" and not (isinstance(saisons, list) and 0 < len(saisons) <= 100
+                                     and all(isinstance(x, int) and 0 <= x <= 1000 for x in saisons)):
+            raise ValueError("saisons invalides")
+        envoi["seasons"] = saisons
     sr("/api/v1/request", "POST", envoi, uid)
     _cache.pop("sr-req", None)
     return {"ok": True}
@@ -1578,7 +1581,7 @@ class H(BaseHTTPRequestHandler):
         elif not moi["authentifie"] or not moi["nom"]:
             return self.envoyer(401, {"erreur": "connexion-requise"})
         try:
-            n = int(self.headers.get("Content-Length", "0"))
+            n = max(0, int(self.headers.get("Content-Length", "0")))
             corps = json.loads(self.rfile.read(min(n, 20000)) or b"{}")
         except ValueError:
             return self.envoyer(400, {"erreur": "corps invalide"})
