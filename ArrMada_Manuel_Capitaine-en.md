@@ -1028,7 +1028,7 @@ arrmada-password help             # the help
 
 1. install the **ntfy** app (Android, iPhone);
 2. make up a topic name that is hard to guess, for example `arrmada-k7f2q9xw`;
-3. in the app, **subscribe** to that topic. On Android, simpler: scan with the camera the **QR code** shown under the topic (wizard and Settings page), the app subscribes on its own;
+3. in the app, **subscribe** to that topic. On Android, simpler: scan with the camera the **QR code** shown under the topic (wizard and Settings page), the app subscribes on its own. On iPhone: the **📋 Copy the name** button, then paste in the app;
 4. enter it on the **Settings** page, 🔔 Alerts section, then **Apply**: a test message arrives right away.
 
 The phone then rings for a service down (then back), a VPN cut, a full or tired disk, an app switched to degraded mode, a cancelled update. No false alarm during the Sunday updates or while the script is running.
