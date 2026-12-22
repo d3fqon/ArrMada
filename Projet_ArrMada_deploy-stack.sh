@@ -99,8 +99,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "« Nom:type » séparés par des espaces (adulte, ado ou enfant). Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
-  {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte en ligne, profils, contrôle parental et TV en direct réglés d'office. Plex est propriétaire et demande un compte plex.tv ; l'accélération matérielle et la lecture hors de la maison sont payantes (Plex Pass). Jellyfin reste installé en coulisses (demandes, ménage du disque). À la première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
-  {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Non : Navidrome seul (conseillé)"], ["complement", "Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic-Advanced à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : plus léger, plus moderne, paroles, découvertes et radios réglées d'office. Airsonic-Advanced (interface classique, podcasts) est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste installé en coulisses (découvertes, ménage du disque)."},
+  {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Non : Jellyfin seul (conseillé)"], ["complement", "Plex en plus de Jellyfin"], ["remplace", "Plex à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte, déjà réglé. Plex demande un compte plex.tv, et une partie est payante (Plex Pass). Jellyfin reste toujours en coulisses. Première visite de Plex : revendiquer le serveur avec son compte."},
+  {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Non : Navidrome seul (conseillé)"], ["complement", "Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic-Advanced à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : léger, moderne, déjà réglé. Airsonic-Advanced apporte les podcasts, mais il est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste toujours en coulisses."},
   {"cle": "INTERFACE", "type": "choix", "label": "Interface de la famille : Le Pont (unifiée) ou une carte par appli (classique)", "choix": [["unifie", "Unifiée : Le Pont, un seul endroit pour tout, à la place de l'accueil Homer (conseillé)"], ["classique", "Classique : l'accueil Homer, une carte par application (Le Pont reste disponible à part)"], ["sans", "Sans Le Pont (rien d'installé)"]], "aide": "Le Pont réunit films, séries, musique, demandes, téléchargements et agenda dans une interface moderne, par-dessus tes applis (qui ne sont ni modifiées ni remplacées). Chacun peut aussi basculer sur l'accueil classique depuis son appareil. ➕ Unifiée : tout au même endroit, demander un film en un geste, voir où en sont les téléchargements. ➕ Classique : l'accueil que la famille connaît déjà, une carte par appli ; ➖ il faut savoir quelle appli ouvrir. Pas en version légère (Authentik est nécessaire)."},
   {"cle": "INVITE", "type": "bool", "label": "Compte Invité, sans mot de passe (Le Pont)", "aide": "Un bouton « Entrer comme invité » sur la page de connexion ouvre Le Pont pour regarder, écouter et lire ce qui est déjà là : ni demande, ni réglage, ni appli, et rien n'est retenu (pas de « Reprendre »). Pour les amis de passage. Seulement à la maison : jamais sur un serveur ouvert sur Internet.", "si": [{"INTERFACE": ["unifie", "classique"]}]},
   {"cle": "THEME_CONNEXION", "type": "choix", "label": "Page de connexion : thème", "choix": [["navire", "Navire : carte au trésor (actuel)"], ["brume", "Brume : clair, doux, lanterne dorée"], ["lanterne", "Lanterne : sombre, verre fumé"], ["minuit", "Minuit : sombre, bleu nuit et violet doux"], ["braise", "Braise : sombre, charbon et orange braise"], ["foret", "Forêt : sombre, vert mousse et menthe"], ["oled", "OLED : noir profond, sans couleur"], ["epure", "Épure : sobre et neutre"], ["aurore", "Aurore : sombre, aurore boréale en mouvement, verre dépoli"], ["matrix", "Matrix : pluie de lettres vertes sur fond noir"], ["neige", "Neige : nuit d'hiver, neige qui tombe, verre givré"], ["citrouille", "Citrouille : crépuscule d'automne, feuilles qui tombent"]], "aide": "Aspect de la page où chacun saisit son nom et son mot de passe (Authentik). Le choix s'applique au prochain passage du script. Tant que tu n'as pas mis ta propre feuille de style dans Authentik, elle est remplacée par celle du thème ; Navire redonne l'aspect d'origine d'ArrMada."},
@@ -344,8 +344,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "JELLYFIN_PROFILES": {"label": "Shared Jellyfin profiles, no password", "aide": "Clickable cards on the Jellyfin home screen, no password. Separated by spaces. Empty = none."},
   "JELLYFIN_MUSIC": {"label": "Music in Jellyfin too", "aide": "By default, music has its own app (Navidrome)."},
   "LANGUE": {"label": "Language of the presets", "aide": "Chosen at installation, it sets the language of the movies and shows searched for, of subtitles, of metadata (Jellyfin, Seerr, Radarr), of the apps, and the starting selection (radios, YouTube channels, authors, free books, search sites). ArrMada's own pages follow the browser's language. Changing it later applies to the next movies and settings: those already there keep theirs.", "choix": {"fr": "Français: French audio, radios, authors and channels", "de": "Deutsch: German dub, original with subtitles as a fallback", "es": "Español: Spanish dub, original with subtitles as a fallback", "it": "Italiano: Italian dub, original with subtitles as a fallback", "pt-BR": "Português (Brasil): Brazilian dub, original with subtitles as a fallback", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
-  "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free software, no online account, profiles, parental control and live TV set up for you. Plex is proprietary and needs a plex.tv account; hardware acceleration and playback away from home are paid (Plex Pass). Jellyfin stays installed behind the scenes (requests, disk clean-up). On the first visit to Plex: sign in to your plex.tv account and claim the server.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
-  "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: lighter, more modern, lyrics, discoveries and radios set up for you. Airsonic-Advanced (classic interface, podcasts) is heavier (~400 MB) and evolves slowly. Navidrome stays installed behind the scenes (discoveries, disk clean-up).", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
+  "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free, no account, already set up. Plex needs a plex.tv account, and part of it is paid (Plex Pass). Jellyfin always stays behind the scenes. First visit to Plex: claim the server with your account.", "choix": {"non": "No: Jellyfin only (recommended)", "complement": "Plex in addition to Jellyfin", "remplace": "Plex instead of Jellyfin on the home page"}},
+  "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: light, modern, already set up. Airsonic-Advanced adds podcasts, but is heavier (~400 MB) and evolves slowly. Navidrome always stays behind the scenes.", "choix": {"non": "No: Navidrome only (recommended)", "complement": "Airsonic-Advanced in addition to Navidrome", "remplace": "Airsonic-Advanced instead of Navidrome on the home page"}},
   "INTERFACE": {"label": "Family interface: The Deck (unified) or one card per app (classic)", "aide": "The Deck (« Le Pont » in French) brings movies, shows, music, requests, downloads and the calendar together in one modern interface on top of your apps, which are neither changed nor replaced. Everyone can also switch to the classic home page from their own device. ➕ Unified: everything in one place, request a movie in one tap, see how downloads are doing. ➕ Classic: the home page the family already knows, one card per app; ➖ you need to know which app to open. Not in the light version (Authentik is required).", "choix": {"unifie": "Unified: The Deck, everything in one place, instead of the Homer home page (recommended)", "classique": "Classic: the Homer home page, one card per application (The Deck stays available separately)", "sans": "No Bridge (nothing installed)"}},
   "INVITE": {"label": "Guest account, no password (The Deck)", "aide": "An « Enter as a guest » button on the sign-in page opens The Deck to watch, listen to and read what is already there: no requests, no settings, no apps, and nothing is kept (no « Resume »). For friends passing by. At home only: never on a server open to the Internet."},
   "THEME_CONNEXION": {"label": "Sign-in page: theme", "aide": "Look of the page where everyone enters their name and password (Authentik). Applied the next time the script runs. Unless you added your own stylesheet in Authentik, it is replaced by the theme's; Ship brings back ArrMada's original look.", "choix": {"navire": "Ship: treasure map (current)", "brume": "Mist: light, soft, golden lantern", "lanterne": "Lantern: dark, smoked glass", "minuit": "Midnight: dark, night blue and soft violet", "braise": "Ember: dark, charcoal and ember orange", "foret": "Forest: dark, moss green and mint", "oled": "OLED: deep black, no color", "epure": "Clean: plain and neutral", "aurore": "Aurora: dark, moving northern lights, frosted glass", "matrix": "Matrix: green letters raining on black", "neige": "Snow: winter night, falling snow, frosted glass", "citrouille": "Pumpkin: autumn dusk, falling leaves"}},
@@ -2550,6 +2550,120 @@ etat_adresse_json() {
   else echo '{"permis": false}'; fi
 }
 
+# QR code dessiné dans la page (assistant, page Réglages) : abonnement ntfy d'un coup d'appareil photo, même quand
+# le sujet change sous les doigts. Posé à la place de la ligne /*@QR_JS@*/ de chaque page.
+QR_JS=$(cat <<'QR_JS_EOF'
+// QR code (octets, correction M, versions 1 à 10) rendu en SVG : sans bibliothèque ni téléchargement.
+const QR = (() => {
+  const BLOCS = [null, [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0], [16, 4, 27, 0, 0],
+    [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44]];   // correction par bloc, blocs × octets
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  const EXP = new Array(512), LOG = new Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+  function rs(data, n) {   // octets de correction Reed-Solomon
+    let g = [1];
+    for (let i = 0; i < n; i++) { const h = new Array(g.length + 1).fill(0); g.forEach((c, j) => { h[j] ^= c; h[j + 1] ^= mul(c, EXP[i]); }); g = h; }
+    const r = new Array(n).fill(0);
+    for (const d of data) { const f = d ^ r.shift(); r.push(0); for (let j = 0; j < n; j++) r[j] ^= mul(g[j + 1], f); }
+    return r;
+  }
+  const MASQUES = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  function matrice(texte) {
+    const oct = Array.from(new TextEncoder().encode(texte));
+    let v = 1;
+    for (; v <= 10; v++) { const b = BLOCS[v]; if (12 + (v < 10 ? 8 : 16) + oct.length * 8 <= (b[1] * b[2] + b[3] * b[4]) * 8 + 8) break; }
+    if (v > 10) return null;
+    const [ec, n1, d1, n2, d2] = BLOCS[v], cap = n1 * d1 + n2 * d2, bits = [];
+    const pousser = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    pousser(4, 4); pousser(oct.length, v < 10 ? 8 : 16); oct.forEach(o => pousser(o, 8));
+    if (bits.length > cap * 8) return null;
+    pousser(0, Math.min(4, cap * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const don = [];
+    for (let i = 0; i < bits.length; i += 8) don.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+    for (let p = 0; don.length < cap; p ^= 1) don.push(p ? 0x11 : 0xEC);
+    const blocs = [], corr = [];
+    for (let b = 0, k = 0; b < n1 + n2; b++) { const n = b < n1 ? d1 : d2; blocs.push(don.slice(k, k + n)); k += n; corr.push(rs(blocs[b], ec)); }
+    const flux = [];
+    for (let i = 0; i < Math.max(d1, d2); i++) blocs.forEach(bl => { if (i < bl.length) flux.push(bl[i]); });
+    for (let i = 0; i < ec; i++) corr.forEach(c => flux.push(c[i]));
+    const N = 17 + 4 * v, M = Array.from({length: N}, () => new Array(N).fill(0)), F = Array.from({length: N}, () => new Array(N).fill(false));
+    const fixe = (x, y, val) => { M[y][x] = val ? 1 : 0; F[y][x] = true; };
+    for (let i = 0; i < N; i++) { fixe(6, i, i % 2 === 0); fixe(i, 6, i % 2 === 0); }
+    for (const [cx, cy] of [[3, 3], [N - 4, 3], [3, N - 4]])
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+        if (x >= 0 && x < N && y >= 0 && y < N) fixe(x, y, d !== 2 && d !== 4);
+      }
+    const al = ALIGN[v], na = al.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) fixe(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const format = m => {
+      const d = m;   // correction M : 00
+      let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412, bit = i => (b >>> i) & 1;
+      for (let i = 0; i <= 5; i++) fixe(8, i, bit(i));
+      fixe(8, 7, bit(6)); fixe(8, 8, bit(7)); fixe(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) fixe(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) fixe(N - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) fixe(8, N - 15 + i, bit(i));
+      fixe(8, N - 8, 1);
+    };
+    format(0);
+    if (v >= 7) {
+      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++) { const bit = (b >>> i) & 1, a = N - 11 + i % 3, c = Math.floor(i / 3); fixe(a, c, bit); fixe(c, a, bit); }
+    }
+    for (let i = 0, d = N - 1; d >= 1; d -= 2) {
+      if (d === 6) d = 5;
+      for (let k = 0; k < N; k++) for (let j = 0; j < 2; j++) {
+        const x = d - j, y = ((d + 1) & 2) === 0 ? N - 1 - k : k;
+        if (!F[y][x] && i < flux.length * 8) { M[y][x] = (flux[i >>> 3] >>> (7 - (i & 7))) & 1; i++; }
+      }
+    }
+    // Masque : le moins pénalisé (longues séries, carrés 2×2, déséquilibre clair/foncé)
+    let meilleur = null, score = Infinity;
+    for (let m = 0; m < 8; m++) {
+      const T = M.map((l, y) => l.map((c, x) => F[y][x] ? c : c ^ (MASQUES[m](x, y) ? 1 : 0)));
+      let p = 0, noirs = 0;
+      for (let y = 0; y < N; y++) for (let s = 0; s < 2; s++) {
+        let run = 1;
+        for (let x = 1; x <= N; x++) {
+          const a = s ? T[x - 1]?.[y] : T[y][x - 1], b = x < N ? (s ? T[x][y] : T[y][x]) : -1;
+          if (a === b) run++; else { if (run >= 5) p += run - 2; run = 1; }
+        }
+      }
+      for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) { const c = T[y][x]; if (c === T[y][x + 1] && c === T[y + 1][x] && c === T[y + 1][x + 1]) p += 3; }
+      T.forEach(l => l.forEach(c => { noirs += c; }));
+      p += Math.floor(Math.abs(noirs * 20 - N * N * 10) / (N * N)) * 10;
+      if (p < score) { score = p; meilleur = [m, T]; }
+    }
+    const [m, T] = meilleur;
+    T.forEach((l, y) => l.forEach((c, x) => { M[y][x] = c; }));
+    format(m);
+    return M;
+  }
+  return texte => {   // SVG (marge de 4 modules), ou "" si le texte est trop long
+    const M = matrice(texte); if (!M) return "";
+    const N = M.length; let d = "";
+    M.forEach((l, y) => l.forEach((c, x) => { if (c) d += `M${x + 4},${y + 4}h1v1h-1z`; }));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N + 8} ${N + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  };
+})();
+// Lien d'abonnement de l'appli ntfy (Android) : « sujet » ou « https://serveur/sujet »
+const lienNtfy = v => { v = String(v || "").trim().replace(/\/+$/, ""); if (!v) return "";
+  const m = v.match(/^(https?):\/\/([^/]+)\/(.+)$/); return m ? `ntfy://${m[2]}/${m[3]}${m[1] === "http" ? "?secure=false" : ""}` : `ntfy://ntfy.sh/${v}`; };
+QR_JS_EOF
+)
+inserer_qr_js() { sed -i -e '/^\/\*@QR_JS@\*\/$/{r /dev/stdin' -e 'd}' "$1" <<<"$QR_JS"; }
+
 assistant_premier_lancement() {
   local dir=/run/arrmada-assistant port=80 ip k v rc
   # Machine neuve (image « cloud » de Debian, installation minimale) : ni Python ni jq ne sont garantis.
@@ -2828,6 +2942,19 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .opt .lab{font-weight:600;display:block;margin-bottom:6px}
 .opt .aide{color:var(--mut);font-size:13px;margin-top:5px}
 .opt .aide.pour{margin-top:4px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.duel-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.duel-c.a{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));background:var(--okbg)}
+.duel-c b{display:block;margin-bottom:6px}
+.duel-c ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px}
+.duel-c li{display:flex;gap:7px}
+.choix.duo{grid-template-columns:repeat(3,1fr)}
+.qr-ntfy[hidden]{display:none}
+.qr-ntfy{display:flex;gap:14px;align-items:center;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.qr-ntfy .qr-img{flex:none;width:128px;height:128px;border-radius:8px;overflow:hidden}
+.qr-ntfy svg{width:100%;height:100%;display:block}
+.qr-ntfy small{display:block;color:var(--mut);margin-top:4px;font-size:13px}
+@media (max-width:560px){.duel,.choix.duo{grid-template-columns:1fr}}
 .opt .aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:8px}
 .opt .err{color:var(--ko);font-size:13px;margin-top:4px}
 .ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -2904,6 +3031,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
 </div>
 <script>
 "use strict";
+/*@QR_JS@*/
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 // Langue : liste en haut à droite. Par défaut celle du navigateur ; le choix est gardé dans un cookie (le même que
@@ -2917,6 +3045,29 @@ let LANGUE = (() => {
 const en = () => LANGUE === "en";
 // Textes fixes de l'assistant en anglais (clé : le texte français)
 const UI_EN = {
+  "Libre et gratuit, sans compte en ligne": "Free software, no online account",
+  "Profils, contrôle parental et TV en direct déjà réglés": "Profiles, parental control and live TV already set up",
+  "Compte plex.tv obligatoire": "plex.tv account required",
+  "Accélération et lecture hors de la maison payantes (Plex Pass)": "Hardware acceleration and playback away from home are paid (Plex Pass)",
+  "Applis soignées sur toutes les télés": "Polished apps on every TV",
+  "Jellyfin seul": "Jellyfin only",
+  "Les deux": "Both",
+  "Plex en plus": "Plex as well",
+  "Plex en vedette": "Plex in the spotlight",
+  "sur l'accueil, Jellyfin en coulisses": "on the home page, Jellyfin behind the scenes",
+  "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur.": "🔑 First visit to Plex: sign in to your plex.tv account and claim the server.",
+  "Léger et moderne": "Light and modern",
+  "Paroles, découvertes et radios déjà réglées": "Lyrics, discoveries and radios already set up",
+  "Podcasts, interface classique": "Podcasts, classic interface",
+  "Plus gourmand (~400 Mo de mémoire)": "Heavier (~400 MB of memory)",
+  "Évolue lentement": "Evolves slowly",
+  "Navidrome seul": "Navidrome only",
+  "Airsonic en plus": "Airsonic as well",
+  "Airsonic en vedette": "Airsonic in the spotlight",
+  "sur l'accueil, Navidrome en coulisses": "on the home page, Navidrome behind the scenes",
+  "📱 Abonner un téléphone": "📱 Subscribe a phone",
+  "Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.": "Android: scan this QR code with the camera, the ntfy app subscribes on its own.",
+  "iPhone : dans l'appli ntfy, toucher « + » et taper le nom.": "iPhone: in the ntfy app, tap « + » and type the name.",
   "Musique de l'abordage": "Boarding music", "À propos de cette chanson": "About this song",
   "« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).":
     "“Hoist the Colours” comes from Pirates of the Caribbean, but aboard it reads differently:\n👑 the imprisoned queen is Arcom (France's anti-piracy watchdog);\n⏰ when the hour strikes: the script starts;\n🏴‍☠️ the colours we hoist: ArrMada's flag;\n🤝 the brothers: every other crew sailing under ArrMada;\n🕊️ freedom and the pirates' soul that shall never die: the VPN, torrents and the rest of the buccaneering (which the law frowns upon: see the warning).", "Couper le son": "Mute", "Volume": "Volume", "Arrêter la musique": "Stop the music",
@@ -3056,7 +3207,7 @@ const AIDE_VPN = {
   SOURDS_PROFILS_JELLYFIN: "Les comptes qui voient toujours les sous-titres. Les autres ne les ont pas d'office (bouton CC). Se change ensuite compte par compte : page Réglages, 👥 Gérer l'équipage.",
   OPENSUBTITLES_USER: "Facultatif : un compte gratuit sur opensubtitles.com (pas .org) donne beaucoup plus de sous-titres SDH français (20 par jour). Sans compte, d'autres sources gratuites sont utilisées.",
   FAMILLE_MEMBRES: "« Nom:type » séparés par des espaces ; type = adulte, ado ou enfant (pour conseiller le bon contrôle parental). Les noms se changent ensuite dans les applis.",
-  ALERTES_NTFY: "Un nom secret a été tiré au sort pour vous. Pour recevoir sur votre téléphone les alertes du serveur (panne, disque presque plein…) : installez l'appli gratuite ntfy (Android, iPhone), touchez « + » et abonnez-vous à ce nom. Vide = pas d'alerte.",
+  ALERTES_NTFY: "Un nom secret, tiré au sort pour vous : les alertes du serveur (panne, disque presque plein…) arrivent sur les téléphones abonnés à ce nom, avec l'appli gratuite ntfy. Vide = pas d'alerte.",
   VPN_PROVIDER: "Le compte se prend sur le site du fournisseur : il suffit d'avoir l'identifiant et le mot de passe pour l'étape suivante.",
   VPN_USER: "L'identifiant « OpenVPN » du fournisseur, pas forcément l'e-mail du compte : PIA = p1234567 ; Proton = identifiant « OpenVPN / IKEv2 » sur account.proton.me ; NordVPN, Surfshark = « service credentials » de l'espace client.",
   VPN_PASSWORD: "Le mot de passe qui va avec cet identifiant. Il reste sur le serveur, lisible par l'administrateur seul."
@@ -3066,12 +3217,29 @@ const AIDE_VPN_EN = {
   SOURDS_PROFILS_JELLYFIN: "The accounts that always see subtitles. The others don't get them by default (CC button). Can be changed later account by account: settings page, 👥 Manage the crew.",
   OPENSUBTITLES_USER: "Optional: a free account on opensubtitles.com (not .org) gives many more SDH subtitles (20 a day). Without an account, other free sources are used.",
   FAMILLE_MEMBRES: "« Name:type » separated by spaces; type = adulte (adult), ado (teen) or enfant (child), to suggest the right parental control. Names can be changed later in the apps.",
-  ALERTES_NTFY: "A secret name has been drawn at random for you. To get the server's alerts on your phone (failure, disk almost full…): install the free ntfy app (Android, iPhone), tap « + » and subscribe to this name. Empty = no alerts.",
+  ALERTES_NTFY: "A secret name, drawn at random for you: the server's alerts (failure, disk almost full…) reach the phones subscribed to this name, with the free ntfy app. Empty = no alerts.",
   VPN_PROVIDER: "The account is bought on the provider's website: you just need the user name and password for the next step.",
   VPN_USER: "The provider's « OpenVPN » user name, not necessarily the account e-mail: PIA = p1234567; Proton = « OpenVPN / IKEv2 » user name on account.proton.me; NordVPN, Surfshark = « service credentials » in the customer area.",
   VPN_PASSWORD: "The password that goes with this user name. It stays on the server, readable by the administrator only."
 };
 const aideAssistant = k => (en() ? AIDE_VPN_EN : AIDE_VPN)[k];
+// Plex et Airsonic-Advanced : le face-à-face en deux colonnes, puis trois cartes, plutôt qu'un pavé de texte
+const DUELS = {
+  PLEX: {a: ["🎬 Jellyfin", [["✅", "Libre et gratuit, sans compte en ligne"], ["✅", "Profils, contrôle parental et TV en direct déjà réglés"]]],
+    b: ["🟧 Plex", [["🔑", "Compte plex.tv obligatoire"], ["💶", "Accélération et lecture hors de la maison payantes (Plex Pass)"], ["✨", "Applis soignées sur toutes les télés"]]],
+    choix: {non: ["Jellyfin seul", "⭐ conseillé"], complement: ["Les deux", "Plex en plus"], remplace: ["Plex en vedette", "sur l'accueil, Jellyfin en coulisses"]},
+    note: "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
+  AIRSONIC: {a: ["🎵 Navidrome", [["✅", "Léger et moderne"], ["✅", "Paroles, découvertes et radios déjà réglées"]]],
+    b: ["📻 Airsonic-Advanced", [["🎙️", "Podcasts, interface classique"], ["🐘", "Plus gourmand (~400 Mo de mémoire)"], ["🐢", "Évolue lentement"]]],
+    choix: {non: ["Navidrome seul", "⭐ conseillé"], complement: ["Les deux", "Airsonic en plus"], remplace: ["Airsonic en vedette", "sur l'accueil, Navidrome en coulisses"]}}
+};
+function qrNtfy(el, v) {   // QR code d'abonnement sous le sujet ntfy, refait quand le sujet change
+  const l = lienNtfy(v); if (el.dataset.l === l && el.dataset.lg === LANGUE) return;
+  el.dataset.l = l; el.dataset.lg = LANGUE; el.hidden = !l;
+  el.innerHTML = l ? `<div class="qr-img">${QR(l)}</div><div><b>${esc(t("📱 Abonner un téléphone"))}</b>` +
+    `<small>${esc(t("Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule."))}</small>` +
+    `<small>${esc(t("iPhone : dans l'appli ntfy, toucher « + » et taper le nom."))}</small></div>` : "";
+}
 let S = null, pos = 0, vals = {}, DEFAUT = {};
 // Films à succès : préréglages des 3 réglages de Radarr (films populaires du moment sur TMDb, filtrés par votes et note)
 const FILMS = [
@@ -3203,7 +3371,7 @@ function champ(k) {
       l.map(p => `<label><input type="radio" name="f-films" data-films="${p.id}" ${p.id === cur ? "checked" : ""}><span><b>${esc(nomFilm(p))}</b><small>${esc(detFilm(p))}</small></span></label>`).join("") +
       `</div><div class="aide">${t("Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.")}</div></div>`;
   }
-  const o = opt(k), v = vals[k] ?? "", aide = aideAssistant(k) || o.aide || "", deja = (S.valeurs[k] || {}).deja;
+  const o = opt(k), v = vals[k] ?? "", aide = DUELS[k] ? "" : aideAssistant(k) || o.aide || "", deja = (S.valeurs[k] || {}).deja;
   const lab = esc(o.label) + (S.requis.includes(k) ? " *" : "");
   let h;
   if (o.type === "bool") {
@@ -3216,6 +3384,12 @@ function champ(k) {
       `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(x.id)}" ${x.id === v ? "checked" : ""}><span>` +
       `<b>${esc(en() && x.nomEn || x.nom)}</b>${x.conseil ? ` <em class="badge">${t("⭐ conseillé")}</em>` : ""}` +
       `<span class="carac">${x.det.map(([i, d], n) => `<small>${i ? i + " " : ""}${esc(en() && x.en ? x.en[n] : d)}</small>`).join("")}</span></span></label>`).join("") + `</div>`;
+  } else if (o.type === "choix" && DUELS[k]) {
+    const D = DUELS[k], col = ([nom, l], cls) => `<div class="duel-c ${cls}"><b>${esc(nom)}</b><ul>${l.map(([i, x]) => `<li><span>${i}</span><span>${esc(t(x))}</span></li>`).join("")}</ul></div>`;
+    h = `<span class="lab">${lab}</span><div class="duel">${col(D.a, "a")}${col(D.b, "b")}</div><div class="choix duo" role="radiogroup">` +
+      o.choix.map(([c]) => { const [n, sous] = D.choix[c] || [c, ""];
+        return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === (v || "non") ? "checked" : ""}><span><b>${esc(t(n))}</b>${sous ? `<small>${esc(t(sous))}</small>` : ""}</span></label>`; }).join("") +
+      `</div>` + (D.note ? `<div class="aide" id="n-${k}"${v === "non" || !v ? " hidden" : ""}>${esc(t(D.note))}</div>` : "");
   } else if (o.type === "choix") {
     h = `<label class="lab" for="f-${k}">${lab}</label><select id="f-${k}" data-k="${k}">` +
       o.choix.map(([c, l]) => `<option value="${esc(c)}" ${c === v ? "selected" : ""}>${esc(l)}</option>`).join("") + `</select>`;
@@ -3224,8 +3398,9 @@ function champ(k) {
     const ph = o.type === "secret" && deja ? t("déjà renseigné (laisser vide pour le garder)") : (o.exemple ? t("ex. ") + o.exemple : "");
     h = `<label class="lab" for="f-${k}">${k === "FAMILLE_MEMBRES" ? t("Les comptes à préparer") : k === "SOURDS_PROFILS_JELLYFIN" ? t("Qui voit les sous-titres") : lab}</label><input type="${ty}" id="f-${k}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false">`;
   }
+  const qr = k === "ALERTES_NTFY" ? `<div class="qr-ntfy" id="qr-${k}" hidden></div>` : "";
   const vide = o.si_vide ? `<div class="aide avert" id="v-${k}"${String(v).trim() ? " hidden" : ""}>${esc(o.si_vide)}</div>` : "";   // ex. pas d'e-mail du capitaine
-  return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}${vide}<div class="err" id="e-${k}"></div></div>`;
+  return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}${vide}${qr}<div class="err" id="e-${k}"></div></div>`;
 }
 
 // Étape « Le cap » : le pavillon suit les choix. Œuvres libres seules = drapeau de la langue choisie (dessiné : les
@@ -3318,7 +3493,9 @@ function rafraichir() {
   const av = document.getElementById("avert-vpn"); if (av) av.hidden = vals.TELECHARGEMENTS !== "true";
   const pav = document.getElementById("pav-cap"); if (pav) pav.innerHTML = pavillonCap();
   (e.cles || []).forEach(k => { const d = document.getElementById("o-" + k); if (d) d.hidden = !visible(k);
-    const w = document.getElementById("v-" + k); if (w) w.hidden = !!String(vals[k] ?? "").trim(); });
+    const w = document.getElementById("v-" + k); if (w) w.hidden = !!String(vals[k] ?? "").trim();
+    const n = document.getElementById("n-" + k); if (n) n.hidden = (vals[k] || "non") === "non";
+    const q = document.getElementById("qr-" + k); if (q) qrNtfy(q, vals[k]); });
   const st = document.getElementById("st-cases");
   if (st) {
     const l = comptesSousTitres();   // un compte retiré de la liste n'est plus choisi
@@ -3548,6 +3725,7 @@ function attendre() {
 </body>
 </html>
 ASSISTANT_HTML_EOF
+  inserer_qr_js "${dir}/assistant.html"
   # Valeurs proposées : celles du script (ou déjà enregistrées) ; un secret n'est jamais renvoyé, seulement « déjà là »
   for k in LANGUE VPN_PROVIDER VPN_USER VPN_PASSWORD JELLYFIN_PROFILES FAMILLE_MEMBRES SOURDS_MALENTENDANTS SOURDS_PROFILS_JELLYFIN \
            OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY CAPITAINE_EMAIL SMTP_SERVEUR \
@@ -5126,6 +5304,11 @@ details.grp>summary .nmod{font-size:12px;font-weight:600;border-radius:6px;paddi
 .lab{font-weight:600}
 .aide{grid-column:1/-1;color:var(--mut);font-size:13px;margin-top:-2px}
 .aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:2px}
+.qr-ntfy[hidden]{display:none}
+.qr-ntfy{grid-column:1/-1;display:flex;gap:14px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.qr-ntfy .qr-img{flex:none;width:120px;height:120px;border-radius:8px;overflow:hidden}
+.qr-ntfy svg{width:100%;height:100%;display:block}
+.qr-ntfy small{display:block;color:var(--mut);margin-top:4px;font-size:13px}
 .src{font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--accbg);color:var(--acc);white-space:nowrap}
 .src.lancement{background:var(--warnbg);color:var(--warn)}
 .src.av{background:var(--line);color:var(--mut)}
@@ -5444,6 +5627,7 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 </div></div>
 <script>
 "use strict";
+/*@QR_JS@*/
 const $ = s => document.querySelector(s);
 // Langue : celle choisie sur l'accueil ou ici (cookie arrmada_lang, partagé par les pages du domaine), sinon celle du
 // navigateur. Textes de la page : dictionnaire UI ci-dessous ; réglages : traductions « en » de reglages.json.
@@ -5606,6 +5790,15 @@ function sitesPublics() {
       return [i ? ", " : "", el("span", {class: x.actif ? "" : "inactif", title: x.actif ? "" : L("en attente : injoignable pour l'instant", "waiting: unreachable for now")}, `${g[0]} ${x.nom}`),
         ...(autre ? [" ", el("span", {class: "src langue-site", title: L(`Site fait pour le ${g[1]} : surtout des versions en ${g[1]}`, `Site made for ${g[2]}: mostly ${g[2]} versions`)}, L(`surtout en ${g[1]}`, `mostly ${g[2]}`))] : [])]; }));
 }
+function qrNtfy(zone, v) {   // QR code d'abonnement ntfy, refait quand le sujet change
+  const l = lienNtfy(v); if (zone.dataset.l === l) return;
+  zone.dataset.l = l; zone.hidden = !l; zone.replaceChildren();
+  if (!l) return;
+  const img = el("div", {class: "qr-img"}); img.innerHTML = QR(l);
+  zone.append(img, el("div", {}, el("b", {}, L("📱 Abonner un téléphone", "📱 Subscribe a phone")),
+    el("small", {}, L("Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.", "Android: scan this QR code with the camera, the ntfy app subscribes on its own.")),
+    el("small", {}, L("iPhone : dans l'appli ntfy, toucher « + » et taper le nom.", "iPhone: in the ntfy app, tap « + » and type the name."))));
+}
 function valeur(cle) {
   if (cle in modifs) return modifs[cle];
   const c = data.valeurs[cle] || {};
@@ -5674,7 +5867,8 @@ function rendre(tout = true) {
           row.append(el("div", {class: "nas-test", hidden: true}));
         }
         if (o.aide) row.append(el("div", {class: "aide"}, o.aide));
-        if (o.si_vide) row.append(el("div", {class: "aide avert"}, o.si_vide));   // tant que c'est vide (ex. pas d'e-mail du capitaine)
+        if (o.si_vide) row.append(el("div", {class: "aide avert"}, o.si_vide));
+        if (o.cle === "ALERTES_NTFY") row.append(el("div", {class: "qr-ntfy", hidden: true}));   // abonnement d'un coup d'appareil photo   // tant que c'est vide (ex. pas d'e-mail du capitaine)
         if (!o.expert) row.append(el("div", {class: "auto", hidden: true}));
         box.append(row);
       }
@@ -5691,6 +5885,7 @@ function rendre(tout = true) {
     // Réglage avancé en mode Automatique : masqué, sauf s'il a une modification en attente (rien de caché ne part)
     row.hidden = !!o.masque || !visible(o.si) || (o.expert && !expert && !(o.cle in modifs) && !retraits.has(o.cle));
     const av = row.querySelector(".aide.avert"); if (av) av.hidden = !!String(valeur(o.cle) ?? "").trim();
+    const qr = row.querySelector(".qr-ntfy"); if (qr) qrNtfy(qr, valeur(o.cle));
   }
   for (const box of document.querySelectorAll("details.grp")) {
     const grp = data.schema.find(g => g.groupe === box.dataset.groupe);
@@ -7027,6 +7222,7 @@ charger();
 </body>
 </html>
 REGLAGESWEB_EOF
+inserer_qr_js "${BASE_DIR}/appareils/app/reglages.html"
 sed -i "s|http://__NODE__.local/|http://${NODE_NAME}.local/|" "${BASE_DIR}/appareils/app/reglages.html"
 # Vignettes des thèmes de connexion (dossier du dépôt à côté du script ; absent : la page s'en passe)
 install -d -m 755 "${BASE_DIR}/appareils/app/themes"
