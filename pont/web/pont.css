@@ -497,3 +497,27 @@ body.en-lecture .lecteur-musique { display: none; }
 .liseuse-form input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--trait);
   background: var(--ecume); color: var(--encre); }   /* 16 px : sous cette taille, iPhone zoome au toucher */
 .liseuse-form input:focus { outline: none; border-color: var(--action-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 45%, transparent); }
+/* Signaler un problème */
+.lien-signal { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--sourdine); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.lien-signal:hover { color: var(--encre); }
+.signal h2 { margin: 0 0 4px; }
+.signal > .meta { margin-bottom: 14px; color: var(--sourdine); }
+.choix-signal { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; margin: 0 0 10px; padding: 14px 16px; border: 1px solid var(--trait); border-radius: 14px; background: var(--ecume); color: var(--encre); font: inherit; cursor: pointer; }
+.choix-signal:hover, .choix-signal:focus-visible { border-color: var(--action); }
+.choix-signal b { display: block; }
+.choix-signal small { display: block; color: var(--encre-2); font-size: 14px; margin-top: 2px; }
+.ico-signal { font-size: 26px; flex: none; }
+.candidats { display: grid; gap: 10px; max-height: 52vh; overflow: auto; margin: 6px 0 14px; }
+.candidat { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; border: 1px solid var(--trait); border-radius: 12px; }
+.candidat.actuel { opacity: .7; }
+.candidat .affiche { width: 56px; }
+
+.candidat p { margin: 2px 0 0; font-size: 13px; color: var(--encre-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cherche-signal { display: flex; gap: 8px; margin-bottom: 14px; }
+.cherche-signal input { flex: 1; min-width: 0; }
+.signal textarea { width: 100%; box-sizing: border-box; margin: 6px 0 14px; font: inherit; }
+@media (max-width: 640px) { .candidat { grid-template-columns: 48px minmax(0, 1fr); } .candidat .affiche { width: 48px; } .candidat > :last-child { grid-column: 2; justify-self: start; } }
+.cherche-signal input, .signal textarea { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--trait); background: var(--ecume); color: var(--encre); }
+.cherche-signal input:focus, .signal textarea:focus { outline: none; border-color: var(--action-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 45%, transparent); }
+.candidat .affiche .art b { display: none; }
+.signal label.meta { display: block; margin-bottom: 6px; color: var(--encre-2); font-size: 14px; }

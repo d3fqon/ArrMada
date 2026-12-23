@@ -299,6 +299,7 @@ Tabela: Problemas frequentes e soluções (usuários)
 | `xxx.jollyrogerNN.home` não encontrado | O aparelho não está no modo normal (capítulo 1): passe pela página inicial, `http://jollyrogerNN.local`. |
 | Luz laranja | Está iniciando: espere 2–3 minutos. |
 | O filme pedido ainda não chegou | Paciência, grumete: algumas horas para um filme comum, mais para uma raridade. Um filme sem versão em português ou ainda nos cinemas espera tranquilo o lançamento (capítulo 5). |
+| Um filme está com o título ou o pôster errado, ou o vídeo tem problema (filme errado, sem som, imagem travando) | No Convés, abra o filme (ou o episódio) e depois **Algum problema com este título?**: escolha a ficha certa entre as sugeridas, ou **Procurar outra versão** (ela chega sozinha, como um pedido). Não precisa do capitão. |
 | Luz vermelha | Avise o capitão. |
 | «VPN coupé» (VPN cortada) na barra | Os downloads estão em pausa (sem risco); voltam sozinhos. |
 | De repente nenhum endereço `xxx.jollyrogerNN.home` funciona | Talvez o endereço do servidor tenha mudado (roteador desligado): avise o capitão. |

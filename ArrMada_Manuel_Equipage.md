@@ -295,6 +295,7 @@ Tableau : Problèmes courants et solutions (utilisateurs)
 | `xxx.jollyrogerNN.home` introuvable | L'appareil n'est pas en mode normal (chapitre 1) : passer par l'accueil, `http://jollyrogerNN.local`. |
 | Voyant orange | Démarrage en cours : attendre 2-3 minutes. |
 | Le film demandé n'est toujours pas là | Patience, moussaillon : quelques heures pour un film courant, plus pour une rareté. Un film sans VF ou encore au cinéma attend sagement sa sortie (chapitre 5). |
+| Un film a le mauvais titre ou la mauvaise affiche, ou la vidéo ne va pas (mauvais film, pas de son, image qui saute) | Dans Le Pont, ouvrir le film (ou l'épisode), puis **Un souci avec ce titre ?** : choisir la bonne fiche parmi celles proposées, ou **Chercher une autre version** (elle arrive toute seule, comme une demande). Pas besoin du capitaine. |
 | Voyant rouge | Prévenir le capitaine. |
 | « VPN coupé » dans le bandeau | Les téléchargements sont en pause (aucun risque) ; ils reprennent seuls. |
 | Plus aucune adresse `xxx.jollyrogerNN.home` ne marche, d'un coup | L'adresse du serveur a peut-être changé (coupure de la box) : prévenir le capitaine. |

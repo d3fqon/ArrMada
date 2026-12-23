@@ -143,6 +143,8 @@ Le menu **Administration** de l'accueil range à part les outils du capitaine (R
 
 Le Pont lit Jellyfin, Navidrome, Seerr, les \*Arr et le client torrent par leurs API, avec le compte Jellyfin de chacun (contrôle parental compris). Un film se lit dans Le Pont même : il relaie le flux sans jamais donner de clé au navigateur, convertit si besoin et rend la position à Jellyfin. Un album se joue avec une barre de lecture qui reste en bas ; un livre PDF s'ouvre dans le navigateur, les autres formats se téléchargent. Navidrome et Calibre-Web restent là pour le reste (playlists, liseuse, OPDS).
 
+**Un souci avec ce titre ?** Sur la fiche d'un film ou d'un épisode, chacun répare seul, sans vous : **Ce n'est pas la bonne fiche** demande à Jellyfin les fiches qui pourraient correspondre (le vieux Blanche-Neige à la place du nouveau…) et pose celle qu'on choisit, affiche comprise ; **La vidéo ne va pas** met cette version sur la liste noire de Radarr ou Sonarr, l'efface et en cherche une autre, qui arrive comme une demande (seulement pour un fichier qu'ils ont téléchargé ; une demande par titre toutes les 10 minutes) ; **Autre chose** vous envoie un message court sur le téléphone, si les alertes ntfy sont en place (5.5).
+
 Tableau : Le réglage `INTERFACE` (rubrique Famille)
 
 | Valeur | Ce que voit la famille |

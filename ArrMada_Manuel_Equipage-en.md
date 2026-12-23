@@ -299,6 +299,7 @@ Table: Common problems and fixes (users)
 | `xxx.jollyrogerNN.home` not found | The device is not in normal mode (chapter 1): go through the home page, `http://jollyrogerNN.local`. |
 | Orange light | Starting up: wait 2-3 minutes. |
 | The requested movie still is not there | Patience, ship's boy: a few hours for a common movie, more for a rarity. A movie with no French version or still in cinemas waits quietly for its release (chapter 5). |
+| A movie has the wrong title or poster, or the video is wrong (wrong movie, no sound, stuttering picture) | In the Deck, open the movie (or the episode), then **Something wrong with this title?**: pick the right info among the suggestions, or **Find another version** (it arrives by itself, like a request). No need for the captain. |
 | Red light | Tell the captain. |
 | « VPN coupé » (VPN down) in the status bar | Downloads are paused (no risk); they resume on their own. |
 | Suddenly no `xxx.jollyrogerNN.home` address works any more | The server's address may have changed (router outage): tell the captain. |
