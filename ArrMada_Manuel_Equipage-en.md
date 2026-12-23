@@ -311,6 +311,7 @@ Table: Common problems and fixes (users)
 | Movies or music suddenly disappeared | They are probably on an extra USB disk that was ejected or unplugged: nothing is lost, they come back when the disk is plugged in again. Otherwise, tell the captain. |
 | An old movie nobody watched any more has disappeared | When the disk fills up, the server makes room by deleting the least-watched movies. Request it again (chapter 5): it comes back on its own. |
 | Forgotten password | Ask the captain: they give you a new one in one click (Crew window of their Settings page). |
+| « Screen time used up », nothing plays any more | Today's movie and show time, set by the parents, is over: everything comes back tomorrow morning. A special evening? The parents can add 30 minutes. |
 | Nothing answers any more, not even the home page, for a long time | The server may be off (« Shut down » button or power cut): a **short** press on the PC's power button turns it back on, everything comes back on its own in about 3 minutes. |
 
 ## 12. Supporting the project

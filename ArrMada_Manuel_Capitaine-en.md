@@ -538,7 +538,7 @@ Table: Music, profile and miscellaneous settings
 | `TV_FREEBOX`, `TV_INTERNET` | `auto` | Live TV in Jellyfin: through the Freebox if detected, otherwise over the Internet (below) |
 | `BOUTON_ACCUEIL` | `true` | « Back to home » tab at the edge of the apps' pages (crew manual, 2), and « ArrMada home » link in Jellyfin's menu |
 | `HOMER_LOGO` | `anime` | Home page logo: `anime`, `fixe`, or `anime-svg` (sharper, but heavy on an old PC or a TV) |
-| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Password-free Jellyfin profiles; personal accounts (4.8) |
+| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Password-free Jellyfin profiles; personal accounts (4.8; levels: adulte, grand_ado, ado, enfant, petit) |
 | `ALERTES_NTFY` | empty | Alerts on phones (5.5) |
 | `CAPITAINE_EMAIL`, `SMTP_*` | empty | Captain's e-mail: « Forgot password? » also goes out by e-mail (5.4). Server found from the address |
 | `AUTO_DOWNLOAD` | `true` | Automatic downloads (hit movies and shows, discographies, discoveries, authors). `false` = only what is requested |
@@ -606,7 +606,21 @@ Table: Accounts prepared by the script
 - **➕ New member**, or **Activate** a prepared profile: first name (the user name suggests itself, `helen-smith`), adult, teen or child, then a password. The assistant makes up an easy-to-dictate one (`Anchor-Seagull-42`) if you're short of ideas. At the end it shows the user name and password, with **Copy**: now is the time to write them down, they won't be shown again.
 - **One user name and one password everywhere**: the sign-in page (Authentik), movies (Jellyfin) and music (Navidrome).
 - **🦻 Subtitles always shown**, a box at the age step: for a deaf or hard-of-hearing member, their movies open with subtitles; the rest of the family is not affected. With the *deaf and hard-of-hearing mode* (Subtitles section), a subtitle is also fetched for every movie; if it is off, the assistant offers to turn it on at the end (then **Apply**).
-- **Age does the rest**: a teen sees movies rated up to « PG-13 » (FR « -12 »), a child up to « 10+ », and nothing without a rating. On the movie side, a child has no password: they click their card, like the grown-ups.
+- **Age does the rest**, in five levels:
+
+  Table: Crew age levels
+
+  | Level | Movies and shows allowed | Age (with the year of birth) |
+  |---|---|---|
+  | 🧸 Little one | « all audiences » only | under 10 |
+  | 🧒 Child | up to « 10+ » | 10 and 11 |
+  | 🧑‍🎓 Teen | up to « PG-13 » (FR « -12 ») | 12 to 15 |
+  | 🎧 Older teen | up to « 16+ » | 16 and 17 |
+  | 🧑 Adult | everything | 18 and over |
+
+  Little ones and children see nothing without a rating, and their movie profile has no password: they click their card, like the grown-ups.
+- **The year of birth (optional)** picks the level on its own, then moves it along: every night, whoever has reached the age goes up a level (age reached during the year, like the French « -10, -12, -16 » ratings) and the captain is told. Without a year, the chosen level stays as it is.
+- **⏱️ Screen time**, at the same step: movies and shows per day (30 min to 4 h, or no limit), counted only while playing, from 4 am to 4 am. Once used up, your choice: **let the current movie or episode finish** (the next one does not start), or **stop right away**, with a message on screen. Playback comes back the next morning. On the member's card: today's time, and **➕ 30 min** for a special evening. Music and books are not counted.
 - **Edit** (first name, user name, age) and **Password** for active members. **Deactivate** blocks the account without deleting anything (their « Continue watching » waits for them); **Reactivate** reopens it with a new password; **Delete**, only once deactivated, removes all three accounts for good.
 
 Passwords only go through a file that root alone can read, deleted as soon as it's read: they stay nowhere, not even in the logs.

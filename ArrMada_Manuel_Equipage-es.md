@@ -311,6 +311,7 @@ Tabla: Problemas frecuentes y soluciones (usuarios)
 | Películas o música han desaparecido de golpe | Seguramente están en un disco USB adicional expulsado o desconectado: no se ha perdido nada, vuelven en cuanto se conecta el disco. Si no, avisa al capitán. |
 | Ha desaparecido una película antigua que ya nadie veía | Cuando el disco se llena, el servidor hace sitio borrando las películas menos vistas. Pídela de nuevo (capítulo 5): vuelve sola. |
 | Contraseña olvidada | Pedírsela al capitán: te da una nueva con un clic. |
+| «Tiempo de pantalla agotado», ya no se puede reproducir nada | El tiempo de películas y series del día, fijado por los padres, se ha acabado: todo vuelve mañana por la mañana. ¿Una noche especial? Los padres pueden añadir 30 minutos. |
 | Nada responde, ni siquiera la página de inicio, desde hace rato | Quizá el servidor esté apagado (botón «Shut down» o corte de luz): una pulsación **breve** en el botón de encendido del PC lo vuelve a arrancar, todo vuelve solo en unos 3 minutos. |
 
 ## 12. Apoyar el proyecto
