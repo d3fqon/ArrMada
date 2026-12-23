@@ -344,6 +344,8 @@ Un navire qui change de mouillage à chaque marée, plus personne ne le retrouve
 
 **Ou réserver l'adresse dans la box.** Le message d'accueil du serveur (écran ou SSH) affiche son **adresse IP** et son **adresse MAC**. Les ajouter dans la box (« bail statique », « réservation d'adresse », tableau du 3.6), puis taper en root `ip-reservee` : l'avertissement jaune devient un ✓ vert.
 
+**Filet de sécurité.** Si l'adresse change quand même (rien de réglé, box remplacée), le serveur s'en aperçoit tout seul en 5 à 10 minutes et se remet à jour avec la nouvelle (`arrmada-adresse-veille`) : Pi-hole, les adresses des services et l'accès à distance suivent. Les appareils qui avaient noté l'ancienne adresse comme DNS, eux, sont à corriger à la main : d'où l'intérêt d'une adresse qui ne bouge pas.
+
 Tant que l'adresse vient de la box, l'assistant et la rubrique Réseau le rappellent, avec un bouton **📌 Passer en adresse fixe** ; **J'ai compris, ne plus afficher** le fait taire pour de bon. Si l'adresse change malgré tout, le message d'accueil l'affiche en rouge : relancer le script, il remet tout à jour.
 
 ### 3.6 Réglages selon votre box (Free, Orange, SFR, Bouygues)

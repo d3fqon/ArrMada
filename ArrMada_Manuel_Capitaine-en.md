@@ -348,6 +348,8 @@ A ship that changes moorings at every tide is never found again. The router lend
 
 **Or reserve the address in the router.** The server's welcome message (screen or SSH) shows its **IP address** and **MAC address**. Add them in the router (« static lease », « address reservation », table in 3.6), then type `ip-reservee` as root: the yellow warning turns into a green ✓.
 
+**Safety net.** If the address changes anyway (nothing set, router replaced), the server notices on its own within 5 to 10 minutes and updates itself with the new one (`arrmada-adresse-veille`): Pi-hole, the service addresses and remote access follow. Devices that noted the old address as their DNS must be fixed by hand, though: hence the value of an address that never moves.
+
 As long as the address comes from the router, the wizard and the Network section say so, with a **📌 Switch to a fixed address** button; **Got it, don't show again** silences it for good. If the address changes anyway, the welcome message shows it in red: rerun the script, it updates everything.
 
 ### 3.6 Settings for your router (Free, Orange, SFR, Bouygues)
