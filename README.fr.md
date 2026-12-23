@@ -112,7 +112,7 @@ Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets
 
 ### 🏴‍☠️ Pourquoi « Jolly Roger » ?
 
-Le **Jolly Roger** est le pavillon des pirates, et le nom du navire du capitaine Crochet. Dans ArrMada, chaque serveur est un navire de la flotte et **bat son propre pavillon** : il s'appelle `jollyroger01`, `jollyroger02`… (le nom donné à l'installation de Debian). Tout ce qui lui est propre en découle tout seul : ses adresses (`jellyfin.jollyroger01.home`, `jollyroger01.local`), le nom affiché sur l'accueil, celui des appareils. Un deuxième serveur chez les grands-parents ? `jollyroger02`, et les deux navires ne se marchent jamais dessus. Le logo suit la même idée : une cassette et deux tibias, le pavillon pirate de la musique et des films de la maison.
+Le **Jolly Roger** est le pavillon des pirates, et le nom du navire du capitaine Crochet. Dans ArrMada, chaque serveur est un navire de la flotte et **bat son propre pavillon** : il porte le nom d'un navire célèbre, tiré au sort à l'installation et libre de changer dans l'assistant : `jollyroger` (Peter Pan), `blackpearl`, `hollandaisvolant` ou `queenannesrevenge` (Pirates des Caraïbes), `executor` et `devastator` (les Destroyers de Dark Vador), `atlantis` (Albator), ou les vrais `belem` et `hermione`. Tout ce qui lui est propre en découle tout seul : ses adresses (`jellyfin.blackpearl.home`, `blackpearl.local`), le nom affiché sur l'accueil, celui des appareils. Un deuxième serveur chez les grands-parents ? `blackpearl02`, et les deux navires ne se marchent jamais dessus. Le logo suit la même idée : une cassette et deux tibias, le pavillon pirate de la musique et des films de la maison.
 
 ## 🧭 Ce qu'il faut
 
@@ -134,13 +134,13 @@ ArrMada est né comme un projet perso : il a été pensé, développé et testé
 Avec une autre box, l'essentiel fonctionne, mais **certaines fonctions ne sont pas garanties** :
 
 - la **TV en direct** de la TNT dans Jellyfin, qui passe par le multiposte de la Freebox : elle diffuse les flux des chaînes sur le réseau de la maison. Avec les autres box, une **solution de repli** prend le relais : les grandes chaînes gratuites du pays, reçues par Internet. Derrière une Freebox, ce repli peut aussi la compléter, pour quelques chaînes de plus (réglage « TV en direct par Internet » de la page Réglages) ;
-- le **blocage de la pub sur tous les appareils** et les **adresses des services** (`jellyfin.jollyroger01.home`…) partout dans la maison : il faut pouvoir régler le DNS de la box, et toutes ne le permettent pas.
+- le **blocage de la pub sur tous les appareils** et les **adresses des services** (`jellyfin.blackpearl.home`…) partout dans la maison : il faut pouvoir régler le DNS de la box, et toutes ne le permettent pas.
 
 Si votre box est trop bridée, un **routeur du commerce** branché derrière elle devrait permettre de contourner ses limites : il laisse régler le DNS, et le blocage de la pub comme les adresses des services fonctionnent alors. La TV de la Freebox, elle, ne se remplace pas : le repli par Internet donne un peu moins de chaînes.
 
 ## 🚀 Installation
 
-**Le plus simple : la clé USB** (un PC à recycler, rien à savoir de Linux). Télécharger [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), la copier sur une clé USB avec [balenaEtcher](https://etcher.balena.io), brancher le PC à la box par un câble et le démarrer sur la clé. Choisir sa langue dans le menu : ⚠️ **le disque du PC est effacé**, puis tout s'installe tout seul. Quand l'écran affiche `http://jollyroger01.local`, ouvrir cette adresse depuis un téléphone ou un ordinateur de la maison : l'assistant prend le relais. Debian ou Ubuntu déjà installé ? La ligne ci-dessous fait la même chose.
+**Le plus simple : la clé USB** (un PC à recycler, rien à savoir de Linux). Télécharger [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), la copier sur une clé USB avec [balenaEtcher](https://etcher.balena.io), brancher le PC à la box par un câble et le démarrer sur la clé. Choisir sa langue dans le menu : ⚠️ **le disque du PC est effacé**, puis tout s'installe tout seul. Quand l'écran affiche l'adresse du navire (par exemple `http://blackpearl.local`), l'ouvrir depuis un téléphone ou un ordinateur de la maison : l'assistant prend le relais. Debian ou Ubuntu déjà installé ? La ligne ci-dessous fait la même chose.
 
 **Machine virtuelle prête à importer** : [`ArrMada-VM.qcow2`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.qcow2) pour TrueNAS SCALE, Unraid et Proxmox VE, [`ArrMada-VM.ova`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.ova) pour VMware ESXi, VMware Workstation et VirtualBox. L'importer (4 cœurs et 8 Go de mémoire conseillés, réseau en mode pont), la démarrer : sa console affiche l'adresse de l'assistant. Le disque s'agrandit tout seul si on l'agrandit (64 Go par défaut).
 

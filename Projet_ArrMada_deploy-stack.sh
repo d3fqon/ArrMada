@@ -4,7 +4,7 @@
 # Déploiement one-click d'une stack multimédia + SSO sous
 # Podman rootless, pour Debian 13 (Trixie). Générique et réutilisable tel
 # quel sur plusieurs machines : le hostname (défini à l'install de Debian,
-# ex. jollyroger01, jollyroger12... : chaque navire de la flotte bat son
+# ex. blackpearl, executor, jollyroger01… : chaque navire de la flotte bat son
 # propre pavillon pirate) est lu dynamiquement et sert à dériver tout ce qui
 # doit être propre à chaque machine (domaine SSO, noms des appareils, etc.) —
 # rien n'est codé en dur pour une machine en particulier.
@@ -748,14 +748,61 @@ OPENSUBTITLES_PASSWORD="${OPENSUBTITLES_PASSWORD-}"
 WHISPER="${WHISPER:-auto}"
 WHISPER_MODELE="${WHISPER_MODELE:-auto}"
 
-# Nom de la machine = hostname de Debian (convention de la flotte : jollyroger + numéro, ex. jollyroger01, pour le
-# Jolly Roger, le pavillon pirate… et le navire du capitaine Crochet). Sert de base à tout ce qui est propre à cette
-# machine : domaine *.jollyroger01.home, jollyroger01.local, Tailscale… Pour renommer une machine déjà installée :
-#   hostnamectl set-hostname jollyroger02   puis relancer ce script : il suit le nouveau nom partout (doc 4.9).
+# Nom de la machine = hostname de Debian : un navire de la flotte ci-dessous (blackpearl, executor, jollyroger01…),
+# numéro facultatif, ou n'importe quel autre nom. Sert de base à tout ce qui est propre à cette machine : domaine
+# *.blackpearl.home, blackpearl.local, Tailscale… Pour renommer une machine déjà installée :
+#   hostnamectl set-hostname blackpearl02   puis relancer ce script : il suit le nouveau nom partout (doc 4.9).
+# Noms de la flotte : nom technique|nom affiché|à qui il appartient. Le français a ses propres noms (Albator pilote
+# l'Atlantis en France, l'Arcadia ailleurs) ; les autres langues prennent la liste internationale. Numéro facultatif
+# (blackpearl, blackpearl02 → « Black Pearl 02 »). Mêmes listes : clé USB (usb/fabriquer-cle.sh), Proxmox
+# (proxmox/arrmada-vm.sh) et assistant de premier lancement.
+NAVIRES_FR=(
+  "jollyroger|Jolly Roger|Peter Pan : le navire du capitaine Crochet"
+  "blackpearl|Black Pearl|Pirates des Caraïbes : Jack Sparrow"
+  "hollandaisvolant|Hollandais volant|Pirates des Caraïbes : Davy Jones"
+  "queenannesrevenge|Queen Anne's Revenge|Pirates des Caraïbes : Barbe Noire"
+  "executor|Executor|Star Wars : Dark Vador, Super Destroyer stellaire"
+  "devastator|Devastator|Star Wars : Dark Vador, Destroyer stellaire"
+  "atlantis|Atlantis|Albator"
+  "belem|Belem|trois-mâts français de 1896, il navigue toujours"
+  "hermione|Hermione|la frégate de La Fayette, réplique qui navigue"
+)
+NAVIRES_EN=(
+  "jollyroger|Jolly Roger|Peter Pan: Captain Hook's ship"
+  "blackpearl|Black Pearl|Pirates of the Caribbean: Jack Sparrow"
+  "flyingdutchman|Flying Dutchman|Pirates of the Caribbean: Davy Jones"
+  "queenannesrevenge|Queen Anne's Revenge|Pirates of the Caribbean: Blackbeard"
+  "executor|Executor|Star Wars: Darth Vader, Super Star Destroyer"
+  "devastator|Devastator|Star Wars: Darth Vader, Star Destroyer"
+  "arcadia|Arcadia|Captain Harlock"
+  "belem|Belem|French three-master from 1896, still sailing"
+  "hermione|Hermione|Lafayette's frigate, a sailing replica"
+)
+# Nom générique (Debian installé sans nom, image de VM ou de Proxmox « arrmada ») : un navire de la flotte, tiré au
+# sort dans la langue choisie ; l'assistant de premier lancement le montre, modifiable (/etc/arrmada/navire-tire).
+case "$(hostname -s 2>/dev/null)" in
+  ""|localhost|debian|arrmada|ubuntu)
+    if [[ $EUID -eq 0 ]] && command -v hostnamectl >/dev/null 2>&1; then
+      if [[ "$LANGUE" == fr ]]; then _l=("${NAVIRES_FR[@]}"); else _l=("${NAVIRES_EN[@]}"); fi
+      _n="${_l[RANDOM % ${#_l[@]}]%%|*}"
+      if hostnamectl set-hostname "$_n" 2>/dev/null; then
+        mkdir -p /etc/arrmada; printf '%s\n' "$_n" > /etc/arrmada/navire-tire
+        systemctl try-restart avahi-daemon 2>/dev/null || true
+        /sbin/agetty --reload 2>/dev/null || true   # écran du serveur : http://<nouveau nom>.local
+      fi
+    fi ;;
+esac
 NODE_NAME="$(hostname -s)"
 PROJECT_NAME="ArrMada"                  # nom du projet, affiché avec le nom du navire (Homer, Jellyfin, Authentik, services systemd)
-_node_num="${NODE_NAME//[!0-9]/}"
-NAVIRE_NOM="Jolly Roger ${_node_num:-$NODE_NAME}"     # ex. "Jolly Roger 01" (noms techniques : jollyroger01)
+# Nom affiché : celui de la flotte (+ numéro s'il y en a un), sinon le nom de la machine tel quel.
+_node_base="${NODE_NAME%"${NODE_NAME##*[!0-9]}"}"; _node_num="${NODE_NAME#"$_node_base"}"; _node_base="${_node_base%-}"
+NAVIRE_NOM="$NODE_NAME"; NAVIRE_REF=""   # ex. « Black Pearl 02 » et « Pirates des Caraïbes : Jack Sparrow »
+if [[ "$LANGUE" == fr ]]; then _l=("${NAVIRES_FR[@]}" "${NAVIRES_EN[@]}"); else _l=("${NAVIRES_EN[@]}" "${NAVIRES_FR[@]}"); fi
+for _x in "${_l[@]}"; do
+  [[ "${_x%%|*}" == "$_node_base" ]] || continue
+  _y="${_x#*|}"; NAVIRE_NOM="${_y%%|*}${_node_num:+ $_node_num}"; NAVIRE_REF="${_y#*|}"; break
+done
+unset _l _x _y _n
 DISPLAY_NAME="${PROJECT_NAME} - ${NAVIRE_NOM}"          # ex. "ArrMada - Jolly Roger 01" (« ArrMada project - … » jusqu'au 2026-12-14)
 # Compte qui fait tourner les services : par défaut le premier compte créé à l'installation de Debian (n° 1000).
 TARGET_USER="${TARGET_USER:-$(getent passwd 1000 | cut -d: -f1)}"; TARGET_USER="${TARGET_USER:-user}"
@@ -1721,7 +1768,7 @@ if _p=$(cat /run/arrmada-deploy.pid 2>/dev/null) && [[ -n "$_p" && "$_p" != "$$"
   die "Le script tourne déjà (PID ${_p}, lancé à la main ou par la page Réglages) : attendre qu'il finisse."
 fi
 echo "$$" > /run/arrmada-deploy.pid
-[[ -n "$NODE_NAME" && "$NODE_NAME" != "localhost" ]] || die "Hostname non défini ou générique (localhost) — configure-le avant de lancer le script (ex. hostnamectl set-hostname jollyroger01)."
+[[ -n "$NODE_NAME" && "$NODE_NAME" != "localhost" ]] || die "Hostname non défini ou générique (localhost) — configure-le avant de lancer le script (ex. hostnamectl set-hostname blackpearl)."
 # /etc/hosts suit le hostname (hostnamectl ne le fait pas sous Debian ; sinon « sudo: unable to resolve host » après un
 # renommage). Seule la ligne 127.0.1.1 posée par l'installateur Debian est réécrite, en gardant son domaine (.home…).
 if ! awk -v n="$NODE_NAME" '$1=="127.0.1.1" {for (i=2; i<=NF; i++) if ($i==n) f=1} END{exit !f}' /etc/hosts; then
@@ -2693,6 +2740,11 @@ assistant_premier_lancement() {
   printf '%s\n' "$REGLAGES_EN" > "${dir}/en.json"   # page en anglais : mêmes traductions que la page Réglages
   ecrire_logos "${dir}/logos"   # aperçus du logo de l'accueil
   ecrire_arrmada_adresse; etat_adresse_json > "${dir}/reseau.json"   # étape « L'adresse du navire »
+  # Étape « Le cap » : nom du navire (listes de la flotte ; tiré = nom au hasard, retiré si la langue change)
+  { printf '%s\n' "${NAVIRES_FR[@]}" | jq -R 'split("|")' | jq -s .
+    printf '%s\n' "${NAVIRES_EN[@]}" | jq -R 'split("|")' | jq -s .
+  } | jq -s --argjson tire "$([[ "$(cat /etc/arrmada/navire-tire 2>/dev/null)" == "$NODE_NAME" ]] && echo true || echo false)" \
+      '{fr: .[0], autres: .[1], tire: $tire}' > "${dir}/navires.json"
   cat > "${dir}/assistant.py" <<'ASSISTANT_PY_EOF'
 #!/usr/bin/env python3
 # Assistant de premier lancement d'ArrMada : petite page web temporaire, servie le temps de répondre aux questions
@@ -2711,6 +2763,28 @@ try: EN = json.load(open(os.path.join(DOSSIER, "en.json"), encoding="utf-8"))   
 except (OSError, ValueError): EN = {}
 try: RESEAU = json.load(open(os.path.join(DOSSIER, "reseau.json"), encoding="utf-8"))   # adresse actuelle, conseillée
 except (OSError, ValueError): RESEAU = {}
+try: NAVIRES = json.load(open(os.path.join(DOSSIER, "navires.json"), encoding="utf-8"))   # noms de la flotte
+except (OSError, ValueError): NAVIRES = {}
+RE_NAVIRE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")   # nom de machine (RFC 1123), qui donne <nom>.local
+
+
+def renommer(nom):
+    """Nouveau nom de machine : hostname, ligne 127.0.1.1 de /etc/hosts, annonce .local (le script suit ensuite)."""
+    import subprocess
+    ancien = os.uname().nodename
+    subprocess.run(["hostnamectl", "set-hostname", nom], check=True, timeout=30)
+    try:   # 127.0.1.1 jollyroger01.home jollyroger01 → 127.0.1.1 blackpearl.home blackpearl (domaine gardé)
+        lignes = open("/etc/hosts", encoding="utf-8").read().splitlines()
+        lignes = ["\t".join([l.split()[0]] + [nom + m[len(ancien):] if m == ancien or m.startswith(ancien + ".") else m for m in l.split()[1:]])
+                  if l.startswith("127.0.1.1") else l for l in lignes]
+        if not any(l.startswith("127.0.1.1") for l in lignes): lignes.append("127.0.1.1\t" + nom)
+        open("/etc/hosts", "w", encoding="utf-8").write("\n".join(lignes) + "\n")
+    except OSError: pass
+    try: os.remove("/etc/arrmada/navire-tire")
+    except OSError: pass
+    for c in (["systemctl", "try-restart", "avahi-daemon"], ["/sbin/agetty", "--reload"]):   # .local, et l'écran du serveur
+        try: subprocess.run(c, timeout=30)
+        except (OSError, subprocess.SubprocessError): pass
 OPTS = {o["cle"]: o for g in SCHEMA for o in g["options"]}
 # Réglages que l'assistant peut écrire (les autres restent à la page Réglages) ; obligatoires : sans eux, pas de VPN
 CLES = ["LANGUE", "VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD", "JELLYFIN_PROFILES", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN",
@@ -2850,7 +2924,7 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"depots": [{k: v for k, v in x.items() if k != "chemin"} for x in infos()], "neuf": IMPORT.get("neuf", False)})
         if p == "/api/schema":
             return self.send(200, {"schema": [g for g in SCHEMA if any(o["cle"] in CLES for o in g["options"])],
-                                   "cles": CLES, "requis": REQUIS, "valeurs": VALEURS, "nom": NOM, "machine": os.uname().nodename, "reseau": RESEAU,
+                                   "cles": CLES, "requis": REQUIS, "valeurs": VALEURS, "nom": NOM, "machine": os.uname().nodename, "reseau": RESEAU, "navires": NAVIRES,
                                    "en": {"options": {k: v for k, v in EN.get("options", {}).items() if k in CLES}}})
         self.send(404, {"erreur": "introuvable"})
 
@@ -2909,8 +2983,14 @@ class H(BaseHTTPRequestHandler):
         for k in REQUIS:
             deja = VALEURS.get(k, {}).get("deja", False)
             if not propre.get(k) and not deja and visible(OPTS[k], complet): erreurs[k] = "obligatoire"
+        navire = str(d.get("navire") or os.uname().nodename).strip().lower()
+        if not RE_NAVIRE.match(navire) or navire in ("localhost", "debian", "arrmada", "ubuntu"):
+            erreurs["@NAVIRE"] = "nom de navire non valable"
         if erreurs:
             return self.send(422, {"erreurs": erreurs})
+        if navire != os.uname().nodename:
+            try: renommer(navire)
+            except Exception: return self.send(500, {"erreur": "renommage impossible"})
         # Réglages déjà enregistrés (ou repris d'un autre navire) gardés ; les secrets laissés vides ne remplacent rien
         cur = lire_conf()
         for k, v in propre.items():
@@ -2980,6 +3060,10 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 @media (max-width:560px){.duel,.choix.duo{grid-template-columns:1fr}}
 .opt .aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:8px}
 .opt .err{color:var(--ko);font-size:13px;margin-top:4px}
+.nav-l{display:flex;gap:8px;align-items:center}.nav-l input{flex:1;min-width:0}.nav-l .btn{padding:8px 12px}
+.nav-puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nav-p{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:4px 10px;cursor:pointer}
+.nav-p.on{border-color:var(--acc,#2f6fed);font-weight:600}
 .ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ligne .lab{margin:0;flex:1}
 select,input[type=text],input[type=password]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
@@ -3544,6 +3628,7 @@ function capEncadres() {
 }
 
 function rafraichir() {
+  navSuivreLangue();   // nom tiré au sort : le même navire dans la langue choisie
   const e = ETAPES[pos];
   const av = document.getElementById("avert-vpn"); if (av) av.hidden = vals.TELECHARGEMENTS !== "true";
   const pav = document.getElementById("pav-cap"); if (pav) pav.innerHTML = pavillonCap();
@@ -3570,6 +3655,51 @@ function barre() {
 
 function nav(prec, suiv, libSuiv = t("Continuer")) {
   return `<div class="nav">${prec ? `<button class="btn" id="prec">${t("← Retour")}</button>` : "<span></span>"}<button class="btn p" id="suiv">${libSuiv}</button></div>`;
+}
+
+// Nom du navire (page d'accueil) : un navire de la flotte, numéro facultatif (blackpearl02), ou tout autre nom.
+// Tiré au sort par le script et pas retouché : il suit la langue choisie (Atlantis en français, Arcadia ailleurs).
+let NAV_AUTO = false;
+const RE_NAV = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/, NAV_GENERIQUES = ["localhost", "debian", "arrmada", "ubuntu"];
+const NAVS = () => ((S.navires || {})[vals.LANGUE === "fr" ? "fr" : "autres"]) || [];
+function navInfo(n) {   // [nom affiché, à qui il appartient]
+  const m = /^(.*?)-?(\d*)$/.exec(n || ""), tous = [...NAVS(), ...((S.navires || {}).fr || []), ...((S.navires || {}).autres || [])];
+  const x = m && tous.find(x => x[0] === m[1]);
+  return x ? [x[1] + (m[2] ? " " + m[2] : ""), x[2]] : [n || "", ""];
+}
+function navSuivreLangue() {
+  if (!NAV_AUTO) return;
+  const n = vals["@NAVIRE"], i = Math.max(((S.navires || {}).fr || []).findIndex(x => x[0] === n), ((S.navires || {}).autres || []).findIndex(x => x[0] === n));
+  if (i >= 0 && NAVS()[i]) vals["@NAVIRE"] = NAVS()[i][0];
+}
+function navErreur(n) {
+  if (!RE_NAV.test(n)) return en() ? "Lowercase letters, digits and dashes only (63 at most), no dash at either end." : "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.";
+  return NAV_GENERIQUES.includes(n) ? (en() ? "Too generic: pick a ship, or another name." : "Trop générique : choisissez un navire, ou un autre nom.") : "";
+}
+function navMaj() {
+  const n = vals["@NAVIRE"], [nom, ref] = navInfo(n), a = $("#nav-aide"), e = $("#e-\\@NAVIRE");
+  S.nom = nom; textesFixes();
+  if (a) a.innerHTML = `<b>${esc(nom)}</b>${ref ? " (" + esc(ref) + ")" : ""} · ${en() ? "address" : "adresse"} <code>http://${esc(n)}.local</code><br>` +
+    (en() ? "Number optional (blackpearl02, for a second ship); or any other name." : "Numéro facultatif (blackpearl02, pour un deuxième navire) ; ou tout autre nom.");
+  if (e) e.textContent = "";
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === n.replace(/-?\d*$/, "")));
+}
+function navireBloc() {
+  return `<div class="opt"><span class="lab">${en() ? "⚓ The ship's name" : "⚓ Le nom du navire"}</span>
+    <div class="nav-l"><input type="text" id="f-@NAVIRE" value="${esc(vals["@NAVIRE"])}" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${en() ? "Ship's name" : "Nom du navire"}">
+    <button type="button" class="btn" id="nav-de" title="${en() ? "Another ship, at random" : "Un autre navire, au hasard"}">🎲</button></div>
+    <div class="nav-puces">${NAVS().map(x => `<button type="button" class="nav-p" data-nav="${esc(x[0])}" title="${esc(x[2])}">${esc(x[1])}</button>`).join("")}</div>
+    <div class="aide" id="nav-aide"></div><div class="err" id="e-@NAVIRE"></div></div>`;
+}
+function navireBrancher() {
+  const i = $("#f-\\@NAVIRE"); if (!i) return;
+  i.addEventListener("input", () => { vals["@NAVIRE"] = i.value.trim().toLowerCase(); NAV_AUTO = false; navMaj(); });
+  $("#nav-de").onclick = () => {
+    const l = NAVS().filter(x => x[0] !== vals["@NAVIRE"]); if (!l.length) return;
+    vals["@NAVIRE"] = l[Math.floor(Math.random() * l.length)][0]; NAV_AUTO = true; i.value = vals["@NAVIRE"]; navMaj();
+  };
+  document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { vals["@NAVIRE"] = b.dataset.nav; NAV_AUTO = false; i.value = b.dataset.nav; navMaj(); });
+  navMaj();
 }
 
 function bienvenue() {
@@ -3632,7 +3762,8 @@ function afficher() {
   const e = ETAPES[pos], c = $("#carte");
   barre();
   if (e.id === "bienvenue") {
-    c.innerHTML = bienvenue() + reprise() + nav(false, true, t("C'est parti →"));
+    c.innerHTML = bienvenue() + navireBloc() + reprise() + nav(false, true, t("C'est parti →"));
+    navireBrancher();
     $("#f-accord").addEventListener("change", ev => { vals["@ACCORD"] = ev.target.checked; $("#e-accord").textContent = ""; });
     c.querySelectorAll("[data-rep]").forEach(b => b.onclick = () => reprendre(+b.dataset.rep, b.dataset.mode));
     $("#f-import").addEventListener("change", async ev => {
@@ -3665,6 +3796,7 @@ function afficher() {
   } else if (e.id === "recap") {
     const ligne = (l, v) => `<tr><td>${esc(l)}</td><td>${v}</td></tr>`;
     let h = `<tr class="grp"><td colspan="2">${t("🔑 Capitaine")}</td></tr>` + ligne(t("Mot de passe « admin »"), t("inventé par le navire, affiché à la fin sur l'écran du serveur"));
+    { const [nom, ref] = navInfo(vals["@NAVIRE"]); h += ligne(en() ? "⚓ Ship" : "⚓ Navire", `${esc(nom)}${ref ? " (" + esc(ref) + ")" : ""} · <code>http://${esc(vals["@NAVIRE"])}.local</code>`); }
     ETAPES.filter(x => x.cles && etapeOk(x)).forEach(x => {
       h += `<tr class="grp"><td colspan="2">${x.icone} ${esc(et(x, "titre"))}</td></tr>`;
       x.cles.filter(visible).forEach(k => {
@@ -3711,6 +3843,7 @@ async function post(url, corps) {
 
 async function suivant() {
   const e = ETAPES[pos], s = $("#suiv");
+  if (e.id === "bienvenue" && navErreur(vals["@NAVIRE"])) { $("#e-\\@NAVIRE").textContent = navErreur(vals["@NAVIRE"]); $("#f-\\@NAVIRE").focus(); return; }
   if (e.id === "bienvenue" && !vals["@ACCORD"]) { $("#e-accord").textContent = t("Cochez la case pour continuer."); return; }
   if (e.id === "cap" && vals.TELECHARGEMENTS === "true" && !vals["@ACCORD_VPN"]) { $("#e-accord-vpn").textContent = t("Cochez la case pour continuer."); return; }
   if (e.cles) {
@@ -3726,7 +3859,7 @@ async function suivant() {
     s.disabled = true; s.textContent = t("Envoi…");
     const envoi = {};
     S.cles.forEach(k => { if (visible(k) || k === "FAMILLE_MEMBRES" || k === "JELLYFIN_PROFILES") envoi[k] = (vals[k] ?? "").trim(); });
-    const r = await post("/api/terminer", {valeurs: envoi}).catch(() => ({code: 0, j: {}}));
+    const r = await post("/api/terminer", {valeurs: envoi, navire: vals["@NAVIRE"]}).catch(() => ({code: 0, j: {}}));
     if (r.code !== 200) {
       const err = r.j.erreurs ? Object.entries(r.j.erreurs).map(([k, m]) => ((opt(k) || {}).label || k) + (en() ? ": " : " : ") + t(m)).join(en() ? "; " : " ; ") : t(r.j.erreur || "Serveur injoignable.");
       const b = $("#e-fin"); b.hidden = false; b.textContent = t("Refusé — ") + err;
@@ -3739,7 +3872,10 @@ async function suivant() {
 // Après l'assistant : le serveur web temporaire s'arrête ; on attend que l'accueil du navire réponde (même adresse,
 // port 80). Sur un autre port, l'accueil est interrogé sans pouvoir lire la réponse (mode no-cors) : sa présence suffit.
 function attendre() {
-  const t0 = Date.now(), meme = location.port === "" || location.port === "80", cible = location.protocol + "//" + location.hostname + "/";
+  // Navire renommé et page ouverte par son ancien nom en .local : l'accueil répondra sous le nouveau nom
+  const renomme = location.hostname.endsWith(".local") && location.hostname !== vals["@NAVIRE"] + ".local";
+  const t0 = Date.now(), meme = !renomme && (location.port === "" || location.port === "80"),
+        cible = location.protocol + "//" + (renomme ? vals["@NAVIRE"] + ".local" : location.hostname) + "/";
   setInterval(() => { const m = Math.floor((Date.now() - t0) / 60000); $("#duree").textContent = m ? t("Depuis %s min.").replace("%s", m) : ""; }, 15000);
   const essai = async () => {
     try {
@@ -3772,6 +3908,7 @@ function attendre() {
   DEFAUT = {JELLYFIN_PROFILES: vals.JELLYFIN_PROFILES, FAMILLE_MEMBRES: vals.FAMILLE_MEMBRES};
   vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
   vals["@PERSO"] = String((vals.FAMILLE_MEMBRES || "").trim() !== "");
+  vals["@NAVIRE"] = S.machine; NAV_AUTO = !!(S.navires || {}).tire; navSuivreLangue(); S.nom = navInfo(vals["@NAVIRE"])[0];
   // Alertes : un nom de sujet ntfy secret tiré au sort (c'est la seule clé : il doit être difficile à deviner)
   if (!vals.ALERTES_NTFY && S.cles.includes("ALERTES_NTFY")) {
     const a = "abcdefghijkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(12));
@@ -3842,7 +3979,7 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$
   [[ "$depots" != "[]" ]] && log "Assistant : $(jq length <<<"$depots") sauvegarde(s) ArrMada trouvée(s), proposée(s) en page d'accueil de l'assistant."
   setsid bash -c "$(declare -p ABORDAGE_YT; declare -f abordage_telecharger); abordage_telecharger $( [[ "${LANGUE:-fr}" =~ ^(fr|en|de|es|it|pt-BR)$ ]] && echo "${LANGUE:-fr}" || echo fr )" </dev/null >/dev/null 2>&1 &
   local abordage_pid=$!
-  rc=0; python3 -I "${dir}/assistant.py" "$dir" "$port" "$REGLAGES_CONF" "$NODE_NAME" || rc=$?
+  rc=0; python3 -I "${dir}/assistant.py" "$dir" "$port" "$REGLAGES_CONF" "$NAVIRE_NOM" || rc=$?
   # Fin de l'assistant : la musique de l'abordage n'a plus rien à faire ici (téléchargement arrêté, pistes effacées)
   kill -- "-${abordage_pid}" 2>/dev/null || true
   rm -rf /run/arrmada-abordage

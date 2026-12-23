@@ -22,7 +22,7 @@ ArrMada è il server multimediale di casa: film, serie, musica, libri e YouTube 
 
 **Un solo indirizzo da ricordare: http://jollyrogerNN.local.** Tutto parte da lì: un clic su una scheda della pagina iniziale e via. Il capitolo 1 spiega come aprirla, l'11 cosa fare se qualcosa non va. Una parola sconosciuta? Il piccolo glossario in fondo la spiega in una frase.
 
-> In questo manuale, `jollyrogerNN` è il nome del server e `192.168.1.X` il suo indirizzo. A casa tua, il capitano ti dirà quelli veri (per esempio `jollyroger01`): basta sostituirli.
+> In questo manuale, `jollyrogerNN` è il nome del server e `192.168.1.X` il suo indirizzo. A casa tua, il capitano ti dirà quelli veri (per esempio `blackpearl`): basta sostituirli.
 
 ## Perché «ArrMada»?
 
@@ -40,7 +40,7 @@ La parola ha conservato un profumo d'avventura, dall'*Isola del tesoro* alle rad
 
 **Il logo** riprende la bandiera pirata: una musicassetta su due tibie incrociate, nata negli anni '80 con la campagna anticopia britannica «*Home Taping Is Killing Music*», poi ripresa sulla vela di *The Pirate Bay*.
 
-**Le navi, infine,** si chiamano **Jolly Roger** con un numero: è il nome della bandiera pirata (ogni capitano aveva la sua), e anche quello della nave di Capitan Uncino in *Peter Pan*. Il capitano di ArrMada non ha né uncino né coccodrillo alle calcagna: solo un tic-tac regolare, quello degli aggiornamenti, la domenica alle 4 del mattino. Il numero evita che due navi della rete si contendano lo stesso nome.
+**Le navi, infine,** portano il nome di una nave famosa, sorteggiato all'installazione: la **Jolly Roger** (la bandiera pirata, e la nave di Capitan Uncino in *Peter Pan*), la **Black Pearl**, l'**Olandese Volante** (`flyingdutchman`) o la **Queen Anne's Revenge** (*Pirati dei Caraibi*), l'**Executor** e il **Devastator** (gli Star Destroyer di Darth Vader), l'**Arcadia** (Capitan Harlock), o due vere: il **Belem** e l'**Hermione**. Il capitano di ArrMada non ha né uncino né coccodrillo alle calcagna: solo un tic-tac regolare, quello degli aggiornamenti, la domenica alle 4 del mattino. Un numero, se c'è («Black Pearl 02»), evita che due navi della rete si contendano lo stesso nome.
 
 > La bandiera è pirata, ma l'equipaggio rispetta le regole. ArrMada non fornisce alcuna opera: configura programmi esistenti. Senza download, la nave imbarca solo opere libere e i tuoi file. Con i download, va a prendere ciò che l'equipaggio chiede e le novità che il capitano le ha permesso di seguire: ognuno resta responsabile delle proprie richieste, perché scaricare o condividere un film, un brano musicale o un libro protetti senza il permesso degli autori è illegale, anche con una VPN.
 

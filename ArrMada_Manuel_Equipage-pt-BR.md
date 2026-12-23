@@ -22,7 +22,7 @@ ArrMada é o servidor de mídia da casa: filmes, séries, música, livros e YouT
 
 **Um só endereço para lembrar: http://jollyrogerNN.local.** Tudo começa aí: um clique num cartão da página inicial e pronto. O capítulo 1 explica como abri-la, o 11 o que fazer se algo der errado. Uma palavra desconhecida? O pequeno glossário no final explica em uma frase.
 
-> Neste manual, `jollyrogerNN` é o nome do servidor e `192.168.1.X` o seu endereço. Na sua casa, o capitão vai dizer os verdadeiros (por exemplo `jollyroger01`): é só substituir.
+> Neste manual, `jollyrogerNN` é o nome do servidor e `192.168.1.X` o seu endereço. Na sua casa, o capitão vai dizer os verdadeiros (por exemplo `blackpearl`): é só substituir.
 
 ## Por que «ArrMada»?
 
@@ -40,7 +40,7 @@ A palavra guardou um ar de aventura, da *Ilha do Tesouro* às rádios piratas. O
 
 **O logotipo** retoma a bandeira pirata: uma fita cassete sobre dois ossos cruzados, nascida nos anos 1980 com a campanha britânica anticópia «*Home Taping Is Killing Music*», e depois adotada na vela do *The Pirate Bay*.
 
-**Os navios, por fim,** se chamam **Jolly Roger** com um número: é o nome da bandeira pirata (cada capitão tinha a sua), e também o do navio do Capitão Gancho em *Peter Pan*. O capitão do ArrMada não tem gancho nem crocodilo no seu encalço: só um tique-taque regular, o das atualizações, aos domingos às 4 da manhã. O número evita que dois navios da rede disputem o mesmo nome.
+**Os navios, por fim,** levam o nome de um navio famoso, sorteado na instalação: o **Jolly Roger** (a bandeira pirata, e o navio do Capitão Gancho em *Peter Pan*), o **Black Pearl**, o **Holandês Voador** (`flyingdutchman`) ou o **Queen Anne's Revenge** (*Piratas do Caribe*), o **Executor** e o **Devastator** (os Destróieres Estelares de Darth Vader), a **Arcadia** (Capitão Harlock), ou dois de verdade: o **Belem** e a **Hermione**. O capitão do ArrMada não tem gancho nem crocodilo no seu encalço: só um tique-taque regular, o das atualizações, aos domingos às 4 da manhã. Um número, se houver («Black Pearl 02»), evita que dois navios da rede disputem o mesmo nome.
 
 > A bandeira é pirata, mas a tripulação respeita as regras. O ArrMada não fornece nenhuma obra: ele configura programas que já existem. Sem downloads, o navio só traz a bordo obras livres e os seus próprios arquivos. Com eles, busca o que a tripulação pede e as novidades que o capitão deixou ele acompanhar: cada um é responsável pelos seus pedidos, porque baixar ou compartilhar um filme, uma música ou um livro protegidos sem a permissão dos autores é ilegal, mesmo com uma VPN.
 

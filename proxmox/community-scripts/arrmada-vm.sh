@@ -111,7 +111,7 @@ for i in 1 2 3 4 5 6; do
 done
 (cd "$t" && sha256sum -c --quiet ArrMada.tar.gz.sha256)
 tar xzf "$t/ArrMada.tar.gz" -C /opt && rm -rf "$t"
-printf '\n  ArrMada: open http://%s.local (http://\\4) from a phone or computer at home.\n\n' "$(hostname)" >/etc/issue.d/arrmada.issue
+printf '\n  ArrMada: open http://\\n.local (http://\\4) from a phone or computer at home.\n\n' >/etc/issue.d/arrmada.issue
 ARRMADA_ASSISTANT=oui bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
 FIRSTBOOT
 vm_firstboot_unit "$FILE" arrmada-firstboot arrmada-firstboot.sh --description "ArrMada first-boot install" \
