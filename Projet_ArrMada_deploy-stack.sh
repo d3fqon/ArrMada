@@ -4172,9 +4172,11 @@ ligne() { awk -F'|' -v m="$1" '$1==m' "$LISTE"; }
 autorises() { awk -F'|' '!/^#/ && $2=="autorise" {print $1}' "$LISTE"; }
 client_ssh() { [[ -n ${SSH_CLIENT:-} ]] && mac_de "${SSH_CLIENT%% *}" || true; }
 ecrire() {  # mac decision origine nom (remplace la ligne existante)
-  local tmp; tmp=$(mktemp)
+  local tmp; tmp=$(mktemp "${LISTE}.XXXXXX")
   local o=${3//[$'\r\n|']/} n=${4//[$'\r\n|']/}   # un \r ou un | dans un champ casserait la liste (une ligne coupée en deux)
-  awk -F'|' -v m="$1" '$1!=m' "$LISTE" > "$tmp"; echo "$1|$2|$o|${n:-?}" >> "$tmp"; cat "$tmp" > "$LISTE"; rm -f "$tmp"
+  # Fichier neuf puis renommé d'un coup : relue au même instant (pare-feu reconstruit), la liste n'est jamais vide
+  awk -F'|' -v m="$1" '$1!=m' "$LISTE" > "$tmp"; echo "$1|$2|$o|${n:-?}" >> "$tmp"
+  chmod --reference="$LISTE" "$tmp" 2>/dev/null || true; mv -f "$tmp" "$LISTE"
 }
 
 classer() {  # mac nom -> "autorise|auto: raison" ou "bloque|auto: raison"
@@ -4409,6 +4411,11 @@ manuel() {  # decision ip|mac [nom]
   echo "$mac (${nom:-$2}) : $([[ $1 == autorise ]] && echo autorisé || echo bloqué)."
 }
 
+# Un seul à la fois (scan chaque minute, interface web, commande à la main) : deux pare-feu écrits en même temps
+# se mélangeaient. La lecture seule (etat) n'attend pas.
+if [[ "${1:-etat}" != etat && "${1:-etat}" != liste ]]; then
+  exec 8>/run/appareils.lock; flock -w 60 8 || { echo "appareils : occupé, réessayer." >&2; exit 1; }
+fi
 case ${1:-etat} in
   etat|liste) etat ;;
   autoriser) manuel autorise "${@:2}" ;;
@@ -8489,6 +8496,10 @@ ANCIEN_NOM=$(awk -F= '$1=="NODE_NAME"{print $2; exit}' "$ENV_FILE" 2>/dev/null) 
 # Écrit à côté puis mis en place d'un coup (mv) : disque plein ou coupure = l'ancien fichier reste entier, jamais un
 # fichier tronqué ni lisible par tous (créé en 600 avant d'y écrire les mots de passe).
 ( umask 077; : > "${ENV_FILE}.tmp" )
+# Identifiants VPN entre guillemets dans le .env : sans eux, podman-compose prenait « espace + # » pour un commentaire
+# (mot de passe coupé) et retirait les espaces au bord. \ et " échappés.
+_vpn_user_q=${VPN_USER//\\/\\\\}; _vpn_user_q=${_vpn_user_q//\"/\\\"}
+_vpn_pass_q=${VPN_PASSWORD//\\/\\\\}; _vpn_pass_q=${_vpn_pass_q//\"/\\\"}
 cat > "${ENV_FILE}.tmp" <<EOF
 NODE_NAME=${NODE_NAME}
 TZ=${HOTE_TZ}
@@ -8498,8 +8509,8 @@ MEDIA_ROOT=${MEDIA_ROOT}
 LAN_SUBNET=${LAN_SUBNET}
 
 VPN_SERVICE_PROVIDER=${VPN_PROVIDER}
-OPENVPN_USER=${VPN_USER}
-OPENVPN_PASSWORD=${VPN_PASSWORD}
+OPENVPN_USER="${_vpn_user_q}"
+OPENVPN_PASSWORD="${_vpn_pass_q}"
 SERVER_COUNTRIES=${VPN_SRV_COUNTRIES}
 SERVER_REGIONS=${VPN_SRV_REGIONS}
 VPN_PORT_FORWARDING=${VPN_PF}
@@ -14437,7 +14448,7 @@ SAUV="$DIR/sauvegardes/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$SAUV"
 ecrire_etat true "" "Installation : ${NOUVELLES[*]}"
 note "Installation : $(printf '%s ; ' "${NOUVELLES[@]}")"
 systemctl --user stop podman-compose-stack.service
-i=0
+i=0; SAUV_KO=()
 for ref in "${A_INSTALLER[@]}"; do
   for c in ${REF_CTS[$ref]}; do
     while read -r src; do
@@ -14447,10 +14458,20 @@ for ref in "${A_INSTALLER[@]}"; do
       # Images, caches et journaux exclus (ils se refont) : quelques dizaines de Mo par appli
       podman unshare tar --exclude=MediaCover --exclude=metadata --exclude=cache --exclude=Cache --exclude=transcodes \
         --exclude=logs --exclude='*.log' --exclude=Backups --exclude=backups -C "$src" -czf "$SAUV/$i.tgz" . 2>/dev/null \
-        && printf '%s|%s|%s\n' "$c" "$src" "$i.tgz" >> "$SAUV/liste"
+        && printf '%s|%s|%s\n' "$c" "$src" "$i.tgz" >> "$SAUV/liste" || SAUV_KO+=("$ref")
     done < <(podman container inspect "$c" --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}' 2>/dev/null)
   done
 done
+# Réglages impossibles à mettre de côté (disque plein…) : sans eux, pas de retour en arrière possible si la nouvelle
+# version migre sa base puis ne repart pas. Ces applis restent à leur version d'avant ; les autres sont installées.
+if (( ${#SAUV_KO[@]} )); then
+  _garde=()
+  for ref in "${A_INSTALLER[@]}"; do
+    if [[ " ${SAUV_KO[*]} " == *" $ref "* ]]; then podman tag "${REF_ANCIEN[$ref]}" "$ref"; else _garde+=("$ref"); fi
+  done
+  note "⚠ Réglages impossibles à mettre de côté (disque plein ?) : $(printf '%s\n' "${SAUV_KO[@]}" | sort -u | tr '\n' ' ')— gardées à leur version d'avant."
+  A_INSTALLER=("${_garde[@]}")
+fi
 ls -1dt "${DIR:?}"/sauvegardes/*/ 2>/dev/null | tail -n +4 | xargs -r rm -rf   # on garde les 3 dernières
 systemctl --user start podman-compose-stack.service
 
@@ -15409,6 +15430,54 @@ else
   systemctl disable --now arrmada-redemarrage-nuit.timer >/dev/null 2>&1 || true
 fi
 
+# Veille de l'adresse : une box qui redonne une autre adresse au serveur (DHCP, après une coupure) laissait Pi-hole
+# attaché à l'ancienne, donc la maison sans DNS, jusqu'à une relance du script à la main. Au démarrage puis toutes
+# les 5 min : nouvelle adresse vue deux fois de suite (pas une adresse de passage) = script relancé tout seul.
+# Rien à faire avec une adresse fixe posée par ArrMada (adresse-fixe.json) : c'est elle qui compte.
+cat > /usr/local/sbin/arrmada-adresse-veille <<'VEILLE_EOF'
+#!/usr/bin/env bash
+# arrmada-adresse-veille — généré par @SCRIPT_NAME@ (arrmada-adresse-veille.timer) : relance le script si la box a
+# donné une autre adresse au serveur.
+set -uo pipefail
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ENVF="@ENVF@" SCRIPT="@SCRIPT@" ETAT=/var/lib/arrmada/adresse-veille VERROU=/run/arrmada-deploy.pid
+[[ -s /etc/arrmada/adresse-fixe.json ]] && exit 0
+ancienne=$(awk -F= '$1=="NODE_IP"{print $2; exit}' "$ENVF" 2>/dev/null)
+actuelle=$(ip route get 1.1.1.1 2>/dev/null | awk '/src/{for(i=1;i<=NF;i++) if ($i=="src") print $(i+1)}')
+[[ -n "$ancienne" && -n "$actuelle" && "$actuelle" != "$ancienne" ]] || { rm -f "$ETAT"; exit 0; }
+if [[ "$(cat "$ETAT" 2>/dev/null)" != "$actuelle" ]]; then
+  mkdir -p "${ETAT%/*}"; echo "$actuelle" > "$ETAT"
+  logger -t arrmada-adresse "adresse du serveur changée (${ancienne} → ${actuelle}) : relance du script si elle tient 5 min"; exit 0
+fi
+p=$(cat "$VERROU" 2>/dev/null); [[ -n "$p" ]] && grep -qaF "${SCRIPT##*/}" "/proc/${p}/cmdline" 2>/dev/null && exit 0
+systemctl is-active -q arrmada-reglages.service && exit 0   # la page Réglages relance déjà le script
+rm -f "$ETAT"; logger -t arrmada-adresse "adresse du serveur changée (${ancienne} → ${actuelle}) : le navire se remet à jour"
+env -i PATH="$PATH" HOME=/root LANG=C.UTF-8 bash "$SCRIPT" > /var/log/arrmada-adresse-relance.log 2>&1 < /dev/null
+VEILLE_EOF
+sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@ENVF@|${ENV_FILE}|; s|@SCRIPT@|${SCRIPT_DIR}/${SCRIPT_NAME}|" /usr/local/sbin/arrmada-adresse-veille
+chmod 755 /usr/local/sbin/arrmada-adresse-veille
+cat > /etc/systemd/system/arrmada-adresse-veille.service <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : relance du script si l'adresse du serveur a changé
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-adresse-veille
+TimeoutStartSec=2h
+EOF
+cat > /etc/systemd/system/arrmada-adresse-veille.timer <<'EOF'
+[Unit]
+Description=Veille de l'adresse du serveur (au démarrage puis toutes les 5 min)
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now arrmada-adresse-veille.timer >/dev/null 2>&1 || warn "Veille de l'adresse : minuterie non activée."
+
 # Sauvegarde automatique de la configuration (SAUVEGARDE_AUTO) : restic, non chiffrée, chaque nuit avant le redémarrage
 # de nuit. Copie locale (disque USB d'appoint, sinon NAS d'appoint, sinon disque du serveur) et, si demandé, une
 # seconde copie hors de la maison (SAUVEGARDE_DISTANTE : Storage Box en SFTP, serveur restic REST).
@@ -16114,18 +16183,27 @@ if [[ -z "\${JELLYFIN_API_KEY:-}" ]]; then
   exit 0
 fi
 
+# Un seul ménage à la fois (minuterie et bouton « Lancer le ménage » de la page Réglages)
+exec 7>"\${XDG_RUNTIME_DIR:-/tmp}/arrmada-menage.lock"; flock -n 7 || { log "Ménage déjà en cours."; exit 0; }
+# Disques réunis prévus (médias du serveur rangés dans /srv/arrmada-disques/interne) mais absents : /srv/media est
+# alors le dossier vide du disque système ; mesurer sa place et supprimer des films dont le disque est débranché, non.
+if [[ -d /srv/arrmada-disques/interne && "\$(findmnt -n -o FSTYPE --mountpoint "\$MEDIA_ROOT" 2>/dev/null | tail -n1)" != fuse.mergerfs ]]; then
+  log "Disques réunis absents (\$MEDIA_ROOT) : pas de ménage tant qu'ils ne sont pas revenus."; exit 0
+fi
 radarr_movies=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie") || { log "Radarr injoignable, on réessaiera au prochain passage du timer."; exit 0; }
 films_total=\$(jq '[.[].sizeOnDisk // 0] | add // 0' <<<"\$radarr_movies"); films_libere=0
 
 # Tag "classique" = protection totale (Matrix/Jurassic Park/Terminator taggés
 # au provisioning, Marvel et le reste à tagger à la main dans Radarr).
-classic_tag_id=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/tag" 2>/dev/null \\
-  | jq -r '.[] | select(.label=="classique") | .id' 2>/dev/null) || classic_tag_id=""
+# Étiquettes illisibles (Radarr qui redémarre…) : pas de ménage. Sans elles, aucun film ne paraissait protégé.
+radarr_tags=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/tag") \\
+  && jq -e 'type == "array"' <<<"\$radarr_tags" >/dev/null 2>&1 \\
+  || { log "Radarr : étiquettes illisibles (protection « classique »), ménage remis au prochain passage."; exit 0; }
+classic_tag_id=\$(jq -r '.[] | select(.label=="classique") | .id' <<<"\$radarr_tags")
 # Films ajoutés par les listes automatiques (blockbusters) : jamais auto-protégés par la note (presque tous ont une
 # bonne note : le disque se remplirait de films protégés que personne ne regarde). Le tag "classique" posé à la main
 # les protège quand même.
-auto_tag_id=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/tag" 2>/dev/null \\
-  | jq -r '.[] | select(.label=="${BLOCKBUSTERS_TAG}") | .id' 2>/dev/null) || auto_tag_id=""
+auto_tag_id=\$(jq -r '.[] | select(.label=="${BLOCKBUSTERS_TAG}") | .id' <<<"\$radarr_tags")
 is_protected() {
   [[ -z "\$classic_tag_id" ]] && return 1
   jq -e --argjson t "\$classic_tag_id" '.tags | index(\$t)' <<<"\$1" >/dev/null 2>&1
@@ -16172,7 +16250,8 @@ jf_table() {
   rm -f "\$tmp"
   return 0
 }
-age_days_of() { local ts; ts=\$(date -d "\$1" +%s 2>/dev/null) || ts=0; echo \$(( ( \$(date +%s) - ts ) / 86400 )); }
+# Date illisible : âge 0 (jamais assez vieux pour partir), plutôt que 1970 (toujours assez vieux)
+age_days_of() { local ts; ts=\$(date -d "\$1" +%s 2>/dev/null) || ts=\$(date +%s); echo \$(( ( \$(date +%s) - ts ) / 86400 )); }
 removed_ids=" "
 # Un film dont le fichier est encore partagé par son torrent (lien physique dans downloads) ne libère rien si le torrent
 # garde sa copie : il part avec son torrent, ou reste tant que ce torrent doit partager (règle d'un tracker privé : le
@@ -16282,7 +16361,7 @@ occupation() {
   if [[ "\$NAS_SEUL" != true ]]; then
     # Mode essai : rien n'est supprimé, l'occupation est simulée (place des films qui partiraient retirée)
     if [[ "\${CLEANUP_DRY_RUN}" == "true" ]]; then df -B1 --output=used,size "\$MEDIA_ROOT" | tail -1 | awk -v l="\$libere" '{printf "%d\\n", (\$1 - l) * 100 / \$2}'
-    else df --output=pcent "\$MEDIA_ROOT" | tail -1 | tr -dc '0-9'; fi
+    else timeout 60 df --output=pcent "\$MEDIA_ROOT" | tail -1 | tr -dc '0-9'; fi
     return
   fi
   (( NAS_PLACE_GO > 0 )) || { echo 0; return; }
@@ -16539,6 +16618,9 @@ def copies(e, bilan):
         cands.append((t["hash"], t["name"], p, [app], t["hash"], (app, q["id"]) if q else None, garder.get(t["hash"], t.get("private", False))))
     try: entrees = os.listdir(DL)
     except OSError: entrees = []
+    if not torrents and entrees:   # qBittorrent vide mais dossiers présents : il recharge sans doute ses torrents
+        log("qBittorrent ne liste aucun torrent : dossiers de téléchargements non examinés ce passage-ci.")
+        entrees = []
     for n in entrees:
         p = os.path.join(DL, n)
         if n in vus or n.startswith(".") or os.path.islink(p) or recent(p, DELAI_LIBRE) or lie(p): continue
@@ -17724,9 +17806,10 @@ while IFS=$'\t' read -r src dst; do
   ln -f "${LIVRES}/${src}" "${RANGES}/${dst}" 2>/dev/null || cp -fp "${LIVRES}/${src}" "${RANGES}/${dst}" || continue
   poses=$((poses+1))
 done <<<"$voulus"
-# Ce qui n'est plus voulu (livre supprimé, genre ou titre changé) : retiré, puis les dossiers vides
+# Ce qui n'est plus voulu (livre supprimé, genre ou titre changé) : retiré, puis les dossiers vides. Liste vide
+# (bibliothèque illisible, NAS absent) : rien n'est retiré.
 retires=0
-while IFS= read -r -d '' f; do
+[[ -n "$voulus" ]] && while IFS= read -r -d '' f; do
   rel=${f#"${RANGES}/"}
   cut -f2 <<<"$voulus" | grep -qxF -- "$rel" && continue
   rm -f -- "$f" && retires=$((retires+1))
