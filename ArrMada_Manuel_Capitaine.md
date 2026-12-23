@@ -892,7 +892,7 @@ arrmada-stockage    # état des disques (4.11)
 Tout est automatique :
 
 - **Debian** : correctifs de sécurité installés chaque matin, Tailscale compris. Ceux du noyau demandent un redémarrage : le serveur **redémarre seul la nuit suivante, à 3 h 15**, et seulement dans ce cas (trois minutes de coupure). Il repousse d'une nuit si une installation, une mise à jour, une sauvegarde ou un déplacement vers le NAS est en cours, ou si quelqu'un regarde un film (un film en pause dans un onglet oublié ne compte pas), sept nuits au plus. Heure réglable, ou redémarrage à la main : page Réglages, rubrique 🔄 Mises à jour. Pas d'alerte pendant ce redémarrage.
-- **Les services** : en mode **dernière version automatique**, mis à jour chaque **dimanche vers 4 h** après un passage à la douane (ci-dessous).
+- **Les services** : en mode **dernière version automatique**, mis à jour chaque **dimanche vers 4 h** après un passage à la douane (ci-dessous) ; une sauvegarde encore en cours est attendue jusqu'à sa fin.
 - **Les sites de recherche** : liste revue chaque **lundi** matin (4.13).
 - **ArrMada lui-même** (le script et les manuels) : nouvelle version cherchée chaque jour, installée **sur votre demande** (ci-dessous, « Changer de navire sans quitter le port »).
 - **Le script** : à relancer après une modification de la CONFIG, ou dès que quelque chose cloche.
@@ -958,7 +958,7 @@ Tableau : La commande arrmada-navire (root)
 
 **Tout seul, chaque nuit à 2 h 30** (`arrmada-sauvegarde`, Réglages > Entretien ; bouton *Sauvegarder maintenant* sur la carte Santé du navire). Une copie (restic) de tout ce qui ne se retélécharge pas : comptes, historique de visionnage, réglages et bases des applis (`/srv/containers` sans journaux ni caches), `/etc/arrmada`, `/var/lib/arrmada`, la bibliothèque de livres, le script et les manuels. Les films et la musique n'y sont pas.
 
-- **Où ?** Sur le premier disque USB d'appoint branché, sinon sur le NAS d'appoint, sinon sur le disque du serveur. Ce dernier cas protège des erreurs et des mises à jour ratées, pas d'une panne du disque : le bilan le signale. Le dépôt s'appelle `.arrmada-sauvegarde` (dossier caché à la racine du disque USB ou du dossier du NAS), ou `/var/backups/arrmada/depot`.
+- **Où ?** Sur le premier disque USB d'appoint branché, sinon sur le NAS d'appoint, sinon sur le disque du serveur. Ce dernier cas protège des erreurs et des mises à jour ratées, pas d'une panne du disque : le bilan le signale. Disque USB ou NAS choisi mais absent une nuit : la sauvegarde se fait quand même sur le disque du serveur, et la carte Santé du navire le dit. Le dépôt s'appelle `.arrmada-sauvegarde` (dossier caché à la racine du disque USB ou du dossier du NAS), ou `/var/backups/arrmada/depot`.
 - **Combien de temps ?** 7 jours, 4 semaines et 6 mois. ~2 Go la première fois, puis quelques Mo par nuit.
 - **Sans rien arrêter.** Les applis sont figées une à deux minutes (`podman pause`), le temps d'une photo cohérente de leurs bases, puis reprennent où elles en étaient. Jellyfin n'est jamais figé pendant un film.
 - **Hors de la maison** (facultatif, contre l'incendie ou le cambriolage) : Réglages > Entretien > Seconde copie. Exemple avec une Storage Box Hetzner :

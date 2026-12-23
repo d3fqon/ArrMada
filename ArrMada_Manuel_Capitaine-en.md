@@ -896,7 +896,7 @@ At each login to the server, a **welcome message** sums everything up: addresses
 Everything is automatic:
 
 - **Debian**: security fixes installed every morning, Tailscale included. Kernel ones need a restart: the server **restarts on its own the following night, at 3:15 am**, and only in that case (three minutes of downtime). It postpones by a night if an installation, an update, a backup or a move to the NAS is running, or if someone is watching a movie (a movie paused in a forgotten tab does not count), seven nights at most. Time settable, or restart by hand: Settings page, 🔄 Updates section. No alert during this restart.
-- **The services**: in **latest version automatically** mode, updated every **Sunday around 4 am** after going through customs (below).
+- **The services**: in **latest version automatically** mode, updated every **Sunday around 4 am** after going through customs (below); a backup still running is waited for until it ends.
 - **The search sites**: list reviewed every **Monday** morning (4.13).
 - **ArrMada itself** (the script and the manuals): a new version is looked for every day, installed **when you ask** (below, « Changing ships without leaving port »).
 - **The script**: run it again after changing the CONFIG, or as soon as something goes wrong.
@@ -962,7 +962,7 @@ Table: The arrmada-navire command (root)
 
 **On its own, every night at 2:30 am** (`arrmada-sauvegarde`, Settings > Maintenance; *Back up now* button on the Ship's health card). A copy (restic) of everything that cannot be downloaded again: accounts, watch history, app settings and databases (`/srv/containers` without logs or caches), `/etc/arrmada`, `/var/lib/arrmada`, the book library, the script and the manuals. Movies and music are not in it.
 
-- **Where?** On the first extra USB disk plugged in, else on the extra NAS, else on the server's disk. That last case protects from mistakes and failed updates, not from a disk failure: the health check says so. The repository is called `.arrmada-sauvegarde` (hidden folder at the root of the USB disk or the NAS folder), or `/var/backups/arrmada/depot`.
+- **Where?** On the first extra USB disk plugged in, else on the extra NAS, else on the server's disk. That last case protects from mistakes and failed updates, not from a disk failure: the health check says so. USB disk or NAS chosen but missing one night: the backup still runs, on the server's disk, and the Ship health card says so. The repository is called `.arrmada-sauvegarde` (hidden folder at the root of the USB disk or the NAS folder), or `/var/backups/arrmada/depot`.
 - **For how long?** 7 days, 4 weeks and 6 months. ~2 GB the first time, then a few MB per night.
 - **Without stopping anything.** The apps are frozen for one or two minutes (`podman pause`), long enough for a consistent snapshot of their databases, then carry on where they were. Jellyfin is never frozen during a movie.
 - **Away from home** (optional, against fire or burglary): Settings > Maintenance > Second copy. Example with a Hetzner Storage Box:
