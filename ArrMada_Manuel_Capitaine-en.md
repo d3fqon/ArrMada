@@ -177,7 +177,7 @@ Table: The `INTERFACE` setting (Family section)
 Four ideas are enough to understand the ship:
 
 - **Each service lives in its own box** (a *container*), owned by the `user` account, not by root: the commands that touch them are typed as `user` (5.1).
-- **A switchman receives every web address** (Traefik) and sends each one to the right service. Sensitive services first go through **identity control** (Authentik): one login opens every door.
+- **A switchman receives every web address** (Traefik) and sends each one to the right service, following the routes the script writes for it (`/srv/containers/traefik/dynamique`): it has no access to the container engine. Sensitive services first go through **identity control** (Authentik): one login opens every door.
 - **Downloads go out through the VPN.** qBittorrent, Prowlarr and Bindery have no other way to the Internet: if the VPN drops, they stop instead of going out in the open.
 - **The server is the home's directory** (Pi-hole): it gives out the services' addresses and throws ads overboard.
 
@@ -977,6 +977,7 @@ Table: Backup commands (as root)
 |---|---|
 | `arrmada-sauvegarde` | back up now |
 | `arrmada-sauvegarde etat` | last backup, destination, copy away from home |
+| `arrmada-sauvegarde cle` | key of the copy away from home, to write down elsewhere |
 | `arrmada-sauvegarde liste` | the backups kept |
 | `arrmada-sauvegarde restaurer` | step-by-step guide, with this machine's paths |
 | `arrmada-sauvegarde restaurer tout` | puts back the whole configuration of the latest backup, in one go (`restaurer tout ID`: another one) |
@@ -1059,7 +1060,7 @@ arrmada-password help             # the help
 ### 5.5 Monitoring
 
 - **The home page's status bar**, updated every minute: VPN, disk, processor, memory, and a light per service.
-- **Uptime Kuma** checks each service every minute.
+- **Uptime Kuma** checks each service every two minutes (enough to alert, half the disk writes).
 - **The disk's health** is checked every morning: the status bar shows **Disque à surveiller** (disk to watch) or **Disque en panne** (disk failing) if needed. It is often the first part to give up on an old PC. Every Sunday at 3:30 am, each disk also tests itself: a short test, and on the first Sunday of the month a long test that reads the whole surface (a few hours, without stopping the service). A disk getting worse (more bad sectors than yesterday, failed test) triggers a new alert, even if it was already « à surveiller » (to watch).
 
 **Receiving alerts on your phone** (free, no account):
@@ -1112,7 +1113,9 @@ Each line says **OK**, **ATTENTION** or **PANNE** (failure); each ATTENTION or P
 
 ### 5.6 Performance
 
-If the server is sluggish, run `stack-diag` (root) **while** it is slow: it measures the processor, the disk and memory, and says where the problem comes from. The most effective remedy is almost always the same: **an SSD for the system** (`/srv/containers`), with the hard disk keeping the media.
+If the server is sluggish, run `stack-diag` (root) **while** it is slow: it measures the processor, the disk and memory, and says where the problem comes from. The most effective remedy is almost always the same: **an SSD for the system** (`/srv/containers`), with the hard disk keeping the media. The script reminds you at each run when `/srv/containers` is on a spinning disk.
+
+The hungry apps have a **memory cap** (FlareSolverr 1.5 GB, qBittorrent 2 GB, Jellyfin 3 GB…): an app that runs away restarts on its own instead of pushing the whole server into swap.
 
 ## 6. Damage and leaks (troubleshooting)
 
