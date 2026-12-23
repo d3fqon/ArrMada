@@ -4906,7 +4906,13 @@ class H(BaseHTTPRequestHandler):
                 d["navire_pause"] = lire(os.path.join(REGL, "navire-pause.json"), {})
                 d["inscriptions"] = lire(os.path.join(REGL, "inscriptions.json"), {})
                 d["ratio_compte"] = lire(os.path.join(REGL, "ratio-compte.json"), {})
-                d["miseajour"] = lire(os.path.join(REGL, "maj.json"), {})
+                d["miseajour"] = m = lire(os.path.join(REGL, "maj.json"), {})
+                # « en cours » écrit avant le dernier démarrage (coupure de courant) ou vieux de 12 h : la mise à jour est
+                # morte, sans cela le bouton « Installer » restait grisé jusqu'au dimanche suivant
+                try: demarre = time.time() - float(open("/proc/uptime").read().split()[0])
+                except (OSError, ValueError, IndexError): demarre = 0
+                if isinstance(m, dict) and m.get("en_cours") and (m.get("maj", 0) < demarre or time.time() - m.get("maj", 0) > 43200):
+                    m["en_cours"] = False
                 d["entretien"] = lire(os.path.join(REGL, "entretien.json"), {})
                 d["menage"] = lire(os.path.join(REGL, "menage.json"), {})
                 d["arrivages"] = lire(os.path.join(REGL, "arrivages.json"), {})   # « Faire entrer sa collection »
@@ -14329,6 +14335,12 @@ esac
 ESSAI=false; [[ "${1:-}" == verifier ]] && ESSAI=true
 
 exec 9>"$DIR/verrou"; flock -n 9 || { echo "Une mise à jour est déjà en cours."; exit 0; }
+# Une sauvegarde encore en cours (copie hors de la maison qui déborde sur 4 h) : attendre sa fin (3 h au plus), sinon
+# les bases des applis seraient copiées pendant leur redémarrage. Elle-même ne démarre pas pendant une mise à jour.
+if ! $ESSAI && exec 8</run/arrmada-sauvegarde.lock 2>/dev/null; then
+  flock -s -n 8 || { note "Sauvegarde en cours : la mise à jour attend sa fin."; flock -s -w 10800 8; }
+  exec 8<&-
+fi
 tail -n 2000 "$JOURNAL" > "$JOURNAL.tmp" 2>/dev/null && mv -f "$JOURNAL.tmp" "$JOURNAL"
 $ESSAI || ecrire_etat true "" "Recherche des nouvelles versions…"
 note "=== $($ESSAI && echo "Vérification (rien n'est installé)" || echo "Mise à jour") ==="
@@ -15694,7 +15706,10 @@ if [[ $(date +%d) == 01 ]] && ! rd "$R" check --read-data-subset=5% >/dev/null 2
   etat_ecrit echec "contrôle mensuel : dépôt abîmé (${R}) → restic -r ${R} check" "$OUL" "$(( $(date +%s) - debut ))"; exit 1
 fi
 taille=$(du -sh "$R" 2>/dev/null | cut -f1 || true)
-etat_ecrit ok "$(grep -o 'Added to the repository: [^(]*' <<<"$sortie" | sed 's/Added to the repository: /ajouté : /' | head -1)" \
+# Disque USB ou NAS choisi mais absent : faite quand même, sur le disque du serveur, et dit (sinon on croyait la copie à l'abri)
+repli=""; [[ "$OU" =~ ^(usb|nas)$ && "$OUL" == serveur ]] && repli="$( [[ "$OU" == usb ]] && echo "disque USB" || echo NAS) absent, faite sur le disque du serveur ; "
+[[ -n "$repli" ]] && log "Attention : ${repli%% ; }."
+etat_ecrit ok "${repli}$(grep -o 'Added to the repository: [^(]*' <<<"$sortie" | sed 's/Added to the repository: /ajouté : /' | head -1)" \
   "$OUL" "$(( $(date +%s) - debut ))" "${taille:-?}"
 log "Sauvegarde faite sur ${OUL} en $(( $(date +%s) - debut )) s (dépôt : ${taille:-?})."
 
@@ -18904,10 +18919,13 @@ QB="http://${ip}:8080/api/v2"
 qb() { podman unshare --rootless-netns curl -sf -m 30 "$@"; }
 list=$(qb "${QB}/torrents/info") || { log "qBittorrent injoignable : ménage reporté."; exit 0; }
 fini='(.state == "pausedUP" or .state == "stoppedUP")'   # fini de partager (ratio 1 ou 7 jours atteint)
-# 1. Livres finis de partager : retirés avec leur copie dans downloads/ (le livre est déjà dans la bibliothèque Calibre)
-hashes=$(jq -r "[.[] | select(.category == \"books\" and ${fini}) | .hash] | join(\"|\")" <<<"$list")
+# 1. Livres finis de partager : retirés avec leur copie dans downloads/ (le livre est déjà dans la bibliothèque Calibre).
+# Seulement s'ils ont vraiment atteint la règle (ratio 1 ou 7 jours) : un torrent mis en pause à la main juste après le
+# téléchargement, peut-être pas encore importé, est gardé.
+livre="(.category == \"books\" and ${fini} and ((.ratio // 0) >= 1 or ((.completion_on // 0) > 0 and .completion_on < $(( $(date +%s) - 7 * 86400 )))))"
+hashes=$(jq -r "[.[] | select(${livre}) | .hash] | join(\"|\")" <<<"$list")
 if [[ -n "$hashes" ]]; then
-  jq -r ".[] | select(.category == \"books\" and ${fini}) | \"retiré (livre) : \(.name), ratio \(.ratio * 100 | floor / 100)\"" <<<"$list" | while IFS= read -r l; do log "$l"; done
+  jq -r ".[] | select(${livre}) | \"retiré (livre) : \(.name), ratio \(.ratio * 100 | floor / 100)\"" <<<"$list" | while IFS= read -r l; do log "$l"; done
   qb -o /dev/null --data "hashes=${hashes}&deleteFiles=true" "${QB}/torrents/delete" || log "retrait des livres refusé par qBittorrent."
 fi
 # 2. Signalement : torrents finis de partager depuis plus de 14 jours et toujours là (import raté, ajout à la main) — non touchés
@@ -19914,8 +19932,8 @@ fi
 if ! grep -qE '^\s*container_name:\s*gluetun\s*$' "${BASE_DIR}/docker-compose.yml"; then vpn=""   # sans téléchargements : pas de VPN
 else [[ "${st[gluetun]:-}" == *"(healthy)"* ]] && vpn='<span class="st-mot-box" title="VPN actif"><img class="st-img" src="assets/icons/st-vpn.svg" alt="VPN actif"><span class="st-mot">VPN actif</span></span>' \
   || vpn='<img class="st-img" src="assets/icons/st-vpn-off.svg" alt=""><span class="st-alert">VPN <b>coupé</b></span>'; fi
-disk=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $5" utilisés, "$4" libres"}' || true)
-read -r dpct < <(df -P "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $5+0}')
+disk=$(timeout 10 df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $5" utilisés, "$4" libres"}' || true)
+read -r dpct < <(timeout 10 df -P "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $5+0}')
 (( ${dpct:-0} >= 90 )) && dcls="st-alert" || dcls=""; dicon='<img class="st-img" src="assets/icons/st-disque.svg" alt="">'
 # Santé SMART (disque-sante.timer, root) : « Disque à surveiller / en panne » en rouge, détail au survol
 IFS='|' read -r dsante dsante_txt 2>/dev/null < "${BASE_DIR}/scripts/disque-sante.txt" || dsante=""
@@ -19989,7 +20007,7 @@ login=${creds%%$'\n'*}; rest=""; [[ "$creds" == *$'\n'* ]] && rest=${creds#*$'\n
 # Mêmes mesures pour le Pont (accueil unifié) : pont/data/systeme.json, lu par /api/systeme (hors invités)
 if [[ -d "${BASE_DIR}/pont/data" ]]; then
   if [[ -z "$vpn" ]]; then vetat=""; elif [[ "$vpn" == *st-alert* ]]; then vetat=coupe; else vetat=ok; fi
-  dlibre=$(df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}' || true)
+  dlibre=$(timeout 10 df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}' || true)
   nav=$(jq -c '{installee, derniere, disponible: (.disponible == true and (.dev | not))}' "${BASE_DIR}/reglages/navire.json" 2>/dev/null) || nav=null
   [[ -n "$nav" ]] || nav=null
   jq -n --argjson arrmada "$nav" --argjson inscriptions "${insc_json:-[]}" --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
@@ -20063,7 +20081,7 @@ fi
 APPRISE_CONF="${BASE_DIR}/scripts/alertes-apprise.txt"; APPRISE_URLS=""
 if [[ -n "$ALERTES_AUTRES" ]]; then
   _ap_ok=true
-  for _u in $ALERTES_AUTRES; do [[ "$_u" =~ ^[a-z][a-z0-9+]{1,15}://.{1,300}$ ]] || _ap_ok=false; done
+  read -ra _aa <<<"$ALERTES_AUTRES"; for _u in "${_aa[@]}"; do [[ "$_u" =~ ^[a-z][a-z0-9+]{1,15}://.{1,300}$ ]] || _ap_ok=false; done
   [[ "$ALERTES_AUTRES" == *[\"\'\`\$\\]* || $(wc -w <<<"$ALERTES_AUTRES") -gt 5 ]] && _ap_ok=false
   if [[ "$_ap_ok" == true ]]; then
     APPRISE_URLS=$(tr -s '[:space:]' ' ' <<<"$ALERTES_AUTRES" | sed 's/^ //; s/ $//')
@@ -20520,12 +20538,12 @@ code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "Host: ${NODE}.local" htt
 
 # 6. Place et santé des disques
 for d in / "$MEDIA"; do
-  p=$(df -P "$d" 2>/dev/null | awk 'NR==2{print $5+0}' || true); l=$(df -P -h "$d" 2>/dev/null | awk 'NR==2{print $4}')
+  p=$(timeout 10 df -P "$d" 2>/dev/null | awk 'NR==2{print $5+0}' || true); l=$(timeout 10 df -P -h "$d" 2>/dev/null | awk 'NR==2{print $4}')
   [[ -n "$p" ]] || continue
   if (( p >= 97 )); then ko "Place ($d)" "${p} % utilisés, ${l} libres : les applis vont s'arrêter" "Réglages > Ménage du disque, ou Plus de place" PLACE-PLEINE menage-apercu
   elif (( p >= 90 )); then att "Place ($d)" "${p} % utilisés, ${l} libres" "Réglages > Ménage du disque, ou Plus de place" PLACE-HAUTE menage-apercu
   else ok "Place ($d)" "${p} % utilisés, ${l} libres"; fi
-  [[ "$(df -P "$d" | awk 'NR==2{print $1}')" == "$(df -P "$MEDIA" | awk 'NR==2{print $1}')" ]] && [[ "$d" == / ]] && break
+  [[ "$(timeout 10 df -P "$d" | awk 'NR==2{print $1}')" == "$(timeout 10 df -P "$MEDIA" | awk 'NR==2{print $1}')" ]] && [[ "$d" == / ]] && break
 done
 IFS='|' read -r ds dt < "$BASE/scripts/disque-sante.txt" 2>/dev/null || ds=""
 case "$ds" in
