@@ -889,7 +889,7 @@ arrmada-stockage    # état des disques (4.11)
 
 Tout est automatique :
 
-- **Debian** : correctifs de sécurité installés chaque matin. Ceux du noyau demandent un redémarrage : le serveur **redémarre seul la nuit suivante, à 3 h 15**, et seulement dans ce cas (trois minutes de coupure). Il repousse d'une nuit si une installation, une mise à jour ou un déplacement vers le NAS est en cours, ou si quelqu'un regarde un film (un film en pause dans un onglet oublié ne compte pas), sept nuits au plus. Heure réglable, ou redémarrage à la main : page Réglages, rubrique 🔄 Mises à jour. Pas d'alerte pendant ce redémarrage.
+- **Debian** : correctifs de sécurité installés chaque matin, Tailscale compris. Ceux du noyau demandent un redémarrage : le serveur **redémarre seul la nuit suivante, à 3 h 15**, et seulement dans ce cas (trois minutes de coupure). Il repousse d'une nuit si une installation, une mise à jour, une sauvegarde ou un déplacement vers le NAS est en cours, ou si quelqu'un regarde un film (un film en pause dans un onglet oublié ne compte pas), sept nuits au plus. Heure réglable, ou redémarrage à la main : page Réglages, rubrique 🔄 Mises à jour. Pas d'alerte pendant ce redémarrage.
 - **Les services** : en mode **dernière version automatique**, mis à jour chaque **dimanche vers 4 h** après un passage à la douane (ci-dessous).
 - **Les sites de recherche** : liste revue chaque **lundi** matin (4.13).
 - **ArrMada lui-même** (le script et les manuels) : nouvelle version cherchée chaque jour, installée **sur votre demande** (ci-dessous, « Changer de navire sans quitter le port »).
@@ -1303,7 +1303,7 @@ Tableau : Commandes et fichiers installés par le script
 | `/etc/arrmada/` | Réglages de la page Réglages, du stockage et du NAS (identifiants : root seul) |
 | `/var/lib/arrmada/` | Disques USB adoptés, livres déjà copiés du NAS |
 | `/var/log/arrmada-reglages.log` | Journal de la page Réglages (root seul) |
-| `/var/log/arrmada-shellcheck.log` | Relecture du code à chaque lancement (shellcheck) : le script et tous les scripts qu'il génère ; vide quand tout va bien |
+| `/var/log/arrmada-shellcheck.log` | Relecture du code à chaque lancement (shellcheck) : les scripts générés (le script entier est relu par GitHub, trop gourmand en mémoire pour un petit PC) ; vide quand tout va bien |
 | `/srv/containers/homer/` | Pages de l'accueil, icônes, et copie des deux manuels (`doc/`) |
 | `/etc/samba/smb.conf` | Dossiers réseau « Livres », « Bibliothèque » et « Musique » (réécrit à chaque passage du script) |
 | `/etc/update-motd.d/20-arrmada`, `/etc/issue` | Message d'accueil du terminal et écran de connexion |

@@ -893,7 +893,7 @@ At each login to the server, a **welcome message** sums everything up: addresses
 
 Everything is automatic:
 
-- **Debian**: security fixes installed every morning. Kernel ones need a restart: the server **restarts on its own the following night, at 3:15 am**, and only in that case (three minutes of downtime). It postpones by a night if an installation, an update or a move to the NAS is running, or if someone is watching a movie (a movie paused in a forgotten tab does not count), seven nights at most. Time settable, or restart by hand: Settings page, 🔄 Updates section. No alert during this restart.
+- **Debian**: security fixes installed every morning, Tailscale included. Kernel ones need a restart: the server **restarts on its own the following night, at 3:15 am**, and only in that case (three minutes of downtime). It postpones by a night if an installation, an update, a backup or a move to the NAS is running, or if someone is watching a movie (a movie paused in a forgotten tab does not count), seven nights at most. Time settable, or restart by hand: Settings page, 🔄 Updates section. No alert during this restart.
 - **The services**: in **latest version automatically** mode, updated every **Sunday around 4 am** after going through customs (below).
 - **The search sites**: list reviewed every **Monday** morning (4.13).
 - **ArrMada itself** (the script and the manuals): a new version is looked for every day, installed **when you ask** (below, « Changing ships without leaving port »).
@@ -1307,7 +1307,7 @@ Table: Commands and files installed by the script
 | `/etc/arrmada/` | Settings of the Settings page, storage and NAS (credentials: root only) |
 | `/var/lib/arrmada/` | Adopted USB disks, books already copied from the NAS |
 | `/var/log/arrmada-reglages.log` | Settings page log (root only) |
-| `/var/log/arrmada-shellcheck.log` | Code review at each run (shellcheck): the script and every script it generates; empty when all is well |
+| `/var/log/arrmada-shellcheck.log` | Code review at each run (shellcheck): the generated scripts (the whole script is reviewed by GitHub, too memory-hungry for a small PC); empty when all is well |
 | `/srv/containers/homer/` | Home page files, icons, and a copy of the manuals (`doc/`) |
 | `/etc/samba/smb.conf` | « Livres », « Bibliothèque » and « Musique » network folders (rewritten at each run of the script) |
 | `/etc/update-motd.d/20-arrmada`, `/etc/issue` | Terminal welcome message and login screen |
