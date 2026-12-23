@@ -309,6 +309,8 @@ Tabela: Problemas frequentes e soluções (usuários)
 | O navegador fala de certificado ou de conexão não segura | Normal: o servidor funciona em `http://`. Digite de novo o endereço começando por `http://`. |
 | A página inicial não mostra uma mudança anunciada | Force o recarregamento da página: **Ctrl+F5** (ou **Cmd+Shift+R** no Mac). |
 | Filmes ou músicas sumiram de repente | Provavelmente estão num HD USB extra ejetado ou desconectado: nada se perdeu, eles voltam assim que o disco for reconectado. Senão, avise o capitão. |
+| Sumiu um filme antigo que ninguém assistia mais | Quando o disco enche, o servidor abre espaço apagando os filmes menos assistidos. Peça de novo (capítulo 5): ele volta sozinho. |
+| Esqueci a senha | Pedir ao capitão: ele dá uma nova com um clique. |
 | Nada responde, nem a página inicial, há um bom tempo | Talvez o servidor esteja desligado (botão «Shut down» ou queda de energia): um toque **curto** no botão liga/desliga do PC o religa, tudo volta sozinho em uns 3 minutos. |
 
 ## 12. Apoiar o projeto

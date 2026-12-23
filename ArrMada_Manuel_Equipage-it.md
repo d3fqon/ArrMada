@@ -309,6 +309,8 @@ Tabella: Problemi frequenti e soluzioni (utenti)
 | Il browser parla di certificato o di connessione non sicura | Normale: il server funziona in `http://`. Riscrivi l'indirizzo cominciando con `http://`. |
 | La pagina iniziale non mostra una modifica annunciata | Forza il ricaricamento della pagina: **Ctrl+F5** (o **Cmd+Maiusc+R** su Mac). |
 | Film o musica spariti all'improvviso | Probabilmente sono su un disco USB aggiuntivo espulso o scollegato: non si è perso niente, tornano appena il disco è ricollegato. Altrimenti avvisa il capitano. |
+| È sparito un vecchio film che nessuno guardava più | Quando il disco si riempie, il server fa spazio cancellando i film meno guardati. Richiederlo di nuovo (capitolo 5): torna da solo. |
+| Password dimenticata | Chiedere al capitano: ne dà una nuova con un clic. |
 | Non risponde più niente, nemmeno la pagina iniziale, da un bel po' | Forse il server è spento (pulsante «Shut down» o blackout): una pressione **breve** sul pulsante di accensione del PC lo riavvia, tutto torna da solo in circa 3 minuti. |
 
 ## 12. Sostenere il progetto

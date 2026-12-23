@@ -305,7 +305,7 @@ Tableau : Les questions de l'assistant
 | 🎬 Cargaison | Version complète ou légère, mode démo, téléchargements automatiques, Tailscale (3.7) |
 | 📍 Adresse du navire | Prêtée par la box, ou **fixe** (conseillé, 3.5) : l'assistant en propose une |
 
-Le mot de passe `admin`, commun à tout le navire, n'est pas demandé : le navire l'invente (un jeu de mots facile à retenir) et l'affiche à la fin. Les réponses vont dans `/etc/arrmada/reglages.conf`, le fichier de la page Réglages (4.10), où tout se change ensuite.
+Le mot de passe `admin`, commun à tout le navire, n'est pas demandé : le navire l'invente (un jeu de mots facile à retenir) et l'affiche à la fin (oublié ? `arrmada-password` sur le serveur, en root, le réaffiche ; voir aussi 5.4). Les réponses vont dans `/etc/arrmada/reglages.conf`, le fichier de la page Réglages (4.10), où tout se change ensuite.
 
 **🎵 Clin d'œil.** Cocher les téléchargements hisse le pavillon : l'assistant joue le refrain de « Hissons nos couleurs » (*Pirates des Caraïbes*), avec un petit panneau pour régler ou couper le son. À bord, il se lit autrement : 👑 la reine emprisonnée, c'est l'Arcom ; ⏰ l'heure qui sonne, le lancement du script ; 🏴‍☠️ les couleurs, le pavillon d'ArrMada ; 🤝 les frères, les autres équipages ; 🕊️ la liberté qui jamais ne mourra, le VPN et toute la flibuste. Que la loi, elle, réprouve : relire l'avertissement de l'introduction avant de hisser le pavillon noir.
 

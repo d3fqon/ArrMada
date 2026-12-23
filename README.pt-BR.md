@@ -105,7 +105,7 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
-O script mostra então o endereço de um **assistente** para abrir em qualquer computador da casa: primeiro escolha o idioma, depois as fontes, a VPN e as contas da família. Depois de 15 a 30 minutos, a página inicial fica em `http://<nome-da-máquina>.local`.
+O script mostra então o endereço de um **assistente** para abrir em qualquer computador da casa: primeiro escolha o idioma, depois as fontes, a VPN e as contas da família. Depois de 20 a 40 minutos, a página inicial fica em `http://<nome-da-máquina>.local`.
 
 **Proxmox VE**: no shell do host Proxmox, um único comando cria a máquina virtual e inicia a instalação:
 
