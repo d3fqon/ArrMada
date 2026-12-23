@@ -4506,6 +4506,22 @@ else
   systemctl reset-failed zramswap 2>/dev/null || true   # un vieil échec (zram plein au redémarrage) ne doit pas rester affiché au bilan
 fi
 
+step "Journal du disque (ext4) : écrit toutes les 60 s au lieu de 5 s..."
+# Les bases (SQLite, PostgreSQL) forcent elles-mêmes l'écriture de ce qui compte : le reste (journaux, fichiers
+# ordinaires) peut attendre. Moins de réveils du disque ; une coupure de courant perd au pire la dernière minute de
+# ces écritures-là, jamais la cohérence du disque. Seulement si aucun commit= n'est déjà réglé (choix gardé).
+_pts=(/); _bmp=$(findmnt -no TARGET --target "$BASE_DIR" 2>/dev/null); [[ -n "$_bmp" && "$_bmp" != / ]] && _pts+=("$_bmp")
+backup_once /etc/fstab
+for _mp in "${_pts[@]}"; do
+  [[ "$(findmnt -no FSTYPE --target "$_mp")" == ext4 ]] || continue
+  if awk -v m="$_mp" '$1 !~ /^#/ && $2 == m && $3 == "ext4" && $4 !~ /(^|,)commit=/ {t=1} END {exit !t}' /etc/fstab; then
+    awk -v m="$_mp" 'BEGIN{OFS="\t"} $1 !~ /^#/ && $2 == m && $3 == "ext4" && $4 !~ /(^|,)commit=/ {$4 = $4 ",commit=60"} {print}' /etc/fstab > /etc/fstab.arrmada \
+      && cat /etc/fstab.arrmada > /etc/fstab && rm -f /etc/fstab.arrmada && systemctl daemon-reload
+  fi
+  _c=$(awk -v m="$_mp" '$1 !~ /^#/ && $2 == m {n = split($4, o, ","); for (i = 1; i <= n; i++) if (o[i] ~ /^commit=/) print substr(o[i], 8)}' /etc/fstab)
+  [[ -z "$_c" ]] || findmnt -no OPTIONS --target "$_mp" | grep -q "commit=${_c}\b" \
+    || mount -o "remount,commit=${_c}" "$_mp" || warn "Journal du disque : ${_mp} pas remonté (pris en compte au prochain démarrage)."
+done
 step "Sysctl : BBR, buffers TCP, inotify, ports non-privilégiés..."
 # BBR et fq sont des modules noyau, pas chargés par défaut sur Debian —
 # sans ça, appliquer les sysctl correspondants échoue (sysctl --system
