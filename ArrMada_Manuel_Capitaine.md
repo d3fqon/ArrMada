@@ -1111,7 +1111,7 @@ Chaque ligne dit **OK**, **ATTENTION** ou **PANNE** ; chaque ATTENTION ou PANNE 
 
 Si le serveur rame, lancer `stack-diag` (root) **pendant** la lenteur : il mesure le processeur, le disque et la mémoire, et dit d'où vient le problème. Le remède le plus efficace est presque toujours le même : **un SSD pour le système** (`/srv/containers`), le disque dur gardant les médias. Le script le rappelle à chaque lancement quand `/srv/containers` est sur un disque à plateaux.
 
-Les applis gourmandes ont un **plafond de mémoire** (FlareSolverr 1,5 Go, qBittorrent 2 Go, Jellyfin 3 Go…) : une appli qui s'emballe redémarre seule au lieu d'envoyer tout le serveur dans le fichier d'échange. Pour ménager le disque, les contrôles de santé des conteneurs passent toutes les minutes (le VPN toutes les 30 s), et les bases PostgreSQL n'attendent plus le disque à chaque écriture : une coupure de courant peut perdre la dernière fraction de seconde, jamais la base.
+Les applis gourmandes ont un **plafond de mémoire** (FlareSolverr 1,5 Go, qBittorrent 2 Go, Jellyfin 3 Go…) : une appli qui s'emballe redémarre seule au lieu d'envoyer tout le serveur dans le fichier d'échange. Pour ménager le disque, les contrôles de santé des conteneurs passent toutes les minutes (le VPN toutes les 30 s), et les bases PostgreSQL n'attendent plus le disque à chaque écriture : une coupure de courant peut perdre la dernière fraction de seconde, jamais la base. Le journal du disque système (ext4) n'écrit plus que toutes les 60 s (`commit=60` dans `/etc/fstab`, sauf réglage déjà fait) : au pire, la dernière minute de fichiers ordinaires perdue sur coupure, jamais la cohérence du disque.
 
 ## 6. Avaries et voies d'eau (dépannage)
 
