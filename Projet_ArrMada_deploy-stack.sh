@@ -87,13 +87,13 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "LANGUE", "type": "choix", "label": "Langue des préréglages", "choix": [["fr", "Français : VF, radios, auteurs et chaînes francophones"], ["en", "English : audio anglais ou VO, radios, auteurs et chaînes anglophones"], ["de", "Deutsch : version allemande, VO sous-titrée à défaut"], ["es", "Español : version espagnole, VO sous-titrée à défaut"], ["it", "Italiano : version italienne, VO sous-titrée à défaut"], ["pt-BR", "Português (Brasil) : version brésilienne, VO sous-titrée à défaut"]], "aide": "La langue des films, séries, sous-titres et applis, et de la sélection de départ (radios, chaînes, livres). Un changement vaut pour la suite : ce qui est déjà là ne change pas. Les pages d'ArrMada, elles, suivent la langue du navigateur."},
   {"cle": "TELECHARGEMENTS", "type": "bool", "label": "Téléchargements d'œuvres protégées (torrents, VPN obligatoire)", "aide": "Les films, séries, musique et livres demandés arrivent par torrents, toujours à travers un VPN payant. Décoché : seulement vos fichiers, le NAS et les œuvres libres (les applis de téléchargement sont retirées, leurs données gardées). ⚖️ Télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal : vous seul êtes responsable de ce que vous demandez."},
   {"cle": "AUTO_DOWNLOAD", "type": "bool", "label": "Téléchargements automatiques", "aide": "Films à succès, albums des artistes suivis, livres des auteurs suivis : ils arrivent sans rien demander. Décoché : seulement ce qui est demandé.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "LIGHT_MODE", "type": "choix", "label": "Version du navire : complète ou légère", "choix": [["auto", "Automatique : légère sous 5,5 Go de mémoire, complète sinon (conseillé)"], ["false", "Complète (8 Go conseillés)"], ["true", "Légère (vieux PC, 4 Go)"]], "aide": "➕ Complète : un seul mot de passe pour tout (Authentik), Le Pont, YouTube sans pub (Invidious), supervision (Uptime Kuma). ➕ Légère : ~940 Mo de mémoire en moins, et Byparr au lieu de FlareSolverr (encore ~400 Mo) ; ➖ chaque appli garde son propre mot de passe, sans Pont ni Invidious.", "expert": true},
+  {"cle": "LIGHT_MODE", "type": "choix", "label": "Version du navire : complète ou légère", "choix": [["auto", "Automatique : légère sous 5,5 Go de mémoire, complète sinon (conseillé)"], ["false", "Complète (8 Go conseillés)"], ["true", "Légère (vieux PC, 4 Go)"]], "aide": "Complète : un seul mot de passe pour tout, Le Pont, YouTube sans pub et la surveillance des applis. Légère : pour un vieux PC (~1,3 Go de mémoire en moins), mais un mot de passe par appli, sans Le Pont ni YouTube sans pub.", "expert": true},
   {"cle": "CATALOGUE_LIBRE", "type": "bool", "label": "Œuvres libres de droit, chaque nuit", "aide": "Films du domaine public (catalogue WikiFlix), musique sous Creative Commons et classiques de la littérature française, ajoutés petit à petit, les plus connus d'abord. 100 % légal, sans compte ni VPN."},
   {"cle": "CATALOGUE_LIBRE_GO", "type": "entier", "label": "Place pour les œuvres libres", "min": 5, "max": 5000, "unite": "Go", "aide": "Le catalogue s'arrête à cette taille, et toujours avant que le disque ne se remplisse (jamais au point de déclencher le ménage).", "si": [{"CATALOGUE_LIBRE": ["true"]}], "expert": true},
   {"cle": "CATALOGUE_FILMS", "type": "bool", "label": "🎬 Films libres", "si": [{"CATALOGUE_LIBRE": ["true"]}], "aide": "Films du domaine public (WikiFlix). Décoché : ceux déjà là sont retirés, plus aucun n'est ajouté."},
   {"cle": "CATALOGUE_MUSIQUE", "type": "bool", "label": "🎵 Musique libre", "si": [{"CATALOGUE_LIBRE": ["true"]}], "aide": "Albums sous Creative Commons, dans Navidrome (dossier Libre). Décoché : retirée, plus rien n'est ajouté."},
   {"cle": "CATALOGUE_LIVRES", "type": "bool", "label": "📖 Livres libres", "si": [{"CATALOGUE_LIBRE": ["true"]}], "aide": "Classiques du domaine public (Projet Gutenberg), dans Calibre-Web. Décoché : retirés, plus rien n'est ajouté."},
-  {"cle": "DEMO_MODE", "type": "bool", "label": "Petit échantillon d'œuvres libres tout de suite (démo, ~1,7 Go)", "aide": "Posé dès l'installation, pour visiter le navire sans attendre les œuvres libres de la nuit (rubrique ci-dessus). Désactiver les retire (eux seuls). ⚖️ Hors œuvres libres, ArrMada ne fournit aucune œuvre : vous seul choisissez ce qui entre à bord, et télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal, même avec un VPN.", "expert": true}
+  {"cle": "DEMO_MODE", "type": "bool", "label": "Petit échantillon d'œuvres libres tout de suite (démo, ~1,7 Go)", "aide": "Quelques œuvres libres de droits posées dès l'installation, pour découvrir le navire tout de suite. Désactiver les retire (elles seules). ⚖️ Hors œuvres libres, ArrMada ne fournit aucune œuvre : vous seul choisissez ce qui entre à bord, et télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal, même avec un VPN.", "expert": true}
  ]},
  {"groupe": "Famille", "icone": "🏠", "resume": "comptes, interface, page de connexion, météo, dossiers partagés", "options": [
   {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "« Nom:type » séparés par des espaces (adulte, ado ou enfant). Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
@@ -112,17 +112,17 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "PARTAGE_LIVRES", "type": "bool", "label": "Dossiers réseau « Livres » (déposer des livres) et « Bibliothèque » (les lire)", "aide": "Un dossier « Livres » où glisser des livres depuis un ordinateur : ils arrivent seuls dans la bibliothèque. « Bibliothèque » : tous les livres, rangés par genre et auteur, en lecture seule. Adresse : \\\\machine.local\\Livres (Windows) ou smb://machine.local/Livres (Mac, Linux), compte admin."},
   {"cle": "PARTAGE_MUSIQUE", "type": "bool", "label": "Dossier réseau « Musique » (lecture seule, pour VLC)", "aide": "Toute la musique, à ouvrir depuis un ordinateur (VLC…), sans risque d'effacer : \\\\machine.local\\Musique (Windows) ou smb://machine.local/Musique (Mac, Linux), compte famille."},
   {"cle": "WEATHER_CITY", "type": "texte", "label": "Ville de la météo (accueil)", "motif": "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{0,40}$", "exemple": "Toulouse", "aide": "Vide = pas de météo."},
-  {"cle": "HOMER_LOGO", "type": "choix", "label": "Logo de l'accueil", "choix": [["anime", "🏴‍☠️ Le pavillon flotte au vent (conseillé)"], ["fixe", "Logo fixe : la cassette et les tibias"], ["anime-svg", "Le pavillon flotte, version vectorielle : plus net en grand, mais gourmand (à éviter sur un vieux PC ou une télé)"]], "aide": "Le logo en haut à gauche de l'accueil. L'icône de l'onglet et des applis reste le logo fixe."}
+  {"cle": "HOMER_LOGO", "type": "choix", "label": "Logo de l'accueil", "choix": [["anime", "🏴‍☠️ Pavillon au vent : il flotte doucement (conseillé)"], ["fixe", "Logo fixe : la cassette et les tibias"], ["anime-svg", "Pavillon au vent, haute définition : plus net en grand, mais plus lourd (à éviter sur un vieux PC ou une télé)"]], "aide": "Le logo en haut à gauche de l'accueil. L'icône de l'onglet et des applis reste le logo fixe."}
  ]},
  {"groupe": "Films et séries", "icone": "🎬", "resume": "qualité, versions doublées, films à succès", "options": [
-  {"cle": "QUALITY_ALLOW_1080P", "type": "choix", "label": "Qualité des téléchargements", "choix": [["leger", "HD compacte (~1-2,5 Go par film)"], ["sd", "Qualité DVD (~0,7-1,5 Go par film)"], ["false", "HD 720p (~1,5-4 Go par film)"], ["true", "Full HD 1080p (~4-10 Go par film)"], ["auto", "Automatique : selon la place sur le disque (conseillé)"]], "aide": "Automatique : plus légère sur un petit disque (plus de films dans peu de place), plus belle sur un grand. La qualité DVD suffit sur une télé moyenne, une tablette ou un téléphone. Jamais de 4K ni de copie filmée au cinéma.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "QUALITY_ALLOW_1080P", "type": "choix", "label": "Qualité des téléchargements", "choix": [["sd", "Qualité DVD (~0,7-1,5 Go par film)"], ["leger", "HD compacte (~1-2,5 Go par film)"], ["false", "HD 720p (~1,5-4 Go par film)"], ["true", "Full HD 1080p (~4-10 Go par film)"], ["auto", "Automatique : selon la place sur le disque (conseillé)"]], "aide": "Automatique : plus légère sur un petit disque (plus de films dans peu de place), plus belle sur un grand. La qualité DVD suffit sur une télé moyenne, une tablette ou un téléphone. Jamais de 4K ni de copie filmée au cinéma.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "VF_ONLY", "type": "bool", "label": "Versions doublées uniquement", "aide": "Seulement des versions doublées dans la langue de la famille ; la version originale sous-titrée est écartée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
   {"cle": "QUALITE_SECOURS_1080P", "type": "bool", "label": "1080p si introuvable dans la qualité choisie", "aide": "Dernier recours (~4-10 Go par film), remplacé ensuite par la qualité choisie si elle sort. Désactivé : on attend, quitte à ne jamais rien télécharger.", "si": [{"QUALITY_ALLOW_1080P": ["leger", "sd", "false"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "TAILLE_FICHIERS", "type": "choix", "label": "Taille maximale des fichiers", "choix": [["auto", "Selon la politique de stockage (conseillé)"], ["non", "Sans limite : tailles d'origine de Radarr et Sonarr"]], "aide": "Automatique : en Mini (et en 720p léger), un film de 2 h pèse au plus ~2,6 Go en 720p (~1,4 Go visé), un épisode ~1 Go ; en Économe, ~4,2 Go par film. Au-delà, rien : d'origine, Radarr accepte jusqu'à ~12 Go pour un film en 720p. Les fichiers déjà là restent.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "TAILLE_FICHIERS", "type": "choix", "label": "Taille maximale des fichiers", "choix": [["auto", "Selon la politique de stockage (conseillé)"], ["non", "Sans limite : jusqu'à ~12 Go pour un film"]], "aide": "Automatique : petit disque, petits fichiers. En Mini, un film de 2 h fait au plus ~2,6 Go et un épisode ~1 Go ; en Économe, ~4,2 Go par film ; au-delà, pas de limite. Les fichiers déjà là restent.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "Une série toujours sans version doublée passe en version originale sous-titrée, au lieu d'attendre des mois. Dès que la version doublée sort, elle prend sa place toute seule.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
   {"cle": "SERIES_VO_JOURS", "type": "entier", "label": "… au bout de", "min": 1, "max": 365, "unite": "jours", "si": [{"TELECHARGEMENTS": ["true"], "SERIES_VO_SECOURS": ["true"]}], "expert": true},
   {"cle": "PREFER_HEVC", "lie": "QUALITY_ALLOW_1080P", "type": "bool", "label": "Fichiers plus compacts (HEVC)", "aide": "~40 % de place en moins à qualité égale ; lu par tous les appareils récents.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "BLOCKBUSTERS_ENABLED", "type": "bool", "label": "Films à succès du moment", "aide": "Films populaires et très bien notés, ajoutés tout seuls. Désactivé : seulement les discographies et découvertes musicales.", "si": [{"AUTO_DOWNLOAD": ["true"], "TELECHARGEMENTS": ["true"]}]},
+  {"cle": "BLOCKBUSTERS_ENABLED", "type": "bool", "label": "Films à succès du moment", "aide": "Films populaires et très bien notés, ajoutés tout seuls. Désactivé : plus aucun film n'arrive tout seul ; les demandes de la famille marchent toujours.", "si": [{"AUTO_DOWNLOAD": ["true"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "BLOCKBUSTERS_MIN_VOTES", "type": "entier", "label": "Films à succès : nombre de votes minimum", "min": 100, "max": 100000, "aide": "Plus haut = moins de films, seulement les très gros succès.", "si": [{"AUTO_DOWNLOAD": ["true"], "BLOCKBUSTERS_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "BLOCKBUSTERS_MIN_RATING", "type": "decimal", "label": "Films à succès : note minimum (sur 10)", "min": 0, "max": 10, "si": [{"AUTO_DOWNLOAD": ["true"], "BLOCKBUSTERS_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "BLOCKBUSTERS_IMDB_POPULAR", "type": "bool", "label": "Ajouter la liste « IMDb Popular »", "aide": "Les 100 films les plus consultés sur IMDb, sans filtre : beaucoup de volume (disque d'1 To minimum).", "si": [{"AUTO_DOWNLOAD": ["true"], "BLOCKBUSTERS_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -176,7 +176,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "E2E_TESTS", "type": "bool", "label": "Tests complets à chaque installation (~5 min)", "aide": "Vérifie le VPN, un torrent, Jellyfin, Navidrome, Calibre-Web et Invidious avec de vraies œuvres libres, supprimées ensuite. À la demande : bouton « Tests complets » de la carte Santé du navire.", "expert": true}
  ]},
  {"groupe": "Quotas du disque", "icone": "🥧", "resume": "la place de chaque sorte de média", "note": "La place prise par chaque sorte s'affiche juste en dessous, mise à jour toutes les 2 heures.", "options": [
-  {"cle": "STOCKAGE_PROFIL", "type": "choix", "label": "Politique de stockage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["mini", "Mini (moins de 450 Go : vieux portable, petit SSD)"], ["econome", "Économe (450 Go à 2 To)"], ["normal", "Normal (2 à 4 To)"], ["genereux", "Généreux (4 à 8 To)"], ["archive", "Archive (8 To et plus)"]], "aide": "Selon la taille du disque. Petit disque : qualité plus légère, pour garder beaucoup de titres ; grand disque : plus belle image et plus de films. Règle d'un coup les quotas, la qualité et le ménage ; une valeur changée à la main l'emporte."},
+  {"cle": "STOCKAGE_PROFIL", "type": "choix", "label": "Politique de stockage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["mini", "Mini : moins de 450 Go (vieux portable, petit SSD)"], ["econome", "Économe : 450 Go à 2 To"], ["normal", "Normal : 2 à 4 To"], ["genereux", "Généreux : 4 à 8 To"], ["archive", "Archive : 8 To et plus"]], "aide": "Selon la taille du disque. Petit disque : qualité plus légère, pour garder beaucoup de titres ; grand disque : plus belle image et plus de films. Règle d'un coup les quotas, la qualité et le ménage ; une valeur changée à la main l'emporte."},
   {"cle": "QUOTAS_ACTIFS", "type": "bool", "label": "Quotas de place pour les films, les séries, la musique et les livres", "aide": "Chaque sorte a sa part du disque. Rien n'est bloqué : tant qu'il reste de la place, une sorte peut dépasser. Disque plein : le ménage commence par celles qui dépassent."},
   {"cle": "QUOTA_FILMS", "type": "entier", "curseur": true, "label": "🎬 Quota des films", "min": 0, "max": 100000, "aide": "En % du disque des médias (s'adapte seul à sa taille) ou en Go, selon l'unité plus bas.", "si": [{"QUOTAS_ACTIFS": ["true"]}]},
   {"cle": "QUOTA_SERIES", "type": "entier", "curseur": true, "label": "📺 Quota des séries", "min": 0, "max": 100000, "si": [{"QUOTAS_ACTIFS": ["true"]}]},
@@ -213,8 +213,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "STOCKAGE_PRIORITE", "type": "choix", "label": "Où ranger les nouveaux fichiers", "choix": [["interne", "Disque du serveur d'abord, puis disques ajoutés (internes, USB), puis NAS"], ["usb", "Disques ajoutés d'abord, internes ou USB (garde le disque du serveur libre)"], ["nas", "NAS d'abord, puis disques ajoutés, puis le serveur"], ["equilibre", "Le disque qui a le plus de place libre"]], "aide": "Les fichiers déjà rangés ne bougent pas. Sans effet avec « Tout sur le NAS ».", "si": [{"STOCKAGE_USB": ["true"]}, {"STOCKAGE_DISQUES_INTERNES": ["true"]}, {"STOCKAGE_NAS": "*"}], "expert": true},
   {"cle": "STOCKAGE_MARGE", "type": "entier", "label": "Place gardée libre sur chaque disque", "min": 5, "max": 500, "unite": "Go", "si": [{"STOCKAGE_USB": ["true"]}, {"STOCKAGE_DISQUES_INTERNES": ["true"]}, {"STOCKAGE_NAS": "*"}], "expert": true}
  ]},
- {"groupe": "NAS", "icone": "📚", "resume": "collection déjà rangée sur le NAS, dossier d'appoint", "note": "Collection : pour voir dans les applis des films, séries, musique DÉJÀ rangés sur le NAS ; rien n'y est jamais modifié ni supprimé. Dossier d'appoint : un dossier dédié où vont les nouveaux téléchargements, en plus du disque du serveur.", "options": [
-  {"cle": "NAS_FILMS", "type": "texte", "label": "Collection : films", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/video/Films", "aide": "L'adresse du dossier sur le NAS, par exemple //nas/partage/films (Windows/SMB), nas:/volume1/films (NFS) ou sftp://nas/volume1/films. Vide = rien."},
+ {"groupe": "NAS", "icone": "📚", "resume": "collection déjà rangée sur le NAS, dossier d'appoint", "note": "Collection : les films, séries et musique déjà rangés sur le NAS apparaissent dans les applis, sans jamais y être modifiés ni supprimés. Dossier d'appoint : un dossier à part où vont aussi les nouveaux téléchargements, pour avoir plus de place.", "options": [
+  {"cle": "NAS_FILMS", "type": "texte", "label": "Collection : films", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/video/Films", "aide": "Le plus simple : « 🔎 Chercher les partages du réseau » ci-dessus. Sinon, l'adresse du dossier, par exemple //nas/partage/films. Vide = rien."},
   {"cle": "NAS_SERIES", "type": "texte", "label": "Collection : séries", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/video/Series", "aide": "Un dossier par série."},
   {"cle": "NAS_MUSIQUE", "type": "texte", "label": "Collection : musique", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/music"},
   {"cle": "NAS_LIVRES", "type": "texte", "label": "Collection : livres (copiés dans la Bibliothèque de bord)", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/livres", "aide": "Les originaux restent sur le NAS ; les nouveaux sont copiés toutes les 10 minutes."},
@@ -228,63 +228,63 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
  ]},
  {"groupe": "VPN des téléchargements", "icone": "🔒", "resume": "fournisseur et identifiants", "note": "Les téléchargements sortent par ce VPN, jamais par la maison. ⭐ = redirection de port : les torrents se partagent bien mieux. Comparatif : manuel du capitaine, 4.12.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
   {"cle": "VPN_PROVIDER", "type": "choix", "label": "Fournisseur VPN", "choix": [["private internet access", "⭐ Private Internet Access : redirection de port, appareils illimités, ~90 pays (conseillé)"], ["protonvpn", "⭐ Proton VPN : redirection de port (offre Plus), suisse et audité, 10 appareils, ~120 pays"], ["privatevpn", "PrivateVPN : redirection de port, 10 appareils, ~60 pays"], ["surfshark", "Surfshark : PAS de redirection de port, appareils illimités, ~100 pays"], ["nordvpn", "NordVPN : PAS de redirection de port, 10 appareils, ~120 pays"], ["expressvpn", "ExpressVPN : PAS de redirection de port, 8 à 14 appareils, ~105 pays"], ["windscribe", "Windscribe : pas de redirection automatique, appareils illimités, ~70 pays"], ["fastestvpn", "FastestVPN : PAS de redirection de port, 10 appareils, ~50 pays"], ["vpn unlimited", "VPN Unlimited (KeepSolid) : certificats à poser à la main (doc 4.12)"]], "aide": "Le compte se prend chez le fournisseur. En changer coupe les téléchargements une minute.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "VPN_USER", "type": "texte", "label": "Identifiant VPN (OpenVPN)", "motif": "^[A-Za-z0-9_.@+-]{1,128}$", "aide": "Souvent PAS l'email du compte : PIA = p1234567 ; Proton = identifiant « OpenVPN / IKEv2 » ; NordVPN, Surfshark = identifiants « configuration manuelle ».", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "VPN_USER", "type": "texte", "label": "Identifiant VPN (OpenVPN)", "motif": "^[A-Za-z0-9_.@+-]{1,128}$", "aide": "Souvent autre chose que l'e-mail du compte. PIA : p1234567 ; Proton : identifiant « OpenVPN / IKEv2 » ; NordVPN, Surfshark : identifiants « service credentials » de l'espace client.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "VPN_PASSWORD", "type": "secret", "label": "Mot de passe VPN (OpenVPN)", "motif": "^(?![\"'])[^\\u0000-\\u001f\\u007f]{0,128}$", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "VPN_REGIONS", "type": "texte", "label": "Régions PIA", "motif": "^[A-Za-z0-9 ,.()-]{0,200}$", "exemple": "Netherlands,Switzerland", "aide": "Séparées par des virgules. Proches de la France = plus rapide.", "si": [{"VPN_PROVIDER": ["private internet access"], "TELECHARGEMENTS": ["true"]}]},
-  {"cle": "VPN_COUNTRIES", "type": "texte", "label": "Pays", "motif": "^[A-Za-z ,.()-]{0,200}$", "exemple": "Netherlands,Germany,Switzerland", "aide": "En anglais, séparés par des virgules.", "si": [{"VPN_PROVIDER": ["protonvpn", "privatevpn", "surfshark", "nordvpn", "expressvpn", "windscribe", "fastestvpn", "vpn unlimited"], "TELECHARGEMENTS": ["true"]}]},
+  {"cle": "VPN_REGIONS", "type": "texte", "label": "Régions PIA", "motif": "^[A-Za-z0-9 ,.()-]{0,200}$", "exemple": "Netherlands,Switzerland", "aide": "Proches de la France = plus rapide.", "si": [{"VPN_PROVIDER": ["private internet access"], "TELECHARGEMENTS": ["true"]}]},
+  {"cle": "VPN_COUNTRIES", "type": "texte", "label": "Pays", "motif": "^[A-Za-z ,.()-]{0,200}$", "exemple": "Netherlands,Germany,Switzerland", "aide": "Noms en anglais : Netherlands, Switzerland…", "si": [{"VPN_PROVIDER": ["protonvpn", "privatevpn", "surfshark", "nordvpn", "expressvpn", "windscribe", "fastestvpn", "vpn unlimited"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "VPN_PORT_FORWARDING", "type": "bool", "label": "Redirection de port", "aide": "Le port obtenu est donné tout seul à qBittorrent.", "si": [{"VPN_PROVIDER": ["private internet access", "protonvpn", "privatevpn"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "VPN_DEBIT_MINI", "type": "entier", "label": "Débit minimal du VPN", "min": 0, "max": 1000, "unite": "Mb/s", "aide": "Mesuré toutes les 30 min. En dessous, le VPN change tout seul de serveur (coupure d'une minute environ). 0 = pas de contrôle.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
  {"groupe": "Sites de recherche", "icone": "🔎", "resume": "sites où chercher les téléchargements", "note": "La liste des sites publics s'entretient toute seule. Ici : les sites à garder quoi qu'il arrive. Les comptes des trackers privés : rubrique suivante.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
-  {"cle": "PROWLARR_SITES_VOULUS", "type": "texte", "label": "Sites toujours gardés", "motif": "^[A-Za-z0-9 ._()-]{0,60}(,[A-Za-z0-9 ._()-]{1,60}){0,30}$", "exemple": "EZTV,LimeTorrents,YTS,Torrent9", "aide": "Noms exacts du catalogue Prowlarr, séparés par des virgules.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "PROWLARR_SITES_VOULUS", "type": "texte", "label": "Sites toujours gardés", "motif": "^[A-Za-z0-9 ._()-]{0,60}(,[A-Za-z0-9 ._()-]{1,60}){0,30}$", "exemple": "EZTV,LimeTorrents,YTS,Torrent9", "aide": "Noms exacts, tels qu'écrits dans la liste des sites publics ci-dessus.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "SITES_AUTRES_LANGUES", "type": "bool", "label": "Sites publics dans les autres langues aussi", "aide": "Ajoute les sites publics en français, allemand, espagnol, italien et portugais, en plus de ceux de la langue des préréglages et de l'anglais.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PASSE_CLOUDFLARE", "type": "choix", "label": "Passe-Cloudflare (sites qui demandent « êtes-vous humain ? »)", "choix": [["auto", "Automatique : Byparr en version légère, FlareSolverr sinon (conseillé)"], ["flaresolverr", "FlareSolverr : passe partout, mais ~530 Mo de mémoire"], ["byparr", "Byparr : 4 fois plus léger (~120 Mo) et 2 fois plus rapide, mais bute sur quelques sites"]], "aide": "Ouvre ces sites dans un navigateur caché, à la place de Prowlarr. ➕ FlareSolverr : 18 sites sur 18 aux essais. ➕ Byparr : léger et rapide ; ➖ 16 sur 18. Les deux se remplacent sans rien changer d'autre : essayer l'autre si des recherches échouent souvent.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
- {"groupe": "Trackers privés", "icone": "🎟️", "resume": "comptes des trackers privés : plus de sources, meilleure qualité", "note": "Tous facultatifs : remplir le champ d'un tracker où l'on a un compte, il est ajouté à Prowlarr tout seul. Au 30/11/2026, tous sont sur invitation ou entretien. ⚠️ Ne jamais acheter ni échanger une invitation : c'est interdit partout (bannissement de toute la chaîne d'invitation) et souvent une arnaque. Trackers en français, anglais, allemand, espagnol, italien et portugais (drapeau du pays). Partage minimum : chaque torrent d'un tracker privé reste en partage au moins 14 jours, plus si le site l'exige (règles contre le « hit and run »), sans place en plus sur le disque. Règles de chaque tracker : rubrique Partage et ratio.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
+ {"groupe": "Trackers privés", "icone": "🎟️", "resume": "comptes des trackers privés : plus de sources, meilleure qualité", "note": "Rien d'obligatoire : un compte sur un tracker ? Coller sa clé dans son champ, il est ajouté tout seul. Les clés ne sont jamais réaffichées. ⚠️ Ne jamais acheter ni échanger une invitation : interdit partout (toute la chaîne est bannie) et souvent une arnaque. Chaque torrent reste en partage au moins 14 jours, plus si le site l'exige, sans prendre de place en plus : détails dans Partage et ratio.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
   {"cle": "TRACKERS_AUTRES_LANGUES", "type": "bool", "label": "Trackers privés des autres langues aussi", "aide": "D'office, seuls les trackers de la langue des préréglages s'affichent, plus les internationaux (🌍) et les spécialisés (📚 livres, 🎵 musique). Activé : les trackers populaires des autres langues s'affichent aussi, avec leur drapeau et la langue pour laquelle ils sont faits : un tracker allemand a surtout des versions allemandes, utile pour les films et séries de ce pays ou pour qui parle la langue. Un tracker déjà renseigné reste toujours affiché.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "TRACKERS_INSCRIPTIONS", "type": "bool", "label": "Signaler les inscriptions ouvertes", "aide": "Prévient quand un tracker privé ouvre ses inscriptions (souvent quelques jours seulement) et que vous n'y avez pas de compte. L'état de chaque site est affiché dessous.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "C411_API_KEY", "type": "secret", "label": "🇫🇷 C411 : clé API", "motif": "^[A-Za-z0-9_-]{0,128}$", "aide": "Compte C411 nécessaire (sur invitation) ; clé à créer sur c411.org, page Intégrations API. Jamais réaffichée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "C411_API_KEY": "*"}]},
-  {"cle": "TRACKER_TOS", "type": "secret", "label": "🇫🇷 The Old School : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste (films, séries, musique, jeux ; ~270 000 torrents), gratuit. Inscriptions fermées au 30/11/2026 : invitation d'un membre, ou candidature lors d'un recrutement annoncé sur le site. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_TOS": "*"}]},
-  {"cle": "TRACKER_GENFREE", "type": "secret", "label": "🇫🇷 Generation-Free : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste. A perdu sa base en 2025 et repart de zéro : catalogue encore modeste. Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_GENFREE": "*"}]},
-  {"cle": "TRACKER_ABN", "type": "secret", "label": "🇫🇷 ABN (Abnormal) : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, films et séries en haute qualité (HD, 4K, VF et MULTi). Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ABN": "*"}]},
-  {"cle": "TRACKER_HDF", "type": "secret", "label": "🇫🇷 HD-Forever : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, HD et 4K seulement, très soigné. Uniquement sur invitation au 30/11/2026. Clé : profil > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_HDF": "*"}]},
-  {"cle": "TRACKER_YGG", "type": "secret", "label": "🇫🇷 YggReborn : passkey", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste, l'héritier de YggTorrent : le plus gros catalogue en VF. Inscriptions selon les ouvertures annoncées sur le site. Passkey : profil. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_YGG": "*"}]},
-  {"cle": "TRACKER_SYNDIKAT", "type": "secret", "label": "🇩🇪 TorrentSyndikat : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Allemand, généraliste (films et séries en VO allemande), l'un des plus gros germanophones. Sur invitation. Clé : profil. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["de"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_SYNDIKAT": "*"}]},
-  {"cle": "TRACKER_DASUNERWARTETE", "type": "secret", "label": "🇩🇪 Das Unerwartete : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Allemand, généraliste. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["de"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_DASUNERWARTETE": "*"}]},
-  {"cle": "TRACKER_HDOLIMPO", "type": "secret", "label": "🇪🇸 HD-Olimpo : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Espagnol, films et séries en HD (castillan). Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["es"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_HDOLIMPO": "*"}]},
-  {"cle": "TRACKER_TORRENTEROS", "type": "secret", "label": "🇪🇸 Torrenteros : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Espagnol, généraliste. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["es"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_TORRENTEROS": "*"}]},
-  {"cle": "TRACKER_SHAREISLAND", "type": "secret", "label": "🇮🇹 ShareIsland : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Italien, généraliste, le plus gros italophone. Sur invitation. ⚠️ Partage croisé interdit : ArrMada ne l'y fait pas. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["it"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_SHAREISLAND": "*"}]},
-  {"cle": "TRACKER_ITATORRENTS", "type": "secret", "label": "🇮🇹 ItaTorrents : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Italien, généraliste. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["it"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ITATORRENTS": "*"}]},
-  {"cle": "TRACKER_ASC", "type": "secret", "label": "🇧🇷 Amigos Share Club : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Brésilien, généraliste (doublé et sous-titré en portugais), l'un des plus anciens. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["pt-BR"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ASC": "*"}]},
-  {"cle": "TRACKER_CAPYBARA", "type": "secret", "label": "🇧🇷 CapybaraBR : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Brésilien, généraliste. Sur invitation. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["pt-BR"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_CAPYBARA": "*"}]},
-  {"cle": "TRACKER_TORRENTLEECH", "type": "secret", "label": "🌍 TorrentLeech : identifiant:mot de passe", "motif": "^(?:[^:\\s]{1,64}:[^\\u0000-\\u001f\\u007f]{1,200})?$", "aide": "International, généraliste, très rapide, peu de VF. Code d'invitation demandé au 30/11/2026 ; ouvre parfois ses inscriptions. Format : identifiant:mot de passe (sans double authentification). Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_FILELIST", "type": "secret", "label": "🌍 FileList : identifiant:passkey", "motif": "^(?:[^:\\s]{1,64}:[^\\u0000-\\u001f\\u007f]{1,200})?$", "aide": "Roumain, généraliste, énorme et rapide. Code d'invitation demandé au 30/11/2026. Format : identifiant:passkey (passkey : page du profil). Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_IPTORRENTS", "type": "secret", "label": "🌍 IPTorrents : cookie de connexion", "motif": "^[^\\u0000-\\u001f\\u007f]{0,600}$", "aide": "International, l'un des plus gros catalogues. Sur invitation. Le cookie se copie depuis le navigateur une fois connecté (uid=…; pass=…) ; à recopier s'il expire. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_BLUTOPIA", "type": "secret", "label": "🌍 Blutopia : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "International, films et séries HD/4K, qualité très exigeante. Inscription libre fermée au 30/11/2026 ; ouvertures ponctuelles. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_AITHER", "type": "secret", "label": "🌍 Aither : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "International, généraliste en HD, communauté active. Sur invitation au 30/11/2026 ; ouvertures ponctuelles. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_BEYONDHD", "type": "secret", "label": "🌍 BeyondHD : clé API:clé RSS", "motif": "^(?:[^:\\s]{1,64}:[^\\u0000-\\u001f\\u007f]{1,200})?$", "aide": "International, HD et 4K (remux, encodages de référence). Uniquement sur invitation au 30/11/2026. Format : clé API:clé RSS (profil > Sécurité). Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_ONLYENCODES", "type": "secret", "label": "🌍 OnlyEncodes+ : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "International, encodages légers (x265) : idéal pour un petit disque. Sur invitation au 30/11/2026 ; ouvertures ponctuelles. Clé : profil > Réglages > API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_MAM", "type": "secret", "label": "📚 MyAnonamouse : mam_id", "motif": "^[A-Za-z0-9%+/=._-]{0,600}$", "aide": "Livres et livres audio, le meilleur pour Bindery (beaucoup de français). Entrée par un entretien d'admission (en anglais, sur IRC), ouvert à tous. Session à créer dans Préférences > Sécurité, verrouillée par ASN (l'adresse du VPN change) : copier son mam_id. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_ORPHEUS", "type": "secret", "label": "🎵 Orpheus : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Musique, souvent en FLAC : le meilleur pour Lidarr. Inscription fermée ; entrée par entretien d'admission (en anglais, sur IRC) ou invitation. Clé : Réglages > Accès API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "TRACKER_REDACTED", "type": "secret", "label": "🎵 Redacted : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Musique, la référence mondiale. Uniquement sur invitation au 30/11/2026. Clé : Réglages > Accès API. Jamais réaffiché.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "C411_API_KEY", "type": "secret", "label": "🇫🇷 C411 : clé API", "motif": "^[A-Za-z0-9_-]{0,128}$", "aide": "Compte C411 nécessaire (sur invitation) ; clé à créer sur c411.org, page Intégrations API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "C411_API_KEY": "*"}]},
+  {"cle": "TRACKER_TOS", "type": "secret", "label": "🇫🇷 The Old School : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste (films, séries, musique, jeux ; ~270 000 torrents), gratuit. Inscriptions fermées au 30/11/2026 : invitation d'un membre, ou candidature lors d'un recrutement annoncé sur le site. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_TOS": "*"}]},
+  {"cle": "TRACKER_GENFREE", "type": "secret", "label": "🇫🇷 Generation-Free : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste. A perdu sa base en 2025 et repart de zéro : catalogue encore modeste. Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_GENFREE": "*"}]},
+  {"cle": "TRACKER_ABN", "type": "secret", "label": "🇫🇷 ABN (Abnormal) : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, films et séries en haute qualité (HD, 4K, VF et MULTi). Inscriptions fermées au 30/11/2026 (sur invitation). Clé : profil > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ABN": "*"}]},
+  {"cle": "TRACKER_HDF", "type": "secret", "label": "🇫🇷 HD-Forever : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, HD et 4K seulement, très soigné. Uniquement sur invitation au 30/11/2026. Clé : profil > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_HDF": "*"}]},
+  {"cle": "TRACKER_YGG", "type": "secret", "label": "🇫🇷 YggReborn : passkey", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Français, généraliste, l'héritier de YggTorrent : le plus gros catalogue en VF. Inscriptions selon les ouvertures annoncées sur le site. Passkey : profil.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_YGG": "*"}]},
+  {"cle": "TRACKER_SYNDIKAT", "type": "secret", "label": "🇩🇪 TorrentSyndikat : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Allemand, généraliste (films et séries en VO allemande), l'un des plus gros germanophones. Sur invitation. Clé : profil.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["de"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_SYNDIKAT": "*"}]},
+  {"cle": "TRACKER_DASUNERWARTETE", "type": "secret", "label": "🇩🇪 Das Unerwartete : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Allemand, généraliste. Sur invitation. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["de"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_DASUNERWARTETE": "*"}]},
+  {"cle": "TRACKER_HDOLIMPO", "type": "secret", "label": "🇪🇸 HD-Olimpo : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Espagnol, films et séries en HD (castillan). Sur invitation. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["es"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_HDOLIMPO": "*"}]},
+  {"cle": "TRACKER_TORRENTEROS", "type": "secret", "label": "🇪🇸 Torrenteros : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Espagnol, généraliste. Sur invitation. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["es"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_TORRENTEROS": "*"}]},
+  {"cle": "TRACKER_SHAREISLAND", "type": "secret", "label": "🇮🇹 ShareIsland : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Italien, généraliste, le plus gros italophone. Sur invitation. ⚠️ Partage croisé interdit : ArrMada ne l'y fait pas. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["it"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_SHAREISLAND": "*"}]},
+  {"cle": "TRACKER_ITATORRENTS", "type": "secret", "label": "🇮🇹 ItaTorrents : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Italien, généraliste. Sur invitation. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["it"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ITATORRENTS": "*"}]},
+  {"cle": "TRACKER_ASC", "type": "secret", "label": "🇧🇷 Amigos Share Club : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Brésilien, généraliste (doublé et sous-titré en portugais), l'un des plus anciens. Sur invitation. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["pt-BR"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_ASC": "*"}]},
+  {"cle": "TRACKER_CAPYBARA", "type": "secret", "label": "🇧🇷 CapybaraBR : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Brésilien, généraliste. Sur invitation. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["pt-BR"]}, {"TELECHARGEMENTS": ["true"], "TRACKERS_AUTRES_LANGUES": ["true"]}, {"TELECHARGEMENTS": ["true"], "TRACKER_CAPYBARA": "*"}]},
+  {"cle": "TRACKER_TORRENTLEECH", "type": "secret", "label": "🌍 TorrentLeech : identifiant:mot de passe", "motif": "^(?:[^:\\s]{1,64}:[^\\u0000-\\u001f\\u007f]{1,200})?$", "aide": "International, généraliste, très rapide, peu de VF. Code d'invitation demandé au 30/11/2026 ; ouvre parfois ses inscriptions. Format : identifiant:mot de passe (sans double authentification).", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_FILELIST", "type": "secret", "label": "🌍 FileList : identifiant:passkey", "motif": "^(?:[^:\\s]{1,64}:[^\\u0000-\\u001f\\u007f]{1,200})?$", "aide": "Roumain, généraliste, énorme et rapide. Code d'invitation demandé au 30/11/2026. Format : identifiant:passkey (passkey : page du profil).", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_IPTORRENTS", "type": "secret", "label": "🌍 IPTorrents : cookie de connexion", "motif": "^[^\\u0000-\\u001f\\u007f]{0,600}$", "aide": "International, l'un des plus gros catalogues. Sur invitation. Le cookie se copie depuis le navigateur une fois connecté (uid=…; pass=…) ; à recopier s'il expire.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_BLUTOPIA", "type": "secret", "label": "🌍 Blutopia : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "International, films et séries HD/4K, qualité très exigeante. Inscription libre fermée au 30/11/2026 ; ouvertures ponctuelles. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_AITHER", "type": "secret", "label": "🌍 Aither : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "International, généraliste en HD, communauté active. Sur invitation au 30/11/2026 ; ouvertures ponctuelles. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_BEYONDHD", "type": "secret", "label": "🌍 BeyondHD : clé API:clé RSS", "motif": "^(?:[^:\\s]{1,64}:[^\\u0000-\\u001f\\u007f]{1,200})?$", "aide": "International, HD et 4K (remux, encodages de référence). Uniquement sur invitation au 30/11/2026. Format : clé API:clé RSS (profil > Sécurité).", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_ONLYENCODES", "type": "secret", "label": "🌍 OnlyEncodes+ : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "International, encodages légers (x265) : idéal pour un petit disque. Sur invitation au 30/11/2026 ; ouvertures ponctuelles. Clé : profil > Réglages > API.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_MAM", "type": "secret", "label": "📚 MyAnonamouse : mam_id", "motif": "^[A-Za-z0-9%+/=._-]{0,600}$", "aide": "Livres et livres audio, le meilleur pour Bindery (beaucoup de français). Entrée par un entretien d'admission (en anglais, sur IRC), ouvert à tous. Session à créer dans Préférences > Sécurité, verrouillée par ASN (l'adresse du VPN change) : copier son mam_id.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_ORPHEUS", "type": "secret", "label": "🎵 Orpheus : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Musique, souvent en FLAC : le meilleur pour Lidarr. Inscription fermée ; entrée par entretien d'admission (en anglais, sur IRC) ou invitation. Clé : Réglages > Accès API.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "TRACKER_REDACTED", "type": "secret", "label": "🎵 Redacted : clé API", "motif": "^[A-Za-z0-9._-]{0,200}$", "aide": "Musique, la référence mondiale. Uniquement sur invitation au 30/11/2026. Clé : Réglages > Accès API.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "RUTRACKER_USER", "type": "texte", "label": "RuTracker : identifiant (facultatif)", "motif": "^[^\\u0000-\\u001f\\u007f\\s]{0,64}$", "aide": "Site russe, très riche en musique et vieux films, souvent sans VF.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "RUTRACKER_PASSWORD", "type": "secret", "label": "RuTracker : mot de passe", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "si": [{"RUTRACKER_USER": "*", "TELECHARGEMENTS": ["true"]}]}
  ]},
  {"groupe": "Partage et ratio", "icone": "🔁", "resume": "partager sur les trackers privés, garder un bon ratio", "note": "Un bon ratio sans tricher : tout ce qui est compté a vraiment été envoyé. ⚠️ Jamais de faux envoi (RatioMaster et consorts) : les trackers le repèrent en recoupant les comptes de chacun, et bannissent.", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
-  {"cle": "PARTAGE_PROFIL", "type": "choix", "label": "Politique de partage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["mini", "Mini (moins de 450 Go : vieux portable, petit SSD)"], ["econome", "Économe (450 Go à 2 To)"], ["normal", "Normal (2 à 4 To)"], ["genereux", "Généreux (4 à 8 To)"], ["archive", "Archive (8 To et plus)"], ["sur_mesure", "Sur mesure : chaque valeur à la main (mode Expert)"]], "aide": "Plus il y a de place, plus les torrents restent en partage, et plus le ratio monte. Partager un fichier de la bibliothèque ne prend aucune place en plus. « Sur mesure » : tout se règle, en mode Expert.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "PARTAGE_PROFIL", "type": "choix", "label": "Politique de partage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["mini", "Mini : moins de 450 Go (vieux portable, petit SSD)"], ["econome", "Économe : 450 Go à 2 To"], ["normal", "Normal : 2 à 4 To"], ["genereux", "Généreux : 4 à 8 To"], ["archive", "Archive : 8 To et plus"], ["sur_mesure", "Sur mesure : chaque valeur à la main (mode Expert)"]], "aide": "Plus il y a de place, plus les torrents restent en partage, et plus le ratio monte. Partager un fichier de la bibliothèque ne prend aucune place en plus. « Sur mesure » : tout se règle, en mode Expert.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PARTAGE_PRIVE_JOURS", "type": "entier", "label": "Partage minimum (trackers privés)", "min": 1, "max": 365, "unite": "jours", "aide": "Chaque torrent d'un tracker privé reste en partage au moins ce temps, même ratio atteint : c'est la règle « hit and run » de la plupart des trackers (de 3 à 14 jours selon le site : voir ses règles).", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "PARTAGE_PRIVE_RATIO", "type": "choix", "label": "Puis partage jusqu'au ratio", "choix": [["1", "1 (autant envoyé que reçu)"], ["1.5", "1,5"], ["2", "2"], ["3", "3"], ["5", "5"]], "aide": "Après le partage minimum, le torrent continue jusqu'à avoir envoyé ce multiple de sa taille.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "PARTAGE_PRIVE_JOURS_MAX", "type": "entier", "label": "Partage au plus", "min": 0, "max": 365, "unite": "jours", "aide": "Arrêt au bout de ce temps, même ratio non atteint. 0 = sans fin tant que le fichier est dans la bibliothèque (il ne prend alors aucune place en plus) : le mieux pour le ratio et les points de partage ; une copie qui n'est plus dans la bibliothèque s'arrête au bout de 30 jours, sauf place dans la réserve d'archive.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "PARTAGE_ARCHIVE_GO", "type": "entier", "label": "Réserve d'archive", "min": 0, "max": 200000, "unite": "Go", "aide": "Place pour continuer à partager les copies sorties de la bibliothèque (film remplacé par une meilleure version, ou supprimé), au lieu de les effacer au bout de 30 jours. Gardées d'abord : celles des trackers prioritaires, puis les moins partagées par les autres (c'est là que chaque envoi compte). La réserve rétrécit d'elle-même quand le disque approche du seuil du ménage : jamais un film de la bibliothèque n'est sacrifié pour elle. 0 = pas d'archive.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "PARTAGE_PRIORITAIRES", "type": "texte", "motif": "^[A-Za-z0-9., _+-]{0,200}$", "label": "Trackers gardés en premier dans l'archive", "aide": "Noms (ou morceaux d'adresse) séparés par des virgules : c411, blutopia… Leurs copies passent avant les autres dans la réserve d'archive. Par défaut c411, dont les Zen récompensent chaque torrent seedé.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "PARTAGE_PRIORITAIRES", "type": "texte", "motif": "^[A-Za-z0-9., _+-]{0,200}$", "label": "Trackers gardés en premier dans l'archive", "aide": "Nom du tracker (ou un morceau de son adresse) : c411, blutopia… Leurs copies passent avant les autres dans la réserve d'archive. Par défaut c411, dont les Zen récompensent chaque torrent partagé.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "C411_ZEN", "type": "choix", "label": "C411 : partage permanent pour les Zen", "choix": [["auto", "Automatique : si C411 est renseigné (conseillé)"], ["true", "Toujours"], ["false", "Jamais : règles communes"]], "aide": "C411 récompense le partage en Zen (crédit de téléchargement). Activé : les torrents C411 encore dans la bibliothèque restent partagés en permanence, sans place en plus.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "PARTAGE_BONUS", "type": "choix", "label": "Partage permanent sur les trackers à points de bonus", "choix": [["auto", "Automatique : si l'un d'eux est renseigné (conseillé)"], ["true", "Toujours"], ["false", "Jamais : règles communes"]], "aide": "Comme C411, beaucoup de trackers privés récompensent le temps de partage. Leurs torrents encore dans la bibliothèque restent partagés en permanence, sans place en plus. Détail de chaque tracker : encadré en haut de la rubrique.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "TRACKERS_PERSO", "type": "texte", "label": "Réglages par tracker", "masque": true, "expert": true, "motif": "^(?:[A-Za-z0-9+_.-]{1,40}=[0-9]{0,3}/[0-9]{0,2}(?:\\.[0-9])?/(?:auto|oui|non)?(?:,(?!$)|$)){0,40}$", "aide": "Modifiés dans le tableau « Règles de vos trackers », en mode Expert."},
   {"cle": "RATIO_GARDE", "type": "choix", "label": "Protection du ratio", "choix": [["auto", "Automatique : s'il y a un tracker privé (conseillé)"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Quand un tracker privé bloque (ratio trop bas), le navire arrête d'y chercher, cherche ailleurs et y partage davantage pour remonter. Les recherches reprennent un jour après.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "RATIO_GARDE_ABANDON_H", "type": "entier", "label": "Téléchargement bloqué rendu au bout de", "min": 1, "max": 720, "unite": "heures", "aide": "Un téléchargement bloqué par le tracker qui n'a encore rien reçu est retiré au bout de ce délai, pour être cherché sur un autre site. Ceux déjà commencés restent en pause et reprennent au déblocage (un seul est gardé par tracker, pour savoir quand il accepte de nouveau).", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "RATIO_GARDE_REPRISE_H", "type": "entier", "label": "Reprise des recherches après le déblocage", "min": 0, "max": 720, "unite": "heures", "aide": "Délai entre le déblocage par le tracker et la reprise des recherches automatiques sur ce site : une petite réserve de marge avant de retélécharger.", "si": [{"RATIO_GARDE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "CROSS_SEED", "type": "choix", "label": "Partage croisé (cross-seed)", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Retrouve sur vos trackers privés les fichiers déjà téléchargés, et les y partage aussi : de l'envoi en plus, sans rien retélécharger ni prendre de place (liens physiques).", "si": [{"TELECHARGEMENTS": ["true"]}]},
-  {"cle": "FREELEECH", "type": "choix", "label": "Torrents gratuits pour le ratio (autobrr)", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Prend les torrents gratuits (« freeleech ») des trackers privés dès leur sortie : seul l'envoi compte, de quoi monter le ratio. Rangés à part, retirés après leur partage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "CROSS_SEED", "type": "choix", "label": "Partage croisé", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Retrouve sur vos trackers privés les fichiers déjà téléchargés, et les y partage aussi : de l'envoi en plus, sans rien retélécharger ni prendre de place.", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "FREELEECH", "type": "choix", "label": "Torrents gratuits pour le ratio", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Prend les torrents gratuits (« freeleech ») des trackers privés dès leur sortie : seul l'envoi compte, de quoi monter le ratio. Rangés à part, retirés après leur partage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "FREELEECH_GO", "type": "entier", "label": "Place pour les torrents gratuits", "min": 5, "max": 5000, "unite": "Go", "aide": "Au-delà, plus aucun ajout. Pause aussi quand le disque approche du seuil du ménage.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "FREELEECH_PAR_JOUR", "type": "entier", "label": "Torrents gratuits par jour, au plus", "min": 1, "max": 50, "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "FREELEECH_TAILLE_MAX", "type": "entier", "label": "Taille d'un torrent gratuit, au plus", "min": 1, "max": 500, "unite": "Go", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
@@ -300,16 +300,16 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "DEBIT_PART_NORMALES", "type": "entier", "label": "Part des torrents le reste du temps", "min": 5, "max": 100, "unite": "%", "si": [{"DEBIT_PRIORITE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
  {"groupe": "Réseau", "icone": "📍", "resume": "adresse du serveur dans la maison", "options": [
-  {"cle": "ADRESSAGE_IP", "type": "choix", "label": "Adresse du serveur", "choix": [["dhcp", "Donnée par la box (DHCP) : elle peut changer après une coupure"], ["fixe", "Fixe : toujours la même (conseillé, le navire sert d'annuaire DNS)"]], "aide": "Fixe conseillé : la maison trouve le serveur par son adresse (annuaire, applis des télés). Si elle changeait, plus rien ne le trouverait. Autre solution : réserver l'adresse dans la box (manuel du capitaine, 3.5)."},
+  {"cle": "ADRESSAGE_IP", "type": "choix", "label": "Adresse du serveur", "choix": [["dhcp", "Donnée par la box (DHCP) : elle peut changer après une coupure"], ["fixe", "Fixe : toujours la même (conseillé)"]], "aide": "Fixe : les télés et les téléphones retrouvent toujours le serveur. Autre solution : réserver son adresse dans la box (manuel du capitaine, 3.5)."},
   {"cle": "IP_FIXE", "type": "texte", "label": "Adresse fixe du serveur", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}(?:/(?:[89]|[12][0-9]|3[0-2]))?)?$", "exemple": "192.168.1.240", "aide": "Vide : l'adresse conseillée, rappelée plus haut. Une adresse déjà prise par un autre appareil est refusée.", "si": [{"ADRESSAGE_IP": ["fixe"]}]},
   {"cle": "IP_PASSERELLE", "type": "texte", "label": "Passerelle (la box)", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})?$", "exemple": "192.168.1.254", "aide": "Vide : celle d'aujourd'hui, la box.", "si": [{"ADRESSAGE_IP": ["fixe"]}], "expert": true},
   {"cle": "IP_DNS", "type": "texte", "label": "Annuaires (DNS) du serveur lui-même", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}(?: +(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}){0,2})?$", "exemple": "192.168.1.254", "aide": "Vide : ceux que donne la box aujourd'hui. Séparés par des espaces, 3 au plus. Le serveur ne passe pas par son propre Pi-hole : il doit pouvoir démarrer sans lui.", "si": [{"ADRESSAGE_IP": ["fixe"]}], "expert": true},
-  {"cle": "AVERT_IP_VU", "type": "bool", "label": "Avertissement sur l'adresse donnée par la box : lu", "aide": "Coché (bouton « J'ai compris » de l'avertissement) : il ne s'affiche plus. Décoché : il revient.", "expert": true}
+  {"cle": "AVERT_IP_VU", "type": "bool", "masque": true, "label": "Avertissement sur l'adresse donnée par la box : lu", "aide": "Coché (bouton « J'ai compris » de l'avertissement) : il ne s'affiche plus. Décoché : il revient.", "expert": true}
  ]},
  {"groupe": "Accès à distance", "icone": "🛰️", "resume": "regarder hors de la maison (Tailscale)", "options": [
   {"cle": "TAILSCALE_ENABLED", "type": "bool", "label": "Accès à distance (Tailscale)", "aide": "Ouvrir les pages du serveur hors de la maison, depuis les appareils de son compte Tailscale, sans ouvrir de port sur la box."},
-  {"cle": "TAILSCALE_AUTHKEY", "type": "secret", "label": "Clé Tailscale", "motif": "^(?:tskey-(?:auth|client)-[A-Za-z0-9_-]{10,200})?$", "aide": "Clé permanente conseillée (tskey-client-…, voir doc 3.7). Jamais réaffichée.", "si": [{"TAILSCALE_ENABLED": ["true"]}]},
-  {"cle": "TAILSCALE_PASSERELLE_NAS", "type": "texte", "label": "Prêter le NAS à un autre navire (adresses)", "motif": "^((?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?: +(?:[0-9]{1,3}\\.){3}[0-9]{1,3})*)?$", "aide": "Adresses IP des NAS de la maison (ex. 192.168.1.20), séparées par des espaces. Un ArrMageddOn sur un serveur loué, ou l'ArrMada d'une autre maison, y range alors ses films par Tailscale : le disque du NAS plutôt que du stockage en ligne. Seuls les ports de partage passent (SMB, NFS, SFTP). Route à approuver une fois dans la console Tailscale (doc 3.7). Vide = rien de prêté.", "si": [{"TAILSCALE_ENABLED": ["true"]}]}
+  {"cle": "TAILSCALE_AUTHKEY", "type": "secret", "label": "Clé Tailscale", "motif": "^(?:tskey-(?:auth|client)-[A-Za-z0-9_-]{10,200})?$", "aide": "Clé permanente conseillée (elle commence par tskey-client-) : manuel du capitaine, 3.7. Jamais réaffichée.", "si": [{"TAILSCALE_ENABLED": ["true"]}]},
+  {"cle": "TAILSCALE_PASSERELLE_NAS", "type": "texte", "label": "Prêter le NAS à un autre navire (adresses)", "motif": "^((?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?: +(?:[0-9]{1,3}\\.){3}[0-9]{1,3})*)?$", "aide": "Adresses des NAS de la maison (ex. 192.168.1.20). Un ArrMageddOn sur un serveur loué, ou l'ArrMada d'une autre maison, y range alors ses films par Tailscale : le disque du NAS plutôt que du stockage en ligne. Seuls les ports de partage passent (SMB, NFS, SFTP). Route à approuver une fois dans la console Tailscale (manuel du capitaine, 3.7). Vide = rien de prêté.", "si": [{"TAILSCALE_ENABLED": ["true"]}]}
  ]}
 ]
 REGLAGES_JSON
@@ -329,10 +329,10 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "Quotas du disque": {"groupe": "Disk quotas", "resume": "room for each kind of media", "note": "The space taken by each kind is shown just below, updated every 2 hours."},
   "Ménage du disque": {"groupe": "Disk clean-up", "resume": "making room: preview, rules, clean-up by hand"},
   "Plus de place": {"groupe": "More space", "resume": "other disks, internal or USB", "note": "Extra room for new downloads, added to the server's own. The extra folder on a NAS is set in the NAS section, just below."},
-  "NAS": {"groupe": "NAS", "resume": "collection already on the NAS, extra folder", "note": "Collection: to see in the apps movies, shows and music ALREADY stored on the NAS; nothing there is ever changed or deleted. Extra folder: a dedicated folder where new downloads go, on top of the server's disk."},
+  "NAS": {"groupe": "NAS", "resume": "collection already on the NAS, extra folder", "note": "Collection: the movies, shows and music already stored on the NAS show up in the apps, never changed or deleted there. Extra folder: a separate folder where new downloads can go too, for more room."},
   "VPN des téléchargements": {"groupe": "Download VPN", "resume": "provider and credentials", "note": "Downloads go out through this VPN, never through the house connection. ⭐ = port forwarding: torrents share much better. Comparison: captain's manual, 4.12."},
   "Sites de recherche": {"groupe": "Search sites", "resume": "sites searched for downloads", "note": "The list of public sites maintains itself. Here: the sites to keep no matter what. Private tracker accounts: next section."},
-  "Trackers privés": {"groupe": "Private trackers", "resume": "private tracker accounts: more sources, better quality", "note": "All optional: fill in the field of a tracker where you have an account, it is added to Prowlarr on its own. On 30/11/2026, all are by invitation or interview. ⚠️ Never buy or trade an invitation: it is forbidden everywhere (the whole invitation chain gets banned) and often a scam. Trackers in French, English, German, Spanish, Italian and Portuguese (country flag). Minimum sharing: each private-tracker torrent stays shared for at least 14 days, more if the site requires it (rules against « hit and run »), with no extra disk space. Each tracker's rules: Sharing and ratio section."},
+  "Trackers privés": {"groupe": "Private trackers", "resume": "private tracker accounts: more sources, better quality", "note": "Nothing mandatory: an account on a tracker? Paste its key in its field, it is added on its own. Keys are never shown again. ⚠️ Never buy or trade an invitation: forbidden everywhere (the whole chain gets banned) and often a scam. Each torrent stays seeding at least 14 days, more if the site requires it, with no extra space: details in Sharing and ratio."},
   "Partage et ratio": {"groupe": "Sharing and ratio", "resume": "sharing on private trackers, keeping a good ratio", "note": "A good ratio without cheating: everything counted was really sent. ⚠️ Never fake uploads (RatioMaster and the like): trackers spot it by cross-checking everyone's stats, and ban."},
   "Connexion Internet": {"groupe": "Internet connection", "resume": "give the house priority"},
   "Accès à distance": {"groupe": "Remote access", "resume": "watching away from home (Tailscale)"},
@@ -357,14 +357,14 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "PARTAGE_LIVRES": {"label": "Network folders « Livres » (drop books in) and « Bibliothèque » (read them)", "aide": "A « Livres » folder to drop books into from a computer: they land in the library on their own. « Bibliothèque »: every book, sorted by genre and author, read-only. Address: \\\\machine.local\\Livres (Windows) or smb://machine.local/Livres (Mac, Linux), admin account."},
   "PARTAGE_MUSIQUE": {"label": "Network folder « Musique » (read-only, for VLC)", "aide": "All the music, to open from a computer (VLC…), with no risk of deleting anything: \\\\machine.local\\Musique (Windows) or smb://machine.local/Musique (Mac, Linux), family account."},
   "WEATHER_CITY": {"label": "Weather city (home page)", "aide": "Empty = no weather."},
-  "HOMER_LOGO": {"label": "Home page logo", "aide": "The logo at the top left of the home page. The tab and app icon stays the still logo.", "choix": {"anime": "🏴‍☠️ The flag waves in the wind (recommended)", "fixe": "Still logo: the cassette and crossbones", "anime-svg": "The flag waves, vector version: sharper when large, but CPU-hungry (avoid on an old PC or a TV)"}},
+  "HOMER_LOGO": {"label": "Home page logo", "aide": "The logo at the top left of the home page. The tab and app icon stays the still logo.", "choix": {"anime": "🏴‍☠️ Flag in the wind: it waves gently (recommended)", "fixe": "Still logo: the cassette and crossbones", "anime-svg": "Flag in the wind, high definition: sharper when large, but heavier (avoid on an old PC or a TV)"}},
   "AUTO_DOWNLOAD": {"label": "Automatic downloads", "aide": "Hit movies, followed artists' albums, followed authors' books: they arrive without asking. Unticked: only what is requested."},
   "QUOTAS_ACTIFS": {"label": "Disk quotas for movies, TV shows, music and books", "aide": "Each kind gets its share of the disk. Nothing is blocked: while there is room, a kind can go over. Full disk: clean-up starts with those over their share."},
-  "QUOTA_FILMS": {"label": "🎬 Movies' quota", "aide": "In % of the media disk (adapts to its size by itself) or in GB, depending on the unit below."},
-  "QUOTA_SERIES": {"label": "📺 TV shows' quota"},
-  "QUOTA_MUSIQUE": {"label": "🎵 Music's quota"},
-  "QUOTA_LIVRES": {"label": "📖 Books' quota", "aide": "Books weigh very little (a thousand fit in 1 to 3 GB): never deleted, their quota is only a guide."},
-  "STOCKAGE_PROFIL": {"label": "Storage policy", "choix": {"auto": "Automatic: by disk size (recommended)", "mini": "Mini (under 450 GB: old laptop, small SSD)", "econome": "Thrifty (450 GB to 2 TB)", "normal": "Normal (2 to 4 TB)", "genereux": "Generous (4 to 8 TB)", "archive": "Archive (8 TB and more)"}, "aide": "By disk size. Small disk: lighter quality, to keep many titles; big disk: finer picture and more movies. Sets quotas, quality and clean-up at once; a value changed by hand wins."},
+  "QUOTA_FILMS": {"label": "🎬 Movie quota", "aide": "In % of the media disk (adapts to its size by itself) or in GB, depending on the unit below."},
+  "QUOTA_SERIES": {"label": "📺 TV show quota"},
+  "QUOTA_MUSIQUE": {"label": "🎵 Music quota"},
+  "QUOTA_LIVRES": {"label": "📖 Book quota", "aide": "Books weigh very little (a thousand fit in 1 to 3 GB): never deleted, their quota is only a guide."},
+  "STOCKAGE_PROFIL": {"label": "Storage policy", "choix": {"auto": "Automatic: by disk size (recommended)", "mini": "Mini: under 450 GB (old laptop, small SSD)", "econome": "Thrifty: 450 GB to 2 TB", "normal": "Normal: 2 to 4 TB", "genereux": "Generous: 4 to 8 TB", "archive": "Archive: 8 TB and more"}, "aide": "By disk size. Small disk: lighter quality, to keep many titles; big disk: finer picture and more movies. Sets quotas, quality and clean-up at once; a value changed by hand wins."},
   "QUOTAS_UNITE": {"label": "… unit of the quotas", "aide": "In %: 100 at most in total, recommended by disk size (linked sliders: moving one shares the rest among the others). In GB: each quota is set on its own.", "choix": {"%": "% of the media disk", "Go": "GB"}},
   "QUOTA_ECONOME": {"label": "Lighter quality when nearing the quota", "aide": "At 90% of its quota, what is not downloaded yet arrives lighter: movies and TV shows in DVD quality (720p if not found), music in MP3. Nothing already downloaded is replaced. Back to normal quality under 75%."},
   "QUOTA_MENAGE_FILMS": {"label": "Clean up movies over their quota", "aide": "Disk full: movies are deleted only if they are over their quota (rules above). Off: the clean-up touches movies only when the disk is critical."},
@@ -372,12 +372,12 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "QUOTA_MENAGE_MUSIQUE": {"label": "Clean up music over its quota", "aide": "Full disk: albums nobody has listened to, arrived over 90 days ago, never those of followed artists."},
   "QUALITY_ALLOW_1080P": {"label": "Download quality", "aide": "Automatic: lighter on a small disk (more movies in little space), finer on a big one. DVD quality is enough on an average TV, a tablet or a phone. Never 4K nor copies filmed in cinemas.", "choix": {"leger": "Compact HD (~1-2.5 GB per movie)", "sd": "DVD quality (~0.7-1.5 GB per movie)", "false": "HD 720p (~1.5-4 GB per movie)", "true": "Full HD 1080p (~4-10 GB per movie)", "auto": "Automatic: by disk space (recommended)"}},
   "VF_ONLY": {"label": "Dubbed versions only", "aide": "Only versions dubbed in the family's language; the original version with subtitles is set aside."},
-  "TAILLE_FICHIERS": {"label": "Maximum file size", "choix": {"auto": "By storage policy (recommended)", "non": "No limit: Radarr and Sonarr original sizes"}, "aide": "Automatic: in Mini (and light 720p), a 2-hour movie weighs at most ~2.6 GB in 720p (~1.4 GB aimed for), an episode ~1 GB; in Thrifty, ~4.2 GB per movie. Beyond that, nothing: out of the box, Radarr accepts up to ~12 GB for a 720p movie. Files already there stay."},
+  "TAILLE_FICHIERS": {"label": "Maximum file size", "choix": {"auto": "By storage policy (recommended)", "non": "No limit: up to ~12 GB for a movie"}, "aide": "Automatic: small disk, small files. In Mini, a 2-hour movie is at most ~2.6 GB and an episode ~1 GB; in Thrifty, ~4.2 GB per movie; above that, no limit. Files already there stay."},
   "QUALITE_SECOURS_1080P": {"label": "1080p if not found in the chosen quality", "aide": "Last resort (~4-10 GB per movie), later replaced by the chosen quality if it comes out. Off: wait, even if nothing is ever downloaded."},
   "SERIES_VO_SECOURS": {"label": "TV shows: original audio with subtitles if the dub is late", "aide": "A show still without a dubbed version switches to the original with subtitles, instead of waiting for months. As soon as the dubbed version is out, it takes its place on its own."},
   "SERIES_VO_JOURS": {"label": "… after", "unite": "days"},
   "PREFER_HEVC": {"label": "More compact files (HEVC)", "aide": "~40 % less space at the same quality; plays on every recent device."},
-  "BLOCKBUSTERS_ENABLED": {"label": "Popular movies of the moment", "aide": "Popular and highly rated movies, added on their own. Off: only discographies and music discoveries."},
+  "BLOCKBUSTERS_ENABLED": {"label": "Popular movies of the moment", "aide": "Popular and highly rated movies, added on their own. Off: no movie arrives on its own any more; the family's requests still work."},
   "BLOCKBUSTERS_MIN_VOTES": {"label": "Popular movies: minimum number of votes", "aide": "Higher = fewer movies, only the biggest hits."},
   "BLOCKBUSTERS_MIN_RATING": {"label": "Popular movies: minimum rating (out of 10)"},
   "BLOCKBUSTERS_IMDB_POPULAR": {"label": "Add the « IMDb Popular » list", "aide": "The 100 most viewed movies on IMDb, unfiltered: a lot of volume (1 TB disk minimum)."},
@@ -442,7 +442,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "STOCKAGE_PRIORITE": {"label": "Where to put new files", "aide": "Files already stored do not move. No effect with « Everything on the NAS ».", "choix": {"interne": "Server disk first, then added disks (internal, USB), then NAS", "usb": "Added disks first, internal or USB (keeps the server disk free)", "nas": "NAS first, then added disks, then the server", "equilibre": "The disk with the most free space"}},
   "STOCKAGE_MARGE": {"label": "Space kept free on each disk", "unite": "GB"},
   "STOCKAGE_DISQUES_INTERNES": {"label": "Other internal disks", "aide": "The machine's other disks (a rented server's second disk, a disk added inside the PC) join the library: an empty disk is prepared on its own, a disk that already holds something is never touched (the check-up gives the command to erase and add it). Disks under 120 GB are ignored."},
-  "NAS_FILMS": {"label": "Collection: movies", "aide": "The folder's address on the NAS, for example //nas/share/movies (Windows/SMB), nas:/volume1/movies (NFS) or sftp://nas/volume1/movies. Empty = nothing."},
+  "NAS_FILMS": {"label": "Collection: movies", "aide": "Easiest: « 🔎 Search the network shares » above. Otherwise, the folder's address, for example //nas/share/movies. Empty = nothing."},
   "NAS_SERIES": {"label": "Collection: TV shows", "aide": "One folder per show."},
   "NAS_MUSIQUE": {"label": "Collection: music"},
   "NAS_LIVRES": {"label": "Collection: books (copied to the ship's library)", "aide": "The originals stay on the NAS; new ones are copied every 10 minutes."},
@@ -451,57 +451,57 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "STOCKAGE_NAS_MOT_DE_PASSE": {"label": "Password of this other account", "aide": "Never shown again. Leave empty to keep it."},
   "NAS_MOT_DE_PASSE": {"label": "NAS password", "aide": "Leave empty to keep the current one; never shown again. SFTP without password: add the server's key on the NAS (command arrmada-nas etat)."},
   "VPN_PROVIDER": {"label": "VPN provider", "aide": "The account is bought from the provider. Changing it cuts downloads for a minute.", "choix": {"private internet access": "⭐ Private Internet Access: port forwarding, unlimited devices, ~90 countries (recommended)", "protonvpn": "⭐ Proton VPN: port forwarding (Plus plan), Swiss and audited, 10 devices, ~120 countries", "privatevpn": "PrivateVPN: port forwarding, 10 devices, ~60 countries", "surfshark": "Surfshark: NO port forwarding, unlimited devices, ~100 countries", "nordvpn": "NordVPN: NO port forwarding, 10 devices, ~120 countries", "expressvpn": "ExpressVPN: NO port forwarding, 8 to 14 devices, ~105 countries", "windscribe": "Windscribe: no automatic forwarding, unlimited devices, ~70 countries", "fastestvpn": "FastestVPN: NO port forwarding, 10 devices, ~50 countries", "vpn unlimited": "VPN Unlimited (KeepSolid): certificates to install by hand (doc 4.12)"}},
-  "VPN_USER": {"label": "VPN user name (OpenVPN)", "aide": "Often NOT the account e-mail: PIA = p1234567; Proton = « OpenVPN / IKEv2 » user name; NordVPN, Surfshark = « manual configuration » credentials."},
+  "VPN_USER": {"label": "VPN user name (OpenVPN)", "aide": "Often something other than the account e-mail. PIA: p1234567; Proton: « OpenVPN / IKEv2 » user name; NordVPN, Surfshark: « service credentials » in the customer area."},
   "VPN_PASSWORD": {"label": "VPN password (OpenVPN)"},
-  "VPN_REGIONS": {"label": "PIA regions", "aide": "Separated by commas. Close to France = faster."},
-  "VPN_COUNTRIES": {"label": "Countries", "aide": "In English, separated by commas."},
+  "VPN_REGIONS": {"label": "PIA regions", "aide": "Close to France = faster."},
+  "VPN_COUNTRIES": {"label": "Countries", "aide": "Names in English: Netherlands, Switzerland…"},
   "VPN_PORT_FORWARDING": {"label": "Port forwarding", "aide": "The port obtained is passed to qBittorrent on its own."},
   "VPN_DEBIT_MINI": {"label": "Minimum VPN speed", "aide": "Measured every 30 min. Below it, the VPN switches server on its own (about a minute of downtime). 0 = no check.", "unite": "Mb/s"},
-  "PROWLARR_SITES_VOULUS": {"label": "Sites always kept", "aide": "Exact names from the Prowlarr catalogue, separated by commas."},
+  "PROWLARR_SITES_VOULUS": {"label": "Sites always kept", "aide": "Exact names, as written in the list of public sites above."},
   "SITES_AUTRES_LANGUES": {"label": "Public sites in the other languages too", "aide": "Adds the public sites in French, German, Spanish, Italian and Portuguese, on top of those in the preset language and English."},
   "PASSE_CLOUDFLARE": {"label": "Cloudflare pass (sites asking « are you human? »)", "aide": "Opens these sites in a hidden browser, on Prowlarr's behalf. ➕ FlareSolverr: 18 sites out of 18 in tests. ➕ Byparr: light and fast; ➖ 16 out of 18. Either one replaces the other with nothing else to change: try the other one if searches often fail.", "choix": {"auto": "Automatic: Byparr in the light version, FlareSolverr otherwise (recommended)", "flaresolverr": "FlareSolverr: gets through everywhere, but ~530 MB of memory", "byparr": "Byparr: 4 times lighter (~120 MB) and twice as fast, but stuck on a few sites"}},
-  "C411_API_KEY": {"label": "🇫🇷 C411: API key", "aide": "C411 account required (invitation only); key created on c411.org, API Integrations page. Never shown again."},
-  "TRACKER_TOS": {"label": "🇫🇷 The Old School: API key", "aide": "French, general (movies, shows, music, games; ~270,000 torrents), free. Signups closed on 30/11/2026: invitation from a member, or application during a recruitment drive announced on the site. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_GENFREE": {"label": "🇫🇷 Generation-Free: API key", "aide": "French, general. Lost its database in 2025 and is starting again: catalogue still modest. Signups closed on 30/11/2026 (invitation only). Key: profile > Settings > API. Never shown again."},
-  "TRACKER_ABN": {"label": "🇫🇷 ABN (Abnormal): API key", "aide": "French, high-quality movies and shows (HD, 4K, French and MULTi audio). Signups closed on 30/11/2026 (invitation only). Key: profile > API. Never shown again."},
-  "TRACKER_HDF": {"label": "🇫🇷 HD-Forever: API key", "aide": "French, HD and 4K only, very curated. Invitation only on 30/11/2026. Key: profile > API. Never shown again."},
-  "TRACKER_YGG": {"label": "🇫🇷 YggReborn: passkey", "aide": "French, general, YggTorrent's heir: the biggest catalogue in French. Signups when announced on the site. Passkey: profile. Never shown again."},
+  "C411_API_KEY": {"label": "🇫🇷 C411: API key", "aide": "C411 account required (invitation only); key created on c411.org, API Integrations page."},
+  "TRACKER_TOS": {"label": "🇫🇷 The Old School: API key", "aide": "French, general (movies, shows, music, games; ~270,000 torrents), free. Signups closed on 30/11/2026: invitation from a member, or application during a recruitment drive announced on the site. Key: profile > Settings > API."},
+  "TRACKER_GENFREE": {"label": "🇫🇷 Generation-Free: API key", "aide": "French, general. Lost its database in 2025 and is starting again: catalogue still modest. Signups closed on 30/11/2026 (invitation only). Key: profile > Settings > API."},
+  "TRACKER_ABN": {"label": "🇫🇷 ABN (Abnormal): API key", "aide": "French, high-quality movies and shows (HD, 4K, French and MULTi audio). Signups closed on 30/11/2026 (invitation only). Key: profile > API."},
+  "TRACKER_HDF": {"label": "🇫🇷 HD-Forever: API key", "aide": "French, HD and 4K only, very curated. Invitation only on 30/11/2026. Key: profile > API."},
+  "TRACKER_YGG": {"label": "🇫🇷 YggReborn: passkey", "aide": "French, general, YggTorrent's heir: the biggest catalogue in French. Signups when announced on the site. Passkey: profile."},
   "TRACKERS_AUTRES_LANGUES": {"label": "Private trackers of the other languages too", "aide": "By default, only the trackers of the presets language show, plus international ones (🌍) and specialised ones (📚 books, 🎵 music). On: popular trackers of the other languages show too, with their flag and the language they are made for: a German tracker mostly has German versions, useful for that country's movies and shows or for those who speak the language. A tracker already filled in always stays shown."},
   "TRACKERS_INSCRIPTIONS": {"label": "Report open signups", "aide": "Tells you when a private tracker opens sign-ups (often for a few days only) and you have no account there. Each site's state is shown below."},
-  "TRACKER_SYNDIKAT": {"label": "🇩🇪 TorrentSyndikat: API key", "aide": "German, general (movies and shows in German), one of the biggest German-speaking ones. Invitation only. Key: profile. Never shown again."},
-  "TRACKER_DASUNERWARTETE": {"label": "🇩🇪 Das Unerwartete: API key", "aide": "German, general. Invitation only. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_HDOLIMPO": {"label": "🇪🇸 HD-Olimpo: API key", "aide": "Spanish, HD movies and shows (Castilian). Invitation only. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_TORRENTEROS": {"label": "🇪🇸 Torrenteros: API key", "aide": "Spanish, general. Invitation only. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_SHAREISLAND": {"label": "🇮🇹 ShareIsland: API key", "aide": "Italian, general, the biggest Italian-speaking one. Invitation only. ⚠️ Cross-seeding forbidden: ArrMada does not do it there. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_ITATORRENTS": {"label": "🇮🇹 ItaTorrents: API key", "aide": "Italian, general. Invitation only. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_ASC": {"label": "🇧🇷 Amigos Share Club: API key", "aide": "Brazilian, general (Portuguese dubbed and subtitled), one of the oldest. Invitation only. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_CAPYBARA": {"label": "🇧🇷 CapybaraBR: API key", "aide": "Brazilian, general. Invitation only. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_TORRENTLEECH": {"label": "🌍 TorrentLeech: username:password", "aide": "International, general, very fast, little French audio. Invitation code required on 30/11/2026; sometimes opens signups. Format: username:password (no two-factor authentication). Never shown again."},
-  "TRACKER_FILELIST": {"label": "🌍 FileList: username:passkey", "aide": "Romanian, general, huge and fast. Invitation code required on 30/11/2026. Format: username:passkey (passkey: profile page). Never shown again."},
-  "TRACKER_IPTORRENTS": {"label": "🌍 IPTorrents: login cookie", "aide": "International, one of the biggest catalogues. Invitation only. Copy the cookie from the browser once logged in (uid=…; pass=…); copy it again if it expires. Never shown again."},
-  "TRACKER_BLUTOPIA": {"label": "🌍 Blutopia: API key", "aide": "International, HD/4K movies and shows, very demanding on quality. Open signup closed on 30/11/2026; occasional openings. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_AITHER": {"label": "🌍 Aither: API key", "aide": "International, general in HD, active community. Invitation only on 30/11/2026; occasional openings. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_BEYONDHD": {"label": "🌍 BeyondHD: API key:RSS key", "aide": "International, HD and 4K (remuxes, reference encodes). Invitation only on 30/11/2026. Format: API key:RSS key (profile > Security). Never shown again."},
-  "TRACKER_ONLYENCODES": {"label": "🌍 OnlyEncodes+: API key", "aide": "International, light encodes (x265): ideal for a small disk. Invitation only on 30/11/2026; occasional openings. Key: profile > Settings > API. Never shown again."},
-  "TRACKER_MAM": {"label": "📚 MyAnonamouse: mam_id", "aide": "Books and audiobooks, the best for Bindery (plenty of French). Entry through an admission interview (in English, on IRC), open to all. Create a session in Preferences > Security, locked by ASN (the VPN address changes): copy its mam_id. Never shown again."},
-  "TRACKER_ORPHEUS": {"label": "🎵 Orpheus: API key", "aide": "Music, often in FLAC: the best for Lidarr. Signup closed; entry through an admission interview (in English, on IRC) or invitation. Key: Settings > API access. Never shown again."},
-  "TRACKER_REDACTED": {"label": "🎵 Redacted: API key", "aide": "Music, the world reference. Invitation only on 30/11/2026. Key: Settings > API access. Never shown again."},
+  "TRACKER_SYNDIKAT": {"label": "🇩🇪 TorrentSyndikat: API key", "aide": "German, general (movies and shows in German), one of the biggest German-speaking ones. Invitation only. Key: profile."},
+  "TRACKER_DASUNERWARTETE": {"label": "🇩🇪 Das Unerwartete: API key", "aide": "German, general. Invitation only. Key: profile > Settings > API."},
+  "TRACKER_HDOLIMPO": {"label": "🇪🇸 HD-Olimpo: API key", "aide": "Spanish, HD movies and shows (Castilian). Invitation only. Key: profile > Settings > API."},
+  "TRACKER_TORRENTEROS": {"label": "🇪🇸 Torrenteros: API key", "aide": "Spanish, general. Invitation only. Key: profile > Settings > API."},
+  "TRACKER_SHAREISLAND": {"label": "🇮🇹 ShareIsland: API key", "aide": "Italian, general, the biggest Italian-speaking one. Invitation only. ⚠️ Cross-seeding forbidden: ArrMada does not do it there. Key: profile > Settings > API."},
+  "TRACKER_ITATORRENTS": {"label": "🇮🇹 ItaTorrents: API key", "aide": "Italian, general. Invitation only. Key: profile > Settings > API."},
+  "TRACKER_ASC": {"label": "🇧🇷 Amigos Share Club: API key", "aide": "Brazilian, general (Portuguese dubbed and subtitled), one of the oldest. Invitation only. Key: profile > Settings > API."},
+  "TRACKER_CAPYBARA": {"label": "🇧🇷 CapybaraBR: API key", "aide": "Brazilian, general. Invitation only. Key: profile > Settings > API."},
+  "TRACKER_TORRENTLEECH": {"label": "🌍 TorrentLeech: username:password", "aide": "International, general, very fast, little French audio. Invitation code required on 30/11/2026; sometimes opens signups. Format: username:password (no two-factor authentication)."},
+  "TRACKER_FILELIST": {"label": "🌍 FileList: username:passkey", "aide": "Romanian, general, huge and fast. Invitation code required on 30/11/2026. Format: username:passkey (passkey: profile page)."},
+  "TRACKER_IPTORRENTS": {"label": "🌍 IPTorrents: login cookie", "aide": "International, one of the biggest catalogues. Invitation only. Copy the cookie from the browser once logged in (uid=…; pass=…); copy it again if it expires."},
+  "TRACKER_BLUTOPIA": {"label": "🌍 Blutopia: API key", "aide": "International, HD/4K movies and shows, very demanding on quality. Open signup closed on 30/11/2026; occasional openings. Key: profile > Settings > API."},
+  "TRACKER_AITHER": {"label": "🌍 Aither: API key", "aide": "International, general in HD, active community. Invitation only on 30/11/2026; occasional openings. Key: profile > Settings > API."},
+  "TRACKER_BEYONDHD": {"label": "🌍 BeyondHD: API key:RSS key", "aide": "International, HD and 4K (remuxes, reference encodes). Invitation only on 30/11/2026. Format: API key:RSS key (profile > Security)."},
+  "TRACKER_ONLYENCODES": {"label": "🌍 OnlyEncodes+: API key", "aide": "International, light encodes (x265): ideal for a small disk. Invitation only on 30/11/2026; occasional openings. Key: profile > Settings > API."},
+  "TRACKER_MAM": {"label": "📚 MyAnonamouse: mam_id", "aide": "Books and audiobooks, the best for Bindery (plenty of French). Entry through an admission interview (in English, on IRC), open to all. Create a session in Preferences > Security, locked by ASN (the VPN address changes): copy its mam_id."},
+  "TRACKER_ORPHEUS": {"label": "🎵 Orpheus: API key", "aide": "Music, often in FLAC: the best for Lidarr. Signup closed; entry through an admission interview (in English, on IRC) or invitation. Key: Settings > API access."},
+  "TRACKER_REDACTED": {"label": "🎵 Redacted: API key", "aide": "Music, the world reference. Invitation only on 30/11/2026. Key: Settings > API access."},
   "RUTRACKER_USER": {"label": "RuTracker: user name (optional)", "aide": "Russian site, very rich in music and old movies, often without French audio."},
   "RUTRACKER_PASSWORD": {"label": "RuTracker: password"},
-  "PARTAGE_PROFIL": {"label": "Seeding policy", "choix": {"auto": "Automatic: by disk size (recommended)", "mini": "Mini (under 450 GB: old laptop, small SSD)", "econome": "Thrifty (450 GB to 2 TB)", "normal": "Normal (2 to 4 TB)", "genereux": "Generous (4 to 8 TB)", "archive": "Archive (8 TB and more)", "sur_mesure": "Custom: every value by hand (Expert mode)"}, "aide": "The more room, the longer torrents stay shared, and the higher the ratio. Sharing a library file takes no extra space. « Custom »: everything can be set, in Expert mode."},
+  "PARTAGE_PROFIL": {"label": "Seeding policy", "choix": {"auto": "Automatic: by disk size (recommended)", "mini": "Mini: under 450 GB (old laptop, small SSD)", "econome": "Thrifty: 450 GB to 2 TB", "normal": "Normal: 2 to 4 TB", "genereux": "Generous: 4 to 8 TB", "archive": "Archive: 8 TB and more", "sur_mesure": "Custom: every value by hand (Expert mode)"}, "aide": "The more room, the longer torrents stay shared, and the higher the ratio. Sharing a library file takes no extra space. « Custom »: everything can be set, in Expert mode."},
   "PARTAGE_PRIVE_JOURS": {"label": "Minimum seeding (private trackers)", "aide": "Every torrent from a private tracker keeps seeding at least this long, even once the ratio is reached: the « hit and run » rule of most trackers (3 to 14 days depending on the site: see its rules).", "unite": "days"},
   "PARTAGE_PRIVE_RATIO": {"label": "Then seed up to ratio", "aide": "After the minimum seeding time, the torrent goes on until it has sent this multiple of its size.", "choix": {"1": "1 (as much sent as received)", "1.5": "1.5", "2": "2", "3": "3", "5": "5"}},
   "PARTAGE_PRIVE_JOURS_MAX": {"label": "Seed at most", "aide": "Stops after this time, even if the ratio is not reached. 0 = endless as long as the file is in the library (it then takes no extra space): best for the ratio and seeding points; a copy no longer in the library stops after 30 days, unless there is room in the archive reserve.", "unite": "days"},
   "PARTAGE_ARCHIVE_GO": {"label": "Archive reserve", "unite": "GB", "aide": "Room to keep seeding copies that left the library (movie replaced by a better version, or deleted), instead of erasing them after 30 days. Kept first: those from priority trackers, then those least seeded by others (where every upload counts). The reserve shrinks on its own when the disk nears the clean-up threshold: a library movie is never sacrificed for it. 0 = no archive."},
-  "PARTAGE_PRIORITAIRES": {"label": "Trackers kept first in the archive", "aide": "Names (or parts of the address) separated by commas: c411, blutopia… Their copies come before the others in the archive reserve. Default c411, whose Zen reward every seeded torrent."},
+  "PARTAGE_PRIORITAIRES": {"label": "Trackers kept first in the archive", "aide": "Tracker name (or a part of its address): c411, blutopia… Their copies come before the others in the archive reserve. Default c411, whose Zen reward every seeded torrent."},
   "C411_ZEN": {"label": "C411: permanent seeding for Zen", "choix": {"auto": "Automatic: if C411 is filled in (recommended)", "true": "Always", "false": "Never: common rules"}, "aide": "C411 rewards sharing with Zen (download credit). On: C411 torrents still in the library stay shared permanently, with no extra space."},
   "PARTAGE_BONUS": {"label": "Permanent seeding on bonus-point trackers", "choix": {"auto": "Automatic: if one of them is filled in (recommended)", "true": "Always", "false": "Never: common rules"}, "aide": "Like C411, many private trackers reward sharing time. Their torrents still in the library stay shared permanently, with no extra space. Each tracker's details: box at the top of the section."},
   "TRACKERS_PERSO": {"label": "Settings per tracker", "aide": "Changed in the « Your trackers' rules » table, in Expert mode."},
   "RATIO_GARDE": {"label": "Ratio protection", "choix": {"auto": "Automatic: if there is a private tracker (recommended)", "true": "Always", "false": "Never"}, "aide": "When a private tracker blocks you (ratio too low), the ship stops searching there, looks elsewhere and shares more there to recover. Searches resume a day later."},
   "RATIO_GARDE_ABANDON_H": {"label": "Blocked download handed back after", "aide": "A download blocked by the tracker that has received nothing yet is removed after this delay, to be looked for on another site. Started ones stay paused and resume once unblocked (one is kept per tracker, to know when it accepts again).", "unite": "hours"},
   "RATIO_GARDE_REPRISE_H": {"label": "Searches resume after unblocking", "aide": "Delay between the tracker unblocking and automatic searches resuming on that site: a small buffer reserve before downloading again.", "unite": "hours"},
-  "CROSS_SEED": {"label": "Cross-seeding (cross-seed)", "aide": "Finds on your private trackers the files you already downloaded, and seeds them there too: more upload, nothing downloaded again, no extra space (hard links).", "choix": {"auto": "Automatic: if there is a private tracker", "true": "Always", "false": "Never"}},
-  "FREELEECH": {"label": "Free torrents for the ratio (autobrr)", "aide": "Takes the private trackers' free (« freeleech ») torrents as soon as they come out: only uploading counts, enough to raise the ratio. Kept apart, removed after sharing.", "choix": {"auto": "Automatic: if there is a private tracker", "true": "Always", "false": "Never"}},
+  "CROSS_SEED": {"label": "Cross-seeding", "aide": "Finds on your private trackers the files you already downloaded, and seeds them there too: more upload, nothing downloaded again, no extra space.", "choix": {"auto": "Automatic: if there is a private tracker", "true": "Always", "false": "Never"}},
+  "FREELEECH": {"label": "Free torrents for the ratio", "aide": "Takes the private trackers' free (« freeleech ») torrents as soon as they come out: only uploading counts, enough to raise the ratio. Kept apart, removed after sharing.", "choix": {"auto": "Automatic: if there is a private tracker", "true": "Always", "false": "Never"}},
   "FREELEECH_GO": {"label": "Space for free torrents", "aide": "Beyond that, nothing new is added. Also paused when the disk nears the clean-up threshold.", "unite": "GB"},
   "FREELEECH_PAR_JOUR": {"label": "Free torrents per day, at most"},
   "FREELEECH_TAILLE_MAX": {"label": "Size of a free torrent, at most", "unite": "GB"},
@@ -513,22 +513,22 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "DEBIT_HEURES_CHARGEES_WEEKEND": {"label": "Busy hours at weekends"},
   "DEBIT_PART_CHARGEES": {"label": "Torrents' share at busy hours", "unite": "%"},
   "DEBIT_PART_NORMALES": {"label": "Torrents' share the rest of the time", "unite": "%"},
-  "ADRESSAGE_IP": {"label": "Server address", "aide": "Fixed recommended: the home finds the server by its address (directory, TV apps). If it changed, nothing would find it any more. Other option: reserve the address in the box (captain's manual, 3.5).", "choix": {"dhcp": "Given by the router (DHCP): it may change after a power cut", "fixe": "Fixed: always the same (recommended, the ship is the DNS directory)"}},
+  "ADRESSAGE_IP": {"label": "Server address", "aide": "Fixed: TVs and phones always find the server again. Other option: reserve its address in the router (captain's manual, 3.5).", "choix": {"dhcp": "Given by the router (DHCP): it may change after a power cut", "fixe": "Fixed: always the same (recommended)"}},
   "IP_FIXE": {"label": "Server's fixed address", "aide": "Empty: the recommended address, shown above. An address already taken by another device is refused."},
   "IP_PASSERELLE": {"label": "Gateway (the router)", "aide": "Empty: today's, the router."},
   "IP_DNS": {"label": "The server's own directories (DNS)", "aide": "Empty: those the router gives today. Separated by spaces, 3 at most. The server does not use its own Pi-hole: it must be able to start without it."},
   "AVERT_IP_VU": {"label": "Warning about the address given by the router: read", "aide": "Ticked (« Got it » button of the warning): it is no longer shown. Unticked: it comes back."},
   "TAILSCALE_ENABLED": {"label": "Remote access (Tailscale)", "aide": "Open the server's pages away from home, from the devices on your Tailscale account, without opening any port on the router."},
-  "TAILSCALE_PASSERELLE_NAS": {"label": "Lend the NAS to another ship (addresses)", "aide": "IP addresses of the home NAS (e.g. 192.168.1.20), separated by spaces. An ArrMageddOn on a rented server, or the ArrMada of another home, then stores its movies there through Tailscale: the NAS's disk rather than online storage. Only the sharing ports go through (SMB, NFS, SFTP). Route to approve once in the Tailscale console (doc 3.7). Empty = nothing lent."},
-  "TAILSCALE_AUTHKEY": {"label": "Tailscale key", "aide": "Permanent key recommended (tskey-client-…, see doc 3.7). Never shown again."},
+  "TAILSCALE_PASSERELLE_NAS": {"label": "Lend the NAS to another ship (addresses)", "aide": "Addresses of the home NAS (e.g. 192.168.1.20). An ArrMageddOn on a rented server, or the ArrMada of another home, then stores its movies there through Tailscale: the NAS's disk rather than online storage. Only the sharing ports go through (SMB, NFS, SFTP). Route to approve once in the Tailscale console (captain's manual, 3.7). Empty = nothing lent."},
+  "TAILSCALE_AUTHKEY": {"label": "Tailscale key", "aide": "Permanent key recommended (it starts with tskey-client-): captain's manual, 3.7. Never shown again."},
   "TELECHARGEMENTS": {"label": "Downloads of copyrighted works (torrents, VPN required)", "aide": "Requested movies, shows, music and books arrive by torrent, always through a paid VPN. Unticked: only your own files, the NAS and free works (download apps removed, their data kept). ⚖️ Downloading a protected work without its rights holders' consent is illegal: you alone are responsible for what you request."},
-  "LIGHT_MODE": {"label": "Ship version: full or light", "aide": "➕ Full: one password for everything (Authentik), The Deck, YouTube without ads (Invidious), monitoring (Uptime Kuma). ➕ Light: ~940 MB less memory, and Byparr instead of FlareSolverr (~400 MB more); ➖ each app keeps its own password, no Deck or Invidious.", "choix": {"auto": "Automatic: light under 5.5 GB of memory, full otherwise (recommended)", "false": "Full (8 GB recommended)", "true": "Light (old PC, 4 GB)"}},
+  "LIGHT_MODE": {"label": "Ship version: full or light", "aide": "Full: one password for everything, The Deck, YouTube without ads and app monitoring. Light: for an old PC (~1.3 GB less memory), but one password per app, no Deck and no ad-free YouTube.", "choix": {"auto": "Automatic: light under 5.5 GB of memory, full otherwise (recommended)", "false": "Full (8 GB recommended)", "true": "Light (old PC, 4 GB)"}},
   "CATALOGUE_LIBRE": {"label": "Copyright-free works, every night", "aide": "Public-domain movies (WikiFlix catalogue), Creative Commons music and classics of French literature, added little by little, the best known first. 100 % legal, no account, no VPN."},
   "CATALOGUE_LIBRE_GO": {"label": "Space for free works", "aide": "The catalogue stops at this size, and always before the disk fills up (never to the point of triggering the clean-up).", "unite": "GB"},
   "CATALOGUE_FILMS": {"label": "🎬 Free movies", "aide": "Public-domain movies (WikiFlix). Unticked: those already there are removed, none is added any more."},
   "CATALOGUE_MUSIQUE": {"label": "🎵 Free music", "aide": "Creative Commons albums, in Navidrome (Libre folder). Unticked: removed, nothing is added any more."},
   "CATALOGUE_LIVRES": {"label": "📖 Free books", "aide": "Public-domain classics (Project Gutenberg), in Calibre-Web. Unticked: removed, nothing is added any more."},
-  "DEMO_MODE": {"label": "Small sample of free works right away (demo, ~1.7 GB)", "aide": "Laid down at installation, to tour the ship without waiting for the nightly free works (section above). Turning it off removes them (and only them). ⚖️ Apart from free works, ArrMada provides no works: you alone choose what comes on board, and downloading a protected work without the rights holders' consent is illegal, even with a VPN."},
+  "DEMO_MODE": {"label": "Small sample of free works right away (demo, ~1.7 GB)", "aide": "A few public-domain works laid down at installation, to discover the ship right away. Turning it off removes them (and only them). ⚖️ Apart from free works, ArrMada provides no works: you alone choose what comes on board, and downloading a protected work without the rights holders' consent is illegal, even with a VPN."},
   "E2E_TESTS": {"label": "Full tests at every installation (~5 min)", "aide": "Checks the VPN, a torrent, Jellyfin, Navidrome, Calibre-Web and Invidious with real free works, deleted afterwards. On demand: « Full tests » button of the Ship's health card."}
  }
 }
@@ -2960,6 +2960,8 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .opt .lab{font-weight:600;display:block;margin-bottom:6px}
 .opt .aide{color:var(--mut);font-size:13px;margin-top:5px}
 .opt .aide.pour{margin-top:4px}
+.membre{display:flex;gap:8px;align-items:center;margin:0 0 8px}.membre .m-nom{flex:1;min-width:0}.membre select{flex:none;width:auto}
+.m-x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 6px;line-height:1}.m-x:hover{color:#c0392b}.m-plus{margin-top:2px}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
 .duel-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .duel-c.a{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));background:var(--okbg)}
@@ -3120,6 +3122,8 @@ const UI_EN = {
   "⭐ conseillé": "⭐ recommended",
   "L'intérêt :": "Why:", "L'impact :": "Trade-off:", "Désactivé :": "Switched off:",
   "Les comptes à préparer": "Accounts to prepare",
+  "Prénom": "First name", "Âge": "Age", "Retirer": "Remove", "＋ Ajouter quelqu'un": "＋ Add someone",
+  "🧑 Adulte": "🧑 Adult", "🧑‍🎓 Ado": "🧑‍🎓 Teen", "🧒 Enfant": "🧒 Child",
   "Qui voit les sous-titres": "Who sees subtitles", "Aucun compte pour l'instant : en ajouter un ci-dessus.": "No account yet: add one above.", "Cochez au moins un compte : celui de la personne sourde ou malentendante.": "Tick at least one account: the deaf or hard-of-hearing person's.",
   "Films à succès ajoutés tout seuls": "Hit movies added on their own",
   "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Picked among the movies currently showing, from viewers' ratings and number of reviews on TMDb (The Movie Database, themoviedb.org), once out on video.",
@@ -3208,7 +3212,7 @@ const COMPTES = {
     impact: "tout le monde partage la même « reprise de lecture », les mêmes favoris et le même historique ; et ce profil voit tout le catalogue (pas de contrôle parental).",
     sans: "seuls les comptes personnels et le capitaine peuvent regarder des films."},
   "@PERSO": {icone: "🙋", nom: "Un compte pour chaque personne",
-    interet: "chacun retrouve SA reprise de lecture et SES favoris dans Jellyfin, SA musique et SES playlists dans Navidrome. Un contrôle parental adapté pour les ados et les enfants.",
+    interet: "chacun retrouve sa reprise de lecture et ses favoris dans Jellyfin, sa musique et ses playlists dans Navidrome. Un contrôle parental adapté pour les ados et les enfants.",
     impact: "dans Jellyfin, les comptes sont préparés mais éteints : les parents allument chacun quand ils veulent, en lui donnant un mot de passe et son contrôle parental (manuel du capitaine, 4.8). Dans Navidrome, ils marchent tout de suite (identifiant et mot de passe : le nom en minuscules).",
     sans: "la musique (Navidrome) n'a que le compte du capitaine."}
 };
@@ -3218,7 +3222,7 @@ const COMPTES_EN = {
     impact: "everyone shares the same « continue watching », the same favourites and the same history; and this profile sees the whole catalogue (no parental control).",
     sans: "only the personal accounts and the captain can watch movies."},
   "@PERSO": {nom: "One account per person",
-    interet: "everyone finds THEIR own « continue watching » and favourites in Jellyfin, THEIR music and playlists in Navidrome. Parental control suited to teens and children.",
+    interet: "everyone finds their own « continue watching » and favourites in Jellyfin, their music and playlists in Navidrome. Parental control suited to teens and children.",
     impact: "in Jellyfin, the accounts are prepared but switched off: parents switch each one on when they want, giving it a password and its parental control (captain's manual, 4.8). In Navidrome they work right away (user name and password: the name in lower case).",
     sans: "music (Navidrome) only has the captain's account."}
 };
@@ -3228,20 +3232,20 @@ const AIDE_VPN = {
   SOURDS_MALENTENDANTS: "Pour un membre de la famille sourd ou malentendant : un sous-titre français est cherché tout seul pour chaque film et épisode, de préférence « SDH » (les dialogues, mais aussi les bruits, la musique et qui parle), et il s'affiche d'office dans Jellyfin, même en VF. Ajoute une appli de plus (Bazarr, ~200 Mo de mémoire).",
   SOURDS_PROFILS_JELLYFIN: "Les comptes qui voient toujours les sous-titres. Les autres ne les ont pas d'office (bouton CC). Se change ensuite compte par compte : page Réglages, 👥 Gérer l'équipage.",
   OPENSUBTITLES_USER: "Facultatif : un compte gratuit sur opensubtitles.com (pas .org) donne beaucoup plus de sous-titres SDH français (20 par jour). Sans compte, d'autres sources gratuites sont utilisées.",
-  FAMILLE_MEMBRES: "« Nom:type » séparés par des espaces ; type = adulte, ado ou enfant (pour conseiller le bon contrôle parental). Les noms se changent ensuite dans les applis.",
+  FAMILLE_MEMBRES: "Un prénom par personne (il sert d'identifiant : sans accent ni espace) et son âge, pour conseiller le bon contrôle parental. Tout se change ensuite dans la fenêtre 👥 Équipage.",
   ALERTES_NTFY: "Un nom secret, tiré au sort pour vous : les alertes du serveur (panne, disque presque plein…) arrivent sur les téléphones abonnés à ce nom, avec l'appli gratuite ntfy. Vide = pas d'alerte.",
   VPN_PROVIDER: "Le compte se prend sur le site du fournisseur : il suffit d'avoir l'identifiant et le mot de passe pour l'étape suivante.",
-  VPN_USER: "L'identifiant « OpenVPN » du fournisseur, pas forcément l'e-mail du compte : PIA = p1234567 ; Proton = identifiant « OpenVPN / IKEv2 » sur account.proton.me ; NordVPN, Surfshark = « service credentials » de l'espace client.",
+  VPN_USER: "Souvent autre chose que l'e-mail du compte. PIA : p1234567 ; Proton : identifiant « OpenVPN / IKEv2 » sur account.proton.me ; NordVPN, Surfshark : identifiants « service credentials » de l'espace client.",
   VPN_PASSWORD: "Le mot de passe qui va avec cet identifiant. Il reste sur le serveur, lisible par l'administrateur seul."
 };
 const AIDE_VPN_EN = {
   SOURDS_MALENTENDANTS: "For a deaf or hard-of-hearing family member: a subtitle in the crew's language (French or English, see the first step) is fetched on its own for every movie and episode, preferably « SDH » (the dialogue, but also sounds, music and who is speaking), and it shows by default in Jellyfin, even with French audio. Adds one more app (Bazarr, ~200 MB of memory).",
   SOURDS_PROFILS_JELLYFIN: "The accounts that always see subtitles. The others don't get them by default (CC button). Can be changed later account by account: settings page, 👥 Manage the crew.",
   OPENSUBTITLES_USER: "Optional: a free account on opensubtitles.com (not .org) gives many more SDH subtitles (20 a day). Without an account, other free sources are used.",
-  FAMILLE_MEMBRES: "« Name:type » separated by spaces; type = adulte (adult), ado (teen) or enfant (child), to suggest the right parental control. Names can be changed later in the apps.",
+  FAMILLE_MEMBRES: "One first name per person (it is the user name: no accents or spaces) and their age, to suggest the right parental control. Everything can be changed later in the 👥 Crew window.",
   ALERTES_NTFY: "A secret name, drawn at random for you: the server's alerts (failure, disk almost full…) reach the phones subscribed to this name, with the free ntfy app. Empty = no alerts.",
   VPN_PROVIDER: "The account is bought on the provider's website: you just need the user name and password for the next step.",
-  VPN_USER: "The provider's « OpenVPN » user name, not necessarily the account e-mail: PIA = p1234567; Proton = « OpenVPN / IKEv2 » user name on account.proton.me; NordVPN, Surfshark = « service credentials » in the customer area.",
+  VPN_USER: "Often something other than the account e-mail. PIA: p1234567; Proton: « OpenVPN / IKEv2 » user name on account.proton.me; NordVPN, Surfshark: « service credentials » in the customer area.",
   VPN_PASSWORD: "The password that goes with this user name. It stays on the server, readable by the administrator only."
 };
 const aideAssistant = k => (en() ? AIDE_VPN_EN : AIDE_VPN)[k];
@@ -3364,6 +3368,10 @@ function casesSousTitres() {
   return l.map(n => `<label class="accord"><input type="checkbox" data-st="${esc(n)}" ${choisis.includes(n) ? "checked" : ""}> ${esc(n)}</label>`).join("");
 }
 function champ(k) {
+  if (k === "FAMILLE_MEMBRES") {   // éditeur : un prénom + un âge par ligne (la valeur reste « Nom:type Nom:type »)
+    return `<div class="opt" id="o-${k}"><span class="lab">${t("Les comptes à préparer")}</span><div id="membres-ed"></div>` +
+      `<input type="hidden" id="f-${k}" value="${esc(vals[k] || "")}"><div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" id="e-${k}"></div></div>`;
+  }
   if (k === "SOURDS_PROFILS_JELLYFIN") {
     return `<div class="opt" id="o-${k}"><span class="lab">${t("Qui voit les sous-titres")} *</span><div id="st-cases">${casesSousTitres()}</div>` +
       `<div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" id="e-${k}"></div></div>`;
@@ -3424,6 +3432,30 @@ function champ(k) {
   const qr = k === "ALERTES_NTFY" ? `<div class="qr-ntfy" id="qr-${k}" hidden></div>` : "";
   const vide = o.si_vide ? `<div class="aide avert" id="v-${k}"${String(v).trim() ? " hidden" : ""}>${esc(o.si_vide)}</div>` : "";   // ex. pas d'e-mail du capitaine
   return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}${vide}${qr}<div class="err" id="e-${k}"></div></div>`;
+}
+
+// Comptes à préparer : lignes prénom + âge ; un prénom sans accent ni espace (il sert d'identifiant)
+const TYPES_MEMBRE = [["adulte", "🧑 Adulte"], ["ado", "🧑‍🎓 Ado"], ["enfant", "🧒 Enfant"]];
+function membresListe() { return (vals.FAMILLE_MEMBRES || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty] = x.split(":"); return {n, ty: ty || "adulte"}; }); }
+function membresEcrire(l) { vals.FAMILLE_MEMBRES = l.filter(m => m.n).map(m => `${m.n}:${m.ty}`).join(" "); const f = $("#f-FAMILLE_MEMBRES"); if (f) f.value = vals.FAMILLE_MEMBRES; rafraichir(); }
+function nomMembre(x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32); }
+function dessinerMembres() {
+  const ed = $("#membres-ed"); if (!ed) return;
+  const l = membresListe();
+  ed.innerHTML = l.map((m, i) => `<div class="membre"><input type="text" class="m-nom" data-i="${i}" value="${esc(m.n)}" aria-label="${esc(t("Prénom"))}" autocomplete="off" spellcheck="false">` +
+    `<select class="m-type" data-i="${i}" aria-label="${esc(t("Âge"))}">${TYPES_MEMBRE.map(([c, lib]) => `<option value="${c}" ${c === m.ty ? "selected" : ""}>${esc(t(lib))}</option>`).join("")}</select>` +
+    `<button type="button" class="m-x" data-i="${i}" title="${esc(t("Retirer"))}" aria-label="${esc(t("Retirer"))}">×</button></div>`).join("") +
+    (l.length < 12 ? `<button type="button" class="btn m-plus">${t("＋ Ajouter quelqu'un")}</button>` : "");
+  ed.querySelectorAll(".m-nom").forEach(i => i.addEventListener("input", () => {
+    const p = i.selectionStart, v = nomMembre(i.value); if (v !== i.value) { const q = Math.max(0, p - (i.value.length - v.length)); i.value = v; i.setSelectionRange(q, q); }
+    const l = membresListe(); l[+i.dataset.i].n = v || ""; vals.FAMILLE_MEMBRES = l.map(m => `${m.n}:${m.ty}`).join(" ");
+    const f = $("#f-FAMILLE_MEMBRES"); if (f) f.value = vals.FAMILLE_MEMBRES; rafraichir(); }));
+  ed.querySelectorAll(".m-nom").forEach(i => i.addEventListener("change", () => { membresEcrire(membresListe()); if (!i.value) dessinerMembres(); }));
+  ed.querySelectorAll(".m-type").forEach(s => s.addEventListener("change", () => { const l = membresListe(); l[+s.dataset.i].ty = s.value; membresEcrire(l); }));
+  ed.querySelectorAll(".m-x").forEach(b => b.onclick = () => { const l = membresListe(); l.splice(+b.dataset.i, 1); membresEcrire(l); dessinerMembres(); });
+  const plus = ed.querySelector(".m-plus");
+  if (plus) plus.onclick = () => { const l = membresListe(); let n = l.length + 1; while (l.some(m => m.n === `Profil${n}`)) n++;
+    l.push({n: `Profil${n}`, ty: "adulte"}); membresEcrire(l); dessinerMembres(); const ins = ed.querySelectorAll(".m-nom"); ins[ins.length - 1].select(); };
 }
 
 // Étape « Le cap » : le pavillon suit les choix. Œuvres libres seules = drapeau de la langue choisie (dessiné : les
@@ -3617,7 +3649,7 @@ function afficher() {
     c.querySelectorAll("#f-\\@FAMILLE, #f-\\@PERSO").forEach(i => i.addEventListener("change", () => {
       if (i.id === "f-@FAMILLE") vals.JELLYFIN_PROFILES = i.checked ? (vals.JELLYFIN_PROFILES || DEFAUT.JELLYFIN_PROFILES || "famille") : "";
       if (i.id === "f-@PERSO") vals.FAMILLE_MEMBRES = i.checked ? (DEFAUT.FAMILLE_MEMBRES || "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant") : "";
-      const f = $("#f-FAMILLE_MEMBRES"); if (f && i.id === "f-@PERSO") f.value = vals.FAMILLE_MEMBRES;
+      const f = $("#f-FAMILLE_MEMBRES"); if (f && i.id === "f-@PERSO") { f.value = vals.FAMILLE_MEMBRES; dessinerMembres(); }
       document.getElementById("e-@FAMILLE").textContent = "";
     }));
     const av = $("#f-accord-vpn"); if (av) av.addEventListener("change", ev => { vals["@ACCORD_VPN"] = ev.target.checked; $("#e-accord-vpn").textContent = ""; });
@@ -3629,7 +3661,7 @@ function afficher() {
         if (i.dataset.k === "TELECHARGEMENTS") musiqueVPN(i.checked); };
       i.addEventListener(i.type === "text" || i.type === "password" ? "input" : "change", maj);
     });
-    rafraichir();
+    dessinerMembres(); rafraichir();
   } else if (e.id === "recap") {
     const ligne = (l, v) => `<tr><td>${esc(l)}</td><td>${v}</td></tr>`;
     let h = `<tr class="grp"><td colspan="2">${t("🔑 Capitaine")}</td></tr>` + ligne(t("Mot de passe « admin »"), t("inventé par le navire, affiché à la fin sur l'écran du serveur"));
@@ -3647,7 +3679,11 @@ function afficher() {
         let aff = v === "" ? `<i>${t("vide")}</i>` : esc(v);
         if (o.type === "secret") aff = v ? "••••••••" : ((S.valeurs[k] || {}).deja ? t("inchangé") : `<i>${t("vide")}</i>`);
         if (o.type === "bool") aff = t(v === "true" ? "oui" : "non");
-        if (o.type === "choix") aff = esc(couper((o.choix.find(c => c[0] === v) || [v, v])[1])[0]);
+        if (o.type === "choix") {   // vide = le choix par défaut (automatique, conseillé, ou « non »)
+          const c = o.choix.find(c => c[0] === v) || (v === "" && (o.choix.find(c => c[0] === "auto") || o.choix.find(c => /conseillé|recommended|⭐/.test(c[1])) || o.choix.find(c => c[0] === "non")));
+          aff = esc(couper((c || [v, v])[1])[0].replace(/^⭐ /, "").replace(/ \((conseillé|recommended)\)$/, ""));
+        }
+        if (k === "FAMILLE_MEMBRES" && v) aff = esc(v.trim().split(/ +/).map(x => x.replace(/:(\w+)$/, " ($1)")).join(", "));
         h += ligne(o.label, aff);
       });
     });
@@ -5320,7 +5356,9 @@ details.grp>summary h2{border:0;padding:0;flex:none}
 details.grp>summary .res{flex:1;color:var(--mut);font-size:13.5px;min-width:0}
 details.grp>summary .nmod{font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;background:var(--acc);color:#fff}
 .grp[hidden],.opt[hidden]{display:none}
-@media (max-width:600px){details.grp>summary{flex-wrap:wrap}details.grp>summary .res{flex-basis:100%;order:3}}
+@media (max-width:600px){details.grp>summary{flex-wrap:wrap}details.grp>summary>*{order:4}details.grp>summary>:first-child,details.grp>summary>h2{order:1}
+  details.grp>summary::after{order:2;margin-left:auto}details.grp>summary .res{flex-basis:100%;order:3}
+  .partage-act th,.politique-act th{white-space:nowrap!important;max-width:none!important}}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 16px}
 .opt+.opt{border-top:1px solid var(--line)}
 .opt.modif{background:var(--accbg)}
@@ -5362,6 +5400,7 @@ body.vue-disques #groupes .grp:not([data-groupe="Quotas du disque"],[data-groupe
 .politique-act th{color:var(--mut);font-weight:normal}
 .politique-act tr.ici td{font-weight:bold}
 .politique-act .tw{overflow-x:auto}
+.cmp-pol{margin-top:6px}.cmp-pol>summary{cursor:pointer;color:var(--acc);font-size:13.5px;width:max-content}
 .pile{display:flex;height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 2px}
 .pile i{display:block;height:100%;transition:width .15s}
 .intens-act{padding:8px 16px;font-size:13.5px;border-bottom:1px solid var(--line)}
@@ -5373,6 +5412,7 @@ input.curseur{width:220px;max-width:100%;accent-color:var(--acc);margin:0;cursor
 input.curseur[hidden]{display:none}
 .quotas-act table{border-collapse:collapse;width:100%;margin:6px 0}
 .quotas-act td,.quotas-act th{padding:3px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:.92em}
+@media (max-width:600px){.quotas-act td,.quotas-act th{padding:3px 4px;white-space:nowrap}.quotas-act .barre{min-width:40px}.quotas-act td:nth-child(5),.quotas-act th:nth-child(5){white-space:normal}}
 .quotas-act .barre{height:7px;border-radius:4px;background:var(--line);min-width:80px;overflow:hidden}
 .quotas-act .barre i{display:block;height:100%;background:#3a9a5b}
 .quotas-act .barre i.att{background:#d39b1f}.quotas-act .barre i.ko{background:#c94a3c}
@@ -5393,7 +5433,7 @@ select,input[type=text],input[type=number],input[type=password]{font:inherit;col
 input[type=number]{width:110px}
 select{max-width:100%}
 .opt .ctl{min-width:0;max-width:360px}   /* en px : un long intitulé de menu n'écrase plus le libellé (un % ne bornerait rien) */
-.opt.large .ctl{grid-column:1/-1;max-width:none}
+.opt.large .ctl{grid-column:1/-1;max-width:none}.opt.large-select select{width:100%}
 .cartes-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .cartes-choix label{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s}
 .cartes-choix label:hover{border-color:hsl(220 60% 75%)}
@@ -5441,6 +5481,7 @@ input:invalid{border-color:var(--ko)}
 .vide{text-align:center;color:var(--mut);padding:30px}
 #disques[hidden]{display:none}
 .dsq{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 16px}
+.menage-act .dsq{align-items:start}
 /* Santé du navire : tableau de bord */
 .hero{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px;border-bottom:1px solid var(--line);border-left:6px solid var(--ok);background:var(--okbg)}
 .hero.attention{border-left-color:var(--warn);background:var(--warnbg)}.hero.panne{border-left-color:var(--ko);background:var(--kobg)}
@@ -5451,9 +5492,9 @@ input:invalid{border-color:var(--ko)}
 .ign span{margin-right:4px}
 .tuile{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);min-width:0}
 .tuile.attention{border-color:var(--warn)}.tuile.panne{border-color:var(--ko)}
-.t-tete{display:flex;align-items:center;gap:6px;font-size:13.5px}.t-tete b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-tete{display:flex;align-items:center;gap:6px;font-size:13.5px}.t-tete b{flex:1;min-width:0;line-height:1.25;overflow-wrap:anywhere}
 .t-ico{font-size:15px}.pt{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}.pt.attention{background:var(--warn)}.pt.panne{background:var(--ko)}
-.t-val{color:var(--mut);font-size:12.5px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-val{color:var(--mut);font-size:12.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tuile .jauge{margin-top:6px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.tuile .jauge i{display:block;height:100%;background:var(--acc)}.tuile .jauge i.plein{background:var(--ko)}
 .puce{font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin-left:6px;background:var(--line);color:var(--mut);vertical-align:2px}
 .puce.ok{background:var(--okbg);color:var(--ok)}.puce.warn{background:var(--warnbg);color:var(--warn)}
@@ -5470,6 +5511,7 @@ body.vue-sante #bar:not(.show){display:none}
 .nas-outils{padding:6px 16px 10px}.nas-barre{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .nas-part{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .nas-part b{word-break:break-all}.nas-note{margin-top:6px}.btn.petit{padding:5px 10px;margin-left:8px;font-size:14px}
+.opt .ctl:has(.nas-tester){display:flex;gap:8px;align-items:center;max-width:460px;width:100%}.opt .ctl:has(.nas-tester) input{flex:1;min-width:0;width:auto}.nas-tester{flex:none}
 .nas-test{grid-column:1/-1;margin:8px 0 2px;padding:8px 12px;border-radius:10px;background:var(--accbg);font-size:14px}
 .nas-test.ok{border-left:4px solid #2e9d5b}.nas-test.ko{border-left:4px solid #c8463c}
 .nas-test ul{margin:6px 0;padding-left:4px;list-style:none}.nas-test .conseil{margin-top:4px}
@@ -5548,7 +5590,7 @@ body.eq-ouvert{overflow:hidden}
 .eq-tete h2{margin:0;font-size:18px}.eq-x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--mut);padding:4px 8px}
 .eq-corps{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .eq-intro{margin:0;font-size:13.5px;color:var(--mut)}
-.eq-carte{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.eq-carte{display:grid;grid-template-columns:44px 1fr;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
 .eq-carte.eteint .eq-av,.eq-carte.eteint .eq-qui{opacity:.6}
 .eq-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px}
 .eq-qui b{font-size:15px}.eq-qui .det{font-size:12.5px;color:var(--mut)}
@@ -5556,7 +5598,7 @@ body.eq-ouvert{overflow:hidden}
 .eq-puces{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
 .eq-puce{font-size:11.5px;padding:2px 7px;border-radius:9px;border:1px solid var(--line)}
 .eq-puce.ok{background:var(--okbg);color:var(--ok)}.eq-puce.off{background:var(--bg);color:var(--mut)}.eq-puce.non{color:var(--mut)}
-.eq-act{display:flex;flex-direction:column;gap:6px;align-items:stretch}.eq-act .btn{white-space:nowrap}
+.eq-act{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}.eq-act .btn{white-space:nowrap;padding:5px 12px;font-size:14px}
 .btn.danger{color:var(--ko)}
 .eq-pied{display:flex;justify-content:center;padding-top:4px}
 .eq-err{background:var(--kobg);border:1px solid var(--line);color:var(--ko);border-radius:10px;padding:8px 10px;font-size:13.5px}
@@ -5582,7 +5624,7 @@ body.eq-ouvert{overflow:hidden}
 .eq-carton{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px dashed var(--line);border-radius:12px;padding:10px 14px}
 .eq-carton pre{margin:0;font-size:15px;white-space:pre-wrap;word-break:break-all}
 .eq-travail{text-align:center;padding:30px 0;color:var(--mut)}
-@media (max-width:600px){.eq-carte{grid-template-columns:40px 1fr}.eq-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.eq-choix{grid-template-columns:1fr}.eq-fond{padding:0}.eq-boite{border-radius:0;min-height:100%}}
+@media (max-width:600px){.eq-carte{grid-template-columns:40px 1fr}.eq-act{grid-column:1/-1}.eq-choix{grid-template-columns:1fr}.eq-fond{padding:0}.eq-boite{border-radius:0;min-height:100%}}
 /* ── Habillage : une couleur par rubrique (--h), onglets colorés, tuiles teintées, anneau du disque, tableau de bord du ratio ── */
 header h1{font-size:24px;letter-spacing:-.2px}
 body.vue-reglages{--vh:220}body.vue-sante{--vh:150}body.vue-disques{--vh:268}body.vue-ratio{--vh:25}
@@ -5692,7 +5734,7 @@ const LANGUE = (() => {
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
   return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
-const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "détails réglés tout seuls, rappelés en gris. Mode Expert pour les changer.": "details set on their own, recalled in grey. Expert mode to change them.", "Réglé tout seul :": "Set on its own:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Réglés tout seuls en mode Automatique. Mode Expert pour les changer.": "Set on their own in Automatic mode. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Changer ce qu'on veut, puis « Appliquer » : le navire se met à jour tout seul en quelques minutes. Dans le doute, ne rien toucher : tout marche déjà.": "Change what you want, then « Apply »: the ship updates itself in a few minutes. When in doubt, touch nothing: everything already works.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "non défini": "not set", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre, puis le navire se met à jour (quelques minutes).": "« Apply » saves, then the ship updates itself (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "⚠️ Erreur d'affichage de la page": "⚠️ Page display error", " — recharger la page ; si elle revient, la signaler (ArrMada, GitHub).": " — reload the page; if it comes back, report it (ArrMada, GitHub).", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "🔌 Demande d'extinction envoyée…": "🔌 Shutdown request sent…", "🔌 Serveur": "🔌 Server", "🔌 Éteindre": "🔌 Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🔁 Trackers et ratio": "🔁 Trackers and ratio", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
+const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "détails réglés tout seuls, rappelés en gris. Mode Expert pour les changer.": "details set on their own, recalled in grey. Expert mode to change them.", "Réglé tout seul :": "Set on its own:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Réglés tout seuls en mode Automatique. Mode Expert pour les changer.": "Set on their own in Automatic mode. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Changer ce qu'on veut, puis « Appliquer » : le navire se met à jour tout seul en quelques minutes. Dans le doute, ne rien toucher : tout marche déjà.": "Change what you want, then « Apply »: the ship updates itself in a few minutes. When in doubt, touch nothing: everything already works.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "vide": "empty", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre, puis le navire se met à jour (quelques minutes).": "« Apply » saves, then the ship updates itself (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "⚠️ Erreur d'affichage de la page": "⚠️ Page display error", " — recharger la page ; si elle revient, la signaler (ArrMada, GitHub).": " — reload the page; if it comes back, report it (ArrMada, GitHub).", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "🔌 Demande d'extinction envoyée…": "🔌 Shutdown request sent…", "🔌 Serveur": "🔌 Server", "🔌 Éteindre": "🔌 Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🔁 Trackers et ratio": "🔁 Trackers and ratio", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
 const t = s => (UI[LANGUE] && UI[LANGUE][s]) || s;
 const nb = (n, un, plusieurs) => `${n} ${t(n > 1 ? plusieurs : un)}`;
 let modifs = {}, retraits = new Set();
@@ -5787,7 +5829,7 @@ function valide(o, v) {
   return true;
 }
 
-const LISTES = {LIDARR_ARTISTS: "|", BINDERY_AUTEURS: "|"};   // réglages qui sont des listes de noms
+const LISTES = {LIDARR_ARTISTS: "|", BINDERY_AUTEURS: "|", VPN_REGIONS: ",", VPN_COUNTRIES: ",", PROWLARR_SITES_VOULUS: ",", PARTAGE_PRIORITAIRES: ",", TAILSCALE_PASSERELLE_NAS: " "};   // réglages qui sont des listes de noms
 // « Nom : précision » ou « Nom (précision) » -> [nom, précision]
 // Une aide repliée qui tient en deux lignes n'a pas besoin de « Lire la suite » (mesuré quand la rubrique est ouverte)
 function mesurerAides(racine) {
@@ -5814,7 +5856,7 @@ function controle(o, cur) {
     i.checked = v === "true";
     return el("label", {class: "sw"}, i, el("span"));
   }
-  if (o.type === "choix" && o.choix.length <= 6 && o.cle !== "THEME_CONNEXION") {
+  if (o.type === "choix" && o.choix.length <= 7 && o.cle !== "THEME_CONNEXION") {
     // Peu de choix : des cartes qu'on voit d'un coup d'œil (nom en gras, précision dessous), plutôt qu'un menu replié
     const court = o.choix.every(([, l]) => l.length <= 14 && !l.includes(" : "));
     const g = el("div", {class: court ? "seg-choix" : "cartes-choix", role: "radiogroup", "aria-label": o.label});
@@ -5845,7 +5887,7 @@ function controle(o, cur) {
   if (o.cle in LISTES) {   // liste de noms : des pastilles à retirer d'un clic, un champ pour en ajouter (pas de séparateur à taper)
     const sepL = LISTES[o.cle], boite = el("div", {class: "puces-liste"});
     const noms = () => String(o.cle in modifs ? modifs[o.cle] : cur.v).split(sepL).map(x => x.trim()).filter(Boolean);
-    const champ = el("input", {type: "text", class: "puce-ajout", placeholder: L("Ajouter un nom, puis Entrée", "Add a name, then Enter"), "aria-label": o.label, spellcheck: "false", autocomplete: "off"});
+    const champ = el("input", {type: "text", class: "puce-ajout", placeholder: o.cle === "TAILSCALE_PASSERELLE_NAS" ? L("Ajouter une adresse, puis Entrée", "Add an address, then Enter") : L("Ajouter un nom, puis Entrée", "Add a name, then Enter"), "aria-label": o.label, spellcheck: "false", autocomplete: "off"});
     const ajouter = () => { const x = champ.value.replace(/["$`\\|]/g, "").trim(); champ.value = "";
       if (x && !noms().some(n => n.toLowerCase() === x.toLowerCase())) change([...noms(), x].join(sepL)); dessiner(); };
     const dessiner = () => boite.replaceChildren(...noms().map((n, i) => el("span", {class: "pastille-nom"}, n,
@@ -5866,7 +5908,7 @@ function controle(o, cur) {
   }
   let i;
   if (o.type === "entier" || o.type === "decimal") i = el("input", {...attrs, type: "number", min: o.min, max: o.max, step: o.type === "decimal" ? "0.1" : "1"});
-  else if (o.type === "secret") i = el("input", {...attrs, type: "password", autocomplete: "new-password", placeholder: cur.defini ? t("•••••• (inchangé)") : t("non défini")});
+  else if (o.type === "secret") i = el("input", {...attrs, type: "password", autocomplete: "new-password", placeholder: cur.defini ? t("•••••• (inchangé)") : t("vide")});
   else i = el("input", {...attrs, type: "text"});
   i.value = o.type === "secret" ? (modifs[o.cle] || "") : v;
   i.addEventListener("change", e => change(e.target.value.trim()));
@@ -5918,9 +5960,14 @@ function aff(o) {
   if (o.type === "bool") return t(v === "true" ? "oui" : "non");
   if (o.type === "choix") { const c = (o.choix || []).find(c => c[0] === v); return c ? c[1].split(LANGUE === "fr" ? " : " : ": ")[0].split(" (")[0].replace(/^⭐ /, "") : (v || L("automatique", "automatic")); }
   if (o.type === "secret") return v ? "••••" : t("aucun");
-  if (v === "") return t("aucun");
+  if (v === "") return o.type === "texte" ? L("vide", "empty") : t("aucun");
+  if (o.type === "plage" && /^\d+-\d+$/.test(v)) { const [a, b] = v.split("-"); return L(`${a}\u00a0h à ${b}\u00a0h`, `${a}:00 to ${b}:00`); }
+  if (LISTES[o.cle]) return v.split(LISTES[o.cle]).map(x => x.trim()).filter(Boolean).join(", ");
+  if (o.cle === "FAMILLE_MEMBRES") return v.trim().split(/ +/).map(x => x.replace(/:(\w+)$/, " ($1)")).join(", ");
+  const z = v === "0" && /(?:^|[^\w,])0 = ([^.;:(,]+)/.exec(o.aide || "");   // « 0 = sans fin… » dit dans l'aide : on l'affiche en mots
+  if (z) return z[1].replace(/ (tant que|as long as) .*/, "").trim();
   const n = (o.type === "decimal" && LANGUE === "fr") ? v.replace(".", ",") : v;
-  return n + (o.unite ? (o.unite === "%" ? " %" : " " + o.unite) : "");
+  return n + (o.unite ? "\u00a0" + o.unite : "");   // espace insécable : « 25 % » jamais coupé
 }
 function parent(grp, o) {
   if (o.lie) return grp.options.find(p => p.cle === o.lie) || null;   // rattachement explicite (« lie » du schéma)
@@ -5962,6 +6009,7 @@ function rendre(tout = true) {
         }
         row.append(lab, el("div", {class: "ctl"}, controle(o, cur)));
         if (row.querySelector(".cartes-choix, .puces-liste")) row.classList.add("large");
+        else if (o.type === "choix" && o.choix.some(c => c[1].length > 34)) row.classList.add("large", "large-select");
         if (o.cle in NAS_CHEMINS) {   // dossier du NAS : suggestions de la recherche, bouton « Tester »
           row.querySelector("input")?.setAttribute("list", "nas-trouves");
           row.querySelector(".ctl").append(el("button", {class: "btn petit nas-tester", type: "button", onclick: () => nasTester(o.cle)}, L("🧪 Tester", "🧪 Test")));
@@ -6004,13 +6052,19 @@ function rendre(tout = true) {
       if (!parts.has(cle)) parts.set(cle, []);
       // « … au bout de » se lit d'une traite (« au bout de 90 jours ») ; sinon « Libellé : valeur »
       const sep = LANGUE === "fr" ? " : " : ": ", pre = o.label.split(sep)[0];
-      const lab = p && o.label.includes(sep) && p.label.toLowerCase().startsWith(pre.toLowerCase()) ? o.label.slice(pre.length + sep.length) : o.label;
-      parts.get(cle).push(lab.startsWith("…") || /(\bde|\bsous|d'au moins|\bof|\bbelow|\babove|\bafter|\bleast|\bthan)$/.test(lab) ? `${lab.replace(/^…\s*/, "")} ${aff(o)}` : `${lab}${sep}${aff(o)}`);
+      let lab = p && o.label.includes(sep) && p.label.toLowerCase().startsWith(pre.toLowerCase()) ? o.label.slice(pre.length + sep.length) : o.label;
+      lab = lab.replace(/\s*\([^()]*\)/g, "").trim() || lab;   // résumé : sans les parenthèses d'explication
+      parts.get(cle).push((lab.startsWith("…") && o.type !== "bool") || /(\bde|\bsous|d'au moins|\bof|\bbelow|\babove|\bafter|\bleast|\bthan)$/.test(lab) ? `${lab.replace(/^…\s*/, "")} ${aff(o)}` : `${lab.includes(sep) ? lab.replace(sep, " (") + ")" : lab.replace(/^…\s*/, "")}${sep}${aff(o)}`);
     }
     for (const a of box.querySelectorAll(".auto")) {
       const cle = a.closest(".opt").dataset.cle || "", l = parts.get(cle);
       a.hidden = !l; a.replaceChildren();
-      if (l) a.append(el("b", {}, t("Réglé tout seul :")), " " + l.join(" · "));
+      if (l) {   // « Petite connexion : descente… · Petite connexion : montée… » → « Petite connexion : descente…, montée… »
+        const sp = LANGUE === "fr" ? " : " : ": ", out = [];
+        for (const x of l) { const i = x.indexOf(sp), pre = i > 0 ? x.slice(0, i) : null, prec = out[out.length - 1];
+          if (pre && prec && prec.pre === pre) prec.txt += ", " + x.slice(i + sp.length); else out.push({pre, txt: x}); }
+        a.append(el("b", {}, t("Réglé tout seul :")), " " + out.map(x => x.txt).join(" · "));
+      }
     }
     box.querySelector(".opt.tete").hidden = !parts.has("");
     const nmasq = expert ? 0 : grp.options.filter(o => o.expert && !o.masque && visible(o.si) && box.querySelector(`.opt[data-cle="${o.cle}"]`)?.hidden).length;
@@ -6101,8 +6155,8 @@ function anneauDisque() {
   const libre = Math.max(0, cap - utilise);
   return el("div", {class: "anneau"},
     el("div", {class: "anneau-g", role: "img", style: `background:conic-gradient(${arcs.join(",")}, var(--line) ${acc.toFixed(2)}% 100%)`,
-      "aria-label": L(`Disque des médias occupé à ${q.usage} %`, `Media disk ${q.usage}% used`)},
-      el("div", {class: "anneau-c"}, el("b", {}, `${q.usage} %`), el("span", {}, L("occupé", "used")))),
+      "aria-label": L(`Disque des médias occupé à ${q.usage}\u00a0%`, `Media disk ${q.usage}% used`)},
+      el("div", {class: "anneau-c"}, el("b", {}, `${q.usage}\u00a0%`), el("span", {}, L("occupé", "used")))),
     el("ul", {class: "anneau-l"}, ...parts.map(([n, o, c]) => el("li", {}, el("i", {style: `background:${c}`}), el("span", {}, n), el("b", {}, go(o)))),
       el("li", {}, el("i", {class: "libre"}), el("span", {}, L("✨ Libre", "✨ Free")), el("b", {}, go(libre))),
       el("li", {class: "det"}, L(`sur ${go(cap)} · mesuré ${quand(q.date)}`, `of ${go(cap)} · measured ${quand(q.date)}`))));
@@ -6252,9 +6306,8 @@ function eqCarte(m) {
 function eqListe(c) {
   const d = eqData(), ms = d.membres || [];
   $("#eq-titre").textContent = L("👥 L'équipage", "👥 The crew");
-  c.append(el("p", {class: "eq-intro"}, L("Chacun son compte : un identifiant et un mot de passe pour se connecter, ses films et sa musique, son « Reprendre la lecture ». Le capitaine (compte admin) se gère à part : ",
-    "One account each: a user name and a password to log in, their own movies and music, their own « Continue watching ». The captain (admin account) is managed apart: "),
-    el("code", {}, "arrmada-password"), L(", ou « Mot de passe oublié ? » sur la page de connexion.", ", or « Forgot password? » on the login page.")));
+  c.append(el("p", {class: "eq-intro"}, L("Chacun son compte : un identifiant, un mot de passe, ses films, sa musique et sa reprise de lecture. Le mot de passe du capitaine se change par « Mot de passe oublié ? » sur la page de connexion.",
+    "One account each: a user name, a password, their own movies, music and « Continue watching ». The captain's password is changed with « Forgot password? » on the login page.")));
   if (d.erreur) c.append(el("div", {class: "eq-err"}, L("⚠️ Liste incomplète : ", "⚠️ Incomplete list: ") + d.erreur));
   if (!d.maj) c.append(el("div", {class: "det"}, L("⏳ Lecture des comptes…", "⏳ Reading the accounts…")));
   const op = d.operation || {};
@@ -6441,7 +6494,7 @@ function rendreSante(b, m) {
       kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + x.message
         + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
     for (const l of b.lignes.filter(l => l.niveau !== "ok")) {
-      kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {}, `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}`, l.code ? el("code", {class: "code-err"}, l.code) : null),
+      kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {title: l.code || ""}, `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}`),
         el("div", {class: "det"}, l.message), l.remede ? el("div", {class: "det"}, "→ " + l.remede) : null),
         el("div", {class: "boutons"}, rubriqueDe(l) ? el("button", {class: "btn", title: L("Ouvrir la rubrique des réglages concernée", "Open the related settings section"),
           onclick: () => allerRubrique(rubriqueDe(l))}, L("⚙️ Régler", "⚙️ Settings")) : null,
@@ -6778,46 +6831,46 @@ function rendrePolitique() {
   const r = x => String(x).replace(".", LANGUE === "en" ? "." : ",");
   const main = k => k in modifs || pageSet(k);
   const qv = valeur("QUALITY_ALLOW_1080P"), qual = !qv || qv === "auto" ? polQualite(P.qualite) : polQualite(qv) + L(" (réglée à la main)", " (set by hand)");
-  const votes = main("BLOCKBUSTERS_MIN_VOTES") ? valeur("BLOCKBUSTERS_MIN_VOTES") : P.bb_votes, note = main("BLOCKBUSTERS_MIN_RATING") ? valeur("BLOCKBUSTERS_MIN_RATING") : P.bb_note;
+  const note = main("BLOCKBUSTERS_MIN_RATING") ? valeur("BLOCKBUSTERS_MIN_RATING") : P.bb_note;
   const bb = valeur("BLOCKBUSTERS_ENABLED") === "false" ? L("films à succès : désactivés", "popular movies: off")
-    : L(`films à succès : ${votes} votes et ${r(note)}/10 au moins`, `popular movies: ${votes} votes and ${r(note)}/10 at least`);
+    : L(`films à succès notés ${r(note)}/10 et plus`, `popular movies rated ${r(note)}/10 and up`);
   const ci = valeur("CLEANUP_INTENSITE") || "auto", inten = ci === "auto" ? P.intensite : ci;
   const INOMS = {doux: L("douce", "gentle"), normal: L("normale", "normal"), ferme: L("ferme", "firm")};
-  // Tranches de taille de chaque politique : mêmes seuils que le script (440 / 1750 / 3500 / 7000 Go, partie 0)
-  const SEUILS = {econome: 440, normal: 1750, genereux: 3500, archive: 7000}, ORD = ["mini", "econome", "normal", "genereux", "archive"];
-  const tGo = g => g >= 1000 ? r(g / 1000) + L(" To", " TB") : g + L(" Go", " GB");
-  const tranche = k => { const a = SEUILS[k], b = SEUILS[ORD[ORD.indexOf(k) + 1]];
-    return !a ? "< " + tGo(b) : !b ? "≥ " + tGo(a) : `${tGo(a)} – ${tGo(b)}`; };
+  // Tranches en tailles du commerce, comme les cartes du choix (le script compte en Go formatés : 440 / 1750 / 3500 / 7000)
+  const tranche = k => TRANCHES()[k] || k;
   const kids = [el("div", {class: "det"}, el("b", {}, p.disques_go ? L(`💽 Disques des médias : ${go(p.disques_go * 1e9)}`, `💽 Media disks: ${go(p.disques_go * 1e9)}`)
         : L("💽 Taille des disques non mesurée", "💽 Media disk size not measured")),
       ` → ${L("politique conseillée : ", "recommended policy: ")}${NOMS[p.conseille] || p.conseille}`
-      + (p.disques_go ? L(` (tranche ${tranche(p.conseille)}, tableau ci-dessous)`, ` (${tranche(p.conseille)} range, table below)`)
+      + (p.disques_go ? L(` (disques de ${tranche(p.conseille)})`, ` (disks of ${tranche(p.conseille)})`)
         : L(" par prudence", " to be safe"))),
     el("div", {class: "det"}, el("b", {}, (NOMS[pal] || pal) + L(" : ", ": ")), `${qual} · ${bb} · `
-      + L(`ménage au-delà de ${P.seuil} % (jusqu'à ${P.cible} %), intensité ${INOMS[inten] || inten}`, `clean-up above ${P.seuil}% (down to ${P.cible}%), ${INOMS[inten] || inten} intensity`)
+      + L(`ménage quand le disque passe ${P.seuil}\u00a0% (${INOMS[inten] || inten})`, `clean-up when the disk passes ${P.seuil}% (${INOMS[inten] || inten})`)
       + (prof !== p.profil ? L(" (après enregistrement)", " (once saved)") : "") + ".")];
   if (valeur("QUOTAS_ACTIFS") !== "false" && enPct()) {
     const COUL = {QUOTA_FILMS: "var(--s1)", QUOTA_SERIES: "var(--s2)", QUOTA_MUSIQUE: "var(--s3)", QUOTA_LIVRES: "var(--s4)"};
     const ICO = {QUOTA_FILMS: "🎬", QUOTA_SERIES: "📺", QUOTA_MUSIQUE: "🎵", QUOTA_LIVRES: "📖"};
     const tot = QUOTAS.reduce((x, k) => x + qActuel(k), 0), conseil = QUOTAS.every(k => qActuel(k) === qDefaut(k) && !pageSet(k));
-    kids.push(el("div", {class: "pile", role: "img", "aria-label": L(`Répartition du disque : ${tot} % en quotas`, `Disk split: ${tot}% in quotas`)},
-      ...QUOTAS.map(k => el("i", {style: `width:${qActuel(k)}%;background:${COUL[k]}`, title: `${ICO[k]} ${qActuel(k)} %`}))));
-    kids.push(el("div", {class: "det legende"}, QUOTAS.map(k => `${ICO[k]} ${qActuel(k)}${L(" %", "%")}`).join(" · ")
-      + L(` · total ${tot} % ; le reste : marge des téléchargements et du ménage`, ` · total ${tot}%; the rest: room for downloads and clean-up`),
+    kids.push(el("div", {class: "pile", role: "img", "aria-label": L(`Répartition du disque : ${tot}\u00a0% en quotas`, `Disk split: ${tot}% in quotas`)},
+      ...QUOTAS.map(k => el("i", {style: `width:${qActuel(k)}%;background:${COUL[k]}`, title: `${ICO[k]} ${qActuel(k)}\u00a0%`}))));
+    kids.push(el("div", {class: "det legende"}, QUOTAS.map(k => `${ICO[k]} ${qActuel(k)}${L("\u00a0%", "%")}`).join(" · ")
+      + L(` · total ${tot}\u00a0% ; le reste : marge des téléchargements et du ménage`, ` · total ${tot}%; the rest: room for downloads and clean-up`),
       conseil ? null : el("button", {class: "raz", type: "button", onclick: () => {
         for (const k of QUOTAS) { delete modifs[k]; if (pageSet(k)) retraits.add(k); }
         quotaBase = null; rendre(true); }}, L("↺ Valeurs conseillées", "↺ Recommended values"))));
   }
-  const pc = L(" %", "%");
+  const pc = L("\u00a0%", "%");
   const ligne = (k, x) => el("tr", {class: k === pal ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, tranche(k)), el("td", {}, polQualite(x.qualite)),
     el("td", {}, `${x.bb_votes} · ${r(x.bb_note)}/10${x.bb_imdb ? " + IMDb" : ""}`), el("td", {}, `${x.seuil}${pc} · ${INOMS[x.intensite]}`),
     el("td", {}, `${x.quotas.films} / ${x.quotas.series} / ${x.quotas.musique} / ${x.quotas.livres}${pc}`));
-  kids.push(el("div", {class: "tw"}, el("table", {},
+  kids.push(comparer("cmp-stockage", el("table", {},
     el("tr", {}, ...[L("Politique", "Policy"), L("Disques", "Disks"), L("Qualité", "Quality"), L("Films à succès", "Popular movies"), L("Ménage", "Clean-up"),
       L("Quotas 🎬/📺/🎵/📖", "Quotas 🎬/📺/🎵/📖")].map(x => el("th", {}, x))),
     ...["mini", "econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
   box.replaceChildren(...kids);
 }
+const TRANCHES = () => ({mini: L("moins de 450 Go", "under 450 GB"), econome: L("450 Go à 2 To", "450 GB to 2 TB"), normal: L("2 à 4 To", "2 to 4 TB"),
+  genereux: L("4 à 8 To", "4 to 8 TB"), archive: L("8 To et plus", "8 TB and more")});
+const comparer = (cle, table) => el("details", {class: "cmp-pol", repli: cle}, el("summary", {}, L("📋 Comparer les politiques", "📋 Compare the policies")), el("div", {class: "tw"}, table));
 function rendreIntensite() {
   const grp = document.querySelector('details.grp[data-groupe="Ménage du disque"]'), p = data && data.politique;
   if (!grp || !p || !p.intensites) return;
@@ -6845,12 +6898,12 @@ function rendreQuotas() {
     const x = types[k], r = x.quota > 0 && x.octets != null ? x.octets / x.quota : 0;
     const cls = r > 1 ? "ko" : r >= .9 ? "att" : "";
     const etat = x.octets == null ? L("inconnu", "unknown") : r > 1 ? L("au-delà de son quota", "over its quota") : r >= .9 ? L("proche de son quota", "near its quota") : L("dans son quota", "within its quota");
-    return el("tr", {}, el("td", {}, noms[k]), el("td", {}, x.octets == null ? "?" : go(x.octets)), el("td", {}, `${go(x.quota)} (${x.part} ${q.unite === "Go" ? L("Go", "GB") : "%"})`),
+    return el("tr", {}, el("td", {}, noms[k]), el("td", {}, x.octets == null ? "?" : go(x.octets)), el("td", {}, `${go(x.quota)} (${x.part}${q.unite === "Go" ? "\u00a0" + L("Go", "GB") : L("\u00a0%", "%")})`),
       el("td", {}, el("div", {class: "barre"}, el("i", {class: cls, style: `width:${Math.min(100, Math.round(r * 100))}%`}))),
       el("td", {}, etat + (x.econome ? L(" · qualité légère", " · lighter quality") : "")));
   });
   box.replaceChildren(el("div", {class: "det"}, el("b", {}, L("Place de chaque sorte", "Space of each kind")), " · "
-      + L(`disque à ${q.usage} % (ménage au-delà de ${q.seuil} %), mesuré ${quand(q.date)}`, `disk at ${q.usage}% (clean-up above ${q.seuil}%), measured ${quand(q.date)}`)),
+      + L(`disque à ${q.usage}\u00a0% (ménage au-delà de ${q.seuil}\u00a0%), mesuré ${quand(q.date)}`, `disk at ${q.usage}% (clean-up above ${q.seuil}%), measured ${quand(q.date)}`)),
     el("table", {}, el("tr", {}, ...[L("Type de média", "Media type"), L("Occupé", "Used"), L("Quota", "Quota"), "", L("État", "State")].map(h => el("th", {}, h))), ...lignes));
 }
 // ── Rubrique Réseau : adresse actuelle, adresse conseillée ; avertissement tant que la box prête l'adresse (DHCP),
@@ -6870,7 +6923,8 @@ function rendreReseau() {
   const mode = {dhcp: L("prêtée par la box (DHCP)", "lent by the router (DHCP)"), arrmada: L("fixe, posée par ArrMada", "fixed, set by ArrMada"),
     fixe: L("fixe, réglée à la main", "fixed, set by hand")}[r.mode] || r.mode;
   const kids = [el("div", {class: "det"}, el("b", {}, L(`Adresse du serveur : ${actuelle}`, `Server address: ${actuelle}`)),
-    ` · ${mode} · ${L("box", "router")} ${r.passerelle || "?"} · ${L("carte", "card")} ${r.interface || "?"}`)];
+    ` · ${mode}`)];
+  kids[0].title = `${L("box", "router")} ${r.passerelle || "?"} · ${L("carte réseau", "network card")} ${r.interface || "?"}`;
   if (fixeArr && r.ip && r.ip !== r.arrmada.ip)
     kids.push(el("div", {class: "det"}, L(`L'ancienne adresse ${r.ip} répond encore, jusqu'au prochain redémarrage.`, `The old address ${r.ip} still answers, until the next restart.`)));
   if (r.mode === "dhcp" && val("AVERT_IP_VU") !== "true" && val("ADRESSAGE_IP") !== "fixe") {
@@ -6889,8 +6943,8 @@ function rendreReseau() {
     }}, L("J'ai compris, ne plus afficher", "Got it, don't show again"));
     kids.push(el("div", {class: "avert"},
       el("b", {}, L("⚠️ La box prête son adresse au serveur : elle peut changer.", "⚠️ The router lends the server its address: it may change.")), " ",
-      L(`Après une coupure de courant ou un changement de box, le serveur peut recevoir une autre adresse que ${r.ip}. Or il sert d'annuaire (DNS) à la maison : les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouveraient plus. Conseillé : une adresse fixe${conseil ? ` (proposée : ${conseil}, même réseau que la box, en haut de la plage, libre au dernier passage du script ; modifiable)` : ""}, ou réserver ${r.ip} dans la box (manuel du capitaine, 3.5).`,
-        `After a power cut or a new router, the server may get another address than ${r.ip}. But it is the home's directory (DNS): the services' addresses, the directory set in the router and the TV apps would no longer find it. Recommended: a fixed address${conseil ? ` (suggested: ${conseil}, same network as the router, at the top of the range, free at the last script run; can be changed)` : ""}, or reserve ${r.ip} in the router (captain's manual, 3.5).`),
+      L(`Après une coupure de courant, le serveur peut en recevoir une autre, et la maison ne le trouverait plus (applis des télés, adresses des services). Conseillé : une adresse fixe${conseil ? `, ${conseil}` : ""}, ou réserver ${r.ip} dans la box (manuel du capitaine, 3.5).`,
+        `After a power cut, the server may get another one, and the home would no longer find it (TV apps, service addresses). Recommended: a fixed address${conseil ? `, ${conseil}` : ""}, or reserve ${r.ip} in the router (captain's manual, 3.5).`),
       el("div", {class: "gestes-ip"}, ...(conseil ? [passer] : []), vu)));
     if (!reseauOuvert) { reseauOuvert = true; grp.open = true; ouverts.add("Réseau"); }   // ouverte une fois d'office
   }
@@ -6917,8 +6971,8 @@ function rendreInscriptions() {
     kids.push(el("div", {class: "det"}, L("Souvent pour quelques jours seulement : s'inscrire vite, lire les règles du site (partage minimum, ratio), puis coller sa clé dans le champ du tracker ci-dessous.",
       "Often for a few days only: sign up quickly, read the site's rules (minimum seeding, ratio), then paste your key in the tracker's field below.")));
   } else kids.push(el("div", {}, el("b", {}, L("🔒 Aucune inscription ouverte en ce moment.", "🔒 No signups open right now."))));
-  kids.push(el("div", {class: "det"}, L(`${sites.length} trackers vérifiés ${quand(ins.maj)} : ${ouverts.length} ouvert(s), ${fermes} sur invitation`, `${sites.length} trackers checked ${quand(ins.maj)}: ${ouverts.length} open, ${fermes} invite-only`)
-    + (flous ? L(`, ${flous} illisible(s)`, `, ${flous} unreadable`) : "") + L(". Nouvelle vérification toutes les 6 heures ; une ouverture envoie une alerte.", ". Checked again every 6 hours; an opening sends an alert.")));
+  kids.push(el("div", {class: "det"}, L(`${sites.length} trackers vérifiés ${quand(ins.maj)} : ${ouverts.length} ${ouverts.length > 1 ? "ouverts" : "ouvert"}, ${fermes} sur invitation`, `${sites.length} trackers checked ${quand(ins.maj)}: ${ouverts.length} open, ${fermes} invite-only`)
+    + (flous ? L(`, ${flous} sans réponse claire`, `, ${flous} unclear`) : "") + L(". Nouvelle vérification toutes les 6 heures ; une ouverture envoie une alerte.", ". Checked again every 6 hours; an opening sends an alert.")));
   box.replaceChildren(...kids);
   for (const x of sites) {   // pastille à côté du nom de chaque tracker
     const row = grp.querySelector(`.opt[data-cle="${x.id === "C411" ? "C411_API_KEY" : "TRACKER_" + x.id}"]`), lab = row && row.querySelector(".lab");
@@ -6962,7 +7016,7 @@ function rendrePartage() {
   const duree = x => x.jours_max == 0 ? L("sans fin tant que le fichier est dans la bibliothèque", "endless while the file is in the library") : L(`${x.jours_max} jours au plus`, `${x.jours_max} days at most`);
   const arch = x => x.archive_go > 0 ? go(x.archive_go * 1e9) : L("aucune", "none");
   const kids = [el("div", {class: "det"}, el("b", {}, L(`💽 Disques des médias : ${go(p.disques_go * 1e9)}`, `💽 Media disks: ${go(p.disques_go * 1e9)}`)),
-    ` → ${L("palier conseillé : ", "recommended tier: ")}${NOMS[p.conseille] || p.conseille}`)];
+    ` → ${L("politique conseillée : ", "recommended policy: ")}${NOMS[p.conseille] || p.conseille}${L(` (disques de ${TRANCHES()[p.conseille]})`, ` (disks of ${TRANCHES()[p.conseille]})`)}`)];
   kids.push(el("div", {class: "det"}, el("b", {}, (sm ? L("Sur mesure", "Custom") : NOMS[pal] || pal) + L(" : ", ": ")),
     L(`partage minimum ${v.jours} jours, puis ratio ${r(v.ratio)}, ${duree(v)} ; réserve d'archive ${arch(v)}`,
       `minimum seeding ${v.jours} days, then ratio ${r(v.ratio)}, ${duree(v)}; archive reserve ${arch(v)}`)
@@ -7071,16 +7125,34 @@ function rendrePartage() {
       : el("span", {}, L("Pour régler un tracker à part (partage, ratio visé, partage sans fin, comme pour les Zen de C411) : ", "To set a tracker on its own (seeding, target ratio, endless seeding, as for C411's Zen): "),
           el("button", {class: "btn petit", type: "button", onclick: () => choisirMode(true)}, L("✏️ Régler chaque tracker", "✏️ Set each tracker")))));
   }
-  const ligne = (k, x) => el("tr", {class: k === pal && !sm ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, L(`${x.jours} j`, `${x.jours} d`)), el("td", {}, r(x.ratio)),
+  const ligne = (k, x) => el("tr", {class: k === pal && !sm ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, TRANCHES()[k]), el("td", {}, L(`${x.jours} j`, `${x.jours} d`)), el("td", {}, r(x.ratio)),
     el("td", {}, x.jours_max == 0 ? "∞" : L(`${x.jours_max} j`, `${x.jours_max} d`)), el("td", {}, arch(x)), el("td", {}, go(x.fl_go * 1e9)));
-  kids.push(el("div", {class: "tw"}, el("table", {},
-    el("tr", {}, ...[L("Palier", "Tier"), L("Minimum", "Minimum"), "Ratio", L("Au plus", "At most"), L("Archive", "Archive"), L("Gratuits", "Free")].map(x => el("th", {}, x))),
+  kids.push(comparer("cmp-partage", el("table", {},
+    el("tr", {}, ...[L("Politique", "Policy"), L("Disques", "Disks"), L("Minimum", "Minimum"), "Ratio", L("Au plus", "At most"), L("Archive", "Archive"), L("Gratuits", "Free")].map(x => el("th", {}, x))),
     ...["mini", "econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
   box.replaceChildren(...kids);
   // Sur mesure : valeurs du palier conseillé en grisé dans les champs vides
   const C = p.paliers[p.conseille] || {};
   const ph = {PARTAGE_PRIVE_JOURS: C.jours, PARTAGE_PRIVE_JOURS_MAX: C.jours_max, PARTAGE_ARCHIVE_GO: C.archive_go, FREELEECH_GO: C.fl_go, FREELEECH_PAR_JOUR: C.fl_jour, FREELEECH_TAILLE_MAX: C.fl_taille};
   for (const [k, x] of Object.entries(ph)) { const i = grp.querySelector(`.opt[data-cle="${k}"] input`); if (i && x !== undefined) i.placeholder = x; }
+}
+// Nom lisible d'un fichier (« The.Dark.Knight.2008.MULTI.1080p… » → « The Dark Knight (2008) ») ; le nom brut reste en infobulle
+function nomPropre(n) {
+  let s = String(n || "").replace(/\.(mkv|mp4|avi|m4v|ts|iso)$/i, "");
+  if (!/ /.test(s) || /\.\w+\./.test(s)) s = s.replace(/[._]+/g, " ");
+  const an = /^(.+?)[\s(\[]+((?:19|20)\d\d)(?=[\s)\]]|$)/.exec(s);
+  if (an && an[1].trim()) return `${an[1].trim()} (${an[2]})`;
+  const coupe = /^(.+?)\s+(?:S\d\d(?:E\d\d)?|MULTI|TRUEFRENCH|FRENCH|VFF|VF2?|VOSTFR|2160p|1080p|720p|4K|WEB|BluRay|HDLight|x26[45])\b/i.exec(s);
+  return (coupe ? coupe[1] : s).trim() || String(n);
+}
+// Raison d'un départ (texte du script de ménage) dite simplement
+function raisonMenage(r) {
+  let m = /^espace disque, (\d+) vue\(s\), ajouté il y a (\d+)j$/.exec(r || "");
+  if (m) return L(`manque de place · ${m[1] === "0" ? "jamais vu" : m[1] === "1" ? "vu une fois" : `vu ${m[1]} fois`} · ${m[2] === "0" ? "arrivé aujourd'hui" : m[2] === "1" ? "arrivé hier" : `arrivé il y a ${m[2]} jours`}`,
+    `short of space · ${m[1] === "0" ? "never watched" : m[1] === "1" ? "watched once" : `watched ${m[1]} times`} · ${m[2] === "0" ? "added today" : m[2] === "1" ? "added yesterday" : `added ${m[2]} days ago`}`);
+  if ((m = /^nanar, note ([\d.]+), jamais vu, (\d+)j$/.exec(r || ""))) return L(`mal noté (${m[1].replace(".", ",")}/10), jamais vu en ${m[2]} jours`, `poorly rated (${m[1]}/10), never watched in ${m[2]} days`);
+  if ((m = /^jamais vu depuis (\d+)j$/.exec(r || ""))) return L(`jamais vu en ${m[1]} jours`, `never watched in ${m[1]} days`);
+  return r;
 }
 function rendreMenage() {
   const grp = document.querySelector('details.grp[data-groupe="Ménage du disque"]');
@@ -7094,13 +7166,13 @@ function rendreMenage() {
   if (m.date) {
     const titre = {apercu: L("Aperçu", "Preview"), essai: L("Mode essai", "Trial mode"), reel: L("Ménage lancé à la main", "Clean-up run by hand"), auto: L("Ménage automatique", "Automatic clean-up")}[m.mode] || "";
     const vrai = m.mode === "reel" || m.mode === "auto";
-    kids.push(el("div", {class: "det"}, `${titre}, ${quand(m.date)} : ` + (films.length
-      ? L(`${films.length} élément(s) ${vrai ? "supprimé(s)" : "partiraient"}, ${vrai ? "" : "≈ "}${go(m.total)} ${vrai ? "libérés" : "gagnés"}`,
-          `${films.length} item(s) ${vrai ? "deleted" : "would go"}, ${vrai ? "" : "≈ "}${go(m.total)} ${vrai ? "freed" : "gained"}`)
+    kids.push(el("div", {class: "det"}, `${titre}, ${quand(m.date)}${L(" : ", ": ")}` + (films.length
+      ? L(`${films.length} titre${films.length > 1 ? "s" : ""} ${vrai ? (films.length > 1 ? "supprimés" : "supprimé") : (films.length > 1 ? "partiraient" : "partirait")}, ${vrai ? "" : "≈ "}${go(m.total)} ${vrai ? "libérés" : "gagnés"}`,
+          `${films.length} title${films.length > 1 ? "s" : ""} ${vrai ? "deleted" : "would go"}, ${vrai ? "" : "≈ "}${go(m.total)} ${vrai ? "freed" : "gained"}`)
       : L("rien à supprimer", "nothing to delete"))
-      + (m.usage != null && m.seuil ? L(` · disque à ${m.usage} % (ménage au-delà de ${m.seuil} %, jusqu'à ${m.cible} %)`, ` · disk at ${m.usage}% (clean-up above ${m.seuil}%, down to ${m.cible}%)`) : "")));
+      + (m.usage != null && m.seuil ? L(` · disque rempli à ${m.usage}\u00a0% (le ménage commence à ${m.seuil}\u00a0% et s'arrête à ${m.cible}\u00a0%)`, ` · disk ${m.usage}% full (clean-up starts at ${m.seuil}% and stops at ${m.cible}%)`) : "")));
     if (films.length) kids.push(el("details", {repli: "menage-liste"}, el("summary", {class: "det"}, L("Voir la liste", "See the list")),
-      ...films.map(f => el("div", {class: "det"}, `${f.type ? "" : "🎬 "}${f.titre} — ${go(f.octets)} (${f.raison})`))));
+      ...films.map(f => el("div", {class: "det", title: f.titre}, `${f.type ? "" : "🎬 "}${nomPropre(f.titre)} — ${go(f.octets)} (${raisonMenage(f.raison)})`))));
   } else kids.push(el("div", {class: "det"}, L("« Aperçu » montre ce que le ménage supprimerait maintenant et la place gagnée, sans rien toucher.", "« Preview » shows what the clean-up would delete now and the space gained, without touching anything.")));
   // Copies orphelines et fichiers illisibles (orphelins.py, à chaque passage du ménage)
   const o = data.orphelins || {};
@@ -7111,12 +7183,12 @@ function rendreMenage() {
       rt.length && L(`${rt.length} ${o.essai ? "partirai(en)t" : "retirée(s)"}, ${go(o.libere)}`, `${rt.length} ${o.essai ? "would go" : "removed"}, ${go(o.libere)}`),
       at.length && L(`${at.length} attendent la fin de leur partage minimum (${go(enAtt)})`, `${at.length} waiting for their minimum seeding to end (${go(enAtt)})`),
       il.length && L(`${il.length} fichier(s) illisible(s)`, `${il.length} unreadable file(s)`)].filter(Boolean);
-    kids.push(el("div", {class: "det"}, L(`Copies hors bibliothèque, ${quand(o.date)} : `, `Copies outside the library, ${quand(o.date)}: `)
+    kids.push(el("div", {class: "det"}, L(`Fichiers restés dans les téléchargements, ${quand(o.date)} : `, `Files left in the downloads, ${quand(o.date)}: `)
       + (parts.length ? parts.join(" · ") : L("aucune", "none"))
       + (o.suivis ? L(` · ${o.suivis} fichiers de la bibliothèque vérifiés`, ` · ${o.suivis} library files checked`) : "")));
-    const lst = [...rp.map(x => `↩️ ${x.nom} (${x.appli})`), ...rt.map(x => `🗑️ ${x.nom} — ${go(x.octets)}`),
-      ...at.map(x => `⏳ ${x.nom} — ${go(x.octets)}`), ...il.map(x => `⚠️ ${x.nom} : ${x.action}`)];
-    if (lst.length) kids.push(el("details", {repli: "orphelins-detail"}, el("summary", {class: "det"}, L("Voir le détail", "See the details")), ...lst.map(t => el("div", {class: "det"}, t))));
+    const lst = [...rp.map(x => [x.nom, `↩️ ${nomPropre(x.nom)} (${x.appli})`]), ...rt.map(x => [x.nom, `🗑️ ${nomPropre(x.nom)} — ${go(x.octets)}`]),
+      ...at.map(x => [x.nom, `⏳ ${nomPropre(x.nom)} — ${go(x.octets)}`]), ...il.map(x => [x.nom, `⚠️ ${nomPropre(x.nom)} : ${x.action}`])];
+    if (lst.length) kids.push(el("details", {repli: "orphelins-detail"}, el("summary", {class: "det"}, L("Voir la liste", "See the list")), ...lst.map(([n, t]) => el("div", {class: "det", title: n}, t))));
   }
   const enAttente = m.mode === "apercu" || m.mode === "essai";
   box.replaceChildren(el("div", {class: "dsq"}, el("div", {}, ...kids), el("div", {},
@@ -7288,7 +7360,7 @@ function rendreNas() {
     el("button", {class: "btn", type: "button", disabled: !!enc, onclick: nasChercher}, cherche ? L("⏳ Recherche en cours…", "⏳ Searching…") : L("🔎 Chercher les partages du réseau", "🔎 Search the network shares")),
     el("span", {class: "det"}, cherche ? L("une dizaine de secondes", "about ten seconds")
       : r.etat === "fini" ? (LANGUE === "en" ? `${(r.partages || []).length} found, ${quand(r.maj)}` : `${(r.partages || []).length} trouvé(s), ${quand(r.maj)}`)
-      : L("NAS, box (Freebox…), ordinateurs : dossiers partagés en SMB (Windows) ou NFS.", "NAS, router, computers: folders shared over SMB (Windows) or NFS.")))];
+      : L("Trouve les dossiers partagés de la maison : NAS, box (Freebox…), ordinateurs.", "Finds the folders shared at home: NAS, router, computers.")))];
   const parts = r.etat === "fini" ? (r.partages || []) : [];
   if (r.etat === "fini" && !parts.length && !(r.notes || []).length)
     kids.push(el("div", {class: "det"}, (r.reseaux || []).length ? L("Aucun partage trouvé sur le réseau local.", "No share found on the local network.")
@@ -7618,9 +7690,10 @@ for a in "${actions[@]}"; do
       [[ "$a" == menage ]] && v=FORCER=1 || v=APERCU=1
       etat "$a" en_cours "$( [[ "$a" == menage ]] && echo "Ménage en cours…" || echo "Aperçu du ménage en cours (une à deux minutes)…" )"
       if uenv env "$v" "$B/scripts/cleanup-by-space.sh" >/dev/null 2>&1; then
-        r=$(jq -r '"\(.films | length) élément(s), \((.total / 1e9) | round) Go"' "$DIR/menage.json" 2>/dev/null)
-        etat "$a" ok "$( [[ "$a" == menage ]] && echo "Ménage fait : ${r} libérés." || echo "Aperçu prêt : ${r} gagnés si on lance le ménage." )"
-      else etat "$a" echec "Ménage interrompu (journalctl _SYSTEMD_USER_UNIT=cleanup-by-space.service, ou relancer)."; fi ;;
+        n=$(jq -r '.films | length' "$DIR/menage.json" 2>/dev/null) r=$(jq -r '"\(.films | length) titre\(if (.films | length) > 1 then "s" else "" end), \((.total / 1e9) | round) Go"' "$DIR/menage.json" 2>/dev/null)
+        if [[ "$n" == 0 ]]; then etat "$a" ok "$( [[ "$a" == menage ]] && echo "Ménage fait : rien à enlever, le disque a assez de place." || echo "Aperçu prêt : rien ne partirait, le disque a assez de place." )"
+        else etat "$a" ok "$( [[ "$a" == menage ]] && echo "Ménage fait : ${r} libérés." || echo "Aperçu prêt : ${r} gagnés si on lance le ménage." )"; fi
+      else etat "$a" echec "Ménage interrompu avant la fin. Rien de grave : le relancer dans un moment."; fi ;;
   esac
 done
 exit 0
