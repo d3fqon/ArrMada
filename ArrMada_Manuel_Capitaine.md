@@ -1024,7 +1024,7 @@ arrmada-password help             # l'aide (l'outil parle anglais, comme les com
 
 1. installer l'appli **ntfy** (Android, iPhone) ;
 2. inventer un nom de sujet difficile à deviner, par exemple `arrmada-k7f2q9xw` ;
-3. dans l'appli, **s'abonner** à ce sujet. Sur Android, plus simple : scanner avec l'appareil photo le **QR code** affiché sous le sujet (assistant et page Réglages), l'appli s'abonne toute seule. Sur iPhone : le bouton **📋 Copier le nom**, puis coller dans l'appli ;
+3. dans l'appli, **s'abonner** à ce sujet. Sur Android, plus simple : scanner avec l'appareil photo le **QR code** affiché sous le sujet (assistant et page Réglages), l'appli s'abonne toute seule. Sur iPhone : un clic sur le nom affiché à côté le copie (« ✓ copié »), puis le coller dans l'appli ;
 4. le saisir sur la page **Réglages**, rubrique 🔔 Alertes, puis **Appliquer** : un message de test arrive aussitôt.
 
 Le téléphone sonne alors pour un service en panne (puis rétabli), un VPN coupé, un disque plein ou fatigué, une appli passée en mode dégradé, une mise à jour annulée. Pas de fausse alerte pendant les mises à jour du dimanche ni pendant un passage du script.

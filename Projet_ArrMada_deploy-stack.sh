@@ -2674,8 +2674,9 @@ function copierTexte(v, fait) {
   };
   const n = window.isSecureContext ? navigator.clipboard : null; n ? n.writeText(v).then(fait, secours) : secours();
 }
-function boutonCopie(b, v, copie) {   // le bouton dit « Copié » une seconde et demie
-  const lib = b.textContent; b.onclick = () => copierTexte(v, () => { b.textContent = copie; setTimeout(() => { b.textContent = lib; }, 1500); });
+function boutonCopie(b, v, copie) {   // comme le bandeau de l'accueil classique : « ✓ copié » en vert une seconde et demie
+  b.dataset.ok = copie; b.onclick = () => copierTexte(v, () => { b.classList.add("copie"); setTimeout(() => b.classList.remove("copie"), 1500); });
+  b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } };
 }
 QR_JS_EOF
 )
@@ -2971,7 +2972,9 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .qr-ntfy .qr-img{flex:none;width:128px;height:128px;border-radius:8px;overflow:hidden}
 .qr-ntfy svg{width:100%;height:100%;display:block}
 .qr-ntfy small{display:block;color:var(--mut);margin-top:4px;font-size:13px}
-.copie-ntfy{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+.copie-ntfy{cursor:copy;padding:1px 7px;border-radius:5px;background:rgba(127,127,127,.2);color:var(--txt);position:relative;display:inline-block;min-width:4.6em;text-align:center;font-size:13px;word-break:break-all}
+.copie-ntfy.copie::after{content:attr(data-ok);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:5px;background:#2fbf71;color:#fff;font-family:sans-serif;white-space:nowrap}
+.qr-ntfy .indice{font-size:12px;opacity:.75;white-space:nowrap}
 @media (max-width:560px){.duel,.choix.duo{grid-template-columns:1fr}}
 .opt .aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:8px}
 .opt .err{color:var(--ko);font-size:13px;margin-top:4px}
@@ -3085,8 +3088,8 @@ const UI_EN = {
   "sur l'accueil, Navidrome en coulisses": "on the home page, Navidrome behind the scenes",
   "📱 Abonner un téléphone": "📱 Subscribe a phone",
   "Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.": "Android: scan this QR code with the camera, the ntfy app subscribes on its own.",
-  "iPhone : dans l'appli ntfy, toucher « + » et coller le nom.": "iPhone: in the ntfy app, tap « + » and paste the name.",
-  "📋 Copier le nom": "📋 Copy the name", "✅ Copié": "✅ Copied",
+  "iPhone : dans l'appli ntfy, toucher « + » et coller le nom": "iPhone: in the ntfy app, tap « + » and paste the name",
+  "Cliquer pour copier": "Click to copy", "👆 clic = copié": "👆 click = copied", "✓ copié": "✓ copied",
   "Musique de l'abordage": "Boarding music", "À propos de cette chanson": "About this song",
   "« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).":
     "“Hoist the Colours” comes from Pirates of the Caribbean, but aboard it reads differently:\n👑 the imprisoned queen is Arcom (France's anti-piracy watchdog);\n⏰ when the hour strikes: the script starts;\n🏴‍☠️ the colours we hoist: ArrMada's flag;\n🤝 the brothers: every other crew sailing under ArrMada;\n🕊️ freedom and the pirates' soul that shall never die: the VPN, torrents and the rest of the buccaneering (which the law frowns upon: see the warning).", "Couper le son": "Mute", "Volume": "Volume", "Arrêter la musique": "Stop the music",
@@ -3257,9 +3260,8 @@ function qrNtfy(el, v) {   // QR code d'abonnement sous le sujet ntfy, refait qu
   el.dataset.l = l; el.dataset.lg = LANGUE; el.hidden = !l;
   el.innerHTML = l ? `<div class="qr-img">${QR(l)}</div><div><b>${esc(t("📱 Abonner un téléphone"))}</b>` +
     `<small>${esc(t("Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule."))}</small>` +
-    `<small>${esc(t("iPhone : dans l'appli ntfy, toucher « + » et coller le nom."))}</small>` +
-    `<button type="button" class="copie-ntfy">${esc(t("📋 Copier le nom"))}</button></div>` : "";
-  const b = el.querySelector(".copie-ntfy"); if (b) boutonCopie(b, sujetNtfy(v), t("✅ Copié"));
+    `<small>${esc(t("iPhone : dans l'appli ntfy, toucher « + » et coller le nom"))} <code class="copie-ntfy" role="button" tabindex="0" title="${esc(t("Cliquer pour copier"))}">${esc(sujetNtfy(v))}</code> <span class="indice">${esc(t("👆 clic = copié"))}</span></small></div>` : "";
+  const b = el.querySelector(".copie-ntfy"); if (b) boutonCopie(b, sujetNtfy(v), t("✓ copié"));
 }
 let S = null, pos = 0, vals = {}, DEFAUT = {};
 // Films à succès : préréglages des 3 réglages de Radarr (films populaires du moment sur TMDb, filtrés par votes et note)
@@ -5330,7 +5332,9 @@ details.grp>summary .nmod{font-size:12px;font-weight:600;border-radius:6px;paddi
 .qr-ntfy .qr-img{flex:none;width:120px;height:120px;border-radius:8px;overflow:hidden}
 .qr-ntfy svg{width:100%;height:100%;display:block}
 .qr-ntfy small{display:block;color:var(--mut);margin-top:4px;font-size:13px}
-.qr-ntfy .copie-ntfy{margin:8px 0 0}
+.copie-ntfy{cursor:copy;padding:1px 7px;border-radius:5px;background:rgba(127,127,127,.2);color:var(--txt);position:relative;display:inline-block;min-width:4.6em;text-align:center;font-size:13px;word-break:break-all}
+.copie-ntfy.copie::after{content:attr(data-ok);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:5px;background:#2fbf71;color:#fff;font-family:sans-serif;white-space:nowrap}
+.qr-ntfy .indice{font-size:12px;opacity:.75;white-space:nowrap}
 .src{font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--accbg);color:var(--acc);white-space:nowrap}
 .src.lancement{background:var(--warnbg);color:var(--warn)}
 .src.av{background:var(--line);color:var(--mut)}
@@ -5819,9 +5823,10 @@ function qrNtfy(zone, v) {   // QR code d'abonnement ntfy, refait quand le sujet
   const img = el("div", {class: "qr-img"}); img.innerHTML = QR(l);
   zone.append(img, el("div", {}, el("b", {}, L("📱 Abonner un téléphone", "📱 Subscribe a phone")),
     el("small", {}, L("Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.", "Android: scan this QR code with the camera, the ntfy app subscribes on its own.")),
-    el("small", {}, L("iPhone : dans l'appli ntfy, toucher « + » et coller le nom.", "iPhone: in the ntfy app, tap « + » and paste the name.")),
-    el("button", {type: "button", class: "btn petit copie-ntfy"}, L("📋 Copier le nom", "📋 Copy the name"))));
-  boutonCopie(zone.querySelector(".copie-ntfy"), sujetNtfy(v), L("✅ Copié", "✅ Copied"));
+    el("small", {}, L("iPhone : dans l'appli ntfy, toucher « + » et coller le nom", "iPhone: in the ntfy app, tap « + » and paste the name"), " ",
+      el("code", {class: "copie-ntfy", role: "button", tabindex: "0", title: L("Cliquer pour copier", "Click to copy")}, sujetNtfy(v)), " ",
+      el("span", {class: "indice"}, L("👆 clic = copié", "👆 click = copied")))));
+  boutonCopie(zone.querySelector(".copie-ntfy"), sujetNtfy(v), L("✓ copié", "✓ copied"));
 }
 function valeur(cle) {
   if (cle in modifs) return modifs[cle];
