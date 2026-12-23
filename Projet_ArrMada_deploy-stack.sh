@@ -4740,6 +4740,7 @@ class H(BaseHTTPRequestHandler):
                 d["miseajour"] = lire(os.path.join(REGL, "maj.json"), {})
                 d["entretien"] = lire(os.path.join(REGL, "entretien.json"), {})
                 d["menage"] = lire(os.path.join(REGL, "menage.json"), {})
+                d["arrivages"] = lire(os.path.join(REGL, "arrivages.json"), {})   # « Faire entrer sa collection »
                 d["orphelins"] = lire(os.path.join(REGL, "orphelins.json"), {})
                 d["sites"] = lire(os.path.join(REGL, "sites.json"), {})   # sites de Prowlarr (langue, privé ou public)   # copies orphelines, fichiers illisibles
                 d["quotas"] = lire(os.path.join(REGL, "quotas.json"), {})
@@ -4827,7 +4828,7 @@ class H(BaseHTTPRequestHandler):
         # Carte « Santé du navire » : refaire le bilan (arrmada-bilan.path, root), ou installer la version qui attend d'une
         # appli en mode dégradé (stack-maj-demande.path) ; seul un conteneur que maj.json met en mode dégradé est accepté.
         try:
-            n = min(max(0, int(self.headers.get("Content-Length", 0))), 512)
+            n = min(max(0, int(self.headers.get("Content-Length", 0))), 65536)   # (les choix d'« Arrivages » : une ligne par titre)
             d = json.loads(self.rfile.read(n))
         except (ValueError, TypeError):
             d = {}
@@ -4888,7 +4889,27 @@ class H(BaseHTTPRequestHandler):
                     or not re.fullmatch(r"[0-9]+(\.[0-9]+){1,3}", v) or not any(isinstance(x, dict) and x.get("v") == v for x in n.get("versions", [])):
                 return self.send(400, {"erreur": "version non installable"})
             dossier, ligne = "navire", f"installer {v}\n"
-        elif d.get("action") in ("sauvegarde", "vpn", "menage-apercu", "menage", "export"):
+        elif d.get("action") == "arrivages-importer":
+            # « Faire entrer » : pour chaque titre de la dernière analyse, l'identifiant TMDb/TVDB choisi parmi ses fiches
+            # proposées (null = laissé dans « Arrivages ») ; arrmada-arrivages (root) ne reprend que ces titres-là.
+            an, ch = lire(os.path.join(REGL, "arrivages.json"), {}), d.get("choix")
+            if not isinstance(ch, dict):
+                return self.send(400, {"erreur": "choix manquants"})
+            propre = {}
+            for g in ("films", "series"):
+                ids = {x.get("cle"): {c.get("id") for c in x.get("candidats", [])} for x in an.get(g, []) if isinstance(x, dict)}
+                v = ch.get(g) or {}
+                if not isinstance(v, dict) or any(k not in ids or (i is not None and (type(i) is not int or i not in ids[k])) for k, i in v.items()):
+                    return self.send(400, {"erreur": "choix non permis"})
+                propre[g] = {k: i for k, i in v.items() if i is not None}
+            if not propre["films"] and not propre["series"]:
+                return self.send(400, {"erreur": "aucun titre choisi"})
+            chemin = os.path.join(REGL, "arrivages-choix.json")
+            with open(chemin + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(propre, f)
+            os.replace(chemin + ".tmp", chemin)
+            dossier, ligne = "entretien", "arrivages-importer\n"
+        elif d.get("action") in ("sauvegarde", "vpn", "menage-apercu", "menage", "export", "arrivages-analyse"):
             # Gestes à la demande (arrmada-entretien.path, root) : sauvegarder, changer de serveur VPN, ménage
             dossier, ligne = "entretien", d["action"] + "\n"
         elif "reparer" in d:
@@ -5489,6 +5510,17 @@ input:invalid{border-color:var(--ko)}
 #disques[hidden]{display:none}
 .dsq{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 16px}
 .menage-act .dsq{align-items:start}
+.arrivages-act{padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.arrivages-act .dsq{align-items:start}
+.arr-liste{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0;max-height:520px;overflow:auto}
+.arr-ligne{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.arr-nom{font-weight:600;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.arr-nom small{font-weight:400;color:var(--mut)}
+.arr-ligne select{width:100%;min-width:0}
+.arr-resume{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arr-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:start}
+.arrivages-act .dsq>div:first-child{min-width:0}
+.arrivages-act .dsq{display:block}.arr-btns{margin:8px 0}
 /* Santé du navire : tableau de bord */
 .hero{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px;border-bottom:1px solid var(--line);border-left:6px solid var(--ok);background:var(--okbg)}
 .hero.attention{border-left-color:var(--warn);background:var(--warnbg)}.hero.panne{border-left-color:var(--ko);background:var(--kobg)}
@@ -6745,7 +6777,7 @@ async function telechargerExport() {
 }
 async function geste(action, question) {
   if (question && !confirm(question)) return;
-  try { await entretien({action}); gesteDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); rendreMenage(); }
+  try { await entretien({action}); gesteDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); rendreMenage(); rendreArrivages(); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
   setTimeout(charger, 3000);
 }
@@ -7231,6 +7263,69 @@ function rendreMenage() {
     box.prepend(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x)
       + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
 }
+// « Faire entrer sa collection » (rubrique Films et séries) : dossier réseau « Arrivages », analyse puis choix titre par titre
+let ARR_CHOIX = {}, ARR_MAJ = 0;
+function rendreArrivages() {
+  const grp = document.querySelector('details.grp[data-groupe="Films et séries"]');
+  if (!grp || !data) return;
+  let box = grp.querySelector(".arrivages-act");
+  if (valeur("TELECHARGEMENTS") === "false") { if (box) box.remove(); return; }
+  if (!box) { box = el("div", {class: "arrivages-act"}); const n = grp.querySelector(".note") || grp.querySelector("summary"); n.after(box); }
+  if (box.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;   // pas de rafraîchissement sous le doigt
+  const a = data.arrivages || {}, x = data.entretien || {}, occ = gesteEnCours();
+  if (a.maj !== ARR_MAJ) { ARR_MAJ = a.maj; ARR_CHOIX = {}; for (const g of ["films", "series"]) for (const t of a[g] || []) ARR_CHOIX[t.cle] = t.choix >= 0 ? t.candidats[t.choix].id : null; }
+  const hote = (document.querySelector("a.back") || {}).hostname || "machine.local";
+  const kids = [el("b", {}, L("📥 Faire entrer sa collection", "📥 Bring in your collection")),
+    el("div", {class: "det"}, L(`Des films ou des séries sur un vieux disque ou un ordinateur ? Copiez-les dans le dossier réseau « Arrivages » (\\\\${hote}\\Arrivages sous Windows, smb://${hote}/Arrivages sur Mac, compte admin) : les films dans « Films », les séries dans « Series ». Puis « Analyser » : le navire reconnaît chaque titre, vous vérifiez, il range.`,
+      `Movies or shows on an old disk or a computer? Copy them into the « Arrivages » network folder (\\\\${hote}\\Arrivages on Windows, smb://${hote}/Arrivages on a Mac, admin account): movies in « Films », shows in « Series ». Then « Analyse »: the ship recognises each title, you check, it files them.`))];
+  const titres = [...(a.films || []).map(t => ["films", t]), ...(a.series || []).map(t => ["series", t])];
+  const btns = [el("button", {class: "btn", disabled: occ, onclick: () => geste("arrivages-analyse")}, L("🔍 Analyser", "🔍 Analyse"))];
+  if (titres.length) {
+    titres.sort((p, q) => q[1].douteux - p[1].douteux);
+    const lignes = titres.map(([g, t]) => {
+      const sel = el("select", {"aria-label": t.nom, onchange: e => { ARR_CHOIX[t.cle] = e.target.value === "" ? null : +e.target.value; rendreArrivages(); }},
+        ...t.candidats.map(c => el("option", {value: c.id, selected: ARR_CHOIX[t.cle] === c.id ? "" : null},
+          `${c.titre}${c.annee ? ` (${c.annee})` : ""}${c.deja ? L(" — déjà dans la bibliothèque", " — already in the library") : ""}`)),
+        el("option", {value: "", selected: ARR_CHOIX[t.cle] == null ? "" : null}, L("— Le laisser dans « Arrivages » —", "— Leave it in « Arrivages » —")));
+      const c = t.candidats.find(c => c.id === ARR_CHOIX[t.cle]);
+      return el("div", {class: "arr-ligne"},
+        el("div", {class: "arr-nom", title: t.nom}, `${g === "films" ? "🎬" : "📺"} ${nomPropre(t.nom)}`,
+          el("small", {}, ` · ${go(t.taille)}${g === "series" ? L(` · ${t.fichiers} épisode(s)`, ` · ${t.fichiers} episode(s)`) : ""}`),
+          t.douteux ? el("span", {class: "puce warn", title: L("Le nom du fichier ne suffit pas pour être sûr : vérifiez que c'est le bon titre.", "The file name is not enough to be sure: check it is the right title.")}, L("à vérifier", "to check")) : null),
+        t.candidats.length ? sel : el("div", {class: "det"}, L("Pas reconnu : renommer le fichier « Titre (année) », puis relancer l'analyse.", "Not recognised: rename the file « Title (year) », then analyse again.")),
+        c && c.resume ? el("div", {class: "det arr-resume"}, c.resume) : null);
+    });
+    const n = Object.values(ARR_CHOIX).filter(v => v != null).length;
+    kids.push(el("div", {class: "det"}, L(`${titres.length} titre(s) trouvé(s), ${quand(a.maj)}. Le premier choix est le plus probable ; changez-le si besoin.`, `${titres.length} title(s) found, ${quand(a.maj)}. The first choice is the most likely; change it if needed.`)),
+      el("div", {class: "arr-liste"}, ...lignes));
+    btns.push(" ", el("button", {class: "btn p", disabled: occ || !n, onclick: () => importerArrivages(n)},
+      L(`📥 Faire entrer ${n} titre${n > 1 ? "s" : ""}`, `📥 Bring in ${n} title${n > 1 ? "s" : ""}`)));
+  } else if (a.maj) kids.push(el("div", {class: "det"}, a.dossier === false ? L("Le dossier « Arrivages » n'existe pas encore : il apparaît au prochain « Appliquer ».", "The « Arrivages » folder does not exist yet: it appears at the next « Apply ».")
+    : L(`Rien trouvé dans « Arrivages » (${quand(a.maj)}).`, `Nothing found in « Arrivages » (${quand(a.maj)}).`)));
+  const r = a.resultat || {};
+  if ((r.rates || []).length) kids.push(el("details", {repli: "arrivages-rates"}, el("summary", {class: "det"}, L(`${r.rates.length} titre(s) resté(s) dans « Arrivages »`, `${r.rates.length} title(s) left in « Arrivages »`)),
+    ...r.rates.map(z => el("div", {class: "det"}, `${nomPropre(z.nom)}${L(" : ", ": ")}${raisonArr(z.raison)}`))));
+  kids.splice(2, 0, el("div", {class: "arr-btns"}, ...btns));   // boutons sous l'explication, la liste a toute la largeur
+  box.replaceChildren(el("div", {class: "dsq"}, el("div", {}, ...kids)));
+  if (x.message && (x.action || "").startsWith("arrivages"))
+    box.prepend(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x) + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
+}
+// Raison d'un titre resté dans « Arrivages » (écrite en français par arrmada-arrivages)
+function raisonArr(r) {
+  const m = /^refusé par (\w+) \(une copie aussi bonne est peut-être déjà là\)$/.exec(r || "");
+  if (m) return L(r, `refused by ${m[1]} (an equally good copy may already be there)`);
+  return L(r, {"plus dans Arrivages": "no longer in Arrivages", "aucun épisode reconnu": "no episode recognised", "fichier refusé": "file refused",
+    "import interrompu": "import interrupted", "fiche introuvable": "entry not found"}[r] || r);
+}
+async function importerArrivages(n) {
+  if (!confirm(L(`Faire entrer ${n} titre(s) dans la bibliothèque ? Les fichiers quittent « Arrivages », sont renommés proprement et protégés du ménage automatique. Rien n'est téléchargé.`,
+    `Bring ${n} title(s) into the library? The files leave « Arrivages », get tidy names and are protected from the automatic clean-up. Nothing is downloaded.`))) return;
+  const choix = {films: {}, series: {}};
+  for (const g of ["films", "series"]) for (const t of (data.arrivages || {})[g] || []) choix[g][t.cle] = ARR_CHOIX[t.cle] ?? null;
+  try { await entretien({action: "arrivages-importer", choix}); gesteDemande = Date.now() / 1000; rendreArrivages(); }
+  catch (err) { alert(t("Non envoyé : ") + err.message); }
+  setTimeout(charger, 3000);
+}
 async function entretien(corps) {
   const r = await fetch("api/entretien", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify(corps)});
   const j = await r.json().catch(() => ({}));
@@ -7287,7 +7382,7 @@ async function charger() {
     occupe = d.etat && ["en_cours", "attente"].includes(d.etat.etat);
     if (rendreDisques(d.stockage)) occupe = true;
     if (rendreSante(d.bilan, d.miseajour)) occupe = true;
-    rendreMenage(); rendreQuotas();
+    rendreMenage(); rendreQuotas(); rendreArrivages();
     rendreAlim(d.alimentation);
   } catch (err) {
     // Serveur injoignable (redémarrage) ≠ erreur de la page elle-même : celle-ci est dite, pas déguisée en redémarrage
@@ -7684,7 +7779,7 @@ actions=()
 for f in "$DIR"/entretien/*.req; do
   a=$(head -c 40 "$f" | head -n 1 | tr -cd 'a-zA-Z0-9 -'); rm -f "$f"
   [[ "$a" =~ ^reparer\ ([A-Z0-9-]{2,30})$ ]] && a="reparer:${BASH_REMATCH[1]}"   # bouton « Réparer » du bilan
-  case "$a" in sauvegarde|vpn|menage-apercu|menage|export|reparer:*) [[ " ${actions[*]} " == *" $a "* ]] || actions+=("$a") ;; esac
+  case "$a" in sauvegarde|vpn|menage-apercu|menage|export|arrivages-analyse|arrivages-importer|reparer:*) [[ " ${actions[*]} " == *" $a "* ]] || actions+=("$a") ;; esac
 done
 find "$DIR/export" -type f -mmin +10 -delete 2>/dev/null   # export non téléchargé : effacé au bout de 10 minutes
 for a in "${actions[@]}"; do
@@ -7718,6 +7813,20 @@ for a in "${actions[@]}"; do
         grep -v '^#' /etc/arrmada/reglages-en-vigueur.conf 2>/dev/null || grep -v '^#' "@CONF@" 2>/dev/null; } > "$DIR/export/arrmada-reglages.conf"
       chown "$U:$U" "$DIR/export/arrmada-reglages.conf"; chmod 640 "$DIR/export/arrmada-reglages.conf"
       etat "$a" ok "Réglages exportés : bouton « Télécharger » (valable 10 minutes)." "Settings exported: « Download » button (valid 10 minutes)." ;;
+    arrivages-analyse)
+      etat "$a" en_cours "Analyse du dossier « Arrivages » (une seconde par titre environ)…" "Looking through the « Arrivages » folder (about a second per title)…"
+      if r=$(/usr/local/sbin/arrmada-arrivages analyse 2>/dev/null); then
+        nf=$(jq -r '.films' <<<"$r") ns=$(jq -r '.series' <<<"$r") nd=$(jq -r '.douteux' <<<"$r")
+        if (( nf + ns == 0 )); then etat "$a" ok "Rien dans « Arrivages » pour l'instant : y copier des films (dossier Films) ou des séries (dossier Series), puis relancer l'analyse." "Nothing in « Arrivages » yet: copy movies (Films folder) or shows (Series folder) into it, then run the analysis again."
+        else etat "$a" ok "Analyse faite : ${nf} film(s), ${ns} série(s)$( ((nd)) && echo ", ${nd} à vérifier"). Choisir puis « Faire entrer »." "Analysis done: ${nf} movie(s), ${ns} show(s)$( ((nd)) && echo ", ${nd} to check"). Choose, then « Bring in »."; fi
+      else etat "$a" echec "Analyse impossible : Radarr ou Sonarr ne répondent pas. Réessayer dans quelques minutes." "Analysis failed: Radarr or Sonarr is not answering. Try again in a few minutes."; fi ;;
+    arrivages-importer)
+      etat "$a" en_cours "Entrée dans la bibliothèque en cours (de quelques secondes à une heure selon la taille)…" "Bringing into the library (a few seconds to an hour, depending on size)…"
+      if r=$(/usr/local/sbin/arrmada-arrivages importer 2>/dev/null); then
+        no=$(jq -r '.ok' <<<"$r") nr=$(jq -r '.rates' <<<"$r")
+        if (( nr )); then etat "$a" "$( ((no)) && echo ok || echo echec)" "${no} titre(s) entré(s) dans la bibliothèque ; ${nr} resté(s) dans « Arrivages » (voir la liste)." "${no} title(s) brought into the library; ${nr} left in « Arrivages » (see the list)."
+        else etat "$a" ok "${no} titre(s) entré(s) dans la bibliothèque : rangés et renommés, visibles dans Jellyfin d'ici quelques minutes." "${no} title(s) brought into the library: sorted and renamed, in Jellyfin within a few minutes."; fi
+      else etat "$a" echec "L'entrée s'est arrêtée : Radarr ou Sonarr ne répondent pas. Rien n'est perdu, les fichiers restent dans « Arrivages »." "The import stopped: Radarr or Sonarr is not answering. Nothing is lost, the files stay in « Arrivages »."; fi ;;
     menage-apercu|menage)
       [[ "$a" == menage ]] && v=FORCER=1 || v=APERCU=1
       if [[ "$a" == menage ]]; then etat "$a" en_cours "Ménage en cours…" "Clean-up running…"
@@ -7838,6 +7947,12 @@ chmod 750 "$BASE_DIR"
 # écrivent dedans) et lisibles par tous (Jellyfin, Navidrome).
 chmod 775 "$MEDIA_ROOT" "$MEDIA_ROOT"/{films,series,musique,livres,import-livres,downloads,youtube} "$MEDIA_ROOT/musique/YouTube"
 user_unshare_chown 1000:1000 "$MEDIA_ROOT"/{films,series,musique,livres,import-livres,downloads,youtube} "$MEDIA_ROOT/musique/YouTube"
+# « Arrivages » (dossier réseau) : une collection de films et de séries à faire entrer dans la soute, depuis la page Réglages
+# (rubrique Films et séries, arrmada-arrivages). Même disque que films/ et series/ : Radarr et Sonarr y déplacent d'un bloc.
+if [[ "$DL" == true ]]; then
+  mkdir -p "$MEDIA_ROOT/arrivages"/{Films,Series}; chmod 775 "$MEDIA_ROOT/arrivages" "$MEDIA_ROOT/arrivages"/{Films,Series}
+  user_unshare_chown 1000:1000 "$MEDIA_ROOT/arrivages" "$MEDIA_ROOT/arrivages"/{Films,Series}
+fi
 
 step "Génération des clés API (32 caractères hex) pour la suite Arr..."
 ENV_FILE="${BASE_DIR}/.env.generated"
@@ -8211,7 +8326,7 @@ for _v in "$NAS_FILMS" "$NAS_SERIES" "$NAS_MUSIQUE" "$NAS_LIVRES" "$STOCKAGE_NAS
   case $_v in sftp://*) _paquets+=(sshfs sshpass) ;; //*) _paquets+=(cifs-utils) ;; *) _paquets+=(nfs-common) ;; esac
 done
 _paquets+=(smbclient nfs-common avahi-utils sshpass)   # arrmada-nas-sonde : recherche des partages, essais d'accès
-[[ "$PARTAGE_LIVRES" == true ]] && _paquets+=(samba smbclient wsdd2)   # wsdd2 : la machine apparaît dans « Réseau » sous Windows
+[[ "$PARTAGE_LIVRES" == true || "$DL" == true ]] && _paquets+=(samba smbclient wsdd2)   # (DL : dossier réseau « Arrivages »)   # wsdd2 : la machine apparaît dans « Réseau » sous Windows
 [[ "$STOCKAGE_USB" == true || -n "$STOCKAGE_NAS" ]] && _paquets+=(mergerfs attr exfatprogs)
 [[ "$STOCKAGE_DISQUES_INTERNES" == true ]] && _paquets+=(mergerfs attr)   # attr : réglage du pool à chaud
 [[ "$STOCKAGE_NAS_SEUL" == true ]] && _paquets+=(rsync)   # déplacement des médias du serveur vers le NAS (reprise possible)
@@ -9930,7 +10045,7 @@ fi
 
 # ── Dossier réseau « Livres » (Samba) = dossier import-livres de CWA, au nom de l'UID « abc » des conteneurs
 APPAREIL_MUSIQUE=false   # dossier réseau Musique en place (page « Installer sur cet appareil »)
-if [[ "$PARTAGE_LIVRES" == true || "$PARTAGE_MUSIQUE" == true ]] && command -v smbd >/dev/null; then
+if [[ "$PARTAGE_LIVRES" == true || "$PARTAGE_MUSIQUE" == true || "$DL" == true ]] && command -v smbd >/dev/null; then
   # Compte Unix sans connexion ni dossier personnel, au même UID qu'abc : CWA peut supprimer ce qu'il a importé.
   _smb_u=$(getent passwd "$CT_UID" | cut -d: -f1) || _smb_u=""   # getent : code 2 si personne n'a cet UID
   if [[ -z "$_smb_u" ]]; then
@@ -9987,6 +10102,21 @@ EOF
    force user = ${_smb_u}
 EOF
 ); fi
+  if [[ "$DL" == true ]]; then _smb_neuf+=$'\n'$(cat <<EOF
+
+[Arrivages]
+   comment = Films et séries à faire entrer dans la bibliothèque (page Réglages, Films et séries)
+   path = ${MEDIA_ROOT}/arrivages
+   valid users = ${_smb_u}
+   read only = no
+   force user = ${_smb_u}
+   force group = ${_smb_g}
+   create mask = 0664
+   directory mask = 0775
+   veto files = /._*/.DS_Store/Thumbs.db/desktop.ini/
+   delete veto files = yes
+EOF
+); fi
   if [[ "$PARTAGE_MUSIQUE" == true ]]; then
     # Compte « famille » (lecture seule) : un compte Unix sans connexion, connu de Samba seulement
     id arrmada-famille >/dev/null 2>&1 || useradd -r -M -d /nonexistent -s /usr/sbin/nologin -c "ArrMada - dossier reseau Musique" arrmada-famille 2>/dev/null
@@ -10030,6 +10160,7 @@ EOF
 </service-group>
 EOF
   [[ "$PARTAGE_LIVRES" == true ]] && log "Dossiers réseau « Livres » (dépôt) et « Bibliothèque » (lecture seule) : \\\\\\\\${NODE_NAME}.local\\Livres (Windows) ou smb://${NODE_NAME}.local/Livres (Mac, Linux), identifiant admin."
+  [[ "$DL" == true ]] && log "Dossier réseau « Arrivages » (films et séries à faire entrer, page Réglages → Films et séries) : \\\\\\\\${NODE_NAME}.local\\Arrivages ou smb://${NODE_NAME}.local/Arrivages, identifiant admin."
   [[ "$APPAREIL_MUSIQUE" == true ]] && log "Dossier réseau « Musique » (lecture seule) : \\\\\\\\${NODE_NAME}.local\\Musique (Windows) ou smb://${NODE_NAME}.local/Musique, identifiant famille, mot de passe famille."
 elif [[ "$PARTAGE_LIVRES" == true || "$PARTAGE_MUSIQUE" == true ]]; then
   warn "Dossiers réseau « Livres » / « Musique » : Samba absent (installation ratée plus haut) — relancer le script."
@@ -16442,6 +16573,271 @@ sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__GENRE__|$(
 genres_langue "${BASE_DIR}/scripts/films-rangement.sh" films
 chmod +x "${BASE_DIR}/scripts/films-rangement.sh"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/films-rangement.sh"
+# « Faire entrer sa collection » : films et séries du dossier réseau « Arrivages » reconnus puis confiés à Radarr et Sonarr
+# (page Réglages, rubrique Films et séries ; analyse et import lancés par arrmada-entretien, en root : il lit les clés).
+if [[ "$DL" == true ]]; then
+cat > /usr/local/sbin/arrmada-arrivages <<'ARRIVAGES_EOF'
+#!/usr/bin/env python3
+# arrmada-arrivages — « Faire entrer sa collection » (généré par __SCRIPT__, lancé en root par arrmada-entretien).
+# Films et séries déposés dans le dossier réseau « Arrivages » (Films/, Series/) :
+#   analyse  : chaque titre est reconnu par Radarr ou Sonarr, avec les autres fiches possibles (titres douteux signalés)
+#   importer : pour chaque titre retenu sur la page Réglages, la fiche est ajoutée (étiquette « classique » : protégée du
+#              ménage, aucune recherche lancée), puis Radarr ou Sonarr déplacent et renomment les fichiers dans la soute.
+# Ce qui n'est pas retenu, ou que Radarr/Sonarr refusent, reste dans « Arrivages », intact.
+import hashlib, json, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
+
+ENV, MEDIA, PROFIL, REGL = "__ENV__", "__MEDIA__", "__PROFIL__", "__REGL__"
+ARR = os.path.join(MEDIA, "arrivages")
+VIDEO = (".mkv", ".mp4", ".avi", ".m4v", ".ts", ".m2ts", ".mov", ".wmv", ".mpg", ".mpeg", ".webm")
+SORTIE, CHOIX = os.path.join(REGL, "arrivages.json"), os.path.join(REGL, "arrivages-choix.json")
+APPLIS = {"films": ("RADARR_API_KEY", "http://127.0.0.1:7878/api/v3", "Films", "/data/films"),
+          "series": ("SONARR_API_KEY", "http://127.0.0.1:8989/api/v3", "Series", "/data/series")}
+
+
+def cle_env(nom):
+    try:
+        for ligne in open(ENV, encoding="utf-8"):
+            k, _, v = ligne.strip().partition("=")
+            if k == nom:
+                return v.strip().strip('"')
+    except OSError:
+        pass
+    return ""
+
+
+def api(genre, chemin, methode="GET", corps=None, delai=60):
+    k, base = cle_env(APPLIS[genre][0]), APPLIS[genre][1]
+    req = urllib.request.Request(base + chemin, method=methode, headers={"X-Api-Key": k, "Content-Type": "application/json"},
+                                 data=json.dumps(corps).encode() if corps is not None else None)
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=delai) as r:
+        b = r.read()
+        return json.loads(b) if b else None
+
+
+def ecrire(chemin, d):
+    tmp = chemin + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, chemin)
+
+
+def videos(chemin):
+    if os.path.isfile(chemin):
+        return [chemin] if chemin.lower().endswith(VIDEO) else []
+    out = []
+    for d, _, fs in os.walk(chemin):
+        out += [os.path.join(d, f) for f in fs if f.lower().endswith(VIDEO) and "sample" not in f.lower() and not f.startswith("._")]
+    return out
+
+
+def norm(s):
+    s = re.sub(r"[^\w]+", " ", (s or "").lower()).strip()
+    return re.sub(r"^(the|le|la|les|l) ", "", s)
+
+
+def image(x):
+    for i in x.get("images") or []:
+        if i.get("coverType") == "poster":
+            u = i.get("remoteUrl") or ""
+            m = re.match(r"^https://image\.tmdb\.org/t/p/[a-z0-9]+(/[A-Za-z0-9_-]+\.jpg)$", u)
+            if m:
+                return "https://image.tmdb.org/t/p/w154" + m.group(1)
+            if u.startswith("https://artworks.thetvdb.com/"):
+                return u
+    return ""
+
+
+def titre_brut(nom):
+    """Nom lisible tiré du nom de fichier, au cas où Radarr/Sonarr ne le comprennent pas."""
+    s = re.sub(r"\.(mkv|mp4|avi|m4v|ts|m2ts|mov|wmv|mpe?g|webm)$", "", nom, flags=re.I)
+    s = re.sub(r"[._]+", " ", s)
+    return re.split(r"\b(?:S\d\d|MULTI|TRUEFRENCH|FRENCH|VFF|VF2?|VOSTFR|2160p|1080p|720p|480p|4K|WEB|BluRay|BDRip|DVDRip|HDLight|x26[45]|HEVC)\b", s, flags=re.I)[0].strip(" -([")
+
+
+def analyser_un(genre, rel):
+    chemin = os.path.join(ARR, APPLIS[genre][2], rel)
+    vs = videos(chemin)
+    if not vs:
+        return None
+    taille = sum(os.path.getsize(v) for v in vs)
+    nom = rel if os.path.isdir(chemin) else os.path.basename(rel)
+    titre, annee = "", None
+    try:
+        p = api(genre, "/parse?title=" + urllib.parse.quote(nom if genre == "films" else (nom if os.path.isdir(chemin) else os.path.basename(vs[0]))))
+        if genre == "films":
+            pi = p.get("parsedMovieInfo") or {}
+            titre, annee = (pi.get("movieTitles") or [pi.get("movieTitle") or ""])[0], pi.get("year") or None
+        else:
+            pi = p.get("parsedEpisodeInfo") or {}
+            titre = pi.get("seriesTitle") or ""
+            annee = (pi.get("seriesTitleInfo") or {}).get("year") or None
+    except (urllib.error.URLError, OSError, ValueError, AttributeError):
+        pass
+    if not titre:
+        m = re.match(r"^(.*?)[\s(\[]+((?:19|20)\d\d)\b", titre_brut(nom))
+        titre, annee = (m.group(1), int(m.group(2))) if m else (titre_brut(nom), None)
+    terme = f"{titre} {annee}" if annee and genre == "films" else titre
+    try:
+        res = api(genre, ("/movie/lookup?term=" if genre == "films" else "/series/lookup?term=") + urllib.parse.quote(terme)) or []
+    except (urllib.error.URLError, OSError, ValueError):
+        res = []
+    ident = "tmdbId" if genre == "films" else "tvdbId"
+    cands = [{"id": x[ident], "titre": x.get("title", ""), "annee": x.get("year") or "", "image": image(x),
+              "resume": (x.get("overview") or "")[:200] + ("…" if len(x.get("overview") or "") > 200 else ""), "deja": bool(x.get("id"))} for x in res if x.get(ident)][:6]
+    choix = 0 if cands else -1
+    douteux = not cands or (annee and cands[0]["annee"] and abs(int(cands[0]["annee"]) - int(annee)) > 1) \
+        or norm(cands[0]["titre"]) != norm(titre) and norm(titre) not in norm(cands[0]["titre"]) \
+        or (genre == "films" and not annee)
+    if genre == "films" and cands and cands[0]["deja"]:
+        choix = -1   # film déjà dans la bibliothèque : laissé de côté par défaut (on ne remplace pas une copie sans le dire) ;
+        #              une série déjà là reçoit simplement les épisodes qui lui manquent
+    return {"cle": hashlib.sha1((genre + "/" + rel).encode()).hexdigest()[:12], "chemin": rel, "nom": nom, "taille": taille,
+            "fichiers": len(vs), "titre_lu": titre, "annee_lue": annee or "", "candidats": cands, "choix": choix, "douteux": bool(douteux)}
+
+
+def analyser(resultat=None):
+    d = {"maj": int(time.time()), "films": [], "series": [], "dossier": True, "resultat": resultat}
+    for genre in APPLIS:
+        racine = os.path.join(ARR, APPLIS[genre][2])
+        if not os.path.isdir(racine):
+            d["dossier"] = False
+            continue
+        if not cle_env(APPLIS[genre][0]):
+            continue
+        for e in sorted(os.listdir(racine), key=str.lower):
+            if e.startswith(".") or e.startswith("._"):
+                continue
+            x = analyser_un(genre, e)
+            if x:
+                d[genre].append(x)
+    ecrire(SORTIE, d)
+    return d
+
+
+def tag_classique(genre):
+    for t in api(genre, "/tag") or []:
+        if t.get("label") == "classique":
+            return t["id"]
+    return api(genre, "/tag", "POST", {"label": "classique"})["id"]
+
+
+def profil(genre):
+    ps = api(genre, "/qualityprofile") or []
+    return next((p["id"] for p in ps if p.get("name") == PROFIL), None) or next((p["id"] for p in ps if "ArrMada" in p.get("name", "")), None) or ps[0]["id"]
+
+
+def attendre(genre, cid, limite=3 * 3600):
+    fin = time.time() + limite
+    while time.time() < fin:
+        c = api(genre, f"/command/{cid}")
+        if c.get("status") in ("completed", "failed", "aborted", "cancelled"):
+            return c.get("status") == "completed"
+        time.sleep(5)
+    return False
+
+
+def fiche(genre, ident, tag, prof):
+    """La fiche dans Radarr/Sonarr : celle qui existe déjà, sinon ajoutée sans aucune recherche (rien ne se télécharge)."""
+    if genre == "films":
+        ex = api(genre, f"/movie?tmdbId={ident}") or []
+        if ex:
+            return ex[0]
+        x = api(genre, f"/movie/lookup/tmdb?tmdbId={ident}")
+        x.update(qualityProfileId=prof, rootFolderPath=APPLIS[genre][3], monitored=True, tags=[tag], minimumAvailability="released",
+                 addOptions={"searchForMovie": False})
+        return api(genre, "/movie", "POST", x)
+    ex = [s for s in api(genre, "/series") or [] if s.get("tvdbId") == ident]
+    if ex:
+        return ex[0]
+    x = (api(genre, f"/series/lookup?term=tvdb:{ident}") or [None])[0]
+    if not x:
+        raise LookupError("fiche introuvable")
+    x.update(qualityProfileId=prof, rootFolderPath=APPLIS[genre][3], monitored=True, seasonFolder=True, tags=[tag],
+             addOptions={"monitor": "none", "searchForMissingEpisodes": False, "searchForCutoffUnmetEpisodes": False})
+    return api(genre, "/series", "POST", x)
+
+
+def importer():
+    try:
+        choix = json.load(open(CHOIX, encoding="utf-8"))
+        os.remove(CHOIX)
+    except (OSError, ValueError):
+        choix = {}
+    try:
+        avant = json.load(open(SORTIE, encoding="utf-8"))
+    except (OSError, ValueError):
+        avant = {}
+    ok, rates = [], []
+    for genre in APPLIS:
+        voulus = {k: v for k, v in (choix.get(genre) or {}).items() if isinstance(v, int)}
+        if not voulus:
+            continue
+        tag, prof = tag_classique(genre), profil(genre)
+        racine = os.path.join(ARR, APPLIS[genre][2])
+        for x in avant.get(genre) or []:
+            if x["cle"] not in voulus:
+                continue
+            nom = x["nom"]
+            try:
+                hote = os.path.join(racine, x["chemin"])
+                if not os.path.exists(hote):
+                    raise LookupError("plus dans Arrivages")
+                if os.path.isfile(hote):   # fichier seul : rangé dans un dossier à son nom (Radarr importe un dossier)
+                    d = os.path.join(racine, os.path.splitext(x["chemin"])[0])
+                    os.makedirs(d, exist_ok=True)
+                    st = os.stat(hote)
+                    os.chown(d, st.st_uid, st.st_gid)
+                    shutil.move(hote, os.path.join(d, os.path.basename(hote)))
+                    hote = d
+                f = fiche(genre, voulus[x["cle"]], tag, prof)
+                dossier = "/data/arrivages/" + APPLIS[genre][2] + "/" + os.path.relpath(hote, racine)
+                q = f"/manualimport?folder={urllib.parse.quote(dossier)}&filterExistingFiles=false&" + \
+                    (f"movieId={f['id']}" if genre == "films" else f"seriesId={f['id']}")
+                items = api(genre, q, delai=300) or []
+                fichiers = []
+                for it in items:
+                    if genre == "films":
+                        fichiers.append({"path": it["path"], "movieId": f["id"], "quality": it.get("quality"), "languages": it.get("languages") or [],
+                                         "releaseGroup": it.get("releaseGroup") or "", "indexerFlags": 0})
+                    else:
+                        eps = [e["id"] for e in it.get("episodes") or []]
+                        if eps:
+                            fichiers.append({"path": it["path"], "seriesId": f["id"], "episodeIds": eps, "quality": it.get("quality"),
+                                             "languages": it.get("languages") or [], "releaseGroup": it.get("releaseGroup") or "", "indexerFlags": 0})
+                if genre == "films" and len(fichiers) > 1:   # plusieurs vidéos : la plus grosse est le film (le reste : bonus, extraits)
+                    fichiers = [max(fichiers, key=lambda v: os.path.getsize(v["path"].replace("/data/", MEDIA + "/", 1)) if os.path.exists(v["path"].replace("/data/", MEDIA + "/", 1)) else 0)]
+                if not fichiers:
+                    raise LookupError("aucun épisode reconnu" if genre == "series" else "fichier refusé")
+                c = api(genre, "/command", "POST", {"name": "ManualImport", "importMode": "move", "files": fichiers})
+                if not attendre(genre, c["id"]):
+                    raise LookupError("import interrompu")
+                restes = [v for v in fichiers if os.path.exists(v["path"].replace("/data/", MEDIA + "/", 1))]
+                if len(restes) == len(fichiers):   # commande finie mais rien de déplacé : Radarr/Sonarr ont refusé
+                    raise LookupError("refusé par " + ("Radarr" if genre == "films" else "Sonarr") + " (une copie aussi bonne est peut-être déjà là)")
+                # Restes (affiches, .nfo, petits fichiers) : effacés seulement s'il ne reste plus aucune vidéo, et peu de chose
+                if os.path.isdir(hote) and not videos(hote) and sum(os.path.getsize(os.path.join(d, n)) for d, _, ns in os.walk(hote) for n in ns) < 50e6:
+                    shutil.rmtree(hote, ignore_errors=True)
+                ok.append(f.get("title") or nom)
+            except (urllib.error.URLError, OSError, ValueError, KeyError, LookupError, TypeError) as e:
+                rates.append({"nom": nom, "raison": str(getattr(e, "reason", "") or e)[:120]})
+    analyser({"ok": ok, "rates": rates, "maj": int(time.time())})
+    return ok, rates
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "importer":
+        ok, rates = importer()
+        print(json.dumps({"ok": len(ok), "rates": len(rates)}))
+    else:
+        d = analyser()
+        print(json.dumps({"films": len(d["films"]), "series": len(d["series"]), "douteux": sum(x["douteux"] for g in ("films", "series") for x in d[g])}))
+ARRIVAGES_EOF
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|__MEDIA__|${MEDIA_ROOT}|; s|__PROFIL__|${ARR_PROFILE_NAME}|; s|__REGL__|${BASE_DIR}/reglages|" /usr/local/sbin/arrmada-arrivages
+chmod 700 /usr/local/sbin/arrmada-arrivages
+else
+  rm -f /usr/local/sbin/arrmada-arrivages "${BASE_DIR}/reglages/arrivages.json"
+fi
 cat > "${USER_SYSTEMD_DIR}/films-rangement.service" <<EOF
 [Unit]
 Description=${DISPLAY_NAME} : rangement des films par genre (Radarr)

@@ -698,6 +698,16 @@ Un NAS spacieux, un serveur au petit disque ? Indiquer le dossier d'appoint, pui
 
 **Pas de bêtises dans les cales voisines.** Le dossier d'appoint doit être vide (ou ne contenir que `films`, `series`, `musique`) à sa première utilisation, sinon il est refusé (« ⛔ pas un dossier dédié ») ; les applis ne voient que lui, la collection est montée à part en lecture seule. Le plus sûr : un compte `arrmada` qui écrit **uniquement** dans le dossier d'appoint et lit seulement la collection (Synology : *Panneau de configuration → Utilisateur → Créer*, puis *Autorisations* du dossier ; QNAP : *Utilisateurs → Créer*, puis *Droits sur les dossiers partagés*).
 
+#### Le dossier « Arrivages » : une collection entre en trois clics
+
+Des films ou des séries sur un vieux disque, un ordinateur, une clé ? Avec les téléchargements, le navire ouvre un dossier réseau **Arrivages** (`\\jollyrogerNN.local\Arrivages` sous Windows, `smb://jollyrogerNN.local/Arrivages` sur Mac, compte admin), avec deux sous-dossiers : **Films** et **Series**.
+
+1. **Copier** les films dans `Films` (un fichier ou un dossier par film), les séries dans `Series` (un dossier par série, les épisodes dedans).
+2. Page Réglages, rubrique **🎬 Films et séries**, **Faire entrer sa collection** → **🔍 Analyser** : chaque titre est reconnu, avec sa fiche la plus probable et les autres possibles. Les titres **à vérifier** (nom trop court, année absente ou qui ne colle pas) sont en tête : choisir la bonne fiche, ou **Le laisser dans « Arrivages »**. Un film déjà dans la bibliothèque est laissé de côté par défaut ; une série déjà là reçoit les épisodes qui lui manquent.
+3. **📥 Faire entrer** : les fiches sont ajoutées à Radarr et Sonarr avec l'étiquette **classique** (protégées du ménage), **sans rien télécharger** ; les fichiers quittent « Arrivages », renommés proprement, puis rangés par genre dans le quart d'heure.
+
+Ce que Radarr ou Sonarr refusent (fichier illisible, copie déjà aussi bonne) reste dans « Arrivages », intact, avec la raison sous la liste. Un nom illisible ? Le renommer `Titre (année)`, puis relancer l'analyse.
+
 #### Faire entrer sa collection dans la cale (NAS en écriture)
 
 Une collection peut aussi être **renommée, rangée par genre et confiée à Radarr et Sonarr**, une fois pour toutes : de coffre, elle devient une partie de la soute.

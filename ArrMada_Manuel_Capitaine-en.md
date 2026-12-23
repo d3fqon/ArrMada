@@ -702,6 +702,16 @@ A roomy NAS, a server with a small disk? Give the overflow folder, then tick **E
 
 **No mischief in the neighbouring holds.** The overflow folder must be empty (or only hold `films`, `series`, `musique`) on first use, otherwise it's refused (« ⛔ pas un dossier dédié », not a dedicated folder); the apps only see it, the collection is mounted separately, read-only. Safest: an `arrmada` account that writes **only** to the overflow folder and only reads the collection (Synology: *Control Panel → User → Create*, then the shared folder's *Permissions*; QNAP: *Users → Create*, then *Shared folder permissions*).
 
+#### The « Arrivages » folder: a collection comes aboard in three clicks
+
+Movies or shows on an old disk, a computer, a USB stick? With downloads on, the ship opens an **Arrivages** network folder (`\\jollyrogerNN.local\Arrivages` on Windows, `smb://jollyrogerNN.local/Arrivages` on a Mac, admin account), with two subfolders: **Films** and **Series**.
+
+1. **Copy** the movies into `Films` (one file or one folder per movie), the shows into `Series` (one folder per show, episodes inside).
+2. Settings page, **🎬 Movies and TV shows** section, **Bring in your collection** → **🔍 Analyse**: each title is recognised, with its most likely entry and the other possible ones. Titles **to check** (name too short, year missing or not matching) come first: pick the right entry, or **Leave it in « Arrivages »**. A movie already in the library is left aside by default; a show already there gets the episodes it is missing.
+3. **📥 Bring in**: the entries are added to Radarr and Sonarr with the **classique** tag (protected from the clean-up), **without downloading anything**; the files leave « Arrivages », get tidy names, then are filed by genre within a quarter of an hour.
+
+Whatever Radarr or Sonarr refuse (unreadable file, an equally good copy already there) stays in « Arrivages », untouched, with the reason under the list. An unreadable name? Rename it `Title (year)`, then analyse again.
+
 #### Bringing your collection into the hold (writable NAS)
 
 A collection can also be **renamed, filed by genre and handed to Radarr and Sonarr**, once and for all: from strongbox, it becomes part of the cargo hold.
