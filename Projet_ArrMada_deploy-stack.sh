@@ -26185,11 +26185,13 @@ systemctl start --no-block arrmada-bilan.service 2>/dev/null || true
 # Lignes préfixées ${XL} : version complète seulement ; ${OL} : version légère seulement (retirées par le sed final).
 if [[ "$LIGHT" == true ]]; then XL="@@-@@" OL=""; CX="l'identifiant"; else XL="" OL="@@-@@"; CX="le SSO"; fi
 if [[ "$DL" == true ]]; then DX="" DO="@@-@@"; else DX="@@-@@" DO=""; fi
+[[ -n "$NAVIRE_REF" ]] && NRL="" || NRL="@@-@@"   # référence du navire (ex. « Pirates des Caraïbes ») : seulement pour un nom de la flotte
 cat <<EOF | sed '/^@@-@@/d'
 
 ================================================================
   Déploiement terminé — ${DISPLAY_NAME} (ArrMada ${ARRMADA_VERSION})
 ================================================================
+${NRL}  Navire : ${NAVIRE_NOM} (${NAVIRE_REF})
   Dashboard (accès direct, sans login) : http://${NODE_NAME}.local
     (outils d'administration et page Réglages : menu « Administration » de l'accueil)
 
