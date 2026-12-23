@@ -96,7 +96,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "DEMO_MODE", "type": "bool", "label": "Petit échantillon d'œuvres libres tout de suite (démo, ~1,7 Go)", "aide": "Quelques œuvres libres de droits posées dès l'installation, pour découvrir le navire tout de suite. Désactiver les retire (elles seules). ⚖️ Hors œuvres libres, ArrMada ne fournit aucune œuvre : vous seul choisissez ce qui entre à bord, et télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal, même avec un VPN.", "expert": true}
  ]},
  {"groupe": "Famille", "icone": "🏠", "resume": "comptes, interface, page de connexion, météo, dossiers partagés", "options": [
-  {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "« Nom:type » séparés par des espaces (adulte, ado ou enfant). Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
+  {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "Un prénom (sans accent ni espace) et un âge par personne. Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
   {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Jellyfin seul (conseillé)"], ["complement", "Les deux : Plex en plus de Jellyfin"], ["remplace", "Plex en vedette : à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte, déjà réglé. Plex demande un compte plex.tv, et une partie est payante (Plex Pass). Jellyfin reste toujours en coulisses. Première visite de Plex : revendiquer le serveur avec son compte."},
@@ -340,7 +340,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "Modes": {"groupe": "Modes", "resume": "language, downloads, free works, full or light version"}
  },
  "options": {
-  "FAMILLE_MEMBRES": {"label": "Profiles prepared at install time (Jellyfin and Navidrome)", "aide": "« Name:type » separated by spaces (adulte = adult, ado = teen, enfant = child). Profiles created disabled, only once; removing one deletes nothing. To create, activate or change an account: « 👥 Manage the crew » button at the top of this section."},
+  "FAMILLE_MEMBRES": {"label": "Profiles prepared at install time (Jellyfin and Navidrome)", "aide": "A first name (no accents or spaces) and an age per person. Profiles created disabled, only once; removing one deletes nothing. To create, activate or change an account: « 👥 Manage the crew » button at the top of this section."},
   "JELLYFIN_PROFILES": {"label": "Shared Jellyfin profiles, no password", "aide": "Clickable cards on the Jellyfin home screen, no password. Separated by spaces. Empty = none."},
   "JELLYFIN_MUSIC": {"label": "Music in Jellyfin too", "aide": "By default, music has its own app (Navidrome)."},
   "LANGUE": {"label": "Language of the presets", "aide": "The language of movies, shows, subtitles and apps, and of the starting selection (radios, channels, books). A change applies from now on: what is already there stays as it is. ArrMada's pages follow the browser's language.", "choix": {"fr": "Français: French audio, radios, authors and channels", "de": "Deutsch: German dub, original with subtitles as a fallback", "es": "Español: Spanish dub, original with subtitles as a fallback", "it": "Italiano: Italian dub, original with subtitles as a fallback", "pt-BR": "Português (Brasil): Brazilian dub, original with subtitles as a fallback", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
@@ -5434,14 +5434,14 @@ input[type=number]{width:110px}
 select{max-width:100%}
 .opt .ctl{min-width:0;max-width:360px}   /* en px : un long intitulé de menu n'écrase plus le libellé (un % ne bornerait rien) */
 .opt.large .ctl{grid-column:1/-1;max-width:none}.opt.large-select select{width:100%}
-.cartes-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.cartes-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 8px;padding-top:6px}
 .cartes-choix label{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s}
 .cartes-choix label:hover{border-color:hsl(220 60% 75%)}
 .cartes-choix label:has(input:checked){border-color:var(--acc);background:var(--accbg);box-shadow:0 0 0 1px var(--acc) inset}
 .cartes-choix input{margin:3px 0 0;accent-color:var(--acc);flex:none}
 .cartes-choix label>span{min-width:0;overflow-wrap:anywhere}
 .cartes-choix b{display:block;font-size:14px}
-.cartes-choix .conseil{display:inline-block;font-style:normal;font-size:11px;font-weight:600;color:var(--ok);background:var(--okbg);border-radius:6px;padding:0 6px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.cartes-choix label{position:relative}.cartes-choix .conseil{position:absolute;top:-9px;right:10px;font-style:normal;font-size:11px;font-weight:600;color:var(--ok);background:var(--okbg);border:1px solid var(--card);border-radius:6px;padding:0 6px;white-space:nowrap;line-height:16px}
 .cartes-choix small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35;margin-top:1px}
 .seg-choix{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg)}
 .seg-choix label{cursor:pointer;padding:6px 12px;font-size:14px;border-left:1px solid var(--line)}
@@ -5452,6 +5452,8 @@ select{max-width:100%}
 .seg-choix b{font-weight:600}
 .aide.pliee{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .aide-plus[hidden]{display:none}
+.membres-ed{max-width:520px}.membres-ed .membre{display:flex;gap:8px;align-items:center;margin:0 0 6px}.membres-ed input{flex:1;min-width:0;width:auto}
+.membres-ed .m-x{border:0;background:none;color:var(--mut);font-size:19px;cursor:pointer;padding:0 6px}.membres-ed .m-x:hover{color:var(--ko)}
 .puces-liste{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .pastille-nom{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:13.5px;font-weight:500}
 .pastille-nom button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:15px;line-height:1;padding:0 5px;border-radius:50%}
@@ -5884,6 +5886,24 @@ function controle(o, cur) {
     }
     return s;
   }
+  if (o.cle === "FAMILLE_MEMBRES") {   // profils préparés : une ligne prénom + âge (la valeur reste « Nom:type Nom:type »)
+    const boite = el("div", {class: "membres-ed"});
+    const TYPES = [["adulte", L("🧑 Adulte", "🧑 Adult")], ["ado", L("🧑‍🎓 Ado", "🧑‍🎓 Teen")], ["enfant", L("🧒 Enfant", "🧒 Child")]];
+    const liste = () => String(o.cle in modifs ? modifs[o.cle] : cur.v || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty] = x.split(":"); return {n, ty: ty || "adulte"}; });
+    const ecrire = l => change(l.filter(m => m.n).map(m => `${m.n}:${m.ty}`).join(" "));
+    const propre = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32);
+    const dessiner = () => { const l = liste();
+      boite.replaceChildren(...l.map((m, i) => el("div", {class: "membre"},
+        el("input", {type: "text", value: m.n, "aria-label": L("Prénom", "First name"), spellcheck: "false", autocomplete: "off",
+          oninput: e => { const t = e.target, p = t.selectionStart, v = propre(t.value); if (v !== t.value) { const q = Math.max(0, p - (t.value.length - v.length)); t.value = v; t.setSelectionRange(q, q); } },
+          onchange: e => { const l = liste(); l[i].n = e.target.value; ecrire(l); dessiner(); }}),
+        el("select", {"aria-label": L("Âge", "Age"), onchange: e => { const l = liste(); l[i].ty = e.target.value; ecrire(l); }},
+          ...TYPES.map(([c, lib]) => el("option", {value: c, selected: c === m.ty}, lib))),
+        el("button", {type: "button", class: "m-x", title: L("Retirer", "Remove"), "aria-label": `${L("Retirer", "Remove")} ${m.n}`, onclick: () => { const l = liste(); l.splice(i, 1); ecrire(l); dessiner(); }}, "×"))),
+        l.length < 12 ? el("button", {type: "button", class: "puce-plus", onclick: () => { const l = liste(); let n = l.length + 1; while (l.some(m => m.n === `Profil${n}`)) n++;
+          l.push({n: `Profil${n}`, ty: "adulte"}); ecrire(l); dessiner(); const ins = boite.querySelectorAll("input"); ins[ins.length - 1].select(); }}, L("＋ Ajouter quelqu'un", "＋ Add someone")) : ""); };
+    dessiner(); return boite;
+  }
   if (o.cle in LISTES) {   // liste de noms : des pastilles à retirer d'un clic, un champ pour en ajouter (pas de séparateur à taper)
     const sepL = LISTES[o.cle], boite = el("div", {class: "puces-liste"});
     const noms = () => String(o.cle in modifs ? modifs[o.cle] : cur.v).split(sepL).map(x => x.trim()).filter(Boolean);
@@ -6008,7 +6028,7 @@ function rendre(tout = true) {
           lab.append(el("span", {class: "src lancement", title: t("Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page")}, t("imposé au lancement")));
         }
         row.append(lab, el("div", {class: "ctl"}, controle(o, cur)));
-        if (row.querySelector(".cartes-choix, .puces-liste")) row.classList.add("large");
+        if (row.querySelector(".cartes-choix, .puces-liste, .membres-ed")) row.classList.add("large");
         else if (o.type === "choix" && o.choix.some(c => c[1].length > 34)) row.classList.add("large", "large-select");
         if (o.cle in NAS_CHEMINS) {   // dossier du NAS : suggestions de la recherche, bouton « Tester »
           row.querySelector("input")?.setAttribute("list", "nas-trouves");
@@ -6124,7 +6144,7 @@ function rendreEtat() {
   const e = data && data.etat, box = $("#etat");
   if (!e || !e.etat || (["ok", "refus"].includes(e.etat) && Date.now() / 1000 - e.maj > 3600)) { box.hidden = true; return; }
   box.hidden = false; box.className = "etat " + e.etat;
-  const kids = [el("b", {}, LIB[e.etat] || e.etat), el("div", {}, e.message)];
+  const kids = [el("b", {}, LIB[e.etat] || e.etat), el("div", {}, libCles(msgL(e)))];
   const m = /\[(\d+)\/(\d+) ~(\d+)%\]\s*(.*)/.exec(e.etape || "");
   if (e.etat === "en_cours" && m) {
     kids.push(el("div", {class: "det"}, `${t("Étape")} ${m[1]}/${m[2]} : ${m[4]}`));
@@ -6491,7 +6511,7 @@ function rendreSante(b, m) {
     // Réparation automatique : résultat du dernier bouton « Réparer », puis un bouton sur chaque ligne qui en a une
     const x = data.entretien || {}, occ = gesteEnCours();
     if (x.action === "reparer" && x.message && (x.etat === "en_cours" || Date.now() / 1000 - (x.maj || 0) < 3600))
-      kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + x.message
+      kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x)
         + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
     for (const l of b.lignes.filter(l => l.niveau !== "ok")) {
       kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {title: l.code || ""}, `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}`),
@@ -6737,7 +6757,7 @@ function rendreGestes() {
   const x = data.entretien || {}, occ = gesteEnCours(), dl = valeur("TELECHARGEMENTS") !== "false";
   const btn = (txt, action, question) => el("button", {class: "btn", disabled: occ, onclick: () => geste(action, question)}, txt);
   const out = [el("h2", {}, L("🧰 Gestes à la demande", "🧰 On-demand actions"))];
-  if (x.message && !(x.action || "").startsWith("menage") && x.action !== "reparer") out.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + x.message
+  if (x.message && !(x.action || "").startsWith("menage") && x.action !== "reparer") out.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x)
     + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
   else if (gesteDemande) out.push(el("div", {class: "resume"}, "⏳ " + L("Demande envoyée…", "Request sent…")));
   const carte = (titre, det, bouton) => el("div", {class: "geste"}, el("b", {}, titre), el("div", {class: "det"}, det), bouton);
@@ -7154,6 +7174,10 @@ function raisonMenage(r) {
   if ((m = /^jamais vu depuis (\d+)j$/.exec(r || ""))) return L(`jamais vu en ${m[1]} jours`, `never watched in ${m[1]} days`);
   return r;
 }
+// Noms techniques des réglages (PLEX, LIGHT_MODE…) remplacés par leur libellé dans les messages
+function libCles(txt) { return String(txt || "").replace("tests complets", L("tests complets", "full tests")).replace(/\b[A-Z][A-Z0-9_]{2,}\b/g, k => { const o = data && data.schema && data.schema.flatMap(g => g.options).find(o => o.cle === k); return o ? `« ${o.label} »` : k; }); }
+// Message du serveur dans la langue de la page (message_en écrit à côté du français)
+const msgL = x => LANGUE === "en" && x.message_en ? x.message_en : x.message;
 function rendreMenage() {
   const grp = document.querySelector('details.grp[data-groupe="Ménage du disque"]');
   if (!grp || !data) return;
@@ -7199,7 +7223,7 @@ function rendreMenage() {
       : L("Lancer le ménage maintenant, avec les règles ci-dessous ? Ce qui est supprimé ne reviendra pas tout seul. (Conseil : « Aperçu » d'abord.)", "Run the clean-up now, with the rules below? What is deleted will not come back on its own. (Tip: « Preview » first.)")))));
 
   if (x.message && (x.action || "").startsWith("menage"))
-    box.prepend(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + x.message
+    box.prepend(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x)
       + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
 }
 async function entretien(corps) {
@@ -7481,14 +7505,14 @@ DIR="@BASE_DIR@/reglages" CONF="@CONF@" SCHEMA="@SCHEMA@" SCRIPT="@SCRIPT@"
 LOG=/var/log/arrmada-reglages.log VERROU=/run/arrmada-deploy.pid
 mkdir -p "$DIR/demandes"
 
-etat() {   # $1 = attente|en_cours|ok|echec|refus, $2 = message ; + étape et avertissements lus dans le journal
+etat() {   # $1 = attente|en_cours|ok|echec|refus, $2 = message, $3 = le même en anglais ; + étape et avertissements lus dans le journal
   local etape="" avert="[]"
   if [[ -s "$LOG" && "$1" != refus ]]; then
     etape=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-200)
     avert=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -F '][WARN]' | sed 's/.*\]\[WARN\] *//' | cut -c1-240 | tail -n 12 | jq -R . | jq -sc .)
   fi
-  jq -n --arg e "$1" --arg m "$2" --arg et "$etape" --argjson av "${avert:-[]}" --argjson d "${DEBUT:-0}" \
-    '{etat:$e, message:$m, etape:$et, avertissements:$av, debut:$d, maj:(now|floor)}' > "$DIR/etat.json.tmp" \
+  jq -n --arg e "$1" --arg m "$2" --arg en "${3:-$2}" --arg et "$etape" --argjson av "${avert:-[]}" --argjson d "${DEBUT:-0}" \
+    '{etat:$e, message:$m, message_en:$en, etape:$et, avertissements:$av, debut:$d, maj:(now|floor)}' > "$DIR/etat.json.tmp" \
     && chmod 644 "$DIR/etat.json.tmp" && mv -f "$DIR/etat.json.tmp" "$DIR/etat.json"
 }
 
@@ -7574,7 +7598,8 @@ DEBUT=$(date +%s)
 refus=$(jq -r '.refus | join(", ")' <<<"$res")
 tests=$(jq -r '.tests // false' <<<"$res")
 if [[ "$(jq -r .change <<<"$res")" != true && "$tests" != true ]]; then
-  etat refus "$([[ -n "$refus" ]] && echo "Refusé (valeur non permise) : ${refus}." || echo "Rien n'a changé : aucune relance nécessaire.")"
+  if [[ -n "$refus" ]]; then etat refus "Refusé (valeur non permise) : ${refus}." "Refused (value not allowed): ${refus}."
+  else etat refus "Rien n'a changé." "Nothing changed."; fi
   exit 0
 fi
 cles=$(jq -r '.cles | join(", ")' <<<"$res")
@@ -7582,7 +7607,7 @@ if [[ "$(jq -r '.sans_relance // false' <<<"$res")" == true && "$tests" != true 
   # Valeur reportée dans reglages.json (lu par la page) ; la page Réglages et l'assistant la prennent aussitôt
   jq --argjson v "$(jq -c '.valeurs' <<<"$res")" '.valeurs += ($v | with_entries(.value = (if .value == null then {v: "", source: "script", defini: false} else {v: .value, source: "page", defini: false} end))) | .maj = (now | floor)' \
     "$DIR/reglages.json" > "$DIR/reglages.json.tmp" && chmod 644 "$DIR/reglages.json.tmp" && mv -f "$DIR/reglages.json.tmp" "$DIR/reglages.json"
-  etat ok "Enregistré : ${cles} (sans relance du script)."
+  etat ok "Enregistré : ${cles} (appliqué tout de suite)." "Saved: ${cles} (applied right away)."
   logger -t arrmada-reglages "page web : ${cles} modifié(s), sans relance"
   exit 0
 fi
@@ -7592,23 +7617,24 @@ logger -t arrmada-reglages "page web : ${cles} modifié(s)${refus:+ ; refusé : 
 # 2. Une seule installation à la fois : si le script tourne déjà (lancé à la main), on attend qu'il finisse.
 en_cours() { local p; p=$(cat "$VERROU" 2>/dev/null) && [[ -n "$p" ]] && grep -qaF "$(basename "$SCRIPT")" "/proc/${p}/cmdline" 2>/dev/null; }
 while en_cours; do
-  etat attente "Réglages enregistrés (${cles}). Une installation est déjà en cours : relance juste après elle."
+  etat attente "Enregistré : ${cles}. Une installation est déjà en cours : le navire se met à jour juste après elle." "Saved: ${cles}. An installation is already running: the ship updates right after it."
   sleep 10
 done
 
 # 3. Relance du script, suivie toutes les 3 s pour la page (étape en cours, avertissements)
-etat en_cours "Enregistré : ${cles}. Le script s'exécute${refus:+ (refusé : ${refus})}."
+msg_fr="Enregistré : ${cles}. Le navire se met à jour${refus:+ (refusé : ${refus})}." msg_en="Saved: ${cles}. The ship is updating${refus:+ (refused: ${refus})}."
+etat en_cours "$msg_fr" "$msg_en"
 extra=(); [[ "$tests" == true ]] && extra=(E2E_TESTS=true)   # bouton « Tests complets »
 env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" \
   "${extra[@]}" bash "$SCRIPT" > "$LOG" 2>&1 < /dev/null &
 pid=$!
-while kill -0 "$pid" 2>/dev/null; do etat en_cours "Enregistré : ${cles}. Le script s'exécute${refus:+ (refusé : ${refus})}."; sleep 3; done
+while kill -0 "$pid" 2>/dev/null; do etat en_cours "$msg_fr" "$msg_en"; sleep 3; done
 wait "$pid"; rc=$?
 chmod 600 "$LOG"
 if (( rc == 0 )); then
-  etat ok "En $(( ($(date +%s) - DEBUT) / 60 )) min : ${cles}."
+  duree=$(( ($(date +%s) - DEBUT) / 60 )); etat ok "Fait en ${duree} min : ${cles}." "Done in ${duree} min: ${cles}."
 else
-  etat echec "Le script s'est arrêté en erreur (code ${rc}) : détails en root dans ${LOG}."
+  etat echec "La mise à jour s'est arrêtée sur une erreur (code ${rc}). Réessayer « Appliquer » ; si ça recommence, le détail est dans ${LOG}." "The update stopped on an error (code ${rc}). Try « Apply » again; if it happens again, the details are in ${LOG}."
 fi
 logger -t arrmada-reglages "relance terminée (code ${rc})"
 exit 0
@@ -7644,7 +7670,8 @@ cat > /usr/local/sbin/arrmada-entretien <<'ENTRETIEN_EOF'
 {
 set -uo pipefail
 DIR="@BASE_DIR@/reglages" B="@BASE_DIR@" U="@USER@"
-etat() { jq -n --arg a "$1" --arg e "$2" --arg m "$3" '{action:$a, etat:$e, message:$m, maj:(now|floor)}' > "$DIR/entretien.json.tmp" \
+# etat ACTION ETAT "message" ["message in English"] : la page affiche celui de sa langue
+etat() { jq -n --arg a "$1" --arg e "$2" --arg m "$3" --arg en "${4:-$3}" '{action:$a, etat:$e, message:$m, message_en:$en, maj:(now|floor)}' > "$DIR/entretien.json.tmp" \
   && chmod 644 "$DIR/entretien.json.tmp" && mv -f "$DIR/entretien.json.tmp" "$DIR/entretien.json"; }
 uenv() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
 shopt -s nullglob
@@ -7659,25 +7686,25 @@ for a in "${actions[@]}"; do
   case "$a" in
     reparer:*)
       # Le code seul vient de la page ; la réparation est relue par arrmada-doctor-doctor dans son propre bilan
-      c="${a#reparer:}"; etat reparer en_cours "Réparation ${c} en cours (jusqu'à quelques minutes)…"
+      c="${a#reparer:}"; etat reparer en_cours "Réparation en cours (jusqu'à quelques minutes)…" "Repairing (up to a few minutes)…"
       m=$(/usr/local/sbin/arrmada-doctor-doctor reparer "$c" 2>&1 | grep -v '^\s*$' | tail -n 1 | cut -c1-300); rc=${PIPESTATUS[0]}
-      if (( rc == 0 )); then etat reparer ok "${m:-Réparé.}"; else etat reparer echec "${m:-Réparation impossible.}"; fi ;;
+      if (( rc == 0 )); then etat reparer ok "${m:-Réparé.}" "Repaired.${m:+ ($m)}"; else etat reparer echec "${m:-Réparation impossible.}" "Repair failed.${m:+ ($m)}"; fi ;;
     sauvegarde)
-      etat "$a" en_cours "Sauvegarde en cours (une à deux minutes)…"
+      etat "$a" en_cours "Sauvegarde en cours (une à deux minutes)…" "Backing up (one or two minutes)…"
       avant=$(jq -r '.date // 0' /var/lib/arrmada/sauvegarde.json 2>/dev/null)
       systemctl start arrmada-sauvegarde.service >/dev/null 2>&1
       m=$(jq -r '"\(.etat) : \(.message)"' /var/lib/arrmada/sauvegarde.json 2>/dev/null)
       if [[ "$(jq -r '.date // 0' /var/lib/arrmada/sauvegarde.json 2>/dev/null)" == "${avant:-0}" ]]; then
-        etat "$a" ok "Sauvegarde remise à plus tard : une installation ou une mise à jour tourne (nouvel essai dans une heure)."
-      elif [[ "$m" == ok* ]]; then etat "$a" ok "Sauvegarde faite (${m#ok : })."
-      else etat "$a" echec "Sauvegarde : ${m:-pas de résultat} (journalctl -u arrmada-sauvegarde)."; fi ;;
+        etat "$a" ok "Sauvegarde remise à plus tard : une installation ou une mise à jour tourne (nouvel essai dans une heure)." "Backup postponed: an installation or an update is running (new try in an hour)."
+      elif [[ "$m" == ok* ]]; then etat "$a" ok "Sauvegarde faite (${m#ok : })." "Backup done (${m#ok : })."
+      else etat "$a" echec "Sauvegarde ratée : ${m:-pas de résultat}. Nouvel essai la nuit prochaine, ou réessayer ici." "Backup failed: ${m:-no result}. New try next night, or try again here."; fi ;;
     vpn)
-      etat "$a" en_cours "Changement de serveur VPN (une minute environ)…"
+      etat "$a" en_cours "Changement de serveur VPN (une minute environ)…" "Switching VPN server (about a minute)…"
       s=$(uenv "$B/scripts/vpn-debit.sh" changer 2>&1 | grep -v '^\s*$' | tail -n 1 | sed 's/^\[vpn-debit\] //' | cut -c1-200)
       for _ in $(seq 18); do uenv podman healthcheck run gluetun >/dev/null 2>&1 && break; sleep 5; done   # jusqu'à 90 s
       sleep 10; port=$(uenv podman exec gluetun cat /tmp/gluetun/forwarded_port 2>/dev/null | tr -cd 0-9)
-      if uenv podman healthcheck run gluetun >/dev/null 2>&1; then etat "$a" ok "VPN reconnecté${port:+, port ${port} redirigé}. ${s}"
-      else etat "$a" echec "VPN pas encore revenu : ${s:-voir podman logs gluetun}"; fi ;;
+      if uenv podman healthcheck run gluetun >/dev/null 2>&1; then etat "$a" ok "VPN reconnecté${port:+, port ${port} redirigé}. ${s}" "VPN reconnected${port:+, port ${port} forwarded}. ${s}"
+      else etat "$a" echec "VPN pas encore revenu${s:+ ($s)}. Réessayer dans quelques minutes." "VPN not back yet${s:+ ($s)}. Try again in a few minutes."; fi ;;
     export)
       # Réglages de la page (dont les mots de passe, en clair) pour l'assistant d'un autre navire
       install -d -o "$U" -g "$U" -m 750 "$DIR/export"
@@ -7685,15 +7712,19 @@ for a in "${actions[@]}"; do
         echo "# À donner à l'assistant d'installation d'un nouveau navire (« Déjà un navire ? »), puis à effacer."
         grep -v '^#' /etc/arrmada/reglages-en-vigueur.conf 2>/dev/null || grep -v '^#' "@CONF@" 2>/dev/null; } > "$DIR/export/arrmada-reglages.conf"
       chown "$U:$U" "$DIR/export/arrmada-reglages.conf"; chmod 640 "$DIR/export/arrmada-reglages.conf"
-      etat "$a" ok "Réglages exportés : bouton « Télécharger » (valable 10 minutes)." ;;
+      etat "$a" ok "Réglages exportés : bouton « Télécharger » (valable 10 minutes)." "Settings exported: « Download » button (valid 10 minutes)." ;;
     menage-apercu|menage)
       [[ "$a" == menage ]] && v=FORCER=1 || v=APERCU=1
-      etat "$a" en_cours "$( [[ "$a" == menage ]] && echo "Ménage en cours…" || echo "Aperçu du ménage en cours (une à deux minutes)…" )"
+      if [[ "$a" == menage ]]; then etat "$a" en_cours "Ménage en cours…" "Clean-up running…"
+      else etat "$a" en_cours "Aperçu du ménage en cours (une à deux minutes)…" "Clean-up preview running (one or two minutes)…"; fi
       if uenv env "$v" "$B/scripts/cleanup-by-space.sh" >/dev/null 2>&1; then
-        n=$(jq -r '.films | length' "$DIR/menage.json" 2>/dev/null) r=$(jq -r '"\(.films | length) titre\(if (.films | length) > 1 then "s" else "" end), \((.total / 1e9) | round) Go"' "$DIR/menage.json" 2>/dev/null)
-        if [[ "$n" == 0 ]]; then etat "$a" ok "$( [[ "$a" == menage ]] && echo "Ménage fait : rien à enlever, le disque a assez de place." || echo "Aperçu prêt : rien ne partirait, le disque a assez de place." )"
-        else etat "$a" ok "$( [[ "$a" == menage ]] && echo "Ménage fait : ${r} libérés." || echo "Aperçu prêt : ${r} gagnés si on lance le ménage." )"; fi
-      else etat "$a" echec "Ménage interrompu avant la fin. Rien de grave : le relancer dans un moment."; fi ;;
+        n=$(jq -r '.films | length' "$DIR/menage.json" 2>/dev/null) go=$(jq -r '(.total / 1e9) | round' "$DIR/menage.json" 2>/dev/null); n=${n:-0} go=${go:-0}
+        r="${n} titre$( ((n > 1)) && echo s), ${go} Go" ren="${n} title$( ((n > 1)) && echo s), ${go} GB"
+        if [[ "$n" == 0 && "$a" == menage ]]; then etat "$a" ok "Ménage fait : rien à enlever, le disque a assez de place." "Clean-up done: nothing to remove, the disk has enough room."
+        elif [[ "$n" == 0 ]]; then etat "$a" ok "Aperçu prêt : rien ne partirait, le disque a assez de place." "Preview ready: nothing would go, the disk has enough room."
+        elif [[ "$a" == menage ]]; then etat "$a" ok "Ménage fait : ${r} libérés." "Clean-up done: ${ren} freed."
+        else etat "$a" ok "Aperçu prêt : ${r} gagnés si on lance le ménage." "Preview ready: ${ren} gained if the clean-up runs."; fi
+      else etat "$a" echec "Ménage interrompu avant la fin. Rien de grave : le relancer dans un moment." "Clean-up stopped before the end. Nothing serious: run it again in a moment."; fi ;;
   esac
 done
 exit 0
