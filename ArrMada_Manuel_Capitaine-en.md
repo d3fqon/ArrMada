@@ -712,6 +712,16 @@ Movies or shows on an old disk, a computer, a USB stick? With downloads on, the 
 
 Whatever Radarr or Sonarr refuse (unreadable file, an equally good copy already there) stays in « Arrivages », untouched, with the reason under the list. An unreadable name? Rename it `Title (year)`, then analyse again.
 
+#### Take over an existing installation: moving house without boxes
+
+An old Radarr, Sonarr, Lidarr or Jellyfin was already running on another machine? Settings page, **🎬 Movies and TV shows** section, **Take over an existing installation**: for each one, its **address** (`http://192.168.1.20:7878`) and its **API key** (hover the field to see where to find it; leave empty what you didn't have).
+
+1. **🔌 Test**: each app answers « ✅ version, number of titles » or says why it sulks (address unreachable, key refused).
+2. **🧳 Take over**: the **followed** movies, shows and artists enter the ship's Radarr, Sonarr and Lidarr (what is already there is left as is), **without downloading anything**, unless the **Fetch the missing followed titles right away** box is ticked (mind the disk space).
+3. On the Jellyfin side, accounts are matched **by name** (accents and case ignored) and everyone gets their **« watched »** back. An account with no twin? Create it in the Crew, then run again. A title watched but not here yet? Its « watched » waits, and lands by itself (checked every hour) when the file arrives.
+
+Nothing is deleted or changed on the old machine; the keys are not kept. The files themselves come through **Arrivages**, just above. Requests from the old Seerr are not taken over: what they got is already in the followed lists.
+
 #### Bringing your collection into the hold (writable NAS)
 
 A collection can also be **renamed, filed by genre and handed to Radarr and Sonarr**, once and for all: from strongbox, it becomes part of the cargo hold.

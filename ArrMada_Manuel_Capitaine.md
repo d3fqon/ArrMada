@@ -708,6 +708,16 @@ Des films ou des séries sur un vieux disque, un ordinateur, une clé ? Avec les
 
 Ce que Radarr ou Sonarr refusent (fichier illisible, copie déjà aussi bonne) reste dans « Arrivages », intact, avec la raison sous la liste. Un nom illisible ? Le renommer `Titre (année)`, puis relancer l'analyse.
 
+#### Reprendre une installation existante : le déménagement sans cartons
+
+Un ancien Radarr, Sonarr, Lidarr ou Jellyfin tournait déjà sur une autre machine ? Page Réglages, rubrique **🎬 Films et séries**, **Reprendre une installation existante** : pour chacun, son **adresse** (`http://192.168.1.20:7878`) et sa **clé API** (survoler le champ pour savoir où la trouver ; laisser vide ce qu'on n'avait pas).
+
+1. **🔌 Tester** : chaque appli répond « ✅ version, nombre de titres » ou dit pourquoi elle boude (adresse injoignable, clé refusée).
+2. **🧳 Reprendre** : les films, séries et artistes **suivis** entrent dans les Radarr, Sonarr et Lidarr du navire (ce qui y est déjà est laissé tel quel), **sans rien télécharger**, sauf si la case **Aller chercher tout de suite** est cochée (attention à la place sur le disque).
+3. Côté Jellyfin, les comptes sont rapprochés **par leur nom** (accents et majuscules ignorés) et chacun retrouve ses **« vu »**. Un compte sans jumeau ? Le créer dans l'Équipage, puis relancer. Un titre vu mais pas encore là ? Son « vu » attend, et se pose tout seul (vérifié chaque heure) quand le fichier arrive.
+
+Rien n'est effacé ni modifié sur l'ancienne machine ; les clés ne sont pas gardées. Les fichiers eux-mêmes passent par **Arrivages**, juste au-dessus. Les demandes de l'ancien Seerr ne sont pas reprises : ce qu'elles avaient obtenu est déjà dans les listes suivies.
+
 #### Faire entrer sa collection dans la cale (NAS en écriture)
 
 Une collection peut aussi être **renommée, rangée par genre et confiée à Radarr et Sonarr**, une fois pour toutes : de coffre, elle devient une partie de la soute.

@@ -4741,6 +4741,7 @@ class H(BaseHTTPRequestHandler):
                 d["entretien"] = lire(os.path.join(REGL, "entretien.json"), {})
                 d["menage"] = lire(os.path.join(REGL, "menage.json"), {})
                 d["arrivages"] = lire(os.path.join(REGL, "arrivages.json"), {})   # « Faire entrer sa collection »
+                d["reprise"] = lire(os.path.join(REGL, "reprise.json"), {})   # « Reprendre une installation existante » (sans clé)
                 d["orphelins"] = lire(os.path.join(REGL, "orphelins.json"), {})
                 d["sites"] = lire(os.path.join(REGL, "sites.json"), {})   # sites de Prowlarr (langue, privé ou public)   # copies orphelines, fichiers illisibles
                 d["quotas"] = lire(os.path.join(REGL, "quotas.json"), {})
@@ -4909,6 +4910,29 @@ class H(BaseHTTPRequestHandler):
                 json.dump(propre, f)
             os.replace(chemin + ".tmp", chemin)
             dossier, ligne = "entretien", "arrivages-importer\n"
+        elif d.get("action") in ("reprise-tester", "reprise-lancer"):
+            # « Reprendre une installation existante » : adresse et clé de l'ancien Radarr, Sonarr, Lidarr, Jellyfin. Les clés ne
+            # passent que par un fichier 600, lu puis effacé par arrmada-reprise (root) ; reprise.json n'en garde aucune.
+            apps, propre = d.get("apps"), {}
+            if not isinstance(apps, dict):
+                return self.send(400, {"erreur": "applis manquantes"})
+            for a, v in apps.items():
+                if a not in ("radarr", "sonarr", "lidarr", "jellyfin") or not isinstance(v, dict):
+                    return self.send(400, {"erreur": "appli inconnue"})
+                url, cle = str(v.get("url", "")).strip().rstrip("/"), str(v.get("cle", "")).strip()
+                if not url and not cle:
+                    continue
+                if not re.fullmatch(r"https?://[A-Za-z0-9.-]{1,100}(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]{0,80})?", url) or not re.fullmatch(r"[A-Za-z0-9]{16,64}", cle):
+                    return self.send(400, {"erreur": f"adresse ou clé de {a} non valable"})
+                propre[a] = {"url": url, "cle": cle}
+            if not propre:
+                return self.send(400, {"erreur": "aucune appli remplie"})
+            chemin = os.path.join(REGL, "reprise-demande.json")
+            fd = os.open(chemin + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump({"apps": propre, "chercher": d.get("chercher") is True}, f)
+            os.replace(chemin + ".tmp", chemin)
+            dossier, ligne = "entretien", d["action"] + "\n"
         elif d.get("action") in ("sauvegarde", "vpn", "menage-apercu", "menage", "export", "arrivages-analyse"):
             # Gestes à la demande (arrmada-entretien.path, root) : sauvegarder, changer de serveur VPN, ménage
             dossier, ligne = "entretien", d["action"] + "\n"
@@ -5455,7 +5479,7 @@ details.grp>summary .perso{font-size:12px;color:var(--mut);white-space:nowrap}
 .raz{border:0;background:none;color:var(--acc);cursor:pointer;font-size:12.5px;padding:0 0 0 6px;text-decoration:underline}
 .raz-grp{padding:8px 16px 12px;text-align:right}.sites-pub{line-height:1.9}.sites-pub .inactif{opacity:.5}.raz-tout{margin:22px 0 8px;text-align:center}
 .err{grid-column:1/-1;color:var(--ko);font-size:12.5px}
-select,input[type=text],input[type=number],input[type=password]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+select,input[type=text],input[type=number],input[type=password],input[type=url]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
 input[type=number]{width:110px}
 select{max-width:100%}
 .opt .ctl{min-width:0;max-width:360px}   /* en px : un long intitulé de menu n'écrase plus le libellé (un % ne bornerait rien) */
@@ -5520,6 +5544,15 @@ input:invalid{border-color:var(--ko)}
 .arr-resume{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arr-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:start}
 .arrivages-act .dsq>div:first-child{min-width:0}
+.reprise-act{padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.reprise-act .dsq{display:block}
+.rep-liste{display:grid;gap:8px;margin:10px 0}
+.rep-ligne{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:4px 8px;align-items:center}
+.rep-ligne .det{grid-column:1/-1}
+.rep-ligne input{width:100%;box-sizing:border-box}
+.rep-nom small{color:var(--mut)}
+.rep-coche{display:flex;gap:6px;align-items:flex-start}
+@media (max-width:640px){.rep-ligne{grid-template-columns:minmax(0,1fr)}}
 .arrivages-act .dsq{display:block}.arr-btns{margin:8px 0}
 /* Santé du navire : tableau de bord */
 .hero{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px;border-bottom:1px solid var(--line);border-left:6px solid var(--ok);background:var(--okbg)}
@@ -7310,6 +7343,57 @@ function rendreArrivages() {
   if (x.message && (x.action || "").startsWith("arrivages"))
     box.prepend(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x) + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
 }
+// « Reprendre une installation existante » (rubrique Films et séries) : adresse et clé des anciennes applis, gardées dans la page seule
+const REP = {apps: {}, chercher: false};
+const REP_APPS = [["radarr", "Radarr", L("films suivis", "followed movies"), "7878", L("Paramètres → Général → Clé API", "Settings → General → API Key")],
+  ["sonarr", "Sonarr", L("séries suivies", "followed shows"), "8989", L("Paramètres → Général → Clé API", "Settings → General → API Key")],
+  ["lidarr", "Lidarr", L("artistes suivis", "followed artists"), "8686", L("Paramètres → Général → Clé API", "Settings → General → API Key")],
+  ["jellyfin", "Jellyfin", L("comptes et ce que chacun a vu", "accounts and what each one watched"), "8096", L("Tableau de bord → Clés API → ＋", "Dashboard → API Keys → ＋")]];
+function rendreReprise() {
+  const grp = document.querySelector('details.grp[data-groupe="Films et séries"]');   // à côté de « Faire entrer sa collection »
+  if (!grp || !data) return;
+  let box = grp.querySelector(".reprise-act");
+  if (!box) { box = el("div", {class: "reprise-act"}); const n = grp.querySelector(".arrivages-act") || grp.querySelector(".note") || grp.querySelector("summary"); n.after(box); }
+  if (box.contains(document.activeElement) && ["INPUT", "SELECT"].includes(document.activeElement.tagName)) return;   // pas sous les doigts
+  const rp = data.reprise || {}, x = data.entretien || {}, occ = gesteEnCours(), test = rp.test || {}, res = rp.resultat || {};
+  const MOTIFS = {cle: L("clé refusée", "key refused"), injoignable: L("injoignable (adresse, port, machine éteinte ?)", "unreachable (address, port, machine off?)")};
+  const lignes = REP_APPS.map(([k, nom, quoi, port, ou]) => {
+    const v = REP.apps[k] || (REP.apps[k] = {url: "", cle: ""}), t = test[k], r = res[k];
+    const etatT = t ? (t.ok ? `✅ ${nom} ${t.version || ""} · ${k === "jellyfin" ? L(`${t.nombre} compte(s)`, `${t.nombre} account(s)`) : L(`${t.nombre} titre(s)`, `${t.nombre} title(s)`)}`
+      : `❌ ${MOTIFS[t.motif] || t.motif}`) : "";
+    let etatR = "";
+    if (r && r.erreur) etatR = L("reprise interrompue", "takeover interrupted");
+    else if (r && k === "jellyfin") etatR = L(`${r.comptes.length} compte(s) retrouvé(s), ${r.vus} « vu » reposé(s)`, `${r.comptes.length} account(s) matched, ${r.vus} « watched » restored`)
+      + (r.attente ? L(`, ${r.attente} en attente de leur fichier`, `, ${r.attente} waiting for their file`) : "")
+      + (r.absents.length ? L(` · à créer dans l'Équipage : ${r.absents.join(", ")}`, ` · to create in the Crew: ${r.absents.join(", ")}`) : "");
+    else if (r) etatR = L(`${r.ajoutes} ajouté(s), ${r.deja} déjà là`, `${r.ajoutes} added, ${r.deja} already here`) + (r.rates.length ? L(`, ${r.rates.length} raté(s)`, `, ${r.rates.length} failed`) : "");
+    return el("div", {class: "rep-ligne"},
+      el("div", {class: "rep-nom"}, el("b", {}, nom), el("small", {}, ` · ${quoi}`)),
+      el("input", {type: "url", value: v.url, placeholder: `http://192.168.1.20:${port}`, "aria-label": L(`Adresse de l'ancien ${nom}`, `Address of the old ${nom}`), oninput: e => { v.url = e.target.value; }}),
+      el("input", {type: "password", value: v.cle, autocomplete: "off", placeholder: L("Clé API", "API key"), title: ou, "aria-label": L(`Clé API de l'ancien ${nom} (${ou})`, `API key of the old ${nom} (${ou})`), oninput: e => { v.cle = e.target.value; }}),
+      etatT || etatR ? el("div", {class: "det"}, [etatT, etatR].filter(Boolean).join(" · ")) : null);
+  });
+  const rempli = () => Object.values(REP.apps).some(v => v.url.trim() && v.cle.trim());
+  const envoyer = async (action, question) => {
+    if (!rempli()) return alert(L("Remplir l'adresse et la clé d'au moins une appli.", "Fill in the address and key of at least one app."));
+    if (question && !confirm(question)) return;
+    try { await entretien({action, apps: REP.apps, chercher: REP.chercher}); gesteDemande = Date.now() / 1000; rendreReprise(); }
+    catch (err) { alert(t("Non envoyé : ") + err.message); }
+    setTimeout(charger, 3000);
+  };
+  const coche = el("input", {type: "checkbox", checked: REP.chercher ? "" : null, onchange: e => { REP.chercher = e.target.checked; }});
+  box.replaceChildren(el("div", {class: "dsq"}, el("div", {},
+    el("b", {}, L("🧳 Reprendre une installation existante", "🧳 Take over an existing installation")),
+    el("div", {class: "det"}, L("Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (survoler le champ pour savoir où la trouver) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.",
+      "Radarr, Sonarr, Lidarr or Jellyfin were already running on another machine? Give their address and API key (hover the field to see where to find it): the ship takes over the followed movies, shows and artists, matches Jellyfin accounts by name and marks as « watched » what each one had watched. Nothing is deleted or changed on the old machine. The files themselves come through the « Arrivages » folder, just above.")),
+    el("div", {class: "rep-liste"}, ...lignes),
+    el("label", {class: "det rep-coche"}, coche, " ", L("Aller chercher tout de suite les titres suivis qui manquent (ils se téléchargent : attention à la place sur le disque)", "Fetch the missing followed titles right away (they download: mind the disk space)")),
+    el("div", {class: "arr-btns"},
+      el("button", {class: "btn", disabled: occ, onclick: () => envoyer("reprise-tester")}, L("🔌 Tester", "🔌 Test")),
+      el("button", {class: "btn p", disabled: occ, onclick: () => envoyer("reprise-lancer", L("Reprendre maintenant les listes et ce qui a été vu ? Rien n'est changé sur l'ancienne machine.", "Take over the lists and what was watched now? Nothing is changed on the old machine."))}, L("🧳 Reprendre", "🧳 Take over"))))));
+  if (x.message && (x.action || "").startsWith("reprise"))
+    box.prepend(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x) + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
+}
 // Raison d'un titre resté dans « Arrivages » (écrite en français par arrmada-arrivages)
 function raisonArr(r) {
   const m = /^refusé par (\w+) \(une copie aussi bonne est peut-être déjà là\)$/.exec(r || "");
@@ -7382,7 +7466,7 @@ async function charger() {
     occupe = d.etat && ["en_cours", "attente"].includes(d.etat.etat);
     if (rendreDisques(d.stockage)) occupe = true;
     if (rendreSante(d.bilan, d.miseajour)) occupe = true;
-    rendreMenage(); rendreQuotas(); rendreArrivages();
+    rendreMenage(); rendreQuotas(); rendreArrivages(); rendreReprise();
     rendreAlim(d.alimentation);
   } catch (err) {
     // Serveur injoignable (redémarrage) ≠ erreur de la page elle-même : celle-ci est dite, pas déguisée en redémarrage
@@ -7779,7 +7863,7 @@ actions=()
 for f in "$DIR"/entretien/*.req; do
   a=$(head -c 40 "$f" | head -n 1 | tr -cd 'a-zA-Z0-9 -'); rm -f "$f"
   [[ "$a" =~ ^reparer\ ([A-Z0-9-]{2,30})$ ]] && a="reparer:${BASH_REMATCH[1]}"   # bouton « Réparer » du bilan
-  case "$a" in sauvegarde|vpn|menage-apercu|menage|export|arrivages-analyse|arrivages-importer|reparer:*) [[ " ${actions[*]} " == *" $a "* ]] || actions+=("$a") ;; esac
+  case "$a" in sauvegarde|vpn|menage-apercu|menage|export|arrivages-analyse|arrivages-importer|reprise-tester|reprise-lancer|reparer:*) [[ " ${actions[*]} " == *" $a "* ]] || actions+=("$a") ;; esac
 done
 find "$DIR/export" -type f -mmin +10 -delete 2>/dev/null   # export non téléchargé : effacé au bout de 10 minutes
 for a in "${actions[@]}"; do
@@ -7827,6 +7911,18 @@ for a in "${actions[@]}"; do
         if (( nr )); then etat "$a" "$( ((no)) && echo ok || echo echec)" "${no} titre(s) entré(s) dans la bibliothèque ; ${nr} resté(s) dans « Arrivages » (voir la liste)." "${no} title(s) brought into the library; ${nr} left in « Arrivages » (see the list)."
         else etat "$a" ok "${no} titre(s) entré(s) dans la bibliothèque : rangés et renommés, visibles dans Jellyfin d'ici quelques minutes." "${no} title(s) brought into the library: sorted and renamed, in Jellyfin within a few minutes."; fi
       else etat "$a" echec "L'entrée s'est arrêtée : Radarr ou Sonarr ne répondent pas. Rien n'est perdu, les fichiers restent dans « Arrivages »." "The import stopped: Radarr or Sonarr is not answering. Nothing is lost, the files stay in « Arrivages »."; fi ;;
+    reprise-tester|reprise-lancer)
+      if [[ "$a" == reprise-tester ]]; then etat "$a" en_cours "Essai des anciennes applis…" "Trying the old apps…"
+      else etat "$a" en_cours "Reprise en cours (une à vingt minutes selon la taille de la collection)…" "Taking over (one to twenty minutes, depending on the size of the collection)…"; fi
+      if r=$(/usr/local/sbin/arrmada-reprise "$([[ "$a" == reprise-tester ]] && echo tester || echo reprendre)" 2>/dev/null); then
+        ok=$(jq -r '.ok' <<<"$r") ko=$(jq -r '.ko' <<<"$r") aj=$(jq -r '.ajoutes' <<<"$r") vu=$(jq -r '.vus' <<<"$r")
+        if [[ "$a" == reprise-tester ]]; then
+          etat "$a" "$( ((ok)) && echo ok || echo echec)" "Essai : ${ok} appli(s) répondent$( ((ko)) && echo ", ${ko} non (voir le détail)")." "Test: ${ok} app(s) answer$( ((ko)) && echo ", ${ko} do not (see the details)")."
+        else
+          etat "$a" "$( ((ok)) && echo ok || echo echec)" "Reprise faite : ${aj} titre(s) ajouté(s), ${vu} « vu » reposé(s)$( ((ko)) && echo " ; ${ko} appli(s) injoignable(s)")." "Takeover done: ${aj} title(s) added, ${vu} « watched » restored$( ((ko)) && echo "; ${ko} app(s) unreachable")."
+        fi
+        [[ "$a" == reprise-lancer ]] && /usr/local/sbin/arrmada-arrivages analyse >/dev/null 2>&1   # (les films repris changent les « déjà là »)
+      else etat "$a" echec "La reprise s'est arrêtée sur une erreur. Rien n'a été touché sur l'ancienne machine ; réessayer." "The takeover stopped on an error. Nothing was touched on the old machine; try again."; fi ;;
     menage-apercu|menage)
       [[ "$a" == menage ]] && v=FORCER=1 || v=APERCU=1
       if [[ "$a" == menage ]]; then etat "$a" en_cours "Ménage en cours…" "Clean-up running…"
@@ -16684,7 +16780,8 @@ def analyser_un(genre, rel):
         res = []
     ident = "tmdbId" if genre == "films" else "tvdbId"
     cands = [{"id": x[ident], "titre": x.get("title", ""), "annee": x.get("year") or "", "image": image(x),
-              "resume": (x.get("overview") or "")[:200] + ("…" if len(x.get("overview") or "") > 200 else ""), "deja": bool(x.get("id"))} for x in res if x.get(ident)][:6]
+              "resume": (x.get("overview") or "")[:200] + ("…" if len(x.get("overview") or "") > 200 else ""),
+              "deja": bool(x.get("id")) and bool(x.get("hasFile") or x.get("movieFile") or (x.get("statistics") or {}).get("episodeFileCount"))} for x in res if x.get(ident)][:6]
     choix = 0 if cands else -1
     douteux = not cands or (annee and cands[0]["annee"] and abs(int(cands[0]["annee"]) - int(annee)) > 1) \
         or norm(cands[0]["titre"]) != norm(titre) and norm(titre) not in norm(cands[0]["titre"]) \
@@ -16838,6 +16935,329 @@ chmod 700 /usr/local/sbin/arrmada-arrivages
 else
   rm -f /usr/local/sbin/arrmada-arrivages "${BASE_DIR}/reglages/arrivages.json"
 fi
+# « Reprendre une installation existante » : listes suivies de l'ancien Radarr, Sonarr, Lidarr, et ce que chacun a vu dans
+# l'ancien Jellyfin (page Réglages, rubrique Films et séries ; arrmada-entretien en root). « Vu » reposé chaque heure sur ce qui
+# arrive ensuite (dossier « Arrivages », téléchargements), tant qu'il en reste en attente.
+cat > /usr/local/sbin/arrmada-reprise <<'REPRISE_EOF'
+#!/usr/bin/env python3
+# arrmada-reprise — « Reprendre une installation existante » (généré par __SCRIPT__, lancé en root par arrmada-entretien).
+# On donne l'adresse et la clé de son ancien Radarr, Sonarr, Lidarr ou Jellyfin (page Réglages, rubrique Films et séries) :
+#   tester    : chaque ancienne appli répond-elle, avec cette clé ? (version, nombre de titres)
+#   reprendre : films, séries et artistes suivis ajoutés ici (sans rien télécharger, sauf si demandé) ; comptes Jellyfin
+#               rapprochés par leur nom, et ce que chacun a vu marqué « vu » ici
+#   vus       : « vu » reposé sur ce qui est arrivé depuis (lancé chaque heure tant qu'il en reste en attente)
+# Rien n'est modifié sur l'ancienne machine (lecture seule). Les clés ne sont lues que dans la demande, effacée aussitôt.
+import json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+
+ENV, PROFIL, REGL = "__ENV__", "__PROFIL__", "__REGL__"
+DEMANDE, SORTIE = os.path.join(REGL, "reprise-demande.json"), os.path.join(REGL, "reprise.json")
+ATTENTE = "/var/lib/arrmada/reprise-vus.json"
+ICI = {"radarr": ("RADARR_API_KEY", "http://127.0.0.1:7878", "/api/v3"), "sonarr": ("SONARR_API_KEY", "http://127.0.0.1:8989", "/api/v3"),
+       "lidarr": ("LIDARR_API_KEY", "http://127.0.0.1:8686", "/api/v1"), "jellyfin": ("JELLYFIN_API_KEY", "http://127.0.0.1:8096", "")}
+_SANS_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def cle_env(nom):
+    try:
+        for ligne in open(ENV, encoding="utf-8"):
+            k, _, v = ligne.strip().partition("=")
+            if k == nom:
+                return v.strip().strip('"')
+    except OSError:
+        pass
+    return ""
+
+
+def http(appli, base, cle, chemin, methode="GET", corps=None, delai=60):
+    h = {"Content-Type": "application/json", "Accept": "application/json"}
+    if appli == "jellyfin":
+        h["Authorization"] = f'MediaBrowser Token="{cle}"'
+    else:
+        h["X-Api-Key"] = cle
+    req = urllib.request.Request(base.rstrip("/") + chemin, method=methode, headers=h, data=json.dumps(corps).encode() if corps is not None else None)
+    with _SANS_PROXY.open(req, timeout=delai) as r:
+        b = r.read()
+        return json.loads(b) if b else None
+
+
+def ici(appli, chemin, methode="GET", corps=None, delai=60):
+    k, base, pre = ICI[appli]
+    return http(appli, base, cle_env(k), pre + chemin, methode, corps, delai)
+
+
+def la_bas(appli, d, chemin):
+    return http(appli, d["url"], d["cle"], ICI[appli][2] + chemin, delai=120)
+
+
+def ecrire(chemin, d, mode=0o644):
+    tmp = chemin + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.chmod(tmp, mode)
+    os.replace(tmp, chemin)
+
+
+def lire(chemin, defaut):
+    try:
+        return json.load(open(chemin, encoding="utf-8"))
+    except (OSError, ValueError):
+        return defaut
+
+
+def motif(e):
+    if isinstance(e, urllib.error.HTTPError):
+        return "cle" if e.code in (401, 403) else f"http-{e.code}"
+    return "injoignable"
+
+
+def tester(apps):
+    out = {}
+    for appli, d in apps.items():
+        try:
+            if appli == "jellyfin":
+                s = http(appli, d["url"], d["cle"], "/System/Info")
+                n = len(http(appli, d["url"], d["cle"], "/Users") or [])
+                out[appli] = {"ok": True, "version": s.get("Version", ""), "nombre": n}
+            else:
+                s = la_bas(appli, d, "/system/status")
+                n = len(la_bas(appli, d, {"radarr": "/movie", "sonarr": "/series", "lidarr": "/artist"}[appli]) or [])
+                out[appli] = {"ok": True, "version": s.get("version", ""), "nombre": n}
+        except (urllib.error.URLError, OSError, ValueError, AttributeError) as e:
+            out[appli] = {"ok": False, "motif": motif(e)}
+    return out
+
+
+def profil(appli):
+    ps = ici(appli, "/qualityprofile") or []
+    return next((p["id"] for p in ps if p.get("name") == PROFIL), None) or next((p["id"] for p in ps if "ArrMada" in p.get("name", "")), None) or ps[0]["id"]
+
+
+def reprendre_arr(appli, d, chercher):
+    """Les titres suivis là-bas, ajoutés ici s'ils n'y sont pas (même suivi ; recherche seulement si demandée)."""
+    r = {"ajoutes": 0, "deja": 0, "rates": []}
+    prof = profil(appli)
+    if appli == "radarr":
+        deja = {m.get("tmdbId") for m in ici(appli, "/movie") or []}
+        for m in la_bas(appli, d, "/movie") or []:
+            if not m.get("tmdbId") or m["tmdbId"] in deja:
+                r["deja"] += bool(m.get("tmdbId"))
+                continue
+            try:
+                x = ici(appli, f"/movie/lookup/tmdb?tmdbId={m['tmdbId']}")
+                x.update(qualityProfileId=prof, rootFolderPath="/data/films", monitored=bool(m.get("monitored")),
+                         minimumAvailability=m.get("minimumAvailability") or "released",
+                         addOptions={"searchForMovie": bool(chercher and m.get("monitored"))})
+                ici(appli, "/movie", "POST", x)
+                deja.add(m["tmdbId"])
+                r["ajoutes"] += 1
+            except (urllib.error.URLError, OSError, ValueError, TypeError, AttributeError) as e:
+                r["rates"].append({"nom": m.get("title", ""), "raison": motif(e)})
+    elif appli == "sonarr":
+        deja = {s.get("tvdbId") for s in ici(appli, "/series") or []}
+        for s in la_bas(appli, d, "/series") or []:
+            if not s.get("tvdbId") or s["tvdbId"] in deja:
+                r["deja"] += bool(s.get("tvdbId"))
+                continue
+            try:
+                x = (ici(appli, f"/series/lookup?term=tvdb:{s['tvdbId']}") or [None])[0]
+                if not x:
+                    raise ValueError("introuvable")
+                suivies = {z.get("seasonNumber"): bool(z.get("monitored")) for z in s.get("seasons") or []}
+                for z in x.get("seasons") or []:
+                    z["monitored"] = suivies.get(z.get("seasonNumber"), False)
+                x.update(qualityProfileId=prof, rootFolderPath="/data/series", monitored=bool(s.get("monitored")), seasonFolder=True,
+                         addOptions={"searchForMissingEpisodes": bool(chercher and s.get("monitored")), "searchForCutoffUnmetEpisodes": False})
+                ici(appli, "/series", "POST", x)
+                deja.add(s["tvdbId"])
+                r["ajoutes"] += 1
+            except (urllib.error.URLError, OSError, ValueError, TypeError, AttributeError) as e:
+                r["rates"].append({"nom": s.get("title", ""), "raison": motif(e)})
+    else:
+        deja = {a.get("foreignArtistId") for a in ici(appli, "/artist") or []}
+        meta = (ici(appli, "/metadataprofile") or [{"id": 1}])[0]["id"]
+        for a in la_bas(appli, d, "/artist") or []:
+            fid = a.get("foreignArtistId")
+            if not fid or fid in deja:
+                r["deja"] += bool(fid)
+                continue
+            try:
+                x = (ici(appli, "/artist/lookup?term=" + urllib.parse.quote("lidarr:" + fid)) or [None])[0]
+                if not x:
+                    raise ValueError("introuvable")
+                x.update(qualityProfileId=prof, metadataProfileId=meta, rootFolderPath="/data/musique", monitored=bool(a.get("monitored")),
+                         addOptions={"monitor": "all" if a.get("monitored") else "none", "searchForMissingAlbums": bool(chercher and a.get("monitored"))})
+                ici(appli, "/artist", "POST", x)
+                deja.add(fid)
+                r["ajoutes"] += 1
+            except (urllib.error.URLError, OSError, ValueError, TypeError, AttributeError) as e:
+                r["rates"].append({"nom": a.get("artistName", ""), "raison": motif(e)})
+    r["rates"] = r["rates"][:50]
+    return r
+
+
+def simple(nom):
+    """« Hélène Dupré » et « helene-dupre » : le même compte (l'Équipage écrit les prénoms sans accent ni espace)."""
+    s = unicodedata.normalize("NFD", nom or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def cles_jf(it, series):
+    """Ce qui identifie un film ou un épisode d'une installation à l'autre (les identifiants internes de Jellyfin diffèrent)."""
+    p = {k.lower(): str(v) for k, v in (it.get("ProviderIds") or {}).items() if v}
+    if it.get("Type") == "Movie":
+        return [("film", k, p[k]) for k in ("tmdb", "imdb") if k in p]
+    out = [("ep", k, p[k]) for k in ("tvdb", "imdb") if k in p]
+    sp = series.get(it.get("SeriesId")) or {}
+    if it.get("IndexNumber") is not None:
+        out += [("num", k, sp[k], it.get("ParentIndexNumber") or 0, it["IndexNumber"]) for k in ("tvdb", "tmdb", "imdb") if k in sp]
+    return out
+
+
+def index_jf(appel):
+    series = {s["Id"]: {k.lower(): str(v) for k, v in (s.get("ProviderIds") or {}).items() if v}
+              for s in (appel("/Items?Recursive=true&IncludeItemTypes=Series&Fields=ProviderIds") or {}).get("Items", [])}
+    return series
+
+
+def index_ici():
+    ap = lambda c: ici("jellyfin", c, delai=300)
+    series = index_jf(ap)
+    idx = {}
+    for it in (ap("/Items?Recursive=true&IncludeItemTypes=Movie,Episode&Fields=ProviderIds") or {}).get("Items", []):
+        for k in cles_jf(it, series):
+            idx.setdefault(json.dumps(k), it["Id"])
+    return idx
+
+
+def marquer_vu(uid, item):
+    try:
+        ici("jellyfin", f"/UserPlayedItems/{item}?userId={uid}", "POST")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        ici("jellyfin", f"/Users/{uid}/PlayedItems/{item}", "POST")   # Jellyfin d'avant 10.9
+
+
+def reprendre_jf(d):
+    r = {"comptes": [], "absents": [], "vus": 0, "attente": 0}
+    nouveaux = {simple(u["Name"]): u for u in ici("jellyfin", "/Users") or [] if not (u.get("Policy") or {}).get("IsDisabled")}
+    anciens = http("jellyfin", d["url"], d["cle"], "/Users") or []
+    ap = lambda c: http("jellyfin", d["url"], d["cle"], c, delai=300)
+    series_la = index_jf(ap)
+    idx = index_ici()
+    attente = lire(ATTENTE, [])
+    for u in anciens:
+        n = nouveaux.get(simple(u.get("Name")))
+        if not n:
+            r["absents"].append(u.get("Name", ""))
+            continue
+        r["comptes"].append({"ancien": u.get("Name", ""), "nouveau": n["Name"]})
+        vus = (ap(f"/Users/{u['Id']}/Items?Recursive=true&IsPlayed=true&IncludeItemTypes=Movie,Episode&Fields=ProviderIds") or {}).get("Items", [])
+        for it in vus:
+            ks = [json.dumps(k) for k in cles_jf(it, series_la)]
+            item = next((idx[k] for k in ks if k in idx), None)
+            if item:
+                try:
+                    marquer_vu(n["Id"], item)
+                    r["vus"] += 1
+                except (urllib.error.URLError, OSError):
+                    pass
+            elif ks:
+                attente.append({"compte": n["Name"], "cles": ks, "titre": it.get("SeriesName") or it.get("Name", "")})
+    vu = set()   # sans doublons (une seconde reprise ne rajoute rien)
+    attente = [a for a in attente if not (json.dumps([a["compte"], a["cles"]]) in vu or vu.add(json.dumps([a["compte"], a["cles"]])))]
+    if attente:
+        ecrire(ATTENTE, attente, 0o600)
+    r["attente"] = len(attente)
+    return r
+
+
+def vus_en_attente():
+    attente = lire(ATTENTE, [])
+    if not attente:
+        return 0
+    comptes = {u["Name"]: u["Id"] for u in ici("jellyfin", "/Users") or []}
+    idx = index_ici()
+    reste, poses = [], 0
+    for a in attente:
+        item = next((idx[k] for k in a["cles"] if k in idx), None)
+        if item and a["compte"] in comptes:
+            try:
+                marquer_vu(comptes[a["compte"]], item)
+                poses += 1
+                continue
+            except (urllib.error.URLError, OSError):
+                pass
+        reste.append(a)
+    if reste:
+        ecrire(ATTENTE, reste, 0o600)
+    else:
+        os.remove(ATTENTE)
+    sortie = lire(SORTIE, {})
+    if sortie.get("resultat", {}).get("jellyfin"):
+        sortie["resultat"]["jellyfin"]["attente"] = len(reste)
+        sortie["resultat"]["jellyfin"]["vus"] = sortie["resultat"]["jellyfin"].get("vus", 0) + poses
+        ecrire(SORTIE, sortie)
+    return poses
+
+
+def demande():
+    d = lire(DEMANDE, {})
+    try:
+        os.remove(DEMANDE)
+    except OSError:
+        pass
+    apps = {a: v for a, v in (d.get("apps") or {}).items() if a in ICI and isinstance(v, dict) and v.get("url") and v.get("cle")}
+    return apps, bool(d.get("chercher"))
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    if mode == "vus":
+        print(json.dumps({"vus": vus_en_attente()}))
+        sys.exit(0)
+    apps, chercher = demande()
+    sortie = lire(SORTIE, {})
+    sortie["test"] = tester(apps)
+    sortie["maj"] = int(time.time())
+    if mode == "reprendre":
+        res = {}
+        for appli, d in apps.items():
+            if not sortie["test"].get(appli, {}).get("ok"):
+                continue
+            try:
+                res[appli] = reprendre_jf(d) if appli == "jellyfin" else reprendre_arr(appli, d, chercher)
+            except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError, IndexError) as e:
+                res[appli] = {"erreur": motif(e) if isinstance(e, (urllib.error.URLError, OSError)) else "reponse"}
+        sortie["resultat"] = res
+        sortie["chercher"] = chercher
+    ecrire(SORTIE, sortie)
+    t = sortie["test"]
+    print(json.dumps({"ok": sum(1 for x in t.values() if x.get("ok")), "ko": sum(1 for x in t.values() if not x.get("ok")),
+                      "ajoutes": sum(x.get("ajoutes", 0) for x in (sortie.get("resultat") or {}).values() if mode == "reprendre"),
+                      "vus": ((sortie.get("resultat") or {}).get("jellyfin") or {}).get("vus", 0) if mode == "reprendre" else 0}))
+REPRISE_EOF
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|__PROFIL__|${ARR_PROFILE_NAME}|; s|__REGL__|${BASE_DIR}/reglages|" /usr/local/sbin/arrmada-reprise
+chmod 700 /usr/local/sbin/arrmada-reprise
+cat > /etc/systemd/system/arrmada-reprise-vus.service <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : « vu » repris de l'ancien Jellyfin, posé sur ce qui est arrivé depuis
+ConditionPathExists=/var/lib/arrmada/reprise-vus.json
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=/usr/local/sbin/arrmada-reprise vus
+EOF
+cat > /etc/systemd/system/arrmada-reprise-vus.timer <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : « vu » repris de l'ancien Jellyfin (chaque heure, tant qu'il en reste)
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1h
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload; systemctl enable --now arrmada-reprise-vus.timer >/dev/null 2>&1 || warn "Reprise : pose des « vu » en attente inactive (arrmada-reprise-vus.timer)."
 cat > "${USER_SYSTEMD_DIR}/films-rangement.service" <<EOF
 [Unit]
 Description=${DISPLAY_NAME} : rangement des films par genre (Radarr)
