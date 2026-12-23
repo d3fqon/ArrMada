@@ -16,7 +16,7 @@ ArrMada est un serveur multimédia familial : films, séries, musique, livres et
 
 Ce manuel est celui du **capitaine**, qui installe et entretient le serveur. La famille a le sien, plus court et sans jargon : le *Manuel de l'équipage* (menu *Manuel en ligne* de l'accueil), résumé au chapitre 1. L'annexe D compare ArrMada à HolyArrs, un projet voisin.
 
-> Les adresses de ce manuel sont écrites pour un navire type, `jollyrogerNN`, d'adresse IP `192.168.1.X`. Sur votre serveur, remplacer `jollyrogerNN` par son nom (commande `hostname`) et `192.168.1.X` par son adresse IP (`hostname -I`, rappelée aussi par le message d'accueil à chaque connexion).
+> Les adresses de ce manuel sont écrites pour un navire type, `jollyrogerNN` (le vôtre s'appelle peut-être `blackpearl` ou `executor` : 4.9), d'adresse IP `192.168.1.X`. Sur votre serveur, remplacer `jollyrogerNN` par son nom (commande `hostname`) et `192.168.1.X` par son adresse IP (`hostname -I`, rappelée aussi par le message d'accueil à chaque connexion).
 
 ## D'où vient le mot « pirate » ?
 
@@ -241,7 +241,7 @@ Il **vérifie avant d'agir** et ne fait que la différence ; quelques réglages 
 ### 3.1 Prérequis
 
 - Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet **par un câble** de préférence.
-- Testé sur **Debian 13** (Ubuntu et ses dérivées devraient convenir, sans garantie), avec un compte utilisateur (il fera tourner les services) et un nom de machine définitif, par exemple `jollyroger01` : toutes les adresses en dérivent.
+- Testé sur **Debian 13** (Ubuntu et ses dérivées devraient convenir, sans garantie), avec un compte utilisateur (il fera tourner les services) et un nom de machine définitif, par exemple `blackpearl` : toutes les adresses en dérivent. Laissé à `debian` (ou `localhost`), le script tire au sort un navire de la flotte (4.9).
 - **Une Freebox, idéalement.** ArrMada a été pensé et testé derrière une Freebox, aux réglages bien plus avancés que les autres box. Ailleurs, la TV en direct, le blocage de la pub sur tout le réseau et les adresses des services ne sont pas garantis (3.6) ; un routeur du commerce derrière une box trop bridée contourne ses limites, sauf pour la TV.
 - Facultatif : un abonnement **VPN** (PIA conseillé, 4.12), sans quoi le navire tourne en mode libre seulement ; un compte **Tailscale** (3.7).
 
@@ -320,9 +320,9 @@ Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repri
 
 #### Installation 100 % automatique
 
-- **Clé USB** (un PC vide, sans Linux) : `ArrMada-USB.iso`, jointe à chaque version, copiée sur une clé avec balenaEtcher (ou Rufus en mode DD). C'est l'installateur officiel de Debian 13, dressé à ne poser aucune question : on choisit sa langue au menu, ⚠️ le disque est effacé (s'il y en a plusieurs, l'installateur demande lequel, il ne tire jamais au sort), réseau par câble obligatoire. Au redémarrage, l'écran affiche `http://jollyroger01.local` : l'assistant attend là. Aucun démarrage automatique depuis la clé : oubliée dans le PC, elle ne réinstalle rien, son menu propose « Démarrer le système déjà installé ». Pour la fabriquer soi-même : `bash usb/fabriquer-cle.sh`.
-- **Machine virtuelle prête à importer**, jointe à chaque version : `ArrMada-VM.qcow2` (TrueNAS SCALE, Unraid, Proxmox VE, virt-manager) et `ArrMada-VM.ova` (VMware ESXi, Workstation, VirtualBox). Debian 13 officiel, disque de 64 Go qui ne pèse que ce qu'il contient ; 4 cœurs et 8 Go de mémoire conseillés, réseau en mode pont (en NAT, la maison ne la verrait pas). Au premier démarrage, elle agrandit son disque à la taille donnée à l'import, télécharge ArrMada et affiche sur sa console l'adresse de l'assistant. Aucun mot de passe système : tout se fait par le web, comme un vrai navire de croisière. Pour les fabriquer soi-même : `bash vm/fabriquer-images.sh`.
-- **Proxmox VE** : dans le shell de l'hôte, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` crée la machine virtuelle (Debian 13 vérifiée, UEFI, Secure Boot), la démarre et affiche l'adresse de l'assistant. Une VM plutôt qu'un conteneur LXC : Podman sans root, le pare-feu et Tailscale y demanderaient des privilèges qui annulent l'isolation.
+- **Clé USB** (un PC vide, sans Linux) : `ArrMada-USB.iso`, jointe à chaque version, copiée sur une clé avec balenaEtcher (ou Rufus en mode DD). C'est l'installateur officiel de Debian 13, dressé à ne poser aucune question : on choisit sa langue au menu, ⚠️ le disque est effacé (s'il y en a plusieurs, l'installateur demande lequel, il ne tire jamais au sort), réseau par câble obligatoire. Le navire reçoit un nom tiré au sort dans la langue du menu (`blackpearl`, `executor`, `atlantis`… : 4.9), modifiable dans l'assistant. Au redémarrage, l'écran affiche son adresse, par exemple `http://blackpearl.local` : l'assistant attend là. Aucun démarrage automatique depuis la clé : oubliée dans le PC, elle ne réinstalle rien, son menu propose « Démarrer le système déjà installé ». Pour la fabriquer soi-même : `bash usb/fabriquer-cle.sh`.
+- **Machine virtuelle prête à importer**, jointe à chaque version : `ArrMada-VM.qcow2` (TrueNAS SCALE, Unraid, Proxmox VE, virt-manager) et `ArrMada-VM.ova` (VMware ESXi, Workstation, VirtualBox). Debian 13 officiel, disque de 64 Go qui ne pèse que ce qu'il contient ; 4 cœurs et 8 Go de mémoire conseillés, réseau en mode pont (en NAT, la maison ne la verrait pas). Au premier démarrage, elle tire au sort son nom de navire (4.9), agrandit son disque à la taille donnée à l'import, télécharge ArrMada et affiche sur sa console l'adresse de l'assistant. Aucun mot de passe système : tout se fait par le web, comme un vrai navire de croisière. Pour les fabriquer soi-même : `bash vm/fabriquer-images.sh`.
+- **Proxmox VE** : dans le shell de l'hôte, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` crée la machine virtuelle (Debian 13 vérifiée, UEFI, Secure Boot ; nom de navire tiré au sort, à changer en réglages avancés), la démarre et affiche l'adresse de l'assistant. Une VM plutôt qu'un conteneur LXC : Podman sans root, le pare-feu et Tailscale y demanderaient des privilèges qui annulent l'isolation.
 - **cloud-init** (toute machine virtuelle) : `cloud-init/arrmada.yaml` du dépôt, rempli (nom, fuseau, VPN, famille, clés Tailscale et SSH) et donné comme *user data* à une image *cloud* de Debian 13, installe tout au premier démarrage, sans assistant (suivi : `journalctl -fu arrmada-premier-demarrage`). ⚠️ Il contient des mots de passe.
 
 Compter 20 à 40 minutes la première fois : le script installe tout, relie les services, puis **se teste lui-même** (annexe B) et affiche les adresses, l'identifiant `admin` et le mot de passe commun. **Il peut être relancé autant de fois qu'on veut** : il vérifie et corrige, et ne redémarre les services que si ce qu'ils lisent a changé (`ARRMADA_REDEMARRER=oui` force le redémarrage).
@@ -617,10 +617,26 @@ Le script ne touche plus jamais à un compte une fois créé : le renommer ou le
 
 ### 4.9 Changer de pavillon : renommer la machine
 
-Toutes les adresses viennent du nom de la machine. Pour rebaptiser le navire :
+Toutes les adresses viennent du nom de la machine. À l'installation (clé USB, machine virtuelle, Proxmox, ou Debian laissé à `debian`), le navire reçoit un nom de la flotte tiré au sort, dans la langue choisie : la version française d'Albator pilote l'Atlantis, la version internationale l'Arcadia. L'assistant le montre dès la première page, avec 🎲 pour en tirer un autre ; on peut aussi choisir un navire dans la liste, ou écrire n'importe quel autre nom (minuscules, chiffres, tirets).
+
+Tableau : Les navires de la flotte
+
+| Nom (français) | Nom (autres langues) | À qui il appartient |
+|---|---|---|
+| `jollyroger` | `jollyroger` | Peter Pan : le navire du capitaine Crochet |
+| `blackpearl` | `blackpearl` | Pirates des Caraïbes : Jack Sparrow |
+| `hollandaisvolant` | `flyingdutchman` | Pirates des Caraïbes : Davy Jones |
+| `queenannesrevenge` | `queenannesrevenge` | Pirates des Caraïbes : Barbe Noire (le vrai aussi) |
+| `executor` | `executor` | Star Wars : Dark Vador, Super Destroyer stellaire |
+| `devastator` | `devastator` | Star Wars : Dark Vador, Destroyer stellaire |
+| `atlantis` | `arcadia` | Albator (Captain Harlock) |
+| `belem` | `belem` | trois-mâts français de 1896, il navigue toujours |
+| `hermione` | `hermione` | la frégate de La Fayette, réplique qui navigue |
+
+Le **numéro est facultatif** : `blackpearl02` pour un deuxième navire du même nom (chez les grands-parents), affiché « Black Pearl 02 ». Pour rebaptiser un navire déjà installé :
 
 ```
-hostnamectl set-hostname jollyroger02
+hostnamectl set-hostname blackpearl02
 bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
 ```
 

@@ -20,7 +20,7 @@
 # which inside an LXC need privileges that defeat its isolation, and several kernel settings are refused there.
 #
 # Sans question (tout par variables) / Unattended (everything through variables):
-#   ARRMADA_VM_AUTO=1 VM_ID=120 VM_NOM=jollyroger01 VM_COEURS=4 VM_RAM=8192 VM_DISQUE=128 VM_STOCKAGE=local-lvm \
+#   ARRMADA_VM_AUTO=1 VM_ID=120 VM_NOM=blackpearl VM_COEURS=4 VM_RAM=8192 VM_DISQUE=128 VM_STOCKAGE=local-lvm \
 #   VM_PONT=vmbr0 VM_VLAN= VM_CLE_SSH="ssh-ed25519 AAAA…" VM_CLOUDINIT=/root/arrmada.yaml VM_SNIPPETS=local bash arrmada-vm.sh
 # VM_CLOUDINIT : un fichier cloud-init/arrmada.yaml rempli (installation sans assistant). Vide = assistant web.
 # VM_CLOUDINIT: a filled cloud-init/arrmada.yaml (install without the wizard). Empty = web wizard.
@@ -100,7 +100,11 @@ pve=$(pveversion 2>/dev/null | sed -n 's#^pve-manager/\([0-9]*\).*#\1#p')
 ram_hote=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
 coeurs_hote=$(nproc)
 d_id="${VM_ID:-$(pvesh get /cluster/nextid)}"
-d_nom="${VM_NOM:-jollyroger01}"
+# Nom : un navire de la flotte tiré au sort (mêmes listes que Projet_ArrMada_deploy-stack.sh, NAVIRES_FR / NAVIRES_EN ;
+# Albator pilote l'Atlantis en français, l'Arcadia ailleurs), modifiable en réglages avancés ou par VM_NOM.
+if ((FR)); then navires=(jollyroger blackpearl hollandaisvolant queenannesrevenge executor devastator atlantis belem hermione)
+else navires=(jollyroger blackpearl flyingdutchman queenannesrevenge executor devastator arcadia belem hermione); fi
+d_nom="${VM_NOM:-${navires[RANDOM % ${#navires[@]}]}}"
 d_coeurs="${VM_COEURS:-$(( coeurs_hote < 4 ? coeurs_hote : 4 ))}"
 d_ram="${VM_RAM:-$(( ram_hote >= 16000 ? 8192 : 4096 ))}"
 d_disque="${VM_DISQUE:-128}"
@@ -129,7 +133,7 @@ if ouinon "$(t "Créer la VM ${PROFIL} avec les réglages par défaut ?
   VMID=$d_id NOM=$d_nom COEURS=$d_coeurs RAM=$d_ram DISQUE=$d_disque STOCKAGE=$d_stockage PONT=$d_pont VLAN="${VM_VLAN:-}" CPU=host
 else
   demande VMID "$(t "Numéro de la VM" "VM ID")" "$d_id"
-  demande NOM "$(t "Nom de la machine (lettres, chiffres, tirets) : il donne l'adresse http://<nom>.local" "Machine name (letters, digits, dashes): it gives the address http://<name>.local")" "$d_nom"
+  demande NOM "$(t "Nom de la machine, tiré au sort parmi les navires de la flotte, ou tout autre (minuscules, chiffres, tirets ; numéro facultatif : blackpearl02) : il donne l'adresse http://<nom>.local" "Machine name, drawn from the fleet's ships, or any other (lowercase, digits, dashes; number optional: blackpearl02): it gives the address http://<name>.local")" "$d_nom"
   demande COEURS "$(t "Cœurs (4 conseillés)" "Cores (4 recommended)")" "$d_coeurs"
   demande RAM "$(t "Mémoire en Mo (4096 minimum, 8192 conseillés)" "Memory in MB (4096 minimum, 8192 recommended)")" "$d_ram"
   demande DISQUE "$(t "Disque en Go : système, applis, et films si pas de NAS (alloué au fil de l'eau)" "Disk in GB: system, apps, and movies if there is no NAS (thin-provisioned)")" "$d_disque"
@@ -225,7 +229,7 @@ else
 fi
 fuseau=$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || echo Etc/UTC)
 if ((ASSISTANT)); then
-  sed -i -E "s|^hostname: .*|hostname: ${NOM}|; s|^timezone: .*|timezone: ${fuseau}|" "$ci"
+  sed -i -E "s|^(# )?hostname: .*|hostname: ${NOM}|; s|^timezone: .*|timezone: ${fuseau}|" "$ci"
 else
   nom_fichier=$(sed -n 's/^hostname: *//p' "$ci" | head -1)
   [[ -n "$nom_fichier" && "$nom_fichier" != "$NOM" ]] && { avert "$(t "Le fichier donne le nom « ${nom_fichier} » : il est gardé." "The file sets the name \"${nom_fichier}\": it is kept.")"; NOM=$nom_fichier; }

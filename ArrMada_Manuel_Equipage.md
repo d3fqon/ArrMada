@@ -18,7 +18,7 @@ ArrMada est le serveur multimédia de la maison : films, séries, musique, livre
 
 **Une seule adresse à retenir : http://jollyrogerNN.local.** Tout part de là : un clic sur une carte de l'accueil, et c'est parti. Le chapitre 1 explique comment l'ouvrir, le chapitre 11 quoi faire si quelque chose coince. Un mot inconnu ? Le petit lexique, à la fin, l'explique en une phrase.
 
-> Dans ce manuel, `jollyrogerNN` est le nom du serveur et `192.168.1.X` son adresse. Chez vous, le capitaine vous donne les vrais (par exemple `jollyroger01`) : il suffit de les remplacer.
+> Dans ce manuel, `jollyrogerNN` est le nom du serveur et `192.168.1.X` son adresse. Chez vous, le capitaine vous donne les vrais (par exemple `blackpearl`) : il suffit de les remplacer.
 
 ## Pourquoi « ArrMada » ?
 
@@ -36,7 +36,7 @@ Le mot a gardé un parfum d'aventure, de *L'Île au trésor* aux radios pirates.
 
 **Le logo** reprend le pavillon pirate : une cassette audio sur deux os croisés, né dans les années 1980 avec la campagne anti-copie britannique « *Home Taping Is Killing Music* », puis repris sur la voile de *The Pirate Bay*.
 
-**Les navires, enfin**, s'appellent **Jolly Roger** suivi d'un numéro : c'est le nom du drapeau pirate (chaque capitaine avait le sien), et celui du bateau du capitaine Crochet dans *Peter Pan*. Le capitaine d'ArrMada n'a pas de crochet ni de crocodile à ses trousses : seulement un tic-tac régulier, celui des mises à jour du dimanche à 4 h. Le numéro évite que deux navires se disputent le même nom sur le réseau.
+**Les navires, enfin**, portent le nom d'un bateau célèbre, tiré au sort à l'installation : le **Jolly Roger** (le drapeau pirate, et le bateau du capitaine Crochet dans *Peter Pan*), le **Black Pearl**, le **Hollandais volant** ou le **Queen Anne's Revenge** (*Pirates des Caraïbes*), l'**Executor** et le **Devastator** (les Destroyers de Dark Vador), l'**Atlantis** (Albator), ou deux vrais : le **Belem** et l'**Hermione**. Le capitaine d'ArrMada n'a pas de crochet ni de crocodile à ses trousses : seulement un tic-tac régulier, celui des mises à jour du dimanche à 4 h. Un numéro, s'il y en a un (« Black Pearl 02 »), évite que deux navires se disputent le même nom sur le réseau.
 
 > Le pavillon est pirate, mais l'équipage reste dans les clous. ArrMada ne fournit aucune œuvre : il règle des logiciels existants. Sans téléchargements, le navire n'embarque que des œuvres libres et vos propres fichiers. Avec, il va chercher ce que l'équipage demande, et les nouveautés que le capitaine l'a autorisé à suivre : chacun reste responsable de ce qu'il demande, car télécharger ou partager un film, une musique ou un livre protégé sans l'accord de ses auteurs est illégal, même avec un VPN.
 

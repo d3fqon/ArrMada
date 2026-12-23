@@ -113,7 +113,7 @@ Plugging Radarr into qBittorrent and copying API keys around, many projects do t
 
 ### 🏴‍☠️ Why « Jolly Roger »?
 
-The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. In ArrMada, each server is a ship of the fleet and **flies its own flag**: it is called `jollyroger01`, `jollyroger02`… (the name given when installing Debian). Everything specific to it follows on its own: its addresses (`jellyfin.jollyroger01.home`, `jollyroger01.local`), the name shown on the home page, the devices' names. A second server at the grandparents'? `jollyroger02`, and the two ships never get in each other's way. The logo follows the same idea: a cassette and crossbones, the pirate flag of the household's music and movies.
+The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. In ArrMada, each server is a ship of the fleet and **flies its own flag**: it bears the name of a famous ship, drawn at random at installation and free to change in the wizard: `jollyroger` (Peter Pan), `blackpearl`, `flyingdutchman` or `queenannesrevenge` (Pirates of the Caribbean), `executor` and `devastator` (Darth Vader's Star Destroyers), `arcadia` (Captain Harlock), or the real `belem` and `hermione`. Everything specific to it follows on its own: its addresses (`jellyfin.blackpearl.home`, `blackpearl.local`), the name shown on the home page, the devices' names. A second server at the grandparents'? `blackpearl02`, and the two ships never get in each other's way. The logo follows the same idea: a cassette and crossbones, the pirate flag of the household's music and movies.
 
 ## 🧭 What you need
 
@@ -144,13 +144,13 @@ ArrMada started as a personal project: designed, built and tested for **personal
 With another router the essentials work, but **some features are not guaranteed**:
 
 - **live DTT TV** in Jellyfin, which uses the Freebox's multicast TV: it streams the channels over the home network. With other routers, a **fallback** takes over: the main free channels of the country, received over the Internet. Behind a Freebox, this fallback can also complement it with a few more channels (« Live TV over the Internet » setting on the settings page);
-- **network-wide ad blocking** and the **service addresses** (`jellyfin.jollyroger01.home`…) everywhere in the house: you need to be able to set the router's DNS, and not every router allows it.
+- **network-wide ad blocking** and the **service addresses** (`jellyfin.blackpearl.home`…) everywhere in the house: you need to be able to set the router's DNS, and not every router allows it.
 
 If your router is too locked down, a standard **retail router** plugged in behind it should get around its limits: it lets you set the DNS, and ad blocking and service addresses then work. Freebox TV itself cannot be replaced: the Internet fallback offers a few fewer channels.
 
 ## 🚀 Installation
 
-**The easiest: the USB stick** (a spare PC, no Linux knowledge needed). Download [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), copy it to a USB stick with [balenaEtcher](https://etcher.balena.io), plug the PC into the router with a cable and start it from the stick. Choose your language in the menu: ⚠️ **the PC's disk is erased**, then everything installs on its own. When the screen shows `http://jollyroger01.local`, open that address from a phone or a computer at home: the wizard takes over. Debian or Ubuntu already installed? The single line below does the same.
+**The easiest: the USB stick** (a spare PC, no Linux knowledge needed). Download [`ArrMada-USB.iso`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso), copy it to a USB stick with [balenaEtcher](https://etcher.balena.io), plug the PC into the router with a cable and start it from the stick. Choose your language in the menu: ⚠️ **the PC's disk is erased**, then everything installs on its own. When the screen shows the ship's address (for example `http://blackpearl.local`), open it from a phone or a computer at home: the wizard takes over. Debian or Ubuntu already installed? The single line below does the same.
 
 **Virtual machine, ready to import**: [`ArrMada-VM.qcow2`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.qcow2) for TrueNAS SCALE, Unraid and Proxmox VE, [`ArrMada-VM.ova`](https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.ova) for VMware ESXi, VMware Workstation and VirtualBox. Import it (4 cores and 8 GB of RAM recommended, network in bridged mode), start it: its console shows the wizard's address. The disk grows on its own if you enlarge it (64 GB by default).
 

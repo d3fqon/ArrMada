@@ -22,7 +22,7 @@ ArrMada ist der Medienserver des Hauses: Filme, Serien, Musik, Bücher und YouTu
 
 **Nur eine Adresse merken: http://jollyrogerNN.local.** Alles beginnt dort: ein Klick auf eine Karte der Startseite, und los geht's. Kapitel 1 erklärt, wie man sie öffnet, Kapitel 11, was zu tun ist, wenn etwas hakt. Ein unbekanntes Wort? Das kleine Wörterbuch am Ende erklärt es in einem Satz.
 
-> In diesem Handbuch ist `jollyrogerNN` der Name des Servers und `192.168.1.X` seine Adresse. Bei Ihnen zu Hause nennt der Kapitän die echten (zum Beispiel `jollyroger01`): Einfach ersetzen.
+> In diesem Handbuch ist `jollyrogerNN` der Name des Servers und `192.168.1.X` seine Adresse. Bei Ihnen zu Hause nennt der Kapitän die echten (zum Beispiel `blackpearl`): Einfach ersetzen.
 
 ## Warum „ArrMada“?
 
@@ -40,7 +40,7 @@ Das Wort hat einen Hauch von Abenteuer behalten, von der *Schatzinsel* bis zu de
 
 **Das Logo** greift die Piratenflagge auf: eine Audiokassette auf zwei gekreuzten Knochen, entstanden in den 1980er-Jahren mit der britischen Anti-Kopier-Kampagne „*Home Taping Is Killing Music*“ und später auf das Segel von *The Pirate Bay* übernommen.
 
-**Die Schiffe schließlich** heißen **Jolly Roger** mit einer Nummer: So heißt die Piratenflagge (jeder Kapitän hatte seine eigene), und so heißt auch das Schiff von Käpt'n Hook in *Peter Pan*. Der Kapitän von ArrMada hat weder Haken noch Krokodil auf den Fersen: nur ein regelmäßiges Ticktack, das der Updates sonntags um 4 Uhr. Die Nummer verhindert, dass sich zwei Schiffe im Netzwerk um denselben Namen streiten.
+**Die Schiffe schließlich** tragen den Namen eines berühmten Schiffs, bei der Installation ausgelost: die **Jolly Roger** (die Piratenflagge, und das Schiff von Käpt'n Hook in *Peter Pan*), die **Black Pearl**, der **Flying Dutchman** oder die **Queen Anne's Revenge** (*Fluch der Karibik*), die **Executor** und die **Devastator** (die Sternzerstörer von Darth Vader), die **Arcadia** (Captain Harlock), oder zwei echte: die **Belem** und die **Hermione**. Der Kapitän von ArrMada hat weder Haken noch Krokodil auf den Fersen: nur ein regelmäßiges Ticktack, das der Updates sonntags um 4 Uhr. Eine Nummer, falls vorhanden („Black Pearl 02“), verhindert, dass sich zwei Schiffe im Netzwerk um denselben Namen streiten.
 
 > Die Flagge ist piratisch, aber die Crew hält sich an die Regeln. ArrMada liefert keine Werke: Es richtet bestehende Software ein. Ohne Downloads nimmt das Schiff nur freie Werke und Ihre eigenen Dateien an Bord. Mit Downloads holt es, was die Crew verlangt, und die Neuheiten, die der Kapitän es verfolgen lässt: Jeder bleibt für seine Wünsche verantwortlich, denn einen geschützten Film, ein Musikstück oder ein Buch ohne Zustimmung der Urheber herunterzuladen oder zu teilen ist illegal, auch mit einem VPN.
 

@@ -20,7 +20,7 @@ ArrMada is a family media server: movies, shows, music, books and ad-free YouTub
 
 This is the **captain's** manual, for the person who installs and maintains the server. The family has its own, shorter and without jargon: the *Crew manual* (*Online manual* menu of the home page), summed up in chapter 1. Appendix D compares ArrMada with HolyArrs, a neighbouring project.
 
-> The addresses in this manual are written for a typical ship, `jollyrogerNN`, with IP address `192.168.1.X`. On your server, replace `jollyrogerNN` with its name (command `hostname`) and `192.168.1.X` with its IP address (`hostname -I`, also shown by the welcome message at each login).
+> The addresses in this manual are written for a typical ship, `jollyrogerNN` (yours may be called `blackpearl` or `executor`: 4.9), with IP address `192.168.1.X`. On your server, replace `jollyrogerNN` with its name (command `hostname`) and `192.168.1.X` with its IP address (`hostname -I`, also shown by the welcome message at each login).
 
 ## Where does the word « pirate » come from?
 
@@ -245,7 +245,7 @@ It **checks before acting** and only does the difference; a few settings are onl
 ### 3.1 Requirements
 
 - A PC with 4 GB of memory (8 recommended), connected to the Internet **by cable** preferably.
-- Tested on **Debian 13** (Ubuntu and its derivatives should do, without guarantee), with a user account (it will run the services) and a final machine name, for example `jollyroger01`: every address derives from it.
+- Tested on **Debian 13** (Ubuntu and its derivatives should do, without guarantee), with a user account (it will run the services) and a final machine name, for example `blackpearl`: every address derives from it. Left as `debian` (or `localhost`), the script draws a ship of the fleet at random (4.9).
 - **A Freebox, ideally.** ArrMada was designed and tested behind a Freebox, whose settings go much further than other routers'. Elsewhere, live TV, network-wide ad blocking and the services' addresses are not guaranteed (3.6); an off-the-shelf router behind an overly locked-down box gets around its limits, except for TV.
 - Optional: a **VPN** subscription (PIA recommended, 4.12), without which the ship runs in free mode only; a **Tailscale** account (3.7).
 
@@ -324,9 +324,9 @@ A NAS overflow folder and the off-site copy are never taken over.
 
 #### Fully automatic install
 
-- **USB stick** (an empty PC, no Linux): `ArrMada-USB.iso`, attached to every release, written to a stick with balenaEtcher (or Rufus in DD mode). It is the official Debian 13 installer, trained to ask no question: pick your language in the menu, ⚠️ the disk is erased (with several disks, the installer asks which one, it never draws lots), wired network required. After the restart, the screen shows `http://jollyroger01.local`: the wizard waits there. The stick never boots on its own: forgotten in the PC, it reinstalls nothing, and its menu offers "Boot the installed system". To build it yourself: `bash usb/fabriquer-cle.sh`.
-- **Ready-to-import virtual machine**, attached to every release: `ArrMada-VM.qcow2` (TrueNAS SCALE, Unraid, Proxmox VE, virt-manager) and `ArrMada-VM.ova` (VMware ESXi, Workstation, VirtualBox). Official Debian 13, a 64 GB disk that only weighs what it holds; 4 cores and 8 GB of RAM recommended, bridged network (behind NAT, the house would not see it). On first boot it grows its disk to the size given at import, downloads ArrMada and shows the wizard's address on its console. No system password: everything happens on the web, like a proper cruise ship. To build them yourself: `bash vm/fabriquer-images.sh`.
-- **Proxmox VE**: in the host's shell, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` creates the virtual machine (verified Debian 13, UEFI, Secure Boot), starts it and shows the wizard's address. A VM rather than an LXC container: rootless Podman, the firewall and Tailscale would need privileges there that cancel the isolation.
+- **USB stick** (an empty PC, no Linux): `ArrMada-USB.iso`, attached to every release, written to a stick with balenaEtcher (or Rufus in DD mode). It is the official Debian 13 installer, trained to ask no question: pick your language in the menu, ⚠️ the disk is erased (with several disks, the installer asks which one, it never draws lots), wired network required. The ship gets a name drawn at random in the menu's language (`blackpearl`, `executor`, `arcadia`…: 4.9), which can be changed in the wizard. After the restart, the screen shows its address, for example `http://blackpearl.local`: the wizard waits there. The stick never boots on its own: forgotten in the PC, it reinstalls nothing, and its menu offers "Boot the installed system". To build it yourself: `bash usb/fabriquer-cle.sh`.
+- **Ready-to-import virtual machine**, attached to every release: `ArrMada-VM.qcow2` (TrueNAS SCALE, Unraid, Proxmox VE, virt-manager) and `ArrMada-VM.ova` (VMware ESXi, Workstation, VirtualBox). Official Debian 13, a 64 GB disk that only weighs what it holds; 4 cores and 8 GB of RAM recommended, bridged network (behind NAT, the house would not see it). On first boot it draws its ship's name at random (4.9), grows its disk to the size given at import, downloads ArrMada and shows the wizard's address on its console. No system password: everything happens on the web, like a proper cruise ship. To build them yourself: `bash vm/fabriquer-images.sh`.
+- **Proxmox VE**: in the host's shell, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` creates the virtual machine (verified Debian 13, UEFI, Secure Boot; ship's name drawn at random, to change in the advanced settings), starts it and shows the wizard's address. A VM rather than an LXC container: rootless Podman, the firewall and Tailscale would need privileges there that cancel the isolation.
 - **cloud-init** (any virtual machine): the repository's `cloud-init/arrmada.yaml`, filled in (name, time zone, VPN, family, Tailscale and SSH keys) and given as *user data* to a Debian 13 *cloud* image, installs everything on first boot, with no wizard (follow-up: `journalctl -fu arrmada-premier-demarrage`). ⚠️ It holds passwords.
 
 Allow 20 to 40 minutes the first time: the script installs everything, connects the services, then **tests itself** (appendix B) and shows the addresses, the `admin` username and the common password. **It can be rerun as often as you like**: it checks and fixes, and only restarts services whose inputs have changed (`ARRMADA_REDEMARRER=oui` forces the restart).
@@ -621,10 +621,26 @@ The script never touches an account again once it is created: renaming it or set
 
 ### 4.9 Changing flags: renaming the machine
 
-Every address comes from the machine's name. To rename the ship:
+Every address comes from the machine's name. At installation (USB stick, virtual machine, Proxmox, or Debian left as `debian`), the ship gets a name from the fleet drawn at random, in the chosen language: Captain Harlock flies the Arcadia, his French version the Atlantis. The wizard shows it on its very first page, with 🎲 to draw another one; you can also pick a ship from the list, or type any other name (lowercase letters, digits, dashes).
+
+Table: The fleet's ships
+
+| Name (French) | Name (other languages) | Whose ship |
+|---|---|---|
+| `jollyroger` | `jollyroger` | Peter Pan: Captain Hook's ship |
+| `blackpearl` | `blackpearl` | Pirates of the Caribbean: Jack Sparrow |
+| `hollandaisvolant` | `flyingdutchman` | Pirates of the Caribbean: Davy Jones |
+| `queenannesrevenge` | `queenannesrevenge` | Pirates of the Caribbean: Blackbeard (the real one too) |
+| `executor` | `executor` | Star Wars: Darth Vader, Super Star Destroyer |
+| `devastator` | `devastator` | Star Wars: Darth Vader, Star Destroyer |
+| `atlantis` | `arcadia` | Captain Harlock (Albator in French) |
+| `belem` | `belem` | French three-master from 1896, still sailing |
+| `hermione` | `hermione` | Lafayette's frigate, a sailing replica |
+
+The **number is optional**: `blackpearl02` for a second ship with the same name (at the grandparents'), shown as "Black Pearl 02". To rename a ship already installed:
 
 ```
-hostnamectl set-hostname jollyroger02
+hostnamectl set-hostname blackpearl02
 bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh
 ```
 

@@ -19,8 +19,10 @@
 # fichiers « snippets », la machine dans /var/lib/cloud (lisible par root seul). Ne pas le publier.
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-# ✏️ Nom de la machine : sert d'adresse (jollyroger01.local) et de domaine interne (*.jollyroger01.home).
-hostname: jollyroger01
+# ✏️ Nom de la machine : sert d'adresse (blackpearl.local) et de domaine interne (*.blackpearl.home). Ligne en
+# commentaire : un navire de la flotte tiré au sort (blackpearl, executor, atlantis…, numéro facultatif : blackpearl02),
+# sauf si l'outil qui crée la machine lui donne déjà un nom (Proxmox : celui de la VM). Modifiable dans l'assistant.
+# hostname: blackpearl
 # ✏️ Fuseau horaire : il fixe aussi le pays des préréglages (films, radios, chaînes…).
 timezone: Europe/Paris
 

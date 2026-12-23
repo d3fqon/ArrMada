@@ -6,7 +6,8 @@
 #   ArrMada-VM.qcow2 : TrueNAS SCALE, Unraid, Proxmox VE, virt-manager / KVM
 #   ArrMada-VM.ova   : VMware ESXi, VMware Workstation / Fusion, VirtualBox
 # Au premier démarrage, la VM installe ses outils d'invité, agrandit son disque, télécharge ArrMada (empreinte vérifiée) et ouvre l'assistant web
-# (langue, VPN, famille…) sur http://jollyroger01.local, adresse aussi affichée sur sa console.
+# (langue, VPN, famille…) sur http://<navire>.local (un nom de navire tiré au sort au premier démarrage : blackpearl,
+# executor…, modifiable dans l'assistant), adresse affichée sur sa console.
 # Builds, from the official Debian 13 image, a qcow2 (TrueNAS, Unraid, Proxmox, KVM) and an OVA (ESXi, Workstation,
 # VirtualBox). On first boot the VM grows its disk, downloads ArrMada (checksum verified) and opens the web wizard.
 #
@@ -22,13 +23,18 @@ CACHE=${ARRMADA_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/arrmada}
 TAILLE=${VM_TAILLE:-64G}
 COEURS=${VM_COEURS:-4}
 RAM=${VM_RAM_MO:-8192}
-NOM=jollyroger01
+NOM=arrmada   # générique : remplacé au premier démarrage par un navire de la flotte (arrmada-nom)
+SCRIPT_ARRMADA="$ICI/../Projet_ArrMada_deploy-stack.sh"
 
 meurt() { printf '✗ %s\n' "$*" >&2; exit 1; }
 for c in virt-customize qemu-img wget sha512sum sha256sum tar awk; do
   command -v "$c" >/dev/null || meurt "Il manque « $c » / missing: $c (apt install libguestfs-tools qemu-utils wget)"
 done
 CI_FR="$ICI/../cloud-init/arrmada.yaml"; [[ -r "$CI_FR" ]] || meurt "Introuvable / not found: $CI_FR"
+[[ -r "$SCRIPT_ARRMADA" ]] || meurt "Introuvable / not found: $SCRIPT_ARRMADA"
+# Noms de la flotte (liste française : l'assistant passe au nom international si la langue choisie n'est pas le français)
+NAVIRES=$(awk '$0 == "NAVIRES_FR=(" {f=1; next} f && /^\)/ {exit} f {sub(/^ *"/, ""); sub(/\|.*/, ""); printf "%s ", $0}' "$SCRIPT_ARRMADA")
+[[ "$NAVIRES" == *blackpearl* ]] || meurt "Noms de navires introuvables / ship names not found: $SCRIPT_ARRMADA"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$CACHE" "$SORTIE"
 
@@ -89,7 +95,35 @@ ExecStart=/usr/bin/systemd-run --unit=arrmada-premier-demarrage --description=Ar
 WantedBy=multi-user.target
 EOF
 
-printf '\n  ArrMada : depuis un téléphone ou un ordinateur de la maison, ouvrir / from a phone or computer at home, open\n     http://%s.local   (http://\\4)\n\n' "$NOM" > "$T/arrmada.issue"
+printf '\n  ArrMada : depuis un téléphone ou un ordinateur de la maison, ouvrir / from a phone or computer at home, open\n     http://\\n.local   (http://\\4)\n\n' > "$T/arrmada.issue"   # \n : nom de la machine (agetty)
+
+# Premier démarrage, avant le réseau et la console : un navire de la flotte au lieu de « arrmada » (une seule fois)
+cat > "$T/arrmada-nom" <<EOF
+#!/bin/sh
+[ "\$(cat /etc/hostname 2>/dev/null)" = arrmada ] || exit 0
+g=\$(tr -dc 0-9 < /proc/sys/kernel/random/uuid | cut -c1-8)
+n=\$(echo "${NAVIRES}" | awk -v g="\${g:-1}" 'BEGIN { srand(g) } { print \$(int(rand() * NF) + 1) }')
+[ -n "\$n" ] || exit 0
+echo "\$n" > /etc/hostname; hostname "\$n"
+sed -i "s/^127\\.0\\.1\\.1[[:space:]].*/127.0.1.1\\t\$n/" /etc/hosts
+grep -q '^127\\.0\\.1\\.1' /etc/hosts || printf '127.0.1.1\\t%s\\n' "\$n" >> /etc/hosts
+mkdir -p /etc/arrmada; echo "\$n" > /etc/arrmada/navire-tire
+EOF
+cat > "$T/arrmada-nom.service" <<'EOF'
+[Unit]
+Description=ArrMada : nom du navire tiré au sort (premier démarrage)
+DefaultDependencies=no
+After=local-fs.target
+Before=network-pre.target systemd-networkd.service networking.service avahi-daemon.service getty.target systemd-hostnamed.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-nom
+
+[Install]
+WantedBy=sysinit.target
+EOF
 
 # ── 3. Image personnalisée ──────────────────────────────────────────────────────────────────────────────────────
 cp "$CACHE/$IMG" "$T/vm.qcow2"
@@ -105,8 +139,10 @@ LIBGUESTFS_BACKEND=${LIBGUESTFS_BACKEND:-direct} virt-customize -q -a "$T/vm.qco
   --upload "$T/preparer:/usr/local/sbin/arrmada-preparer" --chmod 0755:/usr/local/sbin/arrmada-preparer \
   --upload "$T/arrmada-installation.service:/etc/systemd/system/arrmada-installation.service" \
   --upload "$T/arrmada.issue:/etc/issue.d/arrmada.issue" \
+  --upload "$T/arrmada-nom:/usr/local/sbin/arrmada-nom" --chmod 0755:/usr/local/sbin/arrmada-nom \
+  --upload "$T/arrmada-nom.service:/etc/systemd/system/arrmada-nom.service" \
   --write '/etc/apt/apt.conf.d/90arrmada-attente:DPkg::Lock::Timeout "1200";' \
-  --run-command 'systemctl enable arrmada-installation.service' \
+  --run-command 'systemctl enable arrmada-installation.service arrmada-nom.service' \
   --truncate /etc/machine-id \
   || meurt "virt-customize a échoué / failed"
 

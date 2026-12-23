@@ -22,7 +22,7 @@ ArrMada is the home's media server: movies, shows, music, books and ad-free YouT
 
 **Only one address to remember: http://jollyrogerNN.local.** Everything starts there: one click on a card of the home page, and off you go. Chapter 1 explains how to open it, chapter 11 what to do if something gets stuck. An unknown word? The small glossary at the end explains it in one sentence.
 
-> In this manual, `jollyrogerNN` is the server's name and `192.168.1.X` its address. At home, the captain gives you the real ones (for example `jollyroger01`): just replace them.
+> In this manual, `jollyrogerNN` is the server's name and `192.168.1.X` its address. At home, the captain gives you the real ones (for example `blackpearl`): just replace them.
 
 ## Why « ArrMada »?
 
@@ -40,7 +40,7 @@ The word has kept a whiff of adventure, from *Treasure Island* to pirate radio s
 
 **The logo** takes up the pirate flag: an audio cassette over two crossed bones, born in the 1980s with the British anti-copying campaign « *Home Taping Is Killing Music* », then taken up on the sail of *The Pirate Bay*.
 
-**The ships, finally**, are called **Jolly Roger** followed by a number: it is the name of the pirate flag (each captain had their own), and of Captain Hook's ship in *Peter Pan*. ArrMada's captain has no hook and no crocodile on their heels: only a regular tick-tock, the Sunday updates at 4 am. The number keeps two ships from fighting over the same name on the network.
+**The ships, finally**, bear the name of a famous ship, drawn at random at installation: the **Jolly Roger** (the pirate flag, and Captain Hook's ship in *Peter Pan*), the **Black Pearl**, the **Flying Dutchman** or the **Queen Anne's Revenge** (*Pirates of the Caribbean*), the **Executor** and the **Devastator** (Darth Vader's Star Destroyers), the **Arcadia** (Captain Harlock), or two real ones: the **Belem** and the **Hermione**. ArrMada's captain has no hook and no crocodile on their heels: only a regular tick-tock, the Sunday updates at 4 am. A number, if there is one ("Black Pearl 02"), keeps two ships from fighting over the same name on the network.
 
 > The flag is pirate, but the crew stays within the law. ArrMada provides no works: it sets up existing software. Without downloads, the ship only takes aboard free works and your own files. With them, it fetches what the crew asks for, and the new releases the captain allowed it to follow: everyone remains responsible for what they ask, because downloading or sharing a copyrighted movie, piece of music or book without its authors' consent is illegal, even with a VPN.
 

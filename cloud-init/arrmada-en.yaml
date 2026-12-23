@@ -19,8 +19,10 @@
 # files, the machine in /var/lib/cloud (readable by root only). Do not publish it.
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-# ✏️ Machine name: used as its address (jollyroger01.local) and internal domain (*.jollyroger01.home).
-hostname: jollyroger01
+# ✏️ Machine name: used as its address (blackpearl.local) and internal domain (*.blackpearl.home). Line commented
+# out: a ship of the fleet drawn at random (blackpearl, executor, arcadia…, number optional: blackpearl02), unless the
+# tool creating the machine already names it (Proxmox: the VM's name). Can be changed in the wizard.
+# hostname: blackpearl
 # ✏️ Time zone: it also sets the country of the presets (movies, radios, channels…).
 timezone: Europe/London
 
