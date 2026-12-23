@@ -96,7 +96,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "DEMO_MODE", "type": "bool", "label": "Petit échantillon d'œuvres libres tout de suite (démo, ~1,7 Go)", "aide": "Quelques œuvres libres de droits posées dès l'installation, pour découvrir le navire tout de suite. Désactiver les retire (elles seules). ⚖️ Hors œuvres libres, ArrMada ne fournit aucune œuvre : vous seul choisissez ce qui entre à bord, et télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal, même avec un VPN.", "expert": true}
  ]},
  {"groupe": "Famille", "icone": "🏠", "resume": "comptes, interface, page de connexion, météo, dossiers partagés", "options": [
-  {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|ado|enfant))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "Un prénom (sans accent ni espace) et un âge par personne. Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
+  {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|grand_ado|ado|enfant|petit))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "Un prénom (sans accent ni espace) et un âge par personne. Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
   {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Jellyfin seul (conseillé)"], ["complement", "Les deux : Plex en plus de Jellyfin"], ["remplace", "Plex en vedette : à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte, déjà réglé. Plex demande un compte plex.tv, et une partie est payante (Plex Pass). Jellyfin reste toujours en coulisses. Première visite de Plex : revendiquer le serveur avec son compte."},
@@ -1157,14 +1157,14 @@ ARR_PROFILE_ECONOME="ArrMada Économe"   # profil Radarr/Sonarr de QUOTA_ECONOME
 JELLYFIN_PROFILES="${JELLYFIN_PROFILES-$(case "$LANGUE" in en) echo family ;; de) echo Familie ;; es) echo familia ;; it) echo famiglia ;; pt-BR) echo familia ;; *) echo famille ;; esac)}"
 # Comptes PERSONNELS de la famille (en plus du profil partagé ci-dessus) : chacun retrouve dans Jellyfin SON « Reprendre »,
 # ses favoris et ce qu'il a déjà vu, et dans Navidrome SA musique, ses playlists et ses favoris (sinon tout le monde
-# écoute sous le même compte). « Nom:type », séparés par des espaces ; type = adulte, ado ou enfant. Défaut : la famille
+# écoute sous le même compte). « Nom:type », séparés par des espaces ; type = adulte, grand_ado (-16 ans), ado (-12), enfant (-10) ou petit (tous publics). Défaut : la famille
 # de 4 de la documentation, sous des noms génériques (Profil1 à Profil4) : rien à préparer avant l'installation. Les
 # parents les renomment ensuite à leur guise dans Jellyfin et Navidrome : le script mémorise les comptes qu'il a créés
 # et ne les recrée jamais, même renommés. Lettres, chiffres, - _ . seulement. Vide = aucun.
 #   Jellyfin : comptes PRÉPARÉS mais DÉSACTIVÉS (absents de l'écran de connexion, connexion refusée) : seul le profil
 #   partagé ci-dessus est utilisable d'office. Ce sont les parents qui activent chaque compte, quand ils le veulent,
 #   en réglant au passage mot de passe et contrôle parental (pas à pas : doc 4.8) ; le script n'y retouche plus jamais.
-#   Le type ne sert qu'à leur conseiller la limite (ado : -12 ans ; enfant : tous publics à 9+).
+#   Le type devient la limite d'âge à l'activation (fenêtre Équipage, où l'on peut aussi donner l'année de naissance).
 #   Navidrome : identifiant = mot de passe = nom en minuscules (profil1…) ; simple, c'est de la musique ; chacun peut le changer.
 #   Ces comptes n'apparaissent pas sur l'accueil Homer (seul le profil partagé y est rappelé) : voir la documentation.
 _p=$(case "$LANGUE" in en) echo Profile ;; es|pt-BR) echo Perfil ;; it) echo Profilo ;; *) echo Profil ;; esac)   # Profil1… dans la langue
@@ -3536,7 +3536,7 @@ function champ(k) {
 }
 
 // Comptes à préparer : lignes prénom + âge ; un prénom sans accent ni espace (il sert d'identifiant)
-const TYPES_MEMBRE = [["adulte", "🧑 Adulte"], ["ado", "🧑‍🎓 Ado"], ["enfant", "🧒 Enfant"]];
+const TYPES_MEMBRE = [["adulte", "🧑 Adulte"], ["grand_ado", "🎧 Grand ado (-16 ans)"], ["ado", "🧑‍🎓 Ado (-12 ans)"], ["enfant", "🧒 Enfant (-10 ans)"], ["petit", "🧸 Tout-petit (tous publics)"]];
 function membresListe() { return (vals.FAMILLE_MEMBRES || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty] = x.split(":"); return {n, ty: ty || "adulte"}; }); }
 function membresEcrire(l) { vals.FAMILLE_MEMBRES = l.filter(m => m.n).map(m => `${m.n}:${m.ty}`).join(" "); const f = $("#f-FAMILLE_MEMBRES"); if (f) f.value = vals.FAMILLE_MEMBRES; rafraichir(); }
 function nomMembre(x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32); }
@@ -5199,7 +5199,7 @@ class H(BaseHTTPRequestHandler):
         except (ValueError, TypeError):
             d = None
         ident = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
-        if not isinstance(d, dict) or d.get("action") not in ("etat", "enregistrer", "desactiver", "supprimer"):
+        if not isinstance(d, dict) or d.get("action") not in ("etat", "enregistrer", "desactiver", "supprimer", "temps_bonus"):
             return self.send(400, {"erreur": "demande invalide"})
         req = {"action": d["action"], "id": secrets.token_hex(8)}
         if d["action"] != "etat":
@@ -5208,15 +5208,24 @@ class H(BaseHTTPRequestHandler):
                 return self.send(400, {"erreur": "identifiant invalide"})
             req["identifiant"] = i
         if d["action"] == "enregistrer":
-            nom, ty, m, an, sd = d.get("nom"), d.get("type"), d.get("mot_de_passe"), d.get("ancien"), d.get("sourd")
-            if not (isinstance(nom, str) and 0 < len(nom.strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", nom)) or ty not in ("adulte", "ado", "enfant") \
+            nom, ty, m, an, sd, nai = d.get("nom"), d.get("type"), d.get("mot_de_passe"), d.get("ancien"), d.get("sourd"), d.get("naissance")
+            if not (isinstance(nom, str) and 0 < len(nom.strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", nom)) or ty not in ("adulte", "grand_ado", "ado", "enfant", "petit") \
+                    or not (nai is None or (type(nai) is int and 1900 <= nai <= time.localtime().tm_year)) \
                     or not (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip())) \
                     or not (an in (None, "") or (isinstance(an, str) and ident.fullmatch(an.lower()) and an.lower() not in ("admin", "akadmin", "pont"))) \
-                    or sd not in (None, True, False):
+                    or sd not in (None, True, False) \
+                    or not (d.get("temps") is None or (type(d["temps"]) is int and 0 <= d["temps"] <= 720)) \
+                    or d.get("temps_fin") not in (None, "finir", "couper"):
                 return self.send(400, {"erreur": "demande invalide"})
             req.update(nom=nom.strip(), type=ty, mot_de_passe=m or "", ancien=an or "")
             if sd is not None:
                 req["sourd"] = sd
+            for k in ("naissance", "temps", "temps_fin"):
+                if k in d: req[k] = d[k]
+        if d["action"] == "temps_bonus":
+            if not (type(d.get("minutes")) is int and 0 < d["minutes"] <= 240):
+                return self.send(400, {"erreur": "demande invalide"})
+            req["minutes"] = d["minutes"]
         os.makedirs(os.path.join(REGL, "equipage"), mode=0o700, exist_ok=True)
         tmp = os.path.join(REGL, "equipage", req["id"])
         with os.fdopen(os.open(tmp + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
@@ -5873,6 +5882,15 @@ body.eq-ouvert{overflow:hidden}
 .eq-sourd input{margin-top:4px;width:18px;height:18px;flex:none}
 .eq-sourd span{display:flex;flex-direction:column;gap:2px}
 .eq-sourd small{color:var(--mut)}
+.eq-champ select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+.eq-type:disabled{opacity:.45;cursor:not-allowed}
+.eq-temps{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.eq-temps select{max-width:220px}
+.eq-choix-fin{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.eq-choix-fin label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.eq-choix-fin input{margin-top:4px;flex:none}
+.eq-choix-fin span{display:flex;flex-direction:column}
+.eq-choix-fin small{color:var(--mut)}
 .eq-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .eq-type{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;cursor:pointer;font:inherit}
 .eq-type.on{border-color:var(--acc,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.15)}.eq-type small{color:var(--mut);font-size:12px}.eq-ico{font-size:28px}
@@ -6148,7 +6166,8 @@ function controle(o, cur) {
   }
   if (o.cle === "FAMILLE_MEMBRES") {   // profils préparés : une ligne prénom + âge (la valeur reste « Nom:type Nom:type »)
     const boite = el("div", {class: "membres-ed"});
-    const TYPES = [["adulte", L("🧑 Adulte", "🧑 Adult")], ["ado", L("🧑‍🎓 Ado", "🧑‍🎓 Teen")], ["enfant", L("🧒 Enfant", "🧒 Child")]];
+    const TYPES = [["adulte", L("🧑 Adulte", "🧑 Adult")], ["grand_ado", L("🎧 Grand ado (-16 ans)", "🎧 Older teen (16+)")], ["ado", L("🧑‍🎓 Ado (-12 ans)", "🧑‍🎓 Teen (12+)")],
+      ["enfant", L("🧒 Enfant (-10 ans)", "🧒 Child (10+)")], ["petit", L("🧸 Tout-petit (tous publics)", "🧸 Little one (all audiences)")]];
     const liste = () => String(o.cle in modifs ? modifs[o.cle] : cur.v || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty] = x.split(":"); return {n, ty: ty || "adulte"}; });
     const ecrire = l => change(l.filter(m => m.n).map(m => `${m.n}:${m.ty}`).join(" "));
     const propre = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32);
@@ -6505,8 +6524,10 @@ function tuile(l) {
 // part à arrmada-equipage (root) ; la liste revient sans aucun mot de passe. Retirer = désactiver ; supprimer ensuite.
 const EQ = {ecran: "liste", b: {}, etape: 0, attente: null, resultat: null, minuterie: null, vu: 0};
 const eqTypes = () => ({adulte: ["🧑", L("Adulte", "Adult"), L("Tout le catalogue. Un mot de passe partout.", "The whole catalogue. A password everywhere.")],
+  grand_ado: ["🎧", L("Grand ado", "Older teen"), L("Films et séries jusqu'à « -16 ans ».", "Movies and shows up to 16+ (FR « -16 »).")],
   ado: ["🧑‍🎓", L("Ado", "Teen"), L("Films et séries jusqu'à « -12 ans » (PG-13).", "Movies and shows up to PG-13 (FR « -12 »).")],
-  enfant: ["🧒", L("Enfant", "Child"), L("Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.", "All audiences (PG at most), unrated movies blocked; no password in Jellyfin, easier on the TV.")]});
+  enfant: ["🧒", L("Enfant", "Child"), L("Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.", "All audiences (PG at most), unrated movies blocked; no password in Jellyfin, easier on the TV.")],
+  petit: ["🧸", L("Tout-petit", "Little one"), L("Seulement « tous publics » ; films non classés bloqués, pas de mot de passe dans Jellyfin.", "« All audiences » only; unrated movies blocked, no password in Jellyfin.")]});
 const eqMots = () => LANGUE === "fr" ? ["Ancre", "Boussole", "Corsaire", "Perroquet", "Voilier", "Lagune", "Baleine", "Mouette", "Comete", "Corail", "Lanterne", "Phare", "Hamac", "Coquillage", "Tortue", "Mangue", "Galion", "Moussaillon"]
   : ["Anchor", "Compass", "Parrot", "Treasure", "Lagoon", "Whale", "Seagull", "Comet", "Coral", "Lantern", "Lighthouse", "Hammock", "Seashell", "Turtle", "Mango", "Galleon", "Captain", "Harbor"];
 function eqHasard(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
@@ -6563,6 +6584,8 @@ function eqCarte(m) {
   else if (m.actif) {
     actions.push(el("button", {class: "btn", type: "button", onclick: () => eqAssistant("modifier", m)}, L("✏️ Modifier", "✏️ Edit")));
     actions.push(el("button", {class: "btn", type: "button", onclick: () => eqAssistant("mdp", m)}, L("🔑 Mot de passe", "🔑 Password")));
+    if (m.temps) actions.push(el("button", {class: "btn", type: "button", title: L("Pour aujourd'hui seulement", "For today only"),
+      onclick: () => eqDemander({action: "temps_bonus", identifiant: m.identifiant, minutes: 30})}, L("➕ 30 min", "➕ 30 min")));
     if (!m.admin) actions.push(el("button", {class: "btn", type: "button", onclick: () => {
       if (confirm(L(`Désactiver ${m.nom} ?\n\nSes comptes sont bloqués mais gardés (historique, « Reprendre la lecture ») ; on peut le réactiver ensuite.`,
                     `Deactivate ${m.nom}?\n\nThe accounts are blocked but kept (history, « Continue watching »); they can be reactivated later.`)))
@@ -6579,6 +6602,9 @@ function eqCarte(m) {
         m.sourd ? el("span", {class: "eq-badge", title: L("Sous-titres toujours affichés", "Subtitles always shown")}, "🦻") : null),
       el("div", {class: "det"}, `${t[0]} ${t[1]} · ${L("identifiant", "user name")} `, el("code", {}, m.identifiant),
         prepare ? L(" · profil préparé, pas encore activé", " · prepared profile, not activated yet") : !m.actif ? L(" · désactivé", " · deactivated") : ""),
+      m.temps && m.actif ? el("div", {class: "det"}, `⏱️ ${L("aujourd'hui", "today")} : ${eqDuree(m.temps_vu || 0)} / ${eqDuree(m.temps + (m.temps_bonus || 0))}`
+        + (m.temps_bonus ? L(` (dont ${m.temps_bonus} min en plus)`, ` (incl. ${m.temps_bonus} extra min)`) : "")
+        + ((m.temps_vu || 0) >= m.temps + (m.temps_bonus || 0) ? L(" · écoulé", " · used up") : "")) : null,
       el("div", {class: "eq-puces"}, eqEtatApp(m.connexion, L("Connexion", "Login")), eqEtatApp(m.films, L("Films", "Movies")),
         eqData().navidrome === false ? null : eqEtatApp(m.musique, L("Musique", "Music")))),
     el("div", {class: "eq-act"}, ...actions));
@@ -6597,12 +6623,17 @@ function eqListe(c) {
   if (d.maj && !ms.length) c.append(el("div", {class: "det"}, L("Personne pour l'instant : ajoutez le premier membre de l'équipage.", "Nobody yet: add the first crew member.")));
   c.append(el("div", {class: "eq-pied"}, el("button", {class: "btn p", type: "button", onclick: () => eqAssistant("creer", null)}, L("➕ Ajouter quelqu'un", "➕ Add someone"))));
 }
+// Année de naissance : le palier se déduit de l'âge atteint dans l'année (comme les interdictions « -10, -12, -16 ans ») et
+// suit tout seul les anniversaires (arrmada-equipage recalculer, chaque nuit). Mêmes seuils que PALIER() d'arrmada-equipage.
+const eqAnnee = () => new Date().getFullYear();
+const eqDuree = mn => mn >= 60 ? `${Math.floor(mn / 60)} h${mn % 60 ? ` ${String(mn % 60).padStart(2, "0")}` : ""}` : `${mn} min`;
+function eqPalier(an) { const a = eqAnnee() - an; return a < 10 ? "petit" : a < 12 ? "enfant" : a < 16 ? "ado" : a < 18 ? "grand_ado" : "adulte"; }
 // Assistant : étapes selon le geste. creer/activer : qui, âge, mot de passe, récap ; modifier : qui, âge, (mot de passe), récap ;
 // mdp : mot de passe, récap ; reactiver : mot de passe (obligatoire : la musique avait été verrouillée), récap.
 function eqAssistant(geste, m) {
   const ancien = m ? m.identifiant : "";
   EQ.b = {geste, ancien, nom: m ? (m.nom || m.identifiant) : "", identifiant: m ? m.identifiant.toLowerCase() : "", identAuto: !m || geste === "activer",
-    type: m ? m.type : "adulte", sourd: !!(m && m.sourd), mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: ""};
+    type: m ? m.type : "adulte", temps: m ? m.temps || 0 : 0, tempsFin: m && m.temps_fin === "couper" ? "couper" : "finir", naissance: m && m.naissance ? String(m.naissance) : "", sourd: !!(m && m.sourd), mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: ""};
   if (geste === "activer" && /^(profil|profile|perfil|profilo)\d*$/i.test(EQ.b.nom)) { EQ.b.nom = ""; EQ.b.identifiant = ""; }   // Profil1 → un vrai prénom
   EQ.b.etapes = {creer: ["qui", "age", "mdp", "recap"], activer: ["qui", "age", "mdp", "recap"], modifier: ["qui", "age", "mdp", "recap"],
     mdp: ["mdp", "recap"], reactiver: ["mdp", "recap"]}[geste];
@@ -6617,6 +6648,8 @@ function eqVerifier(etape) {
     if (["admin", "akadmin", "pont"].includes(b.identifiant)) return L("Cet identifiant est réservé.", "This user name is reserved.");
     if (autres.some(x => x.identifiant.toLowerCase() === b.identifiant)) return L("Cet identifiant est déjà pris.", "This user name is already taken.");
   }
+  if (etape === "age" && b.naissance !== "" && !(/^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee()))
+    return L(`Année de naissance : quatre chiffres, entre 1900 et ${eqAnnee()} (ou vide).`, `Year of birth: four digits, between 1900 and ${eqAnnee()} (or empty).`);
   if (etape === "mdp" && b.changerMdp) {
     if (b.mdp.length < 8) return L("8 caractères au moins.", "At least 8 characters.");
     if (b.mdp !== b.mdp.trim()) return L("Pas d'espace au début ni à la fin.", "No space at the start or the end.");
@@ -6642,8 +6675,32 @@ function eqAssistantRendre(c) {
         L("Ce qu'on tape pour se connecter : en minuscules, sans accent. Le même pour la connexion, les films et la musique.", "What is typed to log in: lowercase, no accents. The same for login, movies and music.")));
     if (b.geste === "modifier" && b.ancien) zone.append(el("div", {class: "det"}, L("Changer l'identifiant renomme aussi ses comptes de films et de musique : son historique suit.", "Changing the user name also renames the movie and music accounts: the history follows.")));
   } else if (etape === "age") {
-    zone.append(el("div", {class: "eq-choix"}, ...Object.entries(eqTypes()).map(([k, t]) => el("button", {type: "button", class: "eq-type" + (b.type === k ? " on" : ""),
-      onclick: () => { b.type = k; eqRendre(); }}, el("span", {class: "eq-ico"}, t[0]), el("b", {}, t[1]), el("small", {}, t[2])))));
+    // Année de naissance (facultative) : choisit le palier, puis le fait évoluer seul ; sans elle, on choisit le palier
+    const anOk = /^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee();
+    zone.append(champ(L("Année de naissance (facultatif)", "Year of birth (optional)"), {type: "number", min: 1900, max: eqAnnee(), step: 1, inputmode: "numeric",
+      value: b.naissance, placeholder: L("ex. 2016", "e.g. 2016"),
+      oninput: e => { b.naissance = e.target.value.trim(); if (/^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee()) { b.type = eqPalier(+b.naissance); majChoix(); } }},
+      L("Le bon palier se choisit tout seul, et change tout seul aux anniversaires (10, 12, 16 et 18 ans). Vide : choisir le palier ci-dessous.",
+        "The right level is picked on its own, and changes on its own at birthdays (10, 12, 16 and 18). Empty: pick the level below.")));
+    const choix = el("div", {class: "eq-choix"});
+    const majChoix = () => choix.replaceChildren(...Object.entries(eqTypes()).map(([k, t]) => el("button", {type: "button", class: "eq-type" + (b.type === k ? " on" : ""),
+      disabled: /^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee() && b.type !== k,
+      onclick: () => { b.type = k; majChoix(); }}, el("span", {class: "eq-ico"}, t[0]), el("b", {}, t[1]), el("small", {}, t[2]))));
+    majChoix(); zone.append(choix);
+    if (anOk) zone.append(el("div", {class: "det"}, L("Palier fixé par l'année de naissance : vider l'année pour le choisir à la main.", "Level set by the year of birth: empty the year to pick it by hand.")));
+    // Temps d'écran : films et séries par jour (Jellyfin), compté de 4 h à 4 h ; à la fin, laisser finir ou couper
+    const DUREES = [[0, L("Sans limite", "No limit")], [30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [150, "2 h 30"], [180, "3 h"], [240, "4 h"]];
+    if (!DUREES.some(([v]) => v === b.temps)) DUREES.push([b.temps, `${b.temps} min`]);
+    zone.append(el("div", {class: "eq-temps"},
+      el("label", {class: "eq-champ"}, el("span", {}, L("⏱️ Temps d'écran par jour (films et séries)", "⏱️ Screen time per day (movies and shows)")),
+        el("select", {onchange: e => { b.temps = +e.target.value; eqRendre(); }}, ...DUREES.map(([v, lib]) => el("option", {value: v, selected: v === b.temps}, lib))),
+        el("small", {}, L("Compté pendant la lecture seulement (pas en pause), de 4 h du matin à 4 h du matin. Du temps en plus d'un clic sur sa carte (➕ 30 min).",
+          "Counted only while playing (not when paused), from 4 am to 4 am. Extra time in one click on their card (➕ 30 min)."))),
+      b.temps ? el("div", {class: "eq-choix-fin"},
+        ...[["finir", L("🎬 Laisser finir le film ou l'épisode en cours (conseillé)", "🎬 Let the current movie or episode finish (recommended)"), L("Rien n'est coupé en plein milieu ; le suivant ne démarre pas.", "Nothing is cut in the middle; the next one does not start.")],
+            ["couper", L("⏹️ Couper tout de suite", "⏹️ Stop right away"), L("La lecture s'arrête dès que le temps est écoulé, avec un message à l'écran.", "Playback stops as soon as time is up, with a message on screen.")]]
+          .map(([v, lib, aide]) => el("label", {class: "eq-coche"}, el("input", {type: "radio", name: "eq-fin", checked: b.tempsFin === v, onchange: () => { b.tempsFin = v; }}),
+            el("span", {}, el("b", {}, " " + lib), el("small", {}, " " + aide))))) : null));
     // Sourd ou malentendant : réglé pour ce membre seul (sous-titres toujours affichés dans Jellyfin), pas pour toute la famille
     zone.append(el("label", {class: "eq-sourd"}, el("input", {type: "checkbox", checked: b.sourd, onchange: e => { b.sourd = e.target.checked; eqRendre(); }}),
       el("span", {}, el("b", {}, L("🦻 Sous-titres toujours affichés", "🦻 Subtitles always shown")),
@@ -6663,7 +6720,7 @@ function eqAssistantRendre(c) {
         el("div", {class: "eq-boutons-mdp"},
           el("button", {class: "btn", type: "button", onclick: () => { b.mdp = b.mdp2 = eqInventer(); b.voir = true; eqRendre(); }}, L("🎲 En inventer un", "🎲 Make one up")),
           el("button", {class: "btn", type: "button", onclick: () => { b.voir = !b.voir; eqRendre(); }}, b.voir ? L("🙈 Cacher", "🙈 Hide") : L("👁️ Voir", "👁️ Show"))));
-      if (b.type === "enfant") zone.append(el("div", {class: "det"}, L("Enfant : ce mot de passe sert à la connexion et à la musique ; sur la télé, son profil de films s'ouvre sans mot de passe.",
+      if (b.type === "enfant" || b.type === "petit") zone.append(el("div", {class: "det"}, L("Enfant : ce mot de passe sert à la connexion et à la musique ; sur la télé, son profil de films s'ouvre sans mot de passe.",
         "Child: this password is for login and music; on the TV, the movie profile opens without a password.")));
       if (b.geste === "reactiver") zone.append(el("div", {class: "det"}, L("Un nouveau mot de passe est nécessaire : la musique avait été verrouillée à la désactivation.", "A new password is needed: music was locked when deactivating.")));
     }
@@ -6671,7 +6728,8 @@ function eqAssistantRendre(c) {
     const t = eqTypes()[b.type], ligne = (k, v) => el("div", {class: "eq-ligne"}, el("span", {}, k), el("b", {}, v));
     zone.append(el("div", {class: "eq-recap"}, b.etapes.includes("qui") ? ligne(L("Prénom", "Name"), b.nom.trim()) : null,
       ligne(L("Identifiant", "User name"), b.identifiant + (b.ancien && b.ancien.toLowerCase() !== b.identifiant ? L(` (avant : ${b.ancien})`, ` (was: ${b.ancien})`) : "")),
-      b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]}`) : null,
+      b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]}` + (b.naissance ? L(` (né·e en ${b.naissance}, suit les anniversaires)`, ` (born ${b.naissance}, follows birthdays)`) : "")) : null,
+      b.etapes.includes("age") ? ligne(L("Temps d'écran", "Screen time"), b.temps ? `${eqDuree(b.temps)} ${L("par jour", "a day")} · ${b.tempsFin === "couper" ? L("coupé tout de suite", "stopped right away") : L("le film en cours se finit", "the current movie finishes")}` : L("sans limite", "no limit")) : null,
       b.etapes.includes("age") ? ligne(L("Sous-titres", "Subtitles"), b.sourd ? L("🦻 toujours affichés", "🦻 always shown") : L("comme d'habitude", "as usual")) : null,
       ligne(L("Mot de passe", "Password"), b.changerMdp ? (b.voir ? b.mdp : "•".repeat(Math.min(b.mdp.length, 16))) : L("inchangé", "unchanged"))),
       el("div", {class: "det"}, L("Fait dans les trois applis : connexion (Authentik), films (Jellyfin) et musique (Navidrome). Quelques secondes.",
@@ -6684,7 +6742,7 @@ function eqAssistantRendre(c) {
     if (!dernier) { EQ.etape++; return eqRendre(); }
     EQ.mdpMontre = b.changerMdp ? b.mdp : "";
     eqDemander({action: "enregistrer", identifiant: b.identifiant, ancien: b.ancien || "", nom: (b.etapes.includes("qui") ? b.nom : b.nom || b.identifiant).trim(),
-      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : "", ...(b.etapes.includes("age") ? {sourd: b.sourd} : {})});
+      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : "", ...(b.etapes.includes("age") ? {sourd: b.sourd, naissance: b.naissance ? +b.naissance : null, temps: b.temps, temps_fin: b.tempsFin} : {})});
   };
   zone.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); suivant(); } });
   c.append(el("div", {class: "eq-nav"},
@@ -6702,8 +6760,8 @@ function eqFin(c) {
       const txt = `${L("Identifiant : ", "User name: ")}${b.identifiant}\n${L("Mot de passe : ", "Password: ")}${EQ.mdpMontre}`;
       c.append(el("div", {class: "eq-carton"}, el("pre", {}, txt), el("button", {class: "btn", type: "button", onclick: e => {
         navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { e.target.textContent = L("✅ Copié", "✅ Copied"); }); }}, L("📋 Copier", "📋 Copy"))),
-        el("div", {class: "det"}, L(`À noter et à donner : il ne sera plus affiché. Se connecter sur la page de connexion habituelle${b.type === "enfant" ? " ; sur la télé, choisir son profil dans Jellyfin, sans mot de passe" : " ; dans Jellyfin et Navidrome, le même identifiant et le même mot de passe"}.`,
-          `Write it down and hand it over: it will not be shown again. Log in on the usual login page${b.type === "enfant" ? "; on the TV, pick the profile in Jellyfin, without a password" : "; in Jellyfin and Navidrome, the same user name and password"}.`)));
+        el("div", {class: "det"}, L(`À noter et à donner : il ne sera plus affiché. Se connecter sur la page de connexion habituelle${b.type === "enfant" || b.type === "petit" ? " ; sur la télé, choisir son profil dans Jellyfin, sans mot de passe" : " ; dans Jellyfin et Navidrome, le même identifiant et le même mot de passe"}.`,
+          `Write it down and hand it over: it will not be shown again. Log in on the usual login page${b.type === "enfant" || b.type === "petit" ? "; on the TV, pick the profile in Jellyfin, without a password" : "; in Jellyfin and Navidrome, the same user name and password"}.`)));
     }
   } else if (ok) c.append(el("p", {}, L("Comptes mis à jour : ", "Accounts updated: ") + r.message + "."));
   // Membre sourd alors que le mode est coupé : le proposer (Bazarr installé, sous-titres cherchés), pour les seuls membres cochés
@@ -8406,12 +8464,12 @@ INVIDIOUS_HMAC_KEY=$(load_or_gen INVIDIOUS_HMAC_KEY 'openssl rand -hex 16')
 APPAREILS_TOKEN=$(load_or_gen APPAREILS_TOKEN 'openssl rand -hex 24')   # jeton Traefik -> appareils-web
 AUDIOMUSE_PG_PASSWORD=$(load_or_gen AUDIOMUSE_PG_PASSWORD 'openssl rand -hex 16')
 AUDIOMUSE_API_TOKEN=$(load_or_gen AUDIOMUSE_API_TOKEN 'openssl rand -hex 24')   # plugin Navidrome et script -> AudioMuse-AI
-# Comptes personnels de la famille (FAMILLE_MEMBRES) : liste des prénoms et de leur type (adulte, ado, enfant).
+# Comptes personnels de la famille (FAMILLE_MEMBRES) : liste des prénoms et de leur type (adulte, grand_ado, ado, enfant, petit).
 declare -A MEMBRE_TYPE=() _vus_m=(); MEMBRES=()
 for _m in $FAMILLE_MEMBRES; do
   _n=${_m%%:*}; [[ "$_m" == *:* ]] && _t=${_m#*:} || _t=adulte
   [[ "$_n" =~ ^[[:alnum:]_.-]+$ ]] || { warn "FAMILLE_MEMBRES : « ${_n} » ignoré (lettres, chiffres, - _ . seulement)."; continue; }
-  case "$_t" in adulte|ado|enfant) ;; *) warn "FAMILLE_MEMBRES : type « ${_t} » inconnu pour ${_n} (adulte, ado ou enfant) — traité en enfant, le plus prudent."; _t=enfant ;; esac
+  case "$_t" in adulte|grand_ado|ado|enfant|petit) ;; *) warn "FAMILLE_MEMBRES : type « ${_t} » inconnu pour ${_n} (adulte, grand_ado, ado, enfant ou petit) — traité en enfant, le plus prudent."; _t=enfant ;; esac
   # Doublon, majuscules comprises (Jellyfin et Authentik ne distinguent pas « Léa » de « léa ») : le premier compte
   if [[ -n "${_vus_m[${_n,,}]:-}" ]]; then warn "FAMILLE_MEMBRES : « ${_n} » en double (déjà « ${_vus_m[${_n,,}]} ») — un seul compte, de type ${MEMBRE_TYPE[${_vus_m[${_n,,}]}]}."; continue; fi
   _vus_m[${_n,,}]=$_n
@@ -23128,7 +23186,7 @@ jellyfin_provision() {
     curl -sf -X POST -H "$A" -H "$CT" -d '{"ResetPassword":true}' "${JF}/Users/${uid}/Password" >/dev/null || true
     pol=$(curl -sf -H "$A" "${JF}/Users/${uid}" | jq -c '.Policy | .IsDisabled=true | .IsHidden=false | .IsAdministrator=false | .EnableContentDeletion=false' 2>/dev/null) || pol=""
     [[ -n "$pol" ]] && { curl -sf -X POST -H "$A" -H "$CT" -d "$pol" "${JF}/Users/${uid}/Policy" >/dev/null || true; }
-    log "Jellyfin : compte personnel ${m} préparé, désactivé en attendant les parents (doc 4.8)$(case "${MEMBRE_TYPE[$m]}" in ado) echo " (conseil aux parents : limite « -12 ans »)" ;; enfant) echo " (conseil aux parents : « tous publics » à « 9+ »)" ;; esac)."
+    log "Jellyfin : compte personnel ${m} préparé, désactivé en attendant les parents (doc 4.8)$(case "${MEMBRE_TYPE[$m]}" in grand_ado) echo " (palier : « -16 ans »)" ;; ado) echo " (palier : « -12 ans »)" ;; enfant) echo " (palier : « -10 ans »)" ;; petit) echo " (palier : « tous publics »)" ;; esac)."
   done
 
   # Masque le compte admin de l'écran de login (il reste utilisable via "Connexion manuelle")
@@ -24970,8 +25028,9 @@ EOF
 # reglages/equipage.json. Version légère (pas d'Authentik) : retiré.
 equipage_installer() {
   if [[ "${1:-}" == retirer ]]; then
-    systemctl disable --now arrmada-equipage.path >/dev/null 2>&1 || true
-    rm -f /etc/systemd/system/arrmada-equipage.path /etc/systemd/system/arrmada-equipage.service /usr/local/sbin/arrmada-equipage "${BASE_DIR}/reglages/equipage.json"
+    systemctl disable --now arrmada-equipage.path arrmada-equipage-age.timer arrmada-temps-ecran.service >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/arrmada-equipage.path /etc/systemd/system/arrmada-equipage.service /etc/systemd/system/arrmada-equipage-age.{service,timer} \
+      /etc/systemd/system/arrmada-temps-ecran.service /usr/local/sbin/arrmada-temps-ecran /usr/local/sbin/arrmada-equipage "${BASE_DIR}/reglages/equipage.json"
     rm -rf "${BASE_DIR}/reglages/equipage"; systemctl daemon-reload; return 0
   fi
   install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 700 "${BASE_DIR}/reglages/equipage"
@@ -24989,8 +25048,35 @@ ETAT = os.path.join(REGL, "equipage.json"); ENVF = os.path.join(B, ".env.generat
 AK = "http://127.0.0.1:9100/api/v3"; JF = "http://127.0.0.1:8096"
 ADMIN_GROUP = "authentik Admins"
 IDENT = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
-TYPES = ("adulte", "ado", "enfant")
-NOTE_MAX = {"ado": 13, "enfant": 10}   # échelle de Jellyfin : FR-12 / PG-13 pour un ado, FR-10 / PG pour un enfant
+TYPES = ("adulte", "grand_ado", "ado", "enfant", "petit")
+# Échelle de Jellyfin : 0 = tous publics, 10 = FR-10 / PG, 13 = FR-12 / PG-13, 16 = FR-16 ; adulte = sans limite
+NOTE_MAX = {"grand_ado": 16, "ado": 13, "enfant": 10, "petit": 0}
+SANS_MDP_FILMS = ("enfant", "petit")   # profil de films sans mot de passe (télé), films non classés bloqués
+# Temps d'écran (films et séries, Jellyfin) : règles lues par arrmada-temps-ecran, qui compte et applique
+TEMPS_REGLES = "/var/lib/arrmada/temps-regles.json"; TEMPS_ETAT = "/var/lib/arrmada/temps-ecran.json"
+LIB_TYPE = {"adulte": "Adulte", "grand_ado": "Grand ado (-16 ans)", "ado": "Ado (-12 ans)", "enfant": "Enfant (-10 ans)", "petit": "Tout-petit (tous publics)"}
+
+
+def palier(an):
+    """Palier d'après l'année de naissance : âge atteint dans l'année, comme les interdictions « -10, -12, -16 ans »."""
+    a = time.localtime().tm_year - an
+    return "petit" if a < 10 else "enfant" if a < 12 else "ado" if a < 16 else "grand_ado" if a < 18 else "adulte"
+
+
+def temps_de(ua):
+    at = (ua or {}).get("attributes") or {}
+    t = at.get("arrmada_temps")
+    return (t if type(t) is int and 0 <= t <= 720 else 0), ("couper" if at.get("arrmada_temps_fin") == "couper" else "finir")
+
+
+def journee():
+    """Journée du temps d'écran : de 4 h du matin à 4 h du matin (un film du soir compte pour la veille)."""
+    return time.strftime("%Y-%m-%d", time.localtime(time.time() - 4 * 3600))
+
+
+def naissance_de(ua):
+    v = ((ua or {}).get("attributes") or {}).get("arrmada_naissance")
+    return v if type(v) is int and 1900 <= v <= time.localtime().tm_year else None
 # Sous-titres toujours affichés pour un membre sourd ou malentendant (case de l'assistant) ; langue du navire ; les
 # comptes ainsi réglés sont notés dans ST_FICHIER, et le script ne leur applique plus SOURDS_PROFILS_JELLYFIN
 LANG3 = "@LANG3@"; SOURDS_GLOBAL = "@SOURDS@" == "true"
@@ -25125,7 +25211,8 @@ def type_de(a, j, cle=""):
     if t in TYPES:
         return t
     m = ((j or {}).get("Policy") or {}).get("MaxParentalRating")
-    return "adulte" if m is None else "enfant" if m <= NOTE_MAX["enfant"] else "ado"
+    return ("adulte" if m is None else "petit" if m <= 0 else "enfant" if m <= 10 else "ado" if m <= 13
+            else "grand_ado" if m <= 17 else "adulte")
 
 
 def etat_ecrire(operation=None):
@@ -25135,6 +25222,20 @@ def etat_ecrire(operation=None):
     except Erreur as e:
         a, j, n, erreur = {}, {}, {}, str(e)
     membres = []
+    te = lire_json(TEMPS_ETAT)
+    du_jour = te.get("jour") == journee()
+    temps_vu = te.get("vu", {}) if du_jour else {}
+    temps_bonus = te.get("bonus", {}) if du_jour else {}
+    regles = {}
+    for cle, ua in a.items():
+        t, fin = temps_de(ua)
+        uj = j.get(cle)
+        if t and uj and ua.get("is_active"):
+            regles[cle] = {"minutes": t, "fin": fin, "id": uj["Id"], "nom": ua.get("name") or cle}
+    os.makedirs(os.path.dirname(TEMPS_REGLES), exist_ok=True)
+    with open(TEMPS_REGLES + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(regles, f, ensure_ascii=False)
+    os.replace(TEMPS_REGLES + ".tmp", TEMPS_REGLES)
     for cle in sorted(set(a) | set(j) | set(n or {})):
         ua, uj, un = a.get(cle), j.get(cle), (n or {}).get(cle)
         pol = (uj or {}).get("Policy") or {}
@@ -25142,6 +25243,9 @@ def etat_ecrire(operation=None):
             "identifiant": (ua or {}).get("username") or cle,
             "nom": (ua or {}).get("name") or (un or {}).get("name") or (uj or {}).get("Name"),
             "type": type_de(ua, uj, cle),
+            "naissance": naissance_de(ua),
+            "temps": temps_de(ua)[0], "temps_fin": temps_de(ua)[1],
+            "temps_vu": temps_vu.get(cle, 0) // 60, "temps_bonus": temps_bonus.get(cle, 0),
             "admin": bool(ua and any(g.get("name") == ADMIN_GROUP for g in ua.get("groups_obj") or [])),
             "connexion": None if not ua else ("actif" if ua.get("is_active") else "inactif"),
             "films": None if not uj else ("inactif" if pol.get("IsDisabled") else "actif"),
@@ -25175,7 +25279,7 @@ def politique_jellyfin(uid, type_, actif):
     if type_ == "adulte":
         p.update(MaxParentalRating=None, BlockUnratedItems=[])
     else:
-        p.update(MaxParentalRating=NOTE_MAX[type_], BlockUnratedItems=["Movie", "Series"] if type_ == "enfant" else [])
+        p.update(MaxParentalRating=NOTE_MAX[type_], BlockUnratedItems=["Movie", "Series"] if type_ in SANS_MDP_FILMS else [])
     jf("POST", f"/Users/{uid}/Policy", p)
 
 
@@ -25196,6 +25300,8 @@ def sous_titres_jellyfin(uid, sourd):
 def enregistrer(d):
     """Crée ou met à jour un membre dans les trois applis (renommage compris : « ancien » = identifiant actuel)."""
     ident, nom, type_, mdp, ancien = d["identifiant"], d["nom"], d["type"], d.get("mot_de_passe") or "", (d.get("ancien") or d["identifiant"]).lower()
+    if type(d.get("naissance")) is int:
+        type_ = palier(d["naissance"])   # l'année l'emporte sur le palier choisi
     a, j, n = comptes()
     if ident.lower() != ancien and (ident.lower() in a or ident.lower() in j or (n and ident.lower() in n)):
         raise Erreur(f"l'identifiant « {ident} » est déjà pris")
@@ -25205,6 +25311,12 @@ def enregistrer(d):
     fait = []
     # 1. Connexion (Authentik)
     attrs = {**((ua or {}).get("attributes") or {}), "arrmada_type": type_}
+    if type(d.get("temps")) is int:   # temps d'écran par jour (0 = sans limite) et ce qui se passe à la fin
+        attrs["arrmada_temps"] = d["temps"]
+        attrs["arrmada_temps_fin"] = "couper" if d.get("temps_fin") == "couper" else "finir"
+    if "naissance" in d:   # année donnée (palier qui suit les anniversaires) ou retirée (null : palier choisi à la main)
+        if type(d["naissance"]) is int: attrs["arrmada_naissance"] = d["naissance"]
+        else: attrs.pop("arrmada_naissance", None)
     if isinstance(d.get("sourd"), bool):
         attrs["arrmada_sourd"] = d["sourd"]
     if ua:
@@ -25222,7 +25334,7 @@ def enregistrer(d):
             u = jf("GET", f"/Users/{uid}"); u["Name"] = ident; jf("POST", f"/Users/{uid}", u)
     else:
         uid = jf("POST", "/Users/New", {"Name": ident})["Id"]
-    if type_ == "enfant":
+    if type_ in SANS_MDP_FILMS:
         jf("POST", f"/Users/{uid}/Password", {"ResetPassword": True})
     elif mdp:
         jf("POST", f"/Users/{uid}/Password", {"NewPw": mdp})
@@ -25274,25 +25386,68 @@ def supprimer(ident):
 
 
 def valide(d):
-    if not isinstance(d, dict) or d.get("action") not in ("etat", "enregistrer", "desactiver", "supprimer"):
+    if not isinstance(d, dict) or d.get("action") not in ("etat", "enregistrer", "desactiver", "supprimer", "temps_bonus"):
         return False
     if d["action"] == "etat":
         return True
     if not (isinstance(d.get("identifiant"), str) and IDENT.fullmatch(d["identifiant"])):
         return False
+    if d["action"] == "temps_bonus":
+        return type(d.get("minutes")) is int and 0 < d["minutes"] <= 240
     if d["action"] != "enregistrer":
         return True
     m, an = d.get("mot_de_passe"), d.get("ancien")
     return (isinstance(d.get("nom"), str) and 0 < len(d["nom"].strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", d["nom"])
-            and d.get("type") in TYPES and (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip()))
+            and d.get("type") in TYPES and (d.get("naissance") is None or (type(d["naissance"]) is int and 1900 <= d["naissance"] <= time.localtime().tm_year))
+            and (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip()))
             and (an in (None, "") or (isinstance(an, str) and IDENT.fullmatch(an.lower())))
-            and d.get("sourd") in (None, True, False))
+            and d.get("sourd") in (None, True, False)
+            and (d.get("temps") is None or (type(d["temps"]) is int and 0 <= d["temps"] <= 720)) and d.get("temps_fin") in (None, "finir", "couper"))
 
 
-LIBELLE = {"connexion": "connexion", "films": "films", "musique": "musique"}
+LIBELLE = {"connexion": "connexion", "films": "films", "musique": "musique", "temps": "temps d'écran"}
+
+
+def temps_bonus(d):
+    """« ➕ 30 min » de la fenêtre Équipage : du temps en plus, pour aujourd'hui seulement."""
+    cle = d["identifiant"].lower()
+    te = lire_json(TEMPS_ETAT)
+    if te.get("jour") != journee():
+        te = {"jour": journee()}
+    te.setdefault("bonus", {})[cle] = te.get("bonus", {}).get(cle, 0) + d["minutes"]
+    os.makedirs(os.path.dirname(TEMPS_ETAT), exist_ok=True)
+    with open(TEMPS_ETAT + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(te, f, ensure_ascii=False)
+    os.replace(TEMPS_ETAT + ".tmp", TEMPS_ETAT)   # arrmada-temps-ecran relit le fichier à chaque tour (20 s)
+    return ["temps"]
+
+
+def recalculer():
+    """Chaque nuit : un membre avec une année de naissance passe tout seul au palier de son âge (10, 12, 16, 18 ans)."""
+    a, j, _ = comptes()
+    for cle, ua in a.items():
+        an = naissance_de(ua)
+        if an is None:
+            continue
+        ancien, neuf = type_de(ua, j.get(cle), cle), palier(an)
+        if neuf == ancien:
+            continue
+        ak("PATCH", f"/core/users/{ua['pk']}/", {"attributes": {**(ua.get("attributes") or {}), "arrmada_type": neuf}})
+        uj = j.get(cle)
+        if uj:
+            politique_jellyfin(uj["Id"], neuf, not ((uj.get("Policy") or {}).get("IsDisabled")))
+        nom = ua.get("name") or ua.get("username")
+        msg = f"{nom} passe de « {LIB_TYPE.get(ancien, ancien)} » à « {LIB_TYPE[neuf]} » (année de naissance {an})."
+        if ancien in SANS_MDP_FILMS and neuf not in SANS_MDP_FILMS:
+            msg += " Son profil de films n'a toujours pas de mot de passe : lui en donner un (page Réglages, Équipage, Mot de passe)."
+        subprocess.run(["logger", "-t", "arrmada-equipage", msg])
+        subprocess.run([os.path.join(B, "scripts", "alerte.sh"), "équipage", msg, "2"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    etat_ecrire()
 
 
 def main():
+    if sys.argv[1:] == ["recalculer"]:
+        recalculer(); return
     demandes = []
     for f in sorted(glob.glob(os.path.join(DEM, "*.req")), key=os.path.getmtime):
         try:
@@ -25313,7 +25468,7 @@ def main():
         etat_ecrire({**op, "message": "En cours…"})
         try:
             fait = {"enregistrer": enregistrer, "desactiver": lambda x: desactiver(x["identifiant"]),
-                    "supprimer": lambda x: supprimer(x["identifiant"])}[d["action"]](d)
+                    "supprimer": lambda x: supprimer(x["identifiant"]), "temps_bonus": temps_bonus}[d["action"]](d)
             op.update(etat="ok", message=", ".join(LIBELLE[x] for x in fait))
         except Erreur as e:
             op.update(etat="echec", message=str(e)[:300])
@@ -25346,7 +25501,167 @@ Type=oneshot
 ExecStart=/usr/local/sbin/arrmada-equipage
 TimeoutStartSec=10min
 UNIT_EOF
+  # Temps d'écran (fenêtre Équipage) : compté toutes les 20 s d'après les lectures en cours de Jellyfin
+  cat > /usr/local/sbin/arrmada-temps-ecran <<'TEMPS_EOF'
+#!/usr/bin/python3 -I
+# arrmada-temps-ecran — temps d'écran des membres de l'équipage (films et séries, Jellyfin) ; généré par @SCRIPT_NAME@.
+# Règles : /var/lib/arrmada/temps-regles.json (écrites par arrmada-equipage, réglage « ⏱️ Temps d'écran » de la fenêtre
+# Équipage). Toutes les 20 s, le temps de lecture (hors pause) de chaque membre réglé est ajouté au compteur du jour
+# (de 4 h à 4 h, /var/lib/arrmada/temps-ecran.json). Temps écoulé :
+#   « finir » : le film ou l'épisode en cours va jusqu'au bout ; un autre qui démarre est arrêté ; puis la lecture est
+#               fermée (Jellyfin : EnableMediaPlayback) jusqu'au lendemain 4 h ;
+#   « couper » : arrêt tout de suite, message à l'écran, lecture fermée jusqu'au lendemain.
+# « ➕ 30 min » (fenêtre Équipage) ajoute du temps pour la journée ; une règle retirée rouvre la lecture aussitôt.
+import json, os, time, urllib.request
+JF = "http://127.0.0.1:8096"; ENVF = "@ENVF@"
+REGLES = "/var/lib/arrmada/temps-regles.json"; ETAT = "/var/lib/arrmada/temps-ecran.json"
+TOUR = 20
+
+
+def cle_api():
+    for l in open(ENVF, encoding="utf-8"):
+        if l.startswith("JELLYFIN_API_KEY="): return l.split("=", 1)[1].strip()
+    return ""
+
+
+def jf(methode, chemin, corps=None):
+    req = urllib.request.Request(JF + chemin, method=methode, data=None if corps is None else json.dumps(corps).encode(),
+                                 headers={"Authorization": f'MediaBrowser Token="{cle_api()}"', "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        b = r.read()
+    return json.loads(b) if b else None
+
+
+def lire(f, defaut):
+    try: return json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError): return defaut
+
+
+def ecrire(d):
+    with open(ETAT + ".tmp", "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False)
+    os.replace(ETAT + ".tmp", ETAT)
+
+
+def lecture(uid, ouverte):
+    p = jf("GET", f"/Users/{uid}")["Policy"]
+    if p.get("EnableMediaPlayback", True) != ouverte:
+        p["EnableMediaPlayback"] = ouverte; jf("POST", f"/Users/{uid}/Policy", p)
+
+
+def message(sid, texte):
+    try: jf("POST", f"/Sessions/{sid}/Message", {"Header": "⏱️ Temps d'écran", "Text": texte, "TimeoutMs": 15000})
+    except Exception: pass
+
+
+def journee():
+    return time.strftime("%Y-%m-%d", time.localtime(time.time() - 4 * 3600))
+
+
+def tour(dernier):
+    regles = lire(REGLES, {})
+    e = lire(ETAT, {})
+    if e.get("jour") != journee():   # nouvelle journée : tout le monde retrouve la lecture
+        for uid in e.get("fermes", {}).values():
+            try: lecture(uid, True)
+            except Exception: pass
+        e = {"jour": journee()}
+    vu, bonus, fermes, dernier_film = e.setdefault("vu", {}), e.setdefault("bonus", {}), e.setdefault("fermes", {}), e.setdefault("dernier_film", {})
+    for cle in list(fermes):   # règle retirée, ou temps rallongé : rouvert
+        r = regles.get(cle)
+        if not r or vu.get(cle, 0) < (r["minutes"] + bonus.get(cle, 0)) * 60:
+            try: lecture(fermes[cle], True)
+            except Exception: pass
+            fermes.pop(cle); dernier_film.pop(cle, None)
+    if not regles:
+        ecrire(e); return
+    ecoule = min(60, max(0, time.time() - dernier))
+    en_lecture = {}
+    for s in jf("GET", "/Sessions?ActiveWithinSeconds=120") or []:
+        cle = (s.get("UserName") or "").lower()
+        if cle in regles and s.get("NowPlayingItem"):
+            en_lecture.setdefault(cle, []).append(s)
+    for cle, ss in en_lecture.items():
+        if any(not (s.get("PlayState") or {}).get("IsPaused") for s in ss):
+            vu[cle] = vu.get(cle, 0) + ecoule
+    for cle, r in regles.items():
+        if vu.get(cle, 0) < (r["minutes"] + bonus.get(cle, 0)) * 60:
+            continue
+        ss = en_lecture.get(cle, [])
+        if r["fin"] == "couper" or cle in fermes:
+            for s in ss:
+                try: jf("POST", f"/Sessions/{s['Id']}/Playing/Stop")
+                except Exception: pass
+                message(s["Id"], "C'est fini pour aujourd'hui : le temps d'écran est écoulé. À demain !")
+        else:   # « finir » : le titre en cours au moment où le temps s'écoule va jusqu'au bout, pas le suivant
+            for s in ss:
+                item = s["NowPlayingItem"].get("Id")
+                if cle not in dernier_film:
+                    dernier_film[cle] = item
+                    message(s["Id"], "Temps d'écran écoulé : celui-ci est le dernier pour aujourd'hui.")
+                elif item != dernier_film[cle]:
+                    try: jf("POST", f"/Sessions/{s['Id']}/Playing/Stop")
+                    except Exception: pass
+                    message(s["Id"], "C'est fini pour aujourd'hui : le temps d'écran est écoulé. À demain !")
+            if ss and any(s["NowPlayingItem"].get("Id") == dernier_film.get(cle) for s in ss):
+                continue   # le dernier titre se finit
+        if cle not in fermes:
+            try:
+                lecture(r["id"], False); fermes[cle] = r["id"]
+                os.system(f'logger -t arrmada-temps-ecran "{cle} : temps d\'écran écoulé ({r["minutes"]} min), lecture fermée jusqu\'à demain 4 h"')
+            except Exception: pass
+    ecrire(e)
+
+
+def main():
+    os.makedirs("/var/lib/arrmada", exist_ok=True)
+    dernier = time.time()
+    while True:
+        try: tour(dernier)
+        except Exception: pass   # Jellyfin redémarre, réseau : nouvel essai au tour suivant
+        dernier = time.time()
+        time.sleep(TOUR)
+
+
+if __name__ == "__main__":
+    main()
+TEMPS_EOF
+  sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@ENVF@|${ENV_FILE}|" /usr/local/sbin/arrmada-temps-ecran
+  chmod 750 /usr/local/sbin/arrmada-temps-ecran
+  cat > /etc/systemd/system/arrmada-temps-ecran.service <<UNIT_EOF
+[Unit]
+Description=${DISPLAY_NAME} : temps d'écran de l'équipage (films et séries)
+After=network-online.target
+[Service]
+ExecStart=/usr/local/sbin/arrmada-temps-ecran
+Restart=always
+RestartSec=30
+Nice=10
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+  # Chaque nuit : paliers d'âge suivis d'après l'année de naissance (anniversaires de 10, 12, 16 et 18 ans)
+  cat > /etc/systemd/system/arrmada-equipage-age.service <<UNIT_EOF
+[Unit]
+Description=${DISPLAY_NAME} : paliers d'âge de l'équipage (année de naissance)
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-equipage recalculer
+TimeoutStartSec=10min
+UNIT_EOF
+  cat > /etc/systemd/system/arrmada-equipage-age.timer <<UNIT_EOF
+[Unit]
+Description=Paliers d'âge de l'équipage (chaque nuit)
+[Timer]
+OnCalendar=*-*-* 05:20
+RandomizedDelaySec=10min
+Persistent=true
+[Install]
+WantedBy=timers.target
+UNIT_EOF
   systemctl daemon-reload
+  systemctl enable --now arrmada-equipage-age.timer >/dev/null 2>&1 || warn "Équipage : paliers d'âge non suivis (minuterie inactive)."
+  systemctl enable arrmada-temps-ecran.service >/dev/null 2>&1 && systemctl restart arrmada-temps-ecran.service >/dev/null 2>&1 || warn "Équipage : temps d'écran non surveillé (service inactif)."
   systemctl enable --now arrmada-equipage.path >/dev/null 2>&1 || warn "Page Réglages : fenêtre Équipage inactive."
   systemctl start --no-block arrmada-equipage.service >/dev/null 2>&1 || true   # premier état (liste des membres)
 }

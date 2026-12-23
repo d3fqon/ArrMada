@@ -534,7 +534,7 @@ Tableau : Réglages musique, profils et divers
 | `TV_FREEBOX`, `TV_INTERNET` | `auto` | TV en direct dans Jellyfin : par la Freebox si elle est détectée, sinon par Internet (ci-dessous) |
 | `BOUTON_ACCUEIL` | `true` | Languette « retour à l'accueil » au bord des pages des applis (manuel de l'équipage, 2), et lien « Accueil ArrMada » dans le menu de Jellyfin |
 | `HOMER_LOGO` | `anime` | Logo de l'accueil : `anime`, `fixe`, ou `anime-svg` (plus net, mais gourmand sur un vieux PC ou une télé) |
-| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Profils Jellyfin sans mot de passe ; comptes personnels (4.8) |
+| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Profils Jellyfin sans mot de passe ; comptes personnels (4.8 ; paliers : adulte, grand_ado, ado, enfant, petit) |
 | `ALERTES_NTFY` | vide | Alertes sur les téléphones (5.5) |
 | `CAPITAINE_EMAIL`, `SMTP_*` | vide | E-mail du capitaine : « Mot de passe oublié ? » part aussi par e-mail (5.4). Serveur trouvé d'après l'adresse |
 | `AUTO_DOWNLOAD` | `true` | Téléchargements automatiques (films et séries à succès, discographies, découvertes, auteurs). `false` = seulement ce qui est demandé |
@@ -602,7 +602,21 @@ Tableau : Comptes préparés par le script
 - **➕ Nouveau membre**, ou **Activer** un profil préparé : prénom (l'identifiant se propose tout seul, `helene-dupre`), adulte, ado ou enfant, puis un mot de passe. L'assistant en invente un facile à dicter (`Ancre-Mouette-42`) si on n'a pas d'idée. À la fin, il affiche l'identifiant et le mot de passe, avec **Copier** : c'est le moment de les noter, ils ne seront plus montrés.
 - **Un seul identifiant et un seul mot de passe partout** : la page de connexion (Authentik), les films (Jellyfin) et la musique (Navidrome).
 - **🦻 Sous-titres toujours affichés**, une case à l'étape de l'âge : pour un membre sourd ou malentendant, ses films s'ouvrent sous-titrés ; le reste de la famille n'est pas concerné. Avec le *mode sourds et malentendants* (rubrique Sous-titres), un sous-titre est en plus cherché pour chaque film ; s'il est coupé, l'assistant propose de l'activer à la fin (puis **Appliquer**).
-- **L'âge fait le reste** : un ado voit les films jusqu'à « -12 ans » (PG-13), un enfant jusqu'à « -10 ans », et rien de ce qui n'a pas de classification. Côté films, un enfant n'a pas de mot de passe : il clique sur sa carte, comme un grand.
+- **L'âge fait le reste**, en cinq paliers :
+
+  Tableau : Paliers d'âge de l'équipage
+
+  | Palier | Films et séries permis | Âge (avec l'année de naissance) |
+  |---|---|---|
+  | 🧸 Tout-petit | « tous publics » seulement | moins de 10 ans |
+  | 🧒 Enfant | jusqu'à « -10 ans » | 10 et 11 ans |
+  | 🧑‍🎓 Ado | jusqu'à « -12 ans » (PG-13) | 12 à 15 ans |
+  | 🎧 Grand ado | jusqu'à « -16 ans » | 16 et 17 ans |
+  | 🧑 Adulte | tout | 18 ans et plus |
+
+  Tout-petits et enfants ne voient rien de ce qui n'a pas de classification, et leur profil de films n'a pas de mot de passe : ils cliquent sur leur carte, comme les grands.
+- **L'année de naissance (facultative)** choisit le palier toute seule, puis le fait évoluer : chaque nuit, celui qui a l'âge passe au palier suivant (âge atteint dans l'année, comme les interdictions « -10, -12, -16 ans ») et le capitaine en est prévenu. Sans année, le palier choisi reste tel quel.
+- **⏱️ Temps d'écran**, à la même étape : films et séries par jour (de 30 min à 4 h, ou sans limite), comptés pendant la lecture seulement, de 4 h du matin à 4 h du matin. Le temps écoulé, au choix : **laisser finir** le film ou l'épisode en cours (le suivant ne démarre pas), ou **couper tout de suite**, avec un message à l'écran. La lecture revient le lendemain matin. Sur la carte du membre : le temps du jour, et **➕ 30 min** pour une soirée exceptionnelle. La musique et les livres ne sont pas comptés.
 - **Modifier** (prénom, identifiant, âge) et **Mot de passe** pour les membres actifs. **Désactiver** bloque le compte sans rien effacer (ses « Reprendre la lecture » l'attendent) ; **Réactiver** le rouvre avec un nouveau mot de passe ; **Supprimer**, seulement après l'avoir désactivé, efface pour de bon les trois comptes.
 
 Les mots de passe ne passent que par un fichier lisible par root seul, effacé dès sa lecture : ils ne restent nulle part, ni dans les journaux.

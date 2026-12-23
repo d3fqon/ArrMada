@@ -307,6 +307,7 @@ Tableau : Problèmes courants et solutions (utilisateurs)
 | Des films ou de la musique ont disparu d'un coup | Ils sont sans doute sur un disque USB d'appoint qui a été éjecté ou débranché : rien n'est perdu, ils reviennent quand le disque est rebranché. Sinon, prévenir le capitaine. |
 | Un film ancien, que personne ne regardait plus, a disparu | Quand le disque se remplit, le serveur fait de la place en effaçant les films les moins regardés. Le redemander (chapitre 5) : il revient tout seul. |
 | Mot de passe oublié | Demander au capitaine : il en donne un nouveau en un clic (fenêtre Équipage de sa page Réglages). |
+| « Temps d'écran écoulé », plus de lecture possible | Le temps de films et séries du jour, réglé par les parents, est fini : tout revient demain matin. Une soirée spéciale ? Les parents peuvent ajouter 30 minutes. |
 | Plus rien ne répond, même l'accueil, depuis longtemps | Le serveur est peut-être éteint (bouton « Éteindre » ou coupure de courant) : un appui **bref** sur le bouton marche du PC le rallume, tout revient seul en 3 minutes environ. |
 
 ## 12. Soutenir le projet

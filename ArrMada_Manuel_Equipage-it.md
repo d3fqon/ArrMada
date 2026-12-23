@@ -311,6 +311,7 @@ Tabella: Problemi frequenti e soluzioni (utenti)
 | Film o musica spariti all'improvviso | Probabilmente sono su un disco USB aggiuntivo espulso o scollegato: non si è perso niente, tornano appena il disco è ricollegato. Altrimenti avvisa il capitano. |
 | È sparito un vecchio film che nessuno guardava più | Quando il disco si riempie, il server fa spazio cancellando i film meno guardati. Richiederlo di nuovo (capitolo 5): torna da solo. |
 | Password dimenticata | Chiedere al capitano: ne dà una nuova con un clic. |
+| «Tempo davanti allo schermo esaurito», non si riproduce più nulla | Il tempo di film e serie del giorno, deciso dai genitori, è finito: tutto torna domattina. Una serata speciale? I genitori possono aggiungere 30 minuti. |
 | Non risponde più niente, nemmeno la pagina iniziale, da un bel po' | Forse il server è spento (pulsante «Shut down» o blackout): una pressione **breve** sul pulsante di accensione del PC lo riavvia, tutto torna da solo in circa 3 minuti. |
 
 ## 12. Sostenere il progetto

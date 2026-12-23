@@ -311,6 +311,7 @@ Tabelle: Häufige Probleme und Lösungen (Nutzer)
 | Filme oder Musik sind plötzlich verschwunden | Sie liegen wohl auf einer zusätzlichen USB-Festplatte, die ausgeworfen oder abgezogen wurde: Nichts ist verloren, sie kommen zurück, sobald die Festplatte wieder angeschlossen ist. Sonst dem Kapitän Bescheid geben. |
 | Ein alter Film, den niemand mehr angeschaut hat, ist verschwunden | Wenn die Festplatte voll wird, schafft der Server Platz und löscht die am wenigsten angeschauten Filme. Einfach erneut anfragen (Kapitel 5): Er kommt von selbst zurück. |
 | Passwort vergessen | Den Kapitän fragen: Er vergibt mit einem Klick ein neues. |
+| „Bildschirmzeit abgelaufen“, nichts lässt sich mehr abspielen | Die von den Eltern eingestellte Film- und Serienzeit für heute ist um: Morgen früh geht alles wieder. Ein besonderer Abend? Die Eltern können 30 Minuten dazugeben. |
 | Nichts antwortet mehr, nicht einmal die Startseite, und das seit Langem | Der Server ist vielleicht aus (Schaltfläche „Shut down“ oder Stromausfall): Ein **kurzer** Druck auf den Einschaltknopf des PCs startet ihn wieder, alles kommt nach etwa 3 Minuten von selbst zurück. |
 
 ## 12. Das Projekt unterstützen
