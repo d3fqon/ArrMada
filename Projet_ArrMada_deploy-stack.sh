@@ -4041,14 +4041,9 @@ elif [[ "$ADRESSE_PERMISE" == true && -f /etc/arrmada/adresse-fixe.json ]]; then
   if [[ "$(jq -r '.ok // false' <<<"$_r" 2>/dev/null)" == true ]]; then log "Adresse du serveur : $(jq -r .message <<<"$_r")."
   else warn "Adresse du serveur : $(jq -r '.message // empty' <<<"$_r" 2>/dev/null || echo "$_r")."; fi
 fi
-# Relecture automatique du script par shellcheck (les pièges classiques du Bash : guillemets oubliés, variables mal
-# découpées, erreurs masquées), en arrière-plan pendant l'installation ; le résultat s'affiche dans le bilan de fin.
-# Avertissement seulement, jamais bloquant. Les scripts générés sont relus à la fin. Détail : /var/log/arrmada-shellcheck.log
-SHELLCHECK_PID=""
-if command -v shellcheck >/dev/null; then
-  ( umask 077; nice -n 10 timeout 300 shellcheck -S warning -f gcc "${SCRIPT_DIR}/${SCRIPT_NAME}" > /var/log/arrmada-shellcheck.log 2>&1 ) &
-  SHELLCHECK_PID=$!
-fi
+# Relecture du script entier par shellcheck : faite par GitHub à chaque modification (vérifications.yml), plus ici :
+# sur un script de cette taille, shellcheck dépasse 2,4 Go de mémoire, de quoi faire tuer une appli sur un petit PC.
+# Les scripts générés (petits) sont relus à la fin. Détail : /var/log/arrmada-shellcheck.log
 # Correctifs de sécurité Debian installés chaque matin (config Debian par défaut : dépôt security uniquement). Le
 # redémarrage qu'exige un correctif du noyau est fait la nuit suivante par arrmada-redemarrage-nuit (REDEMARRAGE_AUTO).
 # Les images des conteneurs, elles, sont mises à jour le dimanche.
@@ -4056,6 +4051,12 @@ cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
+# Tailscale (chemin d'accès à distance) mis à jour avec les correctifs : son dépôt n'est pas dans la liste de Debian,
+# il restait sinon à la version de l'installation. Liste ajoutée à celle de Debian (apt fusionne les listes).
+if [[ -f /etc/apt/sources.list.d/tailscale.list || -f /etc/apt/sources.list.d/tailscale.sources ]]; then
+  printf '%s\n' '// ArrMada : Tailscale suit les correctifs de sécurité' 'Unattended-Upgrade::Origins-Pattern { "origin=Tailscale"; };' \
+    > /etc/apt/apt.conf.d/52arrmada-tailscale
+fi
 
 # Sous-réseau LAN : détecté automatiquement, ou normalisé (un CIDR invalide comme 192.168.1.0/16 fait planter Gluetun).
 if [[ "$LAN_SUBNET" == "auto" ]]; then
@@ -14509,6 +14510,8 @@ else
   note "✓ $m"; ecrire_etat false "$( ((${#DEGRADES[@]})) && echo degrade || echo ok )" "$m"
 fi
 podman image prune -a -f >/dev/null 2>&1   # anciennes versions (celles des applis en mode dégradé restent : elles sont en service)
+# Volumes anonymes laissés par chaque conteneur recréé (images qui déclarent un VOLUME) : jamais un volume nommé
+podman volume ls -q --filter dangling=true 2>/dev/null | grep -E '^[0-9a-f]{64}$' | xargs -r podman volume rm >/dev/null 2>&1
 exit 0
 MAJSCRIPT
 sed -i "s|__BASE__|${BASE_DIR}|; s|__SURV__|${MAJ_SURVEILLEES}|; s|__SCRIPT__|${SCRIPT_NAME}|" "${BASE_DIR}/scripts/stack-maj.sh"
@@ -15365,6 +15368,7 @@ p=$(cat /run/arrmada-deploy.pid 2>/dev/null)
 { [[ -n "$p" ]] && grep -qaF "@SCRIPT_NAME@" "/proc/${p}/cmdline" 2>/dev/null; } && report "installation en cours"
 systemctl is-active -q arrmada-reglages.service && report "installation en cours"
 systemctl is-active -q arrmada-stockage-migration.service && report "médias en route vers le NAS"
+systemctl is-active -q arrmada-sauvegarde.service && report "sauvegarde en cours (copie hors de la maison)"
 uenv systemctl --user is-active -q stack-update.service stack-maj-demande.service && report "mise à jour des applis en cours"
 # (unattended-upgrade-shutdown, lui, tourne en permanence : seuls apt, dpkg et unattended-upgrade au travail comptent)
 { pgrep -x 'dpkg|apt|apt-get|dnf|rpm' || pgrep -f '^/usr/bin/python3 /usr/bin/unattended-upgrade'; } >/dev/null && report "installation de correctifs en cours"
@@ -15586,6 +15590,7 @@ for c in /etc/stack-appareils.txt "$MEDIA/livres" "$SCRIPTS_DIR"/Projet_ArrMada_
 exclus=(--exclude-caches --exclude '*.log' --exclude '*.log.[0-9]*' --exclude "$BASE/*/logs" --exclude "$BASE/*/log"
   --exclude "$BASE/*/Backups" --exclude "$BASE/*/backups" --exclude "$BASE/jellyfin/cache" --exclude "$BASE/jellyfin/config/transcodes"
   --exclude "$BASE/navidrome/cache" --exclude "$BASE/navidrome/artwork" --exclude "$BASE/scripts/maj/sauvegardes"
+  --exclude "$BASE/cwa/processed_books"   # copies de livres déjà dans la bibliothèque (sauvegardée, elle)
   --exclude "$BASE/*/MediaCover" --exclude /var/lib/arrmada/sauvegarde.json
   --exclude "$BASE/plex/transcode" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Cache"
   --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Metadata" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Media"
@@ -22129,6 +22134,13 @@ calibreweb_provision() {
   # rejoint la fiche existante. Seulement si c'est encore le réglage d'usine.
   sqlite3 "${BASE_DIR}/cwa/cwa.db" "update cwa_settings set auto_ingest_automerge='ignore' where auto_ingest_automerge='new_record';" 2>/dev/null \
     || warn "Calibre-Web Automated : dédoublonnage à l'import non réglé (Réglages CWA > fusion automatique)."
+  # Copie de chaque livre importé gardée dans processed_books/imported : un double de la bibliothèque (1,4 Go pour
+  # 20 livres sur le navire d'essai). Coupée une fois (réglage remis à la main dans CWA : respecté). Les originaux
+  # d'avant correction EPUB (fixed_originals) restent gardés ; processed_books n'est plus dans la sauvegarde.
+  if [[ ! -f /etc/arrmada/cwa-copies.fait ]] \
+    && sqlite3 "${BASE_DIR}/cwa/cwa.db" "update cwa_settings set auto_backup_imports=0;" 2>/dev/null; then
+    touch /etc/arrmada/cwa-copies.fait; log "Calibre-Web Automated : plus de copie en double des livres importés."
+  fi
   # Titre affiché en haut et dans l'onglet : « Bibliothèque de bord » plutôt que le nom du logiciel (titre d'usine
   # seulement ; un titre choisi dans Admin > Configuration est gardé). Lu au démarrage : conteneur relancé.
   if [[ "$(sqlite3 "file:${db}?mode=ro" 'select config_calibre_web_title from settings' 2>/dev/null)" =~ ^Calibre-Web( Automated)?$ ]]; then
@@ -26063,17 +26075,17 @@ demo_dataset() {
 demo_dataset
 e2e_tests
 
-# Relecture shellcheck : le script (lancée au début) puis les scripts qu'il a générés. Zéro avertissement attendu :
-# tout nouveau signalement mérite un coup d'œil (souvent du style, parfois un vrai piège).
-if [[ -n "$SHELLCHECK_PID" ]]; then
-  wait "$SHELLCHECK_PID" 2>/dev/null || true
+# Relecture shellcheck des scripts générés. Zéro avertissement attendu : tout nouveau signalement mérite un coup d'œil
+# (souvent du style, parfois un vrai piège).
+if command -v shellcheck >/dev/null; then
+  ( umask 077; : > /var/log/arrmada-shellcheck.log )
   mapfile -t _sc_gen < <(grep -lsE "${SCRIPT_NAME}|ArrMada" /usr/local/sbin/* "${BASE_DIR}"/scripts/*.sh 2>/dev/null | xargs -r grep -lsE '^#!.*bash' 2>/dev/null)
   (( ${#_sc_gen[@]} )) && timeout 300 shellcheck -S warning -f gcc "${_sc_gen[@]}" >> /var/log/arrmada-shellcheck.log 2>&1 || true
   _sc_n=$(grep -c ': \(warning\|error\):' /var/log/arrmada-shellcheck.log 2>/dev/null || true)
   if (( ${_sc_n:-0} > 0 )); then
     warn "Relecture du code (shellcheck) : ${_sc_n} point(s) à regarder, rien de bloquant — détail : /var/log/arrmada-shellcheck.log"
   else
-    log "Relecture du code (shellcheck) : aucun avertissement (script et ${#_sc_gen[@]} scripts générés)."
+    log "Relecture du code (shellcheck) : aucun avertissement (${#_sc_gen[@]} scripts générés)."
   fi
 fi
 
