@@ -506,6 +506,30 @@ body.en-lecture .lecteur-musique { display: none; }
 .liseuse-form input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--trait);
   background: var(--ecume); color: var(--encre); }   /* 16 px : sous cette taille, iPhone zoome au toucher */
 .liseuse-form input:focus { outline: none; border-color: var(--action-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 45%, transparent); }
+/* Signaler un problème */
+.lien-signal { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--sourdine); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.lien-signal:hover { color: var(--encre); }
+.signal h2 { margin: 0 0 4px; }
+.signal > .meta { margin-bottom: 14px; color: var(--sourdine); }
+.choix-signal { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; margin: 0 0 10px; padding: 14px 16px; border: 1px solid var(--trait); border-radius: 14px; background: var(--ecume); color: var(--encre); font: inherit; cursor: pointer; }
+.choix-signal:hover, .choix-signal:focus-visible { border-color: var(--action); }
+.choix-signal b { display: block; }
+.choix-signal small { display: block; color: var(--encre-2); font-size: 14px; margin-top: 2px; }
+.ico-signal { font-size: 26px; flex: none; }
+.candidats { display: grid; gap: 10px; max-height: 52vh; overflow: auto; margin: 6px 0 14px; }
+.candidat { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px; border: 1px solid var(--trait); border-radius: 12px; }
+.candidat.actuel { opacity: .7; }
+.candidat .affiche { width: 56px; }
+
+.candidat p { margin: 2px 0 0; font-size: 13px; color: var(--encre-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cherche-signal { display: flex; gap: 8px; margin-bottom: 14px; }
+.cherche-signal input { flex: 1; min-width: 0; }
+.signal textarea { width: 100%; box-sizing: border-box; margin: 6px 0 14px; font: inherit; }
+@media (max-width: 640px) { .candidat { grid-template-columns: 48px minmax(0, 1fr); } .candidat .affiche { width: 48px; } .candidat > :last-child { grid-column: 2; justify-self: start; } }
+.cherche-signal input, .signal textarea { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--trait); background: var(--ecume); color: var(--encre); }
+.cherche-signal input:focus, .signal textarea:focus { outline: none; border-color: var(--action-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 45%, transparent); }
+.candidat .affiche .art b { display: none; }
+.signal label.meta { display: block; margin-bottom: 6px; color: var(--encre-2); font-size: 14px; }
 
 </style>
 </head>
@@ -566,7 +590,7 @@ const DL = [
 ];
 const SERIES = [film("s1", "Fantômas", 1913, "fantomas", { type: "series" }), film("s2", "Les Vampires", 1915, "vampires", { type: "series" }), film("s3", "Judex", 1916, "judex", { type: "series" })];
 const D = {
-  me: { nom: "camille", affiche: "Camille", admin: true, authentifie: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
+  me: { nom: "camille", affiche: "Camille", admin: true, authentifie: true, alertes: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
         liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#", lidarr: "#", bindery: "#", metube: "#", invidious: "#", calibreweb: "#" }, logo: "",
         // Manuels : en démo, le texte des manuels sur GitHub (sur un serveur, les pages et PDF de l'accueil classique)
         manuels: Object.fromEntries([["equipage", "Equipage", ["fr", "en", "de", "es", "it", "pt-BR"]], ["capitaine", "Capitaine", ["fr", "en"]]].map(([k, f, ls]) =>
@@ -644,6 +668,15 @@ window.PONT_DEMO_API = async (chemin, corps) => {
     return { ok: true, quand: q };
   }
   if (corps !== undefined) {
+    if (p.startsWith("/api/signaler/")) {   // démo : des fiches inventées autour du titre, rien n'est modifié
+      const it = [...D.recents, ...(D.reprise || [])].find(x => x.id === corps.id) || { titre: "?", sous: "" };
+      const an = +(it.sous || "").slice(0, 4) || 1950, nom = corps.q || it.titre;
+      if (p.endsWith("/candidats")) return { id: corps.id, titre: it.titre, candidats: [
+        { n: 0, titre: nom, annee: an, resume: it.resume || "", image: corps.q ? "" : it.image, actuel: !corps.q },
+        { n: 1, titre: nom, annee: an + 57, resume: "Remake en couleur, même histoire, autre époque.", image: "", actuel: false },
+        { n: 2, titre: nom + " : la série", annee: an + 70, resume: "Adaptation en série télévisée.", image: "", actuel: false }] };
+      return { ok: true, titre: nom };
+    }
     if (p === "/api/request") { const x = D.decouvrir.find(d => d.id === corps.id); if (x) x.statut = "demande"; return { ok: true }; }
     const x = DL.find(d => d.id === corps.id);
     if (p === "/api/downloads/pause" && x) x.etat = "pause";
@@ -1034,7 +1067,7 @@ fr: { nav_aide: "Aide", nav_admin: "Administration", chercher_court: "Chercher",
   m_kobo: "Livres : Kobo", m_kobo_d: "Le capitaine active la synchro Kobo dans Calibre-Web (Admin › Configuration), puis chacun copie l'adresse de son profil dans le fichier Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "Dans « Livres », ouvrir un livre puis « Envoyer à ma liseuse » : il arrive tout seul sur la liseuse.",
   b_ecran: "Le Pont comme une appli", b_ecran_d: "Sur téléphone, menu du navigateur › « Ajouter à l'écran d'accueil » : le Pont s'ouvre en plein écran.",
   b_etat: "Une appli ne répond pas ?", b_etat_d: n => `Menu « Plus », puis « ${n} » : vert, elle répond ; rouge, elle est en panne. Souvent, une minute de patience suffit.`,
-  b_vpn: "VPN", b_vpn_d: "Les téléchargements passent par le VPN, qui cache l'adresse de la maison. S'il est coupé, ils se mettent en pause tout seuls.",
+  b_signal: "Un film qui cloche ?", b_signal_d: "Mauvais titre, mauvaise affiche, pas de son : ouvrez le film, puis « Un souci avec ce titre ? ». Le Pont propose la bonne fiche ou va chercher une autre version, sans attendre le capitaine.", b_vpn: "VPN", b_vpn_d: "Les téléchargements passent par le VPN, qui cache l'adresse de la maison. S'il est coupé, ils se mettent en pause tout seuls.",
   b_maj: "Mises à jour", b_maj_d: "Automatiques le dimanche vers 4 h du matin : une courte coupure est possible.",
   b_classique: "L'accueil classique", b_classique_d: "Toujours là, avec toutes les applis en cartes : menu « Plus ». Le choix est retenu sur cet appareil.",
   copier: "Copier", copie: "Adresse copiée" },
@@ -1065,7 +1098,7 @@ en: { nav_aide: "Help", nav_admin: "Administration", chercher_court: "Search",
   m_kobo: "Books: Kobo", m_kobo_d: "The captain turns on Kobo sync in Calibre-Web (Admin › Configuration), then everyone copies their profile address into the Kobo eReader.conf file.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "In « Books », open a book then « Send to my e-reader »: it arrives on the e-reader on its own.",
   b_ecran: "The Deck as an app", b_ecran_d: "On a phone, browser menu › “Add to Home screen”: The Deck opens full screen.",
   b_etat: "An app isn't responding?", b_etat_d: n => `“More” menu, then “${n}”: green, it responds; red, it is down. Often, a minute of patience is enough.`,
-  b_vpn: "VPN", b_vpn_d: "Downloads go through the VPN, which hides the home address. If it drops, they pause on their own.",
+  b_signal: "A movie looks wrong?", b_signal_d: "Wrong title, wrong poster, no sound: open the movie, then « Something wrong with this title? ». The Deck suggests the right info or fetches another version, no need to wait for the captain.", b_vpn: "VPN", b_vpn_d: "Downloads go through the VPN, which hides the home address. If it drops, they pause on their own.",
   b_maj: "Updates", b_maj_d: "Automatic on Sundays around 4 am: a short outage is possible.",
   b_classique: "The classic home page", b_classique_d: "Still there, with every app as a card: “More” menu. The choice is remembered on this device.",
   copier: "Copy", copie: "Address copied" },
@@ -1096,7 +1129,7 @@ de: { nav_aide: "Hilfe", nav_admin: "Verwaltung", chercher_court: "Suchen",
   m_kobo: "Bücher: Kobo", m_kobo_d: "Der Kapitän aktiviert die Kobo-Synchronisation in Calibre-Web (Admin › Konfiguration), dann kopiert jeder seine Profiladresse in die Datei Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "Unter « Bücher » ein Buch öffnen, dann « An meinen E-Reader senden »: es kommt von selbst auf dem E-Reader an.",
   b_ecran: "Das Deck als App", b_ecran_d: "Am Telefon, Browsermenü › „Zum Startbildschirm hinzufügen“: Das Deck öffnet sich im Vollbild.",
   b_etat: "Eine App antwortet nicht?", b_etat_d: n => `Menü „Mehr“, dann „${n}“: grün, sie antwortet; rot, sie ist ausgefallen. Oft genügt eine Minute Geduld.`,
-  b_vpn: "VPN", b_vpn_d: "Downloads laufen über das VPN, das die Adresse des Hauses verbirgt. Fällt es aus, pausieren sie von selbst.",
+  b_signal: "Stimmt bei einem Film etwas nicht?", b_signal_d: "Falscher Titel, falsches Poster, kein Ton: Film öffnen, dann „Stimmt etwas mit diesem Titel nicht?“. Das Deck schlägt die richtigen Angaben vor oder holt eine andere Version, ohne auf den Kapitän zu warten.", b_vpn: "VPN", b_vpn_d: "Downloads laufen über das VPN, das die Adresse des Hauses verbirgt. Fällt es aus, pausieren sie von selbst.",
   b_maj: "Updates", b_maj_d: "Automatisch sonntags gegen 4 Uhr: eine kurze Unterbrechung ist möglich.",
   b_classique: "Die klassische Startseite", b_classique_d: "Immer noch da, mit allen Apps als Karten: Menü „Mehr“. Die Wahl gilt für dieses Gerät.",
   copier: "Kopieren", copie: "Adresse kopiert" },
@@ -1127,7 +1160,7 @@ es: { nav_aide: "Ayuda", nav_admin: "Administración", chercher_court: "Buscar",
   m_kobo: "Libros: Kobo", m_kobo_d: "El capitán activa la sincronización Kobo en Calibre-Web (Admin › Configuración) y luego cada uno copia la dirección de su perfil en el archivo Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "En « Libros », abra un libro y luego « Enviar a mi lector »: llega solo al lector.",
   b_ecran: "La Cubierta como una app", b_ecran_d: "En el teléfono, menú del navegador › «Añadir a pantalla de inicio»: La Cubierta se abre a pantalla completa.",
   b_etat: "¿Una app no responde?", b_etat_d: n => `Menú «Más» y luego «${n}»: verde, responde; rojo, está caída. A menudo basta con esperar un minuto.`,
-  b_vpn: "VPN", b_vpn_d: "Las descargas pasan por la VPN, que oculta la dirección de la casa. Si se corta, se pausan solas.",
+  b_signal: "¿Una película falla?", b_signal_d: "Título o póster equivocado, sin sonido: abre la película y luego «¿Algún problema con este título?». La Cubierta propone la ficha correcta o busca otra versión, sin esperar al capitán.", b_vpn: "VPN", b_vpn_d: "Las descargas pasan por la VPN, que oculta la dirección de la casa. Si se corta, se pausan solas.",
   b_maj: "Actualizaciones", b_maj_d: "Automáticas los domingos hacia las 4 de la mañana: puede haber un corte breve.",
   b_classique: "El inicio clásico", b_classique_d: "Sigue ahí, con todas las apps en tarjetas: menú «Más». La elección se recuerda en este dispositivo.",
   copier: "Copiar", copie: "Dirección copiada" },
@@ -1158,7 +1191,7 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
   m_kobo: "Libri: Kobo", m_kobo_d: "Il capitano attiva la sincronizzazione Kobo in Calibre-Web (Admin › Configurazione), poi ognuno copia l'indirizzo del proprio profilo nel file Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "In « Libri », aprite un libro e poi « Invia al mio e-reader »: arriva da solo sull'e-reader.",
   b_ecran: "Il Ponte come un'app", b_ecran_d: "Sul telefono, menu del browser › «Aggiungi a schermata Home»: il Ponte si apre a schermo intero.",
   b_etat: "Un'app non risponde?", b_etat_d: n => `Menu «Altro», poi «${n}»: verde, risponde; rosso, è guasta. Spesso basta un minuto di pazienza.`,
-  b_vpn: "VPN", b_vpn_d: "I download passano dalla VPN, che nasconde l'indirizzo di casa. Se cade, si mettono in pausa da soli.",
+  b_signal: "Un film non va?", b_signal_d: "Titolo o locandina sbagliati, niente audio: apri il film, poi «Qualcosa non va con questo titolo?». Il Ponte propone la scheda giusta o cerca un'altra versione, senza aspettare il capitano.", b_vpn: "VPN", b_vpn_d: "I download passano dalla VPN, che nasconde l'indirizzo di casa. Se cade, si mettono in pausa da soli.",
   b_maj: "Aggiornamenti", b_maj_d: "Automatici la domenica verso le 4 del mattino: è possibile una breve interruzione.",
   b_classique: "La home classica", b_classique_d: "Sempre lì, con tutte le app in schede: menu «Altro». La scelta resta su questo dispositivo.",
   copier: "Copia", copie: "Indirizzo copiato" },
@@ -1189,7 +1222,7 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
   m_kobo: "Livros: Kobo", m_kobo_d: "O capitão ativa a sincronização Kobo no Calibre-Web (Admin › Configuração), depois cada um copia o endereço do seu perfil no arquivo Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "Em « Livros », abra um livro e depois « Enviar para meu leitor »: ele chega sozinho no leitor.",
   b_ecran: "O Convés como um app", b_ecran_d: "No celular, menu do navegador › “Adicionar à tela inicial”: o Convés abre em tela cheia.",
   b_etat: "Um app não responde?", b_etat_d: n => `Menu “Mais” e depois “${n}”: verde, responde; vermelho, está fora do ar. Muitas vezes, basta esperar um minuto.`,
-  b_vpn: "VPN", b_vpn_d: "Os downloads passam pela VPN, que esconde o endereço da casa. Se ela cair, eles pausam sozinhos.",
+  b_signal: "Um filme com problema?", b_signal_d: "Título ou pôster errado, sem som: abra o filme e depois «Algum problema com este título?». O Convés sugere a ficha certa ou busca outra versão, sem esperar o capitão.", b_vpn: "VPN", b_vpn_d: "Os downloads passam pela VPN, que esconde o endereço da casa. Se ela cair, eles pausam sozinhos.",
   b_maj: "Atualizações", b_maj_d: "Automáticas aos domingos por volta das 4 da manhã: pode haver uma breve interrupção.",
   b_classique: "O início clássico", b_classique_d: "Continua lá, com todos os apps em cartões: menu “Mais”. A escolha fica salva neste aparelho.",
   copier: "Copiar", copie: "Endereço copiado" }
@@ -1301,6 +1334,88 @@ it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: "Mo
   demo_musique: "Demo: no seu servidor, o álbum toca aqui, mesmo com a tela apagada.", demo_livre: "Demo: no seu servidor, o livro abre ou é baixado aqui." }
 };
 for (const [k, v] of Object.entries(TXT_INVITE)) Object.assign(TXT[k], v);
+/* Signaler un problème : la famille répare elle-même (bonne fiche, autre version) ; le message au capitaine en dernier */
+const TXT_SIGNAL = {
+fr: { sig_lien: "Un souci avec ce titre ?", sig_titre: "Qu'est-ce qui ne va pas ?",
+  sig_fiche: "Ce n'est pas la bonne fiche", sig_fiche_d: "Le titre, l'affiche ou le résumé sont ceux d'un autre film.",
+  sig_video: "La vidéo ne va pas", sig_video_d: "Ce n'est pas le bon film, l'image saute, il n'y a pas de son ou ça ne démarre pas.",
+  sig_autre: "Autre chose", sig_autre_d: "Un message court au capitaine, sur son téléphone.",
+  sig_cherche: "Recherche des fiches qui pourraient correspondre…", sig_choisir: "Choisissez la bonne : le navire la pose tout de suite, avec son affiche.",
+  sig_actuelle: "Fiche actuelle", sig_celle: "C'est celui-là", sig_rien: "Aucune fiche trouvée sous ce titre.",
+  sig_vrai_titre: "Pas dans la liste ? Tapez le vrai titre", sig_titre_ph: "Le vrai titre", sig_chercher: "Chercher", sig_corrige: n => `Fiche corrigée : ${n}`,
+  sig_video_q: "Le navire jette cette version et en cherche une meilleure, qui arrivera toute seule (souvent en moins d'une heure, comme une demande). En attendant, le titre disparaît de la bibliothèque.",
+  sig_video_btn: "Chercher une autre version", sig_video_ok: "C'est parti : une autre version arrive. Elle apparaît dans « En cours ».",
+  sig_serie: "Pour une série, ouvrez l'épisode qui ne va pas.", sig_message: "Votre message", sig_message_ex: "Ex. : pas de sous-titres en français",
+  sig_envoyer: "Envoyer au capitaine", sig_envoye: "Message envoyé au capitaine.", sig_retour: "Retour",
+  sig_e_deja: "C'est déjà demandé : patientez quelques minutes.", sig_e_introuvable: "Ce fichier n'a pas été téléchargé par le navire : il faut le remplacer à la main.",
+  sig_e_expire: "Les fiches proposées ont expiré : recommencez.", sig_e: "Ça n'a pas marché, réessayez dans un instant." },
+en: { sig_lien: "Something wrong with this title?", sig_titre: "What's wrong?",
+  sig_fiche: "It's the wrong info", sig_fiche_d: "The title, poster or summary belong to another movie.",
+  sig_video: "The video is wrong", sig_video_d: "It's not the right movie, the picture stutters, there's no sound or it won't start.",
+  sig_autre: "Something else", sig_autre_d: "A short message to the captain, on their phone.",
+  sig_cherche: "Looking for matching info…", sig_choisir: "Pick the right one: the ship applies it right away, with its poster.",
+  sig_actuelle: "Current info", sig_celle: "That's the one", sig_rien: "Nothing found under this title.",
+  sig_vrai_titre: "Not in the list? Type the real title", sig_titre_ph: "Real title", sig_chercher: "Search", sig_corrige: n => `Info fixed: ${n}`,
+  sig_video_q: "The ship throws this version away and looks for a better one, which arrives by itself (often within an hour, like a request). Meanwhile, the title disappears from the library.",
+  sig_video_btn: "Find another version", sig_video_ok: "On its way: another version is coming. It shows up in « In progress ».",
+  sig_serie: "For a show, open the episode that's wrong.", sig_message: "Your message", sig_message_ex: "E.g. no subtitles in my language",
+  sig_envoyer: "Send to the captain", sig_envoye: "Message sent to the captain.", sig_retour: "Back",
+  sig_e_deja: "Already requested: wait a few minutes.", sig_e_introuvable: "The ship didn't download this file: it has to be replaced by hand.",
+  sig_e_expire: "The suggestions have expired: start again.", sig_e: "That didn't work, try again in a moment." },
+de: { sig_lien: "Stimmt etwas mit diesem Titel nicht?", sig_titre: "Was stimmt nicht?",
+  sig_fiche: "Falsche Angaben", sig_fiche_d: "Titel, Poster oder Beschreibung gehören zu einem anderen Film.",
+  sig_video: "Das Video stimmt nicht", sig_video_d: "Falscher Film, das Bild ruckelt, kein Ton oder es startet nicht.",
+  sig_autre: "Etwas anderes", sig_autre_d: "Eine kurze Nachricht an den Kapitän, auf sein Handy.",
+  sig_cherche: "Suche nach passenden Angaben…", sig_choisir: "Wähle die richtigen: Das Schiff übernimmt sie sofort, mit Poster.",
+  sig_actuelle: "Aktuelle Angaben", sig_celle: "Das ist er", sig_rien: "Unter diesem Titel nichts gefunden.",
+  sig_vrai_titre: "Nicht dabei? Gib den richtigen Titel ein", sig_titre_ph: "Richtiger Titel", sig_chercher: "Suchen", sig_corrige: n => `Angaben korrigiert: ${n}`,
+  sig_video_q: "Das Schiff verwirft diese Version und sucht eine bessere, die von selbst kommt (oft in unter einer Stunde, wie eine Anfrage). Bis dahin verschwindet der Titel aus der Bibliothek.",
+  sig_video_btn: "Andere Version suchen", sig_video_ok: "Los geht's: Eine andere Version kommt. Sie erscheint unter „Unterwegs“.",
+  sig_serie: "Bei einer Serie die betroffene Folge öffnen.", sig_message: "Deine Nachricht", sig_message_ex: "Z. B.: keine deutschen Untertitel",
+  sig_envoyer: "An den Kapitän senden", sig_envoye: "Nachricht an den Kapitän gesendet.", sig_retour: "Zurück",
+  sig_e_deja: "Schon angefragt: bitte ein paar Minuten warten.", sig_e_introuvable: "Diese Datei hat nicht das Schiff geladen: Sie muss von Hand ersetzt werden.",
+  sig_e_expire: "Die Vorschläge sind abgelaufen: bitte neu beginnen.", sig_e: "Hat nicht geklappt, gleich noch einmal versuchen." },
+es: { sig_lien: "¿Algún problema con este título?", sig_titre: "¿Qué pasa?",
+  sig_fiche: "La ficha no es la correcta", sig_fiche_d: "El título, el póster o el resumen son de otra película.",
+  sig_video: "El vídeo falla", sig_video_d: "No es la película correcta, la imagen salta, no hay sonido o no arranca.",
+  sig_autre: "Otra cosa", sig_autre_d: "Un mensaje corto al capitán, en su teléfono.",
+  sig_cherche: "Buscando fichas que podrían coincidir…", sig_choisir: "Elige la correcta: el barco la aplica al momento, con su póster.",
+  sig_actuelle: "Ficha actual", sig_celle: "Es esta", sig_rien: "Nada encontrado con este título.",
+  sig_vrai_titre: "¿No está en la lista? Escribe el título real", sig_titre_ph: "Título real", sig_chercher: "Buscar", sig_corrige: n => `Ficha corregida: ${n}`,
+  sig_video_q: "El barco descarta esta versión y busca una mejor, que llegará sola (a menudo en menos de una hora, como una petición). Mientras tanto, el título desaparece de la biblioteca.",
+  sig_video_btn: "Buscar otra versión", sig_video_ok: "En marcha: llega otra versión. Aparece en «En curso».",
+  sig_serie: "Para una serie, abre el episodio que falla.", sig_message: "Tu mensaje", sig_message_ex: "Ej.: sin subtítulos en español",
+  sig_envoyer: "Enviar al capitán", sig_envoye: "Mensaje enviado al capitán.", sig_retour: "Volver",
+  sig_e_deja: "Ya está pedido: espera unos minutos.", sig_e_introuvable: "Este archivo no lo descargó el barco: hay que reemplazarlo a mano.",
+  sig_e_expire: "Las propuestas han caducado: vuelve a empezar.", sig_e: "No ha funcionado, inténtalo de nuevo en un momento." },
+it: { sig_lien: "Qualcosa non va con questo titolo?", sig_titre: "Cosa non va?",
+  sig_fiche: "La scheda è sbagliata", sig_fiche_d: "Titolo, locandina o trama sono di un altro film.",
+  sig_video: "Il video non va", sig_video_d: "Non è il film giusto, l'immagine scatta, manca l'audio o non parte.",
+  sig_autre: "Altro", sig_autre_d: "Un breve messaggio al capitano, sul suo telefono.",
+  sig_cherche: "Ricerca delle schede che potrebbero corrispondere…", sig_choisir: "Scegli quella giusta: la nave la applica subito, con la locandina.",
+  sig_actuelle: "Scheda attuale", sig_celle: "È questo", sig_rien: "Nessuna scheda trovata con questo titolo.",
+  sig_vrai_titre: "Non è nell'elenco? Scrivi il titolo vero", sig_titre_ph: "Titolo vero", sig_chercher: "Cerca", sig_corrige: n => `Scheda corretta: ${n}`,
+  sig_video_q: "La nave scarta questa versione e ne cerca una migliore, che arriverà da sola (spesso in meno di un'ora, come una richiesta). Nel frattempo il titolo sparisce dalla libreria.",
+  sig_video_btn: "Cerca un'altra versione", sig_video_ok: "Partito: arriva un'altra versione. Compare in «In corso».",
+  sig_serie: "Per una serie, apri l'episodio che non va.", sig_message: "Il tuo messaggio", sig_message_ex: "Es.: niente sottotitoli in italiano",
+  sig_envoyer: "Invia al capitano", sig_envoye: "Messaggio inviato al capitano.", sig_retour: "Indietro",
+  sig_e_deja: "Già richiesto: attendi qualche minuto.", sig_e_introuvable: "Questo file non l'ha scaricato la nave: va sostituito a mano.",
+  sig_e_expire: "Le proposte sono scadute: ricomincia.", sig_e: "Non ha funzionato, riprova tra un attimo." },
+"pt-BR": { sig_lien: "Algum problema com este título?", sig_titre: "O que está errado?",
+  sig_fiche: "A ficha está errada", sig_fiche_d: "O título, o pôster ou a sinopse são de outro filme.",
+  sig_video: "O vídeo está com problema", sig_video_d: "Não é o filme certo, a imagem trava, não tem som ou não começa.",
+  sig_autre: "Outra coisa", sig_autre_d: "Uma mensagem curta para o capitão, no celular dele.",
+  sig_cherche: "Procurando fichas que podem corresponder…", sig_choisir: "Escolha a certa: o navio aplica na hora, com o pôster.",
+  sig_actuelle: "Ficha atual", sig_celle: "É este", sig_rien: "Nada encontrado com este título.",
+  sig_vrai_titre: "Não está na lista? Digite o título certo", sig_titre_ph: "Título certo", sig_chercher: "Procurar", sig_corrige: n => `Ficha corrigida: ${n}`,
+  sig_video_q: "O navio descarta esta versão e procura uma melhor, que chega sozinha (muitas vezes em menos de uma hora, como um pedido). Enquanto isso, o título some da biblioteca.",
+  sig_video_btn: "Procurar outra versão", sig_video_ok: "Pronto: outra versão está a caminho. Ela aparece em «Em andamento».",
+  sig_serie: "Para uma série, abra o episódio com problema.", sig_message: "Sua mensagem", sig_message_ex: "Ex.: sem legendas em português",
+  sig_envoyer: "Enviar ao capitão", sig_envoye: "Mensagem enviada ao capitão.", sig_retour: "Voltar",
+  sig_e_deja: "Já foi pedido: aguarde alguns minutos.", sig_e_introuvable: "Este arquivo não foi baixado pelo navio: precisa ser trocado à mão.",
+  sig_e_expire: "As sugestões expiraram: comece de novo.", sig_e: "Não deu certo, tente de novo daqui a pouco." }
+};
+for (const [k, v] of Object.entries(TXT_SIGNAL)) Object.assign(TXT[k], v);
 /* Langues proposées : celles des préréglages d'ArrMada (LANGUE). Un texte absent retombe sur l'anglais, puis le français. */
 const LANGUES = [["fr", "FR", "Français"], ["en", "EN", "English"], ["de", "DE", "Deutsch"], ["es", "ES", "Español"], ["it", "IT", "Italiano"], ["pt-BR", "PT", "Português (Brasil)"]];
 const langueNavigateur = () => { const n = (navigator.language || "fr").toLowerCase(); return n.startsWith("pt") ? "pt-BR" : (LANGUES.find(([k]) => n.startsWith(k)) || ["en"])[0]; };
@@ -1539,7 +1654,63 @@ function ouvrirFiche(it) {
     h("div", { class: "tete" }, affiche(it), h("div", {}, h("h2", {}, it.titre), h("div", { class: "meta" }, it.sous || it.annee || ""))),
     it.resume ? h("p", { class: "resume" }, it.resume) : null,
     h("div", { class: "actions lecture" }, h("button", { type: "button", class: "btn discret", onclick: fermer }, t("fermer")),
-      boutonsLecture(it, p).map(b => { if (b && b.tagName === "BUTTON") b.addEventListener("click", fermer); return b; }))]);
+      boutonsLecture(it, p).map(b => { if (b && b.tagName === "BUTTON") b.addEventListener("click", fermer); return b; })),
+    me.authentifie && !me.invite && it.id ? h("button", { type: "button", class: "lien-signal", onclick: () => { fermer(); signaler(it); } }, t("sig_lien")) : null]);
+}
+/* ───────── Signaler un problème : réparer soi-même (bonne fiche, autre version) ; le capitaine en dernier recours ───────── */
+const ERR_SIGNAL = { "deja-demande": "sig_e_deja", introuvable: "sig_e_introuvable", "choix-expire": "sig_e_expire" };
+const erreurSignal = e => toast(t(ERR_SIGNAL[e.code] || "sig_e"), true);
+function signaler(it) {
+  feuille(fermer => {
+    const zone = h("div", { class: "signal" });
+    const choix = (ic, titre, desc, quand) => h("button", { type: "button", class: "choix-signal", onclick: quand },
+      h("span", { class: "ico-signal", "aria-hidden": "true" }, ic), h("span", {}, h("b", {}, titre), h("small", {}, desc)));
+    const retour = () => h("button", { type: "button", class: "btn discret", onclick: accueil }, t("sig_retour"));
+    function accueil() {
+      zone.replaceChildren(h("h2", {}, t("sig_titre")), h("div", { class: "meta" }, it.titre),
+        choix("🏷️", t("sig_fiche"), t("sig_fiche_d"), () => fiches("")),
+        DEMO || (me.services || []).includes(it.type === "movie" ? "radarr" : "sonarr") ? choix("🎞️", t("sig_video"), t("sig_video_d"), video) : null,
+        me.alertes ? choix("✉️", t("sig_autre"), t("sig_autre_d"), message) : null,
+        h("div", { class: "actions" }, h("button", { type: "button", class: "btn discret", onclick: fermer }, t("fermer"))));
+    }
+    async function fiches(q) {
+      const champ = h("input", { type: "search", value: q, placeholder: t("sig_titre_ph"), "aria-label": t("sig_vrai_titre") });
+      const liste = h("div", { class: "candidats" }, h("p", { class: "meta" }, t("sig_cherche")));
+      const chercher = e => { e.preventDefault(); fiches(champ.value.trim()); };
+      zone.replaceChildren(h("h2", {}, t("sig_fiche")), h("p", { class: "meta" }, t("sig_choisir")), liste,
+        h("label", { class: "meta" }, t("sig_vrai_titre")), h("form", { class: "cherche-signal", onsubmit: chercher }, champ, h("button", { type: "submit", class: "btn" }, t("sig_chercher"))),
+        h("div", { class: "actions" }, retour()));
+      let r;
+      try { r = await api("/api/signaler/candidats", { id: it.id, q }); } catch (e) { liste.replaceChildren(); return erreurSignal(e); }
+      if (!r.candidats.length) return liste.replaceChildren(h("p", { class: "meta" }, t("sig_rien")));
+      liste.replaceChildren(...r.candidats.map(c => h("div", { class: "candidat" + (c.actuel ? " actuel" : "") },
+        affiche({ titre: c.titre, image: c.image }),
+        h("div", {}, h("b", {}, c.titre + (c.annee ? ` (${c.annee})` : "")), c.resume ? h("p", {}, c.resume) : null),
+        c.actuel ? h("span", { class: "puce" }, t("sig_actuelle"))
+          : h("button", { type: "button", class: "btn petit", onclick: async e => {
+              e.currentTarget.disabled = true;
+              try { const x = await api("/api/signaler/corriger", { id: r.id, n: c.n }); toast(t("sig_corrige", x.titre)); fermer(); naviguer(); }
+              catch (err) { e.target.disabled = false; erreurSignal(err); } } }, t("sig_celle")))));
+    }
+    function video() {
+      if (it.type === "series") return zone.replaceChildren(h("h2", {}, t("sig_video")), h("p", {}, t("sig_serie")), h("div", { class: "actions" }, retour()));
+      const go = h("button", { type: "button", class: "btn", onclick: async () => {
+        go.disabled = true;
+        try { await api("/api/signaler/fichier", { id: it.id }); toast(t("sig_video_ok")); fermer(); } catch (e) { go.disabled = false; erreurSignal(e); } } }, t("sig_video_btn"));
+      zone.replaceChildren(h("h2", {}, t("sig_video")), h("p", {}, t("sig_video_q")), h("div", { class: "actions" }, retour(), go));
+    }
+    function message() {
+      const txt = h("textarea", { rows: 3, maxlength: 500, placeholder: t("sig_message_ex"), "aria-label": t("sig_message") });
+      const go = h("button", { type: "button", class: "btn", onclick: async () => {
+        if (!txt.value.trim()) return txt.focus();
+        go.disabled = true;
+        try { await api("/api/signaler/note", { id: it.id, texte: txt.value }); toast(t("sig_envoye")); fermer(); } catch (e) { go.disabled = false; erreurSignal(e); } } }, t("sig_envoyer"));
+      zone.replaceChildren(h("h2", {}, t("sig_autre")), h("label", { class: "meta" }, t("sig_message")), txt, h("div", { class: "actions" }, retour(), go));
+      txt.focus();
+    }
+    accueil();
+    return [zone];
+  });
 }
 let hlsPret = null;
 const chargerHls = () => hlsPret || (hlsPret = new Promise((ok, ko) => {
@@ -2156,6 +2327,7 @@ VUES.aide = async c => {
     section(t("aide_bon"), [
       fiche("home", t("b_ecran"), t("b_ecran_d")),
       fiche("pulse", t("b_etat"), t("b_etat_d", t("nav_etat")), h("a", { href: "#/etat" }, t("nav_etat"))),
+      dl && (S.has("jellyfin") || DEMO) ? fiche("film", t("b_signal"), t("b_signal_d")) : null,
       dl ? fiche("anchor", t("b_vpn"), t("b_vpn_d")) : null,
       fiche("calendar", t("b_maj"), t("b_maj_d")),
       me.classique || DEMO ? fiche("external", t("b_classique"), t("b_classique_d"), h("a", { href: "#/aide", onclick: e => { e.preventDefault(); allerClassique(); } }, t("classique_lien"))) : null]),

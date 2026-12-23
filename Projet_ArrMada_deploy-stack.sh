@@ -24953,6 +24953,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   chown -R "${TARGET_USER}:${TARGET_USER}" "$_pont_marque"
   # Soutenir le projet : la page de dons de l'accueil classique (FR ou EN selon la langue), seulement si des liens existent.
   _pont_soutien=""; [[ "$SOUTIEN_ACTIF" == true && -n "$SOUTIEN_LIENS" ]] && _pont_soutien="${_pont_classique}assets/soutien.html"
+  # « Signaler un problème » : en dernier recours, un message part sur les téléphones abonnés aux alertes (ALERTES_NTFY)
   # Invité (INVITE) : la porte est ouverte et le compte Jellyfin par lequel il voit la bibliothèque (préparé plus haut)
   _pont_inv=""; [[ "$INVITE_ACTIF" == true ]] && _pont_inv=$(cut -d'|' -f2 "${BASE_DIR}/jellyfin/.compte-invite" 2>/dev/null | tr -d '-')
   [[ "$INVITE_ACTIF" == true && -z "$_pont_inv" ]] && warn "Le Pont : compte Jellyfin de l'Invité introuvable — l'Invité ne verra ni films ni séries (relancer le script)."
@@ -24960,9 +24961,11 @@ if [[ "$PONT_ACTIF" == true ]]; then
     jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
       --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" --arg soutien "$_pont_soutien" \
       --argjson admin "$_pont_admin" --argjson manuels "$_pont_manuels" --argjson inv "$([[ "$INVITE_ACTIF" == true ]] && echo true || echo false)" --arg invjf "$_pont_inv" \
+      --arg nserv "$NTFY_SERVEUR" --arg nsuj "$NTFY_SUJET" \
       '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
         url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", url_compte: "\($sch)://auth.\($dom)/if/user/#/settings", soutien: $soutien, services: $services, admin: $admin, manuels: $manuels,
-        invite: {actif: $inv, jellyfin: $invjf}}' \
+        invite: {actif: $inv, jellyfin: $invjf}}
+       + (if $nsuj != "" then {ntfy: {serveur: $nserv, sujet: $nsuj}} else {} end)' \
       > "${BASE_DIR}/pont/data/services.json.tmp" \
       && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \
       && mv -f "${BASE_DIR}/pont/data/services.json.tmp" "${BASE_DIR}/pont/data/services.json" \

@@ -299,6 +299,7 @@ Tabella: Problemi frequenti e soluzioni (utenti)
 | `xxx.jollyrogerNN.home` non trovato | Il dispositivo non è in modalità normale (capitolo 1): passa dalla pagina iniziale, `http://jollyrogerNN.local`. |
 | Spia arancione | Sta partendo: aspetta 2–3 minuti. |
 | Il film chiesto non è ancora arrivato | Pazienza, mozzo: qualche ora per un film comune, di più per una rarità. Un film senza versione italiana o ancora al cinema aspetta tranquillo la sua uscita (capitolo 5). |
+| Un film ha il titolo o la locandina sbagliati, o il video non va (film sbagliato, niente audio, immagine che scatta) | Nel Ponte, apri il film (o l'episodio), poi **Qualcosa non va con questo titolo?**: scegli la scheda giusta tra quelle proposte, oppure **Cerca un'altra versione** (arriva da sola, come una richiesta). Non serve il capitano. |
 | Spia rossa | Avvisa il capitano. |
 | «VPN coupé» (VPN interrotta) nella barra | I download sono in pausa (nessun rischio); ripartono da soli. |
 | All'improvviso nessun indirizzo `xxx.jollyrogerNN.home` funziona più | Forse l'indirizzo del server è cambiato (router spento): avvisa il capitano. |

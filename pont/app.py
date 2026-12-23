@@ -11,6 +11,7 @@
 #   - Les gestes (demander un film, mettre un torrent en pause) exigent un en-tête X-Pont et un Origin identique à l'hôte.
 #
 # Configuration : /data/services.json, écrit par le script (voir pont_ecrire_config dans Projet_ArrMada_deploy-stack.sh).
+import base64
 import hashlib
 import json
 import os
@@ -450,12 +451,162 @@ def mes_demandes(identite):
     return sortie
 
 
+# ───────────────────────────── Signaler un problème ─────────────────────────────
+# But : que la famille répare elle-même, au lieu de « prévenir le capitaine » qui ne saurait pas quoi en faire.
+#  - Mauvaise fiche (titre, affiche, résumé d'un autre film) : Jellyfin cherche les fiches qui pourraient correspondre
+#    (RemoteSearch), la personne choisit la bonne, Jellyfin la pose (RemoteSearch/Apply) avec ses images.
+#  - Mauvais fichier (ce n'est pas le bon film, l'image saute, pas de son) : Radarr/Sonarr mettent cette version sur
+#    liste noire, l'effacent et en cherchent une autre ; elle arrive toute seule comme une demande.
+#  - Autre chose : un message court part sur les téléphones du capitaine (ntfy), seulement s'il a des alertes.
+_signal_choix = {}   # (personne, élément) -> (date, résultats bruts de Jellyfin) : on n'applique que ce qu'on a proposé
+_signal_dernier = {}  # (personne, élément, action) -> date : une seule demande toutes les 10 min (pas de rafale)
+
+
+def _signal_frein(moi, ident, action, delai=600):
+    cle = (moi.get("nom", ""), ident, action)
+    if time.time() - _signal_dernier.get(cle, 0) < delai:
+        raise PermissionError("deja-demande")
+    if len(_signal_dernier) > 500:
+        _signal_dernier.clear()
+    _signal_dernier[cle] = time.time()
+
+
+def _signal_element(moi, ident):
+    """L'élément tel que la personne le voit (contrôle parental de son compte compris) ; un épisode renvoie aussi sa série."""
+    if not RE_ID.match(ident or ""):
+        raise ValueError("identifiant invalide")
+    uid = jf_uid(moi)
+    if not uid:
+        raise PermissionError("compte-jellyfin-introuvable")
+    i = jf(f"/Users/{uid}/Items/{ident}?Fields=Path,ProviderIds") or {}
+    if i.get("Type") not in ("Movie", "Series", "Episode"):
+        raise ValueError("ni film ni série")
+    return uid, i
+
+
+def _image_candidat(url):
+    m = re.match(r"^https://image\.tmdb\.org/t/p/[a-z0-9]+(/[A-Za-z0-9_-]{5,80}\.(?:jpg|png|webp))$", url or "")
+    return f"/img/tmdb/w185{m.group(1)}" if m else ""
+
+
+def signal_candidats(moi, corps):
+    uid, i = _signal_element(moi, str(corps.get("id", "")))
+    if i["Type"] == "Episode":   # une mauvaise fiche d'épisode vient presque toujours de la série entière
+        if not RE_ID.match(i.get("SeriesId") or ""):
+            raise ValueError("série introuvable")
+        i = jf(f"/Users/{uid}/Items/{i['SeriesId']}?Fields=ProviderIds") or {}
+    recherche = str(corps.get("q") or "").strip()[:120]
+    info = {"Name": recherche or i.get("Name", "")}
+    if not recherche and i.get("ProductionYear"):
+        info["Year"] = i["ProductionYear"]
+    s = svc("jellyfin")
+
+    def chercher(info):
+        r = http("POST", f'{s["url"]}/Items/RemoteSearch/{i["Type"]}', {"Authorization": f'MediaBrowser Token="{s.get("key", "")}"'},
+                 {"SearchInfo": info, "ItemId": i["Id"], "IncludeDisabledProviders": False}, timeout=20) or []
+        return [x for x in r if isinstance(x, dict) and x.get("ProviderIds")]
+    res = chercher(info)
+    if len(res) <= 1 and "Year" in info:   # avec l'année, Jellyfin ne rend souvent que la fiche actuelle : on élargit au seul titre
+        res += chercher({"Name": info["Name"]})
+    vus, uniques = set(), []
+    for r in res:   # même fiche rendue deux fois (élargissement, deux sources qui se recoupent) : une seule ligne
+        ids = {(k.lower(), str(v)) for k, v in r["ProviderIds"].items() if v}
+        if not ids & vus:
+            vus |= ids
+            uniques.append(r)
+    res = uniques[:12]
+    actuels = {(k.lower(), str(v)) for k, v in (i.get("ProviderIds") or {}).items() if v}
+    if len(_signal_choix) > 300:
+        _signal_choix.clear()
+    _signal_choix[(moi.get("nom", ""), i["Id"])] = (time.time(), res)
+    return {"id": i["Id"], "titre": i.get("Name", ""), "annee": i.get("ProductionYear") or "", "type": i["Type"].lower(),
+            "candidats": [{"n": n, "titre": r.get("Name", ""), "annee": r.get("ProductionYear") or "",
+                           "resume": (r.get("Overview") or "")[:280], "image": _image_candidat(r.get("ImageUrl")),
+                           "actuel": any((k.lower(), str(v)) in actuels for k, v in r["ProviderIds"].items() if v)}
+                          for n, r in enumerate(res)]}
+
+
+def signal_corriger(moi, corps):
+    ident, n = str(corps.get("id", "")), corps.get("n")
+    if not RE_ID.match(ident) or not isinstance(n, int):
+        raise ValueError("choix invalide")
+    # Le droit de voir l'élément a été vérifié en proposant les fiches ; on n'applique que l'une d'elles, à cette personne.
+    quand, res = _signal_choix.get((moi.get("nom", ""), ident), (0, []))
+    if time.time() - quand > 1800 or not 0 <= n < len(res):
+        raise PermissionError("choix-expire")
+    s = svc("jellyfin")
+    http("POST", f'{s["url"]}/Items/RemoteSearch/Apply/{ident}?ReplaceAllImages=true',
+         {"Authorization": f'MediaBrowser Token="{s.get("key", "")}"'}, res[n], timeout=60)
+    _signal_choix.pop((moi.get("nom", ""), ident), None)
+    _cache.clear()   # titres et affiches changent partout (accueil, bibliothèque)
+    return {"ok": True, "titre": res[n].get("Name", "")}
+
+
+def _meme_fichier(a, b):
+    return bool(a) and bool(b) and os.path.basename(a.replace("\\", "/")) == os.path.basename(b.replace("\\", "/"))
+
+
+def signal_fichier(moi, corps):
+    """Autre version : celle-ci part sur la liste noire de Radarr/Sonarr (elle ne reviendra pas), le fichier est effacé et une
+    nouvelle recherche part. Retrouvé par le nom du fichier (les dossiers ne portent pas le même nom dans chaque conteneur)."""
+    uid, i = _signal_element(moi, str(corps.get("id", "")))
+    chemin = i.get("Path") or ""
+    if i["Type"] == "Movie":
+        film = next((m for m in arr("radarr", "/api/v3/movie") or [] if _meme_fichier((m.get("movieFile") or {}).get("path"), chemin)), None)
+        if not film:
+            raise LookupError("introuvable")
+        _signal_frein(moi, i["Id"], "fichier")
+        hist = arr("radarr", f'/api/v3/history/movie?movieId={film["id"]}&eventType=1') or []
+        if hist:
+            arr("radarr", f'/api/v3/history/failed/{max(hist, key=lambda h: h.get("date", ""))["id"]}', "POST")
+        arr("radarr", f'/api/v3/moviefile/{film["movieFile"]["id"]}', "DELETE")
+        arr("radarr", "/api/v3/command", "POST", {"name": "MoviesSearch", "movieIds": [film["id"]]})
+        return {"ok": True, "titre": film.get("title", "")}
+    if i["Type"] == "Episode":
+        serie = (jf(f"/Users/{uid}/Items/{i['SeriesId']}?Fields=ProviderIds") or {}) if RE_ID.match(i.get("SeriesId") or "") else {}
+        tvdb = str((serie.get("ProviderIds") or {}).get("Tvdb") or "")
+        series = arr("sonarr", f"/api/v3/series?tvdbId={tvdb}") if tvdb.isdigit() else arr("sonarr", "/api/v3/series")
+        for se in series or []:
+            fichier = next((f for f in arr("sonarr", f'/api/v3/episodefile?seriesId={se["id"]}') or [] if _meme_fichier(f.get("path"), chemin)), None)
+            if not fichier:
+                continue
+            _signal_frein(moi, i["Id"], "fichier")
+            eps = [e["id"] for e in arr("sonarr", f'/api/v3/episode?episodeFileId={fichier["id"]}') or []]
+            hist = [h for h in arr("sonarr", f'/api/v3/history/series?seriesId={se["id"]}&eventType=1') or [] if h.get("episodeId") in eps]
+            if hist:
+                arr("sonarr", f'/api/v3/history/failed/{max(hist, key=lambda h: h.get("date", ""))["id"]}', "POST")
+            arr("sonarr", f'/api/v3/episodefile/{fichier["id"]}', "DELETE")
+            arr("sonarr", "/api/v3/command", "POST", {"name": "EpisodeSearch", "episodeIds": eps})
+            return {"ok": True, "titre": se.get("title", "")}
+        raise LookupError("introuvable")
+    raise ValueError("une série entière ne se remplace pas d'un coup : ouvrir l'épisode")
+
+
+def signal_note(moi, corps):
+    n = CFG.get("ntfy") or {}
+    if not n.get("serveur") or not n.get("sujet"):
+        raise LookupError("pas-d-alertes")
+    _uid, i = _signal_element(moi, str(corps.get("id", "")))
+    texte = re.sub(r"\s+", " ", str(corps.get("texte") or "")).strip()[:500]
+    if not texte:
+        raise ValueError("message vide")
+    _signal_frein(moi, i["Id"], "note", 120)
+    titre = i.get("Name", "") + (f' ({i["ProductionYear"]})' if i.get("ProductionYear") else "")
+    if i["Type"] == "Episode":
+        titre = f'{i.get("SeriesName", "")} S{int(i.get("ParentIndexNumber") or 0):02d}E{int(i.get("IndexNumber") or 0):02d}'
+    qui = moi.get("affiche") or moi.get("nom", "")
+    http("POST", f'{n["serveur"].rstrip("/")}/{n["sujet"]}',
+         {"Title": "=?UTF-8?B?" + base64.b64encode(f"Problème signalé : {titre}".encode()).decode() + "?=", "Tags": "warning", "Content-Type": "text/plain; charset=utf-8"},
+         f"{qui} : {texte}", opener=urllib.request.build_opener(), timeout=10)
+    return {"ok": True}
+
+
 # ───────────────────────────── Radarr / Sonarr / Lidarr ─────────────────────────────
-def arr(nom, chemin):
+def arr(nom, chemin, methode="GET", corps=None):
     s = svc(nom)
     if not s:
         raise Upstream("non installé")
-    return http("GET", s["url"] + chemin, {"X-Api-Key": s.get("key", "")})
+    return http(methode, s["url"] + chemin, {"X-Api-Key": s.get("key", "")}, corps, timeout=15 if methode != "GET" else 6)
 
 
 def file_arr():
@@ -1443,6 +1594,7 @@ class H(BaseHTTPRequestHandler):
                 "applis": applis(), "logo": logo(), "meteo": meteo(), "soutien": CFG.get("soutien", ""),
                 "services": sorted((CFG.get("services") or {}).keys()),
                 "torrent": (svc("torrent") or {}).get("kind", ""), "manuels": manuels(moi["admin"]),
+                "alertes": bool((CFG.get("ntfy") or {}).get("sujet")),   # « Signaler » : message au capitaine possible
                 "admin_liens": admin_liens() if moi["admin"] else []}
 
     def porte_invite(self, sortir):
@@ -1646,6 +1798,14 @@ class H(BaseHTTPRequestHandler):
                 return self.envoyer(200, demande_liseuse(moi, corps))
             if self.path == "/api/request":
                 return self.envoyer(200, demander(moi, corps))
+            if self.path in ("/api/signaler/candidats", "/api/signaler/corriger", "/api/signaler/fichier", "/api/signaler/note"):
+                if not svc("jellyfin"):
+                    return self.envoyer(404, {"erreur": "non installé"})
+                fn = {"candidats": signal_candidats, "corriger": signal_corriger, "fichier": signal_fichier, "note": signal_note}[self.path.rsplit("/", 1)[1]]
+                try:
+                    return self.envoyer(200, fn(moi, corps))
+                except LookupError as e:
+                    return self.envoyer(404, {"erreur": str(e)})
             if self.path in ("/api/downloads/pause", "/api/downloads/reprise", "/api/downloads/supprimer"):
                 if not moi["admin"]:
                     return self.envoyer(403, {"erreur": "réservé-aux-administrateurs"})

@@ -17,7 +17,7 @@ const DL = [
 ];
 const SERIES = [film("s1", "Fantômas", 1913, "fantomas", { type: "series" }), film("s2", "Les Vampires", 1915, "vampires", { type: "series" }), film("s3", "Judex", 1916, "judex", { type: "series" })];
 const D = {
-  me: { nom: "camille", affiche: "Camille", admin: true, authentifie: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
+  me: { nom: "camille", affiche: "Camille", admin: true, authentifie: true, alertes: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
         liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#", lidarr: "#", bindery: "#", metube: "#", invidious: "#", calibreweb: "#" }, logo: "",
         // Manuels : en démo, le texte des manuels sur GitHub (sur un serveur, les pages et PDF de l'accueil classique)
         manuels: Object.fromEntries([["equipage", "Equipage", ["fr", "en", "de", "es", "it", "pt-BR"]], ["capitaine", "Capitaine", ["fr", "en"]]].map(([k, f, ls]) =>
@@ -95,6 +95,15 @@ window.PONT_DEMO_API = async (chemin, corps) => {
     return { ok: true, quand: q };
   }
   if (corps !== undefined) {
+    if (p.startsWith("/api/signaler/")) {   // démo : des fiches inventées autour du titre, rien n'est modifié
+      const it = [...D.recents, ...(D.reprise || [])].find(x => x.id === corps.id) || { titre: "?", sous: "" };
+      const an = +(it.sous || "").slice(0, 4) || 1950, nom = corps.q || it.titre;
+      if (p.endsWith("/candidats")) return { id: corps.id, titre: it.titre, candidats: [
+        { n: 0, titre: nom, annee: an, resume: it.resume || "", image: corps.q ? "" : it.image, actuel: !corps.q },
+        { n: 1, titre: nom, annee: an + 57, resume: "Remake en couleur, même histoire, autre époque.", image: "", actuel: false },
+        { n: 2, titre: nom + " : la série", annee: an + 70, resume: "Adaptation en série télévisée.", image: "", actuel: false }] };
+      return { ok: true, titre: nom };
+    }
     if (p === "/api/request") { const x = D.decouvrir.find(d => d.id === corps.id); if (x) x.statut = "demande"; return { ok: true }; }
     const x = DL.find(d => d.id === corps.id);
     if (p === "/api/downloads/pause" && x) x.etat = "pause";

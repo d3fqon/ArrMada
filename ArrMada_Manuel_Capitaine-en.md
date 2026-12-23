@@ -147,6 +147,8 @@ Not to be confused with the ship's deck: **the Deck**, capitalised, is a dark st
 
 The Deck reads Jellyfin, Navidrome, Seerr, the \*Arr and the torrent client through their APIs, with each person's Jellyfin account (parental controls included). A movie plays in the Deck itself: it relays the stream without ever giving a key to the browser, converts if needed and hands the position back to Jellyfin. An album plays with a bar that stays at the bottom; a PDF book opens in the browser, other formats download. Navidrome and Calibre-Web stay for the rest (playlists, e-reader, OPDS).
 
+**Something wrong with this title?** On a movie or episode card, anyone fixes it alone, without you: **It's the wrong info** asks Jellyfin for matching entries (the old Snow White instead of the new one…) and applies the chosen one, poster included; **The video is wrong** blocklists this version in Radarr or Sonarr, deletes it and searches for another, which arrives like a request (only for a file they downloaded; one request per title every 10 minutes); **Something else** sends you a short message on your phone, if ntfy alerts are set up (5.5).
+
 Table: The `INTERFACE` setting (Family section)
 
 | Value | What the family sees |

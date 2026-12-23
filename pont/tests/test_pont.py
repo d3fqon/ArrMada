@@ -47,6 +47,9 @@ def faux(handler_fn):
 
         def do_POST(self):
             handler_fn(self, "POST", self.path, self.corps())
+
+        def do_DELETE(self):
+            handler_fn(self, "DELETE", self.path, "")
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Hd)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_address[1]}"
@@ -69,6 +72,20 @@ def f_jellyfin(h, m, p, b):
                                                          "BackdropImageTags": ["x"], "Overview": "Un film.", "UserData": {"Played": True}}]})
     if p.startswith("/Items/") and "/Images/Primary" in p:
         return h.rep(b"\xff\xd8\xff-jpeg", ctype="image/jpeg")
+    # Signaler un problème
+    if p.startswith(f"/Users/{JF_USER}/Items/{SIG}"):
+        return h.rep({"Id": SIG, "Name": "Blanche-Neige", "Type": "Movie", "ProductionYear": 2025, "ProviderIds": {"Tmdb": "1937"},
+                      "Path": "/data/media/films/Blanche-Neige (1937)/Blanche-Neige.1937.1080p.mkv"})
+    if p == "/sujet-test":   # ntfy
+        return h.rep({"id": "x"})
+    if p == "/Items/RemoteSearch/Movie":
+        return h.rep([{"Name": "Blanche-Neige et les Sept Nains", "ProductionYear": 1937, "ProviderIds": {"Tmdb": "1937"},
+                       "ImageUrl": "https://image.tmdb.org/t/p/original/abcdef123.jpg", "SearchProviderName": "TheMovieDb"},
+                      {"Name": "Blanche-Neige", "ProductionYear": 2025, "ProviderIds": {"Tmdb": "447273"}, "Overview": "Le remake.",
+                       "ImageUrl": "https://ailleurs.example/x.jpg", "SearchProviderName": "TheMovieDb"},
+                      {"Name": "Sans identifiant"}])
+    if p.startswith(f"/Items/RemoteSearch/Apply/{SIG}"):
+        return h.rep(b"", 204, ctype="text/plain")
     # lecture intégrée
     if p.startswith(f"/Users/{JF_USER}/Items/{FILM}"):
         return h.rep({"Id": FILM_TIRETS, "Name": "Metropolis", "Type": "Movie", "RunTimeTicks": 9_000 * 10**7,
@@ -122,6 +139,13 @@ def f_radarr(h, m, p, b):
     if p.startswith("/api/v3/queue"):
         return h.rep({"records": [{"downloadId": HASH.upper(), "movie": {"title": "Le Voyage"}, "trackedDownloadState": "downloading",
                                    "trackedDownloadStatus": "ok"}]})
+    if p == "/api/v3/movie":
+        return h.rep([{"id": 3, "title": "Autre", "movieFile": {"id": 30, "path": "/movies/Autre (2000)/Autre.mkv"}},
+                      {"id": 7, "title": "Blanche-Neige", "movieFile": {"id": 70, "path": "/movies/Blanche-Neige (1937)/Blanche-Neige.1937.1080p.mkv"}}])
+    if p.startswith("/api/v3/history/movie?movieId=7"):
+        return h.rep([{"id": 501, "date": "2026-12-01T10:00:00Z"}, {"id": 502, "date": "2026-12-20T10:00:00Z"}])
+    if p.startswith("/api/v3/history/failed/") or p.startswith("/api/v3/moviefile/") or p == "/api/v3/command":
+        return h.rep({})
     if p.startswith("/api/v3/calendar"):
         import datetime as d
         demain = (d.date.today() + d.timedelta(days=1)).isoformat()
@@ -236,6 +260,9 @@ def requete(base, chemin, methode="GET", corps=None, identite=None, extra=None):
         except ValueError:
             pass
         return e.code, c, dict(e.headers)
+
+
+SIG = "5" * 32
 
 
 class Base(unittest.TestCase):
@@ -386,6 +413,51 @@ class TestDecouvrir(Base):
         c, r, _ = requete(self.base, "/api/request", "POST", {"type": "movie", "id": 603}, ("inconnu", False), {"X-Pont": "1"})
         self.assertEqual((c, r["erreur"]), (409, "compte-non-lie"))
         self.assertFalse([e for e in ENREG if e[1] == "POST"])
+
+    def test_signaler_fiches_proposees(self):
+        c, r, _ = requete(self.base, "/api/signaler/candidats", "POST", {"id": SIG}, ALICE, {"X-Pont": "1"})
+        self.assertEqual(c, 200)
+        self.assertEqual([x["titre"] for x in r["candidats"]], ["Blanche-Neige et les Sept Nains", "Blanche-Neige"])   # sans identifiant : écartée
+        self.assertEqual([x["actuel"] for x in r["candidats"]], [True, False])
+        self.assertEqual(r["candidats"][0]["image"], "/img/tmdb/w185/abcdef123.jpg")
+        self.assertEqual(r["candidats"][1]["image"], "")                                  # image hors TMDb : pas de proxy ouvert
+        envoi = [e for e in ENREG if e[0] == "jf" and e[1] == "POST"][0]
+        self.assertEqual(json.loads(envoi[4])["SearchInfo"], {"Name": "Blanche-Neige", "Year": 2025})
+        requete(self.base, "/api/signaler/candidats", "POST", {"id": SIG, "q": "Blanche Neige 1937"}, ALICE, {"X-Pont": "1"})
+        self.assertEqual(json.loads([e for e in ENREG if e[0] == "jf" and e[1] == "POST"][-1][4])["SearchInfo"], {"Name": "Blanche Neige 1937"})
+
+    def test_signaler_corriger_seulement_une_fiche_proposee(self):
+        c, r, _ = requete(self.base, "/api/signaler/corriger", "POST", {"id": SIG, "n": 0}, ALICE, {"X-Pont": "1"})
+        self.assertEqual((c, r["erreur"]), (409, "choix-expire"))                         # rien proposé : rien appliqué
+        requete(self.base, "/api/signaler/candidats", "POST", {"id": SIG}, ALICE, {"X-Pont": "1"})
+        c, r, _ = requete(self.base, "/api/signaler/corriger", "POST", {"id": SIG, "n": 5}, ALICE, {"X-Pont": "1"})
+        self.assertEqual(c, 409)
+        c, r, _ = requete(self.base, "/api/signaler/corriger", "POST", {"id": SIG, "n": 0}, ALICE, {"X-Pont": "1"})
+        self.assertEqual((c, r["titre"]), (200, "Blanche-Neige et les Sept Nains"))
+        envoi = [e for e in ENREG if e[0] == "jf" and "/RemoteSearch/Apply/" in e[2]][0]
+        self.assertIn("ReplaceAllImages=true", envoi[2])
+        self.assertEqual(json.loads(envoi[4])["ProviderIds"], {"Tmdb": "1937"})
+
+    def test_signaler_autre_version(self):
+        c, r, _ = requete(self.base, "/api/signaler/fichier", "POST", {"id": SIG}, ALICE, {"X-Pont": "1"})
+        self.assertEqual((c, r["titre"]), (200, "Blanche-Neige"))
+        actes = [(e[1], e[2]) for e in ENREG if e[0] == "radarr" and e[1] != "GET"]
+        self.assertEqual(actes, [("POST", "/api/v3/history/failed/502"), ("DELETE", "/api/v3/moviefile/70"), ("POST", "/api/v3/command")])
+        self.assertEqual(json.loads([e for e in ENREG if e[2] == "/api/v3/command"][0][4]), {"name": "MoviesSearch", "movieIds": [7]})
+        c, r, _ = requete(self.base, "/api/signaler/fichier", "POST", {"id": SIG}, ALICE, {"X-Pont": "1"})
+        self.assertEqual((c, r["erreur"]), (409, "deja-demande"))                         # pas de rafale
+
+    def test_signaler_message_sans_alertes(self):
+        c, r, _ = requete(self.base, "/api/signaler/note", "POST", {"id": SIG, "texte": "pas de son"}, ALICE, {"X-Pont": "1"})
+        self.assertEqual((c, r["erreur"]), (404, "pas-d-alertes"))
+        APP.CFG.get("ntfy"); APP.CFG._d["ntfy"] = {"serveur": self.fakes["jf"][1], "sujet": "sujet-test"}
+        try:
+            c, r, _ = requete(self.base, "/api/signaler/note", "POST", {"id": SIG, "texte": "pas   de\nson"}, ALICE, {"X-Pont": "1"})
+        finally:
+            APP.CFG._d.pop("ntfy")
+        self.assertEqual(c, 200)
+        envoi = [e for e in ENREG if e[2] == "/sujet-test"][0]
+        self.assertEqual(envoi[4], "alice : pas de son")
 
     def test_csrf(self):
         c, _, _ = requete(self.base, "/api/request", "POST", {"type": "movie", "id": 603}, ALICE)                       # sans X-Pont
