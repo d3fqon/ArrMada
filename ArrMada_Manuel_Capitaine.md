@@ -173,7 +173,7 @@ Tableau : Le réglage `INTERFACE` (rubrique Famille)
 Quatre idées suffisent pour comprendre le navire :
 
 - **Chaque service vit dans sa boîte** (un *conteneur*), qui appartient à l'utilisateur `user`, pas à root : les commandes qui les touchent se tapent en `user` (5.1).
-- **Un aiguilleur reçoit toutes les adresses web** (Traefik) et envoie chacune au bon service. Les services sensibles passent d'abord par le **contrôle d'identité** (Authentik) : une connexion ouvre toutes les portes.
+- **Un aiguilleur reçoit toutes les adresses web** (Traefik) et envoie chacune au bon service, d'après les routes que le script lui écrit (`/srv/containers/traefik/dynamique`) : il n'a aucun accès au moteur des conteneurs. Les services sensibles passent d'abord par le **contrôle d'identité** (Authentik) : une connexion ouvre toutes les portes.
 - **Les téléchargements sortent par le VPN.** qBittorrent, Prowlarr et Bindery n'ont pas d'autre accès à Internet : si le VPN tombe, ils s'arrêtent au lieu de sortir à découvert.
 - **Le serveur est l'annuaire de la maison** (Pi-hole) : il donne l'adresse des services et jette les publicités.
 
@@ -973,6 +973,7 @@ Tableau : Commandes de la sauvegarde (en root)
 |---|---|
 | `arrmada-sauvegarde` | sauvegarder maintenant |
 | `arrmada-sauvegarde etat` | dernière sauvegarde, destination, copie hors de la maison |
+| `arrmada-sauvegarde cle` | clé de la copie hors de la maison, à noter à part |
 | `arrmada-sauvegarde liste` | les sauvegardes gardées |
 | `arrmada-sauvegarde restaurer` | marche à suivre, avec les chemins de cette machine |
 | `arrmada-sauvegarde restaurer tout` | remet toute la configuration de la dernière sauvegarde, en une fois (`restaurer tout ID` : une autre) |
@@ -1055,7 +1056,7 @@ arrmada-password help             # l'aide (l'outil parle anglais, comme les com
 ### 5.5 Surveillance
 
 - **Le bandeau de l'accueil**, mis à jour chaque minute : VPN, disque, processeur, mémoire, et un voyant par service.
-- **Uptime Kuma** vérifie chaque service chaque minute.
+- **Uptime Kuma** vérifie chaque service toutes les deux minutes (assez pour alerter, deux fois moins d'écritures sur le disque).
 - **La santé du disque** est vérifiée chaque matin : le bandeau affiche **Disque à surveiller** ou **Disque en panne** si besoin. C'est souvent la pièce qui lâche en premier sur un vieux PC. Chaque dimanche à 3 h 30, chaque disque se teste aussi lui-même : un test court, et le premier dimanche du mois un test long qui relit toute la surface (quelques heures, sans couper le service). Un disque qui s'aggrave (plus de secteurs défectueux qu'hier, test raté) déclenche une nouvelle alerte, même s'il était déjà « à surveiller ».
 
 **Recevoir les alertes sur son téléphone** (gratuit, sans compte) :
@@ -1108,7 +1109,9 @@ Chaque ligne dit **OK**, **ATTENTION** ou **PANNE** ; chaque ATTENTION ou PANNE 
 
 ### 5.6 Performances
 
-Si le serveur rame, lancer `stack-diag` (root) **pendant** la lenteur : il mesure le processeur, le disque et la mémoire, et dit d'où vient le problème. Le remède le plus efficace est presque toujours le même : **un SSD pour le système** (`/srv/containers`), le disque dur gardant les médias.
+Si le serveur rame, lancer `stack-diag` (root) **pendant** la lenteur : il mesure le processeur, le disque et la mémoire, et dit d'où vient le problème. Le remède le plus efficace est presque toujours le même : **un SSD pour le système** (`/srv/containers`), le disque dur gardant les médias. Le script le rappelle à chaque lancement quand `/srv/containers` est sur un disque à plateaux.
+
+Les applis gourmandes ont un **plafond de mémoire** (FlareSolverr 1,5 Go, qBittorrent 2 Go, Jellyfin 3 Go…) : une appli qui s'emballe redémarre seule au lieu d'envoyer tout le serveur dans le fichier d'échange.
 
 ## 6. Avaries et voies d'eau (dépannage)
 

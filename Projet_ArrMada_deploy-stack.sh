@@ -172,7 +172,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "REDEMARRAGE_HEURE", "type": "texte", "label": "Heure du redémarrage de nuit", "motif": "^(?:[01]?[0-9]|2[0-3]):[0-5][0-9]$", "exemple": "3:15", "si": [{"REDEMARRAGE_AUTO": ["true"]}], "expert": true},
   {"cle": "SAUVEGARDE_AUTO", "type": "bool", "label": "Sauvegarde automatique chaque nuit (2 h 30)", "aide": "Comptes, historique, réglages et livres : tout ce qui ne se retélécharge pas (pas les films ni la musique). Gardée 7 jours, 4 semaines et 6 mois. ⚠️ Copie non chiffrée : elle contient les mots de passe, le disque se garde comme un trousseau de clés. Restaurer : manuel du capitaine, 5.3."},
   {"cle": "SAUVEGARDE_OU", "type": "choix", "label": "Où la ranger", "choix": [["auto", "Automatique : disque USB d'appoint, sinon NAS d'appoint, sinon disque du serveur"], ["usb", "Disque USB d'appoint (disque du serveur s'il est débranché)"], ["nas", "NAS d'appoint (disque du serveur s'il est éteint)"], ["serveur", "Disque du serveur : protège des erreurs, pas d'une panne du disque"]], "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
-  {"cle": "SAUVEGARDE_DISTANTE", "type": "secret", "label": "Seconde copie hors de la maison (facultatif)", "motif": "^(?:sftp:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]{0,200}|sftp://[A-Za-z0-9._-]+@[A-Za-z0-9.-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200}|rest:https://[A-Za-z0-9._~%:@-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200})?$", "exemple": "sftp://u123456@u123456.your-storagebox.de:23/arrmada", "aide": "Contre l'incendie ou le cambriolage. Dépôt restic en SFTP (Storage Box Hetzner, autre serveur : autoriser la clé donnée par arrmada-sauvegarde cle-ssh) ou rest:https://… ⚠️ Non chiffrée, comme celle de la maison : à envoyer seulement sur un espace qui t'appartient. Jamais réaffiché.", "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
+  {"cle": "SAUVEGARDE_DISTANTE", "type": "secret", "label": "Seconde copie hors de la maison (facultatif)", "motif": "^(?:sftp:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]{0,200}|sftp://[A-Za-z0-9._-]+@[A-Za-z0-9.-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200}|rest:https://[A-Za-z0-9._~%:@-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200})?$", "exemple": "sftp://u123456@u123456.your-storagebox.de:23/arrmada", "aide": "Contre l'incendie ou le cambriolage. Dépôt restic en SFTP (Storage Box Hetzner, autre serveur : autoriser la clé donnée par arrmada-sauvegarde cle-ssh) ou rest:https://… Chiffrée (clé : arrmada-sauvegarde cle, gardée dans les sauvegardes de la maison). Jamais réaffiché.", "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
   {"cle": "E2E_TESTS", "type": "bool", "label": "Tests complets à chaque installation (~5 min)", "aide": "Vérifie le VPN, un torrent, Jellyfin, Navidrome, Calibre-Web et Invidious avec de vraies œuvres libres, supprimées ensuite. À la demande : bouton « Tests complets » de la carte Santé du navire.", "expert": true}
  ]},
  {"groupe": "Quotas du disque", "icone": "🥧", "resume": "la place de chaque sorte de média", "note": "La place prise par chaque sorte s'affiche juste en dessous, mise à jour toutes les 2 heures.", "options": [
@@ -417,7 +417,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "REDEMARRAGE_HEURE": {"label": "Night restart time"},
   "SAUVEGARDE_AUTO": {"label": "Automatic backup every night (2:30 am)", "aide": "Accounts, history, settings and books: everything that cannot be downloaded again (not movies or music). Kept 7 days, 4 weeks and 6 months. ⚠️ Unencrypted copy: it holds the passwords, keep the disk like a set of keys. Restore: captain's manual, 5.3."},
   "SAUVEGARDE_OU": {"label": "Where to keep it", "choix": {"auto": "Automatic: extra USB disk, else extra NAS, else the server's disk", "usb": "Extra USB disk (server's disk when unplugged)", "nas": "Extra NAS (server's disk when it is off)", "serveur": "Server's disk: protects from mistakes, not from a disk failure"}},
-  "SAUVEGARDE_DISTANTE": {"label": "Second copy away from home (optional)", "aide": "Against fire or burglary. A restic repository over SFTP (Hetzner Storage Box, another server: authorise the key given by arrmada-sauvegarde cle-ssh) or rest:https://… ⚠️ Not encrypted, like the home copy: only send it to storage you own. Never shown again."},
+  "SAUVEGARDE_DISTANTE": {"label": "Second copy away from home (optional)", "aide": "Against fire or burglary. A restic repository over SFTP (Hetzner Storage Box, another server: authorise the key given by arrmada-sauvegarde cle-ssh) or rest:https://… Encrypted (key: arrmada-sauvegarde cle, kept in the home backups). Never shown again."},
   "CLEANUP_ENABLED": {"label": "Automatic clean-up when the disk fills up"},
   "CLEANUP_INTENSITE": {"label": "Clean-up intensity", "choix": {"auto": "Automatic: by storage policy (recommended)", "doux": "Gentle: keeps for long (unwatched for 8 months, flops under 5/10)", "normal": "Normal (unwatched for 3 months, flops under 5.5/10)", "ferme": "Firm: turns the catalogue over (unwatched for 2 months, flops under 6/10)"}, "aide": "Small disk: firm, space turns over to let new titles in. Big disk: gentle, things are kept. Sets the clean-up details below."},
   "CLEANUP_DRY_RUN": {"label": "Trial mode (nothing is deleted: the list shows at the top of this section)"},
@@ -1091,7 +1091,7 @@ REDEMARRAGE_HEURE="${REDEMARRAGE_HEURE:-3:15}"
 # Sauvegarde automatique de la configuration (arrmada-sauvegarde, restic, non chiffrée) chaque nuit à 2 h 30 : comptes,
 # historique de visionnage, réglages des applis, livres, script. SAUVEGARDE_OU : auto (disque USB d'appoint, sinon NAS
 # d'appoint, sinon disque du serveur), usb, nas ou serveur. SAUVEGARDE_DISTANTE : seconde copie hors de la maison,
-# dépôt restic sftp:… / sftp://hôte:port/… / rest:https://… (vide = aucune).
+# dépôt restic sftp:… / sftp://hôte:port/… / rest:https://… (vide = aucune), chiffrée.
 SAUVEGARDE_AUTO="${SAUVEGARDE_AUTO:-true}"
 SAUVEGARDE_OU="${SAUVEGARDE_OU:-auto}"
 [[ "$SAUVEGARDE_OU" =~ ^(auto|usb|nas|serveur)$ ]] || SAUVEGARDE_OU=auto
@@ -4651,6 +4651,11 @@ systemctl start "user@$(id -u "$TARGET_USER").service" 2>/dev/null || true
 sleep 2
 
 step "Activation du socket Podman rootless (utile pour Portainer)..."
+# Le service API de Podman écrivait chaque requête dans le journal (« info ») : avertissements seulement.
+_pdir="/home/${TARGET_USER}/.config/systemd/user/podman.service.d"
+mkdir -p "$_pdir"
+printf '[Service]\nEnvironment=LOGGING="--log-level=warn"\n' > "${_pdir}/arrmada.conf"
+chown -R "${TARGET_USER}:" "/home/${TARGET_USER}/.config/systemd"
 user_systemctl daemon-reload || warn "commande systemd --user non appliquée (voir message ci-dessus) — non bloquant."
 user_systemctl enable --now podman.socket || warn "commande systemd --user non appliquée (voir message ci-dessus) — non bloquant."
 # Le service API (podman system service) ne relit containers.conf qu'à son démarrage.
@@ -12626,6 +12631,10 @@ exec /jellyfin/jellyfin "$@"
 LIENJF
 chmod 644 "${BASE_DIR}/jellyfin/lien-accueil.sh"
 
+# Mémoire : plafond (mem_limit) sur les conteneurs qui peuvent s'emballer (Chromium de FlareSolverr : 3,9 Go vus, un
+# transcodage Jellyfin, Invidious, MeTube, le cache de qBittorrent…). Au-delà, le noyau n'arrête que ce conteneur (il
+# redémarre seul), au lieu de tuer au hasard Traefik, Authentik ou Pi-hole, sans qui plus rien ne répond. Plafonds
+# larges : au-dessus des pics mesurés ; le cache disque compté dedans est rendu avant d'en arriver là.
 cat > "${BASE_DIR}/docker-compose.yml" <<'COMPOSE'
 version: "3.8"
 
@@ -12775,6 +12784,7 @@ services:
   jellyfin:
     image: docker.io/jellyfin/jellyfin:latest
     container_name: jellyfin
+    mem_limit: 3g
     restart: unless-stopped
     # Pas de "user:" : en rootless, le root du conteneur = ton utilisateur hôte (droits corrects sur /srv/media et la config).
     # Volontairement PAS derrière Authentik : les applis TV/mobile ne savent pas passer une
@@ -12900,6 +12910,7 @@ __PLEX_DRI__
     # La bibliothèque (metadata.db) est créée au 1er démarrage, qui prend ~2 min.
     image: docker.io/crocodilestick/calibre-web-automated:latest
     container_name: calibreweb
+    mem_limit: 1g
     restart: unless-stopped
     cpu_shares: 256   # tâche de fond : cède le processeur à Jellyfin/Traefik/Navidrome quand ils en ont besoin
     labels:
@@ -12930,6 +12941,7 @@ __PLEX_DRI__
   invidious:
     image: quay.io/invidious/invidious:latest
     container_name: invidious
+    mem_limit: 768m
     restart: unless-stopped
     labels:
       traefik.enable: "true"
@@ -12975,6 +12987,7 @@ __PLEX_DRI__
   invidious-companion:
     image: quay.io/invidious/invidious-companion:latest
     container_name: invidious-companion
+    mem_limit: 1g
     restart: unless-stopped
     labels:
       traefik.enable: "true"
@@ -12998,6 +13011,7 @@ __PLEX_DRI__
     # Ne passe pas par le VPN : rien à voir avec les torrents, et YouTube bloque souvent les adresses de VPN.
     image: ghcr.io/alexta69/metube:latest
     container_name: metube
+    mem_limit: 1g
     restart: unless-stopped
     cpu_shares: 512   # conversions ffmpeg : cède la place à Jellyfin et Traefik
     labels:
@@ -13185,6 +13199,7 @@ __PLEX_DRI__
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
     container_name: qbittorrent
+    mem_limit: 2g
     restart: unless-stopped
     cpu_shares: 256   # tâche de fond : cède le processeur à Jellyfin/Traefik/Navidrome quand ils en ont besoin
     network_mode: "container:gluetun"
@@ -13218,6 +13233,7 @@ __PLEX_DRI__
     # sites qui affichent ce contrôle. Réseau de Gluetun : joint en localhost:8191, ses requêtes sortent par le VPN.
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
+    mem_limit: 1536m   # plafond : au-delà, seul ce conteneur est arrêté (voir « Mémoire » plus haut)
     restart: unless-stopped
     cpu_shares: 256   # tâche de fond : cède le processeur à Jellyfin/Traefik/Navidrome quand ils en ont besoin
     network_mode: "container:gluetun"
@@ -13350,6 +13366,7 @@ __PLEX_DRI__
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
+    mem_limit: 768m
     restart: unless-stopped
     cpu_shares: 256   # tâche de fond : cède le processeur à Jellyfin/Traefik/Navidrome quand ils en ont besoin
     labels:
@@ -13513,11 +13530,13 @@ __PONT_INVITE__
     container_name: traefik
     restart: unless-stopped
     command:
-      - "--providers.docker=true"
-      - "--providers.docker.exposedByDefault=false"
+      # Routes lues dans un fichier généré par le script depuis les étiquettes ci-dessous (traefik-routes.py), et non
+      # plus par la socket de Podman : ni sondage permanent, ni accès de Traefik à tous les conteneurs.
+      - "--providers.file.directory=/etc/traefik/dynamique"
+      - "--providers.file.watch=true"
       - "--entrypoints.web.address=:8080"
       # Compression de toutes les pages (middleware « compression » ci-dessous) : zstd/brotli (navigateurs actuels), gzip sinon
-      - "--entrypoints.web.http.middlewares=compression@docker__PAVILLON_WEB__"
+      - "--entrypoints.web.http.middlewares=compression@file__PAVILLON_WEB__"
       # Module local « pavillon » (bouton « retour à l'accueil », BOUTON_ACCUEIL), lu dans ./traefik/plugins-local
       - "--experimental.localPlugins.pavillon.moduleName=github.com/arrmada/pavillon"
       # Port 443 : uniquement pour renvoyer https:// vers http:// (voir labels ci-dessous). Certificat auto-signé de
@@ -13556,7 +13575,7 @@ __SECOURS_LABELS__
       - "443:8443"   # https:// -> http:// (Homer et tous les *.${SSO_DOMAIN})
 __SECOURS_PORTS__
     volumes:
-      - /run/user/__TARGET_UID__/podman/podman.sock:/var/run/docker.sock:ro
+      - ./traefik/dynamique:/etc/traefik/dynamique:ro
       - ./traefik/plugins-local:/plugins-local:ro
     networks: [media_net]
 
@@ -13643,7 +13662,7 @@ if [[ "$BOUTON_ACCUEIL" == true ]]; then
   PAVILLON_SITES=$( { printf '%s\n' "${!SECOURS_PORT[@]}" audiomuse; } | grep -vxE 'reglages|appareils|plex|pont' | sort -u | paste -sd, -)
   # Accueil de la languette : Le Pont (adresse nue du domaine) en interface unifiée, sinon l'accueil Homer
   _pav_hote="accueil."; [[ "$PONT_ACTIF" == true && "$INTERFACE" == unifie ]] && _pav_hote=""
-  sed -i -e "s|__PAVILLON_WEB__|,pavillon@docker|" -e "s|__PAVILLON_SITES__|${PAVILLON_SITES}|" -e "s|__PAVILLON_HOTE__|${_pav_hote}|" \
+  sed -i -e "s|__PAVILLON_WEB__|,pavillon@file|" -e "s|__PAVILLON_SITES__|${PAVILLON_SITES}|" -e "s|__PAVILLON_HOTE__|${_pav_hote}|" \
     -e "s|__LIEN_ACCUEIL__|{\"name\": \"Accueil ArrMada\", \"icon\": \"sailing\", \"url\": \"http://${NODE_NAME}.local/\"}|" \
     "${BASE_DIR}/docker-compose.yml"
 else
@@ -14020,6 +14039,118 @@ if [[ "$DL" == true && -n "$RATIO_SANS" ]]; then
   mv -f "${BASE_DIR}/docker-compose.yml.tmp" "${BASE_DIR}/docker-compose.yml"
   chmod 600 "${BASE_DIR}/docker-compose.yml"
 fi
+
+# Routes de Traefik : fichier généré depuis les étiquettes du compose tel qu'il vient d'être fini (Traefik le relit seul
+# quand il change). Sans lui, plus aucune adresse ne répond : un échec arrête le script.
+mkdir -p "${BASE_DIR}/scripts" "${BASE_DIR}/traefik/dynamique"
+cat > "${BASE_DIR}/scripts/traefik-routes.py" <<'TRAEFIK_ROUTES_EOF'
+#!/usr/bin/env python3
+# Routes de Traefik, tirées des étiquettes (labels) du docker-compose.yml : Traefik lit ce fichier au lieu d'interroger
+# Podman. Avant, chaque contrôle de santé d'un conteneur (~30 par minute) lui faisait relire la fiche de tous les
+# conteneurs par la socket de Podman (~100 requêtes/s, ~14 % d'un cœur, journal saturé), et la socket donnait à Traefik
+# la main sur tous les conteneurs. Les étiquettes restent la seule source : rien d'autre à tenir à jour.
+# Usage : traefik-routes.py COMPOSE ENV SORTIE
+import json, os, re, sys, tempfile
+import yaml
+
+COMPOSE, ENV, SORTIE = sys.argv[1:4]
+env = {}
+for l in open(ENV, encoding="utf-8"):
+    if "=" in l and not l.lstrip().startswith("#"):
+        k, v = l.rstrip("\n").split("=", 1)
+        env[k.strip()] = v
+
+def interpoler(s):   # comme docker/podman-compose : $$, ${VAR}, ${VAR:-défaut}, ${VAR-défaut}, $VAR
+    def r(m):
+        if m.group(0) == "$$": return "$"
+        nom = m.group(1) or m.group(4)
+        if m.group(2):
+            d = m.group(3) or ""
+            if m.group(2) == ":-": return env.get(nom) or d
+            return env.get(nom, d)
+        return env.get(nom, "")
+    return re.sub(r"\$\$|\$\{(\w+)(?:(:?-)([^}]*))?\}|\$(\w+)", r, s)
+
+# Noms d'options : les étiquettes sont en minuscules, le fichier de Traefik attend la casse de ses options
+CASSE = {k.lower(): k for k in """loadBalancer entryPoints forwardAuth trustForwardHeader authResponseHeaders customRequestHeaders
+customResponseHeaders replacePathRegex replacePath redirectScheme basicAuth removeHeader includedContentTypes headers compress
+encodings errors status service query plugin middlewares rule priority tls servers url passHostHeader users realm regex
+replacement path scheme permanent address routers services server port stripPrefix prefixes""".split()}
+LISTES = {"entryPoints", "middlewares", "encodings", "includedContentTypes", "authResponseHeaders", "status", "users", "prefixes"}
+
+def fournisseur(v):   # « x@docker » devient « x@file » (les références @internal restent)
+    return re.sub(r"@docker\b", "@file", v)
+
+compose = yaml.safe_load(open(COMPOSE, encoding="utf-8"))
+http = {"routers": {}, "services": {}, "middlewares": {}}
+for nom, s in (compose.get("services") or {}).items():
+    labels = s.get("labels") or {}
+    if isinstance(labels, list):
+        labels = dict(x.split("=", 1) for x in labels if "=" in x)
+    labels = {k: interpoler(str(v)) for k, v in labels.items()}
+    if labels.get("traefik.enable", "").lower() != "true":
+        continue
+    ctn = s.get("container_name") or nom
+    hote = ctn
+    reseau = str(s.get("network_mode") or "")
+    if reseau.startswith(("container:", "service:")):   # derrière le VPN : joignable par le nom de gluetun
+        hote = reseau.split(":", 1)[1]
+    propres = {"routers": {}, "services": {}, "middlewares": {}}
+    for k, v in labels.items():
+        p = k.split(".")
+        if len(p) < 5 or p[0] != "traefik" or p[1] != "http" or p[2] not in propres:
+            continue
+        sorte, objet, chemin = p[2], p[3], p[4:]
+        d = propres[sorte].setdefault(objet, {})
+        if sorte == "middlewares" and chemin[0] == "plugin":   # options du module : telles quelles
+            chemin = ["plugin"] + chemin[1:]
+        else:
+            chemin = [CASSE.get(c.lower(), c) for c in chemin]
+        for c in chemin[:-1]:
+            d = d.setdefault(c, {})
+        f = chemin[-1]
+        v = fournisseur(v)
+        if f in LISTES:
+            d[f] = [x.strip() for x in v.split(",") if x.strip()]
+            if f == "status": d[f] = [x for x in d[f]]
+        elif f == "priority":
+            d[f] = int(v)
+        elif v.lower() in ("true", "false") and f in ("permanent", "trustForwardHeader", "removeHeader", "passHostHeader", "tls"):
+            d[f] = v.lower() == "true"
+        else:
+            d[f] = v
+    # Services : port de l'étiquette, adresse = nom du conteneur sur le réseau interne
+    for sn, sd in propres["services"].items():
+        lb = sd.get("loadBalancer", {})
+        port = (lb.get("server") or {}).get("port")
+        if not port:
+            sys.exit(f"{nom} : service {sn} sans port")
+        http["services"][sn] = {"loadBalancer": {"servers": [{"url": f"http://{hote}:{port}"}], "passHostHeader": True}}
+    # Routeur sans service désigné : le seul service du conteneur (comme le faisait Traefik avec les étiquettes)
+    for rn, rd in propres["routers"].items():
+        if "service" not in rd:
+            if len(propres["services"]) != 1:
+                sys.exit(f"{nom} : routeur {rn} sans service, et {len(propres['services'])} services")
+            rd["service"] = next(iter(propres["services"]))
+        if rd.get("tls") is True:
+            rd["tls"] = {}
+        http["routers"][rn] = rd
+    http["middlewares"].update(propres["middlewares"])
+
+http = {k: v for k, v in http.items() if v}
+os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(SORTIE), prefix=".routes-")
+with os.fdopen(fd, "w", encoding="utf-8") as fh:
+    fh.write("# Généré par le script d'ArrMada depuis les étiquettes du docker-compose.yml : ne pas modifier à la main.\n")
+    yaml.safe_dump({"http": http}, fh, allow_unicode=True, sort_keys=True, default_flow_style=False)
+os.chmod(tmp, 0o600)
+os.replace(tmp, SORTIE)   # remplacement d'un coup : Traefik ne lit jamais un fichier à moitié écrit
+print(json.dumps({k: len(v) for k, v in http.items()}))
+TRAEFIK_ROUTES_EOF
+_routes=$(python3 "${BASE_DIR}/scripts/traefik-routes.py" "${BASE_DIR}/docker-compose.yml" "$ENV_FILE" "${BASE_DIR}/traefik/dynamique/routes.yml") \
+  || die "Traefik : routes impossibles à tirer du docker-compose.yml (voir le message ci-dessus)."
+log "Traefik : routes écrites (${_routes})."
+chown -R "${TARGET_USER}:" "${BASE_DIR}/traefik/dynamique"; chmod 700 "${BASE_DIR}/traefik/dynamique"
 
 own_root_items "$BASE_DIR"
 # Dossiers de conteneurs qui tournent en UID interne 1000 non-root :
@@ -15226,6 +15357,7 @@ cat > /usr/local/sbin/arrmada-sauvegarde <<'ARRSAUV'
 #   arrmada-sauvegarde              sauvegarde maintenant (applis figées une à deux minutes : copie cohérente)
 #   arrmada-sauvegarde etat         dernière sauvegarde, destination, place prise
 #   arrmada-sauvegarde liste        les sauvegardes gardées (7 jours, 4 semaines, 6 mois)
+#   arrmada-sauvegarde cle          clé de la copie hors de la maison (à noter à part pour la relire après un incendie)
 #   arrmada-sauvegarde cle-ssh      clé publique à autoriser sur le serveur de la copie hors de la maison (SFTP)
 #   arrmada-sauvegarde restaurer    marche à suivre pour tout remettre en place (rien n'est écrasé sans le demander)
 #   arrmada-sauvegarde restaurer tout [ID]  remet toute la configuration d'une sauvegarde (la dernière par défaut), en
@@ -15233,12 +15365,14 @@ cat > /usr/local/sbin/arrmada-sauvegarde <<'ARRSAUV'
 # Contenu : réglages et bases des applis (/srv/containers sans journaux ni caches), /etc/arrmada, /var/lib/arrmada,
 # la bibliothèque de livres, ce script et les manuels. Pas les films ni la musique : ils se retéléchargent.
 # NON CHIFFRÉE (choix du capitaine) : elle contient tous les mots de passe et clés des applis et du VPN. Le disque
-# d'appoint, le NAS et la copie distante se gardent donc comme un trousseau de clés.
+# d'appoint et le NAS se gardent donc comme un trousseau de clés. La copie distante, elle, est chiffrée : sa clé est
+# tirée à la création du dépôt distant (/etc/arrmada/sauvegarde-distante-cle, donc aussi dans la copie de la maison).
+# Une copie distante créée avant (non chiffrée) le reste ; vider le dépôt distant pour qu'il soit recréé chiffré.
 set -uo pipefail
 U="@USER@" BASE="@BASE@" MEDIA="@MEDIA@" OU="@OU@" SCRIPTS_DIR="@SCRIPT_DIR@"
 SSHK=/etc/arrmada/sauvegarde-ssh ETAT=/var/lib/arrmada/sauvegarde.json
 DISQUES=/srv/arrmada-disques CONNUS=/var/lib/arrmada/stockage-usb.list
-DISTANT=$(head -n1 /etc/arrmada/sauvegarde-distante 2>/dev/null)
+DISTANT=$(head -n1 /etc/arrmada/sauvegarde-distante 2>/dev/null) DCLE=/etc/arrmada/sauvegarde-distante-cle
 export RESTIC_CACHE_DIR=/var/cache/arrmada-restic
 mkdir -p /var/lib/arrmada /var/cache/arrmada-restic
 log() { echo "[arrmada-sauvegarde] $*"; [[ -n "${INVOCATION_ID:-}" ]] || logger -t arrmada-sauvegarde -- "$*" 2>/dev/null || true; }
@@ -15251,6 +15385,9 @@ uenv() { runuser -u "$U" -- env -C / "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "
 sftp_opts=(-o "sftp.args=-i $SSHK -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/var/lib/arrmada/sauvegarde-hotes -o ConnectTimeout=20")
 # Dépôts sans mot de passe (aucune clé à garder) : restaurer demande seulement le disque ou l'accès au dépôt
 rd() { local r=$1; shift; if [[ "$r" == sftp:* ]]; then restic -r "$r" "${sftp_opts[@]}" --insecure-no-password "$@"; else restic -r "$r" --insecure-no-password "$@"; fi; }
+# Copie distante : chiffrée avec la clé tirée à sa création (sans clé : ancienne copie non chiffrée)
+dpass() { if [[ -s "$DCLE" ]]; then echo "--password-file=$DCLE"; else echo --insecure-no-password; fi; }
+rdd() { local o=(); [[ "$DISTANT" == sftp:* ]] && o=("${sftp_opts[@]}"); restic -r "$DISTANT" "${o[@]}" "$(dpass)" "$@"; }
 
 # Destination locale : « usb » (premier disque USB adopté et branché), « nas » (dossier d'appoint monté), « serveur »
 # (/var/backups/arrmada : protège des erreurs et des mises à jour ratées, pas d'une panne du disque). « auto » = dans cet ordre.
@@ -15291,6 +15428,12 @@ distant_ecrit() {
 }
 
 case ${1:-lancer} in
+  cle)
+    if [[ -s "$DCLE" ]]; then
+      echo "Clé de la copie hors de la maison ($DISTANT) :"; cat "$DCLE"
+      echo "À noter à part (papier, gestionnaire de mots de passe) : sans elle, la copie distante est illisible si la maison brûle."
+    else echo "Pas de clé : pas de copie hors de la maison, ou ancienne copie non chiffrée (vider le dépôt distant pour qu'il soit recréé chiffré)."; fi
+    exit 0 ;;
   cle-ssh)
     [[ -s "$SSHK" ]] || ssh-keygen -q -t ed25519 -N '' -C "arrmada-sauvegarde@$(hostname)" -f "$SSHK"
     cat "$SSHK.pub"; exit 0 ;;
@@ -15345,10 +15488,12 @@ Restaurer (manuel du capitaine, 5.3) — dépôt local : $R
   4. Machine neuve : Debian avec le MÊME nom de machine, restic installé, le disque USB branché (ou le NAS monté),
        restic -r <dépôt> --insecure-no-password restore latest --target /
      puis relancer le script ($SCRIPTS_DIR). Les films et la musique se retéléchargent. Aucune clé à fournir.
+  5. Depuis la copie hors de la maison : même chose avec -r <dépôt distant>, en remplaçant --insecure-no-password
+       par --password-file <fichier contenant la clé> (arrmada-sauvegarde cle, à noter à part).
 EOF
     exit 0 ;;
   lancer) ;;
-  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 
 command -v restic >/dev/null || { etat_ecrit echec "restic absent : relancer le script d'installation"; exit 1; }
@@ -15421,13 +15566,18 @@ log "Sauvegarde faite sur ${OUL} en $(( $(date +%s) - debut )) s (dépôt : ${ta
 # Seconde copie hors de la maison : les sauvegardes du dépôt local y sont recopiées (rien de nouveau à figer)
 if [[ -n "$DISTANT" ]]; then
   [[ "$DISTANT" != sftp* || -s "$SSHK" ]] || ssh-keygen -q -t ed25519 -N '' -C "arrmada-sauvegarde@$(hostname)" -f "$SSHK"
-  if ! rd "$DISTANT" cat config >/dev/null 2>&1; then
-    rd "$DISTANT" init --from-repo "$R" --from-insecure-no-password --copy-chunker-params >/dev/null 2>&1 \
+  rdd cat config >/dev/null 2>&1; rc=$?
+  if (( rc != 0 )); then
+    if (( rc == 12 )); then   # code 12 de restic : dépôt là, mais pas avec cette clé
+      distant_ecrit echec "clé de la copie distante absente ou différente : remettre ${DCLE} depuis une sauvegarde de la maison, ou vider le dépôt distant"; exit 1
+    fi
+    [[ -s "$DCLE" ]] || ( umask 077; head -c 32 /dev/urandom | base64 > "$DCLE" )   # dépôt neuf : chiffré
+    rdd init --from-repo "$R" --from-insecure-no-password --copy-chunker-params >/dev/null 2>&1 \
       || { distant_ecrit echec "dépôt injoignable ou impossible à créer (clé SSH autorisée ? arrmada-sauvegarde cle-ssh)"; exit 1; }
   fi
   od=(); [[ "$DISTANT" == sftp:* ]] && od=("${sftp_opts[@]}")
-  if s=$(timeout 6h nice -n 10 restic -r "$DISTANT" "${od[@]}" --insecure-no-password copy --from-repo "$R" --from-insecure-no-password --tag arrmada 2>&1); then
-    rd "$DISTANT" "${garde[@]}" >/dev/null 2>&1
+  if s=$(timeout 6h nice -n 10 restic -r "$DISTANT" "${od[@]}" "$(dpass)" copy --from-repo "$R" --from-insecure-no-password --tag arrmada 2>&1); then
+    rdd "${garde[@]}" >/dev/null 2>&1
     distant_ecrit ok "copie à jour"
   else
     distant_ecrit echec "$(tail -n1 <<<"$s" | cut -c1-200)"; log "Copie hors de la maison ratée : $(tail -n1 <<<"$s" | cut -c1-200)"; exit 1
@@ -19285,14 +19435,14 @@ fi
 (( ${gpid:-0} > 0 )) || exit 0   # Gluetun arrêté : rien à rebrancher
 gns=$(readlink "/proc/${gpid}/ns/net" 2>/dev/null) || exit 0
 a_relancer=() a_demarrer=()
-for c in $(podman ps -a --format '{{.Names}}'); do
-  IFS='|' read -r mode cpid cetat cerr < <(podman inspect -f '{{.HostConfig.NetworkMode}}|{{.State.Pid}}|{{.State.Status}}|{{.State.Error}}' "$c" 2>/dev/null) || continue
+# Un seul appel à podman pour tous les conteneurs (un par conteneur coûtait ~2 s de processeur chaque minute)
+while IFS='|' read -r c mode cpid cetat cerr; do
   [[ "$mode" == "container:${gid}" ]] || continue
   if fantome "$cetat" "$cpid" "$cerr"; then a_demarrer+=("$c"); continue; fi
   [[ "$cetat" == running ]] || continue   # arrêté pour de bon (à la main) : laissé tel quel
   ns=$(readlink "/proc/${cpid}/ns/net" 2>/dev/null) || continue
   [[ "$ns" == "$gns" ]] || a_relancer+=("$c")
-done
+done < <(podman ps -aq | xargs -r podman inspect -f '{{.Name}}|{{.HostConfig.NetworkMode}}|{{.State.Pid}}|{{.State.Status}}|{{.State.Error}}' 2>/dev/null)
 if (( ${#a_demarrer[@]} )); then
   log "Arrêtés sans raison (relais disparu) : ${a_demarrer[*]} — relance."
   hors_tache podman restart "${a_demarrer[@]}" >/dev/null 2>&1 || hors_tache podman start "${a_demarrer[@]}" >/dev/null 2>&1
@@ -22022,15 +22172,16 @@ s.on("connect", async () => {
   let added = 0, failed = [];
   for (const m of mons) {
     const cur = byName.get(m.name);
-    if (cur) {   // déjà là : seul l'en-tête (Host de Pi-hole, qui suit le nom de la machine) est remis à jour
-      if (m.headers && cur.headers !== m.headers) {
-        const r = await emit("editMonitor", { ...cur, headers: m.headers });
+    if (cur) {   // déjà là : l'en-tête (Host de Pi-hole, qui suit le nom de la machine) et l'ancien rythme (60 s) sont remis à jour
+      const vieux = cur.interval === 60 && cur.retryInterval === 60;
+      if ((m.headers && cur.headers !== m.headers) || vieux) {
+        const r = await emit("editMonitor", { ...cur, ...(m.headers ? { headers: m.headers } : {}), ...(vieux ? { interval: 120, retryInterval: 120 } : {}) });
         if (!r.ok) failed.push(m.name + ": " + r.msg);
       }
       continue;
     }
-    const r = await emit("add", { type: "http", name: m.name, url: m.url, headers: m.headers, method: "GET", interval: 60,
-      retryInterval: 60, resendInterval: 0, maxretries: 2, timeout: 48, maxredirects: 10,
+    const r = await emit("add", { type: "http", name: m.name, url: m.url, headers: m.headers, method: "GET", interval: 120,   // toutes les 2 min : moitié moins d'écritures sur le disque
+      retryInterval: 120, resendInterval: 0, maxretries: 2, timeout: 48, maxredirects: 10,
       accepted_statuscodes: ["200-399"], notificationIDList: Object.fromEntries(nids.map(i => [i, true])), ignoreTls: false, upsideDown: false,
       expiryNotification: false, active: true, conditions: [], kafkaProducerBrokers: [],
       kafkaProducerSaslOptions: { mechanism: "None" }, rabbitmqNodes: [], accepted_statuscodes_json: undefined });
@@ -23770,6 +23921,14 @@ airsonic_provision
 calibreweb_provision
 [[ "$LIGHT" == true ]] || invidious_provision   # version légère : pas d'Invidious
 [[ "$DL" != true ]] || { check_gluetun_once && bindery_provision; } || PW_ROTATE_FAIL=$(( ${#ADMIN_PW_OLDS[@]} ? 1 : PW_ROTATE_FAIL ))   # sauté : mot de passe à poser à la relance
+# Disque à plateaux sous les applis : leurs bases (SQLite, PostgreSQL) écrivent sans arrêt ; un SSD les rend bien plus vives
+_dev=$(findmnt -no SOURCE --target "$BASE_DIR" 2>/dev/null); _pk=$(lsblk -no PKNAME "$_dev" 2>/dev/null | head -n1)
+[[ "$(lsblk -dno ROTA "/dev/${_pk:-${_dev#/dev/}}" 2>/dev/null | tr -d ' ')" != 1 ]] \
+  || log "Conseil : ${BASE_DIR} est sur un disque à plateaux ; le système et ${BASE_DIR} sur un SSD (même petit) rendent les applis bien plus vives, les films peuvent rester sur le gros disque (manuel du capitaine, 3.1)."
+# Journal d'erreurs d'Uptime Kuma : il ne tourne jamais tout seul (409 Mo vus après une rafale de « write EPIPE ») ;
+# au-delà de 20 Mo, il est vidé.
+[[ ! -f "${BASE_DIR}/uptimekuma/error.log" ]] || (( $(stat -c %s "${BASE_DIR}/uptimekuma/error.log") < 20971520 )) \
+  || { : > "${BASE_DIR}/uptimekuma/error.log"; log "Uptime Kuma : journal d'erreurs trop gros, vidé."; }
 [[ "$LIGHT" == true ]] || kuma_provision        # version légère : pas d'Uptime Kuma
 
 authentik_admin_account() {
@@ -24482,9 +24641,8 @@ authentik_provision_sso() {
     warn "Authentik: outpost embarqué introuvable — à faire à la main (Applications > Outposts > ajouter l'application)."
   fi
 
-  # Traefik ignore authentik-server tant qu'il n'est pas "healthy" : le middleware authentik@docker manque alors et
-  # toutes les routes protégées sont rejetées (404). Un healthcheck manuel émet un événement health_status qui fait
-  # relire la config à Traefik ; on répète jusqu'à ce qu'une route protégée redirige vers le login.
+  # Authentik met un moment à répondre après son démarrage : on attend qu'une route protégée redirige vers le login
+  # (le contrôle de santé manuel ne sert plus qu'à presser Podman ; les routes viennent du fichier de traefik-routes.py).
   local code=""
   for (( _w=0; _w<180; _w+=5 )); do
     user_podman healthcheck run authentik-server >/dev/null 2>&1 || true
