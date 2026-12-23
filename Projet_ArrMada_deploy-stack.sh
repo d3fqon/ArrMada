@@ -670,6 +670,10 @@ esac
 # épargne ~400 Mo de mémoire, au prix de quelques sites qui lui résistent.
 PASSE_CF=$PASSE_CLOUDFLARE
 [[ "$PASSE_CF" == auto ]] && { [[ "$LIGHT" == true ]] && PASSE_CF=byparr || PASSE_CF=flaresolverr; }
+# Transcodage de Jellyfin en mémoire vive (JELLYFIN_TRANSCODE_RAM) : auto (défaut, taille selon la mémoire), false
+# (sur le disque). Les morceaux de vidéo convertis à la volée sont jetables : en RAM, le disque ne les écrit plus.
+JELLYFIN_TRANSCODE_RAM="${JELLYFIN_TRANSCODE_RAM:-auto}"
+[[ "$JELLYFIN_TRANSCODE_RAM" =~ ^(auto|false)$ ]] || JELLYFIN_TRANSCODE_RAM=auto
 LIGHT_SANS="authentik-server authentik-worker postgresql authentik-redis invidious invidious-companion invidious-db uptimekuma"   # conteneurs retirés en version légère
 # AUDIOMUSE : analyse sonore de la musique (AudioMuse-AI). Chaque nuit, chaque nouveau morceau est « écouté » pour en
 #   tirer son empreinte sonore : dans Navidrome, « Mix instantané » de morceaux qui sonnent pareil (plugin audiomuseai),
@@ -4622,9 +4626,8 @@ log_driver = "k8s-file"
 log_size_max = 5242880
 
 [engine]
-# Événements Podman dans un fichier, PAS dans journald : avec journald en "volatile" (ci-dessus), un utilisateur
-# rootless ne peut pas relire le journal, donc "podman events" reste vide et Traefik (provider docker, branché sur le
-# socket Podman) n'est jamais prévenu qu'un conteneur démarre ou devient "healthy" -> routes/middleware manquants (404).
+# Événements Podman dans un fichier (en RAM, sous /run/user) et PAS dans journald : avec journald en "volatile"
+# (ci-dessus), un utilisateur rootless ne peut pas relire le journal, et "podman events" resterait vide.
 events_logger = "file"
 EOF
 PODMAN_CONF_CHANGED=0
@@ -12802,7 +12805,7 @@ services:
   jellyfin:
     image: docker.io/jellyfin/jellyfin:latest
     container_name: jellyfin
-    mem_limit: 3g
+    mem_limit: __JELLYFIN_MEM__   # 3 Go + le transcodage en mémoire vive (compté dans le plafond)
     restart: unless-stopped
     # Pas de "user:" : en rootless, le root du conteneur = ton utilisateur hôte (droits corrects sur /srv/media et la config).
     # Volontairement PAS derrière Authentik : les applis TV/mobile ne savent pas passer une
@@ -12829,6 +12832,7 @@ __JELLYFIN_DRI__
       - ./jellyfin/cache:/cache
       - ${MEDIA_ROOT}:/media
       - ./jellyfin/lien-accueil.sh:/arrmada/lien-accueil.sh:ro
+__JELLYFIN_TMPFS__
     networks: [media_net]
 
   navidrome:
@@ -13703,6 +13707,28 @@ sed -i -e "s|\${L_ISO2}|${L_ISO2}|g" -e "s|\${L_TIRET}|${L_TIRET}|g" -e "s|\${L_
 # Accélération matérielle Intel/AMD : seulement si le GPU est présent (sinon le conteneur refuserait de démarrer)
 # Passe-Cloudflare choisi (Réglages > Sites de recherche) : Byparr prend la place de FlareSolverr, sous le même nom
 [[ "$PASSE_CF" == byparr ]] && sed -i 's|image: ghcr.io/flaresolverr/flaresolverr:latest|image: ghcr.io/thephaseless/byparr:latest|' "${BASE_DIR}/docker-compose.yml"
+# Transcodage de Jellyfin en mémoire vive : palier selon la mémoire totale (moins de 6 Go : disque ; 6-12 Go : 1 Go ;
+# 12-24 : 2 Go ; 24-48 : 4 Go ; au-delà : 8 Go), divisé par deux tant qu'il dépasse la moitié de la mémoire disponible
+# (512 Mo au moins, sinon disque). Avec 2 min de morceaux déjà vus gardés et 3 min d'avance, un film converti à
+# ~10 Mbit/s tient dans ~400 Mo. Cette mémoire compte dans le plafond de Jellyfin : il est relevé d'autant.
+TRANSCODE_RAM_MO=0
+if [[ "$JELLYFIN_TRANSCODE_RAM" == auto && "$LIGHT" != true ]]; then
+  read -r _tot _dispo < <(awk '/^MemTotal:/{t=int($2/1024)} /^MemAvailable:/{a=int($2/1024)} END{print t+0, a+0}' /proc/meminfo)
+  if   (( _tot < 6144 ));  then TRANSCODE_RAM_MO=0
+  elif (( _tot < 12288 )); then TRANSCODE_RAM_MO=1024
+  elif (( _tot < 24576 )); then TRANSCODE_RAM_MO=2048
+  elif (( _tot < 49152 )); then TRANSCODE_RAM_MO=4096
+  else TRANSCODE_RAM_MO=8192; fi
+  while (( TRANSCODE_RAM_MO >= 512 && TRANSCODE_RAM_MO > _dispo / 2 )); do TRANSCODE_RAM_MO=$(( TRANSCODE_RAM_MO / 2 )); done
+  (( TRANSCODE_RAM_MO >= 512 )) || TRANSCODE_RAM_MO=0
+fi
+if (( TRANSCODE_RAM_MO > 0 )); then
+  sed -i "s|^__JELLYFIN_TMPFS__\$|    tmpfs: [\"/cache/transcodes:size=${TRANSCODE_RAM_MO}m\"]|" "${BASE_DIR}/docker-compose.yml"
+  log "Jellyfin : transcodage en mémoire vive (${TRANSCODE_RAM_MO} Mo, ${_tot} Mo de mémoire dont ${_dispo} disponibles)."
+else
+  sed -i '/^__JELLYFIN_TMPFS__$/d' "${BASE_DIR}/docker-compose.yml"
+fi
+sed -i "s|__JELLYFIN_MEM__|$(( 3072 + TRANSCODE_RAM_MO ))m|" "${BASE_DIR}/docker-compose.yml"
 if [[ -d /dev/dri ]]; then
   sed -i '/^__JELLYFIN_DRI__$/c\    devices:\n      - /dev/dri:/dev/dri\n    group_add:\n      - keep-groups' "${BASE_DIR}/docker-compose.yml"
   sed -i '/^__PLEX_DRI__$/c\    devices:\n      - /dev/dri:/dev/dri\n    group_add:\n      - keep-groups' "${BASE_DIR}/docker-compose.yml"
@@ -22987,8 +23013,11 @@ jellyfin_provision() {
   # segments déjà lus. Moins de CPU/GPU gaspillé quand quelqu'un met en pause ou abandonne, moins d'écritures disque.
   local enc
   enc=$(curl -sf -H "$A" "${JF}/System/Configuration/encoding") || enc=""
-  if [[ -n "$enc" && "$(jq -r '.EnableThrottling' <<<"$enc")" != "true" ]]; then
-    curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c '.EnableThrottling=true | .EnableSegmentDeletion=true' <<<"$enc")" \
+  # Transcodage en mémoire vive (TRANSCODE_RAM_MO) : morceaux déjà lus gardés 2 min au lieu de 12, pour qu'elle ne
+  # se remplisse pas ; 12 min (valeur de Jellyfin) quand il repasse sur le disque.
+  local garde=720; (( TRANSCODE_RAM_MO > 0 )) && garde=120
+  if [[ -n "$enc" ]] && [[ "$(jq -r '.EnableThrottling' <<<"$enc")" != "true" || "$(jq -r '.SegmentKeepSeconds' <<<"$enc")" != "$garde" ]]; then
+    curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c --argjson g "$garde" '.EnableThrottling=true | .EnableSegmentDeletion=true | .SegmentKeepSeconds=$g' <<<"$enc")" \
       "${JF}/System/Configuration/encoding" >/dev/null || warn "Jellyfin: limitation du transcodage non activée."
   fi
   # Mode sourds et malentendants : sous-titres français TOUJOURS affichés (même sur un film en VF) pour les profils de
