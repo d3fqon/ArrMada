@@ -14,8 +14,9 @@
 #   - menu de démarrage par langue, SANS démarrage automatique : rien n'est effacé tant qu'on n'a pas choisi ;
 #   - un seul disque (hors clé) : il est pris ; plusieurs : l'installateur demande lequel EFFACER ;
 #   - réseau par câble (DHCP), compte « capitaine » sans mot de passe (tout se fait par le web) ;
-#   - un nom de navire tiré au sort dans la langue du menu (blackpearl, executor, atlantis…), affiché à l'écran à la
-#     fin et modifiable dans l'assistant ;
+#   - nom « arrmada » : au premier démarrage, le script d'ArrMada (téléchargé, toujours le dernier) le remplace par un
+#     navire de la flotte tiré au sort dans la langue du menu (blackpearl, executor, atlantis…), affiché à l'écran et
+#     modifiable dans l'assistant ; rien à refaire ici quand la liste change ;
 #   - au premier démarrage : téléchargement d'ArrMada (empreinte vérifiée), puis l'assistant sur le port 80.
 # Variables : DEBIAN_MIROIR (miroir cdimage), ARRMADA_CACHE (ISO Debian gardée entre deux fabrications).
 set -euo pipefail
@@ -23,15 +24,10 @@ ICI=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SORTIE=$(realpath -m "${1:-$PWD/ArrMada-USB.iso}")
 MIROIR=${DEBIAN_MIROIR:-https://cdimage.debian.org/debian-cd/current/amd64/iso-cd}
 CACHE=${ARRMADA_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/arrmada}
-# Noms de la flotte : ceux du script d'ArrMada (une seule liste), nom technique seulement
-SCRIPT_ARRMADA="$ICI/../Projet_ArrMada_deploy-stack.sh"
-navires() { awk -v l="$1" '$0 == "NAVIRES_" l "=(" {f=1; next} f && /^\)/ {exit} f {sub(/^ *"/, ""); sub(/\|.*/, ""); printf "%s ", $0}' "$SCRIPT_ARRMADA"; }
 
 meurt() { printf '✗ %s\n' "$*" >&2; exit 1; }
 for c in xorriso cpio gzip wget sha512sum awk iconv; do command -v "$c" >/dev/null || meurt "Il manque « $c » / missing: $c (apt install xorriso cpio wget)"; done
-for f in "$ICI/../cloud-init/arrmada.yaml" "$ICI/../cloud-init/arrmada-en.yaml" "$SCRIPT_ARRMADA"; do [[ -r "$f" ]] || meurt "Introuvable / not found: $f"; done
-NAVIRES_FR=$(navires FR); NAVIRES_EN=$(navires EN)
-[[ "$NAVIRES_FR" == *blackpearl* && "$NAVIRES_EN" == *arcadia* ]] || meurt "Noms de navires introuvables / ship names not found: $SCRIPT_ARRMADA"
+for f in "$ICI/../cloud-init/arrmada.yaml" "$ICI/../cloud-init/arrmada-en.yaml"; do [[ -r "$f" ]] || meurt "Introuvable / not found: $f"; done
 
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$CACHE"
@@ -86,20 +82,6 @@ else
 fi
 EOF
 
-# Nom du navire : tiré au sort dans la langue du menu (Atlantis en français, Arcadia ailleurs), avant la question du
-# nom de machine ; modifiable ensuite dans l'assistant web (qui le fait suivre si la langue change).
-cat > "$A/arrmada/nom.sh" <<EOF
-#!/bin/sh
-langue=fr
-for m in \$(cat /proc/cmdline); do case "\$m" in arrmada_langue=*) langue=\${m#arrmada_langue=} ;; esac; done
-l="${NAVIRES_EN}"; [ "\$langue" = fr ] && l="${NAVIRES_FR}"
-g=\$(tr -dc 0-9 < /proc/sys/kernel/random/uuid | cut -c1-8)
-n=\$(echo "\$l" | awk -v g="\${g:-1}" 'BEGIN { srand(g) } { print \$(int(rand() * NF) + 1) }')
-[ -n "\$n" ] || n=jollyroger
-debconf-set netcfg/get_hostname "\$n"
-debconf-set netcfg/hostname "\$n"
-EOF
-
 # Fin de l'installation : premier démarrage, message à l'écran, langue d'ArrMada.
 cat > "$A/arrmada/fin.sh" <<'EOF'
 #!/bin/sh
@@ -111,7 +93,6 @@ src=/arrmada/premier-demarrage.en; [ "$langue" = fr ] && src=/arrmada/premier-de
 install -m 700 "$src" /target/usr/local/sbin/arrmada-premier-demarrage
 mkdir -p /target/etc/arrmada /target/etc/apt/apt.conf.d /target/etc/issue.d
 printf 'LANGUE=%s\n' "$langue" > /target/etc/arrmada/reglages.conf; chmod 600 /target/etc/arrmada/reglages.conf
-cp /target/etc/hostname /target/etc/arrmada/navire-tire   # nom tiré au sort : l'assistant le fait suivre la langue
 printf 'DPkg::Lock::Timeout "1200";\n' > /target/etc/apt/apt.conf.d/90arrmada-attente
 cat > /target/etc/systemd/system/arrmada-cle-usb.service <<'U'
 [Unit]
@@ -135,7 +116,7 @@ case "$langue" in
   pt-BR) msg="ArrMada: num celular ou computador da casa, abrir" ;;
   *) msg="ArrMada: from a phone or computer at home, open" ;;
 esac
-printf '\n  %s\n     http://%s.local   (http://\\4)\n\n' "$msg" "$(cat /target/etc/hostname)" > /target/etc/issue.d/arrmada.issue
+printf '\n  %s\n     http://\\n.local   (http://\\4)\n\n' "$msg" > /target/etc/issue.d/arrmada.issue   # \\n : nom actuel (agetty)
 in-target systemctl enable arrmada-cle-usb.service
 EOF
 chmod 755 "$A/arrmada/"*.sh
@@ -144,10 +125,9 @@ cat > "$A/preseed.cfg" <<EOF
 # ArrMada : installation sans question (langue, clavier et fuseau : menu de démarrage)
 d-i debian-installer/allow_unauthenticated boolean false
 d-i netcfg/choose_interface select auto
-d-i preseed/early_command string sh /arrmada/nom.sh
-d-i netcfg/get_hostname string jollyroger
+d-i netcfg/get_hostname string arrmada
 d-i netcfg/get_domain string
-d-i netcfg/hostname string jollyroger
+d-i netcfg/hostname string arrmada
 d-i hw-detect/load_firmware boolean true
 d-i mirror/country string manual
 d-i mirror/http/hostname string deb.debian.org
