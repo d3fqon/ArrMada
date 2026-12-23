@@ -1115,7 +1115,7 @@ Each line says **OK**, **ATTENTION** or **PANNE** (failure); each ATTENTION or P
 
 If the server is sluggish, run `stack-diag` (root) **while** it is slow: it measures the processor, the disk and memory, and says where the problem comes from. The most effective remedy is almost always the same: **an SSD for the system** (`/srv/containers`), with the hard disk keeping the media. The script reminds you at each run when `/srv/containers` is on a spinning disk.
 
-The hungry apps have a **memory cap** (FlareSolverr 1.5 GB, qBittorrent 2 GB, Jellyfin 3 GB…): an app that runs away restarts on its own instead of pushing the whole server into swap.
+The hungry apps have a **memory cap** (FlareSolverr 1.5 GB, qBittorrent 2 GB, Jellyfin 3 GB…): an app that runs away restarts on its own instead of pushing the whole server into swap. To spare the disk, container health checks run every minute (the VPN every 30 s), and the PostgreSQL databases no longer wait for the disk on each write: a power cut can lose the last fraction of a second, never the database.
 
 ## 6. Damage and leaks (troubleshooting)
 

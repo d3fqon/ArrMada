@@ -12773,11 +12773,13 @@ services:
       PORT: 5055
     volumes:
       - ./seerr:/app/config
+    # Contrôles de santé espacés (60 s, Gluetun 30 s) : chacun écrit dans la base de Podman ; 34 par minute
+    # occupaient le disque pour rien. Essais réduits d'autant : une panne se voit toujours en quelques minutes.
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5055/api/v1/status"]
-      interval: 15s
+      interval: 60s
       timeout: 5s
-      retries: 5
+      retries: 2
       start_period: 20s
     networks: [media_net]
 
@@ -12978,7 +12980,7 @@ __PLEX_DRI__
         disable_proxy: ["downloads"]   # bouton « Télécharger » masqué : MeTube fait mieux (vidéo HD avec le son, MP3 rapide)
     healthcheck:
       test: wget -nv --tries=1 --spider http://127.0.0.1:3000/api/v1/stats || exit 1
-      interval: 30s
+      interval: 60s
       timeout: 5s
       retries: 2
     depends_on: [invidious-db, invidious-companion]   # base pas encore prête au 1er démarrage : Invidious redémarre tout seul
@@ -13048,15 +13050,18 @@ __PLEX_DRI__
     restart: unless-stopped
     stop_signal: SIGINT          # arrêt rapide : PostgreSQL déconnecte ses clients (SIGTERM attendait qu'ils partent)
     stop_grace_period: 60s
+    # Moins d'écritures forcées sur le disque : au pire, une coupure de courant perd la dernière fraction de seconde
+    # (jamais la base) ; points de reprise toutes les 15 min au lieu de 5
+    command: ["postgres", "-c", "synchronous_commit=off", "-c", "checkpoint_timeout=15min"]
     environment:
       POSTGRES_DB: invidious
       POSTGRES_USER: invidious
       POSTGRES_PASSWORD: ${INVIDIOUS_PG_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -d invidious -U invidious"]
-      interval: 10s
+      interval: 60s
       timeout: 5s
-      retries: 10
+      retries: 2
       start_period: 20s
     volumes:
       - ./invidious/db:/var/lib/postgresql/data
@@ -13071,15 +13076,18 @@ __PLEX_DRI__
     restart: unless-stopped
     stop_signal: SIGINT          # arrêt rapide : PostgreSQL déconnecte ses clients (SIGTERM attendait qu'ils partent)
     stop_grace_period: 60s
+    # Moins d'écritures forcées sur le disque : au pire, une coupure de courant perd la dernière fraction de seconde
+    # (jamais la base) ; points de reprise toutes les 15 min au lieu de 5
+    command: ["postgres", "-c", "synchronous_commit=off", "-c", "checkpoint_timeout=15min"]
     environment:
       POSTGRES_DB: audiomusedb
       POSTGRES_USER: audiomuse
       POSTGRES_PASSWORD: ${AUDIOMUSE_PG_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -d audiomusedb -U audiomuse"]
-      interval: 10s
+      interval: 60s
       timeout: 5s
-      retries: 10
+      retries: 2
       start_period: 20s
     volumes:
       - ./audiomuse/db:/var/lib/postgresql/data
@@ -13168,9 +13176,9 @@ __PLEX_DRI__
     devices: ["/dev/net/tun:/dev/net/tun"]
     healthcheck:
       test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
-      interval: 15s
+      interval: 30s
       timeout: 10s
-      retries: 6
+      retries: 3
       start_period: 30s
     environment:
       VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER}
@@ -13434,15 +13442,18 @@ __PLEX_DRI__
     restart: unless-stopped
     stop_signal: SIGINT          # arrêt rapide : PostgreSQL déconnecte ses clients (SIGTERM attendait qu'ils partent)
     stop_grace_period: 60s
+    # Moins d'écritures forcées sur le disque : au pire, une coupure de courant perd la dernière fraction de seconde
+    # (jamais la base) ; points de reprise toutes les 15 min au lieu de 5
+    command: ["postgres", "-c", "synchronous_commit=off", "-c", "checkpoint_timeout=15min"]
     environment:
       POSTGRES_DB: authentik
       POSTGRES_USER: authentik
       POSTGRES_PASSWORD: ${AUTHENTIK_PG_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -d authentik -U authentik"]
-      interval: 10s
+      interval: 60s
       timeout: 5s
-      retries: 10
+      retries: 2
       start_period: 20s
     volumes:
       - ./authentik/postgresql:/var/lib/postgresql/data
@@ -13454,9 +13465,9 @@ __PLEX_DRI__
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
-      interval: 10s
+      interval: 60s
       timeout: 5s
-      retries: 10
+      retries: 2
       start_period: 10s
     volumes:
       - ./authentik/redis:/data
@@ -13613,9 +13624,9 @@ __SECOURS_PORTS__
     depends_on: [postgresql, authentik-redis]
     healthcheck:
       test: ["CMD", "ak", "healthcheck"]
-      interval: 15s
+      interval: 60s
       timeout: 10s
-      retries: 15
+      retries: 4
       start_period: 60s
     ports:
       - "127.0.0.1:9100:9000"   # 9100 côté hôte : 9000 est déjà pris par Portainer (conflit sinon)
