@@ -896,7 +896,7 @@ At each login to the server, a **welcome message** sums everything up: addresses
 Everything is automatic:
 
 - **Debian**: security fixes installed every morning, Tailscale included. Kernel ones need a restart: the server **restarts on its own the following night, at 3:15 am**, and only in that case (three minutes of downtime). It postpones by a night if an installation, an update, a backup or a move to the NAS is running, or if someone is watching a movie (a movie paused in a forgotten tab does not count), seven nights at most. Time settable, or restart by hand: Settings page, 🔄 Updates section. No alert during this restart.
-- **The services**: in **latest version automatically** mode, updated every **Sunday around 4 am** after going through customs (below); a backup still running is waited for until it ends.
+- **The services**: in **latest version automatically** mode, updated every **Sunday around 4 am** after going through customs (below); a backup still running is waited for until it ends. A power cut in the middle of the downloads leaves nothing half-done: on restart, each app goes back to its previous version.
 - **The search sites**: list reviewed every **Monday** morning (4.13).
 - **ArrMada itself** (the script and the manuals): a new version is looked for every day, installed **when you ask** (below, « Changing ships without leaving port »).
 - **The script**: run it again after changing the CONFIG, or as soon as something goes wrong.
@@ -942,7 +942,7 @@ ArrMada itself moves on too: new apps, fixes, revised manuals. Every night, the 
 4. the new version takes the place of the old one, then **the script runs** (apps down for a few minutes only if needed);
 5. if the script **fails**, the old version comes back **on its own**, with its settings, and the script runs again: the ship sails on as before, and the Ship's health card says what happened.
 
-After a successful update, the **↩️ Back to 1.1.0** button (or `arrmada-navire retour`) puts back the previous version and its settings, if the new one does not suit you. Only one step back is kept. If an app lost its settings along the way, the backup made just before brings them back (5.3).
+After a successful update, the **↩️ Back to 1.1.0** button (or `arrmada-navire retour`) puts back the previous version, if the new one does not suit you; choices made since (Settings page, NAS, e-readers, off-site copy) are kept. Only one step back is kept. If an app lost its settings along the way, the backup made just before brings them back (5.3).
 
 Table: The arrmada-navire command (root)
 

@@ -892,7 +892,7 @@ arrmada-stockage    # état des disques (4.11)
 Tout est automatique :
 
 - **Debian** : correctifs de sécurité installés chaque matin, Tailscale compris. Ceux du noyau demandent un redémarrage : le serveur **redémarre seul la nuit suivante, à 3 h 15**, et seulement dans ce cas (trois minutes de coupure). Il repousse d'une nuit si une installation, une mise à jour, une sauvegarde ou un déplacement vers le NAS est en cours, ou si quelqu'un regarde un film (un film en pause dans un onglet oublié ne compte pas), sept nuits au plus. Heure réglable, ou redémarrage à la main : page Réglages, rubrique 🔄 Mises à jour. Pas d'alerte pendant ce redémarrage.
-- **Les services** : en mode **dernière version automatique**, mis à jour chaque **dimanche vers 4 h** après un passage à la douane (ci-dessous) ; une sauvegarde encore en cours est attendue jusqu'à sa fin.
+- **Les services** : en mode **dernière version automatique**, mis à jour chaque **dimanche vers 4 h** après un passage à la douane (ci-dessous) ; une sauvegarde encore en cours est attendue jusqu'à sa fin. Une coupure de courant en plein téléchargement ne laisse rien à moitié : au redémarrage, chaque appli reprend sa version d'avant.
 - **Les sites de recherche** : liste revue chaque **lundi** matin (4.13).
 - **ArrMada lui-même** (le script et les manuels) : nouvelle version cherchée chaque jour, installée **sur votre demande** (ci-dessous, « Changer de navire sans quitter le port »).
 - **Le script** : à relancer après une modification de la CONFIG, ou dès que quelque chose cloche.
@@ -938,7 +938,7 @@ ArrMada lui-même évolue aussi : nouvelles applis, corrections, manuels revus. 
 4. la nouvelle version prend la place de l'ancienne, puis **le script tourne** (applis coupées quelques minutes seulement si besoin) ;
 5. si le script **échoue**, l'ancienne version revient **toute seule**, avec ses réglages, et le script est relancé : le navire repart comme avant, et la carte Santé du navire dit ce qui s'est passé.
 
-Après une mise à jour réussie, le bouton **↩️ Revenir à la 1.1.0** (ou `arrmada-navire retour`) remet la version d'avant et ses réglages, si la nouvelle déplaît. Une seule marche en arrière est gardée. Si une appli a perdu ses réglages en route, la sauvegarde faite juste avant les remet (5.3).
+Après une mise à jour réussie, le bouton **↩️ Revenir à la 1.1.0** (ou `arrmada-navire retour`) remet la version d'avant, si la nouvelle déplaît ; les choix faits depuis (page Réglages, NAS, liseuses, copie hors de la maison) sont gardés. Une seule marche en arrière est gardée. Si une appli a perdu ses réglages en route, la sauvegarde faite juste avant les remet (5.3).
 
 Tableau : La commande arrmada-navire (root)
 

@@ -14255,6 +14255,8 @@ TimeoutStartSec=900
 # des conteneurs sans conmon (« conmon exited prematurely »), PostgreSQL à moitié arrêté et Authentik en boucle.
 TimeoutStopSec=900
 WorkingDirectory=${BASE_DIR}
+# Mise à jour des applis coupée en plein téléchargement : versions d'avant remises (stack-maj.sh, plus bas)
+ExecStartPre=-/bin/bash ${BASE_DIR}/scripts/stack-maj.sh reprise
 ExecStart=/usr/bin/podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml up -d
 ExecStop=/usr/bin/podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml down
 
@@ -14287,7 +14289,7 @@ cat > "${BASE_DIR}/scripts/stack-maj.sh" <<'MAJSCRIPT'
 set -uo pipefail
 BASE="__BASE__" SURV="__SURV__"
 DIR="$BASE/scripts/maj" ETAT="$BASE/reglages/maj.json" DEM="$BASE/reglages/maj"
-FIG="$DIR/figees.json" ACCEPT="$DIR/acceptees.txt" JOURNAL="$DIR/journal.txt"
+FIG="$DIR/figees.json" ACCEPT="$DIR/acceptees.txt" JOURNAL="$DIR/journal.txt" REPRISE="$DIR/reprise.tsv"
 mkdir -p "$DIR/sauvegardes" "$DEM"; [[ -s "$FIG" ]] || echo '{}' > "$FIG"
 DEBUT=$(date +%s)
 note() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$JOURNAL"; }
@@ -14318,8 +14320,22 @@ accepter() {   # $1 = nom de conteneur, image, ou « tout »
   note "Acceptée : ${cible}."
 }
 
+# Coupure de courant pendant les téléchargements : les nouvelles versions sont derrière les noms sans avoir été vérifiées
+# ni mises de côté pour le mode dégradé ; au démarrage suivant, elles tourneraient sans contrôle. Le nom de chaque image
+# revient donc à sa version d'avant (notée dans reprise.tsv avant de télécharger) ; la mise à jour se refera dimanche.
+# Appelé aussi avant chaque démarrage de la stack (podman-compose-stack.service).
+reprise() {
+  [[ -s "$REPRISE" ]] || return 0
+  local ref id
+  while IFS=$'\t' read -r ref id; do
+    [[ -n "$id" ]] && podman image exists "$id" && podman tag "$id" "$ref" 2>/dev/null
+  done < "$REPRISE"
+  rm -f "$REPRISE"; note "↩ Mise à jour interrompue (coupure ?) : chaque appli garde sa version d'avant."
+}
+
 case "${1:-}" in
   refiger) refiger; exit 0 ;;
+  reprise) exec 9>"$DIR/verrou"; flock -n 9 || exit 0; reprise; exit 0 ;;
   accepter) [[ "${2:-}" =~ ^[A-Za-z0-9_.:/@-]{1,120}$ ]] || { echo "Usage : stack-maj.sh accepter NOM|tout"; exit 2; }
             accepter "$2" || exit 1 ;;
   demandes)
@@ -14330,7 +14346,7 @@ case "${1:-}" in
     done
     (( demande )) || exit 0 ;;
   verifier|"") ;;
-  *) echo "Usage : stack-maj.sh [verifier | accepter NOM|tout | demandes | refiger]"; exit 2 ;;
+  *) echo "Usage : stack-maj.sh [verifier | accepter NOM|tout | demandes | refiger | reprise]"; exit 2 ;;
 esac
 ESSAI=false; [[ "${1:-}" == verifier ]] && ESSAI=true
 
@@ -14342,6 +14358,7 @@ if ! $ESSAI && exec 8</run/arrmada-sauvegarde.lock 2>/dev/null; then
   exec 8<&-
 fi
 tail -n 2000 "$JOURNAL" > "$JOURNAL.tmp" 2>/dev/null && mv -f "$JOURNAL.tmp" "$JOURNAL"
+reprise
 $ESSAI || ecrire_etat true "" "Recherche des nouvelles versions…"
 note "=== $($ESSAI && echo "Vérification (rien n'est installé)" || echo "Mise à jour") ==="
 
@@ -14401,6 +14418,7 @@ while read -r c; do
   [[ -n "$ref" && -n "$id" ]] || continue
   REF_CTS[$ref]+="${REF_CTS[$ref]:+ }$c"; REF_ANCIEN[$ref]=$id; AVANT[$c]=$(sante "$c")
 done < <(awk '$1=="container_name:"{print $2}' "$BASE/docker-compose.yml")
+for ref in "${!REF_ANCIEN[@]}"; do printf '%s\t%s\n' "$ref" "${REF_ANCIEN[$ref]}"; done > "$REPRISE"
 
 # 2. Téléchargement et vérification, image par image
 A_INSTALLER=() DEGRADES=() ERREURS=() NOUVELLES=()
@@ -14440,6 +14458,7 @@ for ref in "${!REF_CTS[@]}"; do
     $ESSAI && podman tag "$ancien" "$ref"   # vérification seule : la nouvelle version n'est pas mise en place
   fi
 done
+rm -f "$REPRISE"   # chaque nom est sur la bonne version : ancienne (mode dégradé, vérification) ou nouvelle (à installer)
 
 if $ESSAI; then
   echo; echo "Seraient installées        : $( ((${#NOUVELLES[@]})) && printf '%s ; ' "${NOUVELLES[@]}" || echo "aucune")"
@@ -14794,7 +14813,14 @@ retour() {
   : > "$LOG"; chmod 600 "$LOG"
   while script_en_cours; do sleep 10; done
   etat '. + {etat: "en_cours", message: "Retour à la version précédente…", debut: (now | floor), vers: $p, de: $i}' --arg p "$prec" --arg i "$inst"
-  remettre || { etat '. + {etat: "echec", message: "Retour impossible : copie de la version précédente illisible."}'; exit 1; }
+  # Retour demandé à la main, parfois des jours après : les choix faits depuis (page Réglages, NAS, liseuses, copie hors
+  # de la maison et sa clé) sont gardés ; seuls les fichiers du script et ses repères reviennent à la version d'avant.
+  G=$(mktemp -d /run/arrmada-navire-garde.XXXXXX)
+  for f in reglages.conf liseuses.json nas.conf stockage.conf oubli.conf sauvegarde-distante sauvegarde-distante-cle theme-connexion nas_ssh_ed25519 nas_ssh_ed25519.pub; do
+    [[ -e "/etc/arrmada/$f" ]] && cp -a "/etc/arrmada/$f" "$G/"
+  done
+  remettre || { rm -rf "${G:?}"; etat '. + {etat: "echec", message: "Retour impossible : copie de la version précédente illisible."}'; exit 1; }
+  cp -a "$G/." /etc/arrmada/; rm -rf "${G:?}"
   rm -rf "$V/precedente"   # une seule marche en arrière : la version remise devient la version en place
   lancer_script "Retour à la version ${prec} :"; rc=$?
   etat '. + {etat: (if $rc == 0 then "ok" else "echec" end), message: $m, fin: (now | floor)}' --argjson rc "$rc" \
@@ -17800,13 +17826,14 @@ done < <(jq -r --argjson r "$REGLES" --rawfile e "$ETAT" '
 (( traduits == 0 )) || { log "${traduits} livre(s) : genres mis en français."; livres=$(liste) || exit 0; }
 # 2. livres-par-genre/<Genre>/<Auteur>/<Titre>.<format> : liens physiques ; repli : copie, si les deux dossiers sont
 #    sur des disques différents (disques d'appoint réunis) — un lien symbolique serait invisible dans le dossier réseau.
+#    Titre (100 caractères) et auteur (80) raccourcis : un nom de plus de 255 octets ne peut pas exister sur le disque.
 mkdir -p "$RANGES"
 voulus=$(jq -r --argjson r "$REGLES" '
   ([$r[][0]] + ["Divers"]) as $genres
   | def propre: gsub(" *: +"; " - ") | gsub("[/\\\\?*\"<>|:\t\n]"; "") | gsub("  +"; " ") | sub("^[. ]+"; "") | sub("[. ]+$"; "");
   [ .[] | ([(.tags // [])[] | select(. as $x | $genres | index($x))][0] // "Divers") as $g
-        | ((.authors // "Inconnu") | split(" & ")[0] | propre) as $a
-        | (.title // "Sans titre" | propre) as $ti
+        | ((.authors // "Inconnu") | split(" & ")[0] | propre | .[0:80] | sub("[. ]+$"; "")) as $a
+        | (.title // "Sans titre" | propre | .[0:100] | sub("[. ]+$"; "")) as $ti
         | .id as $id | (.formats // [])[] | {id: $id, src: ., d: "\($g)/\(if $a == "" then "Inconnu" else $a end)/\($ti)", ext: (split(".") | last)} ]
   | group_by(.d + "." + .ext)
   | .[] | if length > 1 then .[] | .d += " (\(.id))" else .[0] end
@@ -25817,7 +25844,16 @@ print(json.dumps({"authors":a,"languages":g}))' "${new%% *}" 2>/dev/null) || met
   grep -qF "$title" <<<"$res" \
     && e2e_ok "Calibre-Web : livre visible dans le catalogue OPDS des liseuses (route hors SSO)." \
     || e2e_ko "Calibre-Web : livre absent du catalogue OPDS (login admin ou route /opds ?)."
-  for id in $new; do user_podman exec -u abc calibreweb calibredb remove "$id" --permanent --with-library /calibre-library >/dev/null 2>&1 || true; done
+  # Retrait du livre d'essai : juste après l'import, CWA tient encore la base (couverture, métadonnées) et le retrait
+  # pouvait échouer en silence ; le livre restait, et le passage suivant ne retestait plus l'import. Jusqu'à 6 essais.
+  local reste=$new n
+  for n in 1 2 3 4 5 6; do
+    [[ -n "$reste" ]] || break
+    (( n > 1 )) && sleep 10
+    for id in $reste; do user_podman exec -u abc calibreweb calibredb remove "$id" --permanent --with-library /calibre-library >/dev/null 2>&1 || true; done
+    e2e_cwa_ids; reste=$(comm -12 <(tr ' ' '\n' <<<"$new" | sort) <(tr ' ' '\n' <<<"$ids" | sort) | xargs)
+  done
+  [[ -z "$reste" ]] || warn "Livre d'essai « ${title} » resté dans Calibre-Web (n° ${reste}) : à retirer à la main."
   rm -f "${MEDIA_ROOT}/import-livres/${f}"
   return 0
 }
