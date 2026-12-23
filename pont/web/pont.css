@@ -236,6 +236,7 @@ section.bloc { margin: 0 0 40px; }
 .choix .d { grid-column: 1; color: var(--encre-2); font-size: 14px; max-width: 60ch; }
 .choix .badge { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
 .choix.actif .n::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+@media (max-width: 640px) { .choix { grid-template-columns: minmax(0, 1fr); } .choix .badge { grid-row: auto; grid-column: 1; justify-self: start; } }
 .legende { display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: 13px; color: var(--sourdine); margin-top: 18px; }
 
 /* ───────── feuille de demande, notifications ───────── */
@@ -249,7 +250,9 @@ section.bloc { margin: 0 0 40px; }
 .feuille .tete .affiche { border-radius: 8px; }
 .feuille .tete .affiche .art { padding: 6px; }
 .feuille .tete .affiche .art b { font-size: 11px; }
-.feuille .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.feuille .actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.feuille .actions > .btn.discret:first-child { margin-right: auto; }   /* « Fermer » à gauche, les actions à droite */
+.feuille:focus { outline: none; }
 @media (min-width: 700px) { .voile { align-items: center; } .feuille { border-radius: 22px; } }
 @keyframes apparait { from { opacity: 0; } }
 @keyframes monte { from { transform: translateY(24px); opacity: .4; } }
@@ -381,8 +384,8 @@ body.en-lecture { overflow: hidden; }
 .lecteur .rond { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255,255,255,.2); border-top-color: #fff; animation: tourne 0.9s linear infinite; }
 @keyframes tourne { to { transform: rotate(360deg); } }
 .feuille p.resume { color: var(--encre-2); margin: 14px 0 0; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-.feuille .actions.fiche { margin-top: 20px; }
-.feuille .actions.fiche .btn.verre { color: var(--encre); background: rgba(127,127,127,.18); }
+.feuille .actions.lecture { margin-top: 20px; }
+.feuille .actions.lecture .btn.verre { color: var(--encre); background: rgba(127,127,127,.18); }
 .feuille .tete { grid-template-columns: 96px 1fr; }
 /* artistes : portraits ronds ; un artiste ouvert : lien de retour */
 .grille.ronds .affiche { border-radius: 50%; }

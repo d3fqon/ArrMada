@@ -26,7 +26,7 @@ fr: {
   attente: "En attente d'accord", acceptee: "Acceptée", encours: "En route", refusee: "Refusée",
   reception: "Réception", envoi: "Envoi", client: "Client", filtre_cours: "En cours", filtre_finis: "Terminés", filtre_tous: "Tous",
   rien_telecharge: "Rien ne se télécharge pour l'instant.", rien_telecharge_d: "Dès qu'un film, une série ou un album est demandé, il apparaît ici.",
-  e_telechargement: "En route", e_bloque: "Bloqué", e_partage: "Partage", e_pause: "En pause", e_attente: "En file", e_verif: "Vérification", e_erreur: "Erreur", e_fini: "Terminé",
+  e_telechargement: "En route", e_bloque: "Bloqué", e_bloque_d: "Personne ne l'envoie en ce moment : il reprendra tout seul dès qu'une source revient.", e_partage: "Partage", e_pause: "En pause", e_attente: "En file", e_verif: "Vérification", e_erreur: "Erreur", e_fini: "Terminé",
   reste: m => `reste ${m}`, pause: "Mettre en pause", reprise: "Reprendre", supprimer: "Supprimer", supprimer_t: n => `Supprimer « ${n} » ?`,
   supprimer_d: "Le torrent est retiré du client. Radarr, Sonarr ou Lidarr le téléchargeront peut-être à nouveau.", avec_fichiers: "Supprimer aussi les fichiers", fait: "C'est fait",
   agenda_sous: "Les sorties attendues dans les deux semaines à venir", aujourdhui: "Aujourd'hui", demain: "Demain", recu: "Déjà reçu",
@@ -34,7 +34,7 @@ fr: {
   etat_sous: "Chaque application, en direct", ouvrir_origine: "Ouvrir l'interface d'origine", repond: ms => `répond en ${ms} ms`, ne_repond_pas: "ne répond pas", non_sondee: "non surveillée ici",
   r_video: "Films et séries", r_demandes: "Demandes", r_films: "Films", r_series: "Séries", "r_musique-auto": "Musique (suivi des artistes)", r_musique: "Musique",
   r_sites: "Sites de recherche", r_telechargement: "Téléchargement", r_livres: "Livres", r_metube: "Vidéos YouTube à garder", r_youtube: "YouTube sans pub", "r_livres-auto": "Livres (suivi des auteurs)", tourne: "tourne", demarre: "démarre…", etat_coulisses: "Coulisses (administrateur)",
-  reglages_sous: "Comment le Pont s'affiche sur cet appareil, et ce qu'il relie.", affichage: "Affichage",
+  reglages_sous: "Comment le Pont s'affiche sur cet appareil, et ce qu'il relie.", reglages_sous_m: "Comment le Pont s'affiche sur cet appareil.", affichage: "Affichage",
   affichage_d: "L'interface unifiée réunit tout au même endroit. La classique ouvre l'accueil habituel, avec une carte par application. Ce choix ne concerne que cet appareil.",
   interface: "Interface", unifiee: "Unifiée", classique: "Classique", langue: "Langue", theme: "Thème", auto: "Auto", clair: "Clair", sombre: "Sombre",
   defaut_serveur: "Choix par défaut du serveur", defaut_serveur_d: "Appliqué aux appareils qui n'ont pas fait leur propre choix. Il se change dans les réglages du serveur.",
@@ -64,7 +64,7 @@ en: {
   attente: "Awaiting approval", acceptee: "Approved", encours: "On its way", refusee: "Declined",
   reception: "Download", envoi: "Upload", client: "Client", filtre_cours: "Active", filtre_finis: "Finished", filtre_tous: "All",
   rien_telecharge: "Nothing is downloading right now.", rien_telecharge_d: "As soon as a movie, show or album is requested, it appears here.",
-  e_telechargement: "On its way", e_bloque: "Stalled", e_partage: "Sharing", e_pause: "Paused", e_attente: "Queued", e_verif: "Checking", e_erreur: "Error", e_fini: "Finished",
+  e_telechargement: "On its way", e_bloque: "Stalled", e_bloque_d: "Nobody is sending it right now: it resumes on its own as soon as a source comes back.", e_partage: "Sharing", e_pause: "Paused", e_attente: "Queued", e_verif: "Checking", e_erreur: "Error", e_fini: "Finished",
   reste: m => `${m} left`, pause: "Pause", reprise: "Resume", supprimer: "Remove", supprimer_t: n => `Remove “${n}”?`,
   supprimer_d: "The torrent is removed from the client. Radarr, Sonarr or Lidarr may download it again.", avec_fichiers: "Also delete the files", fait: "Done",
   agenda_sous: "Releases expected over the next two weeks", aujourdhui: "Today", demain: "Tomorrow", recu: "Already received",
@@ -72,7 +72,7 @@ en: {
   etat_sous: "Every app, live", ouvrir_origine: "Open the original interface", repond: ms => `responds in ${ms} ms`, ne_repond_pas: "not responding", non_sondee: "not monitored here",
   r_video: "Movies and shows", r_demandes: "Requests", r_films: "Movies", r_series: "Shows", "r_musique-auto": "Music (artist tracking)", r_musique: "Music",
   r_sites: "Indexers", r_telechargement: "Downloads", r_livres: "Books", r_metube: "YouTube videos to keep", r_youtube: "Ad-free YouTube", "r_livres-auto": "Books (author tracking)", tourne: "running", demarre: "starting…", etat_coulisses: "Behind the scenes (administrator)",
-  reglages_sous: "How the Deck looks on this device, and what it connects to.", affichage: "Display",
+  reglages_sous: "How the Deck looks on this device, and what it connects to.", reglages_sous_m: "How the Deck looks on this device.", affichage: "Display",
   affichage_d: "The unified interface brings everything together. The classic one opens the usual home page, with one card per app. This choice only applies to this device.",
   interface: "Interface", unifiee: "Unified", classique: "Classic", langue: "Language", theme: "Theme", auto: "Auto", clair: "Light", sombre: "Dark",
   defaut_serveur: "Server default", defaut_serveur_d: "Used by devices that have not made their own choice. Change it in the server settings.",
@@ -102,7 +102,7 @@ de: {
   attente: "Wartet auf Freigabe", acceptee: "Freigegeben", encours: "Unterwegs", refusee: "Abgelehnt",
   reception: "Empfang", envoi: "Senden", client: "Client", filtre_cours: "Aktiv", filtre_finis: "Fertig", filtre_tous: "Alle",
   rien_telecharge: "Gerade wird nichts heruntergeladen.", rien_telecharge_d: "Sobald ein Film, eine Serie oder ein Album angefragt wird, erscheint es hier.",
-  e_telechargement: "Unterwegs", e_bloque: "Hängt", e_partage: "Teilen", e_pause: "Pausiert", e_attente: "In der Warteschlange", e_verif: "Prüfung", e_erreur: "Fehler", e_fini: "Fertig",
+  e_telechargement: "Unterwegs", e_bloque: "Hängt", e_bloque_d: "Gerade sendet es niemand: es geht von selbst weiter, sobald eine Quelle zurück ist.", e_partage: "Teilen", e_pause: "Pausiert", e_attente: "In der Warteschlange", e_verif: "Prüfung", e_erreur: "Fehler", e_fini: "Fertig",
   reste: m => `noch ${m}`, pause: "Pausieren", reprise: "Fortsetzen", supprimer: "Entfernen", supprimer_t: n => `„${n}“ entfernen?`,
   supprimer_d: "Der Torrent wird aus dem Client entfernt. Radarr, Sonarr oder Lidarr laden ihn vielleicht erneut herunter.", avec_fichiers: "Auch die Dateien löschen", fait: "Erledigt",
   agenda_sous: "Erwartete Veröffentlichungen der nächsten zwei Wochen", aujourdhui: "Heute", demain: "Morgen", recu: "Schon da",
@@ -110,7 +110,7 @@ de: {
   etat_sous: "Jede App, live", ouvrir_origine: "Originaloberfläche öffnen", repond: ms => `antwortet in ${ms} ms`, ne_repond_pas: "antwortet nicht", non_sondee: "hier nicht überwacht",
   r_video: "Filme und Serien", r_demandes: "Wünsche", r_films: "Filme", r_series: "Serien", "r_musique-auto": "Musik (Künstler verfolgen)", r_musique: "Musik",
   r_sites: "Suchseiten", r_telechargement: "Download", r_livres: "Bücher", r_metube: "YouTube-Videos speichern", r_youtube: "YouTube ohne Werbung", "r_livres-auto": "Bücher (Autoren verfolgen)", tourne: "läuft", demarre: "startet…", etat_coulisses: "Hinter den Kulissen (Administrator)",
-  reglages_sous: "Wie das Deck auf diesem Gerät aussieht und womit es verbunden ist.", affichage: "Anzeige",
+  reglages_sous: "Wie das Deck auf diesem Gerät aussieht und womit es verbunden ist.", reglages_sous_m: "Wie das Deck auf diesem Gerät aussieht.", affichage: "Anzeige",
   affichage_d: "Die vereinte Oberfläche bringt alles an einen Ort. Die klassische öffnet die gewohnte Startseite mit einer Karte pro App. Diese Wahl gilt nur für dieses Gerät.",
   interface: "Oberfläche", unifiee: "Vereint", classique: "Klassisch", langue: "Sprache", theme: "Design", auto: "Auto", clair: "Hell", sombre: "Dunkel",
   defaut_serveur: "Standard des Servers", defaut_serveur_d: "Gilt für Geräte, die nichts eigenes gewählt haben. Zu ändern in den Servereinstellungen.",
@@ -140,7 +140,7 @@ es: {
   attente: "Esperando aprobación", acceptee: "Aprobada", encours: "En camino", refusee: "Rechazada",
   reception: "Bajada", envoi: "Subida", client: "Cliente", filtre_cours: "Activas", filtre_finis: "Terminadas", filtre_tous: "Todas",
   rien_telecharge: "No se está descargando nada ahora mismo.", rien_telecharge_d: "En cuanto se pide una película, una serie o un álbum, aparece aquí.",
-  e_telechargement: "En camino", e_bloque: "Atascado", e_partage: "Compartiendo", e_pause: "En pausa", e_attente: "En cola", e_verif: "Comprobando", e_erreur: "Error", e_fini: "Terminado",
+  e_telechargement: "En camino", e_bloque: "Atascado", e_bloque_d: "Nadie lo envía ahora mismo: se reanuda solo en cuanto vuelva una fuente.", e_partage: "Compartiendo", e_pause: "En pausa", e_attente: "En cola", e_verif: "Comprobando", e_erreur: "Error", e_fini: "Terminado",
   reste: m => `faltan ${m}`, pause: "Pausar", reprise: "Reanudar", supprimer: "Quitar", supprimer_t: n => `¿Quitar «${n}»?`,
   supprimer_d: "El torrent se quita del cliente. Radarr, Sonarr o Lidarr quizá lo vuelvan a descargar.", avec_fichiers: "Borrar también los archivos", fait: "Hecho",
   agenda_sous: "Estrenos previstos en las próximas dos semanas", aujourdhui: "Hoy", demain: "Mañana", recu: "Ya recibido",
@@ -148,7 +148,7 @@ es: {
   etat_sous: "Cada aplicación, en directo", ouvrir_origine: "Abrir la interfaz original", repond: ms => `responde en ${ms} ms`, ne_repond_pas: "no responde", non_sondee: "no vigilada aquí",
   r_video: "Películas y series", r_demandes: "Peticiones", r_films: "Películas", r_series: "Series", "r_musique-auto": "Música (seguimiento de artistas)", r_musique: "Música",
   r_sites: "Sitios de búsqueda", r_telechargement: "Descargas", r_livres: "Libros", r_metube: "Vídeos de YouTube para guardar", r_youtube: "YouTube sin anuncios", "r_livres-auto": "Libros (seguimiento de autores)", tourne: "en marcha", demarre: "arrancando…", etat_coulisses: "Entre bastidores (administrador)",
-  reglages_sous: "Cómo se ve la Cubierta en este dispositivo y con qué se conecta.", affichage: "Visualización",
+  reglages_sous: "Cómo se ve la Cubierta en este dispositivo y con qué se conecta.", reglages_sous_m: "Cómo se ve la Cubierta en este dispositivo.", affichage: "Visualización",
   affichage_d: "La interfaz unificada lo reúne todo en un solo lugar. La clásica abre el inicio de siempre, con una tarjeta por aplicación. Esta elección solo vale para este dispositivo.",
   interface: "Interfaz", unifiee: "Unificada", classique: "Clásica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Oscuro",
   defaut_serveur: "Opción por defecto del servidor", defaut_serveur_d: "Se aplica a los dispositivos que no han elegido. Se cambia en los ajustes del servidor.",
@@ -178,7 +178,7 @@ it: {
   attente: "In attesa di approvazione", acceptee: "Approvata", encours: "In arrivo", refusee: "Rifiutata",
   reception: "Download", envoi: "Upload", client: "Client", filtre_cours: "Attivi", filtre_finis: "Terminati", filtre_tous: "Tutti",
   rien_telecharge: "Al momento non si sta scaricando niente.", rien_telecharge_d: "Appena si richiede un film, una serie o un album, compare qui.",
-  e_telechargement: "In arrivo", e_bloque: "Bloccato", e_partage: "Condivisione", e_pause: "In pausa", e_attente: "In coda", e_verif: "Verifica", e_erreur: "Errore", e_fini: "Terminato",
+  e_telechargement: "In arrivo", e_bloque: "Bloccato", e_bloque_d: "Nessuno lo invia in questo momento: riprende da solo appena torna una fonte.", e_partage: "Condivisione", e_pause: "In pausa", e_attente: "In coda", e_verif: "Verifica", e_erreur: "Errore", e_fini: "Terminato",
   reste: m => `mancano ${m}`, pause: "Metti in pausa", reprise: "Riprendi", supprimer: "Rimuovi", supprimer_t: n => `Rimuovere «${n}»?`,
   supprimer_d: "Il torrent viene rimosso dal client. Radarr, Sonarr o Lidarr potrebbero scaricarlo di nuovo.", avec_fichiers: "Elimina anche i file", fait: "Fatto",
   agenda_sous: "Le uscite attese nelle prossime due settimane", aujourdhui: "Oggi", demain: "Domani", recu: "Già arrivato",
@@ -186,7 +186,7 @@ it: {
   etat_sous: "Ogni app, in diretta", ouvrir_origine: "Apri l'interfaccia originale", repond: ms => `risponde in ${ms} ms`, ne_repond_pas: "non risponde", non_sondee: "non monitorata qui",
   r_video: "Film e serie", r_demandes: "Richieste", r_films: "Film", r_series: "Serie", "r_musique-auto": "Musica (artisti seguiti)", r_musique: "Musica",
   r_sites: "Siti di ricerca", r_telechargement: "Download", r_livres: "Libri", r_metube: "Video di YouTube da conservare", r_youtube: "YouTube senza pubblicità", "r_livres-auto": "Libri (autori seguiti)", tourne: "attivo", demarre: "in avvio…", etat_coulisses: "Dietro le quinte (amministratore)",
-  reglages_sous: "Come appare il Ponte su questo dispositivo, e a cosa è collegato.", affichage: "Aspetto",
+  reglages_sous: "Come appare il Ponte su questo dispositivo, e a cosa è collegato.", reglages_sous_m: "Come appare il Ponte su questo dispositivo.", affichage: "Aspetto",
   affichage_d: "L'interfaccia unificata riunisce tutto in un solo posto. Quella classica apre la home di sempre, con una scheda per app. La scelta vale solo per questo dispositivo.",
   interface: "Interfaccia", unifiee: "Unificata", classique: "Classica", langue: "Lingua", theme: "Tema", auto: "Auto", clair: "Chiaro", sombre: "Scuro",
   defaut_serveur: "Scelta predefinita del server", defaut_serveur_d: "Vale per i dispositivi che non hanno fatto una scelta propria. Si cambia nelle impostazioni del server.",
@@ -216,7 +216,7 @@ it: {
   attente: "Aguardando aprovação", acceptee: "Aprovado", encours: "A caminho", refusee: "Recusado",
   reception: "Download", envoi: "Upload", client: "Cliente", filtre_cours: "Ativos", filtre_finis: "Concluídos", filtre_tous: "Todos",
   rien_telecharge: "Nada está sendo baixado agora.", rien_telecharge_d: "Assim que um filme, uma série ou um álbum é pedido, ele aparece aqui.",
-  e_telechargement: "A caminho", e_bloque: "Travado", e_partage: "Compartilhando", e_pause: "Pausado", e_attente: "Na fila", e_verif: "Verificando", e_erreur: "Erro", e_fini: "Concluído",
+  e_telechargement: "A caminho", e_bloque: "Travado", e_bloque_d: "Ninguém está enviando agora: ele recomeça sozinho assim que uma fonte voltar.", e_partage: "Compartilhando", e_pause: "Pausado", e_attente: "Na fila", e_verif: "Verificando", e_erreur: "Erro", e_fini: "Concluído",
   reste: m => `faltam ${m}`, pause: "Pausar", reprise: "Retomar", supprimer: "Remover", supprimer_t: n => `Remover “${n}”?`,
   supprimer_d: "O torrent é removido do cliente. Radarr, Sonarr ou Lidarr podem baixá-lo de novo.", avec_fichiers: "Apagar também os arquivos", fait: "Feito",
   agenda_sous: "Lançamentos previstos nas próximas duas semanas", aujourdhui: "Hoje", demain: "Amanhã", recu: "Já recebido",
@@ -224,7 +224,7 @@ it: {
   etat_sous: "Cada aplicativo, ao vivo", ouvrir_origine: "Abrir a interface original", repond: ms => `responde em ${ms} ms`, ne_repond_pas: "não responde", non_sondee: "não monitorado aqui",
   r_video: "Filmes e séries", r_demandes: "Pedidos", r_films: "Filmes", r_series: "Séries", "r_musique-auto": "Música (artistas seguidos)", r_musique: "Música",
   r_sites: "Sites de busca", r_telechargement: "Downloads", r_livres: "Livros", r_metube: "Vídeos do YouTube para guardar", r_youtube: "YouTube sem anúncios", "r_livres-auto": "Livros (autores seguidos)", tourne: "rodando", demarre: "iniciando…", etat_coulisses: "Bastidores (administrador)",
-  reglages_sous: "Como o Convés aparece neste aparelho, e ao que ele se conecta.", affichage: "Exibição",
+  reglages_sous: "Como o Convés aparece neste aparelho, e ao que ele se conecta.", reglages_sous_m: "Como o Convés aparece neste aparelho.", affichage: "Exibição",
   affichage_d: "A interface unificada reúne tudo num só lugar. A clássica abre o início de sempre, com um cartão por aplicativo. Essa escolha vale só para este aparelho.",
   interface: "Interface", unifiee: "Unificada", classique: "Clássica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Escuro",
   defaut_serveur: "Padrão do servidor", defaut_serveur_d: "Vale para os aparelhos que não fizeram a própria escolha. Muda-se nos ajustes do servidor.",
@@ -323,10 +323,10 @@ fr: { nav_aide: "Aide", nav_admin: "Administration", chercher_court: "Chercher",
   p_youtube: "Garder une vidéo YouTube", p_youtube_d: "Dans MeTube : collez le lien, choisissez « Video » (ou « Audio » pour la musique seule), puis « Download ».",
   p_suivi: "Suivre ce qui arrive", p_suivi_d: n => `Menu « Plus », puis « ${n} » : les téléchargements en route et le temps qu'il leur reste.`,
   m_jellyfin: "Films et séries : Jellyfin", m_jellyfin_d: "Appli « Jellyfin » (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) ou Swiftfin (Apple TV). Adresse du serveur :",
-  m_musique: "Musique : une appli Subsonic", m_musique_d: "Symfonium (Android), Amperfy (iPhone) ou Substreamer (Android, iPhone), avec votre compte Navidrome. Serveur :",
+  m_musique: "Musique sur le téléphone", m_musique_d: "Symfonium (Android), Amperfy (iPhone) ou Substreamer (Android, iPhone), avec votre compte Navidrome. Serveur :",
   m_youtube: "YouTube sans pub : Invidious", m_youtube_d: "Dans un lien YouTube, remplacez www.youtube.com par l'adresse d'Invidious. Applis : Clipious (Android), Yattee (iPhone). Adresse :",
-  m_opds: "Livres : liseuse OPDS", m_opds_d: "KOReader, Moon+ Reader… ajoutez ce catalogue, avec votre compte Calibre-Web :",
-  m_kobo: "Livres : Kobo", m_kobo_d: "Dans Calibre-Web : Admin › Configuration › activer la synchro Kobo, puis copier l'adresse du profil dans Kobo eReader.conf.",
+  m_opds: "Livres dans une appli de lecture", m_opds_d: "KOReader, Moon+ Reader… ajoutez ce catalogue, avec votre compte Calibre-Web :",
+  m_kobo: "Livres : Kobo", m_kobo_d: "Le capitaine active la synchro Kobo dans Calibre-Web (Admin › Configuration), puis chacun copie l'adresse de son profil dans le fichier Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "Dans « Livres », ouvrir un livre puis « Envoyer à ma liseuse » : il arrive tout seul sur la liseuse.",
   b_ecran: "Le Pont comme une appli", b_ecran_d: "Sur téléphone, menu du navigateur › « Ajouter à l'écran d'accueil » : le Pont s'ouvre en plein écran.",
   b_etat: "Une appli ne répond pas ?", b_etat_d: n => `Menu « Plus », puis « ${n} » : vert, elle répond ; rouge, elle est en panne. Souvent, une minute de patience suffit.`,
   b_vpn: "VPN", b_vpn_d: "Les téléchargements passent par le VPN, qui cache l'adresse de la maison. S'il est coupé, ils se mettent en pause tout seuls.",
@@ -354,10 +354,10 @@ en: { nav_aide: "Help", nav_admin: "Administration", chercher_court: "Search",
   p_youtube: "Keep a YouTube video", p_youtube_d: "In MeTube: paste the link, pick “Video” (or “Audio” for the music only), then “Download”.",
   p_suivi: "Follow what's coming", p_suivi_d: n => `“More” menu, then “${n}”: downloads on their way and the time they have left.`,
   m_jellyfin: "Movies and shows: Jellyfin", m_jellyfin_d: "“Jellyfin” app (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) or Swiftfin (Apple TV). Server address:",
-  m_musique: "Music: a Subsonic app", m_musique_d: "Symfonium (Android), Amperfy (iPhone) or Substreamer (Android, iPhone), with your Navidrome account. Server:",
+  m_musique: "Music on your phone", m_musique_d: "Symfonium (Android), Amperfy (iPhone) or Substreamer (Android, iPhone), with your Navidrome account. Server:",
   m_youtube: "Ad-free YouTube: Invidious", m_youtube_d: "In a YouTube link, replace www.youtube.com with the Invidious address. Apps: Clipious (Android), Yattee (iPhone). Address:",
-  m_opds: "Books: OPDS e-reader", m_opds_d: "KOReader, Moon+ Reader… add this catalogue, with your Calibre-Web account:",
-  m_kobo: "Books: Kobo", m_kobo_d: "In Calibre-Web: Admin › Configuration › enable Kobo sync, then copy the profile address into Kobo eReader.conf.",
+  m_opds: "Books in a reading app", m_opds_d: "KOReader, Moon+ Reader… add this catalogue, with your Calibre-Web account:",
+  m_kobo: "Books: Kobo", m_kobo_d: "The captain turns on Kobo sync in Calibre-Web (Admin › Configuration), then everyone copies their profile address into the Kobo eReader.conf file.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "In « Books », open a book then « Send to my e-reader »: it arrives on the e-reader on its own.",
   b_ecran: "The Deck as an app", b_ecran_d: "On a phone, browser menu › “Add to Home screen”: The Deck opens full screen.",
   b_etat: "An app isn't responding?", b_etat_d: n => `“More” menu, then “${n}”: green, it responds; red, it is down. Often, a minute of patience is enough.`,
   b_vpn: "VPN", b_vpn_d: "Downloads go through the VPN, which hides the home address. If it drops, they pause on their own.",
@@ -385,10 +385,10 @@ de: { nav_aide: "Hilfe", nav_admin: "Verwaltung", chercher_court: "Suchen",
   p_youtube: "Ein YouTube-Video behalten", p_youtube_d: "In MeTube: Link einfügen, „Video“ wählen (oder „Audio“ nur für die Musik), dann „Download“.",
   p_suivi: "Verfolgen, was kommt", p_suivi_d: n => `Menü „Mehr“, dann „${n}“: laufende Downloads und ihre Restzeit.`,
   m_jellyfin: "Filme und Serien: Jellyfin", m_jellyfin_d: "App „Jellyfin“ (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) oder Swiftfin (Apple TV). Serveradresse:",
-  m_musique: "Musik: eine Subsonic-App", m_musique_d: "Symfonium (Android), Amperfy (iPhone) oder Substreamer (Android, iPhone), mit Ihrem Navidrome-Konto. Server:",
+  m_musique: "Musik auf dem Handy", m_musique_d: "Symfonium (Android), Amperfy (iPhone) oder Substreamer (Android, iPhone), mit Ihrem Navidrome-Konto. Server:",
   m_youtube: "YouTube ohne Werbung: Invidious", m_youtube_d: "In einem YouTube-Link www.youtube.com durch die Invidious-Adresse ersetzen. Apps: Clipious (Android), Yattee (iPhone). Adresse:",
-  m_opds: "Bücher: OPDS-Reader", m_opds_d: "KOReader, Moon+ Reader… diesen Katalog mit Ihrem Calibre-Web-Konto hinzufügen:",
-  m_kobo: "Bücher: Kobo", m_kobo_d: "In Calibre-Web: Admin › Konfiguration › Kobo-Sync aktivieren, dann die Profiladresse in Kobo eReader.conf kopieren.",
+  m_opds: "Bücher in einer Lese-App", m_opds_d: "KOReader, Moon+ Reader… diesen Katalog mit Ihrem Calibre-Web-Konto hinzufügen:",
+  m_kobo: "Bücher: Kobo", m_kobo_d: "Der Kapitän aktiviert die Kobo-Synchronisation in Calibre-Web (Admin › Konfiguration), dann kopiert jeder seine Profiladresse in die Datei Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "Unter « Bücher » ein Buch öffnen, dann « An meinen E-Reader senden »: es kommt von selbst auf dem E-Reader an.",
   b_ecran: "Das Deck als App", b_ecran_d: "Am Telefon, Browsermenü › „Zum Startbildschirm hinzufügen“: Das Deck öffnet sich im Vollbild.",
   b_etat: "Eine App antwortet nicht?", b_etat_d: n => `Menü „Mehr“, dann „${n}“: grün, sie antwortet; rot, sie ist ausgefallen. Oft genügt eine Minute Geduld.`,
   b_vpn: "VPN", b_vpn_d: "Downloads laufen über das VPN, das die Adresse des Hauses verbirgt. Fällt es aus, pausieren sie von selbst.",
@@ -416,10 +416,10 @@ es: { nav_aide: "Ayuda", nav_admin: "Administración", chercher_court: "Buscar",
   p_youtube: "Guardar un vídeo de YouTube", p_youtube_d: "En MeTube: pegue el enlace, elija «Video» (o «Audio» solo para la música) y luego «Download».",
   p_suivi: "Seguir lo que llega", p_suivi_d: n => `Menú «Más» y luego «${n}»: las descargas en camino y el tiempo que les queda.`,
   m_jellyfin: "Películas y series: Jellyfin", m_jellyfin_d: "App «Jellyfin» (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) o Swiftfin (Apple TV). Dirección del servidor:",
-  m_musique: "Música: una app Subsonic", m_musique_d: "Symfonium (Android), Amperfy (iPhone) o Substreamer (Android, iPhone), con su cuenta de Navidrome. Servidor:",
+  m_musique: "Música en el móvil", m_musique_d: "Symfonium (Android), Amperfy (iPhone) o Substreamer (Android, iPhone), con su cuenta de Navidrome. Servidor:",
   m_youtube: "YouTube sin anuncios: Invidious", m_youtube_d: "En un enlace de YouTube, cambie www.youtube.com por la dirección de Invidious. Apps: Clipious (Android), Yattee (iPhone). Dirección:",
-  m_opds: "Libros: lector OPDS", m_opds_d: "KOReader, Moon+ Reader… añada este catálogo con su cuenta de Calibre-Web:",
-  m_kobo: "Libros: Kobo", m_kobo_d: "En Calibre-Web: Admin › Configuración › activar la sincronización Kobo y copiar la dirección del perfil en Kobo eReader.conf.",
+  m_opds: "Libros en una app de lectura", m_opds_d: "KOReader, Moon+ Reader… añada este catálogo con su cuenta de Calibre-Web:",
+  m_kobo: "Libros: Kobo", m_kobo_d: "El capitán activa la sincronización Kobo en Calibre-Web (Admin › Configuración) y luego cada uno copia la dirección de su perfil en el archivo Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "En « Libros », abra un libro y luego « Enviar a mi lector »: llega solo al lector.",
   b_ecran: "La Cubierta como una app", b_ecran_d: "En el teléfono, menú del navegador › «Añadir a pantalla de inicio»: La Cubierta se abre a pantalla completa.",
   b_etat: "¿Una app no responde?", b_etat_d: n => `Menú «Más» y luego «${n}»: verde, responde; rojo, está caída. A menudo basta con esperar un minuto.`,
   b_vpn: "VPN", b_vpn_d: "Las descargas pasan por la VPN, que oculta la dirección de la casa. Si se corta, se pausan solas.",
@@ -447,10 +447,10 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
   p_youtube: "Tenere un video di YouTube", p_youtube_d: "In MeTube: incollate il link, scegliete «Video» (o «Audio» per la sola musica), poi «Download».",
   p_suivi: "Seguire ciò che arriva", p_suivi_d: n => `Menu «Altro», poi «${n}»: i download in corso e il tempo che manca.`,
   m_jellyfin: "Film e serie: Jellyfin", m_jellyfin_d: "App «Jellyfin» (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) o Swiftfin (Apple TV). Indirizzo del server:",
-  m_musique: "Musica: un'app Subsonic", m_musique_d: "Symfonium (Android), Amperfy (iPhone) o Substreamer (Android, iPhone), con il vostro account Navidrome. Server:",
+  m_musique: "Musica sul telefono", m_musique_d: "Symfonium (Android), Amperfy (iPhone) o Substreamer (Android, iPhone), con il vostro account Navidrome. Server:",
   m_youtube: "YouTube senza pubblicità: Invidious", m_youtube_d: "In un link di YouTube, sostituite www.youtube.com con l'indirizzo di Invidious. App: Clipious (Android), Yattee (iPhone). Indirizzo:",
-  m_opds: "Libri: lettore OPDS", m_opds_d: "KOReader, Moon+ Reader… aggiungete questo catalogo con il vostro account Calibre-Web:",
-  m_kobo: "Libri: Kobo", m_kobo_d: "In Calibre-Web: Admin › Configurazione › attivare la sincronizzazione Kobo, poi copiare l'indirizzo del profilo in Kobo eReader.conf.",
+  m_opds: "Libri in un'app di lettura", m_opds_d: "KOReader, Moon+ Reader… aggiungete questo catalogo con il vostro account Calibre-Web:",
+  m_kobo: "Libri: Kobo", m_kobo_d: "Il capitano attiva la sincronizzazione Kobo in Calibre-Web (Admin › Configurazione), poi ognuno copia l'indirizzo del proprio profilo nel file Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "In « Libri », aprite un libro e poi « Invia al mio e-reader »: arriva da solo sull'e-reader.",
   b_ecran: "Il Ponte come un'app", b_ecran_d: "Sul telefono, menu del browser › «Aggiungi a schermata Home»: il Ponte si apre a schermo intero.",
   b_etat: "Un'app non risponde?", b_etat_d: n => `Menu «Altro», poi «${n}»: verde, risponde; rosso, è guasta. Spesso basta un minuto di pazienza.`,
   b_vpn: "VPN", b_vpn_d: "I download passano dalla VPN, che nasconde l'indirizzo di casa. Se cade, si mettono in pausa da soli.",
@@ -478,10 +478,10 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
   p_youtube: "Guardar um vídeo do YouTube", p_youtube_d: "No MeTube: cole o link, escolha “Video” (ou “Audio” só para a música) e depois “Download”.",
   p_suivi: "Acompanhar o que está chegando", p_suivi_d: n => `Menu “Mais” e depois “${n}”: os downloads a caminho e o tempo que falta.`,
   m_jellyfin: "Filmes e séries: Jellyfin", m_jellyfin_d: "App “Jellyfin” (Android, Android TV, Fire TV), Streamyfin (iPhone, iPad) ou Swiftfin (Apple TV). Endereço do servidor:",
-  m_musique: "Música: um app Subsonic", m_musique_d: "Symfonium (Android), Amperfy (iPhone) ou Substreamer (Android, iPhone), com sua conta do Navidrome. Servidor:",
+  m_musique: "Música no celular", m_musique_d: "Symfonium (Android), Amperfy (iPhone) ou Substreamer (Android, iPhone), com sua conta do Navidrome. Servidor:",
   m_youtube: "YouTube sem anúncios: Invidious", m_youtube_d: "Num link do YouTube, troque www.youtube.com pelo endereço do Invidious. Apps: Clipious (Android), Yattee (iPhone). Endereço:",
-  m_opds: "Livros: leitor OPDS", m_opds_d: "KOReader, Moon+ Reader… adicione este catálogo com sua conta do Calibre-Web:",
-  m_kobo: "Livros: Kobo", m_kobo_d: "No Calibre-Web: Admin › Configuração › ativar a sincronização Kobo e copiar o endereço do perfil em Kobo eReader.conf.",
+  m_opds: "Livros em um app de leitura", m_opds_d: "KOReader, Moon+ Reader… adicione este catálogo com sua conta do Calibre-Web:",
+  m_kobo: "Livros: Kobo", m_kobo_d: "O capitão ativa a sincronização Kobo no Calibre-Web (Admin › Configuração), depois cada um copia o endereço do seu perfil no arquivo Kobo eReader.conf.", m_liseuse: "Kindle, PocketBook", m_liseuse_d: "Em « Livros », abra um livro e depois « Enviar para meu leitor »: ele chega sozinho no leitor.",
   b_ecran: "O Convés como um app", b_ecran_d: "No celular, menu do navegador › “Adicionar à tela inicial”: o Convés abre em tela cheia.",
   b_etat: "Um app não responde?", b_etat_d: n => `Menu “Mais” e depois “${n}”: verde, responde; vermelho, está fora do ar. Muitas vezes, basta esperar um minuto.`,
   b_vpn: "VPN", b_vpn_d: "Os downloads passam pela VPN, que esconde o endereço da casa. Se ela cair, eles pausam sozinhos.",
@@ -792,9 +792,10 @@ const panne = (nom, s) => h("div", { class: "alerte" }, t("ne_repond", nom, s.er
 function feuille(contenu, onFermer) {
   const fermer = () => { v.remove(); document.removeEventListener("keydown", cle); if (onFermer) onFermer(); };
   const cle = e => { if (e.key === "Escape") fermer(); };
-  const v = h("div", { class: "voile", onclick: e => { if (e.target === v) fermer(); } }, h("div", { class: "feuille", role: "dialog", "aria-modal": "true" }, contenu(fermer)));
+  const v = h("div", { class: "voile", onclick: e => { if (e.target === v) fermer(); } }, h("div", { class: "feuille", role: "dialog", "aria-modal": "true", tabindex: "-1" }, contenu(fermer)));
   document.addEventListener("keydown", cle); document.body.append(v);
-  const premier = v.querySelector("button, input, a"); if (premier) premier.focus();
+  // Le focus va à la fenêtre elle-même (pas d'anneau trompeur sur « Fermer ») ; un champ à remplir le prend directement
+  const champ = v.querySelector("input:not([type=hidden]), textarea"); (champ || v.querySelector(".feuille")).focus({ preventScroll: true });
   return fermer;
 }
 
@@ -832,7 +833,7 @@ function ouvrirFiche(it) {
   feuille(fermer => [
     h("div", { class: "tete" }, affiche(it), h("div", {}, h("h2", {}, it.titre), h("div", { class: "meta" }, it.sous || it.annee || ""))),
     it.resume ? h("p", { class: "resume" }, it.resume) : null,
-    h("div", { class: "actions fiche" }, h("button", { type: "button", class: "btn discret", onclick: fermer }, t("fermer")),
+    h("div", { class: "actions lecture" }, h("button", { type: "button", class: "btn discret", onclick: fermer }, t("fermer")),
       boutonsLecture(it, p).map(b => { if (b && b.tagName === "BUTTON") b.addEventListener("click", fermer); return b; }))]);
 }
 let hlsPret = null;
@@ -1102,9 +1103,10 @@ function bandeauInfos(sante, sys) {
 }
 /* Applications : d'abord celles de tous les jours (regarder, écouter, lire), en grand ; puis celles qui servent à demander
    un contenu, plus discrètes (le navire fait le reste tout seul) ; enfin, la carte pour soutenir le projet. */
-const tuile = a => h("a", { class: "appli", href: a.lien },
+// Ce que fait l'appli d'abord (« Musique et radios »), son nom ensuite, en petit : la famille ne connaît pas forcément « Navidrome »
+const tuile = a => h("a", { class: "appli", href: a.lien, title: a.nom },
   a.icone ? h("img", { src: a.icone, alt: "" }) : h("span", { class: "sans-icone", "aria-hidden": "true" }, a.nom.slice(0, 1)),
-  h("b", {}, a.nom), h("span", {}, t(a.role)));
+  h("b", {}, t(a.role)), h("span", {}, a.nom));
 function blocApplis() {
   const l = me.applis || [], lire = l.filter(a => a.sorte !== "demander"), dem = l.filter(a => a.sorte === "demander");
   return [lire.length ? bloc(t("vos_applis"), null, h("div", { class: "applis" }, lire.map(tuile))) : null,
@@ -1194,8 +1196,14 @@ function listeDemandes(l) {
   if (!l.length) return h("div", { class: "vide" }, t("rien_demande"));
   return h("ul", { class: "liste" }, l.map(d => h("li", {},
     h("div", { class: "mini" }, h("div", { class: "art", style: `background:linear-gradient(160deg,${palette(d.titre)[0]},${palette(d.titre)[1]})` }, d.titre.slice(0, 18)), d.image ? h("img", { src: d.image, alt: "" }) : null),
-    h("div", {}, h("div", { class: "t" }, d.titre), h("div", { class: "s" }, [d.par && me.admin ? d.par : null, d.date].filter(Boolean).join(", "))),
+    h("div", {}, h("div", { class: "t" }, d.titre), h("div", { class: "s" }, [d.par && me.admin ? d.par : null, dateCourte(d.date)].filter(Boolean).join(", "))),
     h("span", { class: "puce " + ({ dispo: "ok", encours: "lanterne", refusee: "ko" })[d.etat] }, t(d.etat === "dispo" ? "dispo" : d.etat)))));
+}
+// « 2026-12-22 » → « 22 déc. » (l'année seulement si ce n'est pas l'année en cours)
+function dateCourte(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); if (!m) return iso || "";
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", ...(+m[1] !== new Date().getFullYear() ? { year: "numeric" } : {}) }).format(d);
 }
 function jourLibelle(iso) {
   const d = new Date(iso + "T12:00:00"), auj = new Date(); auj.setHours(12, 0, 0, 0);
@@ -1281,7 +1289,7 @@ function ligneRoute(e, admin) {
     mer.setAttribute("aria-label", `${t("progression")} ${Math.round(p * 100)} %`);
     pct.textContent = Math.round(p * 100) + " %";
     const etat = fin ? "e_fini" : ETATS[x.etat] || "e_attente";
-    chip.textContent = t(etat); chip.className = "puce" + (fin ? " ok" : x.etat === "bloque" ? " lanterne" : x.etat === "erreur" ? " ko" : "");
+    chip.textContent = t(etat); chip.title = x.etat === "bloque" && !fin ? t("e_bloque_d") : ""; chip.className = "puce" + (fin ? " ok" : x.etat === "bloque" ? " lanterne" : x.etat === "erreur" ? " ko" : "");
     eta.textContent = !fin && x.eta ? t("reste", duree(x.eta)) : (x.bas > 0 ? debit(x.bas) : "");
     actions.replaceChildren();
     if (adm) {
@@ -1325,7 +1333,7 @@ VUES.encours = async c => {
     if (r.erreur) { compteurs.replaceChildren(); liste.replaceChildren(panne(t("nav_encours"), r)); donnees = null; return; }
     donnees = r;
     compteurs.replaceChildren(h("div", {}, h("div", { class: "g" }, debit(r.bas)), h("small", {}, t("reception"))), h("div", {}, h("div", { class: "g" }, debit(r.haut)), h("small", {}, t("envoi"))));
-    sousTitre.textContent = `${t("en_cours_sous")}, ${t("via")} ${r.client}`;
+    sousTitre.textContent = t("en_cours_sous");  // le nom du logiciel (qBittorrent…) ne dit rien à la famille
     afficher();
   };
   VUES._rafraichir = charger;
@@ -1363,14 +1371,16 @@ VUES.reglages = async c => {
   const segs = (valeurs, actuel, quand) => { const g = h("div", { class: "segments", role: "radiogroup" }, valeurs.map(([k, l]) => h("button", { type: "button", role: "radio", title: (LANGUES.find(x => x[0] === k) || [])[2] || null, "aria-checked": String(k === actuel), onclick: e => { g.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); quand(k); } }, l))); return g; };
   const themeActuel = localStorageGet("pont_theme") === "clair" ? "clair" : "sombre";
   const ligne = (q, d, ctrl) => h("div", { class: "ligne-reglage" }, h("div", { class: "q" }, h("b", {}, q), d ? h("span", {}, d) : null), ctrl);
-  c.append(h("h1", {}, t("nav_reglages")), h("p", { class: "sous-titre" }, t("reglages_sous")),
+  c.append(h("h1", {}, t("nav_reglages")), h("p", { class: "sous-titre" }, me.admin ? t("reglages_sous") : t("reglages_sous_m")),
     h("div", { class: "panneau" }, h("h2", {}, t("affichage")), h("p", {}, t("affichage_d")),
       ligne(t("interface"), null, segs([["unifiee", t("unifiee")], ["classique", t("classique")]], interfaceActuelle, k => { if (k === "classique") allerClassique(); else { setCookie("pont_ui", "unifie"); toast(t("fait")); } })),
       ligne(t("langue"), null, segs(LANGUES.map(([k, court]) => [k, court]), lang, k => { lang = k; localStorageSet("pont_lang", k); document.documentElement.lang = k; coque(); naviguer(); })),
       ligne(t("theme"), null, segs([["sombre", t("sombre")], ["clair", t("clair")]], themeActuel, k => { localStorageSet("pont_theme", k); theme(k); })),
-      me.admin ? ligne(t("defaut_serveur"), t("defaut_serveur_d"), h("div", { style: "display:flex;gap:12px;align-items:center" }, h("span", { class: "puce" }, me.mode === "classique" ? t("classique") : t("unifiee")), me.reglages ? h("a", { class: "btn petit discret", href: me.reglages }, ico("external"), t("modifier_serveur")) : null)) : null),
-    h("div", { class: "panneau", id: "apps" }, h("h2", {}, t("apps")), h("p", {}, t("apps_d")), h("div", { class: "squelette", style: "height:120px" })),
+      me.admin ? ligne(t("defaut_serveur"), t("defaut_serveur_d"), h("div", { style: "display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap" }, h("span", { class: "puce" }, me.mode === "classique" ? t("classique") : t("unifiee")), me.reglages ? h("a", { class: "btn petit discret", href: me.reglages }, ico("external"), t("modifier_serveur")) : null)) : null),
+    // Le catalogue des applis (Plex, Emby, Gonic…) n'intéresse que le capitaine : la famille a déjà ses tuiles à l'accueil
+    ...(me.admin ? [h("div", { class: "panneau", id: "apps" }, h("h2", {}, t("apps")), h("p", {}, t("apps_d")), h("div", { class: "squelette", style: "height:120px" }))] : []),
     h("p", {}, h("a", { href: "#/etat" }, t("voir_etat"))));
+  if (!me.admin) return;
   const cat = await api("/api/catalog");
   const panneau = $("#apps");
   panneau.replaceChildren(h("h2", {}, t("apps")), h("p", {}, t("apps_d")),
@@ -1436,7 +1446,8 @@ VUES.aide = async c => {
       L.navidrome ? fiche("music", t("m_musique"), t("m_musique_d"), adresse(A("navidrome"))) : null,
       L.invidious ? fiche("play", t("m_youtube"), t("m_youtube_d"), adresse(A("invidious"))) : null,
       L.calibreweb ? fiche("book", t("m_opds"), t("m_opds_d"), adresse(A("calibreweb").replace(/\/$/, "") + "/opds")) : null,
-      L.calibreweb ? fiche("book", t("m_kobo"), t("m_kobo_d"), ouvrirAppli("Calibre-Web", L.calibreweb)) : null]),
+      L.calibreweb ? fiche("book", t("m_kobo"), t("m_kobo_d"), ouvrirAppli("Calibre-Web", L.calibreweb)) : null,
+      L.calibreweb ? fiche("book", t("m_liseuse"), t("m_liseuse_d"), h("a", { href: "#/livres" }, t("nav_livres"))) : null]),
     section(t("aide_bon"), [
       fiche("home", t("b_ecran"), t("b_ecran_d")),
       fiche("pulse", t("b_etat"), t("b_etat_d", t("nav_etat")), h("a", { href: "#/etat" }, t("nav_etat"))),
