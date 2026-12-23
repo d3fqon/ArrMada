@@ -10465,11 +10465,18 @@ gen_arr_config() {
   # Relance du script : si config.xml existe déjà avec la même clé, on n'y touche pas (l'app en est propriétaire),
   # sauf pour migrer l'ancien "None" que les versions récentes refusent (popup "Authentification requise").
   if grep -q "<ApiKey>$2</ApiKey>" "${BASE_DIR}/$1/config.xml" 2>/dev/null; then
+    local relance=0
     if grep -q "<AuthenticationMethod>None</AuthenticationMethod>" "${BASE_DIR}/$1/config.xml"; then
       sed -i 's|<AuthenticationMethod>None</AuthenticationMethod>|<AuthenticationMethod>External</AuthenticationMethod>|' "${BASE_DIR}/$1/config.xml"
-      user_podman restart "$1" >/dev/null 2>&1 || true   # sans effet si le conteneur n'existe pas encore
-      log "$4 : authentification déléguée à Authentik (External)."
+      log "$4 : authentification déléguée à Authentik (External)."; relance=1
     fi
+    # Journal recopié ligne à ligne dans logs.db (page Système > Événements) : des écritures en base pour rien, les
+    # fichiers journaux (logs/*.txt) gardent tout. Ajouté une fois ; remis à True à la main, il est respecté.
+    if ! grep -q "<LogDbEnabled>" "${BASE_DIR}/$1/config.xml"; then
+      sed -i 's|</Config>|  <LogDbEnabled>False</LogDbEnabled>\n</Config>|' "${BASE_DIR}/$1/config.xml"
+      log "$4 : journal en base coupé (fichiers journaux gardés)."; relance=1
+    fi
+    (( relance )) && { user_podman restart "$1" >/dev/null 2>&1 || true; }   # sans effet si le conteneur n'existe pas encore
     return 0
   fi
   # AuthenticationMethod "External" : l'app ne demande aucun login et laisse l'authentification au reverse proxy
@@ -10487,6 +10494,7 @@ gen_arr_config() {
   <AllowedHosts>$(arr_allowed_hosts "$1")</AllowedHosts>
   <Branch>main</Branch>
   <LogLevel>info</LogLevel>
+  <LogDbEnabled>False</LogDbEnabled>
   <UrlBase></UrlBase>
   <InstanceName>$4</InstanceName>
 </Config>
@@ -22399,8 +22407,14 @@ qbit_tune_small_disk() {
   # Limites adaptées à un seul disque dur et un petit processeur : moins de connexions et de torrents actifs à la fois
   # = moins d'accès disque dispersés qui ralentissent la lecture des films. Appliqué une fois (valeurs encore d'usine),
   # un réglage changé à la main dans qBittorrent est ensuite conservé.
-  local QB cur; QB="http://$(ct_ip gluetun):8080/api/v2"
-  cur=$(netns_curl -sf -m 15 "${QB}/app/preferences" 2>/dev/null | jq -r '.max_connec // empty' 2>/dev/null) || cur=""
+  local QB cur prefs; QB="http://$(ct_ip gluetun):8080/api/v2"
+  prefs=$(netns_curl -sf -m 15 "${QB}/app/preferences" 2>/dev/null) || prefs=""
+  # Fichiers de reprise de tous les torrents réécrits d'un coup toutes les 60 min (valeur d'usine) : toutes les 120 min
+  if [[ "$(jq -r '.save_resume_data_interval // empty' <<<"$prefs" 2>/dev/null)" == 60 ]]; then
+    netns_curl -sf -m 15 -o /dev/null --data-urlencode 'json={"save_resume_data_interval":120}' "${QB}/app/setPreferences" \
+      && log "qBittorrent : reprise des torrents enregistrée toutes les 2 h." || warn "qBittorrent : intervalle de reprise non changé."
+  fi
+  cur=$(jq -r '.max_connec // empty' <<<"$prefs" 2>/dev/null) || cur=""
   [[ "$cur" == "500" ]] || return 0
   netns_curl -sf -m 15 -o /dev/null --data-urlencode \
     'json={"max_connec":200,"max_connec_per_torrent":50,"max_uploads":20,"max_active_downloads":3,"max_active_uploads":3,"max_active_torrents":5}' \
