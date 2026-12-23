@@ -5150,9 +5150,15 @@ if (EN) {
   $("#q").placeholder = "Search a device (name, IP, manufacturer)…";
   $("#list").firstElementChild.textContent = "Loading…";
 }
-// Raison du tri, écrite en français par le serveur (« auto: fabricant Apple »…)
-const raisonEN = r => r.replace(/^nom /, "name ").replace("MAC privée (téléphone/tablette/PC)", "private MAC (phone/tablet/PC)")
-  .replace(/^fabricant /, "manufacturer ").replace("fabricant non référencé", "unlisted manufacturer").replace(/^inconnu /, "unknown ").replace(/ — à vérifier$/, " — to check");
+// Raison du tri, écrite en français par le serveur (« auto: fabricant Apple »…), redite en mots simples dans les deux langues
+const raisonSimple = r => {
+  let m;
+  if ((m = r.match(/^nom « (.*) »$/))) return L(`d'après son nom (${m[1]})`, `from its name (${m[1]})`);
+  if (/^MAC privée/.test(r)) return L("adresse privée, comme les téléphones, tablettes et ordinateurs récents", "private address, like recent phones, tablets and computers");
+  if ((m = r.match(/^fabricant (.*)$/))) return L(`d'après sa marque (${m[1]})`, `from its brand (${m[1]})`);
+  if (/^inconnu/.test(r)) return L("marque inconnue : autorisé en attendant que vous confirmiez", "unknown brand: allowed until you confirm");
+  return r;
+};
 let etat = {appareils: []}, filtre = localGet("filtre") || "tous", attente = null;
 
 function localGet(k){ try { return localStorage.getItem(k) } catch(e){ return null } }
@@ -5191,8 +5197,7 @@ function depuis(t){
 function raison(a){
   if (a.origine === "protege") return L("Appareil d'administration, toujours autorisé", "Admin device, always allowed");
   if (a.origine === "manuel") return L("Votre choix", "Your choice");
-  const r = a.origine.replace(/^auto: /, "");
-  return L("Trié automatiquement : " + r, "Sorted automatically: " + raisonEN(r));
+  return L("Choix automatique, ", "Automatic choice, ") + raisonSimple(a.origine.replace(/^auto: /, ""));
 }
 
 function chips(){
@@ -5223,16 +5228,16 @@ function carte(a){
   if (attente === a.mac) d.classList.add("busy");
   d.append(el("div", "ico", icone(a)));
   const mid = el("div");
-  const nm = el("div", "name", a.nom || a.mac);
+  const nm = el("div", "name", a.nom || L("Appareil sans nom", "Unnamed device"));   // l'adresse MAC reste dans la ligne du dessous
   const ed = el("button", "", "✏️"); ed.title = L("Renommer", "Rename"); ed.onclick = () => renommer(a); nm.append(ed);
   if (Date.now()/1000 - a.premier < 86400) nm.append(el("span","badge b-new",L("Nouveau", "New")));
-  if (aVerifier(a)) nm.append(el("span","badge b-warn",L("À vérifier", "To check")));
+  if (aVerifier(a)) { const v = el("span","badge b-warn",L("À vérifier", "To check")); v.title = L("Appareil inconnu : s'il est à vous, cliquez « Autorisé » (ou renommez-le) ; sinon « Bloqué ».", "Unknown device: if it is yours, click « Allowed » (or rename it); otherwise « Blocked »."); nm.append(v); }
   if (a.origine === "protege") nm.append(el("span","badge b-lock",L("🔒 Protégé", "🔒 Protected")));
   if (etat.client && a.ip === etat.client) nm.append(el("span","badge b-me",L("Cet appareil", "This device")));
   mid.append(nm);
   const meta = el("div","meta");
   const dot = el("span", "dot" + (a.present ? " on" : "")); meta.append(dot);
-  meta.append(document.createTextNode([a.present ? L("en ligne", "online") : depuis(a.vu), a.ip, a.fabricant || (a.prive ? L("adresse privée", "private address") : L("fabricant inconnu", "unknown manufacturer"))].filter(Boolean).join(" · ")));
+  meta.append(document.createTextNode([a.present ? L("en ligne", "online") : depuis(a.vu), a.ip, a.nom ? "" : a.mac, a.fabricant || (a.prive ? L("adresse privée", "private address") : L("fabricant inconnu", "unknown manufacturer"))].filter(Boolean).join(" · ")));
   mid.append(meta);
   const why = el("div","why", raison(a));
   if (a.origine === "manuel") { why.append(" · "); const r = el("a","", L("revenir au tri automatique", "back to automatic sorting")); r.onclick = () => action(a, "oublier"); why.append(r); }
@@ -5241,7 +5246,7 @@ function carte(a){
   const seg = el("div","seg");
   const y = el("button", "y" + (a.decision==="autorise" ? " sel" : ""), L("✅ Autorisé", "✅ Allowed"));
   const n = el("button", "n" + (a.decision==="bloque" ? " sel" : ""), L("⛔ Bloqué", "⛔ Blocked"));
-  y.onclick = () => a.decision !== "autorise" && action(a, "autorise");
+  y.onclick = () => (a.decision !== "autorise" || aVerifier(a)) && action(a, "autorise");   // « À vérifier » : un clic confirme
   n.onclick = () => {
     if (a.decision === "bloque") return;
     if (etat.client && a.ip === etat.client && !confirm(L("C'est l'appareil que vous utilisez en ce moment : vous perdrez l'accès au serveur depuis celui-ci. Continuer ?", "This is the device you are using right now: you will lose access to the server from it. Continue?"))) return;
@@ -5277,7 +5282,7 @@ async function action(a, act, nom){
 // Message du serveur (en français) refait en anglais à partir de l'action demandée
 function messageEN(a, act, nom){
   if (/^Refusé/.test(etat.message || "")) return "Refused: this is the protected admin device (unblock over SSH only).";
-  const n = a.nom || a.mac;
+  const n = a.nom || "Unnamed device";
   return {autorise: `${n}: allowed.`, bloque: `${n}: blocked.`, nommer: `Renamed to « ${nom} ».`, oublier: `${n}: back to automatic sorting.`}[act] || "Done.";
 }
 let tt;
@@ -10567,14 +10572,23 @@ cat > "${BASE_DIR}/homer/indisponible.html" <<'INDISPO'
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="15"><meta http-equiv="Cache-Control" content="no-store">
-<title>VPN en cours de reconnexion</title>
+<title>Reconnexion en cours</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1b2430;color:#d8dde5;font:17px system-ui,sans-serif;text-align:center}
-main{max-width:34em;padding:2em}h1{font-size:1.4em;margin:.3em 0}p{color:#aab3c0;line-height:1.5}.v{font-size:3em}</style>
+main{max-width:34em;padding:2em}h1{font-size:1.4em;margin:.3em 0}p{color:#aab3c0;line-height:1.5}.v{font-size:3em}small{color:#7d8796;font-size:.8em}</style>
 </head><body><main><div class="v">⛵</div>
 <h1>Le VPN hisse les voiles</h1>
-<p>Ce service passe par le tunnel du VPN, qui est en train de (re)démarrer ou de se reconnecter.
-Il revient en général en une ou deux minutes : cette page se recharge toute seule.</p>
-<p>Toujours là après 5 minutes ? Relancer le script, ou voir la doc, chapitre 6 (« Bad Gateway »).</p>
+<p>Cette page passe par le VPN (le tunnel qui protège les téléchargements), qui se reconnecte en ce moment.
+Elle revient en général en une ou deux minutes, et se recharge toute seule : rien à faire.</p>
+<p>Toujours là dans 5 minutes ? Prévenez le capitaine.<br><small>Capitaine : manuel, chapitre 6 (« Bad Gateway »).</small></p>
+<script>
+if (!/^fr/i.test(navigator.language || "")) {
+  document.documentElement.lang = "en"; document.title = "Reconnecting";
+  document.querySelector("h1").textContent = "The VPN is raising its sails";
+  const p = document.querySelectorAll("p");
+  p[0].textContent = "This page goes through the VPN (the tunnel that protects downloads), which is reconnecting right now. It usually comes back within a minute or two and reloads by itself: nothing to do.";
+  p[1].innerHTML = "Still here in 5 minutes? Let the captain know.<br><small>Captain: manual, chapter 6 (« Bad Gateway »).</small>";
+}
+</script>
 </main></body></html>
 INDISPO
 # Page « Soutenir ArrMada » : liens de dons de l'auteur (voir ARRMADA_DON_* dans la CONFIG), lien dans le menu
