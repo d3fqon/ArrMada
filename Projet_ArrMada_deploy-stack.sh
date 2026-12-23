@@ -16889,16 +16889,28 @@ def importer():
                     hote = d
                 f = fiche(genre, voulus[x["cle"]], tag, prof)
                 dossier = "/data/arrivages/" + APPLIS[genre][2] + "/" + os.path.relpath(hote, racine)
-                q = f"/manualimport?folder={urllib.parse.quote(dossier)}&filterExistingFiles=false&" + \
-                    (f"movieId={f['id']}" if genre == "films" else f"seriesId={f['id']}")
+                # Avec movieId/seriesId, Radarr et Sonarr fouillent le dossier de la fiche et ignorent « folder » : on liste sans,
+                # puis la fiche choisie est imposée (épisodes retrouvés par saison et numéro dans la série choisie).
+                q = f"/manualimport?folder={urllib.parse.quote(dossier)}&filterExistingFiles=false"
                 items = api(genre, q, delai=300) or []
                 fichiers = []
+                if genre == "series":
+                    for _ in range(40):   # série tout juste ajoutée : Sonarr charge ses épisodes en arrière-plan
+                        num = {(e["seasonNumber"], e["episodeNumber"]): e["id"] for e in api(genre, f"/episode?seriesId={f['id']}") or []}
+                        if num:
+                            break
+                        time.sleep(3)
                 for it in items:
                     if genre == "films":
                         fichiers.append({"path": it["path"], "movieId": f["id"], "quality": it.get("quality"), "languages": it.get("languages") or [],
                                          "releaseGroup": it.get("releaseGroup") or "", "indexerFlags": 0})
                     else:
-                        eps = [e["id"] for e in it.get("episodes") or []]
+                        if it.get("episodes"):
+                            sn = [(e["seasonNumber"], e["episodeNumber"]) for e in it["episodes"]]
+                        else:   # série pas reconnue d'elle-même : saison et épisode lus dans le nom
+                            pe = (api(genre, "/parse?path=" + urllib.parse.quote(it["path"])) or {}).get("parsedEpisodeInfo") or {}
+                            sn = [(pe.get("seasonNumber"), n) for n in pe.get("episodeNumbers") or []]
+                        eps = [num[k] for k in sn if k in num]
                         if eps:
                             fichiers.append({"path": it["path"], "seriesId": f["id"], "episodeIds": eps, "quality": it.get("quality"),
                                              "languages": it.get("languages") or [], "releaseGroup": it.get("releaseGroup") or "", "indexerFlags": 0})
@@ -21081,7 +21093,7 @@ arr_rangement() {
       | .standardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}"
       | .dailyEpisodeFormat    = "{Series Title} - {Air-Date} - {Episode Title}"
       | .animeEpisodeFormat    = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}"
-      | .seriesFolderFormat    = "{Series Title} ({Series Year})"
+      | .seriesFolderFormat    = "{Series TitleYear}"
       | .seasonFolderFormat    = "Saison {season:00}"
       | .specialsFolderFormat  = "Bonus"' <<<"$j")" \
     || { warn "Sonarr : renommage non activé (${API_ERR})."; return 0; }

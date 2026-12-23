@@ -508,14 +508,18 @@ def signal_candidats(moi, corps):
     res = chercher(info)
     if len(res) <= 1 and "Year" in info:   # avec l'année, Jellyfin ne rend souvent que la fiche actuelle : on élargit au seul titre
         res += chercher({"Name": info["Name"]})
-    vus, uniques = set(), []
+    actuels = {(k.lower(), str(v)) for k, v in (i.get("ProviderIds") or {}).items() if v}
+    vus, uniques, actuel_vu = set(), [], False
     for r in res:   # même fiche rendue deux fois (élargissement, deux sources qui se recoupent) : une seule ligne
         ids = {(k.lower(), str(v)) for k, v in r["ProviderIds"].items() if v}
+        if ids & actuels:   # la fiche actuelle, vue par deux sources (l'une n'a que l'IMDb, l'autre que TMDb) : une fois
+            if actuel_vu:
+                continue
+            actuel_vu = True
         if not ids & vus:
             vus |= ids
             uniques.append(r)
     res = uniques[:12]
-    actuels = {(k.lower(), str(v)) for k, v in (i.get("ProviderIds") or {}).items() if v}
     if len(_signal_choix) > 300:
         _signal_choix.clear()
     _signal_choix[(moi.get("nom", ""), i["Id"])] = (time.time(), res)
