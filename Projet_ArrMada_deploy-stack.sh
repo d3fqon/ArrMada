@@ -119,7 +119,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "VF_ONLY", "type": "bool", "label": "Versions doublées uniquement", "aide": "Seulement des versions doublées dans la langue de la famille ; la version originale sous-titrée est écartée.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
   {"cle": "QUALITE_SECOURS_1080P", "type": "bool", "label": "1080p si introuvable dans la qualité choisie", "aide": "Dernier recours (~4-10 Go par film), remplacé ensuite par la qualité choisie si elle sort. Désactivé : on attend, quitte à ne jamais rien télécharger.", "si": [{"QUALITY_ALLOW_1080P": ["leger", "sd", "false"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "TAILLE_FICHIERS", "type": "choix", "label": "Taille maximale des fichiers", "choix": [["auto", "Selon la politique de stockage (conseillé)"], ["non", "Sans limite : jusqu'à ~12 Go pour un film"]], "aide": "Automatique : petit disque, petits fichiers. En Mini, un film de 2 h fait au plus ~2,6 Go et un épisode ~1 Go ; en Économe, ~4,2 Go par film ; au-delà, pas de limite. Les fichiers déjà là restent.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "Une série toujours sans version doublée passe en version originale sous-titrée, au lieu d'attendre des mois. Dès que la version doublée sort, elle prend sa place toute seule.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
+  {"cle": "SERIES_VO_SECOURS", "type": "bool", "label": "Séries : VO sous-titrée si la VF tarde", "aide": "VO : version originale ; VF : version doublée en français. Une série toujours sans version doublée passe en version originale sous-titrée, au lieu d'attendre des mois. Dès que la version doublée sort, elle prend sa place toute seule.", "si": [{"TELECHARGEMENTS": ["true"], "LANGUE": ["fr", "de", "es", "it", "pt-BR"]}]},
   {"cle": "SERIES_VO_JOURS", "type": "entier", "label": "… au bout de", "min": 1, "max": 365, "unite": "jours", "si": [{"TELECHARGEMENTS": ["true"], "SERIES_VO_SECOURS": ["true"]}], "expert": true},
   {"cle": "PREFER_HEVC", "lie": "QUALITY_ALLOW_1080P", "type": "bool", "label": "Fichiers plus compacts (HEVC)", "aide": "~40 % de place en moins à qualité égale ; lu par tous les appareils récents.", "si": [{"TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "BLOCKBUSTERS_ENABLED", "type": "bool", "label": "Films à succès du moment", "aide": "Films populaires et très bien notés, ajoutés tout seuls. Désactivé : plus aucun film n'arrive tout seul ; les demandes de la famille marchent toujours.", "si": [{"AUTO_DOWNLOAD": ["true"], "TELECHARGEMENTS": ["true"]}]},
@@ -158,7 +158,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "WHISPER_MODELE", "type": "choix", "label": "Modèle de Whisper", "choix": [["auto", "Automatique : selon la machine"], ["base", "base : rapide, approximatif"], ["small", "small : bon compromis"], ["medium", "medium : précis, 3 fois plus lent"]], "si": [{"SOURDS_MALENTENDANTS": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
  {"groupe": "Alertes", "icone": "🔔", "resume": "prévenir les téléphones en cas de souci, mot de passe oublié", "options": [
-  {"cle": "ALERTES_NTFY", "type": "texte", "label": "Alertes sur les téléphones (sujet ntfy)", "motif": "^(?:(?:https?://[A-Za-z0-9.:-]+/)?[A-Za-z0-9_-]{1,64}/?)?$", "exemple": "arrmada-k7f2q9xw", "aide": "Un nom secret : les alertes du serveur (panne, disque plein…) arrivent sur les téléphones abonnés, avec l'appli gratuite ntfy. Vide = pas d'alerte."},
+  {"cle": "ALERTES_NTFY", "type": "texte", "label": "Alertes sur les téléphones (appli ntfy)", "motif": "^(?:(?:https?://[A-Za-z0-9.:-]+/)?[A-Za-z0-9_-]{1,64}/?)?$", "exemple": "arrmada-k7f2q9xw", "aide": "Un nom secret : les alertes du serveur (panne, disque plein…) arrivent sur les téléphones abonnés, avec l'appli gratuite ntfy. Vide = pas d'alerte."},
   {"cle": "ALERTES_AUTRES", "lie": "ALERTES_NTFY", "type": "secret", "label": "Autres canaux : e-mail, Telegram, Discord…", "motif": "^(?:[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}(?:\\s+[a-z][a-z0-9+]{1,15}://[^\\s\"'`$\\\\]{1,300}){0,4})?$", "exemple": "tgram://JETON_DU_BOT/ID_DU_CHAT", "aide": "Adresses Apprise séparées par des espaces, ex. mailto://moi:mot-de-passe-appli@gmail.com ou discord://ID/JETON (liste : github.com/caronc/apprise/wiki). Mêmes alertes que ntfy. Jamais réaffiché ; « remettre par défaut » pour tout retirer.", "expert": true},
   {"cle": "CAPITAINE_EMAIL", "type": "texte", "label": "E-mail du capitaine (facultatif)", "motif": "^(?:[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,24})?$", "exemple": "capitaine@gmail.com", "aide": "Pour recevoir le lien « Mot de passe oublié ? » et envoyer des livres sur les liseuses. Le navire écrit par cette boîte : la plupart des fournisseurs marchent (Gmail, Yahoo, Orange, Free…), sauf Outlook et Proton.", "si_vide": "⚠️ Sans e-mail : « Mot de passe oublié ? » par les téléphones seulement, et pas d'envoi des livres sur les liseuses (Kindle, PocketBook) depuis Le Pont."},
   {"cle": "SMTP_SERVEUR", "lie": "CAPITAINE_EMAIL", "si": [{"CAPITAINE_EMAIL": "*"}], "type": "texte", "label": "Serveur d'envoi des e-mails (SMTP)", "motif": "^(?:[A-Za-z0-9.-]{1,190}(?::[0-9]{2,5})?)?$", "exemple": "smtp.exemple.fr:465", "aide": "Vide = trouvé d'après l'adresse (grands fournisseurs). À donner seulement pour un autre fournisseur : son serveur SMTP, port 465 = SSL, sinon STARTTLS.", "expert": true},
@@ -170,7 +170,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "ARRMADA_MAJ_AUTO", "type": "choix", "label": "Nouvelle version d'ArrMada installée toute seule", "choix": [["7", "Une semaine après sa sortie (conseillé)"], ["30", "Un mois après sa sortie"], ["non", "Jamais : je clique moi-même sur « Mettre à jour » (déconseillé)"]], "aide": "La nuit, avec un filet : sauvegarde d'abord, et retour tout seul à la version d'avant si ça coince. Une semaine d'attente laisse le temps de corriger une version ratée. Pause : « ⏸️ Suspendre » dans Santé du navire. « Jamais » est déconseillé : le navire garderait ses défauts et ses failles."},
   {"cle": "REDEMARRAGE_AUTO", "type": "bool", "label": "Redémarrer la nuit quand un correctif du système l'exige", "aide": "Certains correctifs de sécurité ne servent qu'après un redémarrage. Il a lieu la nuit (3 minutes), jamais pendant un film."},
   {"cle": "REDEMARRAGE_HEURE", "type": "texte", "label": "Heure du redémarrage de nuit", "motif": "^(?:[01]?[0-9]|2[0-3]):[0-5][0-9]$", "exemple": "3:15", "si": [{"REDEMARRAGE_AUTO": ["true"]}], "expert": true},
-  {"cle": "SAUVEGARDE_AUTO", "type": "bool", "label": "Sauvegarde automatique chaque nuit (2 h 30)", "aide": "Comptes, historique, réglages et livres : tout ce qui ne se retélécharge pas (pas les films ni la musique). Gardée 7 jours, 4 semaines et 6 mois. ⚠️ Copie non chiffrée : elle contient les mots de passe, le disque se garde comme un trousseau de clés. Restaurer : manuel du capitaine, 5.3."},
+  {"cle": "SAUVEGARDE_AUTO", "type": "bool", "label": "Sauvegarde automatique chaque nuit (2 h 30)", "aide": "Comptes, historique, réglages et livres : tout ce qui ne se retélécharge pas (pas les films ni la musique). Gardée 7 jours, 4 semaines et 6 mois. ⚠️ Copie sans code secret : elle contient les mots de passe, le disque où elle se trouve se garde comme un trousseau de clés. Restaurer : manuel du capitaine, 5.3."},
   {"cle": "SAUVEGARDE_OU", "type": "choix", "label": "Où la ranger", "choix": [["auto", "Automatique : disque USB d'appoint, sinon NAS d'appoint, sinon disque du serveur"], ["usb", "Disque USB d'appoint (disque du serveur s'il est débranché)"], ["nas", "NAS d'appoint (disque du serveur s'il est éteint)"], ["serveur", "Disque du serveur : protège des erreurs, pas d'une panne du disque"]], "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
   {"cle": "SAUVEGARDE_DISTANTE", "type": "secret", "label": "Seconde copie hors de la maison (facultatif)", "motif": "^(?:sftp:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]{0,200}|sftp://[A-Za-z0-9._-]+@[A-Za-z0-9.-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200}|rest:https://[A-Za-z0-9._~%:@-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200})?$", "exemple": "sftp://u123456@u123456.your-storagebox.de:23/arrmada", "aide": "Contre l'incendie ou le cambriolage. Dépôt restic en SFTP (Storage Box Hetzner, autre serveur : autoriser la clé donnée par arrmada-sauvegarde cle-ssh) ou rest:https://… Chiffrée (clé : arrmada-sauvegarde cle, gardée dans les sauvegardes de la maison). Jamais réaffiché.", "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
   {"cle": "E2E_TESTS", "type": "bool", "label": "Tests complets à chaque installation (~5 min)", "aide": "Vérifie le VPN, un torrent, Jellyfin, Navidrome, Calibre-Web et Invidious avec de vraies œuvres libres, supprimées ensuite. À la demande : bouton « Tests complets » de la carte Santé du navire.", "expert": true}
@@ -186,7 +186,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "QUOTA_ECONOME", "type": "bool", "label": "Qualité plus légère à l'approche du quota", "aide": "À 90 % de son quota, ce qui n'est pas encore téléchargé arrive plus léger : films et séries en qualité DVD (720p à défaut), musique en MP3. Rien de déjà téléchargé n'est remplacé. Retour à la qualité normale sous 75 %.", "si": [{"QUOTAS_ACTIFS": ["true"], "TELECHARGEMENTS": ["true"]}]}
  ]},
  {"groupe": "Ménage du disque", "icone": "🧹", "resume": "faire de la place : aperçu, règles, ménage à la main", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
-  {"cle": "CLEANUP_ENABLED", "type": "bool", "label": "Ménage automatique quand le disque se remplit", "si": [{"TELECHARGEMENTS": ["true"]}]},
+  {"cle": "CLEANUP_ENABLED", "type": "bool", "label": "Ménage automatique quand le disque se remplit", "aide": "Quand le disque approche du plein, des films et séries sont effacés tout seuls : ceux que personne ne regarde, les plus délaissés d'abord. Ce qui partirait se voit à l'avance : vue Disques, « Ménage du disque ».", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "CLEANUP_INTENSITE", "type": "choix", "label": "Intensité du ménage", "choix": [["auto", "Automatique : selon la politique de stockage (conseillé)"], ["doux", "Doux : garde longtemps (jamais vu depuis 8 mois, nanars sous 5/10)"], ["normal", "Normal (jamais vu depuis 3 mois, nanars sous 5,5/10)"], ["ferme", "Ferme : fait tourner le catalogue (jamais vu depuis 2 mois, nanars sous 6/10)"]], "aide": "Petit disque : ferme, la place tourne pour laisser entrer des nouveautés. Grand disque : doux, on garde. Règle les détails du ménage plus bas.", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}]},
   {"cle": "CLEANUP_DRY_RUN", "type": "bool", "label": "Mode essai (rien n'est supprimé : la liste s'affiche en haut de cette rubrique)", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "CLEANUP_THRESHOLD_PERCENT", "type": "entier", "label": "Commencer le ménage au-delà de", "min": 50, "max": 98, "unite": "%", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
@@ -208,7 +208,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "CLEANUP_CRITICAL_PERCENT", "type": "entier", "label": "Alerte si le disque reste plein au-delà de", "min": 80, "max": 99, "unite": "%", "aide": "Après le ménage complet : alerte sur les téléphones (rubrique Alertes).", "si": [{"CLEANUP_ENABLED": ["true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
  {"groupe": "Plus de place", "icone": "🗄️", "resume": "autres disques, internes ou USB", "note": "De la place en plus pour les nouveaux téléchargements, ajoutée à celle du serveur. Le dossier d'appoint sur un NAS se règle dans la rubrique NAS, juste en dessous.", "options": [
-  {"cle": "STOCKAGE_USB", "type": "bool", "label": "Disques USB d'appoint", "aide": "Disques durs ou SSD externes (pas de clés USB : elles s'useraient vite). Le disque doit avoir un dossier ArrMada à sa racine. ⚠️ Toujours « Éjecter » avant de le débrancher (carte Disques, en haut), et ne pas toucher à son dossier ArrMada depuis un autre ordinateur."},
+  {"cle": "STOCKAGE_USB", "type": "bool", "label": "Disques USB d'appoint", "aide": "Disques durs ou SSD externes (pas de clés USB : elles s'useraient vite). Créer d'abord sur le disque un dossier nommé ArrMada, tout en haut (pas dans un autre dossier). ⚠️ Toujours « Éjecter » avant de le débrancher (carte Disques, en haut), et ne pas toucher à son dossier ArrMada depuis un autre ordinateur."},
   {"cle": "STOCKAGE_DISQUES_INTERNES", "type": "bool", "label": "Autres disques internes", "aide": "Les autres disques de la machine (deuxième disque d'un serveur loué, disque ajouté dans le PC) rejoignent la bibliothèque : un disque vide est préparé tout seul, un disque qui contient déjà quelque chose n'est jamais touché (le bilan donne la commande pour l'effacer et l'ajouter). Disques de moins de 120 Go ignorés.", "expert": true},
   {"cle": "STOCKAGE_PRIORITE", "type": "choix", "label": "Où ranger les nouveaux fichiers", "choix": [["interne", "Disque du serveur d'abord, puis disques ajoutés (internes, USB), puis NAS"], ["usb", "Disques ajoutés d'abord, internes ou USB (garde le disque du serveur libre)"], ["nas", "NAS d'abord, puis disques ajoutés, puis le serveur"], ["equilibre", "Le disque qui a le plus de place libre"]], "aide": "Les fichiers déjà rangés ne bougent pas. Sans effet avec « Tout sur le NAS ».", "si": [{"STOCKAGE_USB": ["true"]}, {"STOCKAGE_DISQUES_INTERNES": ["true"]}, {"STOCKAGE_NAS": "*"}], "expert": true},
   {"cle": "STOCKAGE_MARGE", "type": "entier", "label": "Place gardée libre sur chaque disque", "min": 5, "max": 500, "unite": "Go", "si": [{"STOCKAGE_USB": ["true"]}, {"STOCKAGE_DISQUES_INTERNES": ["true"]}, {"STOCKAGE_NAS": "*"}], "expert": true}
@@ -307,7 +307,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "AVERT_IP_VU", "type": "bool", "masque": true, "label": "Avertissement sur l'adresse donnée par la box : lu", "aide": "Coché (bouton « J'ai compris » de l'avertissement) : il ne s'affiche plus. Décoché : il revient.", "expert": true}
  ]},
  {"groupe": "Accès à distance", "icone": "🛰️", "resume": "regarder hors de la maison (Tailscale)", "options": [
-  {"cle": "TAILSCALE_ENABLED", "type": "bool", "label": "Accès à distance (Tailscale)", "aide": "Ouvrir les pages du serveur hors de la maison, depuis les appareils de son compte Tailscale, sans ouvrir de port sur la box."},
+  {"cle": "TAILSCALE_ENABLED", "type": "bool", "label": "Accès à distance (Tailscale)", "aide": "Ouvrir les pages du serveur hors de la maison, depuis les appareils de son compte Tailscale (appli gratuite à installer sur chacun), sans rien ouvrir sur la box."},
   {"cle": "TAILSCALE_AUTHKEY", "type": "secret", "label": "Clé Tailscale", "motif": "^(?:tskey-(?:auth|client)-[A-Za-z0-9_-]{10,200})?$", "aide": "Clé permanente conseillée (elle commence par tskey-client-) : manuel du capitaine, 3.7. Jamais réaffichée.", "si": [{"TAILSCALE_ENABLED": ["true"]}]},
   {"cle": "TAILSCALE_PASSERELLE_NAS", "type": "texte", "label": "Prêter le NAS à un autre navire (adresses)", "motif": "^((?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?: +(?:[0-9]{1,3}\\.){3}[0-9]{1,3})*)?$", "aide": "Adresses des NAS de la maison (ex. 192.168.1.20). Un ArrMageddOn sur un serveur loué, ou l'ArrMada d'une autre maison, y range alors ses films par Tailscale : le disque du NAS plutôt que du stockage en ligne. Seuls les ports de partage passent (SMB, NFS, SFTP). Route à approuver une fois dans la console Tailscale (manuel du capitaine, 3.7). Vide = rien de prêté.", "si": [{"TAILSCALE_ENABLED": ["true"]}]}
  ]}
@@ -405,7 +405,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "OPENSUBTITLES_PASSWORD": {"label": "OpenSubtitles password"},
   "WHISPER": {"label": "Subtitles written by the server (Whisper)", "aide": "When no site has a subtitle, the server writes it itself by listening to the movie. Slow (about the movie's length), without disturbing playback.", "choix": {"auto": "Automatic: if the machine can handle it (AVX2, 4 cores, 12 GB)", "true": "Always (very slow on a small machine)", "false": "Never"}},
   "WHISPER_MODELE": {"label": "Whisper model", "choix": {"auto": "Automatic: depending on the machine", "base": "base: fast, rough", "small": "small: good balance", "medium": "medium: accurate, 3 times slower"}},
-  "ALERTES_NTFY": {"label": "Alerts on phones (ntfy topic)", "aide": "A secret name: the server's alerts (failure, full disk…) reach the subscribed phones, with the free ntfy app. Empty = no alerts."},
+  "ALERTES_NTFY": {"label": "Alerts on phones (ntfy app)", "aide": "A secret name: the server's alerts (failure, full disk…) reach the subscribed phones, with the free ntfy app. Empty = no alerts."},
   "CAPITAINE_EMAIL": {"label": "Captain's e-mail (optional)", "aide": "To receive the « Forgot password? » link and send books to e-readers. The ship writes through this mailbox: most providers work (Gmail, Yahoo, iCloud, GMX…), except Outlook and Proton.", "si_vide": "⚠️ Without an e-mail: « Forgot password? » through the phones only, and no sending books to e-readers (Kindle, PocketBook) from The Deck."},
   "SMTP_SERVEUR": {"label": "Outgoing mail server (SMTP)", "aide": "Empty = found from the address (major providers). Only for another provider: its SMTP server, port 465 = SSL, otherwise STARTTLS."},
   "SMTP_COMPTE": {"label": "Outgoing mail server account", "aide": "Empty = the captain's address (the usual case). E-mails are sent from this account to the captain."},
@@ -415,10 +415,10 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "ARRMADA_MAJ_AUTO": {"label": "New ArrMada version installed on its own", "aide": "At night, with a safety net: backup first, and back to the previous version on its own if anything goes wrong. A week's wait leaves time to fix a bad version. Pause: « ⏸️ Suspend » in Ship's health. « Never » is not recommended: the ship would keep its bugs and security holes.", "choix": {"7": "One week after its release (recommended)", "30": "One month after its release", "non": "Never: I click « Update » myself (not recommended)"}},
   "REDEMARRAGE_AUTO": {"label": "Restart at night when a system fix requires it", "aide": "Some security fixes only work after a restart. It happens at night (3 minutes), never during a movie."},
   "REDEMARRAGE_HEURE": {"label": "Night restart time"},
-  "SAUVEGARDE_AUTO": {"label": "Automatic backup every night (2:30 am)", "aide": "Accounts, history, settings and books: everything that cannot be downloaded again (not movies or music). Kept 7 days, 4 weeks and 6 months. ⚠️ Unencrypted copy: it holds the passwords, keep the disk like a set of keys. Restore: captain's manual, 5.3."},
+  "SAUVEGARDE_AUTO": {"label": "Automatic backup every night (2:30 am)", "aide": "Accounts, history, settings and books: everything that cannot be downloaded again (not movies or music). Kept 7 days, 4 weeks and 6 months. ⚠️ Copy without a secret code: it holds the passwords, keep the disk it sits on like a set of keys. Restore: captain's manual, 5.3."},
   "SAUVEGARDE_OU": {"label": "Where to keep it", "choix": {"auto": "Automatic: extra USB disk, else extra NAS, else the server's disk", "usb": "Extra USB disk (server's disk when unplugged)", "nas": "Extra NAS (server's disk when it is off)", "serveur": "Server's disk: protects from mistakes, not from a disk failure"}},
   "SAUVEGARDE_DISTANTE": {"label": "Second copy away from home (optional)", "aide": "Against fire or burglary. A restic repository over SFTP (Hetzner Storage Box, another server: authorise the key given by arrmada-sauvegarde cle-ssh) or rest:https://… Encrypted (key: arrmada-sauvegarde cle, kept in the home backups). Never shown again."},
-  "CLEANUP_ENABLED": {"label": "Automatic clean-up when the disk fills up"},
+  "CLEANUP_ENABLED": {"label": "Automatic clean-up when the disk fills up", "aide": "When the disk gets close to full, movies and shows are deleted on their own: the ones nobody watches, the most neglected first. What would go can be seen in advance: Disks view, « Disk clean-up »."},
   "CLEANUP_INTENSITE": {"label": "Clean-up intensity", "choix": {"auto": "Automatic: by storage policy (recommended)", "doux": "Gentle: keeps for long (unwatched for 8 months, flops under 5/10)", "normal": "Normal (unwatched for 3 months, flops under 5.5/10)", "ferme": "Firm: turns the catalogue over (unwatched for 2 months, flops under 6/10)"}, "aide": "Small disk: firm, space turns over to let new titles in. Big disk: gentle, things are kept. Sets the clean-up details below."},
   "CLEANUP_DRY_RUN": {"label": "Trial mode (nothing is deleted: the list shows at the top of this section)"},
   "ORPHELINS_MENAGE": {"label": "Stray files in the downloads: put away, otherwise removed", "aide": "Files sometimes stay in the downloads without being in the library: put back in place when possible, otherwise removed. Never before the end of the sharing a private tracker asks for."},
@@ -435,7 +435,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "CLEANUP_CLASSIC_RATING_THRESHOLD": {"label": "Protected classics: rating of at least", "aide": "A movie both well rated and heavily voted is a « classic »: the clean-up never touches it.", "unite": "/ 10"},
   "CLEANUP_CLASSIC_VOTES_THRESHOLD": {"label": "Protected classics: votes of at least"},
   "CLEANUP_CRITICAL_PERCENT": {"label": "Alert if the disk stays full above", "aide": "After the full clean-up: alert on phones (Alerts section).", "unite": "%"},
-  "STOCKAGE_USB": {"label": "Extra USB disks", "aide": "External hard drives or SSDs (no USB sticks: they would wear out fast). The disk needs an ArrMada folder at its root. ⚠️ Always « Eject » before unplugging it (Disks card, at the top), and do not touch its ArrMada folder from another computer."},
+  "STOCKAGE_USB": {"label": "Extra USB disks", "aide": "External hard drives or SSDs (no USB sticks: they would wear out fast). First create on the disk a folder named ArrMada, at the very top (not inside another folder). ⚠️ Always « Eject » before unplugging it (Disks card, at the top), and do not touch its ArrMada folder from another computer."},
   "STOCKAGE_NAS": {"label": "Extra folder (writable): more room", "aide": "A folder just for ArrMada (never the collection's), where the server may write and delete. Wired network recommended."},
   "STOCKAGE_NAS_SEUL": {"label": "Everything on the NAS (the server only keeps the configuration)", "aide": "Movies, shows and music go to the NAS; what is already on the server moves there little by little. Books stay on the server. NAS off: media unavailable, nothing is deleted."},
   "STOCKAGE_NAS_PLACE": {"label": "Space granted to ArrMada on the NAS", "aide": "Clean-up only counts the space of ArrMada's media, never your photos or documents. 0 = no clean-up for lack of space.", "unite": "GB"},
@@ -518,7 +518,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "IP_PASSERELLE": {"label": "Gateway (the router)", "aide": "Empty: today's, the router."},
   "IP_DNS": {"label": "The server's own directories (DNS)", "aide": "Empty: those the router gives today. Separated by spaces, 3 at most. The server does not use its own Pi-hole: it must be able to start without it."},
   "AVERT_IP_VU": {"label": "Warning about the address given by the router: read", "aide": "Ticked (« Got it » button of the warning): it is no longer shown. Unticked: it comes back."},
-  "TAILSCALE_ENABLED": {"label": "Remote access (Tailscale)", "aide": "Open the server's pages away from home, from the devices on your Tailscale account, without opening any port on the router."},
+  "TAILSCALE_ENABLED": {"label": "Remote access (Tailscale)", "aide": "Open the server's pages away from home, from the devices on your Tailscale account (free app to install on each), without opening anything on the router."},
   "TAILSCALE_PASSERELLE_NAS": {"label": "Lend the NAS to another ship (addresses)", "aide": "Addresses of the home NAS (e.g. 192.168.1.20). An ArrMageddOn on a rented server, or the ArrMada of another home, then stores its movies there through Tailscale: the NAS's disk rather than online storage. Only the sharing ports go through (SMB, NFS, SFTP). Route to approve once in the Tailscale console (captain's manual, 3.7). Empty = nothing lent."},
   "TAILSCALE_AUTHKEY": {"label": "Tailscale key", "aide": "Permanent key recommended (it starts with tskey-client-): captain's manual, 3.7. Never shown again."},
   "TELECHARGEMENTS": {"label": "Downloads of copyrighted works (torrents, VPN required)", "aide": "Requested movies, shows, music and books arrive by torrent, always through a paid VPN. Unticked: only your own files, the NAS and free works (download apps removed, their data kept). ⚖️ Downloading a protected work without its rights holders' consent is illegal: you alone are responsible for what you request."},
@@ -537,13 +537,25 @@ REGLAGES_EN_JSON
 REGLAGES_CONF=/etc/arrmada/reglages.conf
 REGLAGES_CLES=$(grep -oE '"cle": "[A-Z0-9_]+"' <<<"$REGLAGES_SCHEMA" | cut -d'"' -f4 | tr '\n' ' ')
 declare -A REGLAGES_SOURCE=()
+REGLAGES_BOOLS=$(grep -E '"type": "bool"' <<<"$REGLAGES_SCHEMA" | grep -oE '"cle": "[A-Z0-9_]+"' | cut -d'"' -f4 | tr '\n' ' ')
+REGLAGES_IGNORES=()
 for _k in $REGLAGES_CLES; do [[ -v "$_k" ]] && REGLAGES_SOURCE[$_k]=lancement; done
 if [[ -r "$REGLAGES_CONF" ]]; then
   while IFS= read -r _l || [[ -n "$_l" ]]; do
     [[ "$_l" == [A-Z]*=* ]] || continue
     _k=${_l%%=*}
     [[ " $REGLAGES_CLES " == *" $_k "* && -z "${REGLAGES_SOURCE[$_k]:-}" ]] || continue
-    printf -v "$_k" '%s' "${_l#*=}"; REGLAGES_SOURCE[$_k]=page
+    _v=${_l#*=}
+    # Oui/non écrit à la main (True, yes, oui, 1…) : ramené à true/false ; autre chose : ignoré et dit (sinon
+    # « TELECHARGEMENTS=True » coupait tous les téléchargements sans un mot)
+    if [[ " $REGLAGES_BOOLS " == *" $_k "* && ! "$_v" =~ ^(true|false)$ ]]; then
+      case "${_v,,}" in
+        true|yes|y|oui|o|1|on|vrai) _v=true ;;
+        false|no|n|non|0|off|faux) _v=false ;;
+        *) REGLAGES_IGNORES+=("${_k}=${_v}"); continue ;;
+      esac
+    fi
+    printf -v "$_k" '%s' "$_v"; REGLAGES_SOURCE[$_k]=page
   done < "$REGLAGES_CONF"
 fi
 
@@ -1645,6 +1657,7 @@ for _k in $REGLAGES_CLES; do [[ -v "REGLAGES_VALEUR[$_k]" ]] || REGLAGES_VALEUR[
 ###############################################################################
 log()  { echo -e "\e[1;32m[$(date '+%H:%M:%S')] [ArrMada]\e[0m $*"; }
 warn() { echo -e "\e[1;33m[$(date '+%H:%M:%S')] [ArrMada][WARN]\e[0m $*"; }
+(( ${#REGLAGES_IGNORES[@]} )) && warn "Réglages illisibles dans ${REGLAGES_CONF}, valeur par défaut gardée (attendu true ou false) : ${REGLAGES_IGNORES[*]}"
 die()  { echo -e "\e[1;31m[$(date '+%H:%M:%S')] [ArrMada][ERREUR]\e[0m $*" >&2; exit 1; }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -6094,8 +6107,10 @@ function couperChoix(lib) {
 function controle(o, cur) {
   const v = o.cle in modifs ? modifs[o.cle] : cur.v;
   const change = val => {
+    const qAvant = o.cle === "QUOTAS_UNITE" ? quotasLus() : null;
     if (o.type !== "secret" && val === cur.v && !retraits.has(o.cle)) delete modifs[o.cle]; else modifs[o.cle] = val;
     if (o.type === "secret" && val === "") delete modifs[o.cle];
+    if (qAvant && qAvant.pct !== enPct()) quotasConvertis(qAvant);
     rendre(false);
   };
   if (o.type === "bool") {
@@ -7013,7 +7028,7 @@ function rendreGestes() {
   const cartes = [carte(L("💾 Sauvegarde", "💾 Backup"), sd, btn(L("Sauvegarder maintenant", "Back up now"), "sauvegarde"))];
   if (dl) cartes.push(carte(L("🔀 Serveur VPN", "🔀 VPN server"), L("Lent ou port fermé : un autre serveur du même pays (1 min de coupure).", "Slow or port closed: another server in the same country (1 min outage)."),
     btn(L("Changer de serveur", "Change server"), "vpn")));
-  cartes.push(carte(L("🧪 Tests complets", "🧪 Full tests"), L("Toute la chaîne avec de vraies œuvres libres (~15 min). Résultat en haut de la page.", "The whole chain with real free works (~15 min). Result at the top of the page."),
+  cartes.push(carte(L("🧪 Tests complets", "🧪 Full tests"), L("Toute la chaîne avec de vraies œuvres libres (~15 min : le navire repasse en entier, puis ~5 min de tests). Résultat en haut de la page.", "The whole chain with real free works (~15 min: the whole ship goes through again, then ~5 min of tests). Result at the top of the page."),
     btn(L("Lancer les tests", "Run the tests"), "tests", L("Relancer le script avec les tests complets (~15 min) ? Les services ne redémarrent que si quelque chose a changé.", "Run the script again with the full tests (~15 min)? Services only restart if something changed."))));
   cartes.push(carte(L("♻️ Réglages de ce navire", "♻️ This ship's settings"), L("Pour monter un autre serveur pareil (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.", "To set up an identical server (wizard, « Already have a ship? »). ⚠️ Passwords in clear text: delete after use."),
     data.export ? el("button", {class: "btn", onclick: telechargerExport}, L("⬇️ Télécharger", "⬇️ Download")) : btn(L("Exporter les réglages", "Export the settings"), "export")));
@@ -7054,6 +7069,20 @@ function quotaGlisse(k, nv) {
   brut.map((x, i) => [x - ent[i], i]).sort((x, y) => y[0] - x[0]).slice(0, manque).forEach(([, i]) => ent[i]++);
   quotaPose(k, nv); autres.forEach((q, i) => quotaPose(q, ent[i]));
   rendre(false);
+}
+// Passage de % à Go (ou l'inverse) : les quotas sont convertis, sinon « 35 % » devenait « 35 Go » sans prévenir
+const quotaCap = () => (data.quotas || {}).capacite || ((data.politique || {}).disques_go || 0) * 1e9;
+function quotasLus() {
+  const pct = enPct();
+  return {pct, v: QUOTAS.map(k => pct ? qActuel(k) : Number(k in modifs ? modifs[k] : (data.valeurs[k] || {}).v) || 0)};
+}
+function quotasConvertis(a) {
+  const cap = quotaCap(); if (!cap) return;
+  let n = a.v.map(x => a.pct ? Math.max(x > 0 ? 1 : 0, Math.round(cap * x / 100 / 1e9)) : Math.round(x * 1e9 * 100 / cap));
+  const tot = n.reduce((x, y) => x + y, 0);
+  if (!a.pct && tot > 100) n = n.map(x => Math.floor(x * 100 / tot));   // plus que le disque : ramené à 100 % en tout
+  QUOTAS.forEach((k, i) => { modifs[k] = String(n[i]); retraits.delete(k); });
+  quotaBase = null;
 }
 function majCurseurs() {
   const pct = enPct(), cap = (data.quotas || {}).capacite || ((data.politique || {}).disques_go || 0) * 1e9;
@@ -7922,9 +7951,13 @@ for f in sorted(demandes, key=os.path.getmtime):
         try: os.remove(f)
         except OSError: pass
 
-# Contrôles croisés
+# Contrôles croisés : seules les clés en cause reviennent à leur valeur d'avant ; les autres changements sont gardés
+def remettre(*ks):
+    for k in ks:
+        if k in avant: cur[k] = avant[k]
+        else: cur.pop(k, None)
 if int(cur.get("CLEANUP_TARGET_PERCENT", 0) or 0) and int(cur.get("CLEANUP_THRESHOLD_PERCENT", 100) or 100) <= int(cur["CLEANUP_TARGET_PERCENT"]):
-    refus.append("CLEANUP_TARGET_PERCENT (doit rester sous le seuil de déclenchement)"); cur = avant
+    refus.append("CLEANUP_TARGET_PERCENT (doit rester sous le seuil de déclenchement)"); remettre("CLEANUP_TARGET_PERCENT", "CLEANUP_THRESHOLD_PERCENT")
 try:   # quotas non réglés : ceux que conseille la politique de stockage choisie (politique.json, écrit par le script)
     _pj = json.load(open(os.environ.get("POLITIQUE", ""), encoding="utf-8"))
     _pr = cur.get("STOCKAGE_PROFIL", "auto")
@@ -7933,11 +7966,11 @@ except Exception:
     qcons = {}
 qdef = lambda t, d: qcons[t] if isinstance(qcons.get(t), int) and 0 <= qcons[t] <= 100 else d
 if cur.get("QUOTAS_UNITE", "%") == "%" and sum(int(cur.get(k, qdef(t, d)) or 0) for k, t, d in (("QUOTA_FILMS", "films", 35), ("QUOTA_SERIES", "series", 35), ("QUOTA_MUSIQUE", "musique", 13), ("QUOTA_LIVRES", "livres", 2))) > 100:
-    refus.append("quotas du disque (100 % au plus en tout)"); cur = avant
+    refus.append("quotas du disque (100 % au plus en tout)"); remettre("QUOTA_FILMS", "QUOTA_SERIES", "QUOTA_MUSIQUE", "QUOTA_LIVRES", "QUOTAS_UNITE", "STOCKAGE_PROFIL")
 if cur.get("SERIES_POPULAIRES_PLACE_UNITE", "%") == "%" and int(cur.get("SERIES_POPULAIRES_PLACE", 0) or 0) > 90:
-    refus.append("SERIES_POPULAIRES_PLACE (90 % du disque au plus)"); cur = avant
+    refus.append("SERIES_POPULAIRES_PLACE (90 % du disque au plus)"); remettre("SERIES_POPULAIRES_PLACE", "SERIES_POPULAIRES_PLACE_UNITE")
 if 0 < int(cur.get("PARTAGE_PRIVE_JOURS_MAX", 30) or 0) < int(cur.get("PARTAGE_PRIVE_JOURS", 14) or 14):
-    refus.append("PARTAGE_PRIVE_JOURS_MAX (au moins le partage minimum)"); cur = avant
+    refus.append("PARTAGE_PRIVE_JOURS_MAX (au moins le partage minimum)"); remettre("PARTAGE_PRIVE_JOURS", "PARTAGE_PRIVE_JOURS_MAX")
 
 if cur != avant:
     tmp = conf + ".tmp"
@@ -7957,7 +7990,7 @@ DEBUT=$(date +%s)
 refus=$(jq -r '.refus | join(", ")' <<<"$res")
 tests=$(jq -r '.tests // false' <<<"$res")
 if [[ "$(jq -r .change <<<"$res")" != true && "$tests" != true ]]; then
-  if [[ -n "$refus" ]]; then etat refus "Refusé (valeur non permise) : ${refus}." "Refused (value not allowed): ${refus}."
+  if [[ -n "$refus" ]]; then etat refus "Rien n'a été enregistré : ${refus}." "Nothing was saved: ${refus}."
   else etat refus "Rien n'a changé." "Nothing changed."; fi
   exit 0
 fi
@@ -8374,12 +8407,14 @@ APPAREILS_TOKEN=$(load_or_gen APPAREILS_TOKEN 'openssl rand -hex 24')   # jeton 
 AUDIOMUSE_PG_PASSWORD=$(load_or_gen AUDIOMUSE_PG_PASSWORD 'openssl rand -hex 16')
 AUDIOMUSE_API_TOKEN=$(load_or_gen AUDIOMUSE_API_TOKEN 'openssl rand -hex 24')   # plugin Navidrome et script -> AudioMuse-AI
 # Comptes personnels de la famille (FAMILLE_MEMBRES) : liste des prénoms et de leur type (adulte, ado, enfant).
-declare -A MEMBRE_TYPE=(); MEMBRES=()
+declare -A MEMBRE_TYPE=() _vus_m=(); MEMBRES=()
 for _m in $FAMILLE_MEMBRES; do
   _n=${_m%%:*}; [[ "$_m" == *:* ]] && _t=${_m#*:} || _t=adulte
   [[ "$_n" =~ ^[[:alnum:]_.-]+$ ]] || { warn "FAMILLE_MEMBRES : « ${_n} » ignoré (lettres, chiffres, - _ . seulement)."; continue; }
   case "$_t" in adulte|ado|enfant) ;; *) warn "FAMILLE_MEMBRES : type « ${_t} » inconnu pour ${_n} (adulte, ado ou enfant) — traité en enfant, le plus prudent."; _t=enfant ;; esac
-  [[ -n "${MEMBRE_TYPE[$_n]:-}" ]] && continue   # doublon
+  # Doublon, majuscules comprises (Jellyfin et Authentik ne distinguent pas « Léa » de « léa ») : le premier compte
+  if [[ -n "${_vus_m[${_n,,}]:-}" ]]; then warn "FAMILLE_MEMBRES : « ${_n} » en double (déjà « ${_vus_m[${_n,,}]} ») — un seul compte, de type ${MEMBRE_TYPE[${_vus_m[${_n,,}]}]}."; continue; fi
+  _vus_m[${_n,,}]=$_n
   MEMBRES+=("$_n"); MEMBRE_TYPE[$_n]=$_t
 done
 INVIDIOUS_COMPANION_KEY=$(load_or_gen INVIDIOUS_COMPANION_KEY 'openssl rand -hex 8')   # exactement 16 caractères, différente de la clé HMAC
@@ -10762,15 +10797,15 @@ Demandes et téléchargements|lidarr|Lidarr|lidarr|fas fa-headphones|${SCHEMA}:/
 Demandes et téléchargements|bindery gluetun|Bindery|bindery|fas fa-book-open|${SCHEMA}://bindery.${SSO_DOMAIN}|Livres|Suivre un auteur ou chercher un livre : il arrive dans Calibre-Web.
 Demandes et téléchargements|radarr|Radarr|radarr|fas fa-film|${SCHEMA}://radarr.${SSO_DOMAIN}|Films|Les coulisses des films. Rien à y faire au quotidien.
 Demandes et téléchargements|sonarr|Sonarr|sonarr|fas fa-tv|${SCHEMA}://sonarr.${SSO_DOMAIN}|Séries|Les coulisses des séries. Rien à y faire au quotidien.
-Admin:Pilotage|appareils-web|Réglages|reglages|fas fa-sliders-h|${SCHEMA}://reglages.${SSO_DOMAIN}|Options|Modes et options, sans toucher au script
+Admin:Pilotage|appareils-web|Réglages|reglages|fas fa-sliders-h|${SCHEMA}://reglages.${SSO_DOMAIN}|Options|Tous les réglages du navire, en quelques clics
 Admin:Pilotage|appareils-web|Appareils|appareils|fas fa-network-wired|${SCHEMA}://appareils.${SSO_DOMAIN}|Réseau|Autoriser ou bloquer un appareil
 Admin:Pilotage|authentik-server authentik-worker postgresql authentik-redis|Authentik|authentik|fas fa-key|${SCHEMA}://auth.${SSO_DOMAIN}/if/admin/|SSO|Un seul compte pour tous les services
-Admin:Pilotage|pihole|Pi-hole|pi-hole|fas fa-shield-alt|${SCHEMA}://pihole.${SSO_DOMAIN}/admin/|DNS|DNS local et blocage des pubs
+Admin:Pilotage|pihole|Pi-hole|pi-hole|fas fa-shield-alt|${SCHEMA}://pihole.${SSO_DOMAIN}/admin/|DNS|Bloque les pubs pour toute la maison
 Admin:Surveillance|@bilan|Bilan|bilan|fas fa-stethoscope|${SCHEMA}://reglages.${SSO_DOMAIN}|Santé|Bilan refait chaque matin, mises à jour, sauvegarde, arrêt du serveur
 Admin:Surveillance|@disques|Disques|disques|fas fa-hdd|${SCHEMA}://reglages.${SSO_DOMAIN}|Stockage|Place libre, part de chaque sorte de média, ménage, disques USB et NAS
 Admin:Surveillance|uptimekuma|Uptime Kuma|uptime-kuma|fas fa-heartbeat|${SCHEMA}://kuma.${SSO_DOMAIN}|Supervision|Teste chaque service toutes les minutes
 Admin:Surveillance|portainer|Portainer|portainer|fas fa-ship|${SCHEMA}://portainer.${SSO_DOMAIN}|Conteneurs|Redémarrer, voir les journaux
-Admin:Coulisses des téléchargements|prowlarr flaresolverr gluetun|Prowlarr|prowlarr|fas fa-search|${SCHEMA}://prowlarr.${SSO_DOMAIN}|Indexeurs|Sites de recherche, partagés aux *Arr
+Admin:Coulisses des téléchargements|prowlarr flaresolverr gluetun|Prowlarr|prowlarr|fas fa-search|${SCHEMA}://prowlarr.${SSO_DOMAIN}|Indexeurs|Les sites où chercher films, séries et musique
 Admin:Coulisses des téléchargements|qbittorrent gluetun$([[ "$CROSS_SEED_ACTIF" == true ]] && echo " crossseed")|qBittorrent|qbittorrent|fas fa-magnet|${SCHEMA}://qbittorrent.${SSO_DOMAIN}|Torrents|Téléchargements, toujours via le VPN
 Admin:Coulisses des téléchargements|qbittorrent|Trackers et ratio|ratio|fas fa-balance-scale|${SCHEMA}://reglages.${SSO_DOMAIN}|Partage|Trackers privés, partage, ratio de chaque site
 Admin:Coulisses des téléchargements|autobrr|autobrr|autobrr|fas fa-bolt|${SCHEMA}://autobrr.${SSO_DOMAIN}|Ratio|Torrents gratuits des trackers privés
@@ -11656,12 +11691,12 @@ T = {
  "Sous-titres français, réglés d'office": 'French subtitles, set up out of the box',
  'Torrents gratuits des trackers privés': 'Free torrents from private trackers',
  'Trackers et ratio – Partage': 'Trackers and ratio – Seeding', 'Trackers privés, partage, ratio de chaque site': 'Private trackers, seeding, each site\'s ratio',
- 'Modes et options, sans toucher au script': 'Modes and options, without touching the script',
+ 'Tous les réglages du navire, en quelques clics': 'Every setting of the ship, in a few clicks',
  'Autoriser ou bloquer un appareil': 'Allow or block a device', 'Un seul compte pour tous les services': 'One account for every service',
  'Place libre, part de chaque sorte de média, ménage, disques USB et NAS': 'Free space, share of each kind of media, clean-up, USB disks and NAS',
  'Bilan refait chaque matin, mises à jour, sauvegarde, arrêt du serveur': 'Check-up run every morning, updates, backup, server shutdown',
  'Teste chaque service toutes les minutes': 'Checks every service every minute', 'Redémarrer, voir les journaux': 'Restart, read the logs',
- 'DNS local et blocage des pubs': 'Local DNS and ad blocking', 'Sites de recherche, partagés aux *Arr': 'Search sites, shared with the *Arrs',
+ 'Bloque les pubs pour toute la maison': 'Blocks ads for the whole house', 'Les sites où chercher films, séries et musique': 'The sites where movies, shows and music are searched',
  'Téléchargements, toujours via le VPN': 'Downloads, always through the VPN',
  # Aide rapide
  '"1. Régler le DNS"': '"1. Set up the DNS"', '. Régler le DNS"': '. Set up the DNS"', '. Se connecter une fois"': '. Sign in once"', '. Se connecter"': '. Sign in"',
@@ -26341,7 +26376,7 @@ cat <<EOF | sed '/^@@-@@/d'
   Déploiement terminé — ${DISPLAY_NAME} (ArrMada ${ARRMADA_VERSION})
 ================================================================
 ${NRL}  Navire : ${NAVIRE_NOM} (${NAVIRE_REF})
-  Dashboard (accès direct, sans login) : http://${NODE_NAME}.local
+  Accueil (sans mot de passe) : http://${NODE_NAME}.local
     (outils d'administration et page Réglages : menu « Administration » de l'accueil)
 
 ${XL}  SSO Authentik : ${SCHEMA}://auth.${SSO_DOMAIN}
@@ -26395,7 +26430,7 @@ ${DX}  Prowlarr      : ${SCHEMA}://prowlarr.${SSO_DOMAIN}     (zéro friction ap
   avertissement de certificat possible si tu tapes https:// à la main.
 
 ${DX}  Téléchargements auto : profil « ${ARR_PROFILE_NAME} » (Radarr, Sonarr, Seerr) =
-${DX}    ${ARR_QUALITE_TXT} (QUALITY_ALLOW_1080P = leger, sd, false, true ou auto)$( [[ "$VF_ONLY" == true ]] && echo ", VF uniquement" )
+${DX}    ${ARR_QUALITE_TXT} (page Réglages, Films et séries)$( [[ "$VF_ONLY" == true ]] && echo ", VF uniquement" )
 ${DX}  Blockbusters : $( [[ "$BLOCKBUSTERS_ENABLED" == true ]] && echo "TMDb populaires (≥ ${BLOCKBUSTERS_MIN_VOTES} votes, note ≥ ${BLOCKBUSTERS_MIN_RATING})$( [[ "$BLOCKBUSTERS_IMDB_POPULAR" == true ]] && echo " + IMDb Popular"), tag « ${BLOCKBUSTERS_TAG} »" || echo "désactivés" )
 ${DX}  Séries à succès : $( [[ "$SERIES_POPULAIRES" == true ]] && echo "TVmaze (note ≥ ${SERIES_POPULAIRES_NOTE}, popularité ≥ ${SERIES_POPULAIRES_POPULARITE}, ${SERIES_POPULAIRES_PAR_SEMAINE}/semaine, 1re saison), tag « ${SERIES_TAG} », plafond ${SERIES_POPULAIRES_PLACE} $( [[ "$SERIES_POPULAIRES_PLACE_UNITE" == Go ]] && echo Go || echo '% du disque'), ménage $( [[ "$SERIES_POPULAIRES_MENAGE" == true ]] && echo "actif (jamais commencées : ${SERIES_POPULAIRES_JOURS} j)" || echo coupé )" || echo "désactivées (SERIES_POPULAIRES=false)" )
 ${DX}  Téléchargement auto : $( [[ "$AUTO_DOWNLOAD" == true ]] && echo "activé (AUTO_DOWNLOAD=true)" || echo "désactivé (AUTO_DOWNLOAD=false) : seuls les films/séries demandés dans Seerr arrivent" )

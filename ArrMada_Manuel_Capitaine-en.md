@@ -309,7 +309,7 @@ Table: The wizard's questions
 | 🎬 Cargo | Full or light version, demo mode, automatic downloads, Tailscale (3.7) |
 | 📍 Ship's address | Lent by the router, or **fixed** (recommended, 3.5): the wizard suggests one |
 
-The `admin` password, common to the whole ship, isn't asked: the ship invents it (an easy-to-remember pun) and shows it at the end. The answers go into `/etc/arrmada/reglages.conf`, the Settings page's file (4.10), where everything can be changed later.
+The `admin` password, common to the whole ship, isn't asked: the ship invents it (an easy-to-remember pun) and shows it at the end (forgotten? `arrmada-password` on the server, as root, shows it again; see also 5.4). The answers go into `/etc/arrmada/reglages.conf`, the Settings page's file (4.10), where everything can be changed later.
 
 **🎵 A little wink.** Ticking downloads hoists the colours: the wizard plays the chorus of “Hoist the Colours” (*Pirates of the Caribbean*), with a small panel to set or mute the sound. Aboard, it reads differently: 👑 the imprisoned queen is Arcom (France's anti-piracy watchdog); ⏰ when the hour strikes, the script starts; 🏴‍☠️ the colours, ArrMada's flag; 🤝 the brothers, the other crews; 🕊️ freedom that shall never die, the VPN and all the buccaneering. Which the law frowns upon: read the introduction's warning again before hoisting the black flag.
 

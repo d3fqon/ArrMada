@@ -309,6 +309,8 @@ Table: Common problems and fixes (users)
 | The browser talks about a certificate or an insecure connection | Normal: the server works over `http://`. Type the address again starting with `http://`. |
 | The home page does not show an announced change | Force-reload the page: **Ctrl+F5** (or **Cmd+Shift+R** on a Mac). |
 | Movies or music suddenly disappeared | They are probably on an extra USB disk that was ejected or unplugged: nothing is lost, they come back when the disk is plugged in again. Otherwise, tell the captain. |
+| An old movie nobody watched any more has disappeared | When the disk fills up, the server makes room by deleting the least-watched movies. Request it again (chapter 5): it comes back on its own. |
+| Forgotten password | Ask the captain: they give you a new one in one click (Crew window of their Settings page). |
 | Nothing answers any more, not even the home page, for a long time | The server may be off (« Shut down » button or power cut): a **short** press on the PC's power button turns it back on, everything comes back on its own in about 3 minutes. |
 
 ## 12. Supporting the project

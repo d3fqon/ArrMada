@@ -170,7 +170,7 @@ sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get inst
 
 It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation.
 
-The script then shows the address of a **wizard** to open from any computer in the house: choose the language, the sources (free works, downloads), the VPN if any, the family accounts… then the ship builds itself (15 to 30 minutes the first time). At the end, the home page is at `http://<machine-name>.local`.
+The script then shows the address of a **wizard** to open from any computer in the house: choose the language, the sources (free works, downloads), the VPN if any, the family accounts… then the ship builds itself (20 to 40 minutes the first time). At the end, the home page is at `http://<machine-name>.local`.
 
 **Updates**: when a new version comes out, the settings page (🩺 Ship's health card) offers an **Update** button. The server makes a backup, downloads the version while checking its fingerprint, installs it, and goes back to the old one on its own if anything fails (captain's manual, 5.2).
 
