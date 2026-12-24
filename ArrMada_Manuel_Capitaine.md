@@ -902,7 +902,7 @@ Tableau : Les deux façons de lancer les applis
 | | Quadlet (conseillé) | podman-compose |
 |---|---|---|
 | Une appli plante | systemd la relance seule (toutes les 10 s) | Podman la relance, le garde-fou rattrape le reste en une minute environ |
-| Le VPN redémarre | Ses passagers (qBittorrent…) partent avec lui et reviennent seuls, en une vingtaine de secondes | Ils restent sur l'ancien réseau jusqu'au passage du garde-fou (une minute environ) |
+| Le VPN redémarre | Ses passagers (qBittorrent…) partent avec lui et reviennent seuls dès que le tunnel est rétabli (une minute environ), jamais avant : pas de fuite hors VPN | Ils restent sur l'ancien réseau jusqu'au passage du garde-fou (une minute environ) |
 | Journal | `podman logs`, plus `systemctl --user status jellyfin` ; les dernières lignes avant chaque arrêt, plantage compris, restent dans `/srv/containers/journaux/<appli>.log` | `podman logs` |
 | `podman stop` à la main | Défait aussitôt : passer par `arrmada-appli` | Fonctionne |
 | Recul | Plus récent dans ArrMada ; la voie que suit Podman | Rodé par toutes les versions d'ArrMada ; projet peu suivi |

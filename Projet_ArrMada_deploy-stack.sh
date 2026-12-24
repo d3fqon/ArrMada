@@ -1784,7 +1784,7 @@ user_unshare_chown() {
 arrmada_appli() {
   local act=${1:-} t="" n u rc=0 cible
   shift || true
-  [[ "${1:-}" == -t ]] && { t=$2; shift 2; }
+  [[ "${1:-}" == -t && $# -ge 3 ]] && { t=$2; shift 2; }
   [[ "$act" =~ ^(start|stop|restart)$ && $# -gt 0 ]] || { echo "usage : arrmada-appli start|stop|restart [-t SECONDES] NOM…|tout" >&2; return 2; }
   local -a run=()
   [[ "$(id -u)" == "$(id -u "$TARGET_USER")" ]] || run=(runuser -u "$TARGET_USER" -- env -C / "HOME=/home/${TARGET_USER}" "XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER")")
@@ -13434,6 +13434,9 @@ __PLEX_DRI__
     image: docker.io/qmcgaw/gluetun:latest
     container_name: gluetun
     restart: unless-stopped
+    # Prioritaire quand le processeur sature (démarrage de toutes les applis) : sa vérification d'OpenVPN au démarrage
+    # a 5 s pour répondre, sinon Gluetun s'arrête (vu une fois sur deux sur un mini-PC à 4 cœurs).
+    cpu_shares: 2048
     labels:
       # qBittorrent/Prowlarr/Bindery partagent le network namespace de ce
       # conteneur (network_mode: container:gluetun) : ils n'ont pas leur
@@ -14484,12 +14487,15 @@ QUADLET_DIR="/home/${TARGET_USER}/.config/containers/systemd/arrmada"
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/journaux"   # dernier journal de chaque appli avant son arrêt
 ORCH=compose _partis=""
 if [[ "$ORCHESTRATION" == quadlet && -x /usr/libexec/podman/quadlet && -f "${SCRIPT_DIR}/machinerie/quadlet.py" ]]; then
-  if _partis=$(python3 -I "${SCRIPT_DIR}/machinerie/quadlet.py" "${BASE_DIR}/docker-compose.yml" "$ENV_FILE" "$QUADLET_DIR" --reprise 2>&1); then
+  _sain=(); (( $(podman --version 2>/dev/null | grep -oE '[0-9]+' | head -1 || echo 0) >= 5 )) && _sain=(--sain)   # Notify=healthy compris
+  if _partis=$(python3 -I "${SCRIPT_DIR}/machinerie/quadlet.py" "${BASE_DIR}/docker-compose.yml" "$ENV_FILE" "$QUADLET_DIR" --reprise "${_sain[@]}" 2>&1); then
     ORCH=quadlet
   else
     warn "Quadlet : traduction du compose impossible (${_partis}) — les applis restent lancées par podman-compose."; _partis=""
   fi
 fi
+[[ "$ORCHESTRATION" == quadlet && -x /usr/libexec/podman/quadlet && ! -f "${SCRIPT_DIR}/machinerie/quadlet.py" ]] \
+  && warn "Dossier machinerie/ absent à côté du script (script copié seul ?) : les applis restent lancées par podman-compose. Installer avec l'archive complète (README)."
 [[ "$ORCHESTRATION" == quadlet && ! -x /usr/libexec/podman/quadlet ]] && log "Podman sans Quadlet (version $(podman --version 2>/dev/null | awk '{print $3}')) : les applis restent lancées par podman-compose."
 if [[ "$ORCH" == quadlet ]]; then
 step "Services systemd des applis (Quadlet : un par appli, $(find "$QUADLET_DIR" -name '*.container' | wc -l) au total)..."
@@ -14514,7 +14520,8 @@ Type=oneshot
 Restart=on-failure
 RestartSec=30
 ExecStartPre=/bin/sleep 10
-ExecStart=/bin/sh -c 'p=$$(systemctl --user show -p RequiredBy --value %i); [ -z "$$p" ] || systemctl --user stop $$p; systemctl --user restart %i'
+# Stack arrêtée exprès entre-temps (mise à jour du dimanche qui copie les bases, déploiement) : rien à relancer
+ExecStart=/bin/sh -c 'systemctl --user is-active -q arrmada-stack.target || exit 0; p=$$(systemctl --user show -p RequiredBy --value %i); [ -z "$$p" ] || systemctl --user stop $$p; systemctl --user restart %i'
 EOF
 cat > "${USER_SYSTEMD_DIR}/arrmada-reprise.service" <<EOF
 [Unit]
@@ -14855,7 +14862,22 @@ else
   ((${#DEGRADES[@]})) && m+=". En mode dégradé (nouvelle version en attente de ton accord) : ${DEGRADES[*]}."
   note "✓ $m"; ecrire_etat false "$( ((${#DEGRADES[@]})) && echo degrade || echo ok )" "$m"
 fi
-podman image prune -a -f >/dev/null 2>&1   # anciennes versions (celles des applis en mode dégradé restent : elles sont en service)
+# Anciennes versions effacées (celles des applis en mode dégradé restent : elles sont en service). Sous Quadlet, une
+# appli arrêtée à ce moment (plantée, coupée par la protection du VPN) n'a plus de conteneur : « prune -a » effacerait
+# son image, version gardée en mode dégradé comprise, et Quadlet téléchargerait au démarrage suivant la dernière, sans
+# vérification. On n'efface donc que les images qu'aucune appli ne nomme.
+if compgen -G "${HOME}/.config/containers/systemd/arrmada/*.container" >/dev/null; then
+  declare -A GARDER=()
+  while read -r ref; do
+    id=$(podman image inspect --format '{{.Id}}' "$ref" 2>/dev/null) && GARDER[$id]=1
+  done < <(sed -n 's/^Image=//p' "${HOME}"/.config/containers/systemd/arrmada/*.container | sort -u)
+  podman image prune -f >/dev/null 2>&1
+  while read -r id; do
+    [[ -n "$id" && -z "${GARDER[$id]:-}" ]] && podman rmi "$id" >/dev/null 2>&1   # en service : refusé, gardé
+  done < <(podman images -q --no-trunc | sed 's/^sha256://' | sort -u)
+else
+  podman image prune -a -f >/dev/null 2>&1
+fi
 # Volumes anonymes laissés par chaque conteneur recréé (images qui déclarent un VOLUME) : jamais un volume nommé
 podman volume ls -q --filter dangling=true 2>/dev/null | grep -E '^[0-9a-f]{64}$' | xargs -r podman volume rm >/dev/null 2>&1
 exit 0
@@ -14981,7 +15003,27 @@ etat() {
 dire() { echo "$*"; logger -t arrmada-navire -- "$*" 2>/dev/null || true; }
 script_en_cours() { local p; p=$(cat "$VERROU" 2>/dev/null) && [[ -n "$p" ]] && grep -qaF "$NOM" "/proc/${p}/cmdline" 2>/dev/null; }
 etape() { sed 's/\x1b\[[0-9;]*m//g' "$LOG" 2>/dev/null | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-160; }
+# Version sans Quadlet (1.17 et avant) remise ou installée : elle ne connaît que podman-compose. Les services Quadlet
+# sont retirés avant de la lancer (applis arrêtées, données intactes) : sinon deux lanceurs se disputeraient les mêmes
+# applis, et au démarrage suivant l'un échouerait. Elle remet elle-même ses applis en route avec podman-compose.
+quadlet_retirer() {
+  local h="/home/$U" q
+  local -a r=(runuser -u "$U" -- env -C / "HOME=$h" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")")
+  q="$h/.config/containers/systemd/arrmada"
+  [[ -f "$h/.config/systemd/user/arrmada-stack.target" ]] || return 0
+  grep -q 'machinerie/quadlet.py' "$SCRIPT" 2>/dev/null && return 0
+  echo "Version sans Quadlet : services Quadlet retirés, elle relance les applis avec podman-compose." >> "$LOG"
+  "${r[@]}" systemctl --user stop arrmada-stack.target >/dev/null 2>&1
+  "${r[@]}" systemctl --user disable arrmada-stack.target >/dev/null 2>&1
+  rm -f "$h/.config/systemd/user/arrmada-stack.target" "$h/.config/systemd/user/arrmada-reprise.service" "$h/.config/systemd/user/arrmada-relance@.service"
+  [[ -d "$q" ]] && find "$q" -maxdepth 1 -type f \( -name '*.container' -o -name '*.network' \) -delete
+  rmdir "$q" 2>/dev/null
+  "${r[@]}" systemctl --user daemon-reload >/dev/null 2>&1
+  return 0
+}
+
 lancer_script() {   # $1 = message affiché pendant que le script tourne
+  quadlet_retirer
   env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" \
     bash "$SCRIPT" >> "$LOG" 2>&1 < /dev/null &
   local pid=$!
@@ -20043,8 +20085,8 @@ PF=__PF__
 FOURN=$(podman inspect -f '{{range .Config.Env}}{{println .}}{{end}}' gluetun 2>/dev/null | sed -n 's/^VPN_SERVICE_PROVIDER=//p' || true)
 liste_serveurs() {
   [[ -n "$FOURN" && "$FOURN" != custom ]] || return 1
-  # Dans Gluetun lui-même : passe par le tunnel, écrit dans son dossier /gluetun (Gluetun est dans un pod : un
-  # « podman run --network container:gluetun » est refusé).
+  # Dans Gluetun lui-même : passe par le tunnel, écrit dans son dossier /gluetun (plus simple qu'un conteneur
+  # jetable en « --network container:gluetun », que l'ancien pod de podman-compose refusait).
   timeout 300 podman exec gluetun /gluetun-entrypoint update -providers "$FOURN" >/dev/null 2>&1
 }
 if [[ "$mode" == controle ]] && sain; then
@@ -20726,7 +20768,7 @@ if [[ "${1:-}" == reparer ]]; then
         upt 20 podman container exists "${t%%-*}" || upt 20 systemctl --user stop "$t" >/dev/null 2>&1; done
       for t in $(systemctl --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /^arrmada-.*\.service$/ {print $1}'); do
         systemctl reset-failed "$t" 2>/dev/null; systemctl start --no-block "$t" >/dev/null 2>&1; done
-      for t in $(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /\.service$/ {print $1}'); do
+      for t in $(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /\.service$/ && $1 !~ /^[0-9a-f]{64}-/ {print $1}'); do
         upt 20 systemctl --user reset-failed "$t" 2>/dev/null; upt 20 systemctl --user start --no-block "$t" >/dev/null 2>&1; done
       systemctl reset-failed 2>/dev/null; upt 20 systemctl --user reset-failed 2>/dev/null; sleep 15 ;;
     vpn) echo "Changement de serveur VPN…"; up "$BASE/scripts/vpn-debit.sh" changer >/dev/null 2>&1
@@ -20796,7 +20838,8 @@ elif (( ps_rc == 0 )); then ok "Applis" "les ${total} tournent"; fi
 
 # 2. Services de fond (minuteries, montages) en échec
 f_sys=$(systemctl --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ' || true)
-f_usr=$(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ' || true)
+# (sans les contrôles de santé ponctuels d'un conteneur déjà recréé : <id de 64 caractères>-….service, sans objet)
+f_usr=$(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '$1 !~ /^[0-9a-f]{64}-/ {print $1}' | paste -sd' ' || true)
 if [[ -n "$f_sys$f_usr" ]]; then
   att "Tâches de fond" "en échec : ${f_sys}${f_sys:+ }${f_usr}" \
       "lire l'erreur : $( [[ -n "$f_sys" ]] && echo "journalctl -u ${f_sys%% *} -n 30" || echo "su - $U -c 'journalctl --user -u ${f_usr%% *} -n 30'" ) ; elles réessaient seules à leur prochain passage" \

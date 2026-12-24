@@ -3,6 +3,7 @@
 # .container par appli, un .network pour le réseau, une cible arrmada-stack.target qui les regroupe. systemd démarre,
 # surveille et relance alors chaque appli lui-même : plus de podman-compose entre les deux.
 #
+#   quadlet.py COMPOSE ENV DOSSIER [--reprise] [--sain]   (--sain : Podman ≥ 5, le VPN n'est prêt qu'une fois sain)
 #   quadlet.py COMPOSE ENV DOSSIER [--reprise]   écrit les unités dans DOSSIER (que lui seul gère) et affiche celles
 #                                                 retirées (une par ligne) ; --reprise : chaque appli démarre après
 #                                                 arrmada-reprise.service (versions d'avant remises après une coupure) ;
@@ -86,7 +87,7 @@ def duree(v):
     return int(m.group(1) or 0) * 60 + int(m.group(2) or 0)
 
 
-def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None):
+def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None, sain=False):
     c, u, svc = [], [f"PartOf={CIBLE}"], []
     s = dict(s)
     c.append(f"Image={brut(s.pop('image'))}")
@@ -118,6 +119,8 @@ def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None):
             raise Inconnu(f"{nom} : network_mode {mode}")
         c.append(f"Network={m.group(1)}.container")
     else:
+        if not nets:   # compose lui créerait un réseau à part ; le réseau par défaut de Podman ne serait pas le même
+            raise Inconnu(f"{nom} : ni réseau ni network_mode")
         for n in (nets if isinstance(nets, list) else list(nets or {})):
             if n not in reseaux:
                 raise Inconnu(f"{nom} : réseau {n} non déclaré")
@@ -130,6 +133,7 @@ def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None):
     for d in (dep if isinstance(dep, list) else list(dep)):   # comme compose : l'ordre de démarrage, pas plus
         u += [f"Wants={d}.service", f"After={d}.service"]
     hc = s.pop("healthcheck", None)
+    sante = bool(hc) and not (hc.get("disable") or hc.get("test") in ("NONE", ["NONE"]))
     if hc:
         hc = dict(hc)
         t = hc.pop("test")
@@ -209,10 +213,16 @@ def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None):
         # 10 s, arrête les passagers (sans réseau entre-temps : rien ne fuit), puis le relance ; à chaque démarrage,
         # il relance lui-même ses passagers.
         u.append("OnFailure=arrmada-relance@%N.service")
+        if sain and sante:
+            # Prêt seulement quand son contrôle de santé passe (le VPN connecté) : les passagers démarrent après lui, hors
+            # du pic de démarrage, et un plantage pendant sa mise en route ne trouve aucun passager à déloger.
+            c.append("Notify=healthy")
         svc.append("ExecStartPost=-/usr/bin/systemctl --user --no-block start " + " ".join(f"{p}.service" for p in passagers))
-    svc[0] = f"Restart={'no' if passagers else svc[0].split('=', 1)[1]}"
+    # Sortie propre inattendue : relancé par systemd ; plantage : par arrmada-relance@ (OnFailure), avec ses passagers
+    svc[0] = f"Restart={'on-success' if passagers else svc[0].split('=', 1)[1]}"
     svc.append("RestartSec=10")   # une appli qui plante en boucle : relancée toutes les 10 s, sans buter sur la limite de systemd
-    svc.append("TimeoutStartSec=900")   # la première fois, l'image se télécharge pendant le démarrage
+    # la première fois, l'image se télécharge pendant le démarrage ; un VPN qui attend d'être sain : 5 min au plus
+    svc.append("TimeoutStartSec=" + ("300" if sain and sante and passagers else "900"))
     return ("# Généré par machinerie/quadlet.py depuis docker-compose.yml : ne pas modifier ici.\n"
             "[Unit]\n" + "\n".join(u) + "\n\n[Container]\n" + "\n".join(c) + "\n\n[Service]\n" + "\n".join(svc)
             + f"\n\n[Install]\nWantedBy={CIBLE}\n")
@@ -227,7 +237,7 @@ def traduire(compose, envf):
     return doc
 
 
-def ecrire(compose, envf, dossier, reprise):
+def ecrire(compose, envf, dossier, reprise, sain=False):
     doc = traduire(compose, envf)
     racine = os.path.dirname(os.path.abspath(compose))
     reseaux = doc.get("networks") or {}
@@ -248,7 +258,7 @@ def ecrire(compose, envf, dossier, reprise):
     for n, s in (doc.get("services") or {}).items():
         if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]*", n):
             raise Inconnu(f"nom d'appli {n!r}")
-        fichiers[f"{n}.container"] = unite(n, s, racine, reseaux, reprise, passagers.get(n, ()), os.path.join(racine, "journaux"))
+        fichiers[f"{n}.container"] = unite(n, s, racine, reseaux, reprise, passagers.get(n, ()), os.path.join(racine, "journaux"), sain)
     os.makedirs(dossier, mode=0o700, exist_ok=True)
     os.chmod(dossier, 0o700)
     partis = []
@@ -309,9 +319,12 @@ if __name__ == "__main__":
         reprise = "--reprise" in a
         if reprise:
             a.remove("--reprise")
+        sain = "--sain" in a   # Podman ≥ 5 : Notify=healthy compris
+        if sain:
+            a.remove("--sain")
         if len(a) != 3:
             sys.exit("usage : quadlet.py COMPOSE ENV DOSSIER [--reprise] | --images COMPOSE ENV | --verifier COMPOSE ENV")
-        ecrire(a[0], a[1], a[2], reprise)
-    except (Inconnu, KeyError) as e:
+        ecrire(a[0], a[1], a[2], reprise, sain)
+    except (Inconnu, KeyError, TypeError, ValueError, AttributeError, IndexError) as e:   # compose inattendu : podman-compose gardé
         print(f"quadlet.py : {e}", file=sys.stderr)
         sys.exit(3)
