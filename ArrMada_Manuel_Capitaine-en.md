@@ -906,7 +906,7 @@ Table: The two ways of starting the apps
 | | Quadlet (recommended) | podman-compose |
 |---|---|---|
 | An app crashes | systemd restarts it on its own (every 10 s) | Podman restarts it, the safeguard catches the rest within about a minute |
-| The VPN restarts | Its passengers (qBittorrent…) go with it and come back on their own, in about twenty seconds | They stay on the old network until the safeguard comes by (about a minute) |
+| The VPN restarts | Its passengers (qBittorrent…) go with it and come back on their own once the tunnel is back up (about a minute), never before: no leak outside the VPN | They stay on the old network until the safeguard comes by (about a minute) |
 | Log | `podman logs`, plus `systemctl --user status jellyfin`; the last lines before each stop, crash included, stay in `/srv/containers/journaux/<app>.log` | `podman logs` |
 | `podman stop` by hand | Undone at once: use `arrmada-appli` | Works |
 | Track record | Newer in ArrMada; the way Podman is heading | Proven by every ArrMada version; little-maintained project |
