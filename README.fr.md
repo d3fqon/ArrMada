@@ -14,7 +14,7 @@
 
 <p align="center"><sub>ℹ️ À ne pas confondre avec <a href="https://github.com/tristenlammi/Arrmada">tristenlammi/Arrmada</a>, une appli unique qui remplace les applis « *Arr » : ArrMada installe et entretient tout le serveur de la maison autour d'elles.</sub></p>
 
-> 🧭 **Le Pont**, une interface unifiée par-dessus les applications (films, séries, musique et applis de la maison au même endroit, façon plateforme de streaming), installée par défaut. Les albums s'y écoutent et les livres s'y ouvrent sur place, et un bouton **Invité** sans mot de passe, sur la page de connexion, laisse les amis regarder, écouter et lire sans que rien ne soit retenu (`INVITE`, à la maison seulement). L'accueil classique reste à un clic, et le réglage `INTERFACE` le rend à tout le monde. Voir [`pont/README.md`](pont/README.md) et le chapitre 1.3 du manuel du capitaine.
+> 🧭 **Le Pont**, une interface unifiée par-dessus les applications (films, séries, musique et applis de la maison au même endroit, façon plateforme de streaming), installée par défaut. Les albums s'y écoutent et les livres s'y ouvrent sur place, et un bouton **Invité** sans mot de passe, sur la page de connexion, laisse les amis regarder, écouter et lire sans que rien ne soit retenu (`INVITE`, à la maison seulement). L'accueil classique reste à un clic, et le réglage `INTERFACE` le rend à tout le monde. Chacun choisit son avatar parmi 136 dessins rangés par thème (ou une photo), repris par Jellyfin, Authentik et Airsonic ; livres et musique peuvent être masqués (`PONT_LIVRES`, `PONT_MUSIQUE`). Voir [`pont/README.md`](pont/README.md) et le chapitre 1.3 du manuel du capitaine.
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Télécharger la dernière version</b></a> ·
@@ -306,6 +306,7 @@ ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : 
 | [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | passe-partout des indexeurs | MIT · GPL-3.0 |
 | [autobrr · cross-seed](https://github.com/autobrr/autobrr) | partage | GPL-2.0 · Apache-2.0 |
 | [hls.js](https://github.com/video-dev/hls.js) *(livré avec Le Pont)* | lecture des films dans le navigateur | Apache-2.0 |
+| [Noto Emoji](https://github.com/googlefonts/noto-emoji) (Google) | dessins des avatars (`avatars/`) | Apache 2.0 |
 | Images de [Wikimedia Commons](https://commons.wikimedia.org/) *(démo en ligne seulement)* | affiches, portraits, illustrations de livres | domaine public, CC BY ([crédits](pont/demo/img/CREDITS.md)) |
 | [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(livrées avec Le Pont)* | polices du Pont | OFL-1.1 |
 | [Inter](https://github.com/rsms/inter) · [Inconsolata](https://github.com/googlefonts/Inconsolata) *(livrées avec ArrMada)* | polices des manuels | OFL-1.1 |

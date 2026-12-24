@@ -71,8 +71,17 @@ class Config:
 CFG = Config()
 
 
+# Livres ou musique masqués (PONT_LIVRES / PONT_MUSIQUE=false, page Réglages) : la famille ne voit ni l'onglet, ni les
+# applis qui vont avec. Le suivi du serveur (état, catalogue du capitaine) lit CFG["services"] directement et les garde.
+MASQUABLES = {"livres": ("calibreweb", "bindery"), "musique": ("navidrome", "airsonic", "lidarr")}
+
+
+def masque(nom):
+    return any(nom in applis_ and CFG.get(cle, True) is False for cle, applis_ in MASQUABLES.items())
+
+
 def svc(nom):
-    return (CFG.get("services") or {}).get(nom) or {}
+    return {} if masque(nom) else (CFG.get("services") or {}).get(nom) or {}
 
 
 # ───────────────────────────── appels HTTP ─────────────────────────────
@@ -157,6 +166,36 @@ def jf_utilisateur(nom):
         if u.get("Name", "").lower() == nom.lower() and not (u.get("Policy") or {}).get("IsDisabled"):
             return u["Id"]
     return None
+
+
+def jf_avatar_tag(nom):
+    """Empreinte de l'avatar Jellyfin de la personne (change avec l'image : sert à rafraîchir le navigateur), ou ""."""
+    for u in en_cache("jf-users", 120, lambda: jf("/Users")) or []:
+        if nom and u.get("Name", "").lower() == nom.lower():
+            return u.get("PrimaryImageTag") or ""
+    return ""
+
+
+RE_B64 = re.compile(r"^[A-Za-z0-9+/]+={0,2}$")
+
+
+def avatar_poser(moi, corps):
+    """Avatar choisi dans Mes préférences (galerie d'ArrMada ou photo recadrée par le navigateur) : une image JPEG ou PNG
+    en base64, posée telle quelle sur le compte Jellyfin de la personne (Jellyfin attend justement du base64)."""
+    b64 = corps.get("image") if isinstance(corps, dict) else None
+    if not (isinstance(b64, str) and 100 < len(b64) <= 900_000 and RE_B64.match(b64)):
+        raise ValueError("image invalide")
+    tete = base64.b64decode(b64[:16])
+    ctype = "image/jpeg" if tete[:3] == b"\xff\xd8\xff" else "image/png" if tete[:8] == b"\x89PNG\r\n\x1a\n" else None
+    if not ctype:
+        raise ValueError("image invalide")
+    uid = jf_utilisateur(moi["nom"])
+    if not uid:
+        raise LookupError("sans compte Jellyfin")
+    s = svc("jellyfin")
+    http("POST", f'{s["url"]}/UserImage?userId={uid}', {**jf_entete(uid), "Content-Type": ctype}, b64.encode(), timeout=20)
+    _cache.pop("jf-users", None)
+    return {"ok": True}
 
 
 def jf_uid(moi):
@@ -1387,7 +1426,8 @@ def catalogue():
 
 
 # ───────────────────────────── page, identité, routage ─────────────────────────────
-TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+RE_AVATAR = re.compile(r"^([a-z0-9-]{1,40}\.svg|catalogue\.json|galerie\.js)$")
+TYPES = {".json": "application/json; charset=utf-8", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 STATIQUES = {"/": "index.html", "/pont.css": "pont.css", "/pont.js": "pont.js", "/favicon.svg": "favicon.svg",
              "/manifest.webmanifest": "manifest.webmanifest",
@@ -1476,6 +1516,12 @@ class H(BaseHTTPRequestHandler):
                 return self.envoyer(404, b"", "text/plain")
         if chemin.startswith("/img/"):
             return self.route_image(chemin)
+        if chemin.startswith("/avatars/") and RE_AVATAR.match(chemin[9:]):   # galerie des avatars (posée par le script)
+            try:
+                with open(os.path.join(WEB, "avatars", chemin[9:]), "rb") as f:
+                    return self.envoyer(200, f.read(), TYPES.get(os.path.splitext(chemin)[1], "application/octet-stream"), "public, max-age=86400")
+            except OSError:
+                return self.envoyer(404, b"", "text/plain")
         if chemin.startswith("/marque/"):
             nom = chemin[8:]
             if RE_MARQUE.match(nom):
@@ -1500,6 +1546,15 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(403, {"erreur": "invite"})
         if chemin == "/api/me":
             return self.envoyer(200, self.moi(moi))
+        if chemin == "/api/avatar":
+            uid = svc("jellyfin") and moi.get("nom") and isole(lambda: jf_utilisateur(moi["nom"]))
+            if not isinstance(uid, str):
+                return self.envoyer(404, b"", "text/plain")
+            try:
+                _, ent, img = http("GET", f'{svc("jellyfin")["url"]}/Users/{uid}/Images/Primary?maxWidth=160&quality=90', jf_entete(uid), brut=True, limite=2_000_000)
+            except Upstream:
+                return self.envoyer(404, b"", "text/plain")
+            return self.envoyer(200, img, ent.get("Content-Type", "image/jpeg"), "private, max-age=86400")
         if chemin == "/api/home":
             return self.envoyer(200, {
                 "jellyfin": isole(lambda: accueil_jellyfin(moi)) if svc("jellyfin") else None,
@@ -1588,15 +1643,15 @@ class H(BaseHTTPRequestHandler):
                     "langue": "", "classique": "", "reglages": "",  # langue vide : l'ami de passage garde celle de son navigateur
                     "navire": CFG.get("navire", "ArrMada"),
                     "liens": {}, "applis": [a for a in applis() if a["id"] == "invidious"], "logo": logo(), "meteo": meteo(), "soutien": "",
-                    "services": sorted(n for n in (CFG.get("services") or {}) if n in ("jellyfin", "navidrome", "calibreweb")),
+                    "services": sorted(n for n in (CFG.get("services") or {}) if n in ("jellyfin", "navidrome", "calibreweb") and not masque(n)),
                     "torrent": "", "manuels": {}, "admin_liens": []}
-        liens = {n: s.get("public", "") for n, s in (CFG.get("services") or {}).items() if s.get("public")}
+        liens = {n: s.get("public", "") for n, s in (CFG.get("services") or {}).items() if s.get("public") and not masque(n)}
         return {"nom": moi["nom"], "affiche": moi.get("affiche") or moi["nom"], "admin": moi["admin"], "authentifie": moi["authentifie"],
-                "invite": False, "invite_ouvert": invite_ouvert(),
+                "invite": False, "invite_ouvert": invite_ouvert(), "avatar": isole(lambda: jf_avatar_tag(moi["nom"])) if svc("jellyfin") and moi["nom"] else "",
                 "mode": CFG.get("mode", "unifie"), "langue": CFG.get("langue", "fr"), "classique": CFG.get("url_classique", ""),
                 "reglages": CFG.get("url_reglages", ""), "compte": CFG.get("url_compte", "") if moi["authentifie"] else "", "navire": CFG.get("navire", "ArrMada"), "liens": liens,
                 "applis": applis(), "logo": logo(), "meteo": meteo(), "soutien": CFG.get("soutien", ""),
-                "services": sorted((CFG.get("services") or {}).keys()),
+                "services": sorted(n for n in (CFG.get("services") or {}) if not masque(n)),
                 "torrent": (svc("torrent") or {}).get("kind", ""), "manuels": manuels(moi["admin"]),
                 "alertes": bool((CFG.get("ntfy") or {}).get("sujet")),   # « Signaler » : message au capitaine possible
                 "admin_liens": admin_liens() if moi["admin"] else []}
@@ -1790,7 +1845,7 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(401, {"erreur": "connexion-requise"})
         try:
             n = max(0, int(self.headers.get("Content-Length", "0")))
-            corps = json.loads(self.rfile.read(min(n, 20000)) or b"{}")
+            corps = json.loads(self.rfile.read(min(n, 1_000_000 if self.path == "/api/avatar" else 20000)) or b"{}")
         except ValueError:
             return self.envoyer(400, {"erreur": "corps invalide"})
         try:
@@ -1800,6 +1855,15 @@ class H(BaseHTTPRequestHandler):
                 return self.envoyer(200, lecture_fin(moi, corps))
             if self.path == "/api/liseuse":
                 return self.envoyer(200, demande_liseuse(moi, corps))
+            if self.path == "/api/avatar":
+                if not svc("jellyfin"):
+                    return self.envoyer(404, {"erreur": "non installé"})
+                try:
+                    return self.envoyer(200, avatar_poser(moi, corps))
+                except ValueError as e:
+                    return self.envoyer(400, {"erreur": str(e)})
+                except LookupError as e:
+                    return self.envoyer(404, {"erreur": str(e)})
             if self.path == "/api/request":
                 return self.envoyer(200, demander(moi, corps))
             if self.path in ("/api/signaler/candidats", "/api/signaler/corriger", "/api/signaler/fichier", "/api/signaler/note"):

@@ -13,7 +13,7 @@ fr: {
   bonjour: "Bonjour", bonsoir: "Bonsoir", tout_ok: "Tout est en ordre", pannes: n => `${n} application${n > 1 ? "s ne répondent" : " ne répond"} pas`,
   sys_vpn_ok: "VPN actif", sys_vpn_ko: "VPN coupé", sys_disque: "Disque", sys_libres: "libres", sys_disque_att: "Disque à surveiller", sys_arrmada: v => `ArrMada ${v} disponible`, sys_insc: n => `Inscriptions ouvertes : ${n}`, sys_disque_panne: "Disque en panne", sys_cpu: "Processeur", sys_ram: "Mémoire",
   reprendre: "Reprendre", recents: "Ajouts récents", musique: "Musique récente", prochainement: "Prochainement", demandes: "Mes demandes",
-  en_cours_titre: "En cours", en_cours_sous: "Ce qui arrive sur le serveur", via: "via", tout_voir: "Tout voir", ouvrir: n => `Ouvrir ${n}`,
+  en_cours_titre: "En cours", en_cours_sous: "Ce qui arrive sur le serveur", via: "via", tout_voir: "Tout voir", tout_afficher: "Tout afficher +", moins_afficher: "Afficher moins −", ouvrir: n => `Ouvrir ${n}`,
   sans_lien_t: "Aucun compte Jellyfin à ton nom", sans_lien: n => `Demande à l'administrateur de créer le compte « ${n} » dans Jellyfin : tes reprises et les nouveautés apparaîtront ici.`,
   rien_reprendre: "Rien à reprendre pour l'instant.", rien_demande: "Aucune demande pour l'instant.", rien_agenda: "Rien de prévu dans les 14 prochains jours.",
   ne_repond: (n, m) => `${n} ne répond pas (${m}).`,
@@ -34,7 +34,7 @@ fr: {
   etat_sous: "Chaque application, en direct", ouvrir_origine: "Ouvrir l'interface d'origine", repond: ms => `répond en ${ms} ms`, ne_repond_pas: "ne répond pas", non_sondee: "non surveillée ici",
   r_video: "Films et séries", r_demandes: "Demandes", r_films: "Films", r_series: "Séries", "r_musique-auto": "Musique (suivi des artistes)", r_musique: "Musique",
   r_sites: "Sites de recherche", r_telechargement: "Téléchargement", r_livres: "Livres", r_metube: "Vidéos YouTube à garder", r_youtube: "YouTube sans pub", "r_livres-auto": "Livres (suivi des auteurs)", tourne: "tourne", demarre: "démarre…", etat_coulisses: "Coulisses (administrateur)",
-  reglages_sous: "Comment le Pont s'affiche sur cet appareil, et ce qu'il relie.", reglages_sous_m: "Comment le Pont s'affiche sur cet appareil.", affichage: "Affichage",
+  reglages_sous: "Comment le Pont s'affiche sur cet appareil, et ce qu'il relie.", reglages_sous_m: "Comment le Pont s'affiche sur cet appareil.", affichage: "Affichage", avatar_t: "Mon avatar", avatar_d: "L'image de ton profil, ici et dans Jellyfin (sur la télé aussi). Un dessin de la galerie ou une photo.", avatar_b: "Changer d'avatar", avatar_note: l => `${l} : pas d'avatar, l'appli ne le permet pas.`, avatar_menu: "Changer mon avatar", avatar_ok: "Avatar changé ✓", avatar_sans: "Pas de compte de films à ton nom : demande au capitaine de le créer.",
   affichage_d: "L'interface unifiée réunit tout au même endroit. La classique ouvre l'accueil habituel, avec une carte par application. Ce choix ne concerne que cet appareil.",
   interface: "Interface", unifiee: "Unifiée", classique: "Classique", langue: "Langue", theme: "Thème", auto: "Auto", clair: "Clair", sombre: "Sombre",
   defaut_serveur: "Choix par défaut du serveur", defaut_serveur_d: "Appliqué aux appareils qui n'ont pas fait leur propre choix. Il se change dans les réglages du serveur.",
@@ -51,7 +51,7 @@ en: {
   bonjour: "Good morning", bonsoir: "Good evening", tout_ok: "Everything is running", pannes: n => `${n} app${n > 1 ? "s are" : " is"} not responding`,
   sys_vpn_ok: "VPN on", sys_vpn_ko: "VPN down", sys_disque: "Disk", sys_libres: "free", sys_disque_att: "Disk needs attention", sys_arrmada: v => `ArrMada ${v} available`, sys_insc: n => `Open signups: ${n}`, sys_disque_panne: "Disk failing", sys_cpu: "Processor", sys_ram: "Memory",
   reprendre: "Continue watching", recents: "Recently added", musique: "New music", prochainement: "Coming up", demandes: "My requests",
-  en_cours_titre: "In progress", en_cours_sous: "What is arriving on the server", via: "via", tout_voir: "See all", ouvrir: n => `Open ${n}`,
+  en_cours_titre: "In progress", en_cours_sous: "What is arriving on the server", via: "via", tout_voir: "See all", tout_afficher: "Show all +", moins_afficher: "Show less −", ouvrir: n => `Open ${n}`,
   sans_lien_t: "No Jellyfin account in your name", sans_lien: n => `Ask the administrator to create the account “${n}” in Jellyfin: your resume list and new releases will show up here.`,
   rien_reprendre: "Nothing to resume right now.", rien_demande: "No requests yet.", rien_agenda: "Nothing planned in the next 14 days.",
   ne_repond: (n, m) => `${n} is not responding (${m}).`,
@@ -72,7 +72,7 @@ en: {
   etat_sous: "Every app, live", ouvrir_origine: "Open the original interface", repond: ms => `responds in ${ms} ms`, ne_repond_pas: "not responding", non_sondee: "not monitored here",
   r_video: "Movies and shows", r_demandes: "Requests", r_films: "Movies", r_series: "Shows", "r_musique-auto": "Music (artist tracking)", r_musique: "Music",
   r_sites: "Indexers", r_telechargement: "Downloads", r_livres: "Books", r_metube: "YouTube videos to keep", r_youtube: "Ad-free YouTube", "r_livres-auto": "Books (author tracking)", tourne: "running", demarre: "starting…", etat_coulisses: "Behind the scenes (administrator)",
-  reglages_sous: "How the Deck looks on this device, and what it connects to.", reglages_sous_m: "How the Deck looks on this device.", affichage: "Display",
+  reglages_sous: "How the Deck looks on this device, and what it connects to.", reglages_sous_m: "How the Deck looks on this device.", affichage: "Display", avatar_t: "My avatar", avatar_d: "Your profile picture, here and in Jellyfin (on the TV too). A drawing from the gallery or a photo.", avatar_b: "Change avatar", avatar_note: l => `${l}: no avatar, the app does not allow it.`, avatar_menu: "Change my avatar", avatar_ok: "Avatar changed ✓", avatar_sans: "No movie account in your name: ask the captain to create it.",
   affichage_d: "The unified interface brings everything together. The classic one opens the usual home page, with one card per app. This choice only applies to this device.",
   interface: "Interface", unifiee: "Unified", classique: "Classic", langue: "Language", theme: "Theme", auto: "Auto", clair: "Light", sombre: "Dark",
   defaut_serveur: "Server default", defaut_serveur_d: "Used by devices that have not made their own choice. Change it in the server settings.",
@@ -89,7 +89,7 @@ de: {
   bonjour: "Guten Tag", bonsoir: "Guten Abend", tout_ok: "Alles läuft", pannes: n => `${n} App${n > 1 ? "s antworten" : " antwortet"} nicht`,
   sys_vpn_ok: "VPN aktiv", sys_vpn_ko: "VPN getrennt", sys_disque: "Festplatte", sys_libres: "frei", sys_disque_att: "Festplatte prüfen", sys_arrmada: v => `ArrMada ${v} verfügbar`, sys_insc: n => `Anmeldung offen: ${n}`, sys_disque_panne: "Festplatte defekt", sys_cpu: "Prozessor", sys_ram: "Arbeitsspeicher",
   reprendre: "Weiterschauen", recents: "Neu hinzugefügt", musique: "Neue Musik", prochainement: "Demnächst", demandes: "Meine Wünsche",
-  en_cours_titre: "Unterwegs", en_cours_sous: "Was gerade auf den Server kommt", via: "über", tout_voir: "Alle anzeigen", ouvrir: n => `${n} öffnen`,
+  en_cours_titre: "Unterwegs", en_cours_sous: "Was gerade auf den Server kommt", via: "über", tout_voir: "Alle anzeigen", tout_afficher: "Alles zeigen +", moins_afficher: "Weniger zeigen −", ouvrir: n => `${n} öffnen`,
   sans_lien_t: "Kein Jellyfin-Konto auf deinen Namen", sans_lien: n => `Bitte den Administrator, das Konto „${n}“ in Jellyfin anzulegen: Weiterschauen und Neuheiten erscheinen dann hier.`,
   rien_reprendre: "Gerade nichts zum Weiterschauen.", rien_demande: "Noch keine Wünsche.", rien_agenda: "In den nächsten 14 Tagen ist nichts geplant.",
   ne_repond: (n, m) => `${n} antwortet nicht (${m}).`,
@@ -110,7 +110,7 @@ de: {
   etat_sous: "Jede App, live", ouvrir_origine: "Originaloberfläche öffnen", repond: ms => `antwortet in ${ms} ms`, ne_repond_pas: "antwortet nicht", non_sondee: "hier nicht überwacht",
   r_video: "Filme und Serien", r_demandes: "Wünsche", r_films: "Filme", r_series: "Serien", "r_musique-auto": "Musik (Künstler verfolgen)", r_musique: "Musik",
   r_sites: "Suchseiten", r_telechargement: "Download", r_livres: "Bücher", r_metube: "YouTube-Videos speichern", r_youtube: "YouTube ohne Werbung", "r_livres-auto": "Bücher (Autoren verfolgen)", tourne: "läuft", demarre: "startet…", etat_coulisses: "Hinter den Kulissen (Administrator)",
-  reglages_sous: "Wie das Deck auf diesem Gerät aussieht und womit es verbunden ist.", reglages_sous_m: "Wie das Deck auf diesem Gerät aussieht.", affichage: "Anzeige",
+  reglages_sous: "Wie das Deck auf diesem Gerät aussieht und womit es verbunden ist.", reglages_sous_m: "Wie das Deck auf diesem Gerät aussieht.", affichage: "Anzeige", avatar_t: "Mein Avatar", avatar_d: "Dein Profilbild, hier und in Jellyfin (auch auf dem Fernseher). Eine Zeichnung aus der Galerie oder ein Foto.", avatar_b: "Avatar ändern", avatar_note: l => `${l}: kein Avatar, die App erlaubt es nicht.`, avatar_menu: "Meinen Avatar ändern", avatar_ok: "Avatar geändert ✓", avatar_sans: "Kein Filmkonto auf deinen Namen: bitte den Kapitän, es anzulegen.",
   affichage_d: "Die vereinte Oberfläche bringt alles an einen Ort. Die klassische öffnet die gewohnte Startseite mit einer Karte pro App. Diese Wahl gilt nur für dieses Gerät.",
   interface: "Oberfläche", unifiee: "Vereint", classique: "Klassisch", langue: "Sprache", theme: "Design", auto: "Auto", clair: "Hell", sombre: "Dunkel",
   defaut_serveur: "Standard des Servers", defaut_serveur_d: "Gilt für Geräte, die nichts eigenes gewählt haben. Zu ändern in den Servereinstellungen.",
@@ -127,7 +127,7 @@ es: {
   bonjour: "Buenos días", bonsoir: "Buenas noches", tout_ok: "Todo en orden", pannes: n => `${n} aplicaci${n > 1 ? "ones no responden" : "ón no responde"}`,
   sys_vpn_ok: "VPN activa", sys_vpn_ko: "VPN cortada", sys_disque: "Disco", sys_libres: "libres", sys_disque_att: "Disco a vigilar", sys_arrmada: v => `ArrMada ${v} disponible`, sys_insc: n => `Inscripciones abiertas: ${n}`, sys_disque_panne: "Disco averiado", sys_cpu: "Procesador", sys_ram: "Memoria",
   reprendre: "Seguir viendo", recents: "Añadidos recientemente", musique: "Música reciente", prochainement: "Próximamente", demandes: "Mis peticiones",
-  en_cours_titre: "En curso", en_cours_sous: "Lo que está llegando al servidor", via: "vía", tout_voir: "Ver todo", ouvrir: n => `Abrir ${n}`,
+  en_cours_titre: "En curso", en_cours_sous: "Lo que está llegando al servidor", via: "vía", tout_voir: "Ver todo", tout_afficher: "Mostrar todo +", moins_afficher: "Mostrar menos −", ouvrir: n => `Abrir ${n}`,
   sans_lien_t: "No hay ninguna cuenta de Jellyfin a tu nombre", sans_lien: n => `Pide al administrador que cree la cuenta «${n}» en Jellyfin: lo que estés viendo y las novedades aparecerán aquí.`,
   rien_reprendre: "Nada que retomar por ahora.", rien_demande: "Aún no hay peticiones.", rien_agenda: "Nada previsto en los próximos 14 días.",
   ne_repond: (n, m) => `${n} no responde (${m}).`,
@@ -148,7 +148,7 @@ es: {
   etat_sous: "Cada aplicación, en directo", ouvrir_origine: "Abrir la interfaz original", repond: ms => `responde en ${ms} ms`, ne_repond_pas: "no responde", non_sondee: "no vigilada aquí",
   r_video: "Películas y series", r_demandes: "Peticiones", r_films: "Películas", r_series: "Series", "r_musique-auto": "Música (seguimiento de artistas)", r_musique: "Música",
   r_sites: "Sitios de búsqueda", r_telechargement: "Descargas", r_livres: "Libros", r_metube: "Vídeos de YouTube para guardar", r_youtube: "YouTube sin anuncios", "r_livres-auto": "Libros (seguimiento de autores)", tourne: "en marcha", demarre: "arrancando…", etat_coulisses: "Entre bastidores (administrador)",
-  reglages_sous: "Cómo se ve la Cubierta en este dispositivo y con qué se conecta.", reglages_sous_m: "Cómo se ve la Cubierta en este dispositivo.", affichage: "Visualización",
+  reglages_sous: "Cómo se ve la Cubierta en este dispositivo y con qué se conecta.", reglages_sous_m: "Cómo se ve la Cubierta en este dispositivo.", affichage: "Visualización", avatar_t: "Mi avatar", avatar_d: "La imagen de tu perfil, aquí y en Jellyfin (también en la tele). Un dibujo de la galería o una foto.", avatar_b: "Cambiar avatar", avatar_note: l => `${l}: sin avatar, la aplicación no lo permite.`, avatar_menu: "Cambiar mi avatar", avatar_ok: "Avatar cambiado ✓", avatar_sans: "No hay cuenta de películas a tu nombre: pide al capitán que la cree.",
   affichage_d: "La interfaz unificada lo reúne todo en un solo lugar. La clásica abre el inicio de siempre, con una tarjeta por aplicación. Esta elección solo vale para este dispositivo.",
   interface: "Interfaz", unifiee: "Unificada", classique: "Clásica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Oscuro",
   defaut_serveur: "Opción por defecto del servidor", defaut_serveur_d: "Se aplica a los dispositivos que no han elegido. Se cambia en los ajustes del servidor.",
@@ -165,7 +165,7 @@ it: {
   bonjour: "Buongiorno", bonsoir: "Buonasera", tout_ok: "Tutto in ordine", pannes: n => `${n} app non ${n > 1 ? "rispondono" : "risponde"}`,
   sys_vpn_ok: "VPN attiva", sys_vpn_ko: "VPN interrotta", sys_disque: "Disco", sys_libres: "liberi", sys_disque_att: "Disco da controllare", sys_arrmada: v => `ArrMada ${v} disponibile`, sys_insc: n => `Iscrizioni aperte: ${n}`, sys_disque_panne: "Disco guasto", sys_cpu: "Processore", sys_ram: "Memoria",
   reprendre: "Continua a guardare", recents: "Aggiunti di recente", musique: "Musica recente", prochainement: "Prossimamente", demandes: "Le mie richieste",
-  en_cours_titre: "In corso", en_cours_sous: "Quello che sta arrivando sul server", via: "tramite", tout_voir: "Vedi tutto", ouvrir: n => `Apri ${n}`,
+  en_cours_titre: "In corso", en_cours_sous: "Quello che sta arrivando sul server", via: "tramite", tout_voir: "Vedi tutto", tout_afficher: "Mostra tutto +", moins_afficher: "Mostra meno −", ouvrir: n => `Apri ${n}`,
   sans_lien_t: "Nessun account Jellyfin a tuo nome", sans_lien: n => `Chiedi all'amministratore di creare l'account «${n}» in Jellyfin: quello che stai guardando e le novità compariranno qui.`,
   rien_reprendre: "Niente da riprendere per ora.", rien_demande: "Ancora nessuna richiesta.", rien_agenda: "Niente in programma nei prossimi 14 giorni.",
   ne_repond: (n, m) => `${n} non risponde (${m}).`,
@@ -186,7 +186,7 @@ it: {
   etat_sous: "Ogni app, in diretta", ouvrir_origine: "Apri l'interfaccia originale", repond: ms => `risponde in ${ms} ms`, ne_repond_pas: "non risponde", non_sondee: "non monitorata qui",
   r_video: "Film e serie", r_demandes: "Richieste", r_films: "Film", r_series: "Serie", "r_musique-auto": "Musica (artisti seguiti)", r_musique: "Musica",
   r_sites: "Siti di ricerca", r_telechargement: "Download", r_livres: "Libri", r_metube: "Video di YouTube da conservare", r_youtube: "YouTube senza pubblicità", "r_livres-auto": "Libri (autori seguiti)", tourne: "attivo", demarre: "in avvio…", etat_coulisses: "Dietro le quinte (amministratore)",
-  reglages_sous: "Come appare il Ponte su questo dispositivo, e a cosa è collegato.", reglages_sous_m: "Come appare il Ponte su questo dispositivo.", affichage: "Aspetto",
+  reglages_sous: "Come appare il Ponte su questo dispositivo, e a cosa è collegato.", reglages_sous_m: "Come appare il Ponte su questo dispositivo.", affichage: "Aspetto", avatar_t: "Il mio avatar", avatar_d: "L'immagine del tuo profilo, qui e in Jellyfin (anche sulla TV). Un disegno della galleria o una foto.", avatar_b: "Cambia avatar", avatar_note: l => `${l}: nessun avatar, l'app non lo consente.`, avatar_menu: "Cambia il mio avatar", avatar_ok: "Avatar cambiato ✓", avatar_sans: "Nessun account film a tuo nome: chiedi al capitano di crearlo.",
   affichage_d: "L'interfaccia unificata riunisce tutto in un solo posto. Quella classica apre la home di sempre, con una scheda per app. La scelta vale solo per questo dispositivo.",
   interface: "Interfaccia", unifiee: "Unificata", classique: "Classica", langue: "Lingua", theme: "Tema", auto: "Auto", clair: "Chiaro", sombre: "Scuro",
   defaut_serveur: "Scelta predefinita del server", defaut_serveur_d: "Vale per i dispositivi che non hanno fatto una scelta propria. Si cambia nelle impostazioni del server.",
@@ -203,7 +203,7 @@ it: {
   bonjour: "Bom dia", bonsoir: "Boa noite", tout_ok: "Tudo em ordem", pannes: n => `${n} aplicativo${n > 1 ? "s não respondem" : " não responde"}`,
   sys_vpn_ok: "VPN ativa", sys_vpn_ko: "VPN caída", sys_disque: "Disco", sys_libres: "livres", sys_disque_att: "Disco a vigiar", sys_arrmada: v => `ArrMada ${v} disponível`, sys_insc: n => `Inscrições abertas: ${n}`, sys_disque_panne: "Disco com defeito", sys_cpu: "Processador", sys_ram: "Memória",
   reprendre: "Continuar assistindo", recents: "Adicionados recentemente", musique: "Música recente", prochainement: "Em breve", demandes: "Meus pedidos",
-  en_cours_titre: "Em andamento", en_cours_sous: "O que está chegando ao servidor", via: "via", tout_voir: "Ver tudo", ouvrir: n => `Abrir ${n}`,
+  en_cours_titre: "Em andamento", en_cours_sous: "O que está chegando ao servidor", via: "via", tout_voir: "Ver tudo", tout_afficher: "Mostrar tudo +", moins_afficher: "Mostrar menos −", ouvrir: n => `Abrir ${n}`,
   sans_lien_t: "Nenhuma conta do Jellyfin no seu nome", sans_lien: n => `Peça ao administrador para criar a conta “${n}” no Jellyfin: o que você está assistindo e as novidades vão aparecer aqui.`,
   rien_reprendre: "Nada para retomar por enquanto.", rien_demande: "Nenhum pedido ainda.", rien_agenda: "Nada previsto nos próximos 14 dias.",
   ne_repond: (n, m) => `${n} não responde (${m}).`,
@@ -224,7 +224,7 @@ it: {
   etat_sous: "Cada aplicativo, ao vivo", ouvrir_origine: "Abrir a interface original", repond: ms => `responde em ${ms} ms`, ne_repond_pas: "não responde", non_sondee: "não monitorado aqui",
   r_video: "Filmes e séries", r_demandes: "Pedidos", r_films: "Filmes", r_series: "Séries", "r_musique-auto": "Música (artistas seguidos)", r_musique: "Música",
   r_sites: "Sites de busca", r_telechargement: "Downloads", r_livres: "Livros", r_metube: "Vídeos do YouTube para guardar", r_youtube: "YouTube sem anúncios", "r_livres-auto": "Livros (autores seguidos)", tourne: "rodando", demarre: "iniciando…", etat_coulisses: "Bastidores (administrador)",
-  reglages_sous: "Como o Convés aparece neste aparelho, e ao que ele se conecta.", reglages_sous_m: "Como o Convés aparece neste aparelho.", affichage: "Exibição",
+  reglages_sous: "Como o Convés aparece neste aparelho, e ao que ele se conecta.", reglages_sous_m: "Como o Convés aparece neste aparelho.", affichage: "Exibição", avatar_t: "Meu avatar", avatar_d: "A imagem do seu perfil, aqui e no Jellyfin (na TV também). Um desenho da galeria ou uma foto.", avatar_b: "Trocar avatar", avatar_note: l => `${l}: sem avatar, o aplicativo não permite.`, avatar_menu: "Trocar meu avatar", avatar_ok: "Avatar trocado ✓", avatar_sans: "Nenhuma conta de filmes no seu nome: peça ao capitão para criá-la.",
   affichage_d: "A interface unificada reúne tudo num só lugar. A clássica abre o início de sempre, com um cartão por aplicativo. Essa escolha vale só para este aparelho.",
   interface: "Interface", unifiee: "Unificada", classique: "Clássica", langue: "Idioma", theme: "Tema", auto: "Auto", clair: "Claro", sombre: "Escuro",
   defaut_serveur: "Padrão do servidor", defaut_serveur_d: "Vale para os aparelhos que não fizeram a própria escolha. Muda-se nos ajustes do servidor.",
@@ -492,7 +492,7 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
 for (const [k, v] of Object.entries(TXT_AIDE)) Object.assign(TXT[k], v);
 /* Invité (sans compte, rien n'est retenu), lecteur de musique et livres du Pont */
 const TXT_INVITE = {
-fr: { invite_nom: "Invité", mode_invite: "Mode invité", invite_bandeau: "Mode invité : films, séries, musique et livres, sans rien retenir de ce qui est regardé.", se_connecter: "Se connecter",
+fr: { invite_nom: "Invité", mode_invite: "Mode invité", invite_bandeau: (m, l) => { const x = ["films", "séries", "musique", "livres"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Mode invité : " + x.slice(0, -1).join(", ") + " et " + x.at(-1) + ", sans rien retenir de ce qui est regardé."; }, se_connecter: "Se connecter",
   ecouter_album: "Écouter l'album", n_pistes: n => n > 1 ? `${n} titres` : `${n} titre`, piste_prec: "Titre précédent", piste_suiv: "Titre suivant", jouer: "Lecture", pause_t: "Pause",
   musique_err: "Ce titre ne passe pas dans le navigateur : on passe au suivant.", lecteur_fermer: "Fermer le lecteur",
   livre_lire: "Lire", livre_telecharger: f => `Télécharger (${f})`, livre_rien: "Aucun format lisible ici.",
@@ -509,7 +509,7 @@ fr: { invite_nom: "Invité", mode_invite: "Mode invité", invite_bandeau: "Mode 
   lis_e_attente: "Le serveur n'a pas encore répondu : le livre partira sans doute un peu plus tard.",
   lis_pas_mail: "Envoi sur liseuse (Kindle, PocketBook) : il s'active en donnant l'e-mail du capitaine et son mot de passe d'envoi (page Réglages, Alertes).",
   demo_musique: "Démo : sur votre serveur, l'album se joue ici, même écran éteint.", demo_livre: "Démo : sur votre serveur, le livre s'ouvre ou se télécharge ici." },
-en: { invite_nom: "Guest", mode_invite: "Guest mode", invite_bandeau: "Guest mode: movies, shows, music and books, with nothing kept of what is watched.", se_connecter: "Sign in",
+en: { invite_nom: "Guest", mode_invite: "Guest mode", invite_bandeau: (m, l) => { const x = ["movies", "shows", "music", "books"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Guest mode: " + x.slice(0, -1).join(", ") + " and " + x.at(-1) + ", with nothing kept of what is watched."; }, se_connecter: "Sign in",
   ecouter_album: "Play the album", n_pistes: n => n > 1 ? `${n} tracks` : `${n} track`, piste_prec: "Previous track", piste_suiv: "Next track", jouer: "Play", pause_t: "Pause",
   musique_err: "This track does not play in the browser: skipping to the next one.", lecteur_fermer: "Close the player",
   livre_lire: "Read", livre_telecharger: f => `Download (${f})`, livre_rien: "No readable format here.",
@@ -526,7 +526,7 @@ en: { invite_nom: "Guest", mode_invite: "Guest mode", invite_bandeau: "Guest mod
   lis_e_attente: "The server has not answered yet: the book will probably leave a bit later.",
   lis_pas_mail: "Sending to e-readers (Kindle, PocketBook): turns on once the captain's e-mail and its sending password are given (Settings page, Alerts).",
   demo_musique: "Demo: on your server, the album plays here, even with the screen off.", demo_livre: "Demo: on your server, the book opens or downloads here." },
-de: { invite_nom: "Gast", mode_invite: "Gastmodus", invite_bandeau: "Gastmodus: Filme, Serien, Musik und Bücher, ohne dass etwas vom Angesehenen gespeichert wird.", se_connecter: "Anmelden",
+de: { invite_nom: "Gast", mode_invite: "Gastmodus", invite_bandeau: (m, l) => { const x = ["Filme", "Serien", "Musik", "Bücher"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Gastmodus: " + x.slice(0, -1).join(", ") + " und " + x.at(-1) + ", ohne dass etwas vom Angesehenen gespeichert wird."; }, se_connecter: "Anmelden",
   ecouter_album: "Album abspielen", n_pistes: n => n > 1 ? `${n} Titel` : `${n} Titel`, piste_prec: "Vorheriger Titel", piste_suiv: "Nächster Titel", jouer: "Abspielen", pause_t: "Pause",
   musique_err: "Dieser Titel läuft nicht im Browser: weiter zum nächsten.", lecteur_fermer: "Player schließen",
   livre_lire: "Lesen", livre_telecharger: f => `Herunterladen (${f})`, livre_rien: "Hier ist kein lesbares Format vorhanden.",
@@ -543,7 +543,7 @@ de: { invite_nom: "Gast", mode_invite: "Gastmodus", invite_bandeau: "Gastmodus: 
   lis_e_attente: "Der Server hat noch nicht geantwortet: Das Buch geht wohl etwas später raus.",
   lis_pas_mail: "Versand an E-Reader (Kindle, PocketBook): wird aktiv, sobald die E-Mail des Kapitäns und ihr Versandpasswort angegeben sind (Seite Einstellungen, Alarme).",
   demo_musique: "Demo: Auf deinem Server läuft das Album hier, auch bei ausgeschaltetem Bildschirm.", demo_livre: "Demo: Auf deinem Server öffnet sich das Buch hier oder wird heruntergeladen." },
-es: { invite_nom: "Invitado", mode_invite: "Modo invitado", invite_bandeau: "Modo invitado: películas, series, música y libros, sin guardar nada de lo que se ve.", se_connecter: "Iniciar sesión",
+es: { invite_nom: "Invitado", mode_invite: "Modo invitado", invite_bandeau: (m, l) => { const x = ["películas", "series", "música", "libros"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modo invitado: " + x.slice(0, -1).join(", ") + " y " + x.at(-1) + ", sin guardar nada de lo que se ve."; }, se_connecter: "Iniciar sesión",
   ecouter_album: "Escuchar el álbum", n_pistes: n => n > 1 ? `${n} canciones` : `${n} canción`, piste_prec: "Canción anterior", piste_suiv: "Canción siguiente", jouer: "Reproducir", pause_t: "Pausa",
   musique_err: "Esta canción no se reproduce en el navegador: pasamos a la siguiente.", lecteur_fermer: "Cerrar el reproductor",
   livre_lire: "Leer", livre_telecharger: f => `Descargar (${f})`, livre_rien: "Ningún formato legible aquí.",
@@ -560,7 +560,7 @@ es: { invite_nom: "Invitado", mode_invite: "Modo invitado", invite_bandeau: "Mod
   lis_e_attente: "El servidor aún no ha respondido: el libro saldrá seguramente un poco más tarde.",
   lis_pas_mail: "Envío a lectores (Kindle, PocketBook): se activa al dar el correo del capitán y su contraseña de envío (página Ajustes, Alertas).",
   demo_musique: "Demo: en tu servidor, el álbum suena aquí, incluso con la pantalla apagada.", demo_livre: "Demo: en tu servidor, el libro se abre o se descarga aquí." },
-it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: "Modalità ospite: film, serie, musica e libri, senza conservare nulla di ciò che si guarda.", se_connecter: "Accedi",
+it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: (m, l) => { const x = ["film", "serie", "musica", "libri"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modalità ospite: " + x.slice(0, -1).join(", ") + " e " + x.at(-1) + ", senza conservare nulla di ciò che si guarda."; }, se_connecter: "Accedi",
   ecouter_album: "Ascolta l'album", n_pistes: n => n > 1 ? `${n} brani` : `${n} brano`, piste_prec: "Brano precedente", piste_suiv: "Brano successivo", jouer: "Riproduci", pause_t: "Pausa",
   musique_err: "Questo brano non si riproduce nel browser: si passa al successivo.", lecteur_fermer: "Chiudi il lettore",
   livre_lire: "Leggi", livre_telecharger: f => `Scarica (${f})`, livre_rien: "Nessun formato leggibile qui.",
@@ -577,7 +577,7 @@ it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: "Mo
   lis_e_attente: "Il server non ha ancora risposto: il libro partirà probabilmente un po' più tardi.",
   lis_pas_mail: "Invio agli e-reader (Kindle, PocketBook): si attiva indicando l'e-mail del capitano e la sua password di invio (pagina Impostazioni, Avvisi).",
   demo_musique: "Demo: sul tuo server, l'album suona qui, anche a schermo spento.", demo_livre: "Demo: sul tuo server, il libro si apre o si scarica qui." },
-"pt-BR": { invite_nom: "Convidado", mode_invite: "Modo convidado", invite_bandeau: "Modo convidado: filmes, séries, música e livros, sem guardar nada do que é assistido.", se_connecter: "Entrar",
+"pt-BR": { invite_nom: "Convidado", mode_invite: "Modo convidado", invite_bandeau: (m, l) => { const x = ["filmes", "séries", "música", "livros"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modo convidado: " + x.slice(0, -1).join(", ") + " e " + x.at(-1) + ", sem guardar nada do que é assistido."; }, se_connecter: "Entrar",
   ecouter_album: "Ouvir o álbum", n_pistes: n => n > 1 ? `${n} faixas` : `${n} faixa`, piste_prec: "Faixa anterior", piste_suiv: "Próxima faixa", jouer: "Tocar", pause_t: "Pausar",
   musique_err: "Esta faixa não toca no navegador: indo para a próxima.", lecteur_fermer: "Fechar o player",
   livre_lire: "Ler", livre_telecharger: f => `Baixar (${f})`, livre_rien: "Nenhum formato legível aqui.",
@@ -772,7 +772,7 @@ let me = null, vueActive = null, minuteurs = [];
 /* Onglets : ce que la famille regarde et écoute. Le suivi du serveur (téléchargements, calendrier, état) reste à portée,
    rangé dans le menu « Plus ». */
 const ROUTES = [["accueil", "home", "nav_accueil"], ["films", "film", "nav_films"], ["series", "tv", "nav_series"], ["musique", "music", "nav_musique"], ["livres", "book", "nav_livres"], ["decouvrir", "compass", "nav_decouvrir"]];
-const routesVisibles = () => ROUTES.filter(r => (r[0] !== "livres" || DEMO || (me.services || []).includes("calibreweb")) && !(me.invite && !ROUTES_INVITE.includes(r[0])));
+const routesVisibles = () => ROUTES.filter(r => (r[0] !== "livres" || DEMO || (me.services || []).includes("calibreweb")) && (r[0] !== "musique" || DEMO || (me.services || []).includes("navidrome")) && !(me.invite && !ROUTES_INVITE.includes(r[0])));
 /* L'Invité : regarder, écouter, lire. Rien d'autre (ni demandes, ni suivi du serveur, ni réglages, ni aide des applis). */
 const ROUTES_INVITE = ["accueil", "films", "series", "musique", "livres"];
 const ROUTES_PLUS = [["encours", "ship", "nav_encours"], ["calendrier", "calendar", "nav_calendrier"], ["etat", "pulse", "nav_etat"]];
@@ -822,11 +822,13 @@ function coque() {
 // Profil : un clic ouvre « Mon compte et mot de passe » (Authentik) et « Se déconnecter » (fin de la session Authentik,
 // donc de toutes les applis). Par l'adresse de secours (IP:8120, mot de passe du navigateur), il n'y a rien à fermer.
 function profil(nom) {
-  const pastille = [h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase())];
+  const pastille = [h("span", { class: "nom-profil" }, nom), h("span", { class: "pastille", "aria-hidden": "true" },
+    typeof me.avatar === "string" && me.avatar ? h("img", { src: "/api/avatar?v=" + encodeURIComponent(me.avatar), alt: "" }) : nom.slice(0, 1).toUpperCase())];
   const secours = /^[\d.]+$|^\[/.test(location.hostname) || location.port === "8120";
   if (DEMO || !me.authentifie || secours) return h("div", { class: "profil", title: nom }, ...pastille);
   const menu = h("div", { class: "menu", id: "menu-profil", hidden: true, role: "menu" },
     h("small", { style: "padding:6px 12px 2px;color:var(--sourdine);font-size:12px;font-weight:600" }, nom),
+    (me.services || []).includes("jellyfin") ? h("a", { href: "#/reglages" }, h("span", { "aria-hidden": "true", style: "width:20px;text-align:center" }, "🖼️"), h("span", {}, t("avatar_menu"))) : null,
     me.compte ? h("a", { href: me.compte }, ico("key"), h("span", {}, t("compte_t"))) : null,
     h("a", { href: "/outpost.goauthentik.io/sign_out" }, ico("logout"), h("span", {}, t("deconnexion"))));
   const bouton = h("button", { type: "button", class: "profil", title: t("profil_menu"), "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-profil",
@@ -1210,7 +1212,7 @@ async function liseuse(zone, b) {
 function bandeauInfos(sante, sys) {
   const ko = sante.filter(s => s.ok === false), m = me.meteo, infos = [];
   if (m) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, METEO_ICONES(m.code)), h("span", {}, `${m.ville}${lang === "fr" ? " :" : ":"} `, h("b", {}, `${m.t} °C`), `, ${t(METEO_CLE(m.code))}` + (m.min != null ? ` (${m.min}° / ${m.max}°)` : ""))));
-  if (me.invite) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, "🧭"), h("span", {}, t("invite_bandeau"))));
+  if (me.invite) infos.push(h("span", { class: "info" }, h("span", { "aria-hidden": "true" }, "🧭"), h("span", {}, t("invite_bandeau", (me.services || []).includes("navidrome"), (me.services || []).includes("calibreweb")))));
   else infos.push(h("a", { class: "info", href: "#/etat" }, h("span", { class: "point " + (ko.length ? "ko" : "ok") }), ko.length ? t("pannes", ko.length) : t("tout_ok")));
   const y = me.invite ? null : sys;   // disque, CPU, RAM, VPN : comme le bandeau de l'accueil classique (stack-status.sh)
   if (y) {
@@ -1253,6 +1255,20 @@ function blocApplis() {
       h("div", {}, h("h2", {}, t("soutien_t")), h("p", {}, t("soutien_s"))),
       h("a", { class: "btn", href: me.soutien, target: "_blank", rel: "noopener" }, t("soutien_b"))) : null];
 }
+/* Accueil : deux lignes d'affiches au plus, le reste derrière « Tout afficher + » (pas de barre de défilement sur le côté).
+   Le nombre de colonnes suit la largeur de l'écran : recalculé quand la fenêtre change de taille. */
+function deuxLignes(cartes, carre) {
+  const g = h("div", { class: "rang2" + (carre ? " carre" : "") }, cartes), b = h("button", { type: "button", class: "btn petit discret plus-affiches" });
+  let ouvert = false;
+  const caler = () => {
+    const n = getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length || 1, kids = [...g.children];
+    kids.forEach((k, i) => { k.hidden = !ouvert && i >= 2 * n; });
+    b.hidden = kids.length <= 2 * n; b.textContent = t(ouvert ? "moins_afficher" : "tout_afficher"); b.setAttribute("aria-expanded", String(ouvert));
+  };
+  b.onclick = () => { ouvert = !ouvert; caler(); };
+  new ResizeObserver(caler).observe(g);
+  return h("div", { class: "deux-lignes" }, g, b);
+}
 VUES.accueil = async c => {
   const tete = h("section", { class: "heros" }, h("div", { class: "texte" }, h("div", { class: "squelette", style: "height:54px;width:min(420px,70vw);margin-bottom:14px" }), h("div", { class: "squelette", style: "height:44px;width:180px" })));
   const infos = h("div"), zone = h("div", {}, bloc(t("reprendre"), null, squelettes(7)), bloc(t("films_recents"), null, squelettes(8)));
@@ -1266,14 +1282,14 @@ VUES.accueil = async c => {
   if (jf && !jf.erreur && jf.lie) {
     une = jf.reprise.find(i => i.fond) || jf.reprise[0]; reprise = !!une;
     if (!une) une = (jf.films || jf.recents || []).find(i => i.fond) || (jf.series || []).find(i => i.fond) || (jf.recents || [])[0];
-    if (jf.reprise.length) parts.push(bloc(t("reprendre"), ouvrirAppli("Jellyfin", L.jellyfin), h("div", { class: "rang" }, jf.reprise.map(i => carte(i)))));
+    if (jf.reprise.length) parts.push(bloc(t("reprendre"), ouvrirAppli("Jellyfin", L.jellyfin), deuxLignes(jf.reprise.map(i => carte(i)))));
     const films = jf.films || (jf.recents || []).filter(i => i.type === "movie"), series = jf.series || (jf.recents || []).filter(i => i.type === "series");
-    if (films.length) parts.push(bloc(t("films_recents"), h("a", { href: "#/films" }, t("tout_voir")), h("div", { class: "rang" }, films.map(i => carte(i)))));
-    if (series.length) parts.push(bloc(t("series_recentes"), h("a", { href: "#/series" }, t("tout_voir")), h("div", { class: "rang" }, series.map(i => carte(i)))));
+    if (films.length) parts.push(bloc(t("films_recents"), h("a", { href: "#/films" }, t("tout_voir")), deuxLignes(films.map(i => carte(i)))));
+    if (series.length) parts.push(bloc(t("series_recentes"), h("a", { href: "#/series" }, t("tout_voir")), deuxLignes(series.map(i => carte(i)))));
   } else if (jf && jf.erreur) parts.push(bloc("Jellyfin", null, panne("Jellyfin", jf)));
   else if (jf) parts.push(bloc("Jellyfin", null, h("div", { class: "vide" }, h("b", {}, t("sans_lien_t")), t("sans_lien", me.nom || "?"))));
   const mu = home.musique;
-  if (mu) parts.push(bloc(t("albums_recents"), mu.erreur ? null : h("a", { href: "#/musique" }, t("tout_voir")), mu.erreur ? panne("Navidrome", mu) : h("div", { class: "rang carre" }, mu.map(a => carte({ ...a, type: "album" }, { carre: true })))));
+  if (mu) parts.push(bloc(t("albums_recents"), mu.erreur ? null : h("a", { href: "#/musique" }, t("tout_voir")), mu.erreur ? panne("Navidrome", mu) : deuxLignes(mu.map(a => carte({ ...a, type: "album" }, { carre: true })), true)));
   parts.push(...blocApplis());
   if (une) tete.replaceWith(heros(une, reprise));
   else tete.replaceWith(h("section", { class: "heros", style: "min-height:220px" }, h("div", { class: "texte" }, h("div", { class: "surtitre" }, me.navire || "ArrMada"), h("h1", {}, salut()))));
@@ -1502,6 +1518,28 @@ VUES.etat = async c => {
   if (coulisses.length) c.append(h("h2", { style: "margin-top:28px" }, t("etat_coulisses")), h("div", { class: "services" }, coulisses.map(carte)));
 };
 
+/* — Mon avatar : la galerie d'ArrMada (par catégories) ou une photo ; posé sur le compte Jellyfin (la télé le montre aussi) — */
+let galerieAvatars = null;
+const chargerGalerie = () => galerieAvatars || (galerieAvatars = new Promise((ok, ko) => {
+  const sc = document.createElement("script"); sc.src = "/avatars/galerie.js"; sc.onload = ok; sc.onerror = () => { galerieAvatars = null; ko(new Error("galerie")); }; document.head.append(sc); }));
+function panneauAvatar() {
+  const vue = () => h("span", { class: "avatar-grand", "aria-hidden": "true" }, typeof me.avatar === "string" && me.avatar
+    ? h("img", { src: "/api/avatar?v=" + encodeURIComponent(me.avatar), alt: "" }) : (me.affiche || me.nom).slice(0, 1).toUpperCase());
+  const cadre = h("div", {}, vue());
+  const bouton = h("button", { type: "button", class: "btn", onclick: async () => {
+    try {
+      await chargerGalerie();
+      // Applis installées qui n'ont pas d'avatar (Navidrome : Gravatar seulement ; Plex : celui du compte plex.tv)
+      const sans = [["navidrome", "Navidrome"], ["plex", "Plex"]].filter(([k]) => (me.services || []).includes(k)).map(a => a[1]).join(", ");
+      const r = await window.ArrAvatars.ouvrir({ base: "/avatars/", langue: lang, nom: me.affiche || me.nom, note: sans ? t("avatar_note", sans) : "" });
+      if (!r) return;
+      bouton.disabled = true;
+      await api("/api/avatar", { image: r.image, id: r.id });
+      me = await api("/api/me"); toast(t("avatar_ok")); coque(); naviguer();
+    } catch (e) { toast(e.code === "sans compte Jellyfin" ? t("avatar_sans") : String(e.message || e), true); bouton.disabled = false; }
+  } }, t("avatar_b"));
+  return h("div", { class: "panneau" }, h("h2", {}, t("avatar_t")), h("p", {}, t("avatar_d")), h("div", { class: "ligne-avatar" }, cadre, bouton));
+}
 /* — Réglages du Pont — */
 VUES.reglages = async c => {
   const pref = cookie("pont_ui") || "";
@@ -1515,6 +1553,7 @@ VUES.reglages = async c => {
       ligne(t("langue"), null, segs(LANGUES.map(([k, court]) => [k, court]), lang, k => { lang = k; localStorageSet("pont_lang", k); document.documentElement.lang = k; coque(); naviguer(); })),
       ligne(t("theme"), null, segs([["sombre", t("sombre")], ["clair", t("clair")]], themeActuel, k => { localStorageSet("pont_theme", k); theme(k); })),
       me.admin ? ligne(t("defaut_serveur"), t("defaut_serveur_d"), h("div", { style: "display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap" }, h("span", { class: "puce" }, me.mode === "classique" ? t("classique") : t("unifiee")), me.reglages ? h("a", { class: "btn petit discret", href: me.reglages }, ico("external"), t("modifier_serveur")) : null)) : null),
+    me.nom && (me.services || []).includes("jellyfin") ? panneauAvatar() : null,
     // Le catalogue des applis (Plex, Emby, Gonic…) n'intéresse que le capitaine : la famille a déjà ses tuiles à l'accueil
     ...(me.admin ? [h("div", { class: "panneau", id: "apps" }, h("h2", {}, t("apps")), h("p", {}, t("apps_d")), h("div", { class: "squelette", style: "height:120px" }))] : []),
     h("p", {}, h("a", { href: "#/etat" }, t("voir_etat"))));

@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 24 décembre 2026 (v1.16.0)
+version: 24 décembre 2026 (v1.17.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -161,6 +161,8 @@ Tableau : Le réglage `INTERFACE` (rubrique Famille)
 - **Autre client torrent** : Le Pont sait lire un Transmission ou un Deluge installé à part (`PONT_TORRENT_KIND`, `PONT_TORRENT_URL`, mode Expert).
 
 **L'Invité, pour les amis de passage.** Réglage `INVITE` (rubrique Famille, allumé par défaut) : un bouton **🧭 Entrer comme invité** sur la page de connexion ouvre Le Pont sans mot de passe, pour regarder, écouter et lire ce qui est déjà à bord, rien de plus : ni demandes, ni suivi du serveur, ni réglages, et rien n'est retenu. Fermé côté serveur, pas seulement caché : l'Invité n'a pas de compte Authentik, et Le Pont ne répond qu'aux lectures sur sa route ; aucune autre appli n'a de telle route (seule la carte d'Invidious lui est montrée, puisqu'il s'ouvre sans connexion depuis la maison). Par l'adresse de secours : `http://IP-du-serveur:8120/invite`. Ce qu'il voit passe par un compte Jellyfin « Invité » : pour cacher des films aux amis des enfants, lui mettre un contrôle parental. `INVITE=false` retire le bouton et la route.
+
+**Les livres et la musique dans Le Pont.** Réglage `PONT_LIVRES` (rubrique Famille, allumé par défaut, demandé par l'assistant de premier lancement à l'étape « La cargaison ») : l'onglet **Livres** du Pont, avec les cartes Calibre-Web et Bindery. Éteint, la famille (et l'Invité) ne voit plus que films, séries et musique ; les livres restent dans Calibre-Web, la liseuse continue de les recevoir, et l'**État des applications** garde un œil dessus. Même chose pour la musique avec `PONT_MUSIQUE` : l'onglet **Musique** et les cartes Navidrome et Lidarr ; éteint, la musique reste dans Navidrome. À l'accueil du Pont, chaque rangée d'affiches tient sur deux lignes, et **Tout afficher +** montre le reste.
 
 **La page de connexion change de tenue.** `THEME_CONNEXION` (rubrique Famille) : douze thèmes, de *Navire* (la carte au trésor d'origine) à *OLED* (noir profond), dont quatre animés : *Aurore* (aurore boréale derrière une carte en verre dépoli), *Matrix* (pluie de lettres vertes), *Neige* et *Citrouille*. La page Réglages montre une vignette du thème avant de l'appliquer. Avec `THEME_SAISONS` (activé d'office), la page met d'elle-même la neige du 1er décembre au 6 janvier (guettez le ciel : un traîneau passe de temps en temps, bien en avance sur sa tournée) et les citrouilles du 24 octobre au 2 novembre (une sorcière les survole sur son balai, des chauves-souris tournent autour de la lune) ; le 1er avril, un poisson en papier se retrouve scotché dans le dos de la carte de connexion pendant qu'un banc de ses complices fait des bulles au loin, et personne au conseil d'équipage ne sait qui l'a mis là. Puis elle reprend le thème choisi : la minuterie `arrmada-theme-saison` s'en charge la nuit, sans relancer le script. Les animations s'arrêtent sur un appareil réglé pour réduire les mouvements. Une feuille de style mise à la main dans Authentik reste prioritaire.
 
@@ -534,7 +536,7 @@ Tableau : Réglages musique, profils et divers
 | `TV_FREEBOX`, `TV_INTERNET` | `auto` | TV en direct dans Jellyfin : par la Freebox si elle est détectée, sinon par Internet (ci-dessous) |
 | `BOUTON_ACCUEIL` | `true` | Languette « retour à l'accueil » au bord des pages des applis (manuel de l'équipage, 2), et lien « Accueil ArrMada » dans le menu de Jellyfin |
 | `HOMER_LOGO` | `anime` | Logo de l'accueil : `anime`, `fixe`, ou `anime-svg` (plus net, mais gourmand sur un vieux PC ou une télé) |
-| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Profils Jellyfin sans mot de passe ; comptes personnels (4.8 ; paliers : adulte, grand_ado, ado, enfant, petit) |
+| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Profils Jellyfin sans mot de passe ; comptes personnels (4.8 ; paliers : adulte, grand_ado, ado, enfant, petit ; avatar facultatif en 3e, un dessin de la galerie : `Lea:enfant:licorne`) |
 | `ALERTES_NTFY` | vide | Alertes sur les téléphones (5.5) |
 | `CAPITAINE_EMAIL`, `SMTP_*` | vide | E-mail du capitaine : « Mot de passe oublié ? » part aussi par e-mail (5.4). Serveur trouvé d'après l'adresse |
 | `AUTO_DOWNLOAD` | `true` | Téléchargements automatiques (films et séries à succès, discographies, découvertes, auteurs). `false` = seulement ce qui est demandé |
@@ -597,9 +599,10 @@ Tableau : Comptes préparés par le script
 | Profil3 | un ado | « -12 ans » |
 | Profil4 | un enfant | « tous publics » à « -10 ans » |
 
-**La fenêtre 👥 Équipage (page Réglages, rubrique Famille, bouton « 👥 Gérer l'équipage »).** Elle montre tout le monde : les membres actifs, les profils préparés qui attendent leur matelot, ceux qu'on a désactivés. Un assistant en quatre étapes (qui, quel âge, mot de passe, on vérifie) fait tout d'un coup, sans quitter la page :
+**La fenêtre 👥 Équipage (page Réglages, rubrique Famille, bouton « 👥 Gérer l'équipage »).** Elle montre tout le monde : les membres actifs, les profils préparés qui attendent leur matelot, ceux qu'on a désactivés. Un assistant en cinq étapes (qui, son avatar, quel âge, mot de passe, on vérifie) fait tout d'un coup, sans quitter la page :
 
 - **➕ Nouveau membre**, ou **Activer** un profil préparé : prénom (l'identifiant se propose tout seul, `helene-dupre`), adulte, ado ou enfant, puis un mot de passe. L'assistant en invente un facile à dicter (`Ancre-Mouette-42`) si on n'a pas d'idée. À la fin, il affiche l'identifiant et le mot de passe, avec **Copier** : c'est le moment de les noter, ils ne seront plus montrés.
+- **🖼️ L'avatar**, le visage du profil dans Jellyfin (sur la télé aussi) et dans Le Pont : un dessin de la galerie, rangé par catégories (animaux, mer et pirates, fantastique, espace et robots, sports, gourmandises, nature, musique et loisirs, têtes rigolotes, métiers : 136 en tout), ou une photo importée, recadrée en carré (glisser pour placer, curseur pour zoomer). Sans choix, un dessin est tiré au sort, toujours le même pour un prénom. Chacun peut ensuite changer le sien dans Le Pont (**Mes préférences → Mon avatar**), ou dans Jellyfin. L'avatar suit dans Authentik (page de connexion, « Mon compte » ; Gravatar n'est plus utilisé, il envoyait sur Internet une empreinte de l'e-mail) et, si Airsonic est installé, sur les comptes de la famille qu'il a créés (sauf si leur mot de passe y a été changé) : recopié dans les 10 minutes. Navidrome et Plex n'affichent pas d'avatar (Navidrome ne connaît que Gravatar, Plex celui du compte plex.tv) : la galerie le rappelle.
 - **Un seul identifiant et un seul mot de passe partout** : la page de connexion (Authentik), les films (Jellyfin) et la musique (Navidrome).
 - **🦻 Sous-titres toujours affichés**, une case à l'étape de l'âge : pour un membre sourd ou malentendant, ses films s'ouvrent sous-titrés ; le reste de la famille n'est pas concerné. Avec le *mode sourds et malentendants* (rubrique Sous-titres), un sous-titre est en plus cherché pour chaque film ; s'il est coupé, l'assistant propose de l'activer à la fin (puis **Appliquer**).
 - **L'âge fait le reste**, en cinq paliers :
@@ -630,7 +633,7 @@ Les mots de passe ne passent que par un fichier lisible par root seul, effacé d
 
 Le profil partagé **« famille »** reste toujours sans mot de passe ni limite : si les enfants s'en servent seuls, lui appliquer aussi une limite d'âge. Dans Navidrome, rien à faire : chacun se connecte avec le nom de son compte en minuscules, comme identifiant et comme mot de passe (`profil1`…). C'est le nom d'origine : renommer le compte dans Jellyfin ne le change pas dans Navidrome.
 
-Le script ne touche plus jamais à un compte une fois créé : le renommer ou le régler ne casse rien. Pour plus ou moins de comptes, modifier `FAMILLE_MEMBRES`, puis relancer le script.
+Le script ne touche plus jamais à un compte une fois créé : le renommer ou le régler ne casse rien. Pour plus ou moins de comptes, modifier `FAMILLE_MEMBRES`, puis relancer le script. Seule exception, l'avatar d'un profil préparé : le dessin choisi pour lui (bouton 🎲 de l'assistant de premier lancement ou de la page Réglages) est posé, et reposé si on en choisit un autre ; sans choix, un dessin est tiré d'après son nom (les profils qui avaient encore le logo d'ArrMada en reçoivent un aussi).
 
 ### 4.9 Changer de pavillon : renommer la machine
 

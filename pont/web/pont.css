@@ -98,8 +98,11 @@ button.profil:hover .pastille, button.profil[aria-expanded="true"] .pastille { b
 .plus-profil .menu { right: 0; left: auto; }
 .profil .pastille {
   width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--action); color: var(--sur-action);
-  font: 700 15px var(--titre);
+  font: 700 15px var(--titre); overflow: hidden;
 }
+.profil .pastille img, .avatar-grand img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ligne-avatar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.avatar-grand { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--action); color: var(--sur-action); font: 700 36px var(--titre); }
 
 main { padding: 26px clamp(16px, 3vw, 44px) 80px; width: 100%; margin: 0 auto; }
 main.avec-heros { padding-top: 0; }
@@ -138,6 +141,10 @@ section.bloc { margin: 0 0 40px; }
 .rang.carre { grid-auto-columns: clamp(140px, 10.5vw, 180px); }
 .rang.large { grid-auto-columns: clamp(240px, 21vw, 340px); }
 .rang > * { scroll-snap-align: start; }
+.rang2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 11vw, 190px), 1fr)); gap: 18px 14px; padding: 2px; }
+.rang2.carre { grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 10.5vw, 180px), 1fr)); }
+.rang2 > [hidden], .plus-affiches[hidden] { display: none; }
+.plus-affiches { display: flex; margin: 14px auto 0; }
 .carte { display: block; position: relative; text-decoration: none; color: inherit; min-width: 0; }
 .affiche {
   position: relative; aspect-ratio: 2 / 3; border-radius: var(--rayon-affiche); overflow: hidden; background: var(--ecume-2);
@@ -356,6 +363,8 @@ section.bloc { margin: 0 0 40px; }
   .plus > button span { display: none; }
   .rang { grid-auto-columns: 128px; gap: 10px; }
   .rang.carre { grid-auto-columns: 132px; }
+  .rang2 { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 10px; }
+  .rang2.carre { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   .grille { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 16px 10px; }
   .heros::after { background: linear-gradient(0deg, var(--brume) 8%, color-mix(in srgb, var(--brume) 55%, transparent) 60%, transparent); }
 }

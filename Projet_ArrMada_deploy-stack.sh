@@ -68,7 +68,7 @@ export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.16.0"
+ARRMADA_VERSION="1.17.0"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -96,13 +96,15 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "DEMO_MODE", "type": "bool", "label": "Petit échantillon d'œuvres libres tout de suite (démo, ~1,7 Go)", "aide": "Quelques œuvres libres de droits posées dès l'installation, pour découvrir le navire tout de suite. Désactiver les retire (elles seules). ⚖️ Hors œuvres libres, ArrMada ne fournit aucune œuvre : vous seul choisissez ce qui entre à bord, et télécharger une œuvre protégée sans l'accord de ses ayants droit est illégal, même avec un VPN.", "expert": true}
  ]},
  {"groupe": "Famille", "icone": "🏠", "resume": "comptes, interface, page de connexion, météo, dossiers partagés", "options": [
-  {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|grand_ado|ado|enfant|petit))?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "Un prénom (sans accent ni espace) et un âge par personne. Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
+  {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|grand_ado|ado|enfant|petit)(?::[a-z0-9-]{1,40})?)?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "Un prénom (sans accent ni espace) et un âge par personne. Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
   {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Jellyfin seul (conseillé)"], ["complement", "Les deux : Plex en plus de Jellyfin"], ["remplace", "Plex en vedette : à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte, déjà réglé. Plex demande un compte plex.tv, et une partie est payante (Plex Pass). Jellyfin reste toujours en coulisses. Première visite de Plex : revendiquer le serveur avec son compte."},
   {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Navidrome seul (conseillé)"], ["complement", "Les deux : Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic en vedette : à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : léger, moderne, déjà réglé. Airsonic-Advanced apporte les podcasts, mais il est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste toujours en coulisses."},
   {"cle": "INTERFACE", "type": "choix", "label": "Interface de la famille", "choix": [["unifie", "Unifiée : Le Pont, un seul endroit pour tout, à la place de l'accueil Homer (conseillé)"], ["classique", "Classique : l'accueil Homer, une carte par application (Le Pont reste disponible à part)"], ["sans", "Sans Le Pont (rien d'installé)"]], "aide": "Le Pont : films, séries, musique, demandes et téléchargements au même endroit, par-dessus les applis. Classique : une carte par appli, il faut savoir laquelle ouvrir. Chacun peut passer de l'un à l'autre. Pas en version légère."},
   {"cle": "INVITE", "type": "bool", "label": "Compte Invité, sans mot de passe (Le Pont)", "aide": "Un bouton « Entrer comme invité » sur la page de connexion : regarder, écouter et lire ce qui est déjà là, sans rien demander ni changer, et rien n'est retenu. Pour les amis de passage, à la maison seulement.", "si": [{"INTERFACE": ["unifie", "classique"]}]},
+  {"cle": "PONT_LIVRES", "type": "bool", "label": "Livres dans Le Pont", "aide": "L'onglet Livres du Pont : lire dans le navigateur, envoyer à la liseuse, demander un livre. Éteint, Le Pont ne montre que films, séries et musique ; les livres restent dans Calibre-Web.", "si": [{"INTERFACE": ["unifie", "classique"]}]},
+  {"cle": "PONT_MUSIQUE", "type": "bool", "label": "Musique dans Le Pont", "aide": "L'onglet Musique du Pont : albums, artistes, radios, et les cartes Navidrome et Lidarr. Éteint, Le Pont ne montre plus la musique ; elle reste dans Navidrome.", "si": [{"INTERFACE": ["unifie", "classique"]}]},
   {"cle": "THEME_CONNEXION", "type": "choix", "label": "Page de connexion : thème", "choix": [["navire", "Navire : carte au trésor (actuel)"], ["brume", "Brume : clair, doux, lanterne dorée"], ["lanterne", "Lanterne : sombre, verre fumé"], ["minuit", "Minuit : sombre, bleu nuit et violet doux"], ["braise", "Braise : sombre, charbon et orange braise"], ["foret", "Forêt : sombre, vert mousse et menthe"], ["oled", "OLED : noir profond, sans couleur"], ["epure", "Épure : sobre et neutre"], ["aurore", "Aurore : sombre, aurore boréale en mouvement, verre dépoli"], ["matrix", "Matrix : pluie de lettres vertes sur fond noir"], ["neige", "Neige : nuit d'hiver, neige qui tombe, verre givré"], ["citrouille", "Citrouille : crépuscule d'automne, feuilles qui tombent"]], "aide": "L'aspect de la page où chacun saisit son nom et son mot de passe. Navire : l'aspect d'origine d'ArrMada. Une feuille de style perso, mise à la main dans Authentik, est gardée."},
   {"cle": "THEME_SAISONS", "type": "bool", "label": "Page de connexion : thèmes de saison", "aide": "Neige à Noël, citrouilles à Halloween, un poisson le 1er avril, puis retour au thème choisi. Tout seul, dans la nuit."},
   {"cle": "PONT_TORRENT_KIND", "type": "choix", "label": "Client torrent lu par Le Pont", "choix": [["qbittorrent", "qBittorrent : installé et réglé par ArrMada (conseillé)"], ["transmission", "Transmission : très léger, installé à part"], ["deluge", "Deluge : léger, extensible, installé à part"]], "aide": "ArrMada n'installe que qBittorrent : ➕ VPN, port, ménage, partage et *Arr réglés d'office. Transmission ou Deluge : ➕ plus légers ; ➖ à installer et brancher toi-même (VPN, Radarr, Sonarr…), Le Pont ne fait qu'afficher leurs téléchargements. Indique alors aussi son adresse ci-dessous.", "expert": true},
@@ -348,6 +350,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: light, modern, already set up. Airsonic-Advanced adds podcasts, but is heavier (~400 MB) and evolves slowly. Navidrome always stays behind the scenes.", "choix": {"non": "Navidrome only (recommended)", "complement": "Both: Airsonic-Advanced as well as Navidrome", "remplace": "Airsonic in the spotlight: instead of Navidrome on the home page"}},
   "INTERFACE": {"label": "Family interface", "aide": "The Deck: movies, shows, music, requests and downloads in one place, over the apps. Classic: one card per app, you need to know which one to open. Everyone can switch between them. Not in the light version.", "choix": {"unifie": "Unified: The Deck, everything in one place, instead of the Homer home page (recommended)", "classique": "Classic: the Homer home page, one card per application (The Deck stays available separately)", "sans": "No Bridge (nothing installed)"}},
   "INVITE": {"label": "Guest account, no password (The Deck)", "aide": "An « Enter as guest » button on the sign-in page: watch, listen and read what is already there, without requesting or changing anything, and nothing is remembered. For visiting friends, at home only."},
+  "PONT_LIVRES": {"label": "Books in The Deck", "aide": "The Deck's Books tab: read in the browser, send to the e-reader, request a book. Off, The Deck only shows movies, shows and music; the books stay in Calibre-Web."},
+  "PONT_MUSIQUE": {"label": "Music in The Deck", "aide": "The Deck's Music tab: albums, artists, radios, and the Navidrome and Lidarr cards. Off, The Deck no longer shows music; it stays in Navidrome."},
   "THEME_CONNEXION": {"label": "Sign-in page: theme", "aide": "The look of the page where everyone types their name and password. Ship: ArrMada's original look. A custom stylesheet set by hand in Authentik is kept.", "choix": {"navire": "Ship: treasure map (current)", "brume": "Mist: light, soft, golden lantern", "lanterne": "Lantern: dark, smoked glass", "minuit": "Midnight: dark, night blue and soft violet", "braise": "Ember: dark, charcoal and ember orange", "foret": "Forest: dark, moss green and mint", "oled": "OLED: deep black, no color", "epure": "Clean: plain and neutral", "aurore": "Aurora: dark, moving northern lights, frosted glass", "matrix": "Matrix: green letters raining on black", "neige": "Snow: winter night, falling snow, frosted glass", "citrouille": "Pumpkin: autumn dusk, falling leaves"}},
   "THEME_SAISONS": {"label": "Sign-in page: seasonal themes", "aide": "Snow at Christmas, pumpkins at Halloween, a fish on April 1st, then back to the chosen theme. On its own, overnight."},
   "PONT_TORRENT_KIND": {"label": "Torrent client read by The Deck", "aide": "ArrMada only installs qBittorrent: ➕ VPN, port, clean-up, seeding and *Arr set up for you. Transmission or Deluge: ➕ lighter; ➖ to install and wire yourself (VPN, Radarr, Sonarr…), The Deck only shows their downloads. Then also give its address below.", "choix": {"qbittorrent": "qBittorrent: installed and set up by ArrMada (recommended)", "transmission": "Transmission: very light, installed separately", "deluge": "Deluge: light, extensible, installed separately"}},
@@ -1217,6 +1221,10 @@ PONT_ACTIF=false; [[ "$INTERFACE" != sans && "$LIGHT" != true && -f "${SCRIPT_DI
 #   les autres applis restent fermées à l'Invité. Pour la maison seulement (ArrMageddOn le coupe s'il est exposé).
 INVITE="${INVITE:-true}"; [[ "$INVITE" =~ ^(true|false)$ ]] || INVITE=true
 INVITE_ACTIF=false; [[ "$INVITE" == true && "$PONT_ACTIF" == true ]] && INVITE_ACTIF=true
+# PONT_LIVRES : onglet Livres du Pont (et tuiles Calibre-Web, Bindery). Demandé par l'assistant ; false = Le Pont sans livres.
+PONT_LIVRES="${PONT_LIVRES:-true}"; [[ "$PONT_LIVRES" =~ ^(true|false)$ ]] || PONT_LIVRES=true
+# PONT_MUSIQUE : pareil pour l'onglet Musique (et tuiles Navidrome, Airsonic, Lidarr).
+PONT_MUSIQUE="${PONT_MUSIQUE:-true}"; [[ "$PONT_MUSIQUE" =~ ^(true|false)$ ]] || PONT_MUSIQUE=true
 
 # Page Homer : ville de la météo (Open-Meteo, sans compte ; vide = pas de météo).
 # Le logo (cassette et os croisés, blanc sur noir façon Jolly Roger) est dessiné dans le script (SVG, section 4) :
@@ -2756,6 +2764,7 @@ assistant_premier_lancement() {
   printf '%s\n' "$REGLAGES_SCHEMA" > "${dir}/schema.json"
   printf '%s\n' "$REGLAGES_EN" > "${dir}/en.json"   # page en anglais : mêmes traductions que la page Réglages
   ecrire_logos "${dir}/logos"   # aperçus du logo de l'accueil
+  [[ -d "${SCRIPT_DIR}/avatars" ]] && cp -R "${SCRIPT_DIR}/avatars" "${dir}/avatars"   # galerie des avatars (profils préparés)
   ecrire_arrmada_adresse; etat_adresse_json > "${dir}/reseau.json"   # étape « L'adresse du navire »
   # Étape « Le cap » : nom du navire (listes de la flotte ; tiré = nom au hasard, retiré si la langue change)
   { printf '%s\n' "${NAVIRES_FR[@]}" | jq -R 'split("|")' | jq -s .
@@ -2807,7 +2816,7 @@ OPTS = {o["cle"]: o for g in SCHEMA for o in g["options"]}
 CLES = ["LANGUE", "VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD", "JELLYFIN_PROFILES", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN",
         "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "PLEX", "AIRSONIC",
         "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_SERVEUR", "SMTP_COMPTE", "SMTP_MOT_DE_PASSE", "AUTO_DOWNLOAD", "BLOCKBUSTERS_ENABLED", "BLOCKBUSTERS_MIN_VOTES", "BLOCKBUSTERS_MIN_RATING",
-        "LIDARR_ARTISTS", "BINDERY_AUTEURS", "DEMO_MODE", "CATALOGUE_LIBRE", "TELECHARGEMENTS", "LIGHT_MODE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY",
+        "LIDARR_ARTISTS", "BINDERY_AUTEURS", "PONT_LIVRES", "PONT_MUSIQUE", "DEMO_MODE", "CATALOGUE_LIBRE", "TELECHARGEMENTS", "LIGHT_MODE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY",
         "ADRESSAGE_IP", "IP_FIXE", "AVERT_IP_VU"]
 REQUIS = ["VPN_USER", "VPN_PASSWORD"]
 # Reprise d'un navire existant (facultatif) : sauvegardes trouvées sur les disques USB (import.json, écrit par le script)
@@ -2927,6 +2936,11 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split("?")[0]
         if p == "/": return self.send(200, body=PAGE, ctype="text/html; charset=utf-8")
+        m = re.fullmatch(r"/avatars/([a-z0-9-]{1,40}\.svg|catalogue\.json|galerie\.js)", p)
+        if m:   # galerie des avatars (comptes à préparer)
+            try: return self.send(200, body=open(os.path.join(DOSSIER, "avatars", m.group(1)), "rb").read(),
+                                   ctype={"svg": "image/svg+xml", "json": "application/json", "js": "text/javascript; charset=utf-8"}[m.group(1).rsplit(".", 1)[1]])
+            except OSError: return self.send(404, {"erreur": "introuvable"})
         if p in LOGOS:   # aperçus des logos de l'accueil
             try: return self.send(200, body=open(os.path.join(DOSSIER, "logos", p.rsplit("/", 1)[1]), "rb").read(), ctype=LOGOS[p])
             except OSError: return self.send(404, {"erreur": "introuvable"})
@@ -3057,7 +3071,7 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .opt .lab{font-weight:600;display:block;margin-bottom:6px}
 .opt .aide{color:var(--mut);font-size:13px;margin-top:5px}
 .opt .aide.pour{margin-top:4px}
-.membre{display:flex;gap:8px;align-items:center;margin:0 0 8px}.membre .m-nom{flex:1;min-width:0}.membre select{flex:none;width:auto}
+.membre{display:flex;gap:8px;align-items:center;margin:0 0 8px}.m-av{flex:none;width:38px;height:38px;border-radius:50%;border:1px dashed #94a3b8;background:none;padding:0;cursor:pointer;font-size:18px;overflow:hidden}.m-av img{width:100%;height:100%;display:block}.membre .m-nom{flex:1;min-width:0}.membre select{flex:none;width:auto}
 .m-x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 6px;line-height:1}.m-x:hover{color:#c0392b}.m-plus{margin-top:2px}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
 .duel-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -3225,6 +3239,7 @@ const UI_EN = {
   "Les comptes à préparer": "Accounts to prepare",
   "Prénom": "First name", "Âge": "Age", "Retirer": "Remove", "＋ Ajouter quelqu'un": "＋ Add someone",
   "🧑 Adulte": "🧑 Adult", "🧑‍🎓 Ado": "🧑‍🎓 Teen", "🧒 Enfant": "🧒 Child",
+  "🎧 Grand ado (-16 ans)": "🎧 Older teen (16+)", "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Teen (12+)", "🧒 Enfant (-10 ans)": "🧒 Child (10+)", "🧸 Tout-petit (tous publics)": "🧸 Little one (all audiences)", "Avatar": "Avatar",
   "Qui voit les sous-titres": "Who sees subtitles", "Aucun compte pour l'instant : en ajouter un ci-dessus.": "No account yet: add one above.", "Cochez au moins un compte : celui de la personne sourde ou malentendante.": "Tick at least one account: the deaf or hard-of-hearing person's.",
   "Films à succès ajoutés tout seuls": "Hit movies added on their own",
   "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Picked among the movies currently showing, from viewers' ratings and number of reviews on TMDb (The Movie Database, themoviedb.org), once out on video.",
@@ -3267,7 +3282,7 @@ const ETAPES = [
    cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_MOT_DE_PASSE", "PLEX", "AIRSONIC"]},
   {id: "cargaison", icone: "🎬", titre: "La cargaison",
    sous: "Ce qui arrive tout seul dans les cales, et l'accès depuis l'extérieur.",
-   cles: ["LIGHT_MODE", "DEMO_MODE", "AUTO_DOWNLOAD", "@FILMS", "LIDARR_ARTISTS", "BINDERY_AUTEURS", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]},
+   cles: ["LIGHT_MODE", "DEMO_MODE", "AUTO_DOWNLOAD", "@FILMS", "LIDARR_ARTISTS", "BINDERY_AUTEURS", "PONT_LIVRES", "PONT_MUSIQUE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]},
   // Adresse du serveur : proposée seulement si la box la prête (DHCP) ou si ArrMada l'a déjà fixée ; jamais sur une
   // adresse réglée à la main, ni chez un hébergeur (ArrMageddOn)
   {id: "adresse", icone: "📍", titre: "L'adresse du navire", si: () => !!(S && S.reseau && S.reseau.permis && S.reseau.ip && S.reseau.mode !== "fixe"),
@@ -3537,23 +3552,35 @@ function champ(k) {
 
 // Comptes à préparer : lignes prénom + âge ; un prénom sans accent ni espace (il sert d'identifiant)
 const TYPES_MEMBRE = [["adulte", "🧑 Adulte"], ["grand_ado", "🎧 Grand ado (-16 ans)"], ["ado", "🧑‍🎓 Ado (-12 ans)"], ["enfant", "🧒 Enfant (-10 ans)"], ["petit", "🧸 Tout-petit (tous publics)"]];
-function membresListe() { return (vals.FAMILLE_MEMBRES || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty] = x.split(":"); return {n, ty: ty || "adulte"}; }); }
-function membresEcrire(l) { vals.FAMILLE_MEMBRES = l.filter(m => m.n).map(m => `${m.n}:${m.ty}`).join(" "); const f = $("#f-FAMILLE_MEMBRES"); if (f) f.value = vals.FAMILLE_MEMBRES; rafraichir(); }
+function membresListe() { return (vals.FAMILLE_MEMBRES || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty, av] = x.split(":"); return {n, ty: ty || "adulte", av: av || ""}; }); }
+const membreVal = m => `${m.n}:${m.ty}${m.av ? ":" + m.av : ""}`;   // « Nom:type:dessin » (dessin facultatif)
+let galerieP = null;
+const galerie = () => galerieP || (galerieP = new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "/avatars/galerie.js"; sc.onload = ok; sc.onerror = () => { galerieP = null; ko(); }; document.head.append(sc); }));
+function membresEcrire(l) { vals.FAMILLE_MEMBRES = l.filter(m => m.n).map(membreVal).join(" "); const f = $("#f-FAMILLE_MEMBRES"); if (f) f.value = vals.FAMILLE_MEMBRES; rafraichir(); }
 function nomMembre(x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32); }
 function dessinerMembres() {
   const ed = $("#membres-ed"); if (!ed) return;
   const l = membresListe();
-  ed.innerHTML = l.map((m, i) => `<div class="membre"><input type="text" class="m-nom" data-i="${i}" value="${esc(m.n)}" aria-label="${esc(t("Prénom"))}" autocomplete="off" spellcheck="false">` +
+  ed.innerHTML = l.map((m, i) => `<div class="membre"><button type="button" class="m-av" data-i="${i}" title="${esc(t("Avatar"))}" aria-label="${esc(t("Avatar"))} ${esc(m.n)}">${m.av ? `<img src="/avatars/${esc(m.av)}.svg" alt="">` : "🎲"}</button><input type="text" class="m-nom" data-i="${i}" value="${esc(m.n)}" aria-label="${esc(t("Prénom"))}" autocomplete="off" spellcheck="false">` +
     `<select class="m-type" data-i="${i}" aria-label="${esc(t("Âge"))}">${TYPES_MEMBRE.map(([c, lib]) => `<option value="${c}" ${c === m.ty ? "selected" : ""}>${esc(t(lib))}</option>`).join("")}</select>` +
     `<button type="button" class="m-x" data-i="${i}" title="${esc(t("Retirer"))}" aria-label="${esc(t("Retirer"))}">×</button></div>`).join("") +
     (l.length < 12 ? `<button type="button" class="btn m-plus">${t("＋ Ajouter quelqu'un")}</button>` : "");
   ed.querySelectorAll(".m-nom").forEach(i => i.addEventListener("input", () => {
     const p = i.selectionStart, v = nomMembre(i.value); if (v !== i.value) { const q = Math.max(0, p - (i.value.length - v.length)); i.value = v; i.setSelectionRange(q, q); }
-    const l = membresListe(); l[+i.dataset.i].n = v || ""; vals.FAMILLE_MEMBRES = l.map(m => `${m.n}:${m.ty}`).join(" ");
+    const l = membresListe(); l[+i.dataset.i].n = v || ""; vals.FAMILLE_MEMBRES = l.map(membreVal).join(" ");
     const f = $("#f-FAMILLE_MEMBRES"); if (f) f.value = vals.FAMILLE_MEMBRES; rafraichir(); }));
   ed.querySelectorAll(".m-nom").forEach(i => i.addEventListener("change", () => { membresEcrire(membresListe()); if (!i.value) dessinerMembres(); }));
   ed.querySelectorAll(".m-type").forEach(s => s.addEventListener("change", () => { const l = membresListe(); l[+s.dataset.i].ty = s.value; membresEcrire(l); }));
   ed.querySelectorAll(".m-x").forEach(b => b.onclick = () => { const l = membresListe(); l.splice(+b.dataset.i, 1); membresEcrire(l); dessinerMembres(); });
+  // Avatar : un dessin de la galerie (la photo se choisit plus tard : page Réglages ou Le Pont) ; 🎲 = tiré au sort
+  ed.querySelectorAll(".m-av").forEach(b => b.onclick = async () => {
+    try { await galerie(); } catch (e) { return; }
+    const l = membresListe(), m = l[+b.dataset.i];
+    const sans = ["Navidrome"].concat(vals.PLEX && vals.PLEX !== "non" ? ["Plex"] : []).join(", ");
+    const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: en() ? "en" : "fr", nom: m.n, actuel: m.av, photo: false,
+      note: (en() ? `Dice = a drawing picked at random. A photo can be added later (Settings page or The Deck). ${sans}: no avatar, the app does not allow it.`
+                  : `Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). ${sans} : pas d'avatar, l'appli ne le permet pas.`)});
+    if (r) { m.av = r.id; membresEcrire(l); dessinerMembres(); } });
   const plus = ed.querySelector(".m-plus");
   if (plus) plus.onclick = () => { const l = membresListe(); let n = l.length + 1; while (l.some(m => m.n === `Profil${n}`)) n++;
     l.push({n: `Profil${n}`, ty: "adulte"}); membresEcrire(l); dessinerMembres(); const ins = ed.querySelectorAll(".m-nom"); ins[ins.length - 1].select(); };
@@ -3832,7 +3859,7 @@ function afficher() {
           const c = o.choix.find(c => c[0] === v) || (v === "" && (o.choix.find(c => c[0] === "auto") || o.choix.find(c => /conseillé|recommended|⭐/.test(c[1])) || o.choix.find(c => c[0] === "non")));
           aff = esc(couper((c || [v, v])[1])[0].replace(/^⭐ /, "").replace(/ \((conseillé|recommended)\)$/, ""));
         }
-        if (k === "FAMILLE_MEMBRES" && v) aff = esc(v.trim().split(/ +/).map(x => x.replace(/:(\w+)$/, " ($1)")).join(", "));
+        if (k === "FAMILLE_MEMBRES" && v) aff = esc(v.trim().split(/ +/).map(x => { const [n, ty] = x.split(":"); return ty ? `${n} (${ty})` : n; }).join(", "));
         h += ligne(o.label, aff);
       });
     });
@@ -3942,7 +3969,7 @@ ASSISTANT_HTML_EOF
   # Valeurs proposées : celles du script (ou déjà enregistrées) ; un secret n'est jamais renvoyé, seulement « déjà là »
   for k in LANGUE VPN_PROVIDER VPN_USER VPN_PASSWORD JELLYFIN_PROFILES FAMILLE_MEMBRES SOURDS_MALENTENDANTS SOURDS_PROFILS_JELLYFIN \
            OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY CAPITAINE_EMAIL SMTP_SERVEUR \
-           SMTP_COMPTE SMTP_MOT_DE_PASSE PLEX AIRSONIC AUTO_DOWNLOAD BLOCKBUSTERS_ENABLED BLOCKBUSTERS_MIN_VOTES BLOCKBUSTERS_MIN_RATING LIDARR_ARTISTS BINDERY_AUTEURS \
+           SMTP_COMPTE SMTP_MOT_DE_PASSE PLEX AIRSONIC AUTO_DOWNLOAD BLOCKBUSTERS_ENABLED BLOCKBUSTERS_MIN_VOTES BLOCKBUSTERS_MIN_RATING LIDARR_ARTISTS BINDERY_AUTEURS PONT_LIVRES PONT_MUSIQUE \
            DEMO_MODE CATALOGUE_LIBRE TELECHARGEMENTS LIGHT_MODE TAILSCALE_ENABLED TAILSCALE_AUTHKEY ADRESSAGE_IP IP_FIXE AVERT_IP_VU; do
     v=${!k-}; [[ "$v" == CHANGEME ]] && v=""
     [[ "$k" == LANGUE && -z "${REGLAGES_SOURCE[LANGUE]:-}" ]] && v="?${v}"   # jamais choisie : suivre le navigateur
@@ -4715,6 +4742,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   # laisserait au conteneur, s'il n'est pas redémarré (rien de changé), l'ancien dossier vide -> Le Pont en 404.
   mkdir -p "${BASE_DIR}/pont/app" "${BASE_DIR}/pont/data"; find "${BASE_DIR}/pont/app" -mindepth 1 -delete
   cp -R "${SCRIPT_DIR}/pont/app.py" "${SCRIPT_DIR}/pont/web" "${BASE_DIR}/pont/app/"
+  [[ -d "${SCRIPT_DIR}/avatars" ]] && cp -R "${SCRIPT_DIR}/avatars" "${BASE_DIR}/pont/app/web/"   # galerie des avatars (Mes préférences)
   # Nom de l'appli installée (écran d'accueil) dans la langue de l'équipage : le « pont » d'un navire (deck)
   case "$LANGUE" in
     fr) _pn="Le Pont" _pd="L'interface unifiée d'ArrMada" ;; de) _pn="Das Deck" _pd="Die vereinte Oberfläche von ArrMada" ;;
@@ -4730,7 +4758,7 @@ fi
 cat > "${BASE_DIR}/appareils/app/app.py" <<'APPWEB_EOF'
 # Interface web de la commande « appareils » (Projet_ArrMada_deploy-stack.sh). Aucun droit sur la machine : elle lit etat.json et
 # dépose des demandes que le serveur revérifie avant de toucher au pare-feu (appareils traiter, déclenché par systemd).
-import hashlib, html, json, os, re, secrets, signal, sys, time
+import base64, hashlib, html, json, os, re, secrets, signal, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DATA = "/data"
@@ -4756,6 +4784,9 @@ ICONES["/favicon-reglages.svg"] = (b'<svg xmlns="http://www.w3.org/2000/svg" vie
     b'<g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 7v18M16 7v18M23 7v18"/></g>'
     b'<g fill="#2563eb" stroke="#fff" stroke-width="2.4"><circle cx="9" cy="20" r="3.2"/><circle cx="16" cy="11" r="3.2"/><circle cx="23" cy="17" r="3.2"/></g></svg>')
 REGL = "/reglages"
+AVATARS = os.path.join(os.path.dirname(__file__), "avatars")
+RE_AVATAR = re.compile(r"^/(?:avatars/([a-z0-9-]{1,40}\.svg|catalogue\.json|galerie\.js)|avatar-membre/([a-z0-9][a-z0-9._-]{0,31}))$")
+RE_B64 = re.compile(r"^[A-Za-z0-9+/]+={0,2}$")
 PAGE_REGLAGES = open(os.path.join(os.path.dirname(__file__), "reglages.html"), "rb").read()
 # Vignettes des thèmes de la page de connexion (apercu/<thème>.webp), lues une fois : absentes = pas d'aperçu
 APERCUS = {}
@@ -4867,7 +4898,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Frame-Options", "DENY")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:")
         self.end_headers()
         self.wfile.write(body)
 
@@ -4901,6 +4932,16 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, PAGE_REGLAGES, "text/html; charset=utf-8")
             if self.path in APERCUS:
                 return self.send(200, APERCUS[self.path], "image/webp", "public, max-age=86400")
+            m = RE_AVATAR.match(self.path)   # galerie des avatars, et vignette de l'avatar d'un membre (tirée de Jellyfin)
+            if m:
+                f = os.path.join(AVATARS, m.group(1)) if m.group(1) else os.path.join(REGL, "avatars", m.group(2) + ".jpg")
+                try:
+                    corps = open(f, "rb").read()
+                except OSError:
+                    return self.send(404, {"erreur": "introuvable"})
+                ext = os.path.splitext(f)[1]
+                return self.send(200, corps, {".svg": "image/svg+xml", ".json": "application/json", ".js": "text/javascript; charset=utf-8"}.get(ext, "image/jpeg"),
+                                 "private, max-age=86400")
             if self.path == "/api/export":   # réglages exportés (une seule fois, effacés aussitôt)
                 fx = os.path.join(REGL, "export", "arrmada-reglages.conf")
                 try:
@@ -5194,7 +5235,7 @@ class H(BaseHTTPRequestHandler):
         # Fenêtre « Équipage » : créer, modifier, désactiver, supprimer un membre ; arrmada-equipage (root) revérifie tout.
         # Le mot de passe ne passe que par un fichier 600, effacé à la lecture ; il n'est jamais écrit ailleurs.
         try:
-            n = min(max(0, int(self.headers.get("Content-Length", 0))), 4096)
+            n = min(max(0, int(self.headers.get("Content-Length", 0))), 1_000_000)   # une image (avatar) au plus
             d = json.loads(self.rfile.read(n))
         except (ValueError, TypeError):
             d = None
@@ -5222,6 +5263,12 @@ class H(BaseHTTPRequestHandler):
                 req["sourd"] = sd
             for k in ("naissance", "temps", "temps_fin"):
                 if k in d: req[k] = d[k]
+            av = d.get("avatar")   # JPEG ou PNG en base64 (dessin de la galerie ou photo, préparé par le navigateur)
+            if av is not None:
+                if not (isinstance(av, str) and 100 < len(av) <= 900_000 and RE_B64.match(av)
+                        and base64.b64decode(av[:16])[:3] in (b"\xff\xd8\xff", b"\x89PN")):
+                    return self.send(400, {"erreur": "image invalide"})
+                req["avatar"] = av
         if d["action"] == "temps_bonus":
             if not (type(d.get("minutes")) is int and 0 < d["minutes"] <= 240):
                 return self.send(400, {"erreur": "demande invalide"})
@@ -5700,6 +5747,7 @@ select{max-width:100%}
 .aide.pliee{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .aide-plus[hidden]{display:none}
 .membres-ed{max-width:520px}.membres-ed .membre{display:flex;gap:8px;align-items:center;margin:0 0 6px}.membres-ed input{flex:1;min-width:0;width:auto}
+.membres-ed .m-av{flex:none;width:36px;height:36px;border-radius:50%;border:1px dashed var(--line);background:none;padding:0;cursor:pointer;font-size:17px;overflow:hidden}.membres-ed .m-av img{width:100%;height:100%;display:block}
 .membres-ed .m-x{border:0;background:none;color:var(--mut);font-size:19px;cursor:pointer;padding:0 6px}.membres-ed .m-x:hover{color:var(--ko)}
 .puces-liste{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .pastille-nom{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:13.5px;font-weight:500}
@@ -5861,7 +5909,10 @@ body.eq-ouvert{overflow:hidden}
 .eq-intro{margin:0;font-size:13.5px;color:var(--mut)}
 .eq-carte{display:grid;grid-template-columns:44px 1fr;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
 .eq-carte.eteint .eq-av,.eq-carte.eteint .eq-qui{opacity:.6}
-.eq-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px}
+.eq-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;overflow:hidden}
+.eq-av img,.eq-av-grand img{width:100%;height:100%;object-fit:cover;display:block}
+.eq-avatar{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.eq-avatar p{margin:0 0 10px}
+.eq-av-grand{width:104px;height:104px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:44px;background:var(--bg);border:2px dashed var(--line)}
 .eq-qui b{font-size:15px}.eq-qui .det{font-size:12.5px;color:var(--mut)}
 .eq-badge{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:8px;background:#fde68a;color:#78350f;font-weight:600}
 .eq-puces{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
@@ -6168,11 +6219,16 @@ function controle(o, cur) {
     const boite = el("div", {class: "membres-ed"});
     const TYPES = [["adulte", L("🧑 Adulte", "🧑 Adult")], ["grand_ado", L("🎧 Grand ado (-16 ans)", "🎧 Older teen (16+)")], ["ado", L("🧑‍🎓 Ado (-12 ans)", "🧑‍🎓 Teen (12+)")],
       ["enfant", L("🧒 Enfant (-10 ans)", "🧒 Child (10+)")], ["petit", L("🧸 Tout-petit (tous publics)", "🧸 Little one (all audiences)")]];
-    const liste = () => String(o.cle in modifs ? modifs[o.cle] : cur.v || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty] = x.split(":"); return {n, ty: ty || "adulte"}; });
-    const ecrire = l => change(l.filter(m => m.n).map(m => `${m.n}:${m.ty}`).join(" "));
+    const liste = () => String(o.cle in modifs ? modifs[o.cle] : cur.v || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty, av] = x.split(":"); return {n, ty: ty || "adulte", av: av || ""}; });
+    const ecrire = l => change(l.filter(m => m.n).map(m => `${m.n}:${m.ty}${m.av ? ":" + m.av : ""}`).join(" "));
     const propre = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32);
     const dessiner = () => { const l = liste();
       boite.replaceChildren(...l.map((m, i) => el("div", {class: "membre"},
+        // Avatar du profil préparé : un dessin de la galerie (posé à l'installation) ; 🎲 = tiré au sort
+        el("button", {type: "button", class: "m-av", title: L("Avatar", "Avatar"), "aria-label": `${L("Avatar", "Avatar")} ${m.n}`, onclick: async () => {
+          try { await eqGalerie(); } catch (e) { return; }
+          const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: LANGUE === "en" ? "en" : "fr", nom: m.n, actuel: m.av, photo: false, note: eqNoteAvatar(true)});
+          if (r) { const l = liste(); l[i].av = r.id; ecrire(l); dessiner(); } }}, m.av ? el("img", {src: `/avatars/${m.av}.svg`, alt: ""}) : "🎲"),
         el("input", {type: "text", value: m.n, "aria-label": L("Prénom", "First name"), spellcheck: "false", autocomplete: "off",
           oninput: e => { const t = e.target, p = t.selectionStart, v = propre(t.value); if (v !== t.value) { const q = Math.max(0, p - (t.value.length - v.length)); t.value = v; t.setSelectionRange(q, q); } },
           onchange: e => { const l = liste(); l[i].n = e.target.value; ecrire(l); dessiner(); }}),
@@ -6262,7 +6318,7 @@ function aff(o) {
   if (v === "") return o.type === "texte" ? L("vide", "empty") : t("aucun");
   if (o.type === "plage" && /^\d+-\d+$/.test(v)) { const [a, b] = v.split("-"); return L(`${a}\u00a0h à ${b}\u00a0h`, `${a}:00 to ${b}:00`); }
   if (LISTES[o.cle]) return v.split(LISTES[o.cle]).map(x => x.trim()).filter(Boolean).join(", ");
-  if (o.cle === "FAMILLE_MEMBRES") return v.trim().split(/ +/).map(x => x.replace(/:(\w+)$/, " ($1)")).join(", ");
+  if (o.cle === "FAMILLE_MEMBRES") return v.trim().split(/ +/).map(x => { const [n, ty] = x.split(":"); return ty ? `${n} (${ty})` : n; }).join(", ");
   const z = v === "0" && /(?:^|[^\w,])0 = ([^.;:(,]+)/.exec(o.aide || "");   // « 0 = sans fin… » dit dans l'aide : on l'affiche en mots
   if (z) return z[1].replace(/ (tant que|as long as) .*/, "").trim();
   const n = (o.type === "decimal" && LANGUE === "fr") ? v.replace(".", ",") : v;
@@ -6575,10 +6631,22 @@ const eqPuce = (ico, txt, cls) => el("span", {class: "eq-puce " + cls}, ico + " 
 function eqEtatApp(v, nom) {
   return v === "actif" ? eqPuce("✅", nom, "ok") : v === "inactif" ? eqPuce("⏸️", nom, "off") : eqPuce("—", nom, "non");
 }
+// Vignette de l'avatar d'un membre (copiée de Jellyfin par arrmada-equipage ; v = empreinte, change avec l'image)
+const eqAvatarUrl = (ident, tag) => `/avatar-membre/${encodeURIComponent(String(ident).toLowerCase())}?v=${encodeURIComponent(tag)}`;
+// Note du choix d'avatar : les applis installées qui n'en affichent pas (Navidrome : Gravatar seulement ; Plex : le compte plex.tv)
+function eqNoteAvatar(prepare) {
+  const v = k => ((data && data.valeurs && data.valeurs[k]) || {}).v;
+  const sans = [eqData().navidrome === false ? null : "Navidrome", v("PLEX") && v("PLEX") !== "non" ? "Plex" : null].filter(Boolean).join(", ");
+  return (prepare ? L("Dé = un dessin tiré au sort ; une photo se met plus tard, une fois le profil activé. ", "Dice = a drawing picked at random; a photo can be set later, once the profile is activated. ") : "")
+    + (sans ? L(`${sans} : pas d'avatar, l'appli ne le permet pas.`, `${sans}: no avatar, the app does not allow it.`) : "");
+}
+let eqGalerieP = null;
+const eqGalerie = () => eqGalerieP || (eqGalerieP = new Promise((ok, ko) => {
+  const sc = document.createElement("script"); sc.src = "/avatars/galerie.js"; sc.onload = ok; sc.onerror = () => { eqGalerieP = null; ko(new Error("galerie")); }; document.head.append(sc); }));
 function eqCarte(m) {
   const t = eqTypes()[m.type] || eqTypes().adulte, prepare = !m.connexion;
   const teinte = [...m.identifiant].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-  const av = el("div", {class: "eq-av"}, (m.nom || m.identifiant).slice(0, 1).toUpperCase()); av.style.background = `hsl(${teinte} 55% 42%)`;
+  const av = el("div", {class: "eq-av"}, m.avatar ? el("img", {src: eqAvatarUrl(m.identifiant, m.avatar), alt: ""}) : (m.nom || m.identifiant).slice(0, 1).toUpperCase()); av.style.background = `hsl(${teinte} 55% 42%)`;
   const actions = [];
   if (prepare) actions.push(el("button", {class: "btn p", type: "button", onclick: () => eqAssistant("activer", m)}, L("✨ Activer", "✨ Activate")));
   else if (m.actif) {
@@ -6633,9 +6701,10 @@ function eqPalier(an) { const a = eqAnnee() - an; return a < 10 ? "petit" : a < 
 function eqAssistant(geste, m) {
   const ancien = m ? m.identifiant : "";
   EQ.b = {geste, ancien, nom: m ? (m.nom || m.identifiant) : "", identifiant: m ? m.identifiant.toLowerCase() : "", identAuto: !m || geste === "activer",
-    type: m ? m.type : "adulte", temps: m ? m.temps || 0 : 0, tempsFin: m && m.temps_fin === "couper" ? "couper" : "finir", naissance: m && m.naissance ? String(m.naissance) : "", sourd: !!(m && m.sourd), mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: ""};
+    type: m ? m.type : "adulte", temps: m ? m.temps || 0 : 0, tempsFin: m && m.temps_fin === "couper" ? "couper" : "finir", naissance: m && m.naissance ? String(m.naissance) : "", sourd: !!(m && m.sourd), mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: "",
+    avatar: null, avatarTag: m && m.avatar ? m.avatar : ""};
   if (geste === "activer" && /^(profil|profile|perfil|profilo)\d*$/i.test(EQ.b.nom)) { EQ.b.nom = ""; EQ.b.identifiant = ""; }   // Profil1 → un vrai prénom
-  EQ.b.etapes = {creer: ["qui", "age", "mdp", "recap"], activer: ["qui", "age", "mdp", "recap"], modifier: ["qui", "age", "mdp", "recap"],
+  EQ.b.etapes = {creer: ["qui", "avatar", "age", "mdp", "recap"], activer: ["qui", "avatar", "age", "mdp", "recap"], modifier: ["qui", "avatar", "age", "mdp", "recap"],
     mdp: ["mdp", "recap"], reactiver: ["mdp", "recap"]}[geste];
   EQ.etape = 0; EQ.ecran = "assistant"; eqRendre();
 }
@@ -6662,7 +6731,7 @@ function eqAssistantRendre(c) {
   const titres = {creer: L("➕ Nouveau membre", "➕ New member"), activer: L("✨ Activer un profil", "✨ Activate a profile"), modifier: L(`✏️ ${b.nom}`, `✏️ ${b.nom}`),
     mdp: L(`🔑 Mot de passe de ${b.nom}`, `🔑 ${b.nom}'s password`), reactiver: L(`▶️ Réactiver ${b.nom}`, `▶️ Reactivate ${b.nom}`)};
   $("#eq-titre").textContent = titres[b.geste];
-  const noms = {qui: L("Qui", "Who"), age: L("Âge", "Age"), mdp: L("Mot de passe", "Password"), recap: L("Vérifier", "Check")};
+  const noms = {qui: L("Qui", "Who"), avatar: L("Avatar", "Avatar"), age: L("Âge", "Age"), mdp: L("Mot de passe", "Password"), recap: L("Vérifier", "Check")};
   c.append(el("ol", {class: "eq-etapes"}, ...b.etapes.map((e, i) => el("li", {class: i < EQ.etape ? "fait" : i === EQ.etape ? "ici" : ""}, noms[e]))));
   const zone = el("div", {class: "eq-etape"});
   const champ = (lib, props, aide) => el("label", {class: "eq-champ"}, el("span", {}, lib), el("input", props), aide ? el("small", {}, aide) : null);
@@ -6674,6 +6743,21 @@ function eqAssistantRendre(c) {
         oninput: e => { b.identAuto = false; b.identifiant = e.target.value.toLowerCase(); }},
         L("Ce qu'on tape pour se connecter : en minuscules, sans accent. Le même pour la connexion, les films et la musique.", "What is typed to log in: lowercase, no accents. The same for login, movies and music.")));
     if (b.geste === "modifier" && b.ancien) zone.append(el("div", {class: "det"}, L("Changer l'identifiant renomme aussi ses comptes de films et de musique : son historique suit.", "Changing the user name also renames the movie and music accounts: the history follows.")));
+  } else if (etape === "avatar") {
+    // Le visage du profil (Jellyfin, la télé, Le Pont) : un dessin de la galerie ou une photo ; sans choix, un dessin tiré au sort
+    const img = b.avatar ? "data:image/jpeg;base64," + b.avatar.image : b.avatarTag ? eqAvatarUrl(b.ancien, b.avatarTag) : "";
+    zone.append(el("div", {class: "eq-avatar"},
+      el("div", {class: "eq-av-grand"}, img ? el("img", {src: img, alt: ""}) : "🎲"),
+      el("div", {},
+        el("p", {}, L("Le visage du profil, dans Jellyfin (la télé aussi) et dans Le Pont : un dessin de la galerie (animaux, fantastique, sports, gourmandises…) ou une photo.",
+          "The profile's face, in Jellyfin (the TV too) and in The Deck: a drawing from the gallery (animals, fantasy, sports, treats…) or a photo.")),
+        el("button", {class: "btn p", type: "button", onclick: async () => {
+          try { await eqGalerie(); } catch (e) { b.erreur = L("Galerie introuvable : relancer le script.", "Gallery not found: run the script again."); return eqRendre(); }
+          const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: LANGUE === "en" ? "en" : "fr", nom: b.nom.trim(), actuel: b.avatar ? b.avatar.id : "", note: eqNoteAvatar(false)});
+          if (r) { b.avatar = r; eqRendre(); } }}, img ? L("🖼️ Changer…", "🖼️ Change…") : L("🖼️ Choisir…", "🖼️ Choose…")),
+        b.avatar ? el("button", {class: "btn", type: "button", style: "margin-left:8px", onclick: () => { b.avatar = null; eqRendre(); }}, L("Annuler ce choix", "Undo this choice")) : null,
+        el("div", {class: "det"}, b.avatar || b.avatarTag ? L("Chacun peut aussi le changer lui-même : Le Pont, Mes préférences.", "Everyone can also change it themselves: The Deck, My preferences.")
+          : L("Sans choix : un dessin tiré au sort, à changer quand on veut.", "No choice: a drawing picked at random, to change any time.")))));
   } else if (etape === "age") {
     // Année de naissance (facultative) : choisit le palier, puis le fait évoluer seul ; sans elle, on choisit le palier
     const anOk = /^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee();
@@ -6728,6 +6812,8 @@ function eqAssistantRendre(c) {
     const t = eqTypes()[b.type], ligne = (k, v) => el("div", {class: "eq-ligne"}, el("span", {}, k), el("b", {}, v));
     zone.append(el("div", {class: "eq-recap"}, b.etapes.includes("qui") ? ligne(L("Prénom", "Name"), b.nom.trim()) : null,
       ligne(L("Identifiant", "User name"), b.identifiant + (b.ancien && b.ancien.toLowerCase() !== b.identifiant ? L(` (avant : ${b.ancien})`, ` (was: ${b.ancien})`) : "")),
+      b.etapes.includes("avatar") ? ligne(L("Avatar", "Avatar"), b.avatar ? (b.avatar.id === "photo" ? L("📷 photo importée", "📷 imported photo") : L("🖼️ dessin choisi", "🖼️ chosen drawing"))
+        : b.avatarTag ? L("inchangé", "unchanged") : L("🎲 tiré au sort", "🎲 picked at random")) : null,
       b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]}` + (b.naissance ? L(` (né·e en ${b.naissance}, suit les anniversaires)`, ` (born ${b.naissance}, follows birthdays)`) : "")) : null,
       b.etapes.includes("age") ? ligne(L("Temps d'écran", "Screen time"), b.temps ? `${eqDuree(b.temps)} ${L("par jour", "a day")} · ${b.tempsFin === "couper" ? L("coupé tout de suite", "stopped right away") : L("le film en cours se finit", "the current movie finishes")}` : L("sans limite", "no limit")) : null,
       b.etapes.includes("age") ? ligne(L("Sous-titres", "Subtitles"), b.sourd ? L("🦻 toujours affichés", "🦻 always shown") : L("comme d'habitude", "as usual")) : null,
@@ -6742,7 +6828,7 @@ function eqAssistantRendre(c) {
     if (!dernier) { EQ.etape++; return eqRendre(); }
     EQ.mdpMontre = b.changerMdp ? b.mdp : "";
     eqDemander({action: "enregistrer", identifiant: b.identifiant, ancien: b.ancien || "", nom: (b.etapes.includes("qui") ? b.nom : b.nom || b.identifiant).trim(),
-      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : "", ...(b.etapes.includes("age") ? {sourd: b.sourd, naissance: b.naissance ? +b.naissance : null, temps: b.temps, temps_fin: b.tempsFin} : {})});
+      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : "", ...(b.avatar ? {avatar: b.avatar.image} : {}), ...(b.etapes.includes("age") ? {sourd: b.sourd, naissance: b.naissance ? +b.naissance : null, temps: b.temps, temps_fin: b.tempsFin} : {})});
   };
   zone.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); suivant(); } });
   c.append(el("div", {class: "eq-nav"},
@@ -7879,6 +7965,13 @@ install -d -m 755 "${BASE_DIR}/appareils/app/themes"
 if compgen -G "${SCRIPT_DIR}/ArrMada_Documentation_images/themes/*.webp" >/dev/null; then
   cp -f "${SCRIPT_DIR}/ArrMada_Documentation_images/themes/"*.webp "${BASE_DIR}/appareils/app/themes/" && chmod 644 "${BASE_DIR}/appareils/app/themes/"*.webp
 fi
+# Galerie des avatars (assistant Équipage ; arrmada-equipage y tire aussi l'avatar d'un nouveau membre)
+if [[ -f "${SCRIPT_DIR}/avatars/catalogue.json" ]]; then
+  install -d -m 755 "${BASE_DIR}/appareils/app/avatars"
+  find "${BASE_DIR}/appareils/app/avatars" -mindepth 1 -maxdepth 1 -type f -delete
+  cp -f "${SCRIPT_DIR}/avatars/"*.svg "${SCRIPT_DIR}/avatars/catalogue.json" "${SCRIPT_DIR}/avatars/galerie.js" "${BASE_DIR}/appareils/app/avatars/" \
+    && chmod 644 "${BASE_DIR}/appareils/app/avatars/"*
+fi
 install -d -m 755 /etc/arrmada
 printf '%s\n' "$REGLAGES_SCHEMA" > /etc/arrmada/reglages-schema.json; chmod 644 /etc/arrmada/reglages-schema.json
 [[ -f "$REGLAGES_CONF" ]] && chmod 600 "$REGLAGES_CONF"
@@ -8465,15 +8558,18 @@ APPAREILS_TOKEN=$(load_or_gen APPAREILS_TOKEN 'openssl rand -hex 24')   # jeton 
 AUDIOMUSE_PG_PASSWORD=$(load_or_gen AUDIOMUSE_PG_PASSWORD 'openssl rand -hex 16')
 AUDIOMUSE_API_TOKEN=$(load_or_gen AUDIOMUSE_API_TOKEN 'openssl rand -hex 24')   # plugin Navidrome et script -> AudioMuse-AI
 # Comptes personnels de la famille (FAMILLE_MEMBRES) : liste des prénoms et de leur type (adulte, grand_ado, ado, enfant, petit).
-declare -A MEMBRE_TYPE=() _vus_m=(); MEMBRES=()
+declare -A MEMBRE_TYPE=() MEMBRE_AVATAR=() _vus_m=(); MEMBRES=()
 for _m in $FAMILLE_MEMBRES; do
-  _n=${_m%%:*}; [[ "$_m" == *:* ]] && _t=${_m#*:} || _t=adulte
+  # « Nom:type:dessin » : le dessin (avatar de la galerie) est facultatif, comme le type
+  _n=${_m%%:*}; _t=adulte _a=""
+  if [[ "$_m" == *:* ]]; then _t=${_m#*:}; [[ "$_t" == *:* ]] && { _a=${_t#*:}; _t=${_t%%:*}; }; fi
+  [[ -z "$_a" || "$_a" =~ ^[a-z0-9-]{1,40}$ ]] || { warn "FAMILLE_MEMBRES : avatar « ${_a} » invalide pour ${_n} — un dessin sera tiré au sort."; _a=""; }
   [[ "$_n" =~ ^[[:alnum:]_.-]+$ ]] || { warn "FAMILLE_MEMBRES : « ${_n} » ignoré (lettres, chiffres, - _ . seulement)."; continue; }
   case "$_t" in adulte|grand_ado|ado|enfant|petit) ;; *) warn "FAMILLE_MEMBRES : type « ${_t} » inconnu pour ${_n} (adulte, grand_ado, ado, enfant ou petit) — traité en enfant, le plus prudent."; _t=enfant ;; esac
   # Doublon, majuscules comprises (Jellyfin et Authentik ne distinguent pas « Léa » de « léa ») : le premier compte
   if [[ -n "${_vus_m[${_n,,}]:-}" ]]; then warn "FAMILLE_MEMBRES : « ${_n} » en double (déjà « ${_vus_m[${_n,,}]} ») — un seul compte, de type ${MEMBRE_TYPE[${_vus_m[${_n,,}]}]}."; continue; fi
   _vus_m[${_n,,}]=$_n
-  MEMBRES+=("$_n"); MEMBRE_TYPE[$_n]=$_t
+  MEMBRES+=("$_n"); MEMBRE_TYPE[$_n]=$_t; [[ -n "$_a" ]] && MEMBRE_AVATAR[${_n,,}]=$_a
 done
 INVIDIOUS_COMPANION_KEY=$(load_or_gen INVIDIOUS_COMPANION_KEY 'openssl rand -hex 8')   # exactement 16 caractères, différente de la clé HMAC
 # Valeurs éditables à la main par l'utilisateur : conservées si déjà renseignées
@@ -23331,22 +23427,48 @@ jellyfin_provision() {
       || warn "Jellyfin: piste audio française non réglée pour un compte."
   done
   (( na )) && log "Jellyfin : piste audio française par défaut pour ${na} compte(s)."
-  # Avatar des profils de la famille (tous les comptes sauf les administrateurs) : le logo ArrMada (PNG 512 px tiré
-  # par Homer du SVG du script) plutôt que la silhouette grise. Seulement un compte sans image, une seule fois (noté) :
-  # une photo choisie ensuite dans Jellyfin (Profil → image) est gardée. Jellyfin attend l'image en base64.
-  local marque_avatar="${BASE_DIR}/jellyfin/.avatar-logo" logo_png="${BASE_DIR}/homer/icons/pwa-512x512.png" nv=0
-  if [[ -s "$logo_png" ]]; then
-    for uid in $(jq -r '.[]? | select(.Policy.IsAdministrator != true) | .Id' <<<"$users"); do
-      grep -qxF "$uid" "$marque_avatar" 2>/dev/null && continue
-      if [[ -z "$(jq -r --arg u "$uid" '.[] | select(.Id==$u) | .PrimaryImageTag // ""' <<<"$users")" ]]; then
-        base64 -w0 "$logo_png" | curl -sf -X POST -H "$A" -H "Content-Type: image/png" --data-binary @- \
-          "${JF}/UserImage?userId=${uid}" >/dev/null || { warn "Jellyfin: avatar non posé pour un compte."; continue; }
-        nv=$((nv+1))
-      fi
-      echo "$uid" >> "$marque_avatar"
-    done
-  fi
-  (( nv )) && log "Jellyfin : logo ArrMada en image de profil pour ${nv} compte(s)."
+  # Avatar des profils de la famille (tous les comptes sauf les administrateurs) plutôt que la silhouette grise : le
+  # dessin de la galerie choisi pour un profil préparé (FAMILLE_MEMBRES « Nom:type:dessin »), sinon un dessin tiré d'après
+  # le nom (toujours le même) ; galerie absente : le logo ArrMada. Posé sur un compte sans image (une seule fois : noté)
+  # ou qui a encore le logo des versions d'avant (même fichier, octet pour octet) ; le dessin choisi pour un profil
+  # préparé est reposé quand on le change. Tout autre avatar (page Réglages, Le Pont, Jellyfin) est gardé.
+  # Jellyfin attend l'image en base64.
+  local marque_avatar="${BASE_DIR}/jellyfin/.avatar-logo" marque_choix="${BASE_DIR}/jellyfin/.avatar-choisi" nv=0
+  local logo_png="${BASE_DIR}/homer/icons/pwa-512x512.png" galerie="${BASE_DIR}/appareils/app/avatars" _av_nom _av_id _av_png _poser
+  for uid in $(jq -r '.[]? | select(.Policy.IsAdministrator != true) | .Id' <<<"$users"); do
+    _av_nom=$(jq -r --arg u "$uid" '.[] | select(.Id==$u) | .Name | ascii_downcase' <<<"$users")
+    _av_id=${MEMBRE_AVATAR[$_av_nom]:-} _poser=""
+    if [[ -n "$_av_id" ]]; then
+      grep -qxF "$uid $_av_id" "$marque_choix" 2>/dev/null || _poser=choisi
+    elif [[ -z "$(jq -r --arg u "$uid" '.[] | select(.Id==$u) | .PrimaryImageTag // ""' <<<"$users")" ]]; then
+      grep -qxF "$uid" "$marque_avatar" 2>/dev/null || _poser=neuf
+    elif [[ -s "$logo_png" ]] && cmp -s <(curl -sf -m 20 -H "$A" "${JF}/Users/${uid}/Images/Primary" 2>/dev/null) "$logo_png"; then
+      _poser=logo
+    fi
+    [[ -n "$_poser" ]] || continue
+    if [[ -z "$_av_id" && -f "${galerie}/catalogue.json" ]]; then
+      _av_id=$(python3 -I -c 'import hashlib, json, sys
+ids = [a for c in json.load(open(sys.argv[1], encoding="utf-8")) for a in c["avatars"]]
+print(ids[int(hashlib.sha256(sys.argv[2].encode()).hexdigest(), 16) % len(ids)])' "${galerie}/catalogue.json" "$_av_nom" 2>/dev/null || true)
+    fi
+    _av_png=""
+    if [[ -n "$_av_id" && -f "${galerie}/${_av_id}.svg" ]] && command -v rsvg-convert >/dev/null \
+      && rsvg-convert -w 512 -h 512 "${galerie}/${_av_id}.svg" -o "${BASE_DIR}/jellyfin/.avatar.png" 2>/dev/null; then
+      _av_png="${BASE_DIR}/jellyfin/.avatar.png"
+    elif [[ "$_poser" == neuf && -s "$logo_png" ]]; then
+      _av_png="$logo_png"
+    fi
+    [[ -n "$_av_png" ]] || continue
+    base64 -w0 "$_av_png" | curl -sf -X POST -H "$A" -H "Content-Type: image/png" --data-binary @- \
+      "${JF}/UserImage?userId=${uid}" >/dev/null || { warn "Jellyfin: avatar non posé pour un compte."; continue; }
+    nv=$((nv+1))
+    grep -qxF "$uid" "$marque_avatar" 2>/dev/null || echo "$uid" >> "$marque_avatar"
+    if [[ "$_poser" == choisi ]]; then
+      { grep -v "^${uid} " "$marque_choix" 2>/dev/null || true; echo "$uid $_av_id"; } > "${marque_choix}.tmp" && mv -f "${marque_choix}.tmp" "$marque_choix"
+    fi
+  done
+  rm -f "${BASE_DIR}/jellyfin/.avatar.png"
+  (( nv )) && log "Jellyfin : avatar posé pour ${nv} compte(s) (dessins de la galerie)."
   # Accueil de Jellyfin : rangées dans l'ordre Mes médias, Continuer, À suivre, ajouts récents (Films puis Séries) et la
   # TV en direct en dernier (par défaut, Jellyfin la place avant les ajouts récents). Seulement pour un compte qui n'a pas
   # déjà son propre ordre (réglé à la main dans Paramètres > Accueil : il est gardé).
@@ -24753,6 +24875,10 @@ authentik_provision_sso() {
   wait_for_port 9100 "Authentik" 420 || { warn "Authentik indisponible — SSO non configuré, à faire à la main dans son UI."; return 0; }
   local AK="http://127.0.0.1:9100/api/v3"
   local AUTH="Authorization: Bearer ${AUTHENTIK_BOOTSTRAP_TOKEN}"
+  # Avatars : celui de Jellyfin, recopié par arrmada-equipage dans l'attribut « avatar » de chacun, sinon les initiales.
+  # Jamais Gravatar, le réglage d'origine : il enverrait sur Internet une empreinte de l'e-mail de chaque membre.
+  curl -sf -m 20 -X PATCH -H "$AUTH" -H "Content-Type: application/json" -d '{"avatars": "attributes.avatar,initials"}' \
+    "${AK}/admin/settings/" >/dev/null || warn "Authentik : réglage des avatars non appliqué (Gravatar reste actif)."
 
   # Flow d'autorisation par défaut, requis pour créer un provider
   # Ces flows sont créés par les blueprints du worker, APRÈS que le port 9100 réponde : on les attend
@@ -25028,8 +25154,8 @@ EOF
 # reglages/equipage.json. Version légère (pas d'Authentik) : retiré.
 equipage_installer() {
   if [[ "${1:-}" == retirer ]]; then
-    systemctl disable --now arrmada-equipage.path arrmada-equipage-age.timer arrmada-temps-ecran.service >/dev/null 2>&1 || true
-    rm -f /etc/systemd/system/arrmada-equipage.path /etc/systemd/system/arrmada-equipage.service /etc/systemd/system/arrmada-equipage-age.{service,timer} \
+    systemctl disable --now arrmada-equipage.path arrmada-equipage-age.timer arrmada-equipage-avatars.timer arrmada-temps-ecran.service >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/arrmada-equipage.path /etc/systemd/system/arrmada-equipage.service /etc/systemd/system/arrmada-equipage-{age,avatars}.{service,timer} \
       /etc/systemd/system/arrmada-temps-ecran.service /usr/local/sbin/arrmada-temps-ecran /usr/local/sbin/arrmada-equipage "${BASE_DIR}/reglages/equipage.json"
     rm -rf "${BASE_DIR}/reglages/equipage"; systemctl daemon-reload; return 0
   fi
@@ -25041,10 +25167,11 @@ equipage_installer() {
 # au même identifiant et au même mot de passe ; pour un enfant, Jellyfin reste sans mot de passe, avec une limite d'âge.
 # La page dépose une demande (fichier 600, mot de passe compris, effacé à la lecture) ; l'état, sans aucun mot de passe,
 # est écrit dans reglages/equipage.json. Retirer quelqu'un le DÉSACTIVE (historique gardé) ; supprimer est un second geste.
-import glob, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.request
+import base64, glob, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.request
 os.environ["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"   # runuser, podman, logger : même lancé à la main
 B = "@BASE_DIR@"; U = "@USER@"; REGL = os.path.join(B, "reglages"); DEM = os.path.join(REGL, "equipage")
 ETAT = os.path.join(REGL, "equipage.json"); ENVF = os.path.join(B, ".env.generated")
+GALERIE = os.path.join(B, "appareils", "app", "avatars")   # galerie des avatars (posée par le script)
 AK = "http://127.0.0.1:9100/api/v3"; JF = "http://127.0.0.1:8096"
 ADMIN_GROUP = "authentik Admins"
 IDENT = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
@@ -25113,6 +25240,173 @@ def http(methode, url, entetes, corps=None, delai=20):
         raise Erreur(f"{url.split('/')[2]} a répondu {e.code} : {e.read()[:200].decode(errors='replace')}")
     except (urllib.error.URLError, OSError, ValueError) as e:
         raise Erreur(f"{url.split('/')[2]} injoignable ({e})")
+
+
+def jf_brut(methode, chemin, corps=None, ctype=None):
+    """Jellyfin sans JSON : une image à lire, ou à poser (Jellyfin attend l'image en base64)."""
+    r = urllib.request.Request(JF + chemin, data=corps, method=methode,
+                               headers={"Authorization": f'MediaBrowser Token="{E.get("JELLYFIN_API_KEY", "")}"', **({"Content-Type": ctype} if ctype else {})})
+    try:
+        with urllib.request.urlopen(r, timeout=30) as rep:
+            return rep.read(3_000_000)
+    except urllib.error.HTTPError as e:
+        raise Erreur(f"Jellyfin a répondu {e.code} (avatar)")
+    except (urllib.error.URLError, OSError) as e:
+        raise Erreur(f"Jellyfin injoignable ({e})")
+
+
+def avatar_poser(uid, b64):
+    tete = base64.b64decode(b64[:16])
+    jf_brut("POST", f"/UserImage?userId={uid}", b64.encode(), "image/jpeg" if tete[:3] == b"\xff\xd8\xff" else "image/png")
+
+
+def avatar_tire(uid, ident):
+    """Nouveau membre sans avatar choisi : un dessin de la galerie, toujours le même pour un identifiant donné."""
+    try:
+        ids = [a for c in json.load(open(os.path.join(GALERIE, "catalogue.json"), encoding="utf-8")) for a in c["avatars"]]
+        choix = ids[int(hashlib.sha256(ident.encode()).hexdigest(), 16) % len(ids)]
+        png = subprocess.run(["rsvg-convert", "-w", "512", "-h", "512", os.path.join(GALERIE, choix + ".svg")], capture_output=True, timeout=30, check=True).stdout
+    except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError):
+        return
+    avatar_poser(uid, base64.b64encode(png).decode())
+
+
+def vignettes(a, j):
+    """Copie (96 px) de l'avatar Jellyfin de chacun, pour les cartes de la page Réglages, et dans Authentik (attribut
+    « avatar », que la page de connexion et « Mon compte » affichent) ; refaite quand l'image change, que l'avatar vienne
+    de la page, du Pont ou de Jellyfin lui-même. Jellyfin fait foi : Authentik ne permet pas d'envoyer une image, et
+    Navidrome n'a que Gravatar (une empreinte de l'e-mail envoyée sur Internet : laissé de côté)."""
+    d = os.path.join(REGL, "avatars")
+    os.makedirs(d, mode=0o755, exist_ok=True)
+    for x in glob.glob(os.path.join(d, "*.jpg*")) if j else ():   # membre supprimé : sa vignette part avec lui
+        if os.path.basename(x).split(".")[0] not in j:
+            try: os.remove(x)
+            except OSError: pass
+    for cle, uj in j.items():
+        if not IDENT.fullmatch(cle):
+            continue
+        tag, f = uj.get("PrimaryImageTag") or "", os.path.join(d, cle + ".jpg")
+        try:
+            if not tag:
+                for x in (f, f + ".tag"):
+                    if os.path.exists(x): os.remove(x)
+                continue
+            if os.path.isfile(f) and open(f + ".tag", encoding="utf-8").read() == tag:
+                continue
+        except OSError:
+            pass
+        try:
+            img = jf_brut("GET", f"/Users/{uj['Id']}/Images/Primary?maxWidth=96&format=Jpg&quality=85")
+        except Erreur:
+            continue
+        for chemin, contenu in ((f, img), (f + ".tag", tag.encode())):
+            with open(chemin + ".tmp", "wb") as o:
+                o.write(contenu)
+            os.chmod(chemin + ".tmp", 0o644); os.replace(chemin + ".tmp", chemin)
+    for cle, ua in a.items():
+        attrs = dict(ua.get("attributes") or {})
+        tag = (j.get(cle) or {}).get("PrimaryImageTag") or ""
+        if attrs.get("arrmada_avatar", "") == tag:
+            continue
+        if tag:
+            try:
+                attrs["avatar"] = "data:image/jpeg;base64," + base64.b64encode(open(os.path.join(REGL, "avatars", cle + ".jpg"), "rb").read()).decode()
+            except OSError:
+                continue
+            attrs["arrmada_avatar"] = tag
+        else:
+            attrs.pop("avatar", None); attrs.pop("arrmada_avatar", None)
+        try:
+            ak("PATCH", f"/core/users/{ua['pk']}/", {"attributes": attrs})
+        except Erreur:
+            pass
+
+
+# Airsonic-Advanced (AIRSONIC, si installé) : ses comptes de la famille sont ceux créés à l'installation (identifiant =
+# mot de passe, voir airsonic_provision). Pas d'API pour l'avatar d'un autre : on se connecte en son nom et on passe
+# par « Réglages personnels » comme à la main (envoi de l'image, puis « image personnelle »). Lancé dans le réseau des
+# conteneurs ; l'image arrive par l'entrée standard, après le mot de passe. Affiche ok ou refus.
+AS_COMPTES = os.path.join(B, "airsonic", ".comptes-famille"); AS_MARQUE = os.path.join(B, "airsonic", ".avatars.json")
+AS_AV = r'''import re, sys, uuid, http.cookiejar, urllib.parse, urllib.request, base64
+from html.parser import HTMLParser
+BASE, USER = sys.argv[1], sys.argv[2]
+MDP, _, IMG = sys.stdin.read().partition("\n")
+op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def get(c): return op.open(BASE + c, timeout=30).read().decode("utf-8", "replace")
+def jeton(p): return re.search(r'name="_csrf" value="([^"]+)"', p).group(1)
+def envoyer(c, donnees, entetes=None): return op.open(urllib.request.Request(BASE + c, data=donnees, headers=entetes or {}), timeout=30)
+r = envoyer("/login", urllib.parse.urlencode({"_csrf": jeton(get("/login")), "j_username": USER, "j_password": MDP}).encode())
+if "/login" in r.geturl():
+    print("refus"); sys.exit(2)
+
+
+class Formulaire(HTMLParser):
+    """Champs du formulaire /personalSettings, tels que le navigateur les enverrait."""
+    def __init__(s):
+        super().__init__(); s.dedans = False; s.champs = []; s.liste = None; s.zone = None
+    def handle_starttag(s, t, a):
+        a = dict(a)
+        if t == "form": s.dedans = a.get("action") == "/personalSettings"
+        if not s.dedans: return
+        ty = (a.get("type") or "text").lower()
+        if t == "input" and a.get("name") and ty not in ("submit", "button", "reset", "file", "image"):
+            if ty in ("checkbox", "radio") and "checked" not in a: return
+            s.champs.append((a["name"], a.get("value") if a.get("value") is not None else "on"))
+        if t == "select": s.liste = a.get("name"); s.premier = s.choisi = None
+        if t == "option" and s.liste:
+            if s.premier is None: s.premier = a.get("value")
+            if "selected" in a: s.choisi = a.get("value")
+        if t == "textarea": s.zone = [a.get("name"), ""]
+    def handle_data(s, d):
+        if s.zone: s.zone[1] += d
+    def handle_endtag(s, t):
+        if t == "select" and s.liste: s.champs.append((s.liste, s.choisi if s.choisi is not None else s.premier or "")); s.liste = None
+        if t == "textarea" and s.zone: s.champs.append(tuple(s.zone)); s.zone = None
+        if t == "form": s.dedans = False
+
+
+def lire():
+    f = Formulaire(); f.feed(get("/personalSettings")); return f.champs
+
+
+choix = "-1"
+if IMG.strip():
+    b = uuid.uuid4().hex
+    corps = (f'--{b}\r\nContent-Disposition: form-data; name="_csrf"\r\n\r\n{jeton(get("/personalSettings"))}\r\n'
+             f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="avatar.jpg"\r\nContent-Type: image/jpeg\r\n\r\n').encode() \
+        + base64.b64decode(IMG.strip()) + f"\r\n--{b}--\r\n".encode()
+    envoyer("/avatarUpload", corps, {"Content-Type": f"multipart/form-data; boundary={b}"})
+    choix = "-2"
+envoyer("/personalSettings", urllib.parse.urlencode([(k, v) for k, v in lire() if k != "avatarId"] + [("avatarId", choix)]).encode())
+print("ok" if dict(lire()).get("avatarId") == choix else "refus")
+'''
+
+
+def airsonic_avatars(j):
+    try:
+        comptes = [l.strip().lower() for l in open(AS_COMPTES, encoding="utf-8") if l.strip()]
+    except OSError:
+        return   # pas d'Airsonic
+    vus = lire_json(AS_MARQUE)
+    a_faire = [c for c in comptes if ((j.get(c) or {}).get("PrimaryImageTag") or "") != vus.get(c, "")]
+    if not a_faire:
+        return
+    ip = uenv("podman", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", "airsonic").stdout.strip()
+    if not ip:
+        return
+    for c in a_faire:
+        tag, img = (j.get(c) or {}).get("PrimaryImageTag") or "", ""
+        if tag:
+            try:
+                img = base64.b64encode(open(os.path.join(REGL, "avatars", c + ".jpg"), "rb").read()).decode()
+            except OSError:
+                continue
+        r = uenv("podman", "unshare", "--rootless-netns", "python3", "-I", "-c", AS_AV, f"http://{ip}:4040", c, entree=c + "\n" + img)
+        if r.stdout.strip().endswith("ok"):
+            vus[c] = tag   # mot de passe changé dans Airsonic : refus, laissé tel quel (réessayé au tour suivant)
+    with open(AS_MARQUE + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(vus, f)
+    os.replace(AS_MARQUE + ".tmp", AS_MARQUE)
 
 
 def ak(methode, chemin, corps=None):
@@ -25222,6 +25516,11 @@ def etat_ecrire(operation=None):
     except Erreur as e:
         a, j, n, erreur = {}, {}, {}, str(e)
     membres = []
+    try:
+        vignettes(a, j)
+        airsonic_avatars(j)
+    except (OSError, subprocess.SubprocessError):
+        pass
     te = lire_json(TEMPS_ETAT)
     du_jour = te.get("jour") == journee()
     temps_vu = te.get("vu", {}) if du_jour else {}
@@ -25252,6 +25551,7 @@ def etat_ecrire(operation=None):
             "musique": None if n is None else ("actif" if un else None),
             "actif": bool((ua and ua.get("is_active")) or (uj and not pol.get("IsDisabled"))),
             "sourd": ((uj or {}).get("Configuration") or {}).get("SubtitleMode") == "Always",
+            "avatar": (uj or {}).get("PrimaryImageTag") or "",
         })
     d = {"maj": int(time.time()), "membres": membres, "navidrome": n is not None, "erreur": erreur, "sous_titres_cherches": SOURDS_GLOBAL}
     if operation:
@@ -25341,6 +25641,10 @@ def enregistrer(d):
     politique_jellyfin(uid, type_, True)
     if isinstance(d.get("sourd"), bool):
         sous_titres_jellyfin(uid, d["sourd"])
+    if d.get("avatar"):
+        avatar_poser(uid, d["avatar"])
+    elif not uj:
+        avatar_tire(uid, ident.lower())
     fait.append("films")
     # 3. Musique (Navidrome)
     if n is not None:
@@ -25402,7 +25706,9 @@ def valide(d):
             and (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip()))
             and (an in (None, "") or (isinstance(an, str) and IDENT.fullmatch(an.lower())))
             and d.get("sourd") in (None, True, False)
-            and (d.get("temps") is None or (type(d["temps"]) is int and 0 <= d["temps"] <= 720)) and d.get("temps_fin") in (None, "finir", "couper"))
+            and (d.get("temps") is None or (type(d["temps"]) is int and 0 <= d["temps"] <= 720)) and d.get("temps_fin") in (None, "finir", "couper")
+            and (d.get("avatar") is None or (isinstance(d["avatar"], str) and 100 < len(d["avatar"]) <= 900_000 and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", d["avatar"])
+                                             and base64.b64decode(d["avatar"][:16])[:3] in (b"\xff\xd8\xff", b"\x89PN"))))
 
 
 LIBELLE = {"connexion": "connexion", "films": "films", "musique": "musique", "temps": "temps d'écran"}
@@ -25448,6 +25754,8 @@ def recalculer():
 def main():
     if sys.argv[1:] == ["recalculer"]:
         recalculer(); return
+    if sys.argv[1:] == ["avatars"]:   # minuterie : un avatar changé dans Le Pont ou Jellyfin suit dans Authentik et la page
+        etat_ecrire(); return
     demandes = []
     for f in sorted(glob.glob(os.path.join(DEM, "*.req")), key=os.path.getmtime):
         try:
@@ -25659,8 +25967,29 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 UNIT_EOF
+  # Toutes les 10 minutes : avatar changé dans Le Pont ou dans Jellyfin → recopié dans Authentik et sur la page Réglages
+  cat > /etc/systemd/system/arrmada-equipage-avatars.service <<UNIT_EOF
+[Unit]
+Description=${DISPLAY_NAME} : avatars de l'équipage (Jellyfin vers Authentik)
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/arrmada-equipage avatars
+TimeoutStartSec=5min
+Nice=10
+UNIT_EOF
+  cat > /etc/systemd/system/arrmada-equipage-avatars.timer <<UNIT_EOF
+[Unit]
+Description=Avatars de l'équipage (toutes les 10 minutes)
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+[Install]
+WantedBy=timers.target
+UNIT_EOF
   systemctl daemon-reload
   systemctl enable --now arrmada-equipage-age.timer >/dev/null 2>&1 || warn "Équipage : paliers d'âge non suivis (minuterie inactive)."
+  systemctl enable --now arrmada-equipage-avatars.timer >/dev/null 2>&1 || warn "Équipage : avatars non recopiés dans Authentik (minuterie inactive)."
   systemctl enable arrmada-temps-ecran.service >/dev/null 2>&1 && systemctl restart arrmada-temps-ecran.service >/dev/null 2>&1 || warn "Équipage : temps d'écran non surveillé (service inactif)."
   systemctl enable --now arrmada-equipage.path >/dev/null 2>&1 || warn "Page Réglages : fenêtre Équipage inactive."
   systemctl start --no-block arrmada-equipage.service >/dev/null 2>&1 || true   # premier état (liste des membres)
@@ -26660,11 +26989,11 @@ if [[ "$PONT_ACTIF" == true ]]; then
   if [[ -n "$_pont_svc" ]]; then
     jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
       --arg navire "$DISPLAY_NAME" --arg classique "$_pont_classique" --arg ville "$_pont_ville" --arg soutien "$_pont_soutien" \
-      --argjson admin "$_pont_admin" --argjson manuels "$_pont_manuels" --argjson inv "$([[ "$INVITE_ACTIF" == true ]] && echo true || echo false)" --arg invjf "$_pont_inv" \
+      --argjson admin "$_pont_admin" --argjson manuels "$_pont_manuels" --argjson inv "$([[ "$INVITE_ACTIF" == true ]] && echo true || echo false)" --arg invjf "$_pont_inv" --argjson livres "$PONT_LIVRES" --argjson musique "$PONT_MUSIQUE" \
       --arg nserv "$NTFY_SERVEUR" --arg nsuj "$NTFY_SUJET" \
       '{mode: $mode, langue: $lang, groupe_admin: "authentik Admins", navire: $navire, ville: $ville,
         url_classique: $classique, url_reglages: "\($sch)://reglages.\($dom)/", url_compte: "\($sch)://auth.\($dom)/if/user/#/settings", soutien: $soutien, services: $services, admin: $admin, manuels: $manuels,
-        invite: {actif: $inv, jellyfin: $invjf}}
+        invite: {actif: $inv, jellyfin: $invjf}, livres: $livres, musique: $musique}
        + (if $nsuj != "" then {ntfy: {serveur: $nserv, sujet: $nsuj}} else {} end)' \
       > "${BASE_DIR}/pont/data/services.json.tmp" \
       && chmod 600 "${BASE_DIR}/pont/data/services.json.tmp" && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont/data/services.json.tmp" \
