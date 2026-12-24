@@ -229,7 +229,7 @@ Tableau : Les parties du script, et où regarder quand quelque chose cloche
 | 2-3. Compte `user`, dossiers et secrets | Mots de passe et clés (créés une fois), page Réglages, Tailscale | — |
 | 3b. Stockage | Disques USB, NAS, cale réunie (mergerfs), partages Samba | `arrmada-stockage`, `arrmada-nas etat` |
 | 4. Préconfiguration | qBittorrent, Pi-hole, message du terminal, accueil Homer | relancer, puis Ctrl+F5 |
-| 5. Le plan des conteneurs | `docker-compose.yml` : services, dossiers, ports, réseau | `podman logs <service>` |
+| 5. Le plan des conteneurs | `docker-compose.yml` : services, dossiers, ports, réseau ; traduit par `machinerie/quadlet.py` en un service systemd par appli (`~user/.config/containers/systemd/arrmada/`) | `podman logs <service>`, `systemctl --user status <service>` |
 | 6. Les tâches automatiques | Les petits scripts qui travaillent ensuite seuls, et leurs minuteries (annexe A) | `systemctl --user list-timers` |
 | 7. Lancement | Images, démarrage de la stack | — |
 | 8. Réglage des applis | Chaque appli réglée et reliée aux autres par son API | le résumé de fin |
@@ -883,14 +883,17 @@ Tableau : Trackers privés pris en charge
 
 ### 5.1 Commandes de base
 
-Le serveur s'entretient seul. Ces commandes servent seulement à regarder de plus près ou à dépanner. Les services appartiennent à l'utilisateur `user` : se connecter en `user` (`su - user`) pour les commandes `podman`.
+Le serveur s'entretient seul. Ces commandes servent seulement à regarder de plus près ou à dépanner. Les services appartiennent à l'utilisateur `user` : se connecter en `user` (`su - user`) pour les commandes `podman`. Chaque appli est un service systemd à elle (Quadlet) : systemd la démarre dans l'ordre et la relance si elle tombe.
 
 ```bash
 podman ps -a                                  # état des services
 podman logs --tail 50 sonarr                  # journal d'un service
-podman restart jellyfin                       # redémarrer un service
-systemctl --user restart podman-compose-stack # redémarrer tous les services
+arrmada-appli restart jellyfin                # redémarrer un service (aussi en root)
+arrmada-appli restart tout                    # redémarrer tous les services
+systemctl --user status jellyfin              # ce que systemd en sait (démarrages, plantages)
 ```
+
+Pour arrêter ou redémarrer une appli, passer par `arrmada-appli` (ou `systemctl --user`) plutôt que `podman stop` : systemd la relancerait aussitôt. Sur Debian 12 (Podman sans Quadlet), les applis restent lancées par podman-compose, et `arrmada-appli` s'en accommode tout seul.
 
 Et en root :
 
@@ -1031,9 +1034,9 @@ Après confirmation (« oui »), les applis s'arrêtent, la configuration actuel
 À la main, une archive complète reste possible, services arrêtés :
 
 ```bash
-su - user -c 'systemctl --user stop podman-compose-stack'
+arrmada-appli stop tout
 tar czf /chemin/sauvegarde/arrmada-$(date +%F).tgz /srv/containers /etc/arrmada /var/lib/arrmada /etc/stack-appareils.txt /opt/ArrMada
-su - user -c 'systemctl --user start podman-compose-stack'
+arrmada-appli start tout
 ```
 
 Ces sauvegardes contiennent toute la configuration et les mots de passe : **à ne jamais publier**.
@@ -1144,7 +1147,7 @@ Tableau : Avaries : services, réseau et accès (administrateur)
 | « Homme à la mer » : un service en rouge | Attendre 3 minutes (démarrage lent). Sinon, relancer le script. Pour voir l'erreur : `podman logs --tail 50 <service>` (en `user`). |
 | Les adresses `.home` ne marchent plus, d'un coup | L'adresse du serveur a changé après une coupure : le message d'accueil l'affiche en rouge. Relancer le script, puis passer en adresse fixe ou la réserver dans la box (3.5). |
 | Les adresses `.home` ne marchent pas sur un appareil | Il n'utilise pas le serveur comme DNS : normal, il passe en mode de secours (manuel de l'équipage, 1). |
-| « Le VPN hisse les voiles » (ou « Bad Gateway ») sur qBittorrent, Prowlarr ou Bindery ; bandeau « VPN (Gluetun), qBittorrent… en panne » | Le VPN a redémarré sans ses passagers, ou ils se sont arrêtés. Le garde-fou `vpn-voisins` les relance en une minute, puis relance les recherches. Sinon, en `user` : `podman start gluetun`, puis `podman restart qbittorrent prowlarr flaresolverr bindery`. |
+| « Le VPN hisse les voiles » (ou « Bad Gateway ») sur qBittorrent, Prowlarr ou Bindery ; bandeau « VPN (Gluetun), qBittorrent… en panne » | Le VPN a redémarré sans ses passagers, ou ils se sont arrêtés. Le garde-fou `vpn-voisins` les relance en une minute, puis relance les recherches. Sinon : `arrmada-appli restart gluetun` (ses passagers redémarrent avec lui). |
 | Demandes Seerr « en cours » mais qBittorrent vide | Les recherches ont échoué pendant une coupure du VPN. Les relancer, en `user` : `/srv/containers/scripts/vpn-voisins.sh recherche` (ou Radarr/Sonarr → *Manquant → Tout rechercher*). |
 | « Pas de port redirigé » dans le bilan | Réparé seul en 30 min au plus (`vpn-debit`, 4.12). Sinon : `vpn-debit.sh changer`. |
 | Téléchargements très lents | Serveur VPN saturé : `vpn-debit` en change seul (4.12 ; journal : `journalctl _SYSTEMD_USER_UNIT=vpn-debit.service`). Sinon, essayer d'autres régions. |
@@ -1274,7 +1277,7 @@ Tableau : Tâches programmées installées par le script
 
 | Tâche | Quand | Ce qu'elle fait |
 |---|---|---|
-| `podman-compose-stack` | au démarrage | Démarre tous les services |
+| `arrmada-stack.target` | au démarrage | Démarre tous les services, un service systemd par appli (`podman-compose-stack` sur Debian 12) |
 | `stack-status` | chaque minute | Bandeau de l'accueil |
 | `appareils-scan` (root) | chaque minute | Tri des nouveaux appareils (4.2) |
 | `vpn-voisins` | chaque minute | Rebranche qBittorrent, Prowlarr, FlareSolverr et Bindery sur le VPN s'il a redémarré sans eux, relance ceux (Gluetun compris) arrêtés sans raison, puis relance les recherches (6) |

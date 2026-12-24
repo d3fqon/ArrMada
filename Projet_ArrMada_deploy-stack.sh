@@ -1771,6 +1771,46 @@ user_unshare_chown() {
     || warn "chown ${owner} (machine : ${hu}:${hg}) $* a échoué — l'appli concernée pourrait ne pas pouvoir y écrire."
   return 0
 }
+# Démarrer, arrêter, relancer une appli (ou « tout » : la stack entière). Les applis sont lancées par systemd (Quadlet,
+# machinerie/quadlet.py) ou, sur un Podman sans Quadlet (Debian 12), par podman-compose. Sous Quadlet, un « podman
+# stop » serait aussitôt défait (systemd relance l'appli) et un « podman restart » se battrait avec lui : tout passe
+# donc par ici, qui choisit. Copiée telle quelle dans /usr/local/bin/arrmada-appli pour les scripts générés.
+#   arrmada_appli start|stop|restart [-t SECONDES] NOM…|tout
+arrmada_appli() {
+  local act=${1:-} t="" n u rc=0 cible
+  shift || true
+  [[ "${1:-}" == -t ]] && { t=$2; shift 2; }
+  [[ "$act" =~ ^(start|stop|restart)$ && $# -gt 0 ]] || { echo "usage : arrmada-appli start|stop|restart [-t SECONDES] NOM…|tout" >&2; return 2; }
+  local -a run=()
+  [[ "$(id -u)" == "$(id -u "$TARGET_USER")" ]] || run=(runuser -u "$TARGET_USER" -- env -C / "HOME=/home/${TARGET_USER}" "XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER")")
+  local quadlet=false
+  [[ "$("${run[@]}" systemctl --user is-enabled arrmada-stack.target 2>/dev/null)" == enabled ]] && quadlet=true
+  for n; do
+    [[ "$n" =~ ^[a-z0-9][a-z0-9_.-]{0,62}$ ]] || { echo "arrmada-appli : nom refusé : ${n}" >&2; rc=2; continue; }
+    if [[ "$n" == tout ]]; then
+      if $quadlet; then cible=arrmada-stack.target; else cible=podman-compose-stack.service; fi
+      "${run[@]}" systemctl --user "$act" "$cible" || rc=1
+      continue
+    fi
+    u=$("${run[@]}" podman container inspect --format '{{index .Config.Labels "PODMAN_SYSTEMD_UNIT"}}' "$n" 2>/dev/null) || u=""
+    if [[ -n "$u" ]] || { $quadlet && ! "${run[@]}" podman container exists "$n" 2>/dev/null; }; then
+      "${run[@]}" systemctl --user "$act" "${u:-${n}.service}" || rc=1
+    elif [[ "$act" == start ]] && ! "${run[@]}" podman container exists "$n" 2>/dev/null; then   # jamais créé
+      "${run[@]}" podman-compose --env-file "${BASE_DIR}/.env.generated" -f "${BASE_DIR}/docker-compose.yml" up -d "$n" >/dev/null 2>&1 || rc=1
+    else
+      "${run[@]}" podman "$act" ${t:+-t "$t"} "$n" >/dev/null || rc=1
+    fi
+  done
+  return "$rc"
+}
+ecrire_arrmada_appli() {
+  { printf '#!/usr/bin/env bash\n# arrmada-appli — généré par %s : démarrer, arrêter, relancer une appli d%sArrMada (ou « tout »).\n' "$SCRIPT_NAME" "'"
+    printf '# Usage : arrmada-appli start|stop|restart [-t SECONDES] NOM…|tout   (root ou %s)\nset -uo pipefail\n' "$TARGET_USER"
+    printf 'export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nTARGET_USER=%q BASE_DIR=%q\n' "$TARGET_USER" "$BASE_DIR"
+    declare -f arrmada_appli
+    echo 'arrmada_appli "$@"'
+  } > /usr/local/bin/arrmada-appli.tmp && chmod 755 /usr/local/bin/arrmada-appli.tmp && mv -f /usr/local/bin/arrmada-appli.tmp /usr/local/bin/arrmada-appli
+}
 own_root_items() {
   # Rend à TARGET_USER uniquement ce que CE SCRIPT (root) a créé. Jamais de "chown -R" aveugle : il écraserait les
   # fichiers des conteneurs (appartenant à des UID internes) et casserait les apps déjà démarrées lors d'une relance.
@@ -4057,6 +4097,7 @@ paquets_installer podman podman-compose netavark aardvark-dns avahi-daemon uidma
   procps iproute2 dnsutils \
   fuse-overlayfs openssl jq curl sqlite3 dbus-user-session librsvg2-bin nftables arp-scan zram-tools unattended-upgrades smartmontools shellcheck \
   qrencode python3 iputils-ping >/dev/null
+ecrire_arrmada_appli
 # Adresse du serveur (page Réglages, rubrique Réseau) : fixe, ou celle que prête la box. Avant le reste : Pi-hole,
 # Tailscale et les adresses *.${SSO_DOMAIN} prennent l'adresse retenue ici. Sans coupure (voir arrmada-adresse).
 ecrire_arrmada_adresse
@@ -9152,7 +9193,7 @@ preparer() {
   ro_unites > "$RUN/ro-unites"; xargs -r systemctl stop < "$RUN/ro-unites" 2>/dev/null
   if find "$MEDIA" -mindepth 1 -maxdepth 1 2>/dev/null | grep -q .; then
     conteneurs_media > "$RUN/arretes"
-    [[ -s "$RUN/arretes" ]] && { log "Arrêt de $(paste -sd' ' "$RUN/arretes") le temps de déplacer les médias."; xargs -r runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman stop -t 20 < "$RUN/arretes" >/dev/null 2>&1 9>&-; }
+    [[ -s "$RUN/arretes" ]] && { log "Arrêt de $(paste -sd' ' "$RUN/arretes") le temps de déplacer les médias."; xargs -r /usr/local/bin/arrmada-appli stop -t 20 < "$RUN/arretes" >/dev/null 2>&1 9>&-; }
     deplacer vers_interne || exit 1
   fi
   [[ -d "$INTERNE" ]] || { install -d -o "$(stat -c %u "$MEDIA")" -g "$(stat -c %g "$MEDIA")" -m 775 "$INTERNE"; chown root:root "$MEDIA"; chmod 000 "$MEDIA"; }
@@ -9172,7 +9213,7 @@ attendre() {
   pool_ok || { log "Le pool ne s'est pas monté (journalctl -u arrmada-stockage)."; exit 1; }
   # --no-block : ces montages attendent la fin du démarrage du pool (After=), dont cette commande fait partie
   [[ -s "$RUN/ro-unites" ]] && xargs -r systemctl start --no-block < "$RUN/ro-unites" 2>/dev/null; rm -f "$RUN/ro-unites"
-  [[ -s "$RUN/arretes" ]] && xargs -r runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman start < "$RUN/arretes" >/dev/null 2>&1 9>&-; rm -f "$RUN/arretes"
+  [[ -s "$RUN/arretes" ]] && xargs -r /usr/local/bin/arrmada-appli start < "$RUN/arretes" >/dev/null 2>&1 9>&-; rm -f "$RUN/arretes"
   log "Pool monté : $(branches_pool | sed "s|^$INTERNE\$|disque du serveur|; s|^$DISQUES/||" | paste -sd, | sed 's/,/, /g') (priorité : ${C[priorite]})."
   etat_json
 }
@@ -9522,11 +9563,11 @@ actualiser() {
       if [[ -n "$reste" ]]; then log "Disques d'appoint désactivés dans les réglages, mais encore branchés : $(sed "s|$DISQUES/||; s|/[^/]*$||" <<<"$reste" | paste -sd' ') — les éjecter (arrmada-stockage ejecter NOM) puis relancer le script."
       else
         ro_unites > "$RUN/ro-unites"; xargs -r systemctl stop < "$RUN/ro-unites" 2>/dev/null
-        conteneurs_media > "$RUN/arretes"; xargs -r runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman stop -t 20 < "$RUN/arretes" >/dev/null 2>&1 9>&-
+        conteneurs_media > "$RUN/arretes"; xargs -r /usr/local/bin/arrmada-appli stop -t 20 < "$RUN/arretes" >/dev/null 2>&1 9>&-
         systemctl stop arrmada-stockage.service
         pool_ok || { chmod --reference="$INTERNE" "$MEDIA"; chown --reference="$INTERNE" "$MEDIA"; deplacer vers_media; }
         xargs -r systemctl start < "$RUN/ro-unites" 2>/dev/null; rm -f "$RUN/ro-unites"
-        xargs -r runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman start < "$RUN/arretes" >/dev/null 2>&1 9>&-; rm -f "$RUN/arretes"
+        xargs -r /usr/local/bin/arrmada-appli start < "$RUN/arretes" >/dev/null 2>&1 9>&-; rm -f "$RUN/arretes"
         log "Pool retiré : disque du serveur seul."; conteneurs forcer
       fi
     fi
@@ -10683,7 +10724,7 @@ gen_arr_config() {
       sed -i 's|</Config>|  <LogDbEnabled>False</LogDbEnabled>\n</Config>|' "${BASE_DIR}/$1/config.xml"
       log "$4 : journal en base coupé (fichiers journaux gardés)."; relance=1
     fi
-    (( relance )) && { user_podman restart "$1" >/dev/null 2>&1 || true; }   # sans effet si le conteneur n'existe pas encore
+    (( relance )) && { arrmada_appli restart "$1" >/dev/null 2>&1 || true; }   # sans effet si le conteneur n'existe pas encore
     return 0
   fi
   # AuthenticationMethod "External" : l'app ne demande aucun login et laisse l'authentification au reverse proxy
@@ -14288,7 +14329,7 @@ EOF
   mkdir -p "${MEDIA_ROOT}/downloads/cross-seed"
   user_unshare_chown 1000:1000 "${BASE_DIR}/crossseed" "$f" "${MEDIA_ROOT}/downloads/cross-seed"
   if user_podman container exists crossseed 2>/dev/null; then
-    user_podman restart crossseed >/dev/null 2>&1 && log "Partage croisé : configuration mise à jour, cross-seed relancé." || true
+    arrmada_appli restart crossseed >/dev/null 2>&1 && log "Partage croisé : configuration mise à jour, cross-seed relancé." || true
   fi
   return 0
 }
@@ -14427,9 +14468,45 @@ user_unshare_chown 1000:1000 "${BASE_DIR}/seerr" "${BASE_DIR}/authentik/media" "
 ###############################################################################
 # 6. SERVICE SYSTEMD UTILISATEUR
 ###############################################################################
-step "Création du service systemd --user podman-compose-stack.service..."
 USER_SYSTEMD_DIR="/home/${TARGET_USER}/.config/systemd/user"
 mkdir -p "$USER_SYSTEMD_DIR"
+# Quadlet (Podman ≥ 4.4) : chaque appli devient un service systemd, traduit du compose par machinerie/quadlet.py.
+# systemd la démarre dans l'ordre, la relance si elle tombe, et une appli se relance seule sans toucher aux autres.
+# Sans Quadlet (Debian 12), sans le dossier machinerie/ à côté du script, ou avec ARRMADA_ORCHESTRATION=compose :
+# podman-compose, comme avant. Une traduction impossible (clé inconnue du compose) garde aussi podman-compose.
+QUADLET_DIR="/home/${TARGET_USER}/.config/containers/systemd/arrmada"
+ORCH=compose _partis=""
+if [[ "${ARRMADA_ORCHESTRATION:-quadlet}" != compose && -x /usr/libexec/podman/quadlet && -f "${SCRIPT_DIR}/machinerie/quadlet.py" ]]; then
+  if _partis=$(python3 -I "${SCRIPT_DIR}/machinerie/quadlet.py" "${BASE_DIR}/docker-compose.yml" "$ENV_FILE" "$QUADLET_DIR" --reprise 2>&1); then
+    ORCH=quadlet
+  else
+    warn "Quadlet : traduction du compose impossible (${_partis}) — les applis restent lancées par podman-compose."; _partis=""
+  fi
+fi
+if [[ "$ORCH" == quadlet ]]; then
+step "Services systemd des applis (Quadlet : un par appli, $(find "$QUADLET_DIR" -name '*.container' | wc -l) au total)..."
+cat > "${USER_SYSTEMD_DIR}/arrmada-stack.target" <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : stack multimédia (Podman, un service par appli)
+Wants=network-online.target arrmada-reprise.service
+After=network-online.target
+
+[Install]
+WantedBy=default.target
+EOF
+cat > "${USER_SYSTEMD_DIR}/arrmada-reprise.service" <<EOF
+[Unit]
+Description=${DISPLAY_NAME} : versions d'avant remises si une mise à jour des applis a été coupée
+
+[Service]
+Type=oneshot
+ExecStart=-/bin/bash ${BASE_DIR}/scripts/stack-maj.sh reprise
+EOF
+# Applis retirées du compose (version légère, réglage désactivé…) : arrêtées avant que leur service disparaisse
+# shellcheck disable=SC2086   # une unité par mot
+[[ -n "$_partis" ]] && { user_systemctl stop $_partis >/dev/null 2>&1 || true; }
+else
+step "Création du service systemd --user podman-compose-stack.service..."
 cat > "${USER_SYSTEMD_DIR}/podman-compose-stack.service" <<EOF
 [Unit]
 Description=${DISPLAY_NAME} : stack multimédia (Podman)
@@ -14452,16 +14529,22 @@ ExecStop=/usr/bin/podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE
 [Install]
 WantedBy=default.target
 EOF
+fi
 chown -R "${TARGET_USER}:${TARGET_USER}" "/home/${TARGET_USER}/.config"
 
 user_systemctl daemon-reload || warn "commande systemd --user non appliquée (voir message ci-dessus) — non bloquant."
-user_systemctl enable podman-compose-stack.service || warn "commande systemd --user non appliquée (voir message ci-dessus) — non bloquant."
+# Sous Quadlet, arrmada-stack.target n'est activé qu'au moment du passage (plus bas, avant le redémarrage) : un script
+# coupé avant laisse ainsi la machine sur podman-compose, entière, au lieu de deux lanceurs pour les mêmes applis.
+if [[ "$ORCH" == compose ]]; then
+  user_systemctl enable podman-compose-stack.service || warn "commande systemd --user non appliquée (voir message ci-dessus) — non bloquant."
+fi
+STACK_UNIT=$([[ "$ORCH" == quadlet ]] && echo arrmada-stack.target || echo podman-compose-stack.service)
 
 step "Mises à jour des applis (dimanche 4 h$( [[ "$MAJ_SURVEILLEES" == true ]] && echo ", vérifiées avant installation" ))..."
-# "podman auto-update" ne fonctionne QUE pour des conteneurs lancés par une unité systemd propre à chacun (Quadlet) :
-# ceux lancés par podman-compose sont ignorés. stack-maj.sh fait le travail : téléchargement, vérification de chaque
-# nouvelle version (MAJ_SURVEILLEES), sauvegarde des réglages des applis concernées, redémarrage de la stack (down +
-# up -d recrée les conteneurs), contrôle, et retour à la version d'avant d'une appli qui ne repart pas.
+# "podman auto-update" ne vérifie rien avant d'installer ni ne revient en arrière avec les réglages d'avant : stack-maj.sh
+# fait le travail, avec Quadlet comme avec podman-compose : téléchargement, vérification de chaque
+# nouvelle version (MAJ_SURVEILLEES), sauvegarde des réglages des applis concernées, redémarrage de la stack (les
+# conteneurs sont recréés sur la nouvelle image), contrôle, et retour à la version d'avant d'une appli qui ne repart pas.
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/scripts/maj" "${BASE_DIR}/reglages/maj"
 cat > "${BASE_DIR}/scripts/stack-maj.sh" <<'MAJSCRIPT'
 #!/usr/bin/env bash
@@ -14512,7 +14595,7 @@ accepter() {   # $1 = nom de conteneur, image, ou « tout »
 # Coupure de courant pendant les téléchargements : les nouvelles versions sont derrière les noms sans avoir été vérifiées
 # ni mises de côté pour le mode dégradé ; au démarrage suivant, elles tourneraient sans contrôle. Le nom de chaque image
 # revient donc à sa version d'avant (notée dans reprise.tsv avant de télécharger) ; la mise à jour se refera dimanche.
-# Appelé aussi avant chaque démarrage de la stack (podman-compose-stack.service).
+# Appelé aussi avant chaque démarrage de la stack (arrmada-reprise.service, ou podman-compose-stack.service sans Quadlet).
 reprise() {
   [[ -s "$REPRISE" ]] || return 0
   local ref id
@@ -14667,7 +14750,7 @@ fi
 SAUV="$DIR/sauvegardes/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$SAUV"
 ecrire_etat true "" "Installation : ${NOUVELLES[*]}"
 note "Installation : $(printf '%s ; ' "${NOUVELLES[@]}")"
-systemctl --user stop podman-compose-stack.service
+/usr/local/bin/arrmada-appli stop tout
 i=0; SAUV_KO=()
 for ref in "${A_INSTALLER[@]}"; do
   for c in ${REF_CTS[$ref]}; do
@@ -14693,7 +14776,7 @@ if (( ${#SAUV_KO[@]} )); then
   A_INSTALLER=("${_garde[@]}")
 fi
 ls -1dt "${DIR:?}"/sauvegardes/*/ 2>/dev/null | tail -n +4 | xargs -r rm -rf   # on garde les 3 dernières
-systemctl --user start podman-compose-stack.service
+/usr/local/bin/arrmada-appli start tout
 
 # 4. Contrôle : chaque appli mise à jour doit tourner (et être « en bonne santé » si elle sait le dire) après 90 s
 attendre() {   # $@ = conteneurs ; jusqu'à 7 min
@@ -14719,7 +14802,7 @@ for ref in "${A_INSTALLER[@]}"; do [[ " ${KO[*]} " == *" $ref "* ]] || fig_del "
 # 5. Retour en arrière des applis qui ne repartent pas : ancienne version ET réglages d'avant (bases migrées)
 if (( ${#KO[@]} )); then
   note "✗ Ne redémarrent pas : ${KO[*]} — retour à la version d'avant."
-  systemctl --user stop podman-compose-stack.service
+  /usr/local/bin/arrmada-appli stop tout
   for ref in "${KO[@]}"; do
     podman tag "${REF_ANCIEN[$ref]}" "$ref"
     for c in ${REF_CTS[$ref]}; do
@@ -14734,7 +14817,7 @@ if (( ${#KO[@]} )); then
       --arg g "${REF_ANCIEN[$ref]}" --arg i "${NOUV[$ref]}" \
       '{conteneurs:$c, de:$a, vers:$n, id_garde:$g, id_nouveau:$i, raisons:["la nouvelle version ne redémarrait pas : revenue à la version d'"'"'avant, avec ses réglages d'"'"'avant"], depuis:(now|floor), echec:true}')"
   done
-  systemctl --user start podman-compose-stack.service
+  /usr/local/bin/arrmada-appli start tout
   cts=(); for ref in "${KO[@]}"; do read -ra _l <<<"${REF_CTS[$ref]}"; cts+=("${_l[@]}"); done
   attendre "${cts[@]}"
   encore=(); for c in "${cts[@]}"; do [[ "$(sante "$c")" == ok ]] || encore+=("$c"); done
@@ -15820,7 +15903,7 @@ case ${1:-lancer} in
       exec 9>/run/arrmada-sauvegarde.lock; flock -n 9 || { echo "Une sauvegarde tourne : réessayer dans quelques minutes."; exit 1; }
       d=$(date +%Y%m%d-%H%M); cotes=()
       log "Restauration de la sauvegarde du ${quand} : arrêt des applis."
-      uenv systemctl --user stop podman-compose-stack.service >/dev/null 2>&1
+      /usr/local/bin/arrmada-appli stop tout >/dev/null 2>&1
       up stop -a -t 30 >/dev/null 2>&1
       # Configuration actuelle mise de côté (pas écrasée : des bases plus récentes mêlées aux anciennes s'abîmeraient)
       for c in "$BASE" /etc/arrmada /var/lib/arrmada; do
@@ -19811,7 +19894,7 @@ fantome() {   # $1 = état, $2 = PID, $3 = erreur notée par podman
 IFS='|' read -r gid gpid getat gerr < <(podman inspect -f '{{.Id}}|{{.State.Pid}}|{{.State.Status}}|{{.State.Error}}' gluetun 2>/dev/null) || exit 0
 if fantome "$getat" "$gpid" "$gerr"; then
   log "Gluetun ne tourne plus sans que podman le sache (relais disparu) — relance."
-  { hors_tache podman restart gluetun || hors_tache podman start gluetun; } >/dev/null 2>&1 \
+  hors_tache /usr/local/bin/arrmada-appli restart gluetun >/dev/null 2>&1 \
     && log "Gluetun relancé ; ses voisins seront rebranchés au prochain passage." || log "Relance de Gluetun impossible."
   exit 0
 fi
@@ -19828,12 +19911,12 @@ while IFS='|' read -r c mode cpid cetat cerr; do
 done < <(podman ps -aq | xargs -r podman inspect -f '{{.Name}}|{{.HostConfig.NetworkMode}}|{{.State.Pid}}|{{.State.Status}}|{{.State.Error}}' 2>/dev/null)
 if (( ${#a_demarrer[@]} )); then
   log "Arrêtés sans raison (relais disparu) : ${a_demarrer[*]} — relance."
-  hors_tache podman restart "${a_demarrer[@]}" >/dev/null 2>&1 || hors_tache podman start "${a_demarrer[@]}" >/dev/null 2>&1
+  hors_tache /usr/local/bin/arrmada-appli restart "${a_demarrer[@]}" >/dev/null 2>&1
   a_relancer+=("${a_demarrer[@]}")
 fi
 (( ${#a_relancer[@]} )) || exit 0
 (( ${#a_demarrer[@]} )) || log "Gluetun a redémarré sans eux : ${a_relancer[*]} encore sur l'ancien réseau — redémarrage."
-if (( ${#a_demarrer[@]} == ${#a_relancer[@]} )) || hors_tache podman restart "${a_relancer[@]}" >/dev/null; then log "Rebranchés sur le VPN : ${a_relancer[*]}."
+if (( ${#a_demarrer[@]} == ${#a_relancer[@]} )) || hors_tache /usr/local/bin/arrmada-appli restart "${a_relancer[@]}" >/dev/null; then log "Rebranchés sur le VPN : ${a_relancer[*]}."
   [[ "${1:-}" == sans-recherche ]] || relancer_recherches
 else log "Redémarrage incomplet : nouvel essai dans une minute."; fi
 VOISINSSCRIPT
@@ -19915,7 +19998,7 @@ changer() {
   # son serveur de contrôle casse la redirection de port de PIA : certificat de l'ancien serveur réclamé au nouveau.)
   # Voisins rebranchés tout de suite, sans relancer les recherches : rien n'a échoué. Coupure d'environ une minute.
   local avant apres t0; avant=$(ip_publique 0); t0=$(date +%s)
-  hors_tache podman restart gluetun >/dev/null || return 1
+  hors_tache /usr/local/bin/arrmada-appli restart gluetun >/dev/null || return 1
   attendre_vpn "$t0" || { log "Le VPN ne revient pas après le redémarrage (Gluetun s'en charge, vpn-voisins rebranchera)."; return 1; }
   __BASE__/scripts/vpn-voisins.sh sans-recherche
   apres=$(ip_publique "$t0")
@@ -20604,14 +20687,14 @@ if [[ "${1:-}" == reparer ]]; then
   r=$(jq -r --arg c "$code" '[.lignes[]? | select(.code == $c) | .reparation][0] // empty' "$bj" 2>/dev/null)
   if ! jq -e --arg c "$code" 'any(.lignes[]?; .code == $c)' "$bj" >/dev/null 2>&1; then echo "Rien à réparer : $code n'apparaît plus dans le bilan."; exit 0; fi
   [[ -n "$r" ]] || { echo "Pas de réparation automatique pour $code : suivre le conseil affiché."; exit 3; }
-  pile() { upt 600 systemctl --user restart podman-compose-stack >/dev/null 2>&1; }
+  pile() { upt 600 /usr/local/bin/arrmada-appli restart tout >/dev/null 2>&1; }
   ok_r=true
   case "$r" in
     relancer:*)
       IFS=',' read -r -a cts <<<"${r#relancer:}"; manque=false
       for c in "${cts[@]}"; do [[ "$c" =~ ^[a-z0-9_.-]{1,40}$ ]] && upt 20 podman container exists "$c" || manque=true; done
       if $manque; then echo "Une appli manque : relance de toute la pile (deux à cinq minutes)…"; pile || ok_r=false
-      else echo "Relance de ${cts[*]}…"; upt 300 podman restart -t 15 "${cts[@]}" >/dev/null 2>&1 || ok_r=false; fi
+      else echo "Relance de ${cts[*]}…"; upt 300 /usr/local/bin/arrmada-appli restart -t 15 "${cts[@]}" >/dev/null 2>&1 || ok_r=false; fi
       sleep 20 ;;
     pile) echo "Relance de toute la pile (deux à cinq minutes)…"; pile || ok_r=false; sleep 30 ;;
     taches)
@@ -20627,7 +20710,7 @@ if [[ "${1:-}" == reparer ]]; then
     vpn) echo "Changement de serveur VPN…"; up "$BASE/scripts/vpn-debit.sh" changer >/dev/null 2>&1
       for _ in $(seq 18); do upt 30 podman healthcheck run gluetun >/dev/null 2>&1 && break; sleep 5; done; sleep 10 ;;
     vpn-voisins) upt 300 systemctl --user start vpn-voisins.service >/dev/null 2>&1 || ok_r=false; sleep 10 ;;
-    fuite) echo "qBittorrent arrêté (protection) : relancer le script pour le remettre derrière le VPN."; upt 30 podman stop -t 5 qbittorrent >/dev/null 2>&1 || ok_r=false ;;
+    fuite) echo "qBittorrent arrêté (protection) : relancer le script pour le remettre derrière le VPN."; upt 30 /usr/local/bin/arrmada-appli stop -t 5 qbittorrent >/dev/null 2>&1 || ok_r=false ;;
     heure) timedatectl set-ntp true || ok_r=false; sleep 10 ;;
     sauvegarde) systemctl start arrmada-sauvegarde.service >/dev/null 2>&1 || ok_r=false ;;
     menage-apercu) up env APERCU=1 "$BASE/scripts/cleanup-by-space.sh" >/dev/null 2>&1 || ok_r=false
@@ -20675,7 +20758,7 @@ mauvais=() lents=() total=0 absents=0
 if (( ps_rc != 0 )); then
   # podman ne répond pas : impossible de savoir quelles applis tournent. On le dit, au lieu de « tout est arrêté ».
   ko "Podman" "$( (( ps_rc == 124 )) && echo "ne répond pas (pas de réponse en 60 s)" || echo "en erreur (code ${ps_rc})") : état des applis et du VPN inconnu" \
-     "su - $U -c 'podman ps' ; si rien ne vient : su - $U -c 'systemctl --user restart podman-compose-stack', ou redémarrer le serveur" PODMAN pile
+     "su - $U -c 'podman ps' ; si rien ne vient : arrmada-appli restart tout, ou redémarrer le serveur" PODMAN pile
 fi
 (( ps_rc == 0 )) && while read -r n; do
   [[ -n "$n" ]] || continue; total=$((total+1)); s=${st[$n]:-absent}
@@ -20684,7 +20767,7 @@ fi
 done < <(awk '$1=="container_name:"{print $2}' "$BASE/docker-compose.yml" 2>/dev/null)
 if (( ${#mauvais[@]} )); then
   ko "Applis" "${#mauvais[@]} sur ${total} à l'arrêt ou malade(s) : ${mauvais[*]}" \
-     "voir pourquoi : su - $U -c 'podman logs --tail 40 ${mauvais[0]%% *}' ; relancer tout : su - $U -c 'systemctl --user restart podman-compose-stack'" \
+     "voir pourquoi : su - $U -c 'podman logs --tail 40 ${mauvais[0]%% *}' ; relancer tout : arrmada-appli restart tout" \
      APP-ARRET "$(if (( absents )); then echo pile; else echo "relancer:$(printf '%s\n' "${mauvais[@]}" | awk '{print $1}' | paste -sd,)"; fi)"
 elif (( ${#lents[@]} )); then att "Applis" "en cours de démarrage : ${lents[*]}" "attendre 2 minutes puis relancer le bilan" APP-DEMARRAGE
 elif (( ps_rc == 0 )); then ok "Applis" "les ${total} tournent"; fi
@@ -20709,7 +20792,7 @@ elif [[ "${st[gluetun]:-}" != *"(healthy)"* ]]; then
 else
   maison=$(ip_pub); vpn=$(ip_pub upt 50 podman exec qbittorrent)
   if [[ -z "$vpn" ]]; then att "VPN" "actif, mais qBittorrent n'atteint pas Internet" "su - $U -c 'systemctl --user start vpn-voisins'" VPN-INTERNET vpn-voisins
-  elif [[ -n "$maison" && "$vpn" == "$maison" ]]; then ko "VPN" "FUITE : qBittorrent sort avec l'adresse de la maison (${maison})" "arrêter qBittorrent tout de suite : su - $U -c 'podman stop qbittorrent', puis relancer le script" VPN-FUITE fuite
+  elif [[ -n "$maison" && "$vpn" == "$maison" ]]; then ko "VPN" "FUITE : qBittorrent sort avec l'adresse de la maison (${maison})" "arrêter qBittorrent tout de suite : arrmada-appli stop qbittorrent, puis relancer le script" VPN-FUITE fuite
   else
     pf=""; [[ "$VPN_PF" == on ]] && { pf=$(upt 20 podman exec gluetun cat /tmp/gluetun/forwarded_port 2>/dev/null | tr -cd 0-9); pf=${pf:-aucun}; }
     if [[ "$pf" == aucun ]]; then att "VPN" "actif (adresse ${vpn}), mais pas de port redirigé : partage des torrents ralenti" "réparé tout seul en 30 min au plus (vpn-debit) ; sinon : su - $U -c '${BASE}/scripts/vpn-debit.sh changer'" VPN-PORT vpn
@@ -20747,7 +20830,7 @@ if [[ -n "$want" && -n "$ip" && "$ip" != "$want" ]]; then
 else ok "Adresse du serveur" "${ip:-?}"; fi
 r=$(dig +short +tries=1 +time=3 "@${ip:-127.0.0.1}" "accueil.${DOM}" 2>/dev/null | head -n1 || true)
 r2=$(dig +short +tries=1 +time=3 "@${ip:-127.0.0.1}" "debian.org" 2>/dev/null | head -n1 || true)
-if [[ -z "$r" || -z "$r2" ]]; then ko "DNS (Pi-hole)" "ne répond pas$( [[ -n "$r" ]] && echo " pour les noms d'Internet" ) : les appareils de la maison n'ouvrent plus rien" "su - $U -c 'podman restart pihole'" DNS-KO relancer:pihole
+if [[ -z "$r" || -z "$r2" ]]; then ko "DNS (Pi-hole)" "ne répond pas$( [[ -n "$r" ]] && echo " pour les noms d'Internet" ) : les appareils de la maison n'ouvrent plus rien" "arrmada-appli restart pihole" DNS-KO relancer:pihole
 else ok "DNS (Pi-hole)" "répond (accueil.${DOM} → ${r})"; fi
 code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "Host: ${NODE}.local" http://127.0.0.1/ 2>/dev/null)
 [[ "$code" =~ ^(2|3) ]] && ok "Page d'accueil" "répond" || ko "Page d'accueil" "ne répond pas (code ${code:-aucun})" "su - $U -c 'podman logs --tail 30 traefik'" ACCUEIL-KO relancer:traefik,homer
@@ -20960,7 +21043,16 @@ _libre_go=$(df -B1000000000 --output=avail "$(getent passwd "$TARGET_USER" | cut
 if [[ -n "$_libre_go" ]] && (( _libre_go < 20 )); then
   warn "Place libre pour les images des applis : ${_libre_go} Go seulement (il en faut ~15 pour une première installation) — faire de la place (podman image prune) si des téléchargements échouent."
 fi
-pull_cmd="cd ${BASE_DIR} && XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER") podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml pull"
+images_stack() {   # une image par ligne, variables remplacées
+  if [[ -f "${SCRIPT_DIR}/machinerie/quadlet.py" ]]; then python3 -I "${SCRIPT_DIR}/machinerie/quadlet.py" --images "${BASE_DIR}/docker-compose.yml" "$ENV_FILE"
+  else su - "$TARGET_USER" -c "cd ${BASE_DIR} && XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER") podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml config 2>/dev/null" | awk '$1=="image:"{print $2}' | sort -u
+  fi
+}
+tirer_images() {   # 0 si toutes sont là
+  local i rc=0
+  while read -r i; do [[ -n "$i" ]] && { user_podman pull -q "$i" >/dev/null 2>&1 || { warn "Image ${i} : téléchargement impossible."; rc=1; }; }; done < <(images_stack)
+  return "$rc"
+}
 if [[ "$MAJ_SURVEILLEES" == true ]]; then
   # Mises à jour surveillées : ici, seulement les images ABSENTES (nouvelle appli, première installation). Une nouvelle
   # version d'une appli déjà là passe par stack-maj.sh (vérifiée, sauvegarde, retour en arrière), jamais par un
@@ -20968,7 +21060,7 @@ if [[ "$MAJ_SURVEILLEES" == true ]]; then
   _manquantes=()
   while read -r _img; do
     [[ -n "$_img" ]] && ! user_podman image exists "$_img" 2>/dev/null && _manquantes+=("$_img")
-  done < <(su - "$TARGET_USER" -c "cd ${BASE_DIR} && XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER") podman-compose --env-file ${BASE_DIR}/.env.generated -f ${BASE_DIR}/docker-compose.yml config 2>/dev/null" | awk '$1=="image:"{print $2}' | sort -u)
+  done < <(images_stack)
   for _img in "${_manquantes[@]}"; do
     user_podman pull -q "$_img" >/dev/null 2>&1 || { sleep 15; user_podman pull -q "$_img" >/dev/null 2>&1; } \
       || warn "Image ${_img} non téléchargée (registre indisponible ?) — 'up -d' réessaiera."
@@ -20976,10 +21068,10 @@ if [[ "$MAJ_SURVEILLEES" == true ]]; then
   (( ${#_manquantes[@]} )) && log "Images ajoutées : ${#_manquantes[@]} (les autres gardent leur version ; nouvelles versions : dimanche, vérifiées)."
   [[ -x "${BASE_DIR}/scripts/stack-maj.sh" ]] && su - "$TARGET_USER" -c "XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER") ${BASE_DIR}/scripts/stack-maj.sh refiger" >/dev/null 2>&1
 else
-  su - "$TARGET_USER" -c "$pull_cmd" || {
+  tirer_images || {
     warn "Pré-téléchargement partiellement échoué (souvent un registre distant temporairement indisponible) — nouvelle tentative dans 15s..."
     sleep 15
-    su - "$TARGET_USER" -c "$pull_cmd" || warn "Toujours en échec après 2 tentatives — 'up -d' réessaiera au besoin, juste plus lent."
+    tirer_images || warn "Toujours en échec après 2 tentatives — le démarrage réessaiera au besoin, juste plus lent."
   }
 fi
 
@@ -21036,11 +21128,11 @@ fi
 EMPREINTE_STACK_F="${BASE_DIR}/.empreinte-stack"
 empreinte_stack() {   # une ligne « sha256  fichier » par fichier lu par les conteneurs au démarrage
   local f
-  for f in "${BASE_DIR}/docker-compose.yml" "${BASE_DIR}/.env.generated" "${USER_SYSTEMD_DIR}/podman-compose-stack.service" \
+  for f in "${BASE_DIR}/docker-compose.yml" "${BASE_DIR}/.env.generated" "${USER_SYSTEMD_DIR}/podman-compose-stack.service" "${USER_SYSTEMD_DIR}/arrmada-stack.target" \
            "${BASE_DIR}/pihole/etc-dnsmasq/10-sso-wildcard.conf" "${BASE_DIR}/jellyfin/lien-accueil.sh" "${BASE_DIR}/authentik/bootstrap.yaml"; do
     [[ -f "$f" ]] && sha256sum "$f"
   done
-  find "${BASE_DIR}/appareils/app" "${BASE_DIR}/pont/app" "${BASE_DIR}/traefik/plugins-local" -type f ! -path '*/__pycache__/*' ! -name '*.pyc' -print0 2>/dev/null \
+  find "${BASE_DIR}/appareils/app" "${BASE_DIR}/pont/app" "${BASE_DIR}/traefik/plugins-local" "$QUADLET_DIR" -type f ! -path '*/__pycache__/*' ! -name '*.pyc' -print0 2>/dev/null \
     | sort -z | xargs -0r sha256sum   # sans les caches Python, recréés à chaque démarrage (faux « modifié »)
   return 0
 }
@@ -21048,11 +21140,11 @@ stack_a_jour() {   # $1 = empreinte actuelle ; 0 = rien à redémarrer
   [[ "${ARRMADA_REDEMARRER:-}" != oui ]] || { STACK_POURQUOI="demandé (ARRMADA_REDEMARRER=oui)"; return 1; }
   [[ -f "$EMPREINTE_STACK_F" ]] || { STACK_POURQUOI="premier démarrage suivi"; return 1; }
   if [[ "$(cat "$EMPREINTE_STACK_F")" != "$1" ]]; then
-    STACK_POURQUOI="modifié : $(diff <(cat "$EMPREINTE_STACK_F") <(printf '%s\n' "$1") | sed -n 's|^[<>] [0-9a-f]*  ||p' | sed "s|^${BASE_DIR}/||; s|^${USER_SYSTEMD_DIR}/||" | sort -u | tr '\n' ' ')"
+    STACK_POURQUOI="modifié : $(diff <(cat "$EMPREINTE_STACK_F") <(printf '%s\n' "$1") | sed -n 's|^[<>] [0-9a-f]*  ||p' | sed "s|^${BASE_DIR}/||; s|^${USER_SYSTEMD_DIR}/||; s|^${QUADLET_DIR}/\(.*\)\.container$|\1|; s|^${QUADLET_DIR}/||" | sort -u | tr '\n' ' ')"
     return 1
   fi
   STACK_POURQUOI="service ou conteneur arrêté, ou nouvelle version d'image"
-  [[ "$(user_systemctl is-active podman-compose-stack.service 2>/dev/null)" == active ]] || return 1
+  [[ "$(user_systemctl is-active "$STACK_UNIT" 2>/dev/null)" == active ]] || return 1
   local etat n l st img id
   local -a noms imgs ids
   etat=$(user_podman ps -a --format '{{.Names}}|{{.State}}|{{.Image}}|{{.ImageID}}' 2>/dev/null) || return 1
@@ -21071,13 +21163,42 @@ stack_a_jour() {   # $1 = empreinte actuelle ; 0 = rien à redémarrer
   for n in "${!imgs[@]}"; do [[ "${actuelles[$n]}" == "${ids[$n]}"* ]] || return 1; done
   return 0
 }
+# Passage de podman-compose à Quadlet (ou retour, ARRMADA_ORCHESTRATION=compose) : l'ancien lanceur arrête ses
+# conteneurs et disparaît, le nouveau prend le relais au redémarrage juste après. Les données ne bougent pas.
+if [[ "$ORCH" == quadlet && -f "${USER_SYSTEMD_DIR}/podman-compose-stack.service" ]]; then
+  log "Applis : passage à Quadlet, un service systemd par appli (arrêt puis redémarrage de toutes les applis)."
+  user_systemctl stop podman-compose-stack.service >/dev/null 2>&1 || true
+  user_systemctl disable podman-compose-stack.service >/dev/null 2>&1 || true
+  rm -f "${USER_SYSTEMD_DIR}/podman-compose-stack.service"
+  user_podman pod rm -f pod_containers >/dev/null 2>&1 || true   # le pod (vide) que podman-compose créait
+  user_systemctl daemon-reload || true
+  ARRMADA_REDEMARRER=oui
+elif [[ "$ORCH" == compose && -f "${USER_SYSTEMD_DIR}/arrmada-stack.target" ]]; then
+  log "Applis : retour à podman-compose (arrêt puis redémarrage de toutes les applis)."
+  user_systemctl stop arrmada-stack.target >/dev/null 2>&1 || true
+  user_systemctl disable arrmada-stack.target >/dev/null 2>&1 || true
+  rm -f "${USER_SYSTEMD_DIR}/arrmada-stack.target" "${USER_SYSTEMD_DIR}/arrmada-reprise.service"
+  [[ -d "$QUADLET_DIR" ]] && find "$QUADLET_DIR" -maxdepth 1 -type f \( -name '*.container' -o -name '*.network' \) -delete
+  rmdir "$QUADLET_DIR" 2>/dev/null || true
+  user_systemctl daemon-reload || true
+  ARRMADA_REDEMARRER=oui
+fi
+[[ "$ORCH" == quadlet ]] && { user_systemctl enable arrmada-stack.target >/dev/null 2>&1 || warn "arrmada-stack.target : activation au démarrage impossible."; }
 STACK_POURQUOI=""
 _empreinte=$(empreinte_stack)
 if stack_a_jour "$_empreinte"; then
   log "Stack inchangée (mêmes réglages, mêmes versions, tout tourne) : pas de redémarrage, les applis restent disponibles. (Forcer : ARRMADA_REDEMARRER=oui)"
 else
   log "Redémarrage complet de la stack (${STACK_POURQUOI% })."
-  user_systemctl restart podman-compose-stack.service || die "Impossible de démarrer podman-compose-stack.service. Diagnostic : journalctl _SYSTEMD_USER_UNIT=podman-compose-stack.service -n 50"
+  if [[ "$ORCH" == quadlet ]]; then
+    user_systemctl restart arrmada-stack.target || die "Impossible de démarrer arrmada-stack.target. Diagnostic : su - ${TARGET_USER} -c 'systemctl --user --failed'"
+    # La cible est prête tout de suite ; les applis, elles, démarrent en parallèle (images à télécharger la première fois)
+    _t=0; while [[ -n "$(user_systemctl list-jobs --no-legend 2>/dev/null)" ]] && (( _t < 180 )); do sleep 5; _t=$((_t+1)); done
+    _ko=$(user_systemctl list-units --failed --no-legend --plain 2>/dev/null | awk '$1 ~ /\.service$/{print $1}' | grep -xFf <(find "$QUADLET_DIR" -name '*.container' -printf '%f\n' | sed 's/\.container$/.service/') | tr '\n' ' ' || true)
+    [[ -z "$_ko" ]] || warn "Applis qui ne démarrent pas : ${_ko}— voir : su - ${TARGET_USER} -c 'journalctl --user -u <appli> -n 50'"
+  else
+    user_systemctl restart podman-compose-stack.service || die "Impossible de démarrer podman-compose-stack.service. Diagnostic : journalctl _SYSTEMD_USER_UNIT=podman-compose-stack.service -n 50"
+  fi
   printf '%s\n' "$_empreinte" > "$EMPREINTE_STACK_F"
 fi
 
@@ -21096,7 +21217,8 @@ if ! dns_ok; then
   sleep 1
   user_podman network reload --all >/dev/null 2>&1 || true
   sleep 3
-  user_podman restart $_dns_relance >/dev/null 2>&1 || true
+  # shellcheck disable=SC2086   # liste de noms
+  arrmada_appli restart $_dns_relance >/dev/null 2>&1 || true
   sleep 10
   dns_ok || warn "DNS interne toujours HS. Vérifier : dpkg -l | grep -E 'netavark|aardvark' ; pgrep -a aardvark-dns ; si absent : apt install aardvark-dns puis relancer le script."
 fi
@@ -21226,7 +21348,7 @@ portainer_bootstrap() {
     if (( try == 1 )); then
       # Fenêtre de 5 min dépassée : Portainer se verrouille. Un redémarrage du conteneur rouvre la fenêtre.
       log "Portainer : fenêtre d'initialisation dépassée, redémarrage du conteneur et nouvel essai..."
-      user_podman restart portainer >/dev/null 2>&1 || true
+      arrmada_appli restart portainer >/dev/null 2>&1 || true
       PORT_STATE[9000]=""
       wait_for_port 9000 "Portainer" 60 || return 0
     fi
@@ -21277,7 +21399,7 @@ arr_disable_analytics_and_rootfolder() {
       # La liste des noms acceptés n'est relue qu'au démarrage de l'appli : redémarrage si elle a changé
       if [[ "$(jq -r '.allowedHosts // ""' <<<"$new_cfg")" != "$(jq -r '.allowedHosts // ""' <<<"$host_cfg")" ]]; then
         log "${name} : noms d'accès mis à jour ($(jq -r '.allowedHosts' <<<"$new_cfg" | cut -d, -f1)), redémarrage."
-        user_podman restart "${name,,}" >/dev/null 2>&1 || warn "${name} : redémarrage impossible — à relancer pour appliquer les noms d'accès."
+        arrmada_appli restart "${name,,}" >/dev/null 2>&1 || warn "${name} : redémarrage impossible — à relancer pour appliquer les noms d'accès."
         wait_for_port "$port" "$name" || true
       fi
     else
@@ -22046,7 +22168,7 @@ navidrome_plugins() {
   fi
   printf '%s\n' "$actifs" > "$M"; chown "$TARGET_USER:$TARGET_USER" "$M"
   # Le serveur ne relit ses plugins qu'au démarrage
-  (( change )) && { user_podman restart navidrome >/dev/null && log "Navidrome : plugins en place (${actifs# })."; }
+  (( change )) && { arrmada_appli restart navidrome >/dev/null && log "Navidrome : plugins en place (${actifs# })."; }
   return 0
 }
 
@@ -22461,9 +22583,9 @@ calibreweb_provision() {
   # Titre affiché en haut et dans l'onglet : « Bibliothèque de bord » plutôt que le nom du logiciel (titre d'usine
   # seulement ; un titre choisi dans Admin > Configuration est gardé). Lu au démarrage : conteneur relancé.
   if [[ "$(sqlite3 "file:${db}?mode=ro" 'select config_calibre_web_title from settings' 2>/dev/null)" =~ ^Calibre-Web( Automated)?$ ]]; then
-    user_podman stop -t 30 calibreweb >/dev/null 2>&1 || true
+    arrmada_appli stop -t 30 calibreweb >/dev/null 2>&1 || true
     sqlite3 "$db" "update settings set config_calibre_web_title='Bibliothèque de bord';" || warn "Calibre-Web Automated : titre non changé."
-    user_podman start calibreweb >/dev/null 2>&1 || warn "Calibre-Web Automated : redémarrage impossible."
+    arrmada_appli start calibreweb >/dev/null 2>&1 || warn "Calibre-Web Automated : redémarrage impossible."
   fi
   hash=$(sqlite3 "file:${db}?mode=ro" "select password from user where name='admin'" 2>/dev/null) || hash=""
   # Mot de passe d'usine (admin123) ou ancien mot de passe d'administration (changement en cours) -> nouveau posé
@@ -22474,11 +22596,11 @@ calibreweb_provision() {
   hash=$(user_podman exec calibreweb "$py" -c 'import sys,werkzeug.security as w; print(w.generate_password_hash(sys.argv[1]))' \
     "$AUTHENTIK_BOOTSTRAP_PASSWORD" 2>/dev/null) || hash=""
   [[ -n "$hash" ]] || { warn "Calibre-Web Automated : mot de passe admin non changé (admin123)."; return 0; }
-  user_podman stop -t 30 calibreweb >/dev/null 2>&1 || true
+  arrmada_appli stop -t 30 calibreweb >/dev/null 2>&1 || true
   sqlite3 "$db" "update user set password='${hash}', locale='${L_SOULIGNE}' where name='admin'; update user set locale='${L_SOULIGNE}' where name='Guest';
                  update settings set config_default_locale='${L_SOULIGNE}', config_uploading=1;" \
     || warn "Calibre-Web Automated : réglages non écrits."
-  user_podman start calibreweb >/dev/null 2>&1 || warn "Calibre-Web Automated : redémarrage impossible."
+  arrmada_appli start calibreweb >/dev/null 2>&1 || warn "Calibre-Web Automated : redémarrage impossible."
   log "Calibre-Web Automated : bibliothèque prête, admin = mot de passe Authentik, interface en français."
   return 0
 }
@@ -26046,7 +26168,7 @@ final_check() {
   while IFS= read -r n; do
     [[ -z "$n" ]] && continue
     grep -qxF -- "$n" <<<"$present" && continue
-    warn "  conteneur ${n} : ABSENT (jamais créé — image introuvable ?)  → su - ${TARGET_USER} -c 'cd ${BASE_DIR} && XDG_RUNTIME_DIR=/run/user/${TARGET_UID} podman-compose --env-file .env.generated up -d ${n}'"
+    warn "  conteneur ${n} : ABSENT (jamais créé — image introuvable ?)  → arrmada-appli start ${n}"
     bad=1
   done < <(awk '$1=="container_name:"{print $2}' "${BASE_DIR}/docker-compose.yml")
   if [[ "$(dig +short +time=3 +tries=1 "@${NODE_IP}" "test.${SSO_DOMAIN}" 2>/dev/null | head -1)" == "$NODE_IP" ]]; then

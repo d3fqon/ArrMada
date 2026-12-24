@@ -233,7 +233,7 @@ Table: The script's parts, and where to look when something's wrong
 | 2-3. `user` account, folders and secrets | Passwords and keys (created once), Settings page, Tailscale | — |
 | 3b. Storage | USB disks, NAS, merged hold (mergerfs), Samba shares | `arrmada-stockage`, `arrmada-nas etat` |
 | 4. Preconfiguration | qBittorrent, Pi-hole, terminal message, Homer home page | rerun, then Ctrl+F5 |
-| 5. The container plan | `docker-compose.yml`: services, folders, ports, network | `podman logs <service>` |
+| 5. The container plan | `docker-compose.yml`: services, folders, ports, network; translated by `machinerie/quadlet.py` into one systemd service per app (`~user/.config/containers/systemd/arrmada/`) | `podman logs <service>`, `systemctl --user status <service>` |
 | 6. Automatic tasks | The small scripts that then work on their own, and their timers (appendix A) | `systemctl --user list-timers` |
 | 7. Launch | Images, starting the stack | — |
 | 8. App configuration | Each app configured and connected to the others through its API | the final summary |
@@ -892,9 +892,12 @@ The server maintains itself. These commands are only for taking a closer look or
 ```bash
 podman ps -a                                  # state of the services
 podman logs --tail 50 sonarr                  # a service's log
-podman restart jellyfin                       # restart a service
-systemctl --user restart podman-compose-stack # restart every service
+arrmada-appli restart jellyfin                # restart a service (root works too)
+arrmada-appli restart tout                    # restart every service
+systemctl --user status jellyfin              # what systemd knows (starts, crashes)
 ```
+
+Each app is its own systemd service (Quadlet): systemd starts them in order and restarts one that falls over. To stop or restart an app, use `arrmada-appli` (or `systemctl --user`) rather than `podman stop`: systemd would start it again straight away. On Debian 12 (Podman without Quadlet), apps stay started by podman-compose, and `arrmada-appli` copes on its own.
 
 And as root:
 
@@ -1035,9 +1038,9 @@ After confirmation (« oui »), the apps stop, the current configuration is **se
 A full archive by hand is still possible, with the services stopped:
 
 ```bash
-su - user -c 'systemctl --user stop podman-compose-stack'
+arrmada-appli stop tout
 tar czf /path/backup/arrmada-$(date +%F).tgz /srv/containers /etc/arrmada /var/lib/arrmada /etc/stack-appareils.txt /opt/ArrMada
-su - user -c 'systemctl --user start podman-compose-stack'
+arrmada-appli start tout
 ```
 
 These backups hold the whole configuration and the passwords: **never publish them**.
@@ -1148,7 +1151,7 @@ Table: Damage: services, network and access (administrator)
 | « Man overboard »: a service in red | Wait 3 minutes (slow start). Otherwise, run the script again. To see the error: `podman logs --tail 50 <service>` (as `user`). |
 | The `.home` addresses suddenly stop working | The server's address changed after an outage: the welcome message shows it in red. Run the script again, then switch to a fixed address or reserve it in the router (3.5). |
 | The `.home` addresses do not work on one device | It does not use the server as DNS: normal, it switches to fallback mode (crew manual, 1). |
-| « Le VPN hisse les voiles » (the VPN is setting sail) or « Bad Gateway » on qBittorrent, Prowlarr or Bindery; status bar « VPN (Gluetun), qBittorrent… en panne » | The VPN restarted without its passengers, or they stopped. The `vpn-voisins` safeguard restarts them within a minute, then restarts the searches. Otherwise, as `user`: `podman start gluetun`, then `podman restart qbittorrent prowlarr flaresolverr bindery`. |
+| « Le VPN hisse les voiles » (the VPN is setting sail) or « Bad Gateway » on qBittorrent, Prowlarr or Bindery; status bar « VPN (Gluetun), qBittorrent… en panne » | The VPN restarted without its passengers, or they stopped. The `vpn-voisins` safeguard restarts them within a minute, then restarts the searches. Otherwise: `arrmada-appli restart gluetun` (its passengers restart with it). |
 | Seerr requests « processing » but qBittorrent empty | The searches failed during a VPN outage. Restart them, as `user`: `/srv/containers/scripts/vpn-voisins.sh recherche` (or Radarr/Sonarr → *Wanted → Search All*). |
 | « No forwarded port » in the health check | Repaired on its own within 30 min (`vpn-debit`, 4.12). Otherwise: `vpn-debit.sh changer`. |
 | Very slow downloads | Saturated VPN server: `vpn-debit` switches on its own (4.12; log: `journalctl _SYSTEMD_USER_UNIT=vpn-debit.service`). Otherwise, try other regions. |
@@ -1278,7 +1281,7 @@ Table: Scheduled tasks installed by the script
 
 | Task | When | What it does |
 |---|---|---|
-| `podman-compose-stack` | at start-up | Starts every service |
+| `arrmada-stack.target` | at start-up | Starts every service, one systemd service per app (`podman-compose-stack` on Debian 12) |
 | `stack-status` | every minute | Home page status bar |
 | `appareils-scan` (root) | every minute | Sorting new devices (4.2) |
 | `vpn-voisins` | every minute | Plugs qBittorrent, Prowlarr, FlareSolverr and Bindery back onto the VPN if it restarted without them, restarts those (Gluetun included) stopped for no reason, then restarts the searches (6) |
