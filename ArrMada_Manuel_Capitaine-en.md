@@ -899,6 +899,19 @@ systemctl --user status jellyfin              # what systemd knows (starts, cras
 
 Each app is its own systemd service (Quadlet): systemd starts them in order and restarts one that falls over. To stop or restart an app, use `arrmada-appli` (or `systemctl --user`) rather than `podman stop`: systemd would start it again straight away. On Debian 12 (Podman without Quadlet), apps stay started by podman-compose, and `arrmada-appli` copes on its own.
 
+**Quadlet or podman-compose?** Both start the same apps, with the same settings and the same data. Choose in Settings > Maintenance > *How the apps are started*; switching stops and restarts every app (~5 min), nothing is lost.
+
+Table: The two ways of starting the apps
+
+| | Quadlet (recommended) | podman-compose |
+|---|---|---|
+| An app crashes | systemd restarts it on its own (every 10 s) | Podman restarts it, the safeguard catches the rest within about a minute |
+| The VPN restarts | Its passengers (qBittorrent…) go with it and come back on their own, in about twenty seconds | They stay on the old network until the safeguard comes by (about a minute) |
+| Log | `podman logs`, plus `systemctl --user status jellyfin`; the last lines before each stop, crash included, stay in `/srv/containers/journaux/<app>.log` | `podman logs` |
+| `podman stop` by hand | Undone at once: use `arrmada-appli` | Works |
+| Track record | Newer in ArrMada; the way Podman is heading | Proven by every ArrMada version; little-maintained project |
+
+
 And as root:
 
 ```bash
