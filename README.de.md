@@ -62,7 +62,7 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 <p align="center">
   <img src="ArrMada_Documentation_images/le-pont-de.png" alt="Das Deck: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort" width="780"><br>
   <sub>🧭 Das Deck: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Alben laufen und Bücher öffnen sich ebenfalls hier, und Gäste kommen ohne Passwort hinein, ohne dass etwas gespeichert wird</sub><br><br>
-  <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Online-Demo ausprobieren</b></a><br>
+  <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Online-Demo ausprobieren</b></a><br>
   <sub><i>Demo: erfundene Daten, ohne Server, so nah wie möglich an einer echten Installation. Die Filme sind freie Werke (gemeinfrei oder unter freier Lizenz), abgespielt von YouTube, mit zeitgenössischen Plakaten und Porträts von Wikimedia Commons ([Nachweise](pont/demo/img/CREDITS.md)); bei Ihnen kommen sie aus Ihrer eigenen Bibliothek.</i></sub>
 </p>
 

@@ -4,7 +4,7 @@
    « yt » : la même œuvre sur YouTube (lecture intégrée vérifiée depuis la France le 2026-12-11), lue dans le lecteur de la démo
    pour imiter au plus près une vraie installation ; sans « yt », « Lecture » explique que la démo ne lit pas ce titre. */
 (() => {
-const IMG = n => "img/" + n + ".jpg";
+const IMG = n => n.includes("/") ? n : "img/" + n + ".jpg";
 const film = (id, titre, annee, img, extra = {}) => ({ id, titre, sous: String(annee), annee: String(annee), type: "movie", progres: 0, image: img ? IMG(img) : "", lien: "#", ...extra });
 const jour = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const DL = [
@@ -16,8 +16,11 @@ const DL = [
   { id: "f6".repeat(10), nom: "Faure.Requiem.MP3.320", etat: "attente", progres: 0, taille: 1.1e8, bas: 0, haut: 0, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Gabriel Fauré, Requiem" } },
 ];
 const SERIES = [film("s1", "Fantômas", 1913, "fantomas", { type: "series" }), film("s2", "Les Vampires", 1915, "vampires", { type: "series" }), film("s3", "Judex", 1916, "judex", { type: "series" })];
+// Pages du capitaine : la démo de la page Réglages (demo/, même données fictives)
+const DEMO_PAGES = { reglages: "../../demo/reglages.html", bilan: "../../demo/reglages.html#sante", disques: "../../demo/reglages.html#disques",
+  appareils: "../../demo/appareils.html" };
 const D = {
-  me: { nom: "camille", affiche: "Camille", admin: true, authentifie: true, alertes: true, mode: "unifie", langue: "fr", classique: "", reglages: "#", navire: "jollyroger01",
+  me: { nom: "camille", affiche: "Camille", admin: true, authentifie: true, alertes: true, mode: "unifie", langue: "fr", classique: "", reglages: "../../demo/reglages.html?", navire: "blackpearl",
         liens: { jellyfin: "#", seerr: "#", navidrome: "#", radarr: "#", lidarr: "#", bindery: "#", metube: "#", invidious: "#", calibreweb: "#" }, logo: "",
         // Manuels : en démo, le texte des manuels sur GitHub (sur un serveur, les pages et PDF de l'accueil classique)
         manuels: Object.fromEntries([["equipage", "Equipage", ["fr", "en", "de", "es", "it", "pt-BR"]], ["capitaine", "Capitaine", ["fr", "en"]]].map(([k, f, ls]) =>
@@ -25,11 +28,13 @@ const D = {
         admin_liens: [["pilotage", "reglages", "Réglages"], ["pilotage", "appareils", "Appareils"], ["pilotage", "authentik", "Authentik"], ["pilotage", "pi-hole", "Pi-hole"],
           ["surveillance", "bilan", "Bilan"], ["surveillance", "disques", "Disques"], ["surveillance", "uptime-kuma", "Uptime Kuma"], ["surveillance", "portainer", "Portainer"],
           ["coulisses", "prowlarr", "Prowlarr"], ["coulisses", "qbittorrent", "qBittorrent"], ["coulisses", "bazarr", "Bazarr"], ["coulisses", "radarr", "Radarr"], ["coulisses", "sonarr", "Sonarr"]]
-          .map(([g, id, nom]) => ({ g, id, nom, url: "#" })),
-        meteo: { ville: "Toulouse", t: 11, code: 3, jour: true, vent: 14, min: 7, max: 12 },
+          .map(([g, id, nom]) => ({ g, id, nom, url: DEMO_PAGES[id] || "#" })),
+        meteo: { ville: "Saint-Malo", t: 11, code: 3, jour: true, vent: 14, min: 7, max: 12 },
         soutien: "#",
         applis: [["jellyfin", "Jellyfin", "a_jellyfin", "lire"], ["navidrome", "Navidrome", "a_navidrome", "lire"], ["calibreweb", "Calibre-Web", "a_calibreweb", "lire"], ["invidious", "Invidious", "a_invidious", "lire"],
-                 ["seerr", "Seerr", "a_seerr", "demander"], ["lidarr", "Lidarr", "a_lidarr", "demander"], ["bindery", "Bindery", "a_bindery", "demander"], ["metube", "MeTube", "a_metube", "demander"]].map(([id, nom, role, sorte]) => ({ id, nom, role, sorte, lien: "#" })), services: ["jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "torrent", "calibreweb", "bindery", "metube", "invidious"], torrent: "qbittorrent" },
+                 ["seerr", "Seerr", "a_seerr", "demander"], ["lidarr", "Lidarr", "a_lidarr", "demander"], ["bindery", "Bindery", "a_bindery", "demander"], ["metube", "MeTube", "a_metube", "demander"]].map(([id, nom, role, sorte]) => ({ id, nom, role, sorte, lien: "#",
+          // logos : ceux que le script télécharge aussi (dashboard-icons), ici lus directement en ligne
+          icone: `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/${{ seerr: "jellyseerr", calibreweb: "calibre-web" }[id] || id}.svg` })), services: ["jellyfin", "seerr", "radarr", "sonarr", "lidarr", "navidrome", "torrent", "calibreweb", "bindery", "metube", "invidious"], torrent: "qbittorrent" },
   reprise: [film("r1", "Nosferatu", 1922, "nosferatu", { progres: .62, yt: "8eFGkAEkgsM", fond: IMG("nosferatu-fond") }), film("r2", "Le Dernier des hommes", 1924, "dernier-des-hommes", { progres: .18 }),
             film("r3", "Fantômas", 1913, "fantomas", { type: "episode", sous: "Fantômas, épisode 2 : Juve contre Fantômas", progres: .4 }),
             film("r4", "Le Cabinet du docteur Caligari", 1920, "caligari", { progres: .85, yt: "tTVm9JH4Zyk" }), film("r5", "Cosmos Laundromat", 2015, "cosmos-laundromat", { progres: .07, yt: "Y-rmzh0PI3c" }),
@@ -66,11 +71,13 @@ const RESUME_HEROS = {   // Nosferatu (1922, F. W. Murnau)
   it: "Un giovane impiegato va in Transilvania a vendere una casa al misterioso conte Orlok… che lo segue fino a Wisborg. Il capolavoro muto di Murnau, restaurato.",
   "pt-BR": "Um jovem funcionário viaja à Transilvânia para vender uma casa ao misterioso conde Orlok… que o segue até Wisborg. A obra-prima muda de Murnau, restaurada.",
 };
-const langueDemo = () => {   // même règle que le Pont : choix enregistré, sinon langue du compte (ici le français), sinon du navigateur
+const langueDemo = () => {   // choix enregistré (le Pont, ou la page d'accueil de la démo), sinon la langue du navigateur du visiteur
   let l = null; try { l = localStorage.getItem("pont_lang"); } catch (_) { /* stockage indisponible */ }
-  const n = (l || D.me.langue || navigator.language || "fr").toLowerCase();
+  const c = (document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-zA-Z-]+)/) || [])[1];
+  const n = (l || c || navigator.language || "fr").toLowerCase();
   return n.startsWith("pt") ? "pt-BR" : ["fr", "en", "de", "es", "it"].find(k => n.startsWith(k)) || "en";
 };
+D.me.langue = langueDemo();   // le compte du capitaine de démo parle la langue du visiteur
 // domaine public : de quoi remplir l'onglet « Livres »
 const LIVRES = [["Le Tour du monde en quatre-vingts jours", "Jules Verne", "1872", "livre-tour-du-monde"], ["Vingt mille lieues sous les mers", "Jules Verne", "1870", "livre-vingt-mille-lieues"],
   ["Les Trois Mousquetaires", "Alexandre Dumas", "1844", "livre-trois-mousquetaires"], ["Les Misérables", "Victor Hugo", "1862", "livre-miserables"],
@@ -84,6 +91,47 @@ const PISTES = {
   "Les Quatre Saisons": [["Le Printemps", 610], ["L'Été", 652], ["L'Automne", 668], ["L'Hiver", 548]],
   "Boléro": [["Boléro", 948]] };
 const LIS = { possible: true, expediteur: "capitaine@gmail.com", adresse: "", dernier: {} };
+// ── Démo « blockbusters » : faux films, séries, albums et livres (demo/parodies.json ; titres, résumés et jaquettes inventés
+// par demo/parodies.py, clins d'œil sans rien reprendre des vraies œuvres). Restent deux films libres de la Blender Foundation,
+// que « Lecture » joue vraiment, comme le catalogue libre d'un vrai navire.
+const P = window.PONT_DEMO_PARODIES;
+if (P) {
+  const lg = langueDemo() === "fr" ? "fr" : "en", AFF = x => "../../demo/" + x, trouve = id => P.films.concat(P.series).find(x => x.id === id);
+  const par = (id, extra = {}) => { const x = trouve(id); return { id: "p-" + id, titre: x.titre[lg], sous: String(x.annee), annee: String(x.annee), type: x.type === "tv" ? "series" : "movie",
+    progres: 0, image: AFF(lg === "fr" ? x.image : x.image_en || x.image), fond: AFF(x.fond), resume: x.resume[lg], note: x.note, genre: x.genre[lg], lien: "#", ...extra }; };
+  D.reprise = [par("futon", { progres: .62 }), par("anneaux-oignon", { progres: .18 }),
+    par("trone-fourchettes", { type: "episode", sous: lg === "fr" ? "Saison 1, épisode 3 : Le dessert ne viendra pas" : "Season 1, episode 3: Dessert is not coming", progres: .4 }),
+    par("napception", { progres: .85 }), D.reprise.find(r => r.titre === "Cosmos Laundromat"), par("reine-glacons", { progres: .5 })];
+  D.recents = ["jurassic-parking", "etoiles-mer", "vengeurs-dimanche", "titanouille", "pottier", "dents-baignoire", "grandmatrice", "indiana-jaune",
+    "intersteak", "dunette", "parrain-bapteme", "pirates-douche", "roi-lionel", "toy-storage", "mission-improbable", "oppenhamster"].map(id => par(id))
+    .concat(D.recents.filter(r => ["Big Buck Bunny", "Sintel"].includes(r.titre)));
+  SERIES.splice(0, SERIES.length, ...P.series.map(x => par(x.id)));
+  D.musique = P.albums.map((a, i) => ({ id: "m" + i, titre: a.titre, sous: a.artiste, annee: a.annee, image: AFF(a.image), lien: "#" }));
+  const pistes = ["Ouverture en fanfare", "Le refrain qui reste", "Ballade du mardi", "Solo de triangle", "Interlude (presque) silencieux", "Le grand final", "Bonus caché"];
+  for (const a of D.musique) PISTES[a.titre] = pistes.slice(0, 5 + a.titre.length % 3).map((t, i) => [t, 150 + (a.titre.length * 37 + i * 53) % 190]);
+  LIVRES.splice(0, LIVRES.length, ...P.livres.map(l => [l.titre, l.auteur, "", AFF(l.image)]));
+  const stat = ["dispo", "demande", "aucun", "partiel", "dispo", "aucun"];
+  D.decouvrir = P.films.concat(P.series).map((x, i) => ({ type: x.type, id: i + 1, titre: x.titre[lg], annee: String(x.annee), note: x.note, resume: x.resume[lg],
+    image: AFF(lg === "fr" ? x.image : x.image_en || x.image), statut: stat[i % stat.length], lien: "#" }));
+  const nom = id => trouve(id).titre[lg], img = id => { const x = trouve(id); return AFF(lg === "fr" ? x.image : x.image_en || x.image); };
+  D.demandes = [{ id: 1, type: "movie", titre: nom("gladiateur-petanque"), image: img("gladiateur-petanque"), etat: "encours", par: "Camille", date: jour(-1) },
+    { id: 2, type: "movie", titre: nom("top-gourde"), image: img("top-gourde"), etat: "attente", par: "Jack", date: jour(-2) },
+    { id: 3, type: "tv", titre: nom("breaking-baguette"), image: img("breaking-baguette"), etat: "dispo", par: "Camille", date: jour(-6) },
+    { id: 4, type: "movie", titre: nom("lents-tranquilles"), image: img("lents-tranquilles"), etat: "refusee", par: "Jack", date: jour(-9) }];
+  const ep = (n, t) => (lg === "fr" ? `Épisode ${n} : ` : `Episode ${n}: `) + t;
+  D.calendrier = [{ date: jour(0), type: "serie", titre: nom("choses-etranges"), sous: ep(4, lg === "fr" ? "La maille à l'envers" : "The purl stitch"), present: false },
+    { date: jour(1), type: "film", titre: nom("gladiateur-petanque"), sous: "", present: false }, { date: jour(1), type: "album", titre: P.albums[0].titre, sous: P.albums[0].artiste, present: true },
+    { date: jour(3), type: "serie", titre: nom("casa-papier-peint"), sous: ep(2, lg === "fr" ? "Le rouleau de trop" : "One roll too many"), present: false },
+    { date: jour(6), type: "film", titre: nom("top-gourde"), sous: "", present: false }, { date: jour(9), type: "album", titre: P.albums[3].titre, sous: P.albums[3].artiste, present: false }];
+  DL.splice(0, DL.length,
+    { id: "a1".repeat(10), nom: "Gladiateur.de.Petanque.2000.MULTi.1080p.x265", etat: "telechargement", progres: 0.62, taille: 3.4e9, bas: 6.8e6, haut: 2.1e5, eta: 410, categorie: "radarr", arr: { appli: "radarr", libelle: nom("gladiateur-petanque") + " (2000)" } },
+    { id: "b2".repeat(10), nom: "Top.Gourde.1986.VFF.720p", etat: "telechargement", progres: 0.18, taille: 7.2e8, bas: 3.1e6, haut: 0, eta: 190, categorie: "radarr", arr: { appli: "radarr", libelle: nom("top-gourde") + " (1986)" } },
+    { id: "c3".repeat(10), nom: "Breaking.Baguette.S02E05.MULTi.720p", etat: "bloque", progres: 0.91, taille: 1.1e9, bas: 0, haut: 0, eta: null, categorie: "tv-sonarr", arr: { appli: "sonarr", libelle: nom("breaking-baguette") + " S02E05" } },
+    { id: "d4".repeat(10), nom: "Daft.Pink-Random.Access.Mammouths.FLAC", etat: "partage", progres: 1, taille: 3.2e8, bas: 0, haut: 4.2e5, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Daft Pink, Random Access Mammouths" } },
+    { id: "e5".repeat(10), nom: "Oppenhamster.2023.MULTi.2160p.x265", etat: "pause", progres: 0.33, taille: 2.6e9, bas: 0, haut: 0, eta: null, categorie: "radarr", arr: { appli: "radarr", libelle: nom("oppenhamster") + " (2023)" } },
+    { id: "f6".repeat(10), nom: "Nirvanille-Nevermind.the.Biscuits.MP3.320", etat: "attente", progres: 0, taille: 1.1e8, bas: 0, haut: 0, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Nirvanille, Nevermind the Biscuits" } });
+  for (const k of Object.keys(RESUME_HEROS)) RESUME_HEROS[k] = D.reprise[0].resume;
+}
 window.PONT_DEMO_API = async (chemin, corps) => {
   await sleep(110);
   const [p, qs] = chemin.split("?"); const q = new URLSearchParams(qs || "");
