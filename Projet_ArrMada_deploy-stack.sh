@@ -21365,22 +21365,85 @@ elif [[ "$ORCH" == compose && -f "${USER_SYSTEMD_DIR}/arrmada-stack.target" ]]; 
   ARRMADA_REDEMARRER=oui
 fi
 [[ "$ORCH" == quadlet ]] && { user_systemctl enable arrmada-stack.target >/dev/null 2>&1 || warn "arrmada-stack.target : activation au démarrage impossible."; }
-STACK_POURQUOI=""
-_empreinte=$(empreinte_stack)
-if stack_a_jour "$_empreinte"; then
-  log "Stack inchangée (mêmes réglages, mêmes versions, tout tourne) : pas de redémarrage, les applis restent disponibles. (Forcer : ARRMADA_REDEMARRER=oui)"
-else
-  log "Redémarrage complet de la stack (${STACK_POURQUOI% })."
-  if [[ "$ORCH" == quadlet ]]; then
-    user_systemctl restart arrmada-stack.target || die "Impossible de démarrer arrmada-stack.target. Diagnostic : su - ${TARGET_USER} -c 'systemctl --user --failed'"
-    # La cible est prête tout de suite ; les applis, elles, démarrent en parallèle (images à télécharger la première fois)
-    _t=0; while [[ -n "$(user_systemctl list-jobs --no-legend 2>/dev/null)" ]] && (( _t < 180 )); do sleep 5; _t=$((_t+1)); done
-    _ko=$(user_systemctl list-units --failed --no-legend --plain 2>/dev/null | awk '$1 ~ /\.service$/{print $1}' | grep -xFf <(find "$QUADLET_DIR" -name '*.container' -printf '%f\n' | sed 's/\.container$/.service/') | tr '\n' ' ' || true)
-    [[ -z "$_ko" ]] || warn "Applis qui ne démarrent pas : ${_ko}— voir : su - ${TARGET_USER} -c 'journalctl --user -u <appli> -n 50'"
-  else
-    user_systemctl restart podman-compose-stack.service || die "Impossible de démarrer podman-compose-stack.service. Diagnostic : journalctl _SYSTEMD_USER_UNIT=podman-compose-stack.service -n 50"
+# Sous Quadlet, appli par appli : seules celles dont l'unité ou un fichier surveillé qu'elles montent a changé, qui
+# sont arrêtées ou dont l'image a une nouvelle version sont relancées (avec les passagers du VPN si Gluetun l'est).
+# Les autres restent disponibles. Tout est relancé au premier passage, si le réseau ou la cible changent, ou sur demande.
+EMPREINTE_APPLIS_F="${BASE_DIR}/.empreinte-applis"
+SURVEILLES=("${BASE_DIR}/appareils/app" "${BASE_DIR}/pont/app" "${BASE_DIR}/traefik/plugins-local" "${BASE_DIR}/pihole/etc-dnsmasq/10-sso-wildcard.conf"
+            "${BASE_DIR}/jellyfin/lien-accueil.sh" "${BASE_DIR}/authentik/bootstrap.yaml")   # fichiers écrits par ce script, lus au démarrage
+empreinte_applis() {   # « nom empreinte hôte » par appli, puis « @pile » (cible, services d'appui, réseau)
+  python3 -I "${SCRIPT_DIR}/machinerie/quadlet.py" --empreintes "$QUADLET_DIR" "${SURVEILLES[@]}" || return 1
+  printf '@pile %s -\n' "$(cat "${USER_SYSTEMD_DIR}/arrmada-stack.target" "${USER_SYSTEMD_DIR}/arrmada-reprise.service" \
+    "${USER_SYSTEMD_DIR}/arrmada-relance@.service" "$QUADLET_DIR"/*.network 2>/dev/null | sha256sum | cut -d' ' -f1)"
+}
+applis_a_relancer() {   # $1 = empreintes actuelles ; remplit RELANCER ; 1 = tout redémarrer (raison dans STACK_POURQUOI)
+  RELANCER=()
+  [[ "${ARRMADA_REDEMARRER:-}" != oui ]] || { STACK_POURQUOI="demandé (ARRMADA_REDEMARRER=oui)"; return 1; }
+  if [[ ! -s "$EMPREINTE_APPLIS_F" ]]; then   # première fois : l'empreinte globale d'avant encore juste = rien à relancer
+    stack_a_jour "$(empreinte_stack)" && { STACK_POURQUOI=""; return 0; }
+    STACK_POURQUOI="premier démarrage suivi appli par appli (${STACK_POURQUOI% })"; return 1
   fi
-  printf '%s\n' "$_empreinte" > "$EMPREINTE_STACK_F"
+  [[ "$(user_systemctl is-active arrmada-stack.target 2>/dev/null)" == active ]] || { STACK_POURQUOI="applis arrêtées"; return 1; }
+  local n h r l st img id cur etat
+  local -A avant=() hote=() pourquoi=()
+  while read -r n h r; do [[ -n "$n" ]] && avant[$n]=$h; done < "$EMPREINTE_APPLIS_F"
+  [[ "${avant[@pile]:-}" == "$(awk '$1 == "@pile" {print $2}' <<<"$1")" ]] || { STACK_POURQUOI="réseau ou cible systemd modifiés"; return 1; }
+  while read -r n h r; do
+    [[ -n "$n" && "$n" != @pile ]] || continue
+    hote[$n]=$r
+    [[ "${avant[$n]:-}" == "$h" ]] || pourquoi[$n]="modifiée"
+  done <<<"$1"
+  etat=$(user_podman ps -a --format '{{.Names}}|{{.State}}|{{.Image}}|{{.ImageID}}' 2>/dev/null) || { STACK_POURQUOI="état des conteneurs illisible"; return 1; }
+  for n in "${!hote[@]}"; do
+    [[ -z "${pourquoi[$n]:-}" ]] || continue
+    l=$(grep -m1 "^${n}|" <<<"$etat") || { pourquoi[$n]="arrêtée"; continue; }
+    IFS='|' read -r _ st img id <<<"$l"
+    [[ "$st" == running ]] || { pourquoi[$n]="arrêtée"; continue; }
+    cur=$(user_podman image inspect --format '{{.Id}}' "$img" 2>/dev/null) || cur=""
+    [[ -n "$cur" && "$cur" == "$id"* ]] || pourquoi[$n]="nouvelle version"
+  done
+  for n in "${!hote[@]}"; do   # un passager suit son hôte (il perd le réseau quand l'hôte repart)
+    r=${hote[$n]}
+    [[ "$r" != - && -n "${pourquoi[$r]:-}" && -z "${pourquoi[$n]:-}" ]] && pourquoi[$n]="suit $r"
+  done
+  STACK_POURQUOI=""
+  for n in $(printf '%s\n' "${!pourquoi[@]}" | sort); do RELANCER+=("$n"); STACK_POURQUOI+="${n} (${pourquoi[$n]}), "; done
+  STACK_POURQUOI=${STACK_POURQUOI%, }
+  return 0
+}
+applis_attendre() {   # attend la fin des démarrages, puis signale les applis en échec
+  local t=0 ko
+  while [[ -n "$(user_systemctl list-jobs --no-legend 2>/dev/null)" ]] && (( t < 180 )); do sleep 5; t=$((t+1)); done
+  ko=$(user_systemctl list-units --failed --no-legend --plain 2>/dev/null | awk '$1 ~ /\.service$/{print $1}' | grep -xFf <(find "$QUADLET_DIR" -name '*.container' -printf '%f\n' | sed 's/\.container$/.service/') | tr '\n' ' ' || true)
+  [[ -z "$ko" ]] || warn "Applis qui ne démarrent pas : ${ko}— voir : su - ${TARGET_USER} -c 'journalctl --user -u <appli> -n 50'"
+}
+STACK_POURQUOI=""
+if [[ "$ORCH" == quadlet ]]; then
+  _empreintes=$(empreinte_applis) || _empreintes=""
+  [[ -n "$_empreintes" ]] || STACK_POURQUOI="empreintes illisibles"
+  if [[ -n "$_empreintes" ]] && applis_a_relancer "$_empreintes"; then
+    if (( ${#RELANCER[@]} == 0 )); then
+      log "Applis inchangées (mêmes réglages, mêmes versions, tout tourne) : rien à relancer, tout reste disponible. (Tout relancer : ARRMADA_REDEMARRER=oui)"
+    else
+      log "Relance de ${#RELANCER[@]} appli(s) seulement, les autres restent disponibles : ${STACK_POURQUOI}."
+      user_systemctl restart "${RELANCER[@]/%/.service}" || warn "Relance incomplète : ${RELANCER[*]}. Diagnostic : su - ${TARGET_USER} -c 'systemctl --user --failed'"
+      applis_attendre
+    fi
+  else
+    log "Redémarrage complet de la stack (${STACK_POURQUOI})."
+    user_systemctl restart arrmada-stack.target || die "Impossible de démarrer arrmada-stack.target. Diagnostic : su - ${TARGET_USER} -c 'systemctl --user --failed'"
+    applis_attendre   # la cible est prête tout de suite ; les applis démarrent en parallèle (images à télécharger la première fois)
+  fi
+  [[ -z "$_empreintes" ]] || printf '%s\n' "$_empreintes" > "$EMPREINTE_APPLIS_F"
+else
+  _empreinte=$(empreinte_stack)
+  if stack_a_jour "$_empreinte"; then
+    log "Stack inchangée (mêmes réglages, mêmes versions, tout tourne) : pas de redémarrage, les applis restent disponibles. (Forcer : ARRMADA_REDEMARRER=oui)"
+  else
+    log "Redémarrage complet de la stack (${STACK_POURQUOI% })."
+    user_systemctl restart podman-compose-stack.service || die "Impossible de démarrer podman-compose-stack.service. Diagnostic : journalctl _SYSTEMD_USER_UNIT=podman-compose-stack.service -n 50"
+    printf '%s\n' "$_empreinte" > "$EMPREINTE_STACK_F"
+  fi
 fi
 
 # Contrôle DNS interne (aardvark-dns) : si les conteneurs ne se résolvent pas entre eux

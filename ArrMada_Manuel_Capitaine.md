@@ -327,7 +327,7 @@ Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repri
 - **Proxmox VE** : dans le shell de l'hôte, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` crée la machine virtuelle (Debian 13 vérifiée, UEFI, Secure Boot ; nom de navire tiré au sort, à changer en réglages avancés), la démarre et affiche l'adresse de l'assistant. Une VM plutôt qu'un conteneur LXC : Podman sans root, le pare-feu et Tailscale y demanderaient des privilèges qui annulent l'isolation.
 - **cloud-init** (toute machine virtuelle) : `cloud-init/arrmada.yaml` du dépôt, rempli (nom, fuseau, VPN, famille, clés Tailscale et SSH) et donné comme *user data* à une image *cloud* de Debian 13, installe tout au premier démarrage, sans assistant (suivi : `journalctl -fu arrmada-premier-demarrage`). ⚠️ Il contient des mots de passe.
 
-Compter 20 à 40 minutes la première fois : le script installe tout, relie les services, puis **se teste lui-même** (annexe B) et affiche les adresses, l'identifiant `admin` et le mot de passe commun. **Il peut être relancé autant de fois qu'on veut** : il vérifie et corrige, et ne redémarre les services que si ce qu'ils lisent a changé (`ARRMADA_REDEMARRER=oui` force le redémarrage).
+Compter 20 à 40 minutes la première fois : le script installe tout, relie les services, puis **se teste lui-même** (annexe B) et affiche les adresses, l'identifiant `admin` et le mot de passe commun. **Il peut être relancé autant de fois qu'on veut** : il vérifie et corrige, et ne relance que les applis dont quelque chose a changé (réglages, page, nouvelle version) : les autres restent disponibles. `ARRMADA_REDEMARRER=oui` relance tout.
 
 ### 3.4 Après l'installation (une seule fois)
 
@@ -901,6 +901,7 @@ Tableau : Les deux façons de lancer les applis
 
 | | Quadlet (conseillé) | podman-compose |
 |---|---|---|
+| Un réglage change | Seule l'appli concernée redémarre (et les passagers du VPN si c'est lui) : le reste ne coupe pas | Toutes les applis redémarrent (~5 min) |
 | Une appli plante | systemd la relance seule (toutes les 10 s) | Podman la relance, le garde-fou rattrape le reste en une minute environ |
 | Le VPN redémarre | Ses passagers (qBittorrent…) partent avec lui et reviennent seuls dès que le tunnel est rétabli (une minute environ), jamais avant : pas de fuite hors VPN | Ils restent sur l'ancien réseau jusqu'au passage du garde-fou (une minute environ) |
 | Journal | `podman logs`, plus `systemctl --user status jellyfin` ; les dernières lignes avant chaque arrêt, plantage compris, restent dans `/srv/containers/journaux/<appli>.log` | `podman logs` |

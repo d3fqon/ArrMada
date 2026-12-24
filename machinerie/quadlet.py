@@ -8,6 +8,8 @@
 #                                                 retirées (une par ligne) ; --reprise : chaque appli démarre après
 #                                                 arrmada-reprise.service (versions d'avant remises après une coupure) ;
 #   quadlet.py --images COMPOSE ENV               les images à télécharger, une par ligne ;
+#   quadlet.py --empreintes DOSSIER [SURVEILLÉ…]  une empreinte par appli (unité + fichiers surveillés montés) et
+#                                                 l'appli dont elle emprunte le réseau : relancer seulement ce qui change ;
 #   quadlet.py --verifier COMPOSE ENV             compare son interpolation à celle de podman-compose.
 #
 # Le compose reste la source : les options du script (version légère, sans téléchargements…) le retouchent
@@ -280,6 +282,42 @@ def ecrire(compose, envf, dossier, reprise, sain=False):
     print("\n".join(partis))
 
 
+def empreintes(dossier, surveilles):
+    """Une ligne par appli : « nom empreinte hôte ». L'empreinte couvre son fichier d'unité (réglages, variables,
+    image) et les fichiers surveillés qu'elle monte (pages lues au démarrage…) ; l'hôte est l'appli dont elle
+    emprunte le réseau (passagers du VPN), « - » sinon. Sert à ne relancer que les applis qui ont changé."""
+    import hashlib
+
+    def fichiers(chemin):
+        if os.path.isfile(chemin):
+            yield chemin
+        for r, ds, fs in os.walk(chemin):
+            ds[:] = sorted(d for d in ds if d != "__pycache__")
+            for f in sorted(fs):
+                if not f.endswith(".pyc"):
+                    yield os.path.join(r, f)
+
+    def dedans(a, b):   # a est b, ou sous b
+        return a == b or a.startswith(b.rstrip("/") + "/")
+
+    for f in sorted(os.listdir(dossier)):
+        if not f.endswith(".container"):
+            continue
+        texte = open(os.path.join(dossier, f), encoding="utf-8").read()
+        h = hashlib.sha256(texte.encode())
+        sources = [l.split("=", 1)[1].split(":", 1)[0] for l in texte.splitlines() if l.startswith("Volume=/")]
+        for w in surveilles:
+            if any(dedans(w, s) or dedans(s, w) for s in sources):
+                for x in fichiers(w):
+                    h.update(x.encode() + b"\0")
+                    try:
+                        h.update(open(x, "rb").read())
+                    except OSError:
+                        pass
+        m = re.search(r"^Network=([a-z0-9_.-]+)\.container$", texte, re.M)
+        print(f[:-len(".container")], h.hexdigest(), m.group(1) if m else "-")
+
+
 def verifier(compose, envf):
     """Compare, sans rien afficher de secret, l'interpolation d'ici et celle de podman-compose."""
     import subprocess
@@ -313,6 +351,9 @@ if __name__ == "__main__":
     try:
         if a[:1] == ["--verifier"] and len(a) == 3:
             sys.exit(0 if verifier(a[1], a[2]) else 1)
+        if a[:1] == ["--empreintes"] and len(a) >= 2:
+            empreintes(a[1], a[2:])
+            sys.exit(0)
         if a[:1] == ["--images"] and len(a) == 3:
             print("\n".join(sorted({s["image"] for s in (traduire(a[1], a[2]).get("services") or {}).values()})))
             sys.exit(0)
@@ -323,7 +364,7 @@ if __name__ == "__main__":
         if sain:
             a.remove("--sain")
         if len(a) != 3:
-            sys.exit("usage : quadlet.py COMPOSE ENV DOSSIER [--reprise] | --images COMPOSE ENV | --verifier COMPOSE ENV")
+            sys.exit("usage : quadlet.py COMPOSE ENV DOSSIER [--reprise] | --images COMPOSE ENV | --verifier COMPOSE ENV | --empreintes DOSSIER [SURVEILLÉ…]")
         ecrire(a[0], a[1], a[2], reprise, sain)
     except (Inconnu, KeyError, TypeError, ValueError, AttributeError, IndexError) as e:   # compose inattendu : podman-compose gardé
         print(f"quadlet.py : {e}", file=sys.stderr)

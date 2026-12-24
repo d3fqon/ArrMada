@@ -331,7 +331,7 @@ A NAS overflow folder and the off-site copy are never taken over.
 - **Proxmox VE**: in the host's shell, `bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"` creates the virtual machine (verified Debian 13, UEFI, Secure Boot; ship's name drawn at random, to change in the advanced settings), starts it and shows the wizard's address. A VM rather than an LXC container: rootless Podman, the firewall and Tailscale would need privileges there that cancel the isolation.
 - **cloud-init** (any virtual machine): the repository's `cloud-init/arrmada.yaml`, filled in (name, time zone, VPN, family, Tailscale and SSH keys) and given as *user data* to a Debian 13 *cloud* image, installs everything on first boot, with no wizard (follow-up: `journalctl -fu arrmada-premier-demarrage`). ⚠️ It holds passwords.
 
-Allow 20 to 40 minutes the first time: the script installs everything, connects the services, then **tests itself** (appendix B) and shows the addresses, the `admin` username and the common password. **It can be rerun as often as you like**: it checks and fixes, and only restarts services whose inputs have changed (`ARRMADA_REDEMARRER=oui` forces the restart).
+Allow 20 to 40 minutes the first time: the script installs everything, connects the services, then **tests itself** (appendix B) and shows the addresses, the `admin` username and the common password. **It can be rerun as often as you like**: it checks and fixes, and only restarts the apps where something changed (settings, page, new version): the others stay available. `ARRMADA_REDEMARRER=oui` restarts everything.
 
 ### 3.4 After installation (only once)
 
@@ -905,6 +905,7 @@ Table: The two ways of starting the apps
 
 | | Quadlet (recommended) | podman-compose |
 |---|---|---|
+| A setting changes | Only the app concerned restarts (plus the VPN's passengers if it is the VPN): the rest stays up | Every app restarts (~5 min) |
 | An app crashes | systemd restarts it on its own (every 10 s) | Podman restarts it, the safeguard catches the rest within about a minute |
 | The VPN restarts | Its passengers (qBittorrent…) go with it and come back on their own once the tunnel is back up (about a minute), never before: no leak outside the VPN | They stay on the old network until the safeguard comes by (about a minute) |
 | Log | `podman logs`, plus `systemctl --user status jellyfin`; the last lines before each stop, crash included, stay in `/srv/containers/journaux/<app>.log` | `podman logs` |
