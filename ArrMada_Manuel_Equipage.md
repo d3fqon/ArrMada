@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel de l'équipage
 description: "Films, séries, musique, livres : le mode d'emploi de toute la famille"
-version: 23 décembre 2026 (v1.15.0)
+version: 24 décembre 2026 (v1.16.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -129,6 +129,8 @@ Ouvrir **http://jollyrogerNN.local**. On y trouve :
 
 ![La languette au pavillon pirate, au bord gauche (ici dans Navidrome) : un clic ramène à l'accueil.](ArrMada_Documentation_images/bouton-accueil.png "Le bouton de retour à l'accueil")
 
+**En bref.** ① Ouvrir **Le Pont** depuis l'accueil. ② Choisir un onglet : **Films**, **Séries**, **Musique** ou **Livres**. ③ Cliquer sur **Lecture**. Le reste, ci-dessous, est pour les curieux.
+
 **Le Pont : tout au même endroit.** La carte **Le Pont** de l'accueil (ou http://pont.jollyrogerNN.home) ouvre une interface sombre, façon plateforme de streaming. En haut de l'accueil, une grande affiche propose de **Reprendre** le film en cours ; dessous, ce qu'on regardait, les films, séries et albums arrivés récemment, puis les applications pour **Regarder, écouter, lire** (Jellyfin, Navidrome, Calibre-Web, Invidious…), suivies, plus discrètes, de celles pour **Demander un contenu** (Seerr, Lidarr, Bindery, MeTube : le navire fait le reste tout seul) et, tout en bas, de quoi **soutenir ArrMada**. Les onglets **Films**, **Séries**, **Musique** (par albums ou par **Artistes**) et **Livres** montrent toute la bibliothèque, triée comme on veut ; **Découvrir** sert à chercher et à demander un film ou une série d'un geste. Le suivi du serveur reste à portée dans le menu **Plus** : **En cours**, **Calendrier**, **État des applications**, **Aide** (premiers pas, applis pour le téléphone et la liseuse avec l'adresse à copier, manuels), **Mes préférences**. **Lecture** (ou **Reprendre**) lance le film tout de suite, en plein écran, à l'endroit où on s'était arrêté ; Jellyfin retient la position, on peut finir sur la télé. **Voir la fiche** ouvre le film dans Jellyfin (bandes-annonces, distribution, choix de la version). Une série reprend à l'épisode suivant. Un album se joue sur place : une petite barre de lecture reste en bas pendant qu'on se promène (et sur l'écran verrouillé du téléphone). Un livre ouvre sa fiche : **Lire** (PDF, dans le navigateur) ou **Télécharger** (EPUB, pour l'appli de lecture du téléphone). Navidrome, Calibre-Web et la liseuse restent là, et chaque appli garde sa carte. Sombre ou clair, en six langues : tout se règle dans les **Mes préférences**. On préfère les cartes ? **Mes préférences → Interface → Classique**, ou **Ouvrir l'accueil classique** dans le menu **Plus** : ce choix ne vaut que pour cet appareil. Un clic sur votre nom, en haut à droite : **Mon compte et mot de passe**, et **Se déconnecter** (de toutes les applis d'un coup).
 
 ## 3. Se connecter
@@ -151,6 +153,9 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 - Navigateur : **http://jellyfin.jollyrogerNN.home** (ou la carte Jellyfin de l'accueil) → cliquer sur son profil, **laisser le mot de passe vide** et cliquer **Se connecter**. Cocher « Se souvenir de moi » : l'appareil reste ensuite connecté.
 - TV / téléphone : appli **Jellyfin** (Android, Android TV, Fire TV), **Streamyfin** (iPhone, iPad) ou **Swiftfin** (Apple TV). Le serveur apparaît en général tout seul dans la liste des serveurs trouvés : le choisir. Sinon, taper simplement l'adresse du serveur (`192.168.1.X`, affichée sur l'accueil), sans rien d'autre : l'appli trouve le reste. Pour emporter des films hors de la maison : chapitre 10.
 - **Le plus simple** : Le Pont → *Plus* → *Aide* → **📲 Installer sur cet appareil** (ou l'accueil classique → *Aide*). La page reconnaît l'appareil et propose, au choix : un raccourci ArrMada sur le bureau ou l'écran d'accueil, les bonnes applis Jellyfin et musique avec l'adresse du serveur à copier, et un QR code à scanner depuis le téléphone.
+- **Sur la télé, pas à pas** : touche *Accueil* de la télécommande → le magasin d'applis (*Google Play* ou *Appstore*) → chercher « Jellyfin » → *Installer* → l'ouvrir : le serveur apparaît, le choisir, puis son profil. Une seule fois : ensuite, l'appli s'ouvre directement.
+- **Envoyer depuis le téléphone (Chromecast, Google TV)** : dans l'appli Jellyfin du téléphone, le bouton *Caster* (petit écran en haut) envoie le film sur la télé. Si la télé a déjà l'appli Jellyfin, mieux vaut s'en servir : meilleure image, et la télécommande suffit.
+- **Plusieurs écrans en même temps** : oui, chacun le sien. Quand une télé ne sait pas lire un film tel quel, le serveur le convertit en direct : un vieux PC en suit un ou deux à la fois, au-delà l'image peut saccader. Avec son propre compte, chacun retrouve sa reprise de lecture sur n'importe quel écran.
 
 ![1. Cliquer sur son profil (ici « famille », sous le pavillon ArrMada) : le mode d’emploi est rappelé juste en dessous.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin : choix du profil")
 
@@ -191,9 +196,9 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 
 Bon à savoir :
 
-- les films arrivent en **version française**, en qualité HD ;
+- les films arrivent en **version française** (VF : doublée en français ; VO : version originale), en qualité HD ;
 - un film **sans VF disponible** reste « demandé » et sera téléchargé dès qu'une VF sortira. Une **série** sans VF au bout de trois semaines arrive en VO sous-titrée français, puis passe en VF d'elle-même quand elle sort ;
-- un film encore au cinéma n'est téléchargé qu'à sa sortie en VOD/Blu-ray ;
+- un film encore au cinéma n'est téléchargé qu'à sa sortie en location ou en vente (VOD, Blu-ray) ;
 - **vos demandes passent devant** les téléchargements automatiques et démarrent aussitôt.
 
 ## 6. Musique — Navidrome

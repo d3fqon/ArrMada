@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manual da tripulação
 description: "Filmes, séries, música, livros: o guia para a família toda"
-version: 23 de dezembro de 2026 (v1.15.0)
+version: 24 de dezembro de 2026 (v1.16.0)
 contexte: Um PC transformado em central de mídia autônoma
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -133,6 +133,8 @@ Abra **http://jollyrogerNN.local**. Você vai encontrar:
 
 ![A aba da bandeira pirata na borda esquerda (aqui no Navidrome): um clique leva de volta à página inicial.](ArrMada_Documentation_images/bouton-accueil.png "O botão de volta à página inicial")
 
+**Resumindo.** ① Abrir **O Convés** pela página inicial. ② Escolher uma aba: **Filmes**, **Séries**, **Música** ou **Livros**. ③ Clicar em **Assistir**. O resto, abaixo, é para os curiosos.
+
 **O Convés (« Le Pont » em francês): tudo num só lugar.** O cartão **O Convés** da página inicial (ou http://pont.jollyrogerNN.home) abre uma interface escura, no estilo de uma plataforma de streaming. No topo do início, um grande cartaz propõe **Continuar** o filme começado; abaixo, o que você estava assistindo, os filmes, séries e álbuns adicionados recentemente, e depois os aplicativos para **Assistir, ouvir, ler** (Jellyfin, Navidrome, Calibre-Web, Invidious…), depois, mais discretos, os de **Pedir conteúdo** (Seerr, Lidarr, Bindery, MeTube: o navio faz o resto sozinho) e, no fim, como **apoiar o ArrMada**. As abas **Filmes**, **Séries**, **Música** (por álbuns ou por **Artistas**) e **Livros** mostram toda a biblioteca, na ordem que você quiser; **Descobrir** serve para buscar e pedir um filme ou uma série com um toque. O acompanhamento do servidor continua à mão no menu **Mais**: **Em andamento**, **Calendário**, **Estado dos aplicativos**, **Ajuda** (primeiros passos, apps para o celular e o leitor com o endereço para copiar, manuais), **Minhas preferências**. **Assistir** (ou **Continuar**) começa o filme na hora, em tela cheia, de onde você parou; o Jellyfin guarda a posição e dá para terminar na TV. **Ver detalhes** abre o filme no Jellyfin (trailers, elenco, escolha da versão). Uma série continua no próximo episódio. Um álbum toca ali mesmo: uma pequena barra de reprodução fica embaixo enquanto se navega (e na tela de bloqueio do celular). Um livro abre a sua ficha: **Ler** (PDF, no navegador) ou **Baixar** (EPUB, para o app de leitura do celular). Navidrome, Calibre-Web e o leitor digital continuam lá, e cada aplicativo mantém o seu cartão. Escuro ou claro, em português ou em outros cinco idiomas: tudo fica em **Minhas preferências**. Prefere os cartões? **Minhas preferências → Interface → Clássica**, ou **Abrir o início clássico** no menu **Mais**: essa escolha vale só para este aparelho. Um clique no seu nome, no canto superior direito: **Minha conta e senha** e **Sair** (de todos os apps de uma vez).
 
 ## 3. Entrar
@@ -155,6 +157,9 @@ Jellyfin e Invidious não precisam desse login em casa. Navidrome, Calibre-Web, 
 - Navegador: **http://jellyfin.jollyrogerNN.home** (ou o cartão Jellyfin da página inicial) → clique no seu perfil, **deixe a senha vazia** e clique em **Entrar**. Marque «Lembrar de mim»: o aparelho continua conectado.
 - TV / celular: aplicativo **Jellyfin** (Android, Android TV, Fire TV), **Streamyfin** (iPhone, iPad) ou **Swiftfin** (Apple TV). O servidor costuma aparecer sozinho na lista de servidores encontrados: escolha-o. Senão, digite só o endereço do servidor (`192.168.1.X`, está na página inicial), nada mais: o aplicativo encontra o resto. Levar filmes na viagem: capítulo 10.
 - **O mais simples**: O Convés → *Mais* → *Ajuda* → **📲 Instalar neste aparelho** (ou a página inicial clássica → *Ajuda*). A página reconhece o aparelho e oferece: um atalho do ArrMada na área de trabalho ou na tela inicial, os aplicativos Jellyfin e de música certos com o endereço do servidor para copiar, e um QR code para escanear com o celular.
+- **Na TV, passo a passo**: botão *Início* do controle → a loja de apps (*Google Play* ou *Appstore*) → buscar «Jellyfin» → *Instalar* → abrir: o servidor aparece, escolha-o e depois o seu perfil. Só uma vez: depois o app abre direto.
+- **Enviar do celular (Chromecast, Google TV)**: no app Jellyfin do celular, o botão *Transmitir* (telinha no alto) manda o filme para a TV. Se a TV já tem o app Jellyfin, melhor usá-lo: imagem melhor, e o controle basta.
+- **Várias telas ao mesmo tempo**: sim, cada um a sua. Quando uma TV não consegue ler um filme como ele é, o servidor converte ao vivo: um PC antigo aguenta um ou dois de cada vez; além disso a imagem pode travar. Com a própria conta, cada um retoma o que via em qualquer tela.
 
 ![1. Clique no seu perfil (aqui «famille», na sua casa «familia», sob a bandeira do ArrMada): as instruções estão logo abaixo.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: escolher o perfil")
 
