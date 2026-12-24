@@ -68,7 +68,7 @@ export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.17.0"
+ARRMADA_VERSION="1.18.0"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -113,7 +113,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "INVIDIOUS_INSCRIPTIONS", "type": "bool", "label": "YouTube sans pub (Invidious) : inscriptions ouvertes", "aide": "Chacun peut s'y créer un compte pour ses abonnements. À décocher une fois ceux de la famille créés."},
   {"cle": "PARTAGE_LIVRES", "type": "bool", "label": "Dossiers réseau « Livres » (déposer des livres) et « Bibliothèque » (les lire)", "aide": "Un dossier « Livres » où glisser des livres depuis un ordinateur : ils arrivent seuls dans la bibliothèque. « Bibliothèque » : tous les livres, rangés par genre et auteur, en lecture seule. Adresse : \\\\machine.local\\Livres (Windows) ou smb://machine.local/Livres (Mac, Linux), compte admin."},
   {"cle": "PARTAGE_MUSIQUE", "type": "bool", "label": "Dossier réseau « Musique » (lecture seule, pour VLC)", "aide": "Toute la musique, à ouvrir depuis un ordinateur (VLC…), sans risque d'effacer : \\\\machine.local\\Musique (Windows) ou smb://machine.local/Musique (Mac, Linux), compte famille."},
-  {"cle": "WEATHER_CITY", "type": "texte", "label": "Ville de la météo (accueil)", "motif": "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{0,40}$", "exemple": "Saint-Malo", "aide": "Vide = pas de météo."},
+  {"cle": "WEATHER_CITY", "type": "texte", "label": "Ville de la météo (accueil)", "motif": "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{0,40}$", "exemple": "Toulouse", "aide": "Vide = pas de météo."},
   {"cle": "HOMER_LOGO", "type": "choix", "label": "Logo de l'accueil", "choix": [["anime", "🏴‍☠️ Pavillon au vent : il flotte doucement (conseillé)"], ["fixe", "Logo fixe : la cassette et les tibias"], ["anime-svg", "Pavillon au vent, haute définition : plus net en grand, mais plus lourd (à éviter sur un vieux PC ou une télé)"]], "aide": "Le logo en haut à gauche de l'accueil. L'icône de l'onglet et des applis reste le logo fixe."}
  ]},
  {"groupe": "Films et séries", "icone": "🎬", "resume": "qualité, versions doublées, films à succès", "options": [

@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Handbuch der Crew
 description: "Filme, Serien, Musik, Bücher: die Anleitung für die ganze Familie"
-version: 24. Dezember 2026 (v1.17.0)
+version: 24. Dezember 2026 (v1.18.0)
 contexte: Ein PC als selbstständiges Medienzentrum
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
