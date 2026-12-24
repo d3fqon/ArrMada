@@ -34,5 +34,6 @@
 !/usb/
 !/vm/
 !/docs/
+!/demo/
 __pycache__/
 *.pyc

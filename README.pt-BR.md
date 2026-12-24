@@ -62,7 +62,7 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 <p align="center">
   <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="O Convés: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo" width="780"><br>
   <sub>🧭 O Convés: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; os álbuns tocam e os livros abrem aqui também, e convidados entram sem senha, sem que nada fique guardado</sub><br><br>
-  <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Experimentar a demo online</b></a><br>
+  <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Experimentar a demo online</b></a><br>
   <sub><i>Demo: dados fictícios, sem servidor, para imitar ao máximo uma instalação real. Os filmes são obras livres (domínio público ou licença livre) tocadas do YouTube, com cartazes e retratos de época do Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); na sua casa, eles vêm da sua própria biblioteca.</i></sub>
 </p>
 

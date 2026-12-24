@@ -77,7 +77,7 @@ Everything is installed and configured by **a single Bash script**, with nothing
 <p align="center">
   <img src="ArrMada_Documentation_images/le-pont-en.png" alt="The Deck: movies, shows, music and books in one place; “Play” starts the movie right there" width="780"><br>
   <sub>🧭 The Deck: movies, shows, music and books in one place; “Play” starts the movie right there</sub><br><br>
-  <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Try the online demo</b></a><br>
+  <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Try the online demo</b> (the Deck, Settings, Devices)</a><br>
   <sub><i>Demo: made-up data, no server, built to mimic a real install as closely as possible. The movies are free works (public domain or open licence) played from YouTube, with period posters and portraits from Wikimedia Commons ([credits](pont/demo/img/CREDITS.md)); at home they come from your own library.</i></sub>
 </p>
 

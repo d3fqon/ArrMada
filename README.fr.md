@@ -76,7 +76,7 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 <p align="center">
   <img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place" width="780"><br>
   <sub>🧭 Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place</sub><br><br>
-  <a href="https://d3fqon.github.io/ArrMada/pont/demo/pont-demo.html"><b>▶ Essayer la démo en ligne</b></a><br>
+  <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Essayer la démo en ligne</b> (Le Pont, Réglages, Appareils)</a><br>
   <sub><i>Démo : données fictives, sans serveur, pour imiter au plus près une vraie installation. Les films sont des œuvres libres (domaine public ou licence libre) lues depuis YouTube, avec les affiches et portraits d'époque de Wikimedia Commons ([crédits](pont/demo/img/CREDITS.md)) ; chez vous, ils viennent de votre propre bibliothèque.</i></sub>
 </p>
 

@@ -113,7 +113,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "INVIDIOUS_INSCRIPTIONS", "type": "bool", "label": "YouTube sans pub (Invidious) : inscriptions ouvertes", "aide": "Chacun peut s'y créer un compte pour ses abonnements. À décocher une fois ceux de la famille créés."},
   {"cle": "PARTAGE_LIVRES", "type": "bool", "label": "Dossiers réseau « Livres » (déposer des livres) et « Bibliothèque » (les lire)", "aide": "Un dossier « Livres » où glisser des livres depuis un ordinateur : ils arrivent seuls dans la bibliothèque. « Bibliothèque » : tous les livres, rangés par genre et auteur, en lecture seule. Adresse : \\\\machine.local\\Livres (Windows) ou smb://machine.local/Livres (Mac, Linux), compte admin."},
   {"cle": "PARTAGE_MUSIQUE", "type": "bool", "label": "Dossier réseau « Musique » (lecture seule, pour VLC)", "aide": "Toute la musique, à ouvrir depuis un ordinateur (VLC…), sans risque d'effacer : \\\\machine.local\\Musique (Windows) ou smb://machine.local/Musique (Mac, Linux), compte famille."},
-  {"cle": "WEATHER_CITY", "type": "texte", "label": "Ville de la météo (accueil)", "motif": "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{0,40}$", "exemple": "Toulouse", "aide": "Vide = pas de météo."},
+  {"cle": "WEATHER_CITY", "type": "texte", "label": "Ville de la météo (accueil)", "motif": "^[A-Za-zÀ-ÖØ-öø-ÿ' -]{0,40}$", "exemple": "Saint-Malo", "aide": "Vide = pas de météo."},
   {"cle": "HOMER_LOGO", "type": "choix", "label": "Logo de l'accueil", "choix": [["anime", "🏴‍☠️ Pavillon au vent : il flotte doucement (conseillé)"], ["fixe", "Logo fixe : la cassette et les tibias"], ["anime-svg", "Pavillon au vent, haute définition : plus net en grand, mais plus lourd (à éviter sur un vieux PC ou une télé)"]], "aide": "Le logo en haut à gauche de l'accueil. L'icône de l'onglet et des applis reste le logo fixe."}
  ]},
  {"groupe": "Films et séries", "icone": "🎬", "resume": "qualité, versions doublées, films à succès", "options": [
@@ -307,6 +307,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "IP_FIXE", "type": "texte", "label": "Adresse fixe du serveur", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}(?:/(?:[89]|[12][0-9]|3[0-2]))?)?$", "exemple": "192.168.1.240", "aide": "Vide : l'adresse conseillée, rappelée plus haut. Une adresse déjà prise par un autre appareil est refusée.", "si": [{"ADRESSAGE_IP": ["fixe"]}]},
   {"cle": "IP_PASSERELLE", "type": "texte", "label": "Passerelle (la box)", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})?$", "exemple": "192.168.1.254", "aide": "Vide : celle d'aujourd'hui, la box.", "si": [{"ADRESSAGE_IP": ["fixe"]}], "expert": true},
   {"cle": "IP_DNS", "type": "texte", "label": "Annuaires (DNS) du serveur lui-même", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}(?: +(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}){0,2})?$", "exemple": "192.168.1.254", "aide": "Vide : ceux que donne la box aujourd'hui. Séparés par des espaces, 3 au plus. Le serveur ne passe pas par son propre Pi-hole : il doit pouvoir démarrer sans lui.", "si": [{"ADRESSAGE_IP": ["fixe"]}], "expert": true},
+  {"cle": "APPAREILS_OUBLI_JOURS", "type": "choix", "label": "Appareils absents : les effacer de la liste au bout de", "choix": [["30", "📅 Un mois (conseillé)"], ["90", "Trois mois"], ["7", "Une semaine"], ["0", "Jamais : tout garder"]], "aide": "Page Appareils : un appareil qu'on ne voit plus (vieux téléphone, invité de passage) disparaît seul de la liste. S'il revient un jour, il est trié à nouveau comme un nouveau venu. Les appareils bloqués à la main restent toujours bloqués, et l'appareil d'administration n'est jamais effacé."},
   {"cle": "AVERT_IP_VU", "type": "bool", "masque": true, "label": "Avertissement sur l'adresse donnée par la box : lu", "aide": "Coché (bouton « J'ai compris » de l'avertissement) : il ne s'affiche plus. Décoché : il revient.", "expert": true}
  ]},
  {"groupe": "Accès à distance", "icone": "🛰️", "resume": "regarder hors de la maison (Tailscale)", "options": [
@@ -518,6 +519,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "DEBIT_HEURES_CHARGEES_WEEKEND": {"label": "Busy hours at weekends"},
   "DEBIT_PART_CHARGEES": {"label": "Torrents' share at busy hours", "unite": "%"},
   "DEBIT_PART_NORMALES": {"label": "Torrents' share the rest of the time", "unite": "%"},
+  "APPAREILS_OUBLI_JOURS": {"label": "Absent devices: remove them from the list after", "choix": {"30": "📅 One month (recommended)", "90": "Three months", "7": "One week", "0": "Never: keep everything"}, "aide": "Devices page: a device no longer seen (old phone, passing guest) disappears from the list on its own. If it ever comes back, it is sorted again like a newcomer. Devices blocked by hand always stay blocked, and the admin device is never removed."},
   "ADRESSAGE_IP": {"label": "Server address", "aide": "Fixed: TVs and phones always find the server again. Other option: reserve its address in the router (captain's manual, 3.5).", "choix": {"dhcp": "Given by the router (DHCP): it may change after a power cut", "fixe": "Fixed: always the same (recommended)"}},
   "IP_FIXE": {"label": "Server's fixed address", "aide": "Empty: the recommended address, shown above. An address already taken by another device is refused."},
   "IP_PASSERELLE": {"label": "Gateway (the router)", "aide": "Empty: today's, the router."},
@@ -1056,6 +1058,8 @@ TAILSCALE_PASSERELLE_NAS="${TAILSCALE_PASSERELLE_NAS-}"
 # (doc 3.5). IP_FIXE vide = adresse conseillée (même réseau que la box, en haut de la plage, libre) ; IP_PASSERELLE et
 # IP_DNS vides = ceux d'aujourd'hui. AVERT_IP_VU=true : l'avertissement sur le DHCP n'est plus affiché.
 ADRESSAGE_IP="${ADRESSAGE_IP:-dhcp}"; [[ "$ADRESSAGE_IP" =~ ^(dhcp|fixe)$ ]] || ADRESSAGE_IP=dhcp
+# APPAREILS_OUBLI_JOURS : page Appareils, appareil absent depuis N jours effacé de la liste (0 = jamais ; bloqués à la main et protégé : gardés)
+APPAREILS_OUBLI_JOURS="${APPAREILS_OUBLI_JOURS:-30}"; [[ "$APPAREILS_OUBLI_JOURS" =~ ^(0|7|30|90)$ ]] || APPAREILS_OUBLI_JOURS=30
 IP_FIXE="${IP_FIXE-}"
 IP_PASSERELLE="${IP_PASSERELLE-}"
 IP_DNS="${IP_DNS-}"
@@ -4230,6 +4234,7 @@ cat > /usr/local/sbin/appareils <<'APPAREILS_EOF'
 set -euo pipefail
 LAN_SUBNET="@LAN_SUBNET@"
 LISTE=/etc/stack-appareils.txt        # une ligne par appareil : mac|autorise ou bloque|manuel, protege ou auto: raison|nom
+OUBLI_JOURS="@OUBLI_JOURS@"           # appareil absent depuis N jours : effacé de la liste (0 = jamais)
 WEB=@BASE_DIR@/appareils               # échange avec l'interface web : etat.json (lu par elle), demandes/*.req (écrites par elle)
 NFT=/etc/nftables.conf
 IFACE=$(ip route show default | awk '{print $5; exit}')
@@ -4393,6 +4398,7 @@ EOF
 
 scan() {  # classe les appareils jamais vus ; recharge le pare-feu seulement si besoin
   local change=0 ip mac nom r presents; presents=$(voisins); presents_cache=$presents
+  oublier_absents && change=1
   while read -r ip mac; do
     [[ -z $ip ]] && continue
     mac=${mac,,}; [[ -n $(ligne "$mac") ]] && continue
@@ -4405,10 +4411,27 @@ scan() {  # classe les appareils jamais vus ; recharge le pare-feu seulement si 
   return 0
 }
 
+oublier_absents() {  # absents depuis OUBLI_JOURS jours : effacés de la liste (re-triés s'ils reviennent), sauf bloqués à la main et protégé
+  [[ $OUBLI_JOURS =~ ^[0-9]+$ ]] && (( OUBLI_JOURS > 0 )) && [[ -s $WEB/etat.json ]] || return 1
+  local vieux tmp
+  vieux=$(J=$OUBLI_JOURS python3 -I -c '
+import json, os, sys, time
+j = int(os.environ["J"]) * 86400; now = time.time()
+for a in json.load(open(sys.argv[1]))["appareils"]:
+    ref = a.get("vu") or a.get("premier") or now
+    if not a.get("present") and now - ref > j and a.get("origine") != "protege" and not (a.get("decision") == "bloque" and a.get("origine") == "manuel"):
+        print(a["mac"])' "$WEB/etat.json" 2>/dev/null) || return 1
+  [[ -n $vieux ]] || return 1
+  tmp=$(mktemp); awk -F'|' 'NR==FNR{v[$1]=1; next} !($1 in v)' <(echo "$vieux") "$LISTE" > "$tmp"
+  if cmp -s "$tmp" "$LISTE"; then rm -f "$tmp"; return 1; fi
+  cat "$tmp" > "$LISTE"; rm -f "$tmp"
+  logger -t appareils "absents depuis plus de ${OUBLI_JOURS} j, effacés de la liste : $(paste -sd' ' <<<"$vieux")"
+}
+
 exporter() {  # état complet pour l'interface web (fichier remplacé d'un bloc : jamais à moitié écrit)
   [[ -d $WEB ]] || return 0
   local presents=${1-$(voisins)} msg=${2:-}
-  PRESENTS=$presents MSG=$msg LISTE=$LISTE WEB=$WEB OUI_A=/usr/share/arp-scan/ieee-oui.txt OUI_B=/usr/share/ieee-data/oui.txt \
+  PRESENTS=$presents MSG=$msg LISTE=$LISTE WEB=$WEB OUBLI=$OUBLI_JOURS OUI_A=/usr/share/arp-scan/ieee-oui.txt OUI_B=/usr/share/ieee-data/oui.txt \
   python3 -I - <<'PYEOF'
 import json, os, re, time, tempfile
 E = os.environ; now = int(time.time()); web = E["WEB"]
@@ -4439,7 +4462,7 @@ for line in open(E["LISTE"], encoding="utf-8", newline="\n"):   # newline : un \
                 "premier": o.get("premier", now), "vu": now if mac in pres else o.get("vu", 0),
                 "prive": bool(int(mac[:2], 16) & 2)})
 fd, tmp = tempfile.mkstemp(dir=web, suffix=".tmp")
-with os.fdopen(fd, "w") as f: json.dump({"maj": now, "message": E["MSG"], "appareils": out}, f, ensure_ascii=False)
+with os.fdopen(fd, "w") as f: json.dump({"maj": now, "message": E["MSG"], "oubli_jours": int(E.get("OUBLI") or 0) if (E.get("OUBLI") or "").isdigit() else 0, "appareils": out}, f, ensure_ascii=False)
 os.chmod(tmp, 0o644); os.replace(tmp, os.path.join(web, "etat.json"))
 PYEOF
 }
@@ -4518,7 +4541,7 @@ case ${1:-etat} in
   *) sed -n '2,16p' "$0" | sed 's/^# \?//'; exit 1 ;;
 esac
 APPAREILS_EOF
-sed -i "s|@LAN_SUBNET@|${LAN_SUBNET}|; s|@BASE_DIR@|${BASE_DIR}|" /usr/local/sbin/appareils; chmod 755 /usr/local/sbin/appareils
+sed -i "s|@LAN_SUBNET@|${LAN_SUBNET}|; s|@BASE_DIR@|${BASE_DIR}|; s|@OUBLI_JOURS@|${APPAREILS_OUBLI_JOURS}|" /usr/local/sbin/appareils; chmod 755 /usr/local/sbin/appareils
 [[ -s /etc/stack-appareils.txt ]] || echo "# Appareils du LAN, triés par la commande « appareils » (mac|autorise ou bloque|manuel ou auto: raison|nom)" > /etc/stack-appareils.txt
 if [[ -n ${SSH_CLIENT:-} ]]; then
   # L'appareil d'où vient la session SSH est « protégé » : toujours autorisé, non bloquable depuis l'interface web.
@@ -5425,6 +5448,11 @@ a.back{color:var(--acc);text-decoration:none;font-size:14px;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#1d2330;color:#fff;padding:11px 18px;border-radius:10px;transition:transform .25s;max-width:calc(100% - 32px);box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .busy{pointer-events:none;opacity:.5}
+.bandeau{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warnbg);border:1px solid var(--warn);border-radius:14px;padding:12px 14px;color:var(--txt)}
+.btn-ok{border:0;border-radius:10px;background:var(--ok);color:#fff;font:inherit;font-weight:600;padding:9px 14px;cursor:pointer}
+details.absents{display:flex;flex-direction:column;gap:10px}details.absents>summary{cursor:pointer;color:var(--mut);padding:8px 4px}
+details.absents>.dev{margin-top:10px}
+.chip.det{margin-left:auto}
 @media (max-width:560px){.dev{grid-template-columns:36px 1fr}.ico{font-size:24px}.seg{grid-column:1/-1}.seg button{flex:1}}
 </style>
 </head>
@@ -5440,6 +5468,7 @@ a.back{color:var(--acc);text-decoration:none;font-size:14px;white-space:nowrap}
       <li><b>Adresse privée</b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.</li>
       <li><b>Le fabricant</b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.</li>
       <li><b>Inconnu</b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class="badge b-warn">À vérifier</span>.</li>
+      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>
     </ol>
     L'appareil d'administration <span class="badge b-lock">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.
   </details>
@@ -5459,7 +5488,7 @@ const LANGUE = (() => {
   return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
 const EN = LANGUE === "en";
-const L = (fr, en) => EN ? en : fr;
+const L = (fr, en) => EN ? en : fr, T = L;   // T : là où une liste locale s'appelle L
 function choisirLangue(l) {
   const h = location.hostname, dom = /^[0-9.]+$|^\[/.test(h) || h.split(".").length < 3 ? "" : "; domain=" + h.replace(/^[^.]+\./, "");
   document.cookie = "arrmada_lang=; path=/; max-age=0";
@@ -5481,6 +5510,7 @@ if (EN) {
       <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>
       <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>
       <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class="badge b-warn">To check</span>.</li>
+      <li><b>💤 Tidies up on its own</b>: a device away for a month (adjustable: Settings page, Network section) disappears from the list; if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>
     </ol>
     The admin device <span class="badge b-lock">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.`;
   $("#q").placeholder = "Search a device (name, IP, manufacturer)…";
@@ -5495,7 +5525,7 @@ const raisonSimple = r => {
   if (/^inconnu/.test(r)) return L("marque inconnue : autorisé en attendant que vous confirmiez", "unknown brand: allowed until you confirm");
   return r;
 };
-let etat = {appareils: []}, filtre = localGet("filtre") || "tous", attente = null;
+let etat = {appareils: []}, filtre = localGet("filtre") || "tous", attente = null, details = localGet("details") === "1";
 
 function localGet(k){ try { return localStorage.getItem(k) } catch(e){ return null } }
 function localSet(k,v){ try { localStorage.setItem(k,v) } catch(e){} }
@@ -5545,6 +5575,11 @@ function chips(){
     const b = el("button", "chip" + (filtre===k ? " on" : ""), t); b.append(el("b", "", String(c)));
     b.onclick = () => { filtre = k; localSet("filtre", k); rendu(); }; return b;
   }));
+  // Adresses, fabricants et raison du tri : cachés par défaut (inutiles au quotidien), un clic les montre
+  const d = el("button", "chip det" + (details ? " on" : ""), T("🔎 Détails techniques", "🔎 Technical details"));
+  d.setAttribute("aria-pressed", String(details));
+  d.onclick = () => { details = !details; localSet("details", details ? "1" : "0"); rendu(); };
+  $("#chips").append(d);
 }
 function el(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
@@ -5555,8 +5590,44 @@ function rendu(){
             verifier:aVerifier(a), enligne:a.present})[filtre]);
   if (q) L = L.filter(a => (a.nom+" "+a.ip+" "+a.fabricant+" "+a.mac).toLowerCase().includes(q));
   L.sort((x,y) => (aVerifier(y)-aVerifier(x)) || (y.present-x.present) || x.nom.localeCompare(y.nom, "fr", {numeric:true}));
-  if (!L.length) return $("#list").replaceChildren(el("div","empty", etat.appareils.length ? (EN ? "No device in this filter." : "Aucun appareil dans ce filtre.") : (EN ? "No device sorted yet (the first pass happens within a minute)." : "Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).")));
-  $("#list").replaceChildren(...L.map(carte));
+  const nv = etat.appareils.filter(aVerifier).length, haut = [];
+  if (nv && !q) {   // inconnus : déjà autorisés en attendant, un clic les confirme tous
+    const b = el("div", "bandeau");
+    b.append(el("div", "", T(`🆕 ${nv} appareil${nv > 1 ? "s" : ""} inconnu${nv > 1 ? "s" : ""} : ${nv > 1 ? "ils ont" : "il a"} accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur ${nv > 1 ? "chacun" : "lui"}.`,
+      `🆕 ${nv} unknown device${nv > 1 ? "s" : ""}: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on ${nv > 1 ? "each one" : "it"}.`)));
+    const ok = el("button", "btn-ok", T(nv > 1 ? "✅ Ils sont tous à moi" : "✅ Il est à moi", nv > 1 ? "✅ They are all mine" : "✅ It is mine"));
+    ok.onclick = toutConfirmer; b.append(ok); haut.push(b);
+  }
+  // Vue « Tous » : les appareils absents depuis plus d'une semaine sont rangés à part, repliés
+  const vieux = a => !a.present && !aVerifier(a) && (!a.vu || Date.now()/1000 - a.vu > 7 * 86400);
+  const absents = filtre === "tous" && !q ? L.filter(vieux) : [];
+  if (absents.length) L = L.filter(a => !vieux(a));
+  if (!L.length && !absents.length) return $("#list").replaceChildren(...haut,el("div","empty", etat.appareils.length ? (EN ? "No device in this filter." : "Aucun appareil dans ce filtre.") : (EN ? "No device sorted yet (the first pass happens within a minute)." : "Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).")));
+  const out = [...haut, ...L.map(carte)];
+  if (absents.length) {
+    const d = el("details", "absents"); d.open = localGet("absents") === "1";
+    d.ontoggle = () => localSet("absents", d.open ? "1" : "0");
+    const oj = etat.oubli_jours || 0, oubli = oj ? T(` · effacés seuls au bout de ${oj} jours`, ` · removed on their own after ${oj} days`) : "";
+    d.append(el("summary", "", T(`💤 Absents depuis plus d'une semaine (${absents.length})`, `💤 Away for over a week (${absents.length})`) + oubli), ...absents.map(carte));
+    out.push(d);
+  }
+  $("#list").replaceChildren(...out);
+}
+async function toutConfirmer(){
+  const liste = etat.appareils.filter(aVerifier);
+  attente = "tous"; document.querySelector(".bandeau")?.classList.add("busy");
+  let ko = 0;
+  for (const a of liste) {
+    try {
+      const r = await fetch("api/action", {method:"POST", headers:{"Content-Type":"application/json","X-Requested-With":"appareils"},
+                                           body: JSON.stringify({action:"autorise", mac:a.mac, nom:""})});
+      if (!r.ok) ko++;
+    } catch(e) { ko++; }
+    await new Promise(ok => setTimeout(ok, 400));
+  }
+  for (let i = 0; i < 15 && etat.appareils.some(aVerifier); i++) { await new Promise(ok => setTimeout(ok, 1000)); await charger(true); }
+  attente = null; rendu();
+  toast(ko ? L(`${ko} demande(s) refusée(s) : réessayer.`, `${ko} request(s) refused: try again.`) : L("✅ C'est noté : ils sont à vous.", "✅ Noted: they are yours."));
 }
 
 function carte(a){
@@ -5573,11 +5644,15 @@ function carte(a){
   mid.append(nm);
   const meta = el("div","meta");
   const dot = el("span", "dot" + (a.present ? " on" : "")); meta.append(dot);
-  meta.append(document.createTextNode([a.present ? L("en ligne", "online") : depuis(a.vu), a.ip, a.nom ? "" : a.mac, a.fabricant || (a.prive ? L("adresse privée", "private address") : L("fabricant inconnu", "unknown manufacturer"))].filter(Boolean).join(" · ")));
+  const tech = [a.ip, a.nom ? "" : a.mac, a.fabricant || (a.prive ? L("adresse privée", "private address") : L("fabricant inconnu", "unknown manufacturer"))].filter(Boolean);
+  meta.append(document.createTextNode([a.present ? L("en ligne", "online") : depuis(a.vu), ...(details ? tech : [])].join(" · ")));
+  d.title = [...tech, raison(a)].join(" · ");
   mid.append(meta);
-  const why = el("div","why", raison(a));
-  if (a.origine === "manuel") { why.append(" · "); const r = el("a","", L("revenir au tri automatique", "back to automatic sorting")); r.onclick = () => action(a, "oublier"); why.append(r); }
-  mid.append(why);
+  if (details || a.origine === "manuel") {
+    const why = el("div","why", details ? raison(a) : "✋ " + L("Votre choix", "Your choice"));
+    if (a.origine === "manuel") { why.append(" · "); const r = el("a","", L("revenir au tri automatique", "back to automatic sorting")); r.onclick = () => action(a, "oublier"); why.append(r); }
+    mid.append(why);
+  }
   d.append(mid);
   const seg = el("div","seg");
   const y = el("button", "y" + (a.decision==="autorise" ? " sel" : ""), L("✅ Autorisé", "✅ Allowed"));
@@ -5854,6 +5929,14 @@ input:invalid{border-color:var(--ko)}
 .tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .ign{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 16px 10px;padding:8px 11px;border:1px dashed var(--line);border-radius:10px;font-size:14px}
 .ign span{margin-right:4px}
+.familles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px}
+.fam{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:14px;padding:14px;background:var(--card);min-width:0}
+.fam.attention{border-left-color:var(--warn);background:linear-gradient(120deg,var(--warnbg),var(--card) 80%)}.fam.panne{border-left-color:var(--ko);background:linear-gradient(120deg,var(--kobg),var(--card) 80%)}
+.fam .f-tete{display:flex;align-items:center;gap:10px}.fam .f-ico{font-size:28px;line-height:1}.fam b{font-size:16px}.fam .f-etat{font-size:14px;color:var(--mut)}
+.fam.attention .f-etat,.fam.panne .f-etat{color:var(--txt);font-weight:600}
+.fam .jauge{margin-top:6px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.fam .jauge i{display:block;height:100%;background:var(--acc)}.fam .jauge i.plein{background:var(--ko)}
+details.pts{border-bottom:1px solid var(--line)}details.pts>summary{cursor:pointer;padding:8px 16px 12px;color:var(--mut);font-size:14px}
+@media (max-width:760px){.familles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}.fam{padding:10px;gap:6px}.fam .f-ico{font-size:22px}.fam b{font-size:15px}}
 .tuile{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);min-width:0}
 .tuile.attention{border-color:var(--warn)}.tuile.panne{border-color:var(--ko)}
 .t-tete{display:flex;align-items:center;gap:6px;font-size:13.5px}.t-tete b{flex:1;min-width:0;line-height:1.25;overflow-wrap:anywhere}
@@ -6470,11 +6553,11 @@ function rendre(tout = true) {
     }
     box.querySelector(".opt.tete").hidden = !parts.has("");
     const nmasq = expert ? 0 : grp.options.filter(o => o.expert && !o.masque && visible(o.si) && box.querySelector(`.opt[data-cle="${o.cle}"]`)?.hidden).length;
-    const bn = box.querySelector(".nav"); bn.hidden = !nmasq; bn.textContent = "+ " + nb(nmasq, "réglage avancé", "réglages avancés");
+    const bn = box.querySelector(".nav"); bn.hidden = !nmasq; bn.textContent = "✨ " + L(`${nmasq} réglé${nmasq > 1 ? "s" : ""} tout seul${nmasq > 1 ? "s" : ""}`, `${nmasq} set on ${nmasq > 1 ? "their" : "its"} own`);
     bn.title = t("Réglés tout seuls en mode Automatique. Mode Expert pour les changer.");
     box.hidden = !visible(grp.si) || (!expert && [...box.querySelectorAll(".opt[data-cle]")].every(r => r.hidden));
     const np = expert ? 0 : grp.options.filter(o => o.expert && perso(o) && visible(o.si)).length, bp = box.querySelector(".perso");
-    bp.hidden = !np; bp.textContent = "🛠️ " + nb(np, "réglage avancé personnalisé", "réglages avancés personnalisés");
+    bp.hidden = !np; bp.textContent = "🛠️ " + L(`${np} à la main`, `${np} by hand`); bp.title = nb(np, "réglage avancé personnalisé", "réglages avancés personnalisés");
     const n = grp.options.filter(o => o.cle in modifs || retraits.has(o.cle)).length, b = box.querySelector(".nmod");
     b.hidden = !n; b.textContent = nb(n, "modifiée", "modifiées");
     const nr = aRemettre([grp]).length, br = box.querySelector(".raz-grp");
@@ -6505,10 +6588,10 @@ function rendre(tout = true) {
   const nav = data.schema.flatMap(g => g.options).filter(o => o.expert).length;
   if (expert) aide.append(t("Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé »."), ` (${nav})`);
   else {
-    aide.append(`${nav} ${t("détails réglés tout seuls, rappelés en gris. Mode Expert pour les changer.")}`);
-    if (avances.length) aide.append(` ${nb(avances.length, "a été personnalisé à la main :", "ont été personnalisés à la main :")} `,
+    aide.append(L(`✨ Le navire règle seul ${nav} détails. 🛠️ Expert pour y toucher.`, `✨ The ship sets ${nav} details on its own. 🛠️ Expert to change them.`));
+    if (avances.length) aide.append(L(` · ${avances.length} changé${avances.length > 1 ? "s" : ""} à la main : `, ` · ${avances.length} changed by hand: `),
       el("button", {class: "raz", onclick: () => { for (const o of avances) { if (o.cle in modifs) delete modifs[o.cle]; if ((data.valeurs[o.cle] || {}).source === "page") retraits.add(o.cle); } rendre(); }},
-        t("tout remettre en automatique")));
+        L("↺ tout remettre en automatique", "↺ set everything back to automatic")));
   }
   const n = Object.keys(modifs).length + retraits.size;
   const occupe = data.etat && ["en_cours", "attente"].includes(data.etat.etat);
@@ -6613,14 +6696,42 @@ function nomSujet(x) {
   if (NOM_SUJET[x]) return L(...NOM_SUJET[x]);
   return LANGUE === "en" ? (SUJET_EN[x] || x) : x;   // messages : en français (bilan)
 }
+// Messages du bilan (écrits en français) : les plus courants traduits pour la page anglaise
+const MSG_EN = [[/^les (\d+) tournent/, "all $1 running"], [/aucune erreur/g, "no errors"], [/aucune en échec/g, "none failing"],
+  [/^actif/, "active"], [/^répond/, "responding"], [/^bonne/, "good"], [/à l'heure/g, "on time"], [/synchronisée/g, "synchronised"],
+  [/(\d+) % utilisée?s?/g, "$1 % used"], [/(\S+) libres/g, "$1 free"], [/^à jour/, "up to date"], [/dernier redémarrage automatique le/g, "last automatic restart on"],
+  [/avertissement ignoré jusqu'au/g, "warning ignored until"], [/^aucune\b/, "none"], [/ à (\d\d) h (\d\d)/g, " at $1:$2"], [/ à (\d\d:\d\d)/g, " at $1"]];
+const msgB = m => { let x = String(m || ""); if (LANGUE === "en") for (const [a, b] of MSG_EN) x = x.replace(a, b); return x; };
+// Quatre grandes familles, lisibles sans rien connaître : chacune prend la pire couleur de ses points
+const FAMILLES = [
+  {k: "applis", ico: "📺", nom: ["Les applis", "The apps"], sujets: ["Applis", "Tâches de fond", "Sonarr", "Radarr", "Lidarr", "Prowlarr", "Podman", "Page d'accueil"], cle: "Applis"},
+  {k: "internet", ico: "🌐", nom: ["Internet et VPN", "Internet & VPN"], sujets: ["VPN", "Adresse du serveur", "DNS (Pi-hole)"], cle: "VPN"},
+  {k: "disques", ico: "💾", nom: ["Les disques", "Disks"], sujets: ["Santé des disques"], cle: "Place (/)"},
+  {k: "serveur", ico: "🖥️", nom: ["Le serveur", "The server"], sujets: [], cle: "Système"}];
+const familleDe = l => FAMILLES.find(f => f.sujets.includes(l.sujet)) || (l.sujet.startsWith("Place") ? FAMILLES[2] : FAMILLES[3]);
+function rendreFamilles(lignes) {
+  return el("div", {class: "familles"}, ...FAMILLES.map(f => {
+    const ls = lignes.filter(l => !DEJA_MONTRES.has(l.sujet) && familleDe(l) === f);
+    if (!ls.length) return null;
+    const np = ls.filter(l => l.niveau === "panne").length, na = ls.filter(l => l.niveau === "attention").length;
+    const niv = np ? "panne" : na ? "attention" : "ok", cle = ls.find(l => l.sujet === f.cle);
+    const etat = np ? L(`❌ ${np} panne${np > 1 ? "s" : ""}`, `❌ ${np} fault${np > 1 ? "s" : ""}`)
+      : na ? L(`⚠️ ${na} point${na > 1 ? "s" : ""} à surveiller`, `⚠️ ${na} item${na > 1 ? "s" : ""} to watch`) : L("Tout va bien", "All good");
+    const pc = cle && /(\d{1,3}) ?% utilisé/.exec(cle.message || ""), resume = cle ? court(msgB(cle.message).split(/, (?!\d)/)[0]) : "";
+    const kids = [el("div", {class: "f-tete"}, el("span", {class: "f-ico", "aria-hidden": "true"}, f.ico), el("b", {}, L(...f.nom))),
+      el("div", {class: "f-etat"}, niv === "ok" ? "✅ " + (f.k === "internet" && resume ? "VPN " : "") + (resume || etat) : etat)];
+    if (pc) { const j = el("div", {class: "jauge"}, el("i")); j.firstChild.style.width = pc[1] + "%"; if (+pc[1] >= 90) j.firstChild.className = "plein"; kids.push(j); }
+    return el("div", {class: "fam " + niv, title: ls.map(l => `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)} : ${msgB(l.message)}`).join("\n")}, ...kids);
+  }));
+}
 const court = m => { const x = String(m || "").split(/ \(| : |, adresse| — /)[0]; return x.length > 46 ? x.slice(0, 44) + "…" : x; };
 function tuile(l) {
   const pc = /(\d{1,3}) ?% (utilisé|used)/.exec(l.message || ""), ico = ICONE_SUJET[l.sujet] || (l.sujet.startsWith("Place") ? "🗄️" : "•");
   const nom = nomSujet(l.sujet);
   const kids = [el("div", {class: "t-tete"}, el("span", {class: "t-ico"}, ico), el("b", {}, nom), el("i", {class: "pt " + l.niveau})),
-    el("div", {class: "t-val"}, court(l.message))];
+    el("div", {class: "t-val"}, court(msgB(l.message)))];
   if (pc) { const j = el("div", {class: "jauge"}, el("i")); j.firstChild.style.width = pc[1] + "%"; if (+pc[1] >= 90) j.firstChild.className = "plein"; kids.push(j); }
-  return el("div", {class: "tuile " + l.niveau, title: `${l.sujet} : ${l.message}`}, ...kids);
+  return el("div", {class: "tuile " + l.niveau, title: `${nomSujet(l.sujet)} : ${msgB(l.message)}`}, ...kids);
 }
 // ───── Fenêtre « Équipage » : comptes de la famille (connexion Authentik, films Jellyfin, musique Navidrome) ─────
 // Un assistant pas à pas dans une fenêtre au-dessus de la page : qui, âge, mot de passe, récapitulatif. La demande
@@ -6977,10 +7088,14 @@ function rendreSante(b, m) {
         ...dureesIgnorer().map(([sec, nom]) => el("button", {class: "btn petit", onclick: () => ignorer(l.code, sec)}, nom))));
     }
     const visibles = b.lignes.filter(l => l.niveau === "ok" && !DEJA_MONTRES.has(l.sujet));
+    const ignores = [];
     for (const l of visibles.filter(l => IGNORABLES.has(l.code)))   // avertissement ignoré : le rappeler, et pouvoir le réactiver
-      kids.push(el("div", {class: "ign"}, el("span", {}, `🔕 ${nomSujet(l.sujet)}${L(" : ", ": ")}${l.message}`),
+      ignores.push(el("div", {class: "ign"}, el("span", {}, `🔕 ${nomSujet(l.sujet)}${L(" : ", ": ")}${msgB(l.message)}`),
         el("button", {class: "btn petit", onclick: () => ignorer(l.code, -1)}, L("🔔 Signaler à nouveau", "🔔 Report again"))));   // les problèmes sont juste au-dessus
-    kids.push(el("div", {class: "tuiles"}, ...visibles.map(tuile)));
+    kids.push(rendreFamilles(b.lignes));
+    kids.push(el("details", {class: "pts", repli: "sante-detail"}, el("summary", {}, L(`🔍 Le détail : ${visibles.length} points vérifiés`, `🔍 Details: ${visibles.length} items checked`)
+        + (ignores.length ? L(` · 🔕 ${ignores.length} avertissement${ignores.length > 1 ? "s" : ""} mis en sourdine`, ` · 🔕 ${ignores.length} warning${ignores.length > 1 ? "s" : ""} muted`) : "")),
+      ...ignores, el("div", {class: "tuiles"}, ...visibles.map(tuile))));
   }
   if (b.redemarrage) kids.push(el("div", {class: "resume"}, b.redemarrage));
   kids.push(...rendreNavire(data.navire || {}));
@@ -11951,6 +12066,7 @@ T = {
  '« Populaire » montre la dernière vidéo des chaînes suivies sur ce serveur': '« Popular » shows the latest video of the channels followed on this server',
  '. Pour en ajouter : se connecter (admin ou son propre compte) et s\'abonner, ou importer ses abonnements YouTube (Préférences › Importer)': '. To add more: sign in (admin or your own account) and subscribe, or import your YouTube subscriptions (Preferences › Import)',
  'compte admin : ': 'admin account: ',
+ 'Films, séries, musique, demandes et téléchargements au même endroit.': 'Movies, shows, music, requests and downloads in one place.',
  'Les artistes suivis arrivent en FLAC, qualité CD (un MP3 en attendant), les autres en MP3 de bonne qualité. Les vidéos YouTube passées en musique par MeTube y sont aussi':
    'Followed artists arrive in FLAC, CD quality (an MP3 in the meantime), others as good-quality MP3. YouTube videos turned into music by MeTube are there too',
  # Bandeau d'état

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArrMada · Connexion (démo)</title>
+<link rel="icon" href="../pont/web/favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8eefc;
+  background:radial-gradient(ellipse at 70% 0%,#1d2f63 0%,transparent 55%),linear-gradient(#070d24,#122454 70%,#2a477e);overflow-x:hidden}
+#neige{position:fixed;inset:0;pointer-events:none}
+.bandeau{position:sticky;top:0;z-index:9;background:linear-gradient(90deg,#1d4ed8,#7c3aed);color:#fff;text-align:center;font-weight:600;font-size:14px;padding:8px 12px}
+.bandeau a{color:#fff}
+.langue{position:absolute;left:28px;top:52px;background:none;border:0;color:#e8eefc;font:inherit;cursor:pointer;opacity:.9}
+main{position:relative;display:flex;justify-content:center;padding:70px 16px 30px}
+.carte{width:100%;max-width:560px;padding:44px 48px 34px;border-radius:24px;border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.04));backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.logo{display:block;width:96px;height:96px;margin:0 auto 26px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+h1{font-size:26px;font-weight:600;margin:0 0 12px;letter-spacing:-.3px}
+.sous{margin:0 0 26px;opacity:.9}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(160,190,255,.45);background:rgba(8,14,40,.75);color:#fff;font:inherit;outline:none}
+input:focus{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(147,197,253,.25)}
+.champ{margin-bottom:26px}
+.qui{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.qui img{width:40px;height:40px;border-radius:50%;background:#fff}
+.qui a{margin-left:auto;color:#93c5fd;font-size:13px}
+button.p,a.p{display:block;width:100%;text-align:center;padding:13px;border:0;border-radius:12px;font:600 16px system-ui,sans-serif;color:#0b1430;cursor:pointer;text-decoration:none;
+  background:linear-gradient(90deg,#e0f2fe,#93c5fd,#a5b4fc)}
+a.s{display:block;text-align:center;margin-top:22px;padding:11px;border:2px solid #93c5fd;border-radius:12px;color:#93c5fd;font-weight:700;text-decoration:none}
+a.s:hover{background:rgba(147,197,253,.1)}
+.oubli{display:block;text-align:center;margin-top:40px;color:#c7d2fe;opacity:.85;font-size:14px}
+.astuce{margin-top:22px;padding:10px 12px;border-radius:10px;background:rgba(147,197,253,.12);font-size:13px}
+footer{position:relative;text-align:center;opacity:.6;font-size:14px;padding:0 0 30px}
+@media (max-width:520px){.carte{padding:32px 22px 26px}.langue{top:46px;left:14px}main{padding-top:64px}}
+</style>
+</head>
+<body>
+<canvas id="neige"></canvas>
+<div class="bandeau" id="bandeau"></div>
+<button class="langue" id="langue"></button>
+<main>
+  <div class="carte">
+    <img class="logo" src="logos/logo.svg" alt="ArrMada">
+    <h1 id="titre"></h1>
+    <p class="sous" id="sous"></p>
+    <div id="etape"></div>
+    <a class="s" href="../pont/demo/pont-demo.html?invite" id="invite"></a>
+    <span class="oubli" id="oubli"></span>
+  </div>
+</main>
+<footer id="pied"></footer>
+<script>
+const FR = /arrmada_lang=fr/.test(document.cookie) || (!/arrmada_lang=en/.test(document.cookie) && /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || ""));
+const T = (fr, en) => FR ? fr : en;
+const PONT = "../pont/demo/pont-demo.html";
+document.documentElement.lang = FR ? "fr" : "en";
+document.getElementById("bandeau").innerHTML = T("🧪 Démo en ligne : la page de connexion (Authentik, thème « Neige »). Aucun vrai mot de passe. ", "🧪 Live demo: the sign-in page (Authentik, “Snow” theme). No real password. ")
+  + `<a href="index.html">${T("Toutes les pages de la démo", "All demo pages")}</a>`;
+document.getElementById("langue").textContent = T("🌐 English", "🌐 Français");
+document.getElementById("langue").onclick = () => { document.cookie = "arrmada_lang=" + (FR ? "en" : "fr") + ";path=/;max-age=31536000;SameSite=Lax"; location.reload(); };
+document.getElementById("titre").textContent = T("🏴‍☠️ Bienvenue à bord !", "🏴‍☠️ Welcome aboard!");
+document.getElementById("sous").textContent = T("Connectez-vous pour monter sur ArrMada - Black Pearl.", "Log in to board ArrMada - Black Pearl.");
+document.getElementById("invite").textContent = T("🧭 Entrer comme invité", "🧭 Come in as a guest");
+document.getElementById("oubli").textContent = T("Nom ou mot de passe oublié ? Le capitaine peut le changer.", "Forgot your name or password? The captain can reset it.");
+document.getElementById("pied").textContent = T("Propulsé par authentik · un seul compte pour toutes les applis", "Powered by authentik · one account for every app");
+const etape = document.getElementById("etape");
+function nom() {
+  etape.innerHTML = `<form><div class="champ"><label for="u">${T("Nom ou e-mail", "Name or email")}</label>
+    <input id="u" value="camille" autocomplete="off" spellcheck="false"></div><button class="p">${T("Continuer", "Continue")}</button>
+    <div class="astuce">💡 ${T("Démo : le capitaine « camille » est déjà rempli.", "Demo: captain “camille” is already filled in.")}</div></form>`;
+  etape.querySelector("form").onsubmit = e => { e.preventDefault(); mdp(etape.querySelector("#u").value.trim().toLowerCase() || "camille"); };
+}
+function mdp(u) {
+  const av = {camille: "pirate", jack: "renard", mary: "astronaute"}[u] || "pirate";
+  etape.innerHTML = `<form><div class="qui"><img src="../avatars/${av}.svg" alt=""><b>${u.replace(/[<&"]/g, "")}</b><a href="#" id="autre">${T("Pas vous ?", "Not you?")}</a></div>
+    <div class="champ"><label for="m">${T("Mot de passe", "Password")}</label><input id="m" type="password" value="demo-demo-demo" autocomplete="off"></div>
+    <button class="p">${T("⚓ Se connecter", "⚓ Log in")}</button></form>`;
+  etape.querySelector("#autre").onclick = e => { e.preventDefault(); nom(); };
+  etape.querySelector("form").onsubmit = e => { e.preventDefault(); location.href = PONT; };
+}
+nom();
+// Neige qui tombe
+const c = document.getElementById("neige"), x = c.getContext("2d"); let F = [];
+function taille() { c.width = innerWidth; c.height = innerHeight; F = Array.from({length: Math.round(innerWidth / 9)}, () => ({x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 2.4 + .6, v: Math.random() * .6 + .25})); }
+function tomber() { x.clearRect(0, 0, c.width, c.height); x.fillStyle = "rgba(255,255,255,.75)";
+  for (const f of F) { f.y += f.v; f.x += Math.sin(f.y / 40) * .3; if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }
+  requestAnimationFrame(tomber); }
+addEventListener("resize", taille); taille();
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tomber();
+</script>
+</body>
+</html>

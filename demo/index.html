@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArrMada — démo en ligne</title>
+<link rel="icon" href="../pont/web/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0f1420;--card:#182032;--line:#26304a;--txt:#eef2fb;--mut:#9aa6c0;--acc:#5b8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#22305a 0,var(--bg) 60%);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 18px 60px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header img{width:64px;height:64px}
+h1{margin:0;font-size:30px}.sous{color:var(--mut);margin:4px 0 0}
+.langue{margin-left:auto;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit}
+.note{margin:22px 0;background:rgba(91,140,255,.12);border:1px solid rgba(91,140,255,.4);border-radius:14px;padding:12px 16px;color:var(--txt)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+a.carte{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .15s,border-color .15s,box-shadow .15s}
+a.carte:hover,a.carte:focus-visible{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.35);outline:none}
+.carte .ico{font-size:38px;line-height:1}.carte b{font-size:18px}.carte span{color:var(--mut);font-size:14px}
+.carte.grande{grid-column:span 2;background:linear-gradient(135deg,#1e3a8a,#6d28d9)}
+.carte.grande span{color:#dbe4ff}
+.carte .etape{color:#fff}
+.etape{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;font-size:13px;font-weight:700;padding:1px 10px;align-self:flex-start}
+.parcours{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.parcours .carte span:not(.etape){flex:1}.parcours img{aspect-ratio:3/2;object-fit:cover;object-position:top}
+.carte img{width:100%;border-radius:10px;margin-top:6px;border:1px solid rgba(255,255,255,.15)}
+h2{margin:34px 0 12px;font-size:20px}
+footer{margin-top:40px;color:var(--mut);font-size:14px}footer a{color:#a9c1ff}
+@media (max-width:560px){.carte.grande{grid-column:auto}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../ArrMada_Documentation_images/logo.svg" alt="">
+    <div><h1>ArrMada</h1><p class="sous" data-fr="Le serveur multimédia de la famille, en un seul script — démo en ligne" data-en="The family media server in a single script — live demo"></p></div>
+    <select class="langue" id="langue" aria-label="Langue / Language"><option value="fr">🇫🇷 Français</option><option value="en">🇬🇧 English</option></select>
+  </header>
+  <p class="note" data-fr="🧪 Tout est fictif : ni films ni musique ici, seulement leurs affiches et leurs fiches (des parodies de grands films dessinées pour la démo, et les films libres de la Blender Foundation). Une famille imaginaire, une maison imaginaire. Cliquez partout : rien n'est enregistré."
+     data-en="🧪 Everything is made up: no films or music here, only their posters and details (blockbuster parodies drawn for the demo, and free Blender Foundation films). An imaginary family, an imaginary home. Click anywhere: nothing is saved."></p>
+  <h2 data-fr="🗺️ La visite, du début à la fin" data-en="🗺️ The tour, from start to finish"></h2>
+  <div class="grille parcours">
+    <a class="carte" href="assistant.html">
+      <span class="etape">1</span><div class="ico">🧙</div><b data-fr="L'installation" data-en="Installation"></b>
+      <span data-fr="L'assistant du premier lancement : le nom du navire, le VPN, la famille, les avatars… puis l'installation défile." data-en="The first-run wizard: the ship's name, the VPN, the family, avatars… then the install rolls by."></span>
+      <img src="apercu-assistant.webp" alt="" loading="lazy">
+    </a>
+    <a class="carte" href="connexion.html">
+      <span class="etape">2</span><div class="ico">🔑</div><b data-fr="La connexion" data-en="Signing in"></b>
+      <span data-fr="Un seul compte pour toutes les applis. Ou « Entrer comme invité » pour un ami de passage." data-en="One account for every app. Or “Come in as a guest” for a visiting friend."></span>
+      <img src="apercu-connexion.webp" alt="" loading="lazy">
+    </a>
+    <a class="carte" href="../pont/demo/pont-demo.html">
+      <span class="etape">3</span><div class="ico">🧭</div><b data-fr="Le Pont — pour toute la famille" data-en="The Deck — for the whole family"></b>
+      <span data-fr="Films, séries, musique, livres, demandes et téléchargements au même endroit, comme un Netflix de la maison." data-en="Movies, shows, music, books, requests and downloads in one place, like a home Netflix."></span>
+      <img src="apercu-pont.webp" alt="" loading="lazy" id="img-pont">
+    </a>
+  </div>
+  <h2 data-fr="⚓ Côté capitaine" data-en="⚓ The captain's side"></h2>
+  <div class="grille">
+    <a class="carte" href="reglages.html">
+      <div class="ico">⚙️</div><b data-fr="Réglages du navire" data-en="Ship's settings"></b>
+      <span data-fr="Tout se règle en quelques clics, et tout peut rester en ✨ Automatique." data-en="Everything in a few clicks, and everything can stay on ✨ Automatic."></span>
+    </a>
+    <a class="carte" href="reglages.html#sante">
+      <div class="ico">🩺</div><b data-fr="Santé du navire" data-en="Ship's health"></b>
+      <span data-fr="Quatre voyants : applis, Internet, disques, serveur. Un bouton 🔧 Réparer quand ça coince." data-en="Four lights: apps, Internet, disks, server. A 🔧 Repair button when something's stuck."></span>
+    </a>
+    <a class="carte" href="reglages.html#disques">
+      <div class="ico">🗄️</div><b data-fr="Disques" data-en="Disks"></b>
+      <span data-fr="La place de chaque sorte de média, et le ménage qui se fait tout seul." data-en="Room for each kind of media, and the clean-up that runs on its own."></span>
+    </a>
+    <a class="carte" href="reglages.html#ratio">
+      <div class="ico">🔁</div><b data-fr="Trackers et ratio" data-en="Trackers and ratio"></b>
+      <span data-fr="Partager juste ce qu'il faut, sans tricher." data-en="Share just what's needed, without cheating."></span>
+    </a>
+    <a class="carte" href="appareils.html">
+      <div class="ico">📡</div><b data-fr="Appareils du réseau" data-en="Network devices"></b>
+      <span data-fr="Qui a le droit d'utiliser le serveur. Le tri se fait tout seul ; essayez ✅ / ⛔." data-en="Who may use the server. Sorting happens on its own; try ✅ / ⛔."></span>
+    </a>
+  </div>
+  <h2 data-fr="Envie de l'avoir chez vous ?" data-en="Want it at home?"></h2>
+  <p data-fr="Une ligne à copier sur un vieux PC (ou une clé USB, ou une machine virtuelle) : le reste se fait tout seul." data-en="One line to paste on an old PC (or a USB stick, or a virtual machine): the rest happens on its own."></p>
+  <footer><a href="https://github.com/d3fqon/ArrMada" data-fr="ArrMada sur GitHub : installation, manuels, code" data-en="ArrMada on GitHub: install, manuals, code"></a> · <span data-fr="Affiches parodiques dessinées par demo/parodies.py (toute ressemblance est voulue, mais pour rire) ; films libres © Blender Foundation (CC BY), voir pont/demo/img/CREDITS.md" data-en="Parody posters drawn by demo/parodies.py (any resemblance is intended, but for laughs); free films © Blender Foundation (CC BY), see pont/demo/img/CREDITS.md"></span></footer>
+</div>
+<script>
+(() => {
+  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
+  let l = m ? m[1] : /^fr/i.test(nav) ? "fr" : "en";
+  const sel = document.getElementById("langue");
+  const appliquer = () => {
+    document.documentElement.lang = l; sel.value = l;
+    for (const e of document.querySelectorAll("[data-fr]")) e.textContent = e.dataset[l] || e.dataset.fr;
+    document.title = l === "fr" ? "ArrMada — démo en ligne" : "ArrMada — live demo";
+  };
+  sel.onchange = () => { l = sel.value; document.cookie = "arrmada_lang=" + l + "; path=/; max-age=31536000"; appliquer(); };
+  appliquer();
+})();
+</script>
+</body>
+</html>

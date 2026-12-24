@@ -19,7 +19,9 @@ for nom in ("Bitter", "DMSans"):
 html = lire(WEB, "index.html")
 html = html.replace('<link rel="stylesheet" href="/pont.css">', "<style>\n" + css + "\n</style>")
 html = re.sub(r'<link rel="manifest"[^>]*>\n', "", html).replace('<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n', "")
-scripts = f"<script>window.PONT_DEMO = true; window.PONT_DEMO_CATALOG = {catalogue};</script>\n<script>\n{lire(ICI, 'demo.js')}\n</script>\n<script>\n{lire(WEB, 'pont.js')}\n</script>"
+par = os.path.join(ICI, "..", "..", "demo", "parodies.json")   # faux blockbusters (demo/parodies.py) ; absent : les classiques du domaine public
+parodies = json.dumps(json.load(open(par, encoding="utf-8")), ensure_ascii=False) if os.path.exists(par) else "null"
+scripts = f"<script>window.PONT_DEMO = true; window.PONT_DEMO_PARODIES = {parodies}; window.PONT_DEMO_CATALOG = {catalogue};</script>\n<script>\n{lire(ICI, 'demo.js')}\n</script>\n<script>\n{lire(WEB, 'pont.js')}\n</script>"
 html = html.replace('<script src="/pont.js"></script>', scripts)
 sortie = os.path.join(ICI, "pont-demo.html")
 open(sortie, "w", encoding="utf-8").write(html)
