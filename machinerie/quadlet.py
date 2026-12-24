@@ -86,7 +86,7 @@ def duree(v):
     return int(m.group(1) or 0) * 60 + int(m.group(2) or 0)
 
 
-def unite(nom, s, racine, reseaux, reprise, passagers=()):
+def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None):
     c, u, svc = [], [f"PartOf={CIBLE}"], []
     s = dict(s)
     c.append(f"Image={brut(s.pop('image'))}")
@@ -191,16 +191,26 @@ def unite(nom, s, racine, reseaux, reprise, passagers=()):
         c.append("RunInit=true")
     if s:
         raise Inconnu(f"{nom} : clé(s) {', '.join(sorted(s))}")
+    if journaux:
+        args.append("--rm=false")   # voir ExecStopPost plus bas
     if args:
         c.append("PodmanArgs=" + " ".join(mot(a) for a in args))
     if reprise:
         u.append("After=arrmada-reprise.service")
     svc.append("SuccessExitStatus=143")   # arrêtée par SIGTERM : un arrêt normal, pas un échec
+    if journaux:
+        # Quadlet supprime le conteneur à chaque arrêt, et son journal avec : ses dernières lignes sont gardées avant
+        # (le conteneur n'est plus supprimé dès sa sortie, seulement par Quadlet juste après), plantage compris.
+        svc.append(f'ExecStopPost=-/bin/sh -c "cd {journaux} && {{ [ ! -f {cnom}.log ] || mv -f {cnom}.log {cnom}.precedent.log; '
+                   f'/usr/bin/podman logs --tail 300 {cnom} > {cnom}.log 2>&1; }}"')
     if passagers:
         # Ses passagers vivent dans son réseau (le VPN pour qBittorrent…) : tant qu'ils tournent, Podman refuse de
-        # recréer son conteneur. S'il tombe, ils sont donc retirés avec lui (sans réseau, rien ne fuit), puis chacun
-        # se relance toutes les 10 s jusqu'à ce qu'il soit revenu.
-        svc.append(f"ExecStopPost=-/usr/bin/podman rm -f --depend -t 10 {cnom}")
+        # recréer son conteneur, et un réseau neuf les laisserait sur l'ancien. S'il tombe, arrmada-relance@ attend
+        # 10 s, arrête les passagers (sans réseau entre-temps : rien ne fuit), puis le relance ; à chaque démarrage,
+        # il relance lui-même ses passagers.
+        u.append("OnFailure=arrmada-relance@%N.service")
+        svc.append("ExecStartPost=-/usr/bin/systemctl --user --no-block start " + " ".join(f"{p}.service" for p in passagers))
+    svc[0] = f"Restart={'no' if passagers else svc[0].split('=', 1)[1]}"
     svc.append("RestartSec=10")   # une appli qui plante en boucle : relancée toutes les 10 s, sans buter sur la limite de systemd
     svc.append("TimeoutStartSec=900")   # la première fois, l'image se télécharge pendant le démarrage
     return ("# Généré par machinerie/quadlet.py depuis docker-compose.yml : ne pas modifier ici.\n"
@@ -238,7 +248,7 @@ def ecrire(compose, envf, dossier, reprise):
     for n, s in (doc.get("services") or {}).items():
         if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]*", n):
             raise Inconnu(f"nom d'appli {n!r}")
-        fichiers[f"{n}.container"] = unite(n, s, racine, reseaux, reprise, passagers.get(n, ()))
+        fichiers[f"{n}.container"] = unite(n, s, racine, reseaux, reprise, passagers.get(n, ()), os.path.join(racine, "journaux"))
     os.makedirs(dossier, mode=0o700, exist_ok=True)
     os.chmod(dossier, 0o700)
     partis = []

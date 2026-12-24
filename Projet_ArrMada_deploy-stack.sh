@@ -175,7 +175,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "SAUVEGARDE_AUTO", "type": "bool", "label": "Sauvegarde automatique chaque nuit (2 h 30)", "aide": "Comptes, historique, réglages et livres : tout ce qui ne se retélécharge pas (pas les films ni la musique). Gardée 7 jours, 4 semaines et 6 mois. ⚠️ Copie sans code secret : elle contient les mots de passe, le disque où elle se trouve se garde comme un trousseau de clés. Restaurer : manuel du capitaine, 5.3."},
   {"cle": "SAUVEGARDE_OU", "type": "choix", "label": "Où la ranger", "choix": [["auto", "Automatique : disque USB d'appoint, sinon NAS d'appoint, sinon disque du serveur"], ["usb", "Disque USB d'appoint (disque du serveur s'il est débranché)"], ["nas", "NAS d'appoint (disque du serveur s'il est éteint)"], ["serveur", "Disque du serveur : protège des erreurs, pas d'une panne du disque"]], "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
   {"cle": "SAUVEGARDE_DISTANTE", "type": "secret", "label": "Seconde copie hors de la maison (facultatif)", "motif": "^(?:sftp:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]{0,200}|sftp://[A-Za-z0-9._-]+@[A-Za-z0-9.-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200}|rest:https://[A-Za-z0-9._~%:@-]+(?::[0-9]{1,5})?/[A-Za-z0-9._/-]{0,200})?$", "exemple": "sftp://u123456@u123456.your-storagebox.de:23/arrmada", "aide": "Contre l'incendie ou le cambriolage. Dépôt restic en SFTP (Storage Box Hetzner, autre serveur : autoriser la clé donnée par arrmada-sauvegarde cle-ssh) ou rest:https://… Chiffrée (clé : arrmada-sauvegarde cle, gardée dans les sauvegardes de la maison). Jamais réaffiché.", "si": [{"SAUVEGARDE_AUTO": ["true"]}], "expert": true},
-  {"cle": "E2E_TESTS", "type": "bool", "label": "Tests complets à chaque installation (~5 min)", "aide": "Vérifie le VPN, un torrent, Jellyfin, Navidrome, Calibre-Web et Invidious avec de vraies œuvres libres, supprimées ensuite. À la demande : bouton « Tests complets » de la carte Santé du navire.", "expert": true}
+  {"cle": "E2E_TESTS", "type": "bool", "label": "Tests complets à chaque installation (~5 min)", "aide": "Vérifie le VPN, un torrent, Jellyfin, Navidrome, Calibre-Web et Invidious avec de vraies œuvres libres, supprimées ensuite. À la demande : bouton « Tests complets » de la carte Santé du navire.", "expert": true},
+  {"cle": "ORCHESTRATION", "type": "choix", "label": "Façon de lancer les applis", "choix": [["quadlet", "Un service systemd par appli (Quadlet, conseillé)"], ["compose", "Toutes ensemble par podman-compose (l'ancienne façon)"]], "aide": "Quadlet ➕ systemd démarre les applis dans l'ordre, relance seule celle qui plante, répare seul le VPN et ses passagers en une vingtaine de secondes, et tient un journal par appli ; c'est la voie que suit Podman. ➖ Plus récent dans ArrMada ; un « podman stop » tapé à la main est aussitôt défait (passer par arrmada-appli). podman-compose ➕ rodé par toutes les versions d'ArrMada, commandes familières aux habitués de Docker. ➖ Projet peu suivi ; une appli plantée ou un VPN redémarré attend le garde-fou (une minute environ). Changer arrête et redémarre toutes les applis (~5 min), sans rien perdre. Sans Quadlet (Debian 12) : podman-compose dans tous les cas."}
  ]},
  {"groupe": "Quotas du disque", "icone": "🥧", "resume": "la place de chaque sorte de média", "note": "La place prise par chaque sorte s'affiche juste en dessous, mise à jour toutes les 2 heures.", "options": [
   {"cle": "STOCKAGE_PROFIL", "type": "choix", "label": "Politique de stockage", "choix": [["auto", "Automatique : selon la taille des disques (conseillé)"], ["mini", "Mini : moins de 450 Go (vieux portable, petit SSD)"], ["econome", "Économe : 450 Go à 2 To"], ["normal", "Normal : 2 à 4 To"], ["genereux", "Généreux : 4 à 8 To"], ["archive", "Archive : 8 To et plus"]], "aide": "Selon la taille du disque. Petit disque : qualité plus légère, pour garder beaucoup de titres ; grand disque : plus belle image et plus de films. Règle d'un coup les quotas, la qualité et le ménage ; une valeur changée à la main l'emporte."},
@@ -533,7 +534,8 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "CATALOGUE_MUSIQUE": {"label": "🎵 Free music", "aide": "Creative Commons albums, in Navidrome (Libre folder). Unticked: removed, nothing is added any more."},
   "CATALOGUE_LIVRES": {"label": "📖 Free books", "aide": "Public-domain classics (Project Gutenberg), in Calibre-Web. Unticked: removed, nothing is added any more."},
   "DEMO_MODE": {"label": "Small sample of free works right away (demo, ~1.7 GB)", "aide": "A few public-domain works laid down at installation, to discover the ship right away. Turning it off removes them (and only them). ⚖️ Apart from free works, ArrMada provides no works: you alone choose what comes on board, and downloading a protected work without the rights holders' consent is illegal, even with a VPN."},
-  "E2E_TESTS": {"label": "Full tests at every installation (~5 min)", "aide": "Checks the VPN, a torrent, Jellyfin, Navidrome, Calibre-Web and Invidious with real free works, deleted afterwards. On demand: « Full tests » button of the Ship's health card."}
+  "E2E_TESTS": {"label": "Full tests at every installation (~5 min)", "aide": "Checks the VPN, a torrent, Jellyfin, Navidrome, Calibre-Web and Invidious with real free works, deleted afterwards. On demand: « Full tests » button of the Ship's health card."},
+  "ORCHESTRATION": {"label": "How the apps are started", "choix": {"quadlet": "One systemd service per app (Quadlet, recommended)", "compose": "All together through podman-compose (the old way)"}, "aide": "Quadlet ➕ systemd starts the apps in order, restarts a crashed one on its own, repairs the VPN and its passengers by itself in about twenty seconds, and keeps one log per app; it is the way Podman is heading. ➖ Newer in ArrMada; a « podman stop » typed by hand is undone at once (use arrmada-appli). podman-compose ➕ proven by every ArrMada version, commands familiar to Docker users. ➖ Little-maintained project; a crashed app or a restarted VPN waits for the safeguard (about a minute). Switching stops and restarts every app (~5 min), nothing is lost. Without Quadlet (Debian 12): podman-compose in any case."}
  }
 }
 REGLAGES_EN_JSON
@@ -1025,6 +1027,9 @@ CLEANUP_MIN_AGE_DAYS="${CLEANUP_MIN_AGE_DAYS:-$_mi_min}"        # ne touche jama
 # Calibre-Web (métadonnées vérifiées à chaque fois), lecture HD dans Invidious.
 # Tout est supprimé ensuite. E2E_TESTS=false pour les sauter.
 E2E_TESTS="${E2E_TESTS:-true}"
+# Façon de lancer les applis : quadlet = un service systemd par appli (machinerie/quadlet.py), compose = podman-compose
+# comme avant. Sans Quadlet (Debian 12), compose dans tous les cas. ARRMADA_ORCHESTRATION (dépannage) passe devant.
+ORCHESTRATION="${ARRMADA_ORCHESTRATION:-${ORCHESTRATION:-quadlet}}"; [[ "$ORCHESTRATION" =~ ^(quadlet|compose)$ ]] || ORCHESTRATION=quadlet
 
 # Accès distant de secours (Tailscale) : SSH + toutes les pages *.${SSO_DOMAIN} depuis tes appareils, où qu'ils soient,
 # sans ouvrir de port sur la box. Seuls les appareils de TON compte Tailscale y ont accès.
@@ -1793,7 +1798,8 @@ arrmada_appli() {
       continue
     fi
     u=$("${run[@]}" podman container inspect --format '{{index .Config.Labels "PODMAN_SYSTEMD_UNIT"}}' "$n" 2>/dev/null) || u=""
-    if [[ -n "$u" ]] || { $quadlet && ! "${run[@]}" podman container exists "$n" 2>/dev/null; }; then
+    [[ "$u" == podman-compose@* ]] && u=""   # étiquette que podman-compose pose aussi, sans service derrière
+    if $quadlet && { [[ -n "$u" ]] || ! "${run[@]}" podman container exists "$n" 2>/dev/null; }; then
       "${run[@]}" systemctl --user "$act" "${u:-${n}.service}" || rc=1
     elif [[ "$act" == start ]] && ! "${run[@]}" podman container exists "$n" 2>/dev/null; then   # jamais créé
       "${run[@]}" podman-compose --env-file "${BASE_DIR}/.env.generated" -f "${BASE_DIR}/docker-compose.yml" up -d "$n" >/dev/null 2>&1 || rc=1
@@ -14472,17 +14478,19 @@ USER_SYSTEMD_DIR="/home/${TARGET_USER}/.config/systemd/user"
 mkdir -p "$USER_SYSTEMD_DIR"
 # Quadlet (Podman ≥ 4.4) : chaque appli devient un service systemd, traduit du compose par machinerie/quadlet.py.
 # systemd la démarre dans l'ordre, la relance si elle tombe, et une appli se relance seule sans toucher aux autres.
-# Sans Quadlet (Debian 12), sans le dossier machinerie/ à côté du script, ou avec ARRMADA_ORCHESTRATION=compose :
+# Sans Quadlet (Debian 12), sans le dossier machinerie/ à côté du script, ou avec ORCHESTRATION=compose (page Réglages) :
 # podman-compose, comme avant. Une traduction impossible (clé inconnue du compose) garde aussi podman-compose.
 QUADLET_DIR="/home/${TARGET_USER}/.config/containers/systemd/arrmada"
+install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/journaux"   # dernier journal de chaque appli avant son arrêt
 ORCH=compose _partis=""
-if [[ "${ARRMADA_ORCHESTRATION:-quadlet}" != compose && -x /usr/libexec/podman/quadlet && -f "${SCRIPT_DIR}/machinerie/quadlet.py" ]]; then
+if [[ "$ORCHESTRATION" == quadlet && -x /usr/libexec/podman/quadlet && -f "${SCRIPT_DIR}/machinerie/quadlet.py" ]]; then
   if _partis=$(python3 -I "${SCRIPT_DIR}/machinerie/quadlet.py" "${BASE_DIR}/docker-compose.yml" "$ENV_FILE" "$QUADLET_DIR" --reprise 2>&1); then
     ORCH=quadlet
   else
     warn "Quadlet : traduction du compose impossible (${_partis}) — les applis restent lancées par podman-compose."; _partis=""
   fi
 fi
+[[ "$ORCHESTRATION" == quadlet && ! -x /usr/libexec/podman/quadlet ]] && log "Podman sans Quadlet (version $(podman --version 2>/dev/null | awk '{print $3}')) : les applis restent lancées par podman-compose."
 if [[ "$ORCH" == quadlet ]]; then
 step "Services systemd des applis (Quadlet : un par appli, $(find "$QUADLET_DIR" -name '*.container' | wc -l) au total)..."
 cat > "${USER_SYSTEMD_DIR}/arrmada-stack.target" <<EOF
@@ -14493,6 +14501,20 @@ After=network-online.target
 
 [Install]
 WantedBy=default.target
+EOF
+# Une appli dont d'autres partagent le réseau (Gluetun, le VPN) qui tombe : ses passagers arrêtés d'abord, puis elle
+# relancée (elle les relance ensuite elle-même). Dans cet ordre, Podman peut recréer son conteneur.
+cat > "${USER_SYSTEMD_DIR}/arrmada-relance@.service" <<'EOF'
+[Unit]
+Description=ArrMada : %i relancé avec les applis qui partagent son réseau
+
+[Service]
+Type=oneshot
+# Relance ratée (VPN encore injoignable…) : nouvel essai, tant qu'il le faut
+Restart=on-failure
+RestartSec=30
+ExecStartPre=/bin/sleep 10
+ExecStart=/bin/sh -c 'p=$$(systemctl --user show -p RequiredBy --value %i); [ -z "$$p" ] || systemctl --user stop $$p; systemctl --user restart %i'
 EOF
 cat > "${USER_SYSTEMD_DIR}/arrmada-reprise.service" <<EOF
 [Unit]
@@ -21163,7 +21185,7 @@ stack_a_jour() {   # $1 = empreinte actuelle ; 0 = rien à redémarrer
   for n in "${!imgs[@]}"; do [[ "${actuelles[$n]}" == "${ids[$n]}"* ]] || return 1; done
   return 0
 }
-# Passage de podman-compose à Quadlet (ou retour, ARRMADA_ORCHESTRATION=compose) : l'ancien lanceur arrête ses
+# Passage de podman-compose à Quadlet (ou retour, ORCHESTRATION=compose) : l'ancien lanceur arrête ses
 # conteneurs et disparaît, le nouveau prend le relais au redémarrage juste après. Les données ne bougent pas.
 if [[ "$ORCH" == quadlet && -f "${USER_SYSTEMD_DIR}/podman-compose-stack.service" ]]; then
   log "Applis : passage à Quadlet, un service systemd par appli (arrêt puis redémarrage de toutes les applis)."
@@ -21177,7 +21199,7 @@ elif [[ "$ORCH" == compose && -f "${USER_SYSTEMD_DIR}/arrmada-stack.target" ]]; 
   log "Applis : retour à podman-compose (arrêt puis redémarrage de toutes les applis)."
   user_systemctl stop arrmada-stack.target >/dev/null 2>&1 || true
   user_systemctl disable arrmada-stack.target >/dev/null 2>&1 || true
-  rm -f "${USER_SYSTEMD_DIR}/arrmada-stack.target" "${USER_SYSTEMD_DIR}/arrmada-reprise.service"
+  rm -f "${USER_SYSTEMD_DIR}/arrmada-stack.target" "${USER_SYSTEMD_DIR}/arrmada-reprise.service" "${USER_SYSTEMD_DIR}/arrmada-relance@.service"
   [[ -d "$QUADLET_DIR" ]] && find "$QUADLET_DIR" -maxdepth 1 -type f \( -name '*.container' -o -name '*.network' \) -delete
   rmdir "$QUADLET_DIR" 2>/dev/null || true
   user_systemctl daemon-reload || true
