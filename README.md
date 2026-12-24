@@ -15,7 +15,7 @@
 
 <p align="center"><sub>ℹ️ Not to be confused with <a href="https://github.com/tristenlammi/Arrmada">tristenlammi/Arrmada</a>, a single app that replaces the « *Arr » apps: ArrMada installs and looks after the whole home server around them.</sub></p>
 
-> 🧭 **The Deck ("Le Pont" in French)**, a unified interface on top of the apps (movies, shows, music and the household apps in one place, streaming-platform style), on by default. Albums play and books open right there, and a password-free **guest** button on the sign-in page lets friends watch, listen and read without anything being kept (`INVITE`, home only). The classic home page is one click away, and the `INTERFACE` setting brings it back for everyone. See [`pont/README.md`](pont/README.md) (French) and chapter 1.3 of the captain's manual.
+> 🧭 **The Deck ("Le Pont" in French)**, a unified interface on top of the apps (movies, shows, music and the household apps in one place, streaming-platform style), on by default. Albums play and books open right there, and a password-free **guest** button on the sign-in page lets friends watch, listen and read without anything being kept (`INVITE`, home only). The classic home page is one click away, and the `INTERFACE` setting brings it back for everyone. Everyone picks an avatar from 136 drawings sorted by theme (or a photo), picked up by Jellyfin, Authentik and Airsonic; books and music can be hidden (`PONT_LIVRES`, `PONT_MUSIQUE`). See [`pont/README.md`](pont/README.md) (French) and chapter 1.3 of the captain's manual.
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
@@ -315,6 +315,7 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | [FlareSolverr · Byparr](https://github.com/FlareSolverr/FlareSolverr) | indexer skeleton key | MIT · GPL-3.0 |
 | [autobrr · cross-seed](https://github.com/autobrr/autobrr) | seeding | GPL-2.0 · Apache-2.0 |
 | [hls.js](https://github.com/video-dev/hls.js) *(shipped with the Deck)* | movie playback in the browser | Apache-2.0 |
+| [Noto Emoji](https://github.com/googlefonts/noto-emoji) (Google) | avatar drawings (`avatars/`) | Apache 2.0 |
 | [Wikimedia Commons](https://commons.wikimedia.org/) images *(online demo only)* | posters, portraits, book illustrations | public domain, CC BY ([credits](pont/demo/img/CREDITS.md)) |
 | [Bitter](https://github.com/solmatas/BitterPro) · [DM Sans](https://github.com/googlefonts/dm-fonts) *(shipped with the Deck)* | The Deck's fonts | OFL-1.1 |
 | [Inter](https://github.com/rsms/inter) · [Inconsolata](https://github.com/googlefonts/Inconsolata) *(shipped with ArrMada)* | the manuals' fonts | OFL-1.1 |

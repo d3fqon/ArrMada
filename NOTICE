@@ -64,6 +64,13 @@ their own licence:
 - pont/web/vendor/hls.light.min.js : hls.js 1.7.5, (c) Dailymotion et contributeurs, Apache-2.0 (texte joint :
   LICENSE-hls.js.txt), fichier publié tel quel / hls.js 1.7.5, (c) Dailymotion and contributors, Apache-2.0
   (license text included), file shipped unmodified.
+- avatars/ : la plupart des avatars de profil reprennent les emojis Noto de Google (Noto Emoji, (c) Google Inc.,
+  Apache-2.0, texte joint : avatars/LICENSE-noto-emoji.txt), posés sur un fond de couleur par
+  ArrMada_Documentation_outils/generer_avatars.py ; les dessins pirate, perroquet, pieuvre, baleine, requin, crabe,
+  tortue, manchot, renard, chat, robot et fantôme sont propres à ArrMada / most profile avatars reuse Google's Noto
+  emojis (Noto Emoji, (c) Google Inc., Apache-2.0, license text included: avatars/LICENSE-noto-emoji.txt), placed on a
+  coloured background by ArrMada_Documentation_outils/generer_avatars.py; the pirate, parrot, octopus, whale, shark,
+  crab, turtle, penguin, fox, cat, robot and ghost drawings are ArrMada's own.
 - pont/demo/img : affiches, portraits et illustrations de la démo en ligne, tirés de Wikimedia Commons ; domaine
   public, sauf les affiches des films de la Blender Foundation (CC BY 3.0 / 4.0). Auteurs, sources et licences :
   pont/demo/img/CREDITS.md / posters, portraits and illustrations of the online demo, from Wikimedia Commons;

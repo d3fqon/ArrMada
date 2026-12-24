@@ -1,0 +1,268 @@
+[
+ {
+  "id": "animaux",
+  "titre": {
+   "fr": "Animaux",
+   "en": "Animals",
+   "de": "Tiere",
+   "es": "Animales",
+   "it": "Animali",
+   "pt-BR": "Animais"
+  },
+  "avatars": [
+   "chat",
+   "renard",
+   "lion",
+   "tigre",
+   "panda",
+   "koala",
+   "ours",
+   "lapin",
+   "chien",
+   "grenouille",
+   "singe",
+   "raton",
+   "hibou",
+   "elephant",
+   "girafe",
+   "herisson",
+   "poussin",
+   "papillon",
+   "escargot",
+   "abeille",
+   "trex",
+   "diplodocus"
+  ]
+ },
+ {
+  "id": "mer",
+  "titre": {
+   "fr": "Mer et pirates",
+   "en": "Sea and pirates",
+   "de": "Meer und Piraten",
+   "es": "Mar y piratas",
+   "it": "Mare e pirati",
+   "pt-BR": "Mar e piratas"
+  },
+  "avatars": [
+   "pirate",
+   "perroquet",
+   "pieuvre",
+   "baleine",
+   "requin",
+   "crabe",
+   "tortue",
+   "manchot",
+   "pavillon",
+   "ara",
+   "dauphin",
+   "poisson",
+   "fugu",
+   "sirene",
+   "vague",
+   "cachalot",
+   "grand-requin",
+   "poulpe"
+  ]
+ },
+ {
+  "id": "fantastique",
+  "titre": {
+   "fr": "Fantastique",
+   "en": "Fantasy",
+   "de": "Fantasy",
+   "es": "Fantasía",
+   "it": "Fantasy",
+   "pt-BR": "Fantasia"
+  },
+  "avatars": [
+   "fantome",
+   "licorne",
+   "dragon",
+   "tete-dragon",
+   "magicien",
+   "fee",
+   "vampire",
+   "zombie",
+   "genie",
+   "elfe",
+   "revenant",
+   "princesse",
+   "prince",
+   "super-heros",
+   "super-mechant",
+   "ninja"
+  ]
+ },
+ {
+  "id": "espace",
+  "titre": {
+   "fr": "Espace et robots",
+   "en": "Space and robots",
+   "de": "Weltraum und Roboter",
+   "es": "Espacio y robots",
+   "it": "Spazio e robot",
+   "pt-BR": "Espaço e robôs"
+  },
+  "avatars": [
+   "robot",
+   "astronaute",
+   "extraterrestre",
+   "envahisseur",
+   "robot-emoji",
+   "fusee",
+   "planete",
+   "lune",
+   "soucoupe"
+  ]
+ },
+ {
+  "id": "sports",
+  "titre": {
+   "fr": "Sports",
+   "en": "Sports",
+   "de": "Sport",
+   "es": "Deportes",
+   "it": "Sport",
+   "pt-BR": "Esportes"
+  },
+  "avatars": [
+   "foot",
+   "basket",
+   "tennis",
+   "football-americain",
+   "rugby",
+   "volley",
+   "surf",
+   "ski",
+   "boxe",
+   "skate",
+   "trophee"
+  ]
+ },
+ {
+  "id": "gourmandises",
+  "titre": {
+   "fr": "Gourmandises",
+   "en": "Treats",
+   "de": "Leckereien",
+   "es": "Golosinas",
+   "it": "Golosità",
+   "pt-BR": "Gostosuras"
+  },
+  "avatars": [
+   "pizza",
+   "burger",
+   "donut",
+   "glace",
+   "cookie",
+   "cupcake",
+   "fraise",
+   "avocat",
+   "pasteque",
+   "croissant",
+   "fromage",
+   "sucette"
+  ]
+ },
+ {
+  "id": "nature",
+  "titre": {
+   "fr": "Nature et météo",
+   "en": "Nature and weather",
+   "de": "Natur und Wetter",
+   "es": "Naturaleza y tiempo",
+   "it": "Natura e meteo",
+   "pt-BR": "Natureza e clima"
+  },
+  "avatars": [
+   "cactus",
+   "tournesol",
+   "champignon",
+   "arc-en-ciel",
+   "soleil",
+   "bonhomme-neige",
+   "sapin",
+   "hibiscus",
+   "erable",
+   "eclair",
+   "feu"
+  ]
+ },
+ {
+  "id": "loisirs",
+  "titre": {
+   "fr": "Musique et loisirs",
+   "en": "Music and hobbies",
+   "de": "Musik und Hobbys",
+   "es": "Música y aficiones",
+   "it": "Musica e hobby",
+   "pt-BR": "Música e passatempos"
+  },
+  "avatars": [
+   "guitare",
+   "casque",
+   "manette",
+   "palette",
+   "appareil-photo",
+   "piano",
+   "batterie",
+   "clap",
+   "livres",
+   "de",
+   "puzzle",
+   "micro"
+  ]
+ },
+ {
+  "id": "visages",
+  "titre": {
+   "fr": "Têtes rigolotes",
+   "en": "Funny faces",
+   "de": "Lustige Gesichter",
+   "es": "Caras divertidas",
+   "it": "Facce buffe",
+   "pt-BR": "Carinhas engraçadas"
+  },
+  "avatars": [
+   "lunettes-noires",
+   "intello",
+   "cowboy",
+   "fete",
+   "etoiles",
+   "sourire",
+   "grimace",
+   "calin",
+   "clown",
+   "amoureux",
+   "deguise",
+   "fou-rire",
+   "dodo"
+  ]
+ },
+ {
+  "id": "metiers",
+  "titre": {
+   "fr": "Métiers",
+   "en": "Jobs",
+   "de": "Berufe",
+   "es": "Oficios",
+   "it": "Mestieri",
+   "pt-BR": "Profissões"
+  },
+  "avatars": [
+   "cuisinier",
+   "pompier",
+   "soignant",
+   "scientifique",
+   "artiste",
+   "informaticien",
+   "detective",
+   "garde",
+   "fermier",
+   "ouvrier",
+   "policier",
+   "professeur"
+  ]
+ }
+]

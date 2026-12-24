@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 24 December 2026 (v1.16.0)
+version: 24 December 2026 (v1.17.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -165,6 +165,8 @@ Table: The `INTERFACE` setting (Family section)
 - **Other torrent client**: the Deck can read a Transmission or Deluge installed separately (`PONT_TORRENT_KIND`, `PONT_TORRENT_URL`, Expert mode).
 
 **The Guest, for friends passing by.** `INVITE` setting (Family section, on by default): a **🧭 Enter as guest** button on the login page opens the Deck without a password, to watch, listen to and read what is already aboard, nothing more: no requests, no server tracking, no settings, and nothing is remembered. Closed on the server side, not just hidden: the Guest has no Authentik account, and the Deck only answers playback on its route; no other app has such a route (only the Invidious card is shown to it, since Invidious opens without login from home). Through the fallback address: `http://server-IP:8120/invite`. What it sees goes through an « Invité » Jellyfin account: to hide movies from the children's friends, give it parental controls. `INVITE=false` removes the button and the route.
+
+**Books and music in The Deck.** `PONT_LIVRES` setting (Family section, on by default, asked by the first-run assistant at the « The cargo » step): The Deck's **Books** tab, with the Calibre-Web and Bindery cards. Off, the family (and the Guest) only see movies, shows and music; the books stay in Calibre-Web, the e-reader still receives them, and **App status** keeps an eye on it. Same for music with `PONT_MUSIQUE`: the **Music** tab and the Navidrome and Lidarr cards; off, the music stays in Navidrome. On The Deck's home page, each row of covers fits on two lines, and **Show all +** shows the rest.
 
 **The login page changes outfit.** `THEME_CONNEXION` (Family section): twelve themes, from *Navire* (the original treasure map) to *OLED* (deep black), four of them animated: *Aurore* (northern lights behind a frosted-glass card), *Matrix* (green letters raining down), *Neige* (snow) and *Citrouille* (pumpkin). The Settings page shows a thumbnail of the theme before you apply it. With `THEME_SAISONS` (on by default), the page puts on snow from December 1 to January 6 (keep an eye on the sky: a sleigh flies by now and then, well ahead of its delivery round) and pumpkins from October 24 to November 2 by itself (a witch flies over them on her broom, bats circle the moon); on April 1, a paper fish ends up taped to the back of the login card while a school of its accomplices blows bubbles in the distance, and nobody on the crew council knows who put it there. Then it goes back to the chosen theme: the `arrmada-theme-saison` timer takes care of it overnight, without running the script again. Animations stop on a device set to reduce motion. A stylesheet set by hand in Authentik keeps priority.
 
@@ -538,7 +540,7 @@ Table: Music, profile and miscellaneous settings
 | `TV_FREEBOX`, `TV_INTERNET` | `auto` | Live TV in Jellyfin: through the Freebox if detected, otherwise over the Internet (below) |
 | `BOUTON_ACCUEIL` | `true` | « Back to home » tab at the edge of the apps' pages (crew manual, 2), and « ArrMada home » link in Jellyfin's menu |
 | `HOMER_LOGO` | `anime` | Home page logo: `anime`, `fixe`, or `anime-svg` (sharper, but heavy on an old PC or a TV) |
-| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Password-free Jellyfin profiles; personal accounts (4.8; levels: adulte, grand_ado, ado, enfant, petit) |
+| `JELLYFIN_PROFILES`, `FAMILLE_MEMBRES` | `famille`, `Profil1:adulte … Profil4:enfant` | Password-free Jellyfin profiles; personal accounts (4.8; levels: adulte, grand_ado, ado, enfant, petit; optional avatar third, a gallery drawing: `Lea:enfant:licorne`) |
 | `ALERTES_NTFY` | empty | Alerts on phones (5.5) |
 | `CAPITAINE_EMAIL`, `SMTP_*` | empty | Captain's e-mail: « Forgot password? » also goes out by e-mail (5.4). Server found from the address |
 | `AUTO_DOWNLOAD` | `true` | Automatic downloads (hit movies and shows, discographies, discoveries, authors). `false` = only what is requested |
@@ -601,9 +603,10 @@ Table: Accounts prepared by the script
 | Profil3 | a teenager | « 12+ » |
 | Profil4 | a child | « all audiences » to « 10+ » |
 
-**The 👥 Crew window (Settings page, Family section, « 👥 Manage the crew » button).** It shows everyone: active members, prepared profiles waiting for their sailor, and the deactivated ones. A four-step assistant (who, how old, password, check) does it all in one go, without leaving the page:
+**The 👥 Crew window (Settings page, Family section, « 👥 Manage the crew » button).** It shows everyone: active members, prepared profiles waiting for their sailor, and the deactivated ones. A five-step assistant (who, their avatar, how old, password, check) does it all in one go, without leaving the page:
 
 - **➕ New member**, or **Activate** a prepared profile: first name (the user name suggests itself, `helen-smith`), adult, teen or child, then a password. The assistant makes up an easy-to-dictate one (`Anchor-Seagull-42`) if you're short of ideas. At the end it shows the user name and password, with **Copy**: now is the time to write them down, they won't be shown again.
+- **🖼️ The avatar**, the profile's face in Jellyfin (on the TV too) and in The Deck: a drawing from the gallery, sorted by category (animals, sea and pirates, fantasy, space and robots, sports, treats, nature, music and hobbies, funny faces, jobs: 136 in all), or an imported photo, cropped to a square (drag to place, slider to zoom). With no choice, a drawing is picked at random, always the same for a name. Everyone can then change their own in The Deck (**My preferences → My avatar**), or in Jellyfin. The avatar follows in Authentik (sign-in page, « My account »; Gravatar is no longer used, it sent a fingerprint of the e-mail to the Internet) and, if Airsonic is installed, on the family accounts it created (unless their password was changed there): copied within 10 minutes. Navidrome and Plex show no avatar (Navidrome only knows Gravatar, Plex the plex.tv account's): the gallery says so.
 - **One user name and one password everywhere**: the sign-in page (Authentik), movies (Jellyfin) and music (Navidrome).
 - **🦻 Subtitles always shown**, a box at the age step: for a deaf or hard-of-hearing member, their movies open with subtitles; the rest of the family is not affected. With the *deaf and hard-of-hearing mode* (Subtitles section), a subtitle is also fetched for every movie; if it is off, the assistant offers to turn it on at the end (then **Apply**).
 - **Age does the rest**, in five levels:
@@ -634,7 +637,7 @@ Passwords only go through a file that root alone can read, deleted as soon as it
 
 The shared **« famille »** profile (« family » on an English-language install) always stays without a password or limit: if the children use it alone, give it an age limit too. In Navidrome, nothing to do: everyone signs in with their account name in lower case, as user name and as password (`profil1`…). It's the original name: renaming the account in Jellyfin doesn't change it in Navidrome.
 
-The script never touches an account again once it is created: renaming it or setting it up breaks nothing. For more or fewer accounts, change `FAMILLE_MEMBRES`, then run the script again.
+The script never touches an account again once it is created: renaming it or setting it up breaks nothing. For more or fewer accounts, change `FAMILLE_MEMBRES`, then run the script again. One exception, a prepared profile's avatar: the drawing chosen for it (🎲 button of the first-run assistant or of the Settings page) is set, and set again if another one is picked; with no choice, a drawing is picked from its name (profiles that still had the ArrMada logo get one too).
 
 ### 4.9 Changing flags: renaming the machine
 
