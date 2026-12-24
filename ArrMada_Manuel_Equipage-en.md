@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Crew manual
 description: "Movies, shows, music, books: the user guide for the whole family"
-version: 23 December 2026 (v1.15.0)
+version: 24 December 2026 (v1.16.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -133,6 +133,8 @@ Open **http://jollyrogerNN.local**. You will find:
 
 ![The pirate-flag tab, on the left edge (here in Navidrome): one click brings you back home.](ArrMada_Documentation_images/bouton-accueil.png "The back-to-home button")
 
+**In short.** ① Open **the Deck** from the home page. ② Pick a tab: **Movies**, **Shows**, **Music** or **Books**. ③ Click **Play**. The rest, below, is for the curious.
+
 **The Deck (« Le Pont » in French): everything in one place.** The card **The Deck** on the home page (or http://pont.jollyrogerNN.home) opens a dark interface, streaming-platform style. At the top of the home page, a large poster offers to **Resume** the movie in progress; below come what you were watching, recently added movies, shows and albums, then the apps to **Watch, listen, read** (Jellyfin, Navidrome, Calibre-Web, Invidious…), followed, more discreetly, by those to **Request something** (Seerr, Lidarr, Bindery, MeTube: the ship does the rest on its own) and, at the very bottom, a way to **support ArrMada**. The **Movies**, **Shows**, **Music** (by album or by **Artists**) and **Books** tabs show the whole library, sorted as you like; **Discover** is for searching and requesting a movie or a show in one tap. Server tracking stays at hand in the **More** menu: **In progress**, **Calendar**, **App status**, **Help** (first steps, phone and e-reader apps with the address to copy, manuals), **My preferences**. **Play** (or **Resume**) starts the movie right away, full screen, where you left off; Jellyfin remembers the position, so you can finish on the TV. **View details** opens the movie in Jellyfin (trailers, cast, choice of version). A show resumes at the next episode. An album plays right there: a small player bar stays at the bottom while you wander around (and on the phone's lock screen). A book opens its sheet: **Read** (PDF, in the browser) or **Download** (EPUB, for the phone's reading app). Navidrome, Calibre-Web and the e-reader are still there, and each app keeps its card. Dark or light, in six languages: it is all in **My preferences**. Prefer the cards? **My preferences → Interface → Classic**, or **Open the classic home page** in the **More** menu: this choice only applies to this device. Click your name, top right: **My account and password**, and **Sign out** (of every app at once).
 
 ## 3. Signing in
@@ -155,6 +157,9 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 - Browser: **http://jellyfin.jollyrogerNN.home** (or the Jellyfin card on the home page) → click your profile, **leave the password empty** and click **Sign in** (« Se connecter »). Tick « Remember me »: the device then stays signed in.
 - TV / phone: the **Jellyfin** app (Android, Android TV, Fire TV), **Streamyfin** (iPhone, iPad) or **Swiftfin** (Apple TV). The server usually shows up on its own in the list of servers found: pick it. Otherwise, just type the server's address (`192.168.1.X`, shown on the home page), and nothing else: the app finds the rest. To take movies out of the house: chapter 10.
 - **Easiest**: the Deck → *More* → *Help* → **📲 Install on this device** (or the classic home page → *Help*). The page recognises the device and offers: an ArrMada shortcut on the desktop or home screen, the right Jellyfin and music apps with the server address to copy, and a QR code to scan from the phone.
+- **On the TV, step by step**: the remote's *Home* button → the app store (*Google Play* or *Appstore*) → search « Jellyfin » → *Install* → open it: the server shows up, pick it, then your profile. Only once: afterwards, the app opens straight away.
+- **Sending from the phone (Chromecast, Google TV)**: in the phone's Jellyfin app, the *Cast* button (small screen at the top) sends the movie to the TV. If the TV already has the Jellyfin app, better use it: finer picture, and the remote is enough.
+- **Several screens at once**: yes, one each. When a TV cannot play a movie as is, the server converts it on the fly: an old PC keeps up with one or two at a time, beyond that the picture may stutter. With their own account, everyone finds their « Continue watching » on any screen.
 
 ![1. Click your profile (here « famille », the family profile, under the ArrMada flag): the instructions are recalled just below.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: choosing the profile")
 
@@ -197,7 +202,7 @@ Good to know:
 
 - movies arrive in their **French version**, in HD quality;
 - a movie **with no French version available** stays « requested » and will be downloaded as soon as a French version comes out. A **show** still without a French version after three weeks arrives in its original version with French subtitles, then switches to French on its own when it comes out;
-- a movie still in cinemas is only downloaded once it is out on VOD/Blu-ray;
+- a movie still in cinemas is only downloaded once it is out to rent or buy (VOD, Blu-ray);
 - **your requests jump the queue** ahead of the automatic downloads and start right away.
 
 ## 6. Music — Navidrome

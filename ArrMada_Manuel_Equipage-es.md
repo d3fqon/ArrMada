@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manual de la tripulación
 description: "Películas, series, música, libros: la guía para toda la familia"
-version: 23 de diciembre de 2026 (v1.15.0)
+version: 24 de diciembre de 2026 (v1.16.0)
 contexte: Un PC convertido en centro multimedia autónomo
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -133,6 +133,8 @@ Abre **http://jollyrogerNN.local**. Encontrarás:
 
 ![La pestaña de la bandera pirata en el borde izquierdo (aquí en Navidrome): un clic lleva de vuelta a la página de inicio.](ArrMada_Documentation_images/bouton-accueil.png "El botón de vuelta al inicio")
 
+**En resumen.** ① Abrir **La Cubierta** desde la página de inicio. ② Elegir una pestaña: **Películas**, **Series**, **Música** o **Libros**. ③ Pulsar **Reproducir**. El resto, abajo, es para curiosos.
+
 **La Cubierta (« Le Pont » en francés): todo en un solo lugar.** La tarjeta **La Cubierta** de la página de inicio (o http://pont.jollyrogerNN.home) abre una interfaz oscura, al estilo de una plataforma de streaming. Arriba del inicio, un gran cartel propone **Continuar** la película empezada; debajo, lo que estabas viendo, las películas, series y álbumes añadidos recientemente, y luego las aplicaciones para **Ver, escuchar, leer** (Jellyfin, Navidrome, Calibre-Web, Invidious…), luego, más discretas, las de **Pedir contenido** (Seerr, Lidarr, Bindery, MeTube: el barco hace el resto solo) y, al final, cómo **apoyar ArrMada**. Las pestañas **Películas**, **Series**, **Música** (por álbumes o por **Artistas**) y **Libros** muestran toda la biblioteca, ordenada a tu gusto; **Descubrir** sirve para buscar y pedir una película o una serie con un toque. El seguimiento del servidor sigue a mano en el menú **Más**: **En curso**, **Calendario**, **Estado de las aplicaciones**, **Ayuda** (primeros pasos, apps para el teléfono y el lector con la dirección para copiar, manuales), **Mis preferencias**. **Reproducir** (o **Continuar**) inicia la película al momento, a pantalla completa, donde la dejaste; Jellyfin recuerda la posición y puedes terminarla en la tele. **Ver ficha** abre la película en Jellyfin (tráileres, reparto, elección de versión). Una serie continúa en el episodio siguiente. Un álbum suena allí mismo: una pequeña barra de reproducción se queda abajo mientras se navega (y en la pantalla de bloqueo del móvil). Un libro abre su ficha: **Leer** (PDF, en el navegador) o **Descargar** (EPUB, para la app de lectura del móvil). Navidrome, Calibre-Web y el lector siguen ahí, y cada aplicación conserva su tarjeta. Oscuro o claro, en español o en otros cinco idiomas: todo está en **Mis preferencias**. ¿Prefieres las tarjetas? **Mis preferencias → Interfaz → Clásica**, o **Abrir el inicio clásico** en el menú **Más**: esta elección solo vale para este dispositivo. Un clic en tu nombre, arriba a la derecha: **Mi cuenta y contraseña** y **Cerrar sesión** (de todas las aplicaciones a la vez).
 
 ## 3. Iniciar sesión
@@ -155,6 +157,9 @@ Jellyfin e Invidious no necesitan esta conexión en casa. Navidrome, Calibre-Web
 - Navegador: **http://jellyfin.jollyrogerNN.home** (o la tarjeta Jellyfin de la página de inicio) → pulsa en tu perfil, **deja la contraseña vacía** y pulsa **Iniciar sesión**. Marca «Recordarme»: el aparato se queda conectado.
 - Tele / móvil: aplicación **Jellyfin** (Android, Android TV, Fire TV), **Streamyfin** (iPhone, iPad) o **Swiftfin** (Apple TV). El servidor suele aparecer solo en la lista de servidores encontrados: elígelo. Si no, escribe solo la dirección del servidor (`192.168.1.X`, está en la página de inicio), nada más: la aplicación encuentra el resto. Llevarse películas de viaje: capítulo 10.
 - **Lo más sencillo**: La Cubierta → *Más* → *Ayuda* → **📲 Instalar en este dispositivo** (o la página de inicio clásica → *Ayuda*). La página reconoce el dispositivo y ofrece: un acceso directo a ArrMada en el escritorio o la pantalla de inicio, las aplicaciones Jellyfin y de música adecuadas con la dirección del servidor para copiar, y un código QR para escanear con el móvil.
+- **En la tele, paso a paso**: botón *Inicio* del mando → la tienda de apps (*Google Play* o *Appstore*) → buscar «Jellyfin» → *Instalar* → abrirla: aparece el servidor, elegirlo y luego tu perfil. Solo una vez: después, la app se abre directamente.
+- **Enviar desde el móvil (Chromecast, Google TV)**: en la app Jellyfin del móvil, el botón *Enviar* (pantallita arriba) manda la película a la tele. Si la tele ya tiene la app Jellyfin, mejor usarla: mejor imagen, y basta con el mando.
+- **Varias pantallas a la vez**: sí, cada uno la suya. Cuando una tele no puede leer una película tal cual, el servidor la convierte en directo: un PC viejo aguanta una o dos a la vez; más allá, la imagen puede ir a saltos. Con su propia cuenta, cada uno retoma lo que veía en cualquier pantalla.
 
 ![1. Pulsa en tu perfil (aquí «famille», en tu caso «familia», bajo la bandera de ArrMada): el modo de empleo está justo debajo.](ArrMada_Documentation_images/jellyfin-profils.png "Jellyfin: elegir el perfil")
 
