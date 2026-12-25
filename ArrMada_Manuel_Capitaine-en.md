@@ -656,14 +656,16 @@ Table: The fleet's ships
 | `jollyroger` | `jollyroger` | Peter Pan: Captain Hook's ship |
 | `blackpearl` | `blackpearl` | Pirates of the Caribbean: Jack Sparrow |
 | `hollandaisvolant` | `flyingdutchman` | Pirates of the Caribbean: Davy Jones |
-| `queenannesrevenge` | `queenannesrevenge` | Pirates of the Caribbean: Blackbeard (the real one too) |
+| `queenannesrevenge` | `queenannesrevenge` | Blackbeard's real ship (1717), also in Pirates of the Caribbean |
 | `executor` | `executor` | Star Wars: Darth Vader, Super Star Destroyer |
 | `devastator` | `devastator` | Star Wars: Darth Vader, Star Destroyer |
 | `atlantis` | `arcadia` | Captain Harlock (Albator in French) |
 | `belem` | `belem` | French three-master from 1896, still sailing |
 | `hermione` | `hermione` | Lafayette's frigate, a sailing replica |
 
-The **number is optional**: `blackpearl02` for a second ship with the same name (at the grandparents'), shown as "Black Pearl 02". To rename a ship already installed:
+The **number is optional**: `blackpearl02` for a second ship with the same name (at the grandparents'), shown as "Black Pearl 02". Two spellings: the **displayed name** takes capitals and spaces ("Black Pearl 02"); the **machine name** (hostname) is lowercase, without spaces or accents (`blackpearl02`), because it is used in the addresses. In the wizard and the Settings page, each ship has a small icon of its theme: pirate flag, Peter Pan's hat, Darth Vader's starship, Captain Harlock, or a three-master for ships that really existed.
+
+To rename a ship already installed: **Settings** page, **Network** section, **The ship's name**, then « Apply ». Or, in a terminal:
 
 ```
 hostnamectl set-hostname blackpearl02
