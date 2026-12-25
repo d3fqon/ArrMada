@@ -15254,6 +15254,7 @@ remettre() {
   rm -rf "${DIR:?}.ratee"; mv "$DIR" "${DIR}.ratee" || return 1
   # copie interrompue (disque plein) : la copie partielle est retirée et la version ratée remise, jamais un mélange
   cp -a "$V/precedente" "$DIR" || { rm -rf "${DIR:?}"; mv "${DIR}.ratee" "$DIR"; return 1; }
+  chmod --reference="${DIR}.ratee" "$DIR" 2>/dev/null || chmod 755 "$DIR"   # la copie est en 700 (réservée à root) : droits d'origine remis
   rm -f "$DIR/.etc-arrmada.tar.gz"; rm -rf "${DIR}.ratee"
   [[ -s "$V/precedente/.etc-arrmada.tar.gz" ]] && tar xzf "$V/precedente/.etc-arrmada.tar.gz" -C /
   return 0
