@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430"><rect x="0" y="0" width="1000" height="800" rx="14" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430">
+<rect x="0" y="0" width="1000" height="800" rx="14" fill="#ffffff"/>
   <title>Le navire en coupe : ce que voit l'équipage, et les coulisses</title>
   <defs>
     <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -6,6 +7,9 @@
     </marker>
     <marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10z" fill="#c0392b"/>
+    </marker>
+    <marker id="fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#3c8d4f"/>
     </marker>
   </defs>
 
@@ -63,11 +67,11 @@
   <text x="175" y="155" text-anchor="middle" font-weight="600">Pi-hole</text>
   <text x="175" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">l'annuaire du bord, pubs à la mer (4.1)</text>
   <rect x="355" y="132" width="290" height="58" rx="10" fill="#fff" stroke="#1b2430" stroke-width="2"/>
-  <text x="500" y="155" text-anchor="middle" font-weight="700">L'accueil (Homer)</text>
-  <text x="500" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">une carte par service</text>
+  <text x="500" y="155" text-anchor="middle" font-weight="700">Le Pont, l'accueil</text>
+  <text x="500" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">tout au même endroit, Homer à un clic (1.3)</text>
   <rect x="680" y="132" width="290" height="58" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
   <text x="825" y="155" text-anchor="middle" font-weight="600">Authentik</text>
-  <text x="825" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">un seul compte pour tout (5.4)</text>
+  <text x="825" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">un seul compte, un avatar chacun (5.4)</text>
 
   <!-- Distribution vers les services -->
   <path d="M500 190V212 M105 212H890" stroke="#5b6675" stroke-width="2" fill="none"/>
@@ -81,7 +85,7 @@
 
     <rect x="187" y="230" width="150" height="88" rx="10" fill="#fff" stroke="#c0392b" stroke-width="2.5"/>
     <text x="262" y="256" font-size="15" font-weight="700" fill="#1b2430">Jellyfin</text>
-    <text x="262" y="278">films, séries,</text><text x="262" y="295">TV si Freebox</text>
+    <text x="262" y="278">films, séries,</text><text x="262" y="295">TV en direct, Plex</text>
 
     <rect x="344" y="230" width="150" height="88" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
     <text x="419" y="256" font-size="15" font-weight="700" fill="#1b2430">Navidrome</text>
@@ -105,12 +109,20 @@
   <text x="500" y="728" text-anchor="middle"><tspan font-weight="700" font-size="16" letter-spacing="1">LA CALE</tspan><tspan dx="12" font-size="13.5" fill="#5b6675">les coulisses : tout s'y fait tout seul, personne n'a besoin d'y descendre</tspan></text>
 
   <!-- Le disque -->
-  <rect x="200" y="400" width="770" height="66" rx="10" fill="#fff" stroke="#1b2430" stroke-width="2"/>
-  <text x="585" y="427" text-anchor="middle" font-weight="700">Le trésor : le disque du serveur</text>
-  <text x="585" y="448" text-anchor="middle" font-size="12.5" fill="#5b6675">films · séries · musique · livres · vidéos de MeTube, rangés et étiquetés (affiches, résumés, pochettes)</text>
+  <rect x="310" y="400" width="660" height="66" rx="10" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+  <text x="640" y="427" text-anchor="middle" font-weight="700">Le trésor : disque du serveur, disques réunis ou NAS</text>
+  <text x="640" y="448" text-anchor="middle" font-size="12.5" fill="#5b6675">films · séries · musique · livres · vidéos de MeTube, rangés et étiquetés (affiches, résumés, pochettes)</text>
+
+  <!-- Le mode libre (par défaut) : des œuvres libres de droit chaque nuit, sans VPN -->
+  <rect x="120" y="400" width="176" height="66" rx="10" fill="#eef6ee" stroke="#3c8d4f" stroke-width="2"/>
+  <text x="208" y="421" text-anchor="middle" font-weight="700" font-size="14">Le mode libre</text>
+  <text x="208" y="439" text-anchor="middle" font-size="12" fill="#5b6675">œuvres libres de droit,</text>
+  <text x="208" y="455" text-anchor="middle" font-size="12" fill="#5b6675">chaque nuit, sans VPN</text>
+  <path d="M296 433H306" stroke="#3c8d4f" stroke-width="2.5" marker-end="url(#fv)"/>
+  <text x="125" y="493" font-size="12.5" font-style="italic" font-weight="600" fill="#c0392b">Téléchargements : en option, avec votre propre VPN</text>
 
   <!-- Liens disque <-> services du pont -->
-  <path d="M262 400V322" stroke="#c0392b" stroke-width="2.5" marker-end="url(#fr)"/>
+  <path d="M322 400V322" stroke="#c0392b" stroke-width="2.5" marker-end="url(#fr)"/>
   <path d="M419 400V322" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
   <path d="M576 400V322" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
   <path d="M890 318V396" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
@@ -150,20 +162,23 @@
     <circle cx="290" cy="510" r="13" fill="#c0392b"/><text x="290" y="515">3</text>
     <circle cx="540" cy="526" r="13" fill="#c0392b"/><text x="540" y="531">4</text>
     <circle cx="660" cy="490" r="13" fill="#c0392b"/><text x="660" y="495">5</text>
-    <circle cx="262" cy="370" r="13" fill="#c0392b"/><text x="262" y="375">6</text>
+    <circle cx="322" cy="370" r="13" fill="#c0392b"/><text x="322" y="375">6</text>
   </g>
 
   <!-- Les petites mains -->
   <g font-size="12.5" text-anchor="middle">
-    <rect x="70" y="640" width="270" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
-    <text x="205" y="664" font-size="14.5" font-weight="600">Bazarr, l'interprète</text>
-    <text x="205" y="685" fill="#5b6675">sous-titres français, tout seul</text>
-    <rect x="365" y="640" width="270" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
-    <text x="500" y="664" font-size="14.5" font-weight="600">L'entretien de nuit</text>
-    <text x="500" y="685" fill="#5b6675">mises à jour, ménage, découvertes</text>
-    <rect x="660" y="640" width="270" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
-    <text x="795" y="664" font-size="14.5" font-weight="600">Uptime Kuma, le médecin</text>
-    <text x="795" y="685" fill="#5b6675">une alerte sur le téléphone si ça tousse</text>
+    <rect x="55" y="640" width="215" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+    <text x="162.5" y="664" font-size="14.5" font-weight="600">Bazarr, l'interprète</text>
+    <text x="162.5" y="685" fill="#5b6675">sous-titres, tout seul</text>
+    <rect x="280" y="640" width="215" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+    <text x="387.5" y="664" font-size="14.5" font-weight="600">L'entretien de nuit</text>
+    <text x="387.5" y="685" fill="#5b6675">mises à jour, sauvegarde, ménage</text>
+    <rect x="505" y="640" width="215" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+    <text x="612.5" y="664" font-size="14.5" font-weight="600">Uptime Kuma, le médecin</text>
+    <text x="612.5" y="685" fill="#5b6675">alerte le téléphone si ça tousse</text>
+    <rect x="730" y="640" width="215" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+    <text x="837.5" y="664" font-size="14.5" font-weight="600">La page Réglages</text>
+    <text x="837.5" y="685" fill="#5b6675">tout se règle sans terminal</text>
   </g>
-  <text x="500" y="752" text-anchor="middle" font-size="13" fill="#5b6675" font-style="italic">En rouge, le voyage d'un film : de la demande (1) au canapé (6)</text>
+  <text x="500" y="752" text-anchor="middle" font-size="13" fill="#5b6675" font-style="italic">En rouge, le voyage d'un film téléchargé : de la demande (1) au canapé (6)</text>
 </svg>

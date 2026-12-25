@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430"><rect x="0" y="0" width="1000" height="800" rx="14" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" fill="#1b2430">
+<rect x="0" y="0" width="1000" height="800" rx="14" fill="#ffffff"/>
   <title>The ship in cross-section: what the crew sees, and behind the scenes</title>
   <defs>
     <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -6,6 +7,9 @@
     </marker>
     <marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10z" fill="#c0392b"/>
+    </marker>
+    <marker id="fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#3c8d4f"/>
     </marker>
   </defs>
 
@@ -63,11 +67,11 @@
   <text x="175" y="155" text-anchor="middle" font-weight="600">Pi-hole</text>
   <text x="175" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">the ship's directory, ads overboard (4.1)</text>
   <rect x="355" y="132" width="290" height="58" rx="10" fill="#fff" stroke="#1b2430" stroke-width="2"/>
-  <text x="500" y="155" text-anchor="middle" font-weight="700">The home page (Homer)</text>
-  <text x="500" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">one card per service</text>
+  <text x="500" y="155" text-anchor="middle" font-weight="700">The Deck, the home page</text>
+  <text x="500" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">all in one place, Homer a click away (1.3)</text>
   <rect x="680" y="132" width="290" height="58" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
   <text x="825" y="155" text-anchor="middle" font-weight="600">Authentik</text>
-  <text x="825" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">one account for everything (5.4)</text>
+  <text x="825" y="175" text-anchor="middle" font-size="12.5" fill="#5b6675">one account, an avatar each (5.4)</text>
 
   <!-- Distribution vers les services -->
   <path d="M500 190V212 M105 212H890" stroke="#5b6675" stroke-width="2" fill="none"/>
@@ -81,7 +85,7 @@
 
     <rect x="187" y="230" width="150" height="88" rx="10" fill="#fff" stroke="#c0392b" stroke-width="2.5"/>
     <text x="262" y="256" font-size="15" font-weight="700" fill="#1b2430">Jellyfin</text>
-    <text x="262" y="278">movies, shows,</text><text x="262" y="295">TV with a Freebox</text>
+    <text x="262" y="278">movies, shows,</text><text x="262" y="295">live TV, Plex</text>
 
     <rect x="344" y="230" width="150" height="88" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
     <text x="419" y="256" font-size="15" font-weight="700" fill="#1b2430">Navidrome</text>
@@ -105,12 +109,20 @@
   <text x="500" y="728" text-anchor="middle"><tspan font-weight="700" font-size="16" letter-spacing="1">THE HOLD</tspan><tspan dx="12" font-size="13.5" fill="#5b6675">behind the scenes: everything happens on its own, nobody needs to go down there</tspan></text>
 
   <!-- Le disque -->
-  <rect x="200" y="400" width="770" height="66" rx="10" fill="#fff" stroke="#1b2430" stroke-width="2"/>
-  <text x="585" y="427" text-anchor="middle" font-weight="700">The treasure: the server's disk</text>
-  <text x="585" y="448" text-anchor="middle" font-size="12.5" fill="#5b6675">movies · shows · music · books · MeTube videos, stored and labelled (posters, summaries, covers)</text>
+  <rect x="310" y="400" width="660" height="66" rx="10" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+  <text x="640" y="427" text-anchor="middle" font-weight="700">The treasure: the server's disk, pooled disks or a NAS</text>
+  <text x="640" y="448" text-anchor="middle" font-size="12.5" fill="#5b6675">movies · shows · music · books · MeTube videos, stored and labelled (posters, summaries, covers)</text>
+
+  <!-- Le mode libre (par défaut) : des œuvres libres de droit chaque nuit, sans VPN -->
+  <rect x="120" y="400" width="176" height="66" rx="10" fill="#eef6ee" stroke="#3c8d4f" stroke-width="2"/>
+  <text x="208" y="421" text-anchor="middle" font-weight="700" font-size="14">Copyright-free mode</text>
+  <text x="208" y="439" text-anchor="middle" font-size="12" fill="#5b6675">free works, every night,</text>
+  <text x="208" y="455" text-anchor="middle" font-size="12" fill="#5b6675">no VPN needed</text>
+  <path d="M296 433H306" stroke="#3c8d4f" stroke-width="2.5" marker-end="url(#fv)"/>
+  <text x="125" y="493" font-size="12.5" font-style="italic" font-weight="600" fill="#c0392b">Downloads: optional, with your own VPN</text>
 
   <!-- Liens disque <-> services du pont -->
-  <path d="M262 400V322" stroke="#c0392b" stroke-width="2.5" marker-end="url(#fr)"/>
+  <path d="M322 400V322" stroke="#c0392b" stroke-width="2.5" marker-end="url(#fr)"/>
   <path d="M419 400V322" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
   <path d="M576 400V322" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
   <path d="M890 318V396" stroke="#5b6675" stroke-width="2" marker-end="url(#fl)"/>
@@ -134,7 +146,7 @@
 
   <rect x="840" y="520" width="130" height="60" rx="30" fill="#fff" stroke="#5b6675" stroke-width="1.5" stroke-dasharray="4 4"/>
   <text x="905" y="545" text-anchor="middle" font-weight="600">Internet</text>
-  <text x="905" y="563" text-anchor="middle" font-size="12" fill="#5b6675">without your address</text>
+  <text x="905" y="563" text-anchor="middle" font-size="12" fill="#5b6675">address hidden</text>
 
   <!-- Flèches du parcours -->
   <path d="M105 318V506" stroke="#c0392b" stroke-width="2.5" marker-end="url(#fr)"/>
@@ -150,20 +162,23 @@
     <circle cx="290" cy="510" r="13" fill="#c0392b"/><text x="290" y="515">3</text>
     <circle cx="540" cy="526" r="13" fill="#c0392b"/><text x="540" y="531">4</text>
     <circle cx="660" cy="490" r="13" fill="#c0392b"/><text x="660" y="495">5</text>
-    <circle cx="262" cy="370" r="13" fill="#c0392b"/><text x="262" y="375">6</text>
+    <circle cx="322" cy="370" r="13" fill="#c0392b"/><text x="322" y="375">6</text>
   </g>
 
   <!-- Les petites mains -->
   <g font-size="12.5" text-anchor="middle">
-    <rect x="70" y="640" width="270" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
-    <text x="205" y="664" font-size="14.5" font-weight="600">Bazarr, the interpreter</text>
-    <text x="205" y="685" fill="#5b6675">subtitles, on its own</text>
-    <rect x="365" y="640" width="270" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
-    <text x="500" y="664" font-size="14.5" font-weight="600">Night maintenance</text>
-    <text x="500" y="685" fill="#5b6675">updates, clean-up, discoveries</text>
-    <rect x="660" y="640" width="270" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
-    <text x="795" y="664" font-size="14.5" font-weight="600">Uptime Kuma, the doctor</text>
-    <text x="795" y="685" fill="#5b6675">a phone alert if something coughs</text>
+    <rect x="55" y="640" width="215" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+    <text x="162.5" y="664" font-size="14.5" font-weight="600">Bazarr, the interpreter</text>
+    <text x="162.5" y="685" fill="#5b6675">subtitles, on its own</text>
+    <rect x="280" y="640" width="215" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+    <text x="387.5" y="664" font-size="14.5" font-weight="600">Night maintenance</text>
+    <text x="387.5" y="685" fill="#5b6675">updates, backup, clean-up</text>
+    <rect x="505" y="640" width="215" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+    <text x="612.5" y="664" font-size="14.5" font-weight="600">Uptime Kuma, the doctor</text>
+    <text x="612.5" y="685" fill="#5b6675">a phone alert if it coughs</text>
+    <rect x="730" y="640" width="215" height="62" rx="10" fill="#fff" stroke="#5b6675" stroke-width="1.5"/>
+    <text x="837.5" y="664" font-size="14.5" font-weight="600">The Settings page</text>
+    <text x="837.5" y="685" fill="#5b6675">everything set, no terminal</text>
   </g>
-  <text x="500" y="752" text-anchor="middle" font-size="13" fill="#5b6675" font-style="italic">In red, a movie's voyage: from the request (1) to the sofa (6)</text>
+  <text x="500" y="752" text-anchor="middle" font-size="13" fill="#5b6675" font-style="italic">In red, a downloaded movie's voyage: from the request (1) to the sofa (6)</text>
 </svg>
