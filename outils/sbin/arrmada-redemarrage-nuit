@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# arrmada-redemarrage-nuit — généré par @SCRIPT_NAME@ (arrmada-redemarrage-nuit.timer, chaque nuit à @HEURE@).
+# Redémarre le serveur SEULEMENT si un correctif du système l'exige (/run/reboot-required, posé par Debian).
+# Reporté à la nuit suivante pendant une installation, une mise à jour des applis, un déplacement vers le NAS ou un
+# travail d'apt ; et si quelqu'un regarde un film ou écoute de la musique dans Jellyfin (au plus 7 nuits de suite :
+# un correctif de sécurité ne doit pas attendre indéfiniment). État : /var/lib/arrmada/redemarrage.json
+set -uo pipefail
+U="@USER@" ENVF="@ENV@" ETAT=/var/lib/arrmada/redemarrage.json
+# Fedora/RHEL : pas de /run/reboot-required ; « needs-restarting -r » répond 1 s'il faut redémarrer (commande à part
+# avec dnf-utils, sous-commande de dnf5 sous Fedora ≥ 41). Code 1 seulement : une autre erreur ne vaut pas un redémarrage.
+if [[ ! -f /run/reboot-required ]] && ! command -v apt-get >/dev/null && command -v dnf >/dev/null; then
+  if command -v needs-restarting >/dev/null; then needs-restarting -r >/dev/null 2>&1; else dnf -q -y needs-restarting -r >/dev/null 2>&1; fi
+  [[ $? -eq 1 ]] && echo "noyau ou bibliothèques système" > /run/reboot-required
+fi
+[[ -f /run/reboot-required ]] || exit 0
+mkdir -p /var/lib/arrmada
+paquets=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-200 || true)
+reports=$(jq -r 'if .etat == "reporte" then .reports else 0 end' "$ETAT" 2>/dev/null || echo 0)
+report() {
+  reports=$((reports + 1))
+  jq -n --arg r "$1" --argjson n "$reports" --arg p "$paquets" '{etat:"reporte", raison:$r, reports:$n, paquets:$p, maj:(now|floor)}' > "${ETAT}.tmp" && mv -f "${ETAT}.tmp" "$ETAT"
+  logger -t arrmada-redemarrage "redémarrage reporté à la nuit prochaine (${reports}) : $1"; exit 0
+}
+uenv() { runuser -u "$U" -- env -C / "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
+p=$(cat /run/arrmada-deploy.pid 2>/dev/null)
+{ [[ -n "$p" ]] && grep -qaF "@SCRIPT_NAME@" "/proc/${p}/cmdline" 2>/dev/null; } && report "installation en cours"
+systemctl is-active -q arrmada-reglages.service && report "installation en cours"
+systemctl is-active -q arrmada-stockage-migration.service && report "médias en route vers le NAS"
+systemctl is-active -q arrmada-sauvegarde.service && report "sauvegarde en cours (copie hors de la maison)"
+uenv systemctl --user is-active -q stack-update.service stack-maj-demande.service && report "mise à jour des applis en cours"
+# (unattended-upgrade-shutdown, lui, tourne en permanence : seuls apt, dpkg et unattended-upgrade au travail comptent)
+{ pgrep -x 'dpkg|apt|apt-get|dnf|rpm' || pgrep -f '^/usr/bin/python3 /usr/bin/unattended-upgrade'; } >/dev/null && report "installation de correctifs en cours"
+if (( reports < 7 )); then
+  cle=$(awk -F= '$1=="JELLYFIN_API_KEY"{print $2; exit}' "$ENVF" 2>/dev/null)
+  n=$(curl -sf -m 10 -H "Authorization: MediaBrowser Token=\"${cle}\"" "http://127.0.0.1:8096/Sessions?activeWithinSeconds=900" 2>/dev/null \
+    | jq '[.[] | select(.NowPlayingItem and (.PlayState.IsPaused | not))] | length' 2>/dev/null || echo 0)
+  (( ${n:-0} > 0 )) && report "lecture en cours dans Jellyfin"
+fi
+jq -n --arg p "$paquets" '{etat:"fait", paquets:$p, date:(now|floor), reports:0}' > "${ETAT}.tmp" && mv -f "${ETAT}.tmp" "$ETAT"
+logger -t arrmada-redemarrage "redémarrage de nuit pour un correctif du système : ${paquets}"
+systemctl reboot

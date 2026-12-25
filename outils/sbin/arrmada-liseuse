@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+# arrmada-liseuse : envoie les livres demandés depuis Le Pont sur les liseuses (Kindle, PocketBook) par e-mail.
+#   arrmada-liseuse        traite les demandes en attente (lancé par arrmada-liseuse.path)
+#   arrmada-liseuse maj    refait seulement l'état lu par Le Pont (après un changement de réglages)
+set -uo pipefail
+EMAIL="" SMTP_SERVEUR="" SMTP_COMPTE="" SMTP_MOT_DE_PASSE="" NAVIRE="" LANGUE=fr
+# shellcheck disable=SC1091
+[[ -r /etc/arrmada/oubli.conf ]] && source /etc/arrmada/oubli.conf
+export EMAIL SMTP_SERVEUR SMTP_COMPTE NAVIRE LANGUE
+SMTP_MDP="$SMTP_MOT_DE_PASSE" exec timeout 900 python3 -I - "${1:-}" <<'PY'
+import json, os, re, smtplib, sqlite3, ssl, stat, sys, time, unicodedata
+from contextlib import closing
+from email.message import EmailMessage
+D, PUB, PRIV = "@BASE_DIR@/pont/envois", "@BASE_DIR@/pont/data/liseuses.json", "/etc/arrmada/liseuses.json"
+LIVRES, PROPRIO = "@MEDIA_ROOT@/livres", "@USER@"
+E = os.environ
+RE_NOM = re.compile(r"[A-Za-z0-9][A-Za-z0-9._@+-]{0,63}")
+RE_ADR = re.compile(r"[a-z0-9][a-z0-9._%+-]{0,63}@(kindle\.com|free\.kindle\.com|pbsync\.com)")
+# Formats acceptés par chaque service, du meilleur au moins bon (Amazon refuse MOBI et AZW3 depuis 2022)
+FORMATS = {"kindle": ["EPUB", "PDF", "TXT"], "pbsync": ["EPUB", "FB2", "MOBI", "PDF", "TXT"]}
+TAILLE_MAX = 18_000_000   # pièce jointe ≤ 25 Mo une fois encodée (limite de Gmail et des autres)
+PAR_JOUR = 20
+POSSIBLE = bool(E.get("EMAIL") and E.get("SMTP_SERVEUR") and E.get("SMTP_MDP"))
+EXPEDITEUR = E.get("SMTP_COMPTE") if "@" in E.get("SMTP_COMPTE", "") else E.get("EMAIL", "")
+
+
+def lire(chemin, defaut):
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            v = json.load(f)
+        return v if isinstance(v, type(defaut)) else defaut
+    except (OSError, ValueError):
+        return defaut
+
+
+def ecrire(chemin, v, proprio=None):
+    tmp = chemin + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(v, f, ensure_ascii=False)
+    if proprio:
+        try:
+            import pwd
+            p = pwd.getpwnam(proprio); os.chown(tmp, p.pw_uid, p.pw_gid)
+        except (KeyError, OSError):
+            pass
+    os.replace(tmp, chemin)
+
+
+def masque(a):
+    nom, _, dom = a.partition("@")
+    return (nom[:2] + "•••" if len(nom) > 2 else "•••") + "@" + dom
+
+
+def livre(ident, service):
+    """(chemin, nom de fichier, titre, format) du meilleur format accepté, pris dans la bibliothèque et nulle part ailleurs."""
+    db = os.path.join(LIVRES, "metadata.db")
+    with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=10)) as c:
+        r = c.execute("SELECT path, title FROM books WHERE id = ?", (ident,)).fetchone()
+        if not r:
+            raise LookupError("introuvable")
+        dispo = {f.upper(): n for f, n in c.execute("SELECT format, name FROM data WHERE book = ?", (ident,))}
+    racine = os.path.realpath(LIVRES)
+    for fmt in FORMATS[service]:
+        if fmt in dispo:
+            f = os.path.realpath(os.path.join(racine, r[0], f"{dispo[fmt]}.{fmt.lower()}"))
+            if f.startswith(racine + os.sep) and os.path.isfile(f):
+                return f, f"{dispo[fmt]}.{fmt.lower()}", r[1] or dispo[fmt], fmt
+    raise LookupError("format")
+
+
+def nom_fichier(n):   # sans accents ni signes : certains services coupent les noms en UTF-8
+    n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()
+    n = re.sub(r"[^A-Za-z0-9._ -]+", "", n).strip() or "livre.epub"
+    return n[-120:]
+
+
+def envoyer(adresse, chemin, nom, titre, fmt):
+    hote, _, port = E["SMTP_SERVEUR"].partition(":"); port = int(port or 587)
+    m = EmailMessage(); m["Subject"] = titre[:200]; m["From"] = EXPEDITEUR; m["To"] = adresse
+    m.set_content(f"{titre}\n\n-- \n{E.get('NAVIRE', '')} (ArrMada)")
+    with open(chemin, "rb") as f:
+        donnees = f.read(TAILLE_MAX + 1)
+    if len(donnees) > TAILLE_MAX:
+        raise OverflowError
+    types = {"EPUB": ("application", "epub+zip"), "PDF": ("application", "pdf"), "FB2": ("application", "x-fictionbook+xml"),
+             "MOBI": ("application", "x-mobipocket-ebook"), "TXT": ("text", "plain")}
+    m.add_attachment(donnees, maintype=types[fmt][0], subtype=types[fmt][1], filename=nom_fichier(nom))
+    ctx = ssl.create_default_context()
+    s = smtplib.SMTP_SSL(hote, port, context=ctx, timeout=60) if port == 465 else smtplib.SMTP(hote, port, timeout=60)
+    try:
+        if port != 465:
+            s.starttls(context=ctx)
+        if E.get("SMTP_COMPTE"):
+            s.login(E["SMTP_COMPTE"], E.get("SMTP_MDP", ""))
+        s.send_message(m)
+    finally:
+        try:
+            s.quit()
+        except smtplib.SMTPException:
+            pass
+
+
+def traiter(priv, d):
+    nom, action, maintenant = str(d.get("nom", "")), d.get("action"), int(time.time())
+    if not RE_NOM.fullmatch(nom):
+        return
+    m = priv.setdefault(nom, {})
+    if action == "adresse":
+        a = str(d.get("adresse", "")).strip().lower()
+        if not a:
+            m.pop("adresse", None); m["dernier"] = {"etat": "efface", "quand": maintenant}
+        elif RE_ADR.fullmatch(a):
+            m["adresse"] = a; m["dernier"] = {"etat": "adresse", "quand": maintenant}
+        else:
+            m["dernier"] = {"etat": "adresse-invalide", "quand": maintenant}
+        return
+    if action != "envoi":
+        return
+    ident = d.get("livre")
+    if not isinstance(ident, int) or not 0 < ident < 10**9:
+        return
+    envois = [x for x in m.get("envois", []) if isinstance(x, int) and x > maintenant - 86400]
+    m["envois"] = envois
+    res = {"quand": maintenant, "livre": ident}
+    if not POSSIBLE:
+        res["etat"] = "pas-de-mail"
+    elif not m.get("adresse"):
+        res["etat"] = "pas-d-adresse"
+    elif len(envois) >= PAR_JOUR:
+        res["etat"] = "quota"
+    else:
+        service = "pbsync" if m["adresse"].endswith("@pbsync.com") else "kindle"
+        try:
+            chemin, fichier, titre, fmt = livre(ident, service)
+            res["titre"] = titre[:200]
+            envoyer(m["adresse"], chemin, fichier, titre, fmt)
+            res["etat"], res["format"] = "envoye", fmt
+            envois.append(maintenant)
+        except LookupError as e:
+            res["etat"] = "format" if str(e) == "format" else "introuvable"
+        except OverflowError:
+            res["etat"] = "trop-gros"
+        except (smtplib.SMTPAuthenticationError, smtplib.SMTPServerDisconnected):
+            res["etat"] = "refus"
+        except (OSError, smtplib.SMTPException, sqlite3.Error) as e:
+            res["etat"] = "echec"; print(f"{nom}: {type(e).__name__}: {e}", file=sys.stderr)
+    m["dernier"] = res
+    print(f"{nom}: livre {ident} -> {res['etat']}")
+
+
+priv = lire(PRIV, {})
+if sys.argv[1:] != ["maj"] and os.path.isdir(D):
+    for n in sorted(os.listdir(D))[:100]:
+        if not n.endswith(".req"):
+            continue
+        p = os.path.join(D, n)
+        try:   # jamais suivre un lien posé par le conteneur ; on lit un peu, puis on efface
+            fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as f:
+                ok = stat.S_ISREG(os.fstat(f.fileno()).st_mode)
+                brut = f.read(4096) if ok else b""
+        except OSError:
+            brut = b""
+        try:
+            os.unlink(p)
+        except OSError:
+            pass
+        try:
+            d = json.loads(brut or b"{}")
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            traiter(priv, d)
+ecrire(PRIV, priv)
+ecrire(PUB, {"possible": POSSIBLE, "expediteur": EXPEDITEUR if POSSIBLE else "", "maj": int(time.time()),
+             "membres": {k: {"adresse": masque(v["adresse"]) if v.get("adresse") else "", "service": ("pbsync" if v.get("adresse", "").endswith("@pbsync.com") else "kindle") if v.get("adresse") else "",
+                             "dernier": v.get("dernier", {})} for k, v in priv.items()}}, PROPRIO)
+PY

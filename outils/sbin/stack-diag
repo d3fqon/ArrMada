@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# stack-diag (généré par Projet_ArrMada_deploy-stack.sh) : à lancer en root PENDANT que c'est lent. Mesure pendant 5 s processeur,
+# disque, mémoire, puis le temps de réponse du DNS (Pi-hole), de Traefik, du SSO et des applis, et conclut.
+set -u
+export LC_NUMERIC=C   # sinon curl/awk lisent « 0,004 » (locale française) comme 0
+U="__USER__" DOM="__DOM__" IP="__IP__" NODE="__NODE__"
+LIGHT="__LIGHT__"   # true = version légère (pas d'Authentik ni d'Invidious)
+up() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman "$@"; }
+ms() { curl -s -o /dev/null -m 15 -w '%{http_code} %{time_total}' "$@" 2>/dev/null | awk '{if ($1 == "000") printf "ÉCHEC"; else printf "%d", $2*1000}'; }
+slow() { [[ "$1" =~ ^[0-9]+$ ]] && (( $1 > $2 )); }   # $1 = mesure (ou ÉCHEC), $2 = seuil en ms
+verdict=()
+
+echo "== Système (mesure sur 5 s) =="
+read -r _ a1 b1 c1 d1 e1 f1 g1 h1 _ < /proc/stat
+declare -A io1; while read -r _ _ n _ _ _ _ _ _ _ _ _ t _; do io1[$n]=$t; done < /proc/diskstats
+t1=$(date +%s%3N); sleep 5
+read -r _ a2 b2 c2 d2 e2 f2 g2 h2 _ < /proc/stat
+el=$(( $(date +%s%3N) - t1 )); (( el > 0 )) || el=5000
+tot=$(( (a2+b2+c2+d2+e2+f2+g2+h2) - (a1+b1+c1+d1+e1+f1+g1+h1) )); (( tot > 0 )) || tot=1
+cpu=$(( 100 * ((a2+b2+c2+f2+g2+h2) - (a1+b1+c1+f1+g1+h1)) / tot )); iow=$(( 100 * (e2 - e1) / tot ))
+echo "  Processeur : ${cpu} % occupé, ${iow} % en attente du disque (charge $(cut -d' ' -f1-3 /proc/loadavg), $(nproc) cœurs)"
+while read -r _ _ n _ _ _ _ _ _ _ _ _ t _; do
+  [[ "$n" =~ ^(sd[a-z]|nvme[0-9]+n[0-9]+|vd[a-z])$ ]] || continue
+  util=$(( 100 * (t - ${io1[$n]:-$t}) / el )); (( util > 100 )) && util=100   # ms occupés / ms écoulés
+  rot=$(cat "/sys/block/$n/queue/rotational" 2>/dev/null); sched=$(grep -o '\[[a-z-]*\]' "/sys/block/$n/queue/scheduler" 2>/dev/null)
+  echo "  Disque ${n} ($([[ $rot == 1 ]] && echo "disque dur" || echo "SSD/NVMe"), ordonnanceur ${sched:-?}) : occupé ${util} % du temps"
+  (( util >= 80 )) && verdict+=("DISQUE ${n} SATURÉ (${util} %) : c'est lui qui ralentit tout$([[ $rot == 1 ]] && echo " — disque dur unique : système, bases des applis et téléchargements se partagent la même tête de lecture. Remède durable : un SSD pour ${BASE_DIR:-/srv/containers} (configs/bases), le disque dur gardant les médias ; en attendant, limiter qBittorrent (vitesse, 1-2 téléchargements actifs)").")
+done < /proc/diskstats
+read -r mt ma st sf < <(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} /^SwapTotal:/{s=$2} /^SwapFree:/{f=$2} END{print t,a,s,f}' /proc/meminfo)
+mp=$(( 100 * (mt - ma) / mt )); sw=$(( (st - sf) / 1024 ))
+echo "  Mémoire : ${mp} % utilisée, swap utilisé ${sw} Mo"
+(( cpu >= 85 )) && verdict+=("PROCESSEUR SATURÉ (${cpu} %) : voir le conteneur en tête ci-dessous (souvent Jellyfin qui transcode, ou un scan de bibliothèque).")
+(( iow >= 25 )) && verdict+=("Attente disque élevée (${iow} % du processeur bloqué sur le disque).")
+if [[ "$LIGHT" == true ]]; then
+  (( mp >= 90 )) && verdict+=("MÉMOIRE PRESQUE PLEINE (${mp} %) : version légère déjà active ; arrêter un service peu utilisé (ex. Lidarr, Bindery) ou ajouter de la RAM.")
+else
+  (( mp >= 90 )) && verdict+=("MÉMOIRE PRESQUE PLEINE (${mp} %) : passer en version légère (LIGHT_MODE=true : sans Authentik, Invidious ni Uptime Kuma, ~940 Mo de moins) ou ajouter de la RAM.")
+fi
+
+echo; echo "== Conteneurs les plus gourmands =="
+up stats --no-stream --format '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}' 2>/dev/null \
+  | sort -t'|' -k2 -rn | head -6 | awk -F'|' '{printf "  %-22s CPU %-8s RAM %s\n", $1, $2, $3}'
+
+echo; echo "== Temps de réponse (ms) =="
+d1=$(dig +tries=1 +time=3 "@${IP}" "sonarr.${DOM}" 2>/dev/null | awk '/Query time/{print $4}' || true)
+d2=$(dig +tries=1 +time=3 "@${IP}" "example.org" 2>/dev/null | awk '/Query time/{print $4}' || true)
+echo "  DNS Pi-hole : nom local ${d1:-ÉCHEC} ms, nom Internet ${d2:-ÉCHEC} ms"
+[[ -z "$d1" || -z "$d2" ]] && verdict+=("DNS Pi-hole ne répond pas : tous les appareils du LAN attendent leur DNS (podman logs pihole).")
+[[ -n "$d2" ]] && (( d2 > 300 )) && verdict+=("DNS lent (${d2} ms pour un nom Internet) : chaque nouvelle page attend le DNS (Pi-hole, ou VPN/box).")
+h=$(ms -H "Host: ${NODE}.local" http://127.0.0.1/)
+sso=$(ms -H "Host: sonarr.${DOM}" http://127.0.0.1/)
+son=$(ms http://127.0.0.1:8989/ping)
+jf=$(ms http://127.0.0.1:8096/health)
+[[ "$LIGHT" == true ]] && _cx="Connexion (Traefik)" || _cx="SSO (Traefik + Authentik)"
+echo "  Homer (Traefik) : ${h} · ${_cx} : ${sso} · Sonarr direct : ${son} · Jellyfin direct : ${jf}"
+[[ "$h$sso$son$jf" == *ÉCHEC* ]] && verdict+=("Un service ne répond pas du tout (ÉCHEC ci-dessus) : podman ps -a en tant que ${U}.")
+slow "$h" 500 && verdict+=("Traefik lent (${h} ms pour une page statique) : machine saturée ou redirection de ports rootless.")
+[[ "$LIGHT" != true ]] && slow "$sso" 800 && [[ "$h" =~ ^[0-9]+$ ]] && (( sso > 3 * (h + 50) )) && verdict+=("SSO lent (${sso} ms) : Authentik met du temps à valider chaque requête (podman logs authentik-server ; AUTHENTIK_WEB__WORKERS=2 si la RAM le permet).")
+slow "$son" 1000 && verdict+=("Sonarr lent en direct (${son} ms) : l'appli elle-même rame (souvent sa base SQLite sur un disque saturé).")
+slow "$jf" 1000 && verdict+=("Jellyfin lent en direct (${jf} ms).")
+echo "  Rappel : http://${NODE}.local passe par mDNS (Avahi), parfois lent sur Windows/Android ; les adresses *.${DOM} passent par Pi-hole."
+
+echo; echo "== Conclusion =="
+if (( ${#verdict[@]} == 0 )); then
+  echo "  Rien d'anormal pendant ces 5 s. Si c'est lent seulement par moments, relancer stack-diag À CE MOMENT-LÀ."
+  echo "  Si c'est lent seulement depuis un appareil : son DNS doit être ${IP} (Pi-hole), et l'appareil autorisé (« appareils »)."
+else
+  for v in "${verdict[@]}"; do echo "  ⚠ $v"; done
+fi

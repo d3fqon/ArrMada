@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# arrmada-reglages — applique les demandes de la page web « Réglages » (généré par @SCRIPT_NAME@, lancé en root par
+# arrmada-reglages.path). La page n'a aucun droit : elle dépose une demande, revérifiée ici une par une contre la liste
+# des réglages permis (@SCHEMA@, posée par le script, hors de portée du conteneur), puis le script est relancé.
+#   Réglages en vigueur : @CONF@ (prioritaires sur les valeurs écrites dans le script)
+#   Journal du dernier passage : /var/log/arrmada-reglages.log (contient le résumé final, donc le mot de passe : root seul)
+# Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter, le script peut donc réécrire ce fichier
+# pendant qu'il tourne.
+{
+set -uo pipefail
+umask 077   # le journal contient le résumé final (mot de passe) : root seul
+DIR="@BASE_DIR@/reglages" CONF="@CONF@" SCHEMA="@SCHEMA@" SCRIPT="@SCRIPT@"
+LOG=/var/log/arrmada-reglages.log VERROU=/run/arrmada-deploy.pid
+mkdir -p "$DIR/demandes"
+
+etat() {   # $1 = attente|en_cours|ok|echec|refus, $2 = message, $3 = le même en anglais ; + étape et avertissements lus dans le journal
+  local etape="" avert="[]"
+  if [[ -s "$LOG" && "$1" != refus ]]; then
+    etape=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-200)
+    avert=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -F '][WARN]' | sed 's/.*\]\[WARN\] *//' | cut -c1-240 | tail -n 12 | jq -R . | jq -sc .)
+  fi
+  jq -n --arg e "$1" --arg m "$2" --arg en "${3:-$2}" --arg et "$etape" --argjson av "${avert:-[]}" --argjson d "${DEBUT:-0}" \
+    '{etat:$e, message:$m, message_en:$en, etape:$et, avertissements:$av, debut:$d, maj:(now|floor)}' > "$DIR/etat.json.tmp" \
+    && chmod 644 "$DIR/etat.json.tmp" && mv -f "$DIR/etat.json.tmp" "$DIR/etat.json"
+}
+
+# 1. Demandes : chacune validée et fusionnée dans CONF (la plus récente gagne). Un fichier invalide est jeté entier.
+shopt -s nullglob
+demandes=("$DIR"/demandes/*.json)
+(( ${#demandes[@]} )) || exit 0
+res=$(POLITIQUE="$DIR/politique.json" python3 -I - "$SCHEMA" "$CONF" "${demandes[@]}" <<'PY'
+import json, os, re, sys
+schema, conf, demandes = sys.argv[1], sys.argv[2], sys.argv[3:]
+opts = {o["cle"]: o for g in json.load(open(schema, encoding="utf-8")) for o in g["options"]}
+cur = {}
+try:
+    for l in open(conf, encoding="utf-8"):
+        k, _, v = l.rstrip("\n").partition("=")
+        if k in opts: cur[k] = v
+except OSError:
+    pass
+
+def ok(o, v):
+    if not isinstance(v, str) or len(v) > 600 or any(ord(c) < 32 or ord(c) == 127 for c in v): return False
+    t = o["type"]
+    if t == "bool": return v in ("true", "false")
+    if t == "choix": return v in [c[0] for c in o["choix"]]
+    if t == "entier": return re.fullmatch(r"\d{1,6}", v) is not None and o["min"] <= int(v) <= o["max"]
+    if t == "decimal": return re.fullmatch(r"\d{1,3}(\.\d{1,2})?", v) is not None and o["min"] <= float(v) <= o["max"]
+    if t == "plage":
+        m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", v)
+        return m is not None and int(m[1]) <= 24 and int(m[2]) <= 24 and m[1] != m[2]
+    if t in ("texte", "secret"): return re.fullmatch(o.get("motif", r"[^\n\r]{0,200}"), v) is not None
+    return False
+
+refus, avant, tests = [], dict(cur), False
+for f in sorted(demandes, key=os.path.getmtime):
+    try:
+        d = json.load(open(f, encoding="utf-8"))
+        changer, retirer = d.get("changer", {}), d.get("retirer", [])
+        if d.get("tests") is True: tests = True   # bouton « Tests complets » de la carte Santé du navire
+        assert isinstance(changer, dict) and isinstance(retirer, list) and len(changer) + len(retirer) <= 100
+        bad = [k for k, v in changer.items() if k not in opts or not ok(opts[k], v)] + [k for k in retirer if k not in opts]
+        if bad:
+            refus += bad; continue
+        for k in retirer: cur.pop(k, None)
+        cur.update(changer)
+    except Exception:
+        refus.append(os.path.basename(f))
+    finally:
+        try: os.remove(f)
+        except OSError: pass
+
+# Contrôles croisés : seules les clés en cause reviennent à leur valeur d'avant ; les autres changements sont gardés
+def remettre(*ks):
+    for k in ks:
+        if k in avant: cur[k] = avant[k]
+        else: cur.pop(k, None)
+if int(cur.get("CLEANUP_TARGET_PERCENT", 0) or 0) and int(cur.get("CLEANUP_THRESHOLD_PERCENT", 100) or 100) <= int(cur["CLEANUP_TARGET_PERCENT"]):
+    refus.append("CLEANUP_TARGET_PERCENT (doit rester sous le seuil de déclenchement)"); remettre("CLEANUP_TARGET_PERCENT", "CLEANUP_THRESHOLD_PERCENT")
+try:   # quotas non réglés : ceux que conseille la politique de stockage choisie (politique.json, écrit par le script)
+    _pj = json.load(open(os.environ.get("POLITIQUE", ""), encoding="utf-8"))
+    _pr = cur.get("STOCKAGE_PROFIL", "auto")
+    qcons = _pj["paliers"][_pj["conseille"] if _pr == "auto" else _pr]["quotas"]
+except Exception:
+    qcons = {}
+qdef = lambda t, d: qcons[t] if isinstance(qcons.get(t), int) and 0 <= qcons[t] <= 100 else d
+if cur.get("QUOTAS_UNITE", "%") == "%" and sum(int(cur.get(k, qdef(t, d)) or 0) for k, t, d in (("QUOTA_FILMS", "films", 35), ("QUOTA_SERIES", "series", 35), ("QUOTA_MUSIQUE", "musique", 13), ("QUOTA_LIVRES", "livres", 2))) > 100:
+    refus.append("quotas du disque (100 % au plus en tout)"); remettre("QUOTA_FILMS", "QUOTA_SERIES", "QUOTA_MUSIQUE", "QUOTA_LIVRES", "QUOTAS_UNITE", "STOCKAGE_PROFIL")
+if cur.get("SERIES_POPULAIRES_PLACE_UNITE", "%") == "%" and int(cur.get("SERIES_POPULAIRES_PLACE", 0) or 0) > 90:
+    refus.append("SERIES_POPULAIRES_PLACE (90 % du disque au plus)"); remettre("SERIES_POPULAIRES_PLACE", "SERIES_POPULAIRES_PLACE_UNITE")
+if 0 < int(cur.get("PARTAGE_PRIVE_JOURS_MAX", 30) or 0) < int(cur.get("PARTAGE_PRIVE_JOURS", 14) or 14):
+    refus.append("PARTAGE_PRIVE_JOURS_MAX (au moins le partage minimum)"); remettre("PARTAGE_PRIVE_JOURS", "PARTAGE_PRIVE_JOURS_MAX")
+
+if cur != avant:
+    tmp = conf + ".tmp"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as fh:
+        fh.write("# Réglages de la page web « Réglages » (arrmada-reglages). Prioritaires sur les valeurs écrites dans le script.\n")
+        for k in sorted(cur): fh.write(f"{k}={cur[k]}\n")
+    os.replace(tmp, conf)
+lib = lambda k: "« " + opts[k]["label"] + " »" if k in opts else k
+changes = sorted(k for k in set(cur) | set(avant) if cur.get(k) != avant.get(k))
+SANS_RELANCE = {"AVERT_IP_VU"}   # n'agit que sur les pages : pas besoin de relancer le script
+print(json.dumps({"change": cur != avant, "tests": tests, "cles": [lib(k) for k in changes],
+                  "sans_relance": bool(changes) and set(changes) <= SANS_RELANCE, "valeurs": {k: cur.get(k) for k in changes if k in SANS_RELANCE},
+                  "refus": [lib(k) for k in refus]}, ensure_ascii=False))
+PY
+) || res='{"change":false,"cles":[],"refus":["vérification impossible"]}'
+DEBUT=$(date +%s)
+refus=$(jq -r '.refus | join(", ")' <<<"$res")
+tests=$(jq -r '.tests // false' <<<"$res")
+if [[ "$(jq -r .change <<<"$res")" != true && "$tests" != true ]]; then
+  if [[ -n "$refus" ]]; then etat refus "Rien n'a été enregistré : ${refus}." "Nothing was saved: ${refus}."
+  else etat refus "Rien n'a changé." "Nothing changed."; fi
+  exit 0
+fi
+cles=$(jq -r '.cles | join(", ")' <<<"$res")
+if [[ "$(jq -r '.sans_relance // false' <<<"$res")" == true && "$tests" != true ]]; then
+  # Valeur reportée dans reglages.json (lu par la page) ; la page Réglages et l'assistant la prennent aussitôt
+  jq --argjson v "$(jq -c '.valeurs' <<<"$res")" '.valeurs += ($v | with_entries(.value = (if .value == null then {v: "", source: "script", defini: false} else {v: .value, source: "page", defini: false} end))) | .maj = (now | floor)' \
+    "$DIR/reglages.json" > "$DIR/reglages.json.tmp" && chmod 644 "$DIR/reglages.json.tmp" && mv -f "$DIR/reglages.json.tmp" "$DIR/reglages.json"
+  etat ok "Enregistré : ${cles} (appliqué tout de suite)." "Saved: ${cles} (applied right away)."
+  logger -t arrmada-reglages "page web : ${cles} modifié(s), sans relance"
+  exit 0
+fi
+[[ "$tests" == true ]] && cles="${cles:+${cles}, }tests complets"
+logger -t arrmada-reglages "page web : ${cles} modifié(s)${refus:+ ; refusé : ${refus}}"
+
+# 2. Une seule installation à la fois : si le script tourne déjà (lancé à la main), on attend qu'il finisse.
+en_cours() { local p; p=$(cat "$VERROU" 2>/dev/null) && [[ -n "$p" ]] && grep -qaF "$(basename "$SCRIPT")" "/proc/${p}/cmdline" 2>/dev/null; }
+while en_cours; do
+  etat attente "Enregistré : ${cles}. Une installation est déjà en cours : le navire se met à jour juste après elle." "Saved: ${cles}. An installation is already running: the ship updates right after it."
+  sleep 10
+done
+
+# 3. Relance du script, suivie toutes les 3 s pour la page (étape en cours, avertissements)
+msg_fr="Enregistré : ${cles}. Le navire se met à jour${refus:+ (refusé : ${refus})}." msg_en="Saved: ${cles}. The ship is updating${refus:+ (refused: ${refus})}."
+etat en_cours "$msg_fr" "$msg_en"
+extra=(); [[ "$tests" == true ]] && extra=(E2E_TESTS=true)   # bouton « Tests complets »
+env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" \
+  "${extra[@]}" bash "$SCRIPT" > "$LOG" 2>&1 < /dev/null &
+pid=$!
+while kill -0 "$pid" 2>/dev/null; do etat en_cours "$msg_fr" "$msg_en"; sleep 3; done
+wait "$pid"; rc=$?
+chmod 600 "$LOG"
+if (( rc == 0 )); then
+  duree=$(( ($(date +%s) - DEBUT) / 60 )); etat ok "Fait en ${duree} min : ${cles}." "Done in ${duree} min: ${cles}."
+else
+  etat echec "La mise à jour s'est arrêtée sur une erreur (code ${rc}). Réessayer « Appliquer » ; si ça recommence, le détail est dans ${LOG}." "The update stopped on an error (code ${rc}). Try « Apply » again; if it happens again, the details are in ${LOG}."
+fi
+logger -t arrmada-reglages "relance terminée (code ${rc})"
+exit 0
+}

@@ -1,0 +1,799 @@
+#!/usr/bin/env bash
+# arrmada-stockage — disques d'appoint (généré par @SCRIPT_NAME@ ; réglages dans @CONF@ : CONFIG du script ou page
+# Réglages, rubriques « Plus de place » et « Collection d'un NAS »). Le disque du serveur, les disques USB marqués ArrMada et le dossier
+# d'appoint du NAS sont réunis par mergerfs en un seul dossier, @MEDIA@ : les applis n'y voient qu'une seule cale, de
+# la taille de tous les disques. Chaque nouveau fichier va sur le disque prioritaire tant qu'il y reste de la place.
+#   arrmada-stockage                 état de chaque disque
+#   arrmada-stockage ejecter NOM     retire un disque USB proprement (puis il peut être débranché)
+#   arrmada-stockage adopter /dev/sdX1   marque un disque USB pour ArrMada (crée le dossier ArrMada à sa racine)
+#   arrmada-stockage oublier NOM     oublie un disque USB qui ne reviendra pas
+#   arrmada-stockage internes        ajoute les disques internes vides (lancé par le script)
+#   arrmada-stockage initialiser /dev/sdX   EFFACE un disque interne qui contient des données, puis l'ajoute
+#   arrmada-stockage actualiser      monte ce qui doit l'être (lancé par le script, au branchement et toutes les 2 min)
+#   arrmada-stockage migrer          tout sur le NAS : déplace les médias du serveur vers le NAS (service
+#                                    arrmada-stockage-migration, lancé seul ; reprend là où il s'est arrêté)
+# Tout le corps est entre accolades : le script peut réécrire ce fichier pendant qu'il tourne.
+{
+set -uo pipefail
+CONF=@CONF@ CRED=@CRED@ MEDIA=@MEDIA@ U=@USER@ CUID=@CUID@ CGID=@CGID@ ENVF=@ENVF@ ETAT_WEB=@ETATWEB@
+DISQUES=/srv/arrmada-disques            # points de montage des disques d'appoint (USB, NAS)
+INTERNE=$DISQUES/interne                # médias du disque du serveur quand le pool est en place (déplacés depuis @MEDIA@)
+CONNUS=/var/lib/arrmada/stockage-usb.list   # disques USB déjà adoptés : uuid, nom, dossier, système de fichiers
+RUN=/run/arrmada-stockage
+mkdir -p "$RUN" /var/lib/arrmada; touch "$CONNUS"; chmod 600 "$CONNUS"
+declare -A C=([usb]=true [nas]="" [priorite]=interne [marge]=30 [place]=0 [internes]=true)
+[[ -r "$CONF" ]] && while IFS='=' read -r k v; do [[ -n "${C[$k]+x}" ]] && C[$k]=$v; done < "$CONF"
+
+log() { echo "[arrmada-stockage] $*"; [[ -n "${INVOCATION_ID:-}" ]] || logger -t arrmada-stockage -- "$*" 2>/dev/null || true; }   # sous systemd : déjà au journal
+# 9>&- : le verrou n'est jamais transmis à ce qui survit à la commande (conmon d'un conteneur relancé, sshfs…)
+up() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman "$@" 9>&-; }
+pool_ok() { [[ "$(findmnt -n -o FSTYPE --mountpoint "$MEDIA" 2>/dev/null | tail -n1)" == fuse.mergerfs ]]; }
+# Disque réseau mort : stat bloquerait (montage « soft » : jusqu'à ~15 s). Toujours sous timeout.
+vivant() { timeout 4 stat -f -c %b "$1" >/dev/null 2>&1; }
+# Monté ? Lu dans la table des montages : mountpoint/stat resteraient bloqués sur un NAS mort.
+monte() { findmnt -rn --mountpoint "$1" >/dev/null 2>&1; }
+go() { awk -v b="${1:-0}" 'BEGIN{ if (b >= 1e12) printf "%.1f To", b/1e12; else printf "%.0f Go", b/1e9 }' | sed 's/\./,/'; }
+# Au nom des conteneurs : sur un NAS en NFS, root deviendrait « nobody » (root_squash) et les applis ne pourraient plus
+# ni renommer ni supprimer ce qu'il aurait écrit.
+en_ct() { setpriv --reuid="$CUID" --regid="$CGID" --clear-groups -- "$@"; }
+# Dossiers de médias qui vont sur le NAS en mode « tout sur le NAS » (downloads, livres, import-livres restent sur le
+# serveur). Le reste d'un dossier d'appoint doit être vide : voir nas_dedie.
+MEDIAS_NAS=(films series musique youtube)
+
+# Pool voulu : un NAS d'appoint, ou les disques USB permis ET au moins un déjà adopté (le pool reste alors en place,
+# disque branché ou non : brancher ou retirer un disque ne redémarre plus jamais les applis).
+voulu() { [[ -n "${C[nas]}" ]] || grep -q $'\tinterne$' "$CONNUS" || { [[ "${C[usb]}" == true ]] && grep -q . "$CONNUS"; }; }
+
+# ── Disques USB : partitions (ou disques sans partition) d'un disque relié en USB, avec un système de fichiers.
+# 5e colonne : « cle » pour une clé USB, jamais adoptée (usage pas pérenne, plus de problèmes que de solutions, et les
+# écritures continues des téléchargements l'usent prématurément) : elle se déclare amovible (RM=1), contrairement aux disques durs et SSD en boîtier. Un
+# support de moins de 120 Go est traité de même (une clé qui ne se déclare pas amovible ; trop petit pour des films).
+usb_liste() {   # dev uuid fstype label cle|disque (une ligne par candidat)
+  lsblk -J -b -p -o NAME,UUID,FSTYPE,LABEL,TRAN,TYPE,RM,SIZE 2>/dev/null | jq -r '
+    .blockdevices[] | select(.tran == "usb")
+    | ((.rm == true or .rm == "1" or ((.size // 0) | tonumber) < 120000000000) | if . then "cle" else "disque" end) as $k
+    | (., (.children // [])[]) | select(.fstype != null and .uuid != null)
+    | [.name, .uuid, .fstype, (.label // ""), $k] | @tsv' 2>/dev/null
+}
+point_de() { findmnt -rn -o TARGET -S "$1" 2>/dev/null | head -n1; }
+nom_de() {   # nom court et stable : étiquette du disque, sinon début de son UUID
+  local l; l=$(tr -c 'A-Za-z0-9_-' '-' <<<"$2" | sed 's/-*$//; s/^-*//' | cut -c1-24)
+  [[ -n "$l" ]] && echo "$l" || echo "usb-${1:0:8}"
+}
+opts_fs() {   # options de montage selon le système de fichiers ; vide = refusé
+  case $1 in
+    ext2|ext3|ext4|xfs|btrfs) echo "noatime" ;;
+    ntfs) echo "noatime,uid=${CUID},gid=${CGID},umask=0002,iocharset=utf8" ;;   # pilote ntfs3 du noyau
+    exfat) echo "noatime,uid=${CUID},gid=${CGID},umask=0002,iocharset=utf8" ;;
+    *) echo "" ;;
+  esac
+}
+type_fs() { [[ "$1" == ntfs ]] && echo ntfs3 || echo "$1"; }
+marque() { find "$1" -mindepth 1 -maxdepth 1 -type d -iname arrmada -printf '%f\n' 2>/dev/null | head -n1; }
+
+usb_brancher() {
+  [[ "${C[usb]}" == true ]] || return 0
+  local dev uuid fs label genre nom dir p o sonde f
+  for f in "$RUN"/ejecte-*; do [[ -e "$f" && ! -e "/dev/disk/by-uuid/${f##*/ejecte-}" ]] && rm -f "$f"; done   # débranché : rebranchable
+  while IFS=$'\t' read -r dev uuid fs label genre; do
+    [[ -n "$dev" && ! -e "$RUN/ejecte-$uuid" ]] || continue
+    # Clé USB jamais adoptée (une clé déjà adoptée par une version précédente reste servie : rien n'est perdu)
+    if [[ "$genre" == cle ]] && ! grep -q "^${uuid}"$'\t' "$CONNUS"; then
+      [[ -e "$RUN/cle-$uuid" ]] || log "$(nom_de "$uuid" "$label") (${dev}) : clé USB ignorée — pas faite pour un usage durable (les téléchargements l'useraient vite) ; brancher un disque dur ou un SSD externe."
+      touch "$RUN/cle-$uuid"; continue
+    fi
+    nom=$(awk -F'\t' -v u="$uuid" '$1==u{print $2}' "$CONNUS"); [[ -n "$nom" ]] || nom=$(nom_de "$uuid" "$label")
+    p="$DISQUES/$nom"
+    if [[ -n "$(point_de "$dev")" ]]; then
+      [[ "$(point_de "$dev")" == "$p" ]] || [[ -e "$RUN/autre-$uuid" ]] || { log "${nom} : déjà monté ailleurs ($(point_de "$dev")), laissé tel quel."; touch "$RUN/autre-$uuid"; }
+      continue
+    fi
+    o=$(opts_fs "$fs")
+    if [[ -z "$o" ]]; then
+      [[ -e "$RUN/refus-$uuid" ]] || log "${nom} : système de fichiers ${fs} non pris en charge$([[ "$fs" == vfat ]] && echo " (FAT32 : 4 Go au plus par fichier, trop peu pour un film)") — formater en ext4 (ou exFAT/NTFS pour le relire sur Windows/Mac)."
+      touch "$RUN/refus-$uuid"; continue
+    fi
+    # Un disque inconnu n'est adopté que s'il porte un dossier ArrMada à sa racine (un disque branché par hasard
+    # n'est jamais touché). Coup d'œil en lecture seule d'abord.
+    dir=$(awk -F'\t' -v u="$uuid" '$1==u{print $3}' "$CONNUS")
+    if [[ -z "$dir" ]]; then
+      sonde="$RUN/sonde"; mkdir -p "$sonde"
+      mount -t "$(type_fs "$fs")" -o ro "$dev" "$sonde" 2>/dev/null || { [[ -e "$RUN/refus-$uuid" ]] || log "${nom} (${dev}) : illisible (${fs})."; touch "$RUN/refus-$uuid"; continue; }
+      dir=$(marque "$sonde"); umount "$sonde"
+      if [[ -z "$dir" ]]; then
+        [[ -e "$RUN/ignore-$uuid" ]] || log "${nom} (${dev}, ${fs}) : pas de dossier ArrMada à la racine, disque ignoré (pour l'utiliser : arrmada-stockage adopter ${dev})."
+        touch "$RUN/ignore-$uuid"; continue
+      fi
+    fi
+    mkdir -p "$p"
+    if ! mount -t "$(type_fs "$fs")" -o "$o" "$dev" "$p" 2>"$RUN/err"; then
+      log "${nom} : montage impossible ($(head -c 200 "$RUN/err"))$([[ "$fs" == ntfs ]] && echo " — NTFS laissé « sale » par Windows : le rebrancher sur Windows et l'éjecter proprement")."
+      rmdir "$p" 2>/dev/null; continue
+    fi
+    if [[ ! -d "$p/$dir" ]]; then
+      log "${nom} : le dossier ${dir} a disparu du disque — disque démonté, non utilisé."; umount "$p"; rmdir "$p"; continue
+    fi
+    if [[ "$fs" != ntfs && "$fs" != exfat && "$(stat -c %u "$p/$dir")" == 0 ]]; then chown "$CUID:$CGID" "$p/$dir"; chmod 2775 "$p/$dir"; fi
+    if ! grep -q "^${uuid}"$'\t' "$CONNUS"; then
+      # Première fois : le dossier ArrMada entier est confié aux applis (sous-dossiers créés ailleurs par root, etc.)
+      if [[ "$fs" != ntfs && "$fs" != exfat ]]; then chown -R "$CUID:$CGID" "$p/$dir"; chmod -R u+rwX,g+rwX "$p/$dir"; fi
+      printf '%s\t%s\t%s\t%s\t%s\n' "$uuid" "$nom" "$dir" "$fs" "$(date +%F)" >> "$CONNUS"
+      log "${nom} : nouveau disque USB adopté ($(go "$(df -B1 --output=size "$p" | tail -n1)"), ${fs})."
+    fi
+    rm -f "$RUN/ejecte-$uuid"
+    log "${nom} : disque USB monté sur ${p}."
+    touch "$RUN/nouveau-$nom"
+  done < <(usb_liste)
+  # Disques arrachés sans « Éjecter » : leur montage est mort, on le retire (lazy : rien ne bloque)
+  local uuid2 nom2 rest
+  while IFS=$'\t' read -r uuid2 nom2 rest; do
+    p="$DISQUES/$nom2"
+    monte "$p" || continue
+    if [[ ! -e "/dev/disk/by-uuid/$uuid2" ]]; then
+      log "${nom2} : débranché SANS être éjecté — retiré du stockage (rien n'est perdu, mais penser à « Éjecter » la prochaine fois)."
+      retirer_branche "$p/$(awk -F'\t' -v u="$uuid2" '$1==u{print $3}' "$CONNUS")"
+      umount -l "$p" 2>/dev/null; rmdir "$p" 2>/dev/null
+    fi
+  done < "$CONNUS"
+}
+
+# ── NAS d'appoint (lecture ET écriture)
+nas_monter() {
+  local s=${C[nas]%/} p="$DISQUES/nas" o
+  if [[ -z "$s" ]]; then
+    monte "$p" && { retirer_branche "$p"; umount -l "$p"; rmdir "$p" 2>/dev/null; log "NAS d'appoint retiré (rien n'a été touché sur le NAS)."; }
+    return 0
+  fi
+  local compte; compte=$(cat "$CRED" 2>/dev/null | md5sum | cut -c1-12)
+  if monte "$p" && [[ -s "$RUN/nas-compte" && "$(cat "$RUN/nas-compte")" != "$compte" ]]; then
+    log "NAS d'appoint ${s} : compte changé — remonté avec le nouveau compte."
+    retirer_branche "$p"; umount -l "$p" 2>/dev/null
+  fi
+  if monte "$p"; then
+    if vivant "$p"; then return 0; fi
+    log "NAS d'appoint ${s} injoignable — retiré du stockage en attendant son retour (nouvel essai toutes les 2 min)."
+    retirer_branche "$p"; umount -l "$p" 2>/dev/null
+  fi
+  mkdir -p "$p"
+  if [[ "$s" == sftp://* ]]; then
+    local r=${s#sftp://} hp nu; hp=${r%%/*}; nu=$(sed -n 's/^username=//p' "$CRED" 2>/dev/null)
+    if [[ -z "$nu" ]]; then log "NAS d'appoint ${s} : SFTP sans identifiant (Réglages, Plus de place) — non utilisé."; rmdir "$p" 2>/dev/null; return 0; fi
+    o="rw,allow_other,idmap=none,uid=${CUID},gid=${CGID},umask=0002,reconnect,ssh_command=/usr/local/sbin/arrmada-nas-ssh-appoint"
+    [[ "$hp" == *:* ]] && o+=",port=${hp##*:}"
+    timeout 20 sshfs "${nu}@${hp%%:*}:/${r#*/}" "$p" -o "$o" 2>"$RUN/err-nas" 9>&-
+  elif [[ "$s" == //* ]]; then
+    o="rw,uid=${CUID},gid=${CGID},file_mode=0664,dir_mode=0775,iocharset=utf8,noserverino,nobrl,soft,echo_interval=10,_netdev"
+    if [[ -s "$CRED" ]]; then o+=",credentials=${CRED}"; else o+=",guest"; fi
+    timeout 20 mount -t cifs -o "$o" "$s" "$p" 2>"$RUN/err-nas"
+  else
+    timeout 20 mount -t nfs -o "rw,soft,timeo=50,retrans=2,noatime,_netdev" "$s" "$p" 2>"$RUN/err-nas"
+  fi
+  if monte "$p" && vivant "$p"; then
+    if touch "$p/.arrmada-test" 2>/dev/null; then
+      rm -f "$p/.arrmada-test"
+      nas_nfs_droits "$p" "$s" || { umount -l "$p"; return 0; }
+      nas_dedie "$p" "$s" || { umount -l "$p"; return 0; }
+      log "NAS d'appoint ${s} monté (lecture et écriture$( [[ -s "$CRED" ]] && echo ", compte $(sed -n 's/^username=//p' "$CRED")" || echo ", invité" ))."; touch "$RUN/nouveau-nas"
+      echo "$compte" > "$RUN/nas-compte"
+    else
+      # Joignable, mais le compte n'a pas le droit d'écrire : cause différente (droits sur le NAS), état différent
+      [[ "$(cat "$RUN/nas-etat" 2>/dev/null)" == ecriture_refusee ]] || log "NAS d'appoint ${s} : joignable, mais ÉCRITURE REFUSÉE ($( [[ -s "$CRED" ]] && echo "le compte $(sed -n 's/^username=//p' "$CRED") n'a pas le droit d'écrire dans ce dossier" || echo "accès invité en lecture seule : indiquer un compte qui peut écrire, Réglages, Plus de place" )) — non utilisé, nouvel essai toutes les 2 min."
+      echo ecriture_refusee > "$RUN/nas-etat"; umount -l "$p"; return 0
+    fi
+  else
+    [[ "$(cat "$RUN/nas-etat" 2>/dev/null)" == injoignable ]] || log "NAS d'appoint ${s} injoignable ($(head -c 160 "$RUN/err-nas" | tr '\n' ' ')) — nouvel essai toutes les 2 min."
+    echo injoignable > "$RUN/nas-etat"; umount -l "$p" 2>/dev/null
+    return 0
+  fi
+  rm -f "$RUN/nas-etat"
+}
+
+# NFS : les applis (UID @CUID@ sur ce serveur) doivent pouvoir écrire, et retrouver leurs fichiers à leur nom. Un NAS
+# qui enregistre tout sous un autre compte (all_squash, « Mapall ») : mergerfs refuserait ensuite toute modification.
+nas_nfs_droits() {   # $1 = point de montage, $2 = adresse
+  local p=$1 d o etat="" msg=""
+  [[ "$(findmnt -no FSTYPE --mountpoint "$p" 2>/dev/null)" == nfs* ]] || return 0
+  d="$p/.arrmada-droits-$$"
+  if en_ct mkdir "$d" 2>/dev/null; then
+    o=$(stat -c %u "$d" 2>/dev/null); rmdir "$d" 2>/dev/null || rm -rf "$d"
+    [[ "$o" == "$CUID" ]] && return 0
+    etat=ecriture_refusee
+    msg="le NAS enregistre les fichiers d'ArrMada sous un autre compte (UID ${o} au lieu de ${CUID}) : les applis ne pourraient plus modifier ce qu'elles y déposent. Sur le NAS, régler ce partage NFS sans mappage (Synology : Squash = « Aucun mappage » ; TrueNAS : champs Mapall vides ; Linux : pas d'all_squash)"
+  else
+    etat=ecriture_refusee
+    msg="joignable, mais les applis (UID ${CUID} sur ce serveur) ne peuvent pas y écrire. Sur le NAS, ouvrir ce dossier en écriture à tous (chmod 777), ou le donner à l'UID ${CUID}"
+  fi
+  [[ "$(cat "$RUN/nas-etat" 2>/dev/null)" == "$etat" ]] || log "NAS d'appoint $2 : ${msg} — non utilisé, nouvel essai toutes les 2 min."
+  echo "$etat" > "$RUN/nas-etat"; return 1
+}
+
+# Dossier vraiment dédié à ArrMada ? À sa première utilisation, il ne doit contenir que des dossiers d'ArrMada (ou rien) :
+# un dossier personnel donné par erreur serait vu par Radarr, Sonarr et qBittorrent, et le ménage pourrait y supprimer
+# des films. Une fois accepté, il est marqué (.arrmada-stockage) et n'est plus vérifié.
+nas_dedie() {   # $1 = point de montage, $2 = adresse
+  local p=$1 autres d
+  if [[ ! -e "$p/.arrmada-stockage" ]]; then
+    autres=$(find "$p" -mindepth 1 -maxdepth 1 ! -name '.*' ! -name films ! -name series ! -name musique ! -name youtube \
+      ! -name downloads ! -name livres ! -name import-livres ! -name '@eaDir' ! -name '#recycle' ! -name '#snapshot' \
+      ! -name '$RECYCLE.BIN' ! -name 'System Volume Information' -printf '%f, ' 2>/dev/null | head -c 200)
+    if [[ -n "$autres" ]]; then
+      [[ "$(cat "$RUN/nas-etat" 2>/dev/null)" == pas_dedie ]] || log "NAS d'appoint $2 : ce dossier contient déjà autre chose (${autres%, }) : pas un dossier dédié à ArrMada, non utilisé. Indiquer un dossier vide (ou n'y laisser que films, series, musique)."
+      echo pas_dedie > "$RUN/nas-etat"; return 1
+    fi
+    en_ct touch "$p/.arrmada-stockage" 2>/dev/null || touch "$p/.arrmada-stockage"
+  fi
+  # Tout sur le NAS : dossiers des médias présents sur le NAS (les nouveaux fichiers vont là où leur dossier existe).
+  # Un downloads/ du NAS (ancien usage en appoint) attirerait les téléchargements : retiré s'il est vide.
+  if [[ "${C[priorite]}" == nas_seul ]]; then
+    for d in "${MEDIAS_NAS[@]}"; do [[ -d "$p/$d" ]] || en_ct mkdir -p "$p/$d" 2>/dev/null || mkdir -p "$p/$d"; done
+    for d in downloads livres import-livres; do
+      [[ -d "$p/$d" ]] || continue
+      find "$p/$d" -depth -type d -empty -delete 2>/dev/null
+      [[ -d "$p/$d" && ! -e "$RUN/nas-$d-signale" ]] && { log "Tout sur le NAS : ${d}/ du NAS n'est pas vide, ses fichiers y restent (les nouveaux vont sur le serveur une fois ce dossier vidé)."; touch "$RUN/nas-$d-signale"; }
+    done
+  fi
+  return 0
+}
+
+# ── Branches du pool, dans l'ordre de priorité. mergerfs se règle à chaud (fichier de contrôle .mergerfs).
+branches_voulues() {
+  local u=() n=() uuid nom dir rest
+  while IFS=$'\t' read -r uuid nom dir rest; do
+    [[ -n "$uuid" ]] && monte "$DISQUES/$nom" && [[ -d "$DISQUES/$nom/$dir" ]] && u+=("$DISQUES/$nom/$dir")
+  done < "$CONNUS"
+  monte "$DISQUES/nas" && n+=("$DISQUES/nas")
+  case ${C[priorite]} in
+    usb) printf '%s\n' "${u[@]}" "${n[@]}" "$INTERNE" ;;
+    nas|nas_seul) printf '%s\n' "${n[@]}" "${u[@]}" "$INTERNE" ;;
+    *)   printf '%s\n' "$INTERNE" "${u[@]}" "${n[@]}" ;;
+  esac | grep .
+}
+# Tout sur le NAS : epff = un nouveau fichier va sur le premier disque où son dossier existe déjà. films/, series/,
+# musique/, youtube/ n'existent que sur le NAS (en tête) ; downloads/, livres/, import-livres/ que sur le serveur.
+politique() { case ${C[priorite]} in equilibre) echo mfs ;; nas_seul) echo epff ;; *) echo ff ;; esac; }
+branches_pool() { getfattr --only-values -n user.mergerfs.srcmounts "$MEDIA/.mergerfs" 2>/dev/null | tr ':' '\n'; }
+appliquer_branches() {
+  pool_ok || return 0
+  local voulu; voulu=$(branches_voulues | sed 's/$/=RW/' | paste -sd:)
+  [[ "$(branches_pool | paste -sd:)" == "$(branches_voulues | paste -sd:)" ]] || setfattr -n user.mergerfs.branches -v "$voulu" "$MEDIA/.mergerfs" \
+    || log "Réglage des disques du pool refusé par mergerfs."
+  setfattr -n user.mergerfs.category.create -v "$(politique)" "$MEDIA/.mergerfs" 2>/dev/null
+  setfattr -n user.mergerfs.minfreespace -v "${C[marge]}G" "$MEDIA/.mergerfs" 2>/dev/null
+}
+retirer_branche() {
+  pool_ok || return 0
+  branches_pool | grep -qxF "$1" || return 0
+  setfattr -n user.mergerfs.branches -v "-$1" "$MEDIA/.mergerfs" 2>/dev/null || log "mergerfs : retrait de $1 refusé."
+}
+
+# ── Démarrage du pool (arrmada-stockage.service)
+# Dossiers du NAS en lecture seule (arrmada-nas) montés sous @MEDIA@ : arrêtés avant que le pool ne les recouvre,
+# remontés par-dessus ensuite (au démarrage de la machine, ils attendent déjà le pool : After=arrmada-stockage.service).
+ro_unites() {
+  local u
+  for u in $(systemctl list-units --plain --no-legend --state=active 'srv-media*.mount' 2>/dev/null | awk '{print $1}'); do
+    [[ "$(systemctl show -p Where --value "$u")" == "$MEDIA"/* ]] && echo "$u"
+  done
+}
+# Conteneurs qui utilisent @MEDIA@ (arrêtés le temps de déplacer les médias, puis relancés)
+conteneurs_media() {
+  local c
+  for c in $(up ps --format '{{.Names}}' 2>/dev/null); do
+    up inspect "$c" --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}' 2>/dev/null | grep -qE "^${MEDIA}(/|\$)" && echo "$c"
+  done
+}
+# Médias du disque du serveur : déplacés (simple renommage, instantané : même disque) de @MEDIA@ vers $INTERNE, qui
+# devient le disque du serveur dans le pool (mergerfs refuse son propre point de montage comme disque). @MEDIA@ vide est
+# alors verrouillé (root, 000) : si le pool manquait, une appli verrait un dossier illisible, jamais une bibliothèque vide.
+deplacer() {   # $1 = vers_interne | vers_media
+  local de=$MEDIA vers=$INTERNE
+  [[ "$1" == vers_media ]] && { de=$INTERNE vers=$MEDIA; }
+  [[ -d "$de" ]] || return 0
+  find "$de" -mindepth 1 -maxdepth 1 -print -quit | grep -q . || return 0
+  # Pool absent pendant un passage du script : il a pu recréer des dossiers VIDES dans @MEDIA@ ; sans valeur, retirés
+  [[ "$1" == vers_interne && -d "$vers" ]] && find "$de" -mindepth 1 -depth -type d -empty -delete 2>/dev/null
+  find "$de" -mindepth 1 -maxdepth 1 -print -quit | grep -q . || return 0
+  if find "$vers" -mindepth 1 -maxdepth 1 2>/dev/null | grep -q .; then
+    log "Déplacement des médias impossible : ${de} et ${vers} contiennent tous deux des fichiers — à régler à la main."; return 1
+  fi
+  [[ "$(stat -c %d "$de")" == "$(stat -c %d "$(dirname "$vers")")" ]] || { log "${vers} n'est pas sur le même disque que ${de} : déplacement refusé."; return 1; }
+  mkdir -p "$vers"
+  chown --reference="$de" "$vers"; chmod --reference="$de" "$vers"
+  find "$de" -mindepth 1 -maxdepth 1 -exec mv -t "$vers" {} + || { log "Déplacement ${de} → ${vers} interrompu."; return 1; }
+  if [[ "$1" == vers_interne ]]; then chown root:root "$MEDIA"; chmod 000 "$MEDIA"; rmdir "$INTERNE.vide" 2>/dev/null
+  else rmdir "$INTERNE"; fi
+  log "Médias du disque du serveur déplacés : ${de} → ${vers} (renommage, rien n'a été copié)."
+}
+preparer() {
+  voulu || exit 0
+  install -d -m 755 "$DISQUES"
+  findmnt -n --mountpoint "$MEDIA" -o FSTYPE | grep -q '^fuse' && ! timeout 5 stat "$MEDIA" >/dev/null 2>&1 && umount -l "$MEDIA"   # pool mort
+  pool_ok && exit 0
+  ro_unites > "$RUN/ro-unites"; xargs -r systemctl stop < "$RUN/ro-unites" 2>/dev/null
+  if find "$MEDIA" -mindepth 1 -maxdepth 1 2>/dev/null | grep -q .; then
+    conteneurs_media > "$RUN/arretes"
+    [[ -s "$RUN/arretes" ]] && { log "Arrêt de $(paste -sd' ' "$RUN/arretes") le temps de déplacer les médias."; xargs -r /usr/local/bin/arrmada-appli stop -t 20 < "$RUN/arretes" >/dev/null 2>&1 9>&-; }
+    deplacer vers_interne || exit 1
+  fi
+  [[ -d "$INTERNE" ]] || { install -d -o "$(stat -c %u "$MEDIA")" -g "$(stat -c %g "$MEDIA")" -m 775 "$INTERNE"; chown root:root "$MEDIA"; chmod 000 "$MEDIA"; }
+  usb_brancher; nas_monter
+  branches_voulues | paste -sd: > "$RUN/branches"
+}
+pool_exec() {
+  voulu || exit 0
+  # cache.files=partial : mmap partagé possible (SQLite de Calibre) ; moveonenospc : un disque plein en cours d'écriture
+  # passe la main au suivant ; minfreespace : place gardée libre sur chaque disque avant de passer au suivant.
+  exec mergerfs -f -o "allow_other,cache.files=partial,dropcacheonclose=true,category.create=$(politique),minfreespace=${C[marge]}G,moveonenospc=true,fsname=arrmada-stockage" \
+    "$(sed 's/:/=RW:/g; s/$/=RW/' "$RUN/branches")" "$MEDIA"
+}
+attendre() {
+  voulu || exit 0
+  for _ in $(seq 1 60); do pool_ok && break; sleep 0.5; done
+  pool_ok || { log "Le pool ne s'est pas monté (journalctl -u arrmada-stockage)."; exit 1; }
+  # --no-block : ces montages attendent la fin du démarrage du pool (After=), dont cette commande fait partie
+  [[ -s "$RUN/ro-unites" ]] && xargs -r systemctl start --no-block < "$RUN/ro-unites" 2>/dev/null; rm -f "$RUN/ro-unites"
+  [[ -s "$RUN/arretes" ]] && xargs -r /usr/local/bin/arrmada-appli start < "$RUN/arretes" >/dev/null 2>&1 9>&-; rm -f "$RUN/arretes"
+  log "Pool monté : $(branches_pool | sed "s|^$INTERNE\$|disque du serveur|; s|^$DISQUES/||" | paste -sd, | sed 's/,/, /g') (priorité : ${C[priorite]})."
+  etat_json
+}
+
+# ── Conteneurs : un conteneur démarré avant le pool (ou avant un pool redémarré) voit encore l'ancien dossier
+conteneurs() {
+  local c dst src hote dedans rel=() j id
+  id=$(findmnt -n -o ID,FSTYPE --mountpoint "$MEDIA" 2>/dev/null | tail -n1 | tr -s ' ' '-' || true); id=${id:-aucun}
+  [[ "${1:-}" != forcer && "$(cat "$RUN/pool-verifie" 2>/dev/null)" == "$id" ]] && return 0   # pool inchangé depuis la dernière vérification
+  for c in $(up ps --format '{{.Names}}' 2>/dev/null); do
+    j=$(up inspect "$c" --format '{{range .Mounts}}{{.Source}}|{{.Destination}}{{"\n"}}{{end}}' 2>/dev/null) || continue
+    while IFS='|' read -r src dst; do
+      [[ "$src" == "$MEDIA" || "$src" == "$MEDIA"/* ]] || continue
+      [[ "$src" == "$MEDIA"/nas/* || "$src" == "$MEDIA"/musique/NAS* ]] && continue
+      hote=$(timeout 10 stat -c %d "$src" 2>/dev/null) || continue
+      # Pool remonté pendant que l'appli tournait : son ancien montage est mort (« not connected ») → à relancer.
+      # Pas de stat dedans (autre erreur) : on ne sait pas, on ne touche à rien.
+      dedans=$(timeout 20 runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman exec "$c" stat -c %d "$dst" 2>&1) \
+        || { [[ "$dedans" == *"not connected"* ]] && { rel+=("$c"); break; }; continue; }
+      [[ "$hote" == "$dedans" ]] || { rel+=("$c"); break; }
+    done <<<"$j"
+  done
+  echo "$id" > "$RUN/pool-verifie"
+  (( ${#rel[@]} )) || return 0
+  log "Redémarrage de ${rel[*]} pour voir le stockage réuni."
+  up restart -t 20 "${rel[@]}" >/dev/null 2>&1 || log "Redémarrage impossible : ${rel[*]}."
+  touch "$RUN/nouveau-conteneurs"
+}
+
+# ── Après l'arrivée d'un disque : applis prévenues (un disque branché n'envoie aucune notification de fichier)
+prevenir() {
+  local f nb=0 b key
+  ls "$RUN"/nouveau-* >/dev/null 2>&1 || return 0
+  # Livres déposés dans import-livres sur le disque : renommés à travers le pool (Calibre-Web voit alors leur arrivée)
+  for b in $(branches_pool); do
+    [[ "$b" == "$INTERNE" ]] && continue
+    while IFS= read -r -d '' f; do
+      [[ "${f##*/}" == disque-* ]] && continue
+      mv -n "$MEDIA/import-livres/${f#"$b/import-livres/"}" "$MEDIA/import-livres/$(dirname "${f#"$b/import-livres/"}")/disque-${f##*/}" 2>/dev/null && nb=$((nb+1))
+    done < <(find "$b/import-livres" -maxdepth 3 -type f ! -name '.*' -print0 2>/dev/null)
+  done
+  (( nb )) && log "Livres : ${nb} trouvé(s) dans import-livres d'un disque d'appoint, envoyé(s) à Calibre-Web."
+  key=$(sed -n 's/^JELLYFIN_API_KEY=//p' "$ENVF" 2>/dev/null)
+  for _ in $(seq 1 40); do curl -sf -m 5 -o /dev/null http://127.0.0.1:8096/health && break; sleep 3; done
+  [[ -n "$key" ]] && curl -sf -m 20 -X POST -H "Authorization: MediaBrowser Token=\"${key}\"" http://127.0.0.1:8096/Library/Refresh >/dev/null \
+    && log "Jellyfin : analyse des bibliothèques lancée (Navidrome : à sa prochaine analyse, 3 h au plus)."
+  rm -f "$RUN"/nouveau-*
+}
+
+# ── qBittorrent : torrents dont les fichiers sont sur un disque qu'on éjecte, mis à l'arrêt (et repris à son retour)
+qb() {
+  local ip; ip=$(up inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null) || return 1
+  [[ -n "$ip" ]] || return 1
+  local api=$1; shift
+  runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman unshare --rootless-netns \
+    curl -sf -m 20 "$@" "http://${ip}:8080/api/v2/${api}"
+}
+torrents_sur() {   # $1 = branche : empreintes des torrents dont le contenu est (au moins en partie) dessus
+  local h p
+  qb torrents/info | jq -r '.[] | select(.state | test("^(stopped|paused)") | not) | [.hash, .content_path] | @tsv' 2>/dev/null \
+  | while IFS=$'\t' read -r h p; do
+      [[ "$p" == /data/downloads/* ]] || continue
+      [[ -e "$1/downloads/${p#/data/downloads/}" ]] && echo "$h"
+    done
+}
+qb_arret() { qb torrents/stop --data "hashes=$1" -o /dev/null || qb torrents/pause --data "hashes=$1" -o /dev/null; }
+qb_reprise() { qb torrents/start --data "hashes=$1" -o /dev/null || qb torrents/resume --data "hashes=$1" -o /dev/null; }
+
+ejecter() {
+  local nom=$1 uuid dir p b dev disque h t usbdev
+  read -r uuid dir < <(awk -F'\t' -v n="$nom" 'tolower($2)==tolower(n){print $1"\t"$3; exit}' "$CONNUS")
+  [[ -n "${uuid:-}" ]] || { echo "Disque « ${nom} » inconnu. Disques USB : $(cut -f2 "$CONNUS" | paste -sd' ')"; return 2; }
+  grep -q "^${uuid}"$'\t'".*"$'\t'"interne$" "$CONNUS" && { echo "« ${nom} » est un disque interne : il ne s'éjecte pas."; return 2; }
+  nom=$(awk -F'\t' -v u="$uuid" '$1==u{print $2}' "$CONNUS"); p="$DISQUES/$nom"; b="$p/$dir"
+  monte "$p" || { echo "« ${nom} » n'est pas branché (ou déjà éjecté) : il peut être débranché."; return 0; }
+  dev=$(findmnt -n -o SOURCE --mountpoint "$p")
+  # 1. Plus rien de nouveau n'y est écrit ; torrents qui s'en servent mis à l'arrêt (repris à son retour)
+  retirer_branche "$b"
+  h=$(torrents_sur "$b" | paste -sd'|')
+  if [[ -n "$h" ]]; then
+    qb_arret "$h" && { printf '%s\n' "$h" > "/var/lib/arrmada/stockage-torrents-$uuid"; log "${nom} : $(tr '|' '\n' <<<"$h" | wc -l) torrent(s) mis à l'arrêt (repris au retour du disque)."; }
+  fi
+  # 2. Démontage : refusé tant qu'un fichier y est ouvert (film en lecture, copie en cours)
+  sync -f "$p" 2>/dev/null
+  for t in $(seq 1 15); do umount "$p" 2>/dev/null && break; sleep 2; done
+  if monte "$p"; then
+    appliquer_branches
+    [[ -s "/var/lib/arrmada/stockage-torrents-$uuid" ]] && qb_reprise "$(cat "/var/lib/arrmada/stockage-torrents-$uuid")" && rm -f "/var/lib/arrmada/stockage-torrents-$uuid"
+    log "${nom} : disque OCCUPÉ (un film en lecture, une copie ou un téléchargement en cours) — rien n'a changé, réessayer dans quelques minutes."
+    etat_json; return 1
+  fi
+  rmdir "$p" 2>/dev/null
+  touch "$RUN/ejecte-$uuid"
+  # 3. Mise hors tension du port USB (comme « Éjecter » sous Windows) : le disque s'arrête et disparaît
+  disque=$(lsblk -n -p -o PKNAME "$dev" 2>/dev/null | head -n1 || true); disque=${disque:-$dev}
+  usbdev=$(readlink -f "/sys/block/${disque##*/}/device" 2>/dev/null)
+  while [[ -n "$usbdev" && "$usbdev" != / && ! -e "$usbdev/idVendor" ]]; do usbdev=${usbdev%/*}; done
+  echo 1 > "/sys/block/${disque##*/}/device/delete" 2>/dev/null
+  [[ -e "$usbdev/remove" ]] && echo 1 > "$usbdev/remove" 2>/dev/null
+  log "${nom} : éjecté proprement — il peut être débranché."
+  etat_json; return 0
+}
+
+adopter() {
+  local dev=${1:-} fs uuid label o p d
+  [[ -b "$dev" ]] || { echo "Usage : arrmada-stockage adopter /dev/sdX1 (disques USB vus : $(usb_liste | cut -f1 | paste -sd' '))"; return 2; }
+  usb_liste | cut -f1 | grep -qxF "$dev" || { echo "${dev} n'est pas une partition d'un disque USB (lsblk -o NAME,TRAN,FSTYPE,LABEL)."; return 2; }
+  usb_liste | awk -F'\t' -v d="$dev" '$1==d && $5=="cle"{f=1} END{exit !f}' \
+    && { echo "${dev} est une clé USB (ou un support de moins de 120 Go) : refusée, pas faite pour un usage durable (les téléchargements l'useraient vite). Brancher un disque dur ou un SSD externe."; return 2; }
+  read -r fs uuid label < <(usb_liste | awk -F'\t' -v d="$dev" '$1==d{print $3"\t"$2"\t"$4}')
+  o=$(opts_fs "$fs"); [[ -n "$o" ]] || { echo "Système de fichiers ${fs} non pris en charge (ext4 conseillé ; exFAT ou NTFS pour le relire sur Windows/Mac)."; return 2; }
+  p=$(point_de "$dev"); d=""
+  if [[ -z "$p" ]]; then d="$RUN/sonde"; mkdir -p "$d"; mount -t "$(type_fs "$fs")" -o "$o" "$dev" "$d" || return 1; p=$d; fi
+  [[ -n "$(marque "$p")" ]] || { mkdir "$p/ArrMada" && echo "Dossier ArrMada créé sur ${dev} (${label:-sans nom})."; }
+  [[ -n "$d" ]] && umount "$d"
+  rm -f "$RUN/ignore-$uuid"
+  actualiser
+}
+
+oublier() {
+  local uuid; uuid=$(awk -F'\t' -v n="$1" 'tolower($2)==tolower(n){print $1; exit}' "$CONNUS")
+  [[ -n "$uuid" ]] || { echo "Disque « $1 » inconnu."; return 2; }
+  monte "$DISQUES/$(awk -F'\t' -v u="$uuid" '$1==u{print $2}' "$CONNUS")" && { echo "Branché : l'éjecter d'abord (arrmada-stockage ejecter $1)."; return 1; }
+  sed -i "/^${uuid}\t/d" "$CONNUS"; rm -f "/var/lib/arrmada/stockage-torrents-$uuid"; echo "« $1 » oublié (ses fichiers sont toujours sur le disque)."
+  etat_json
+}
+
+# ── Disques internes (STOCKAGE_DISQUES_INTERNES) : les autres disques de la machine, autant qu'il y en a (2e disque
+# d'un serveur loué, disque ajouté dans le PC), rejoignent la bibliothèque comme les disques USB. À chaque passage du
+# script : un disque VIDE (aucune partition, aucune trace de système de fichiers ni de RAID) est préparé (GPT + ext4) ;
+# une partition ext4/xfs/btrfs vide, ou qui porte un dossier ArrMada à sa racine, est ajoutée sans être effacée ; un
+# disque qui contient autre chose n'est JAMAIS touché : il est signalé (bilan, arrmada-stockage), et
+# « arrmada-stockage initialiser /dev/sdX » l'efface puis l'ajoute, après confirmation.
+# Montage au démarrage : une unité systemd par disque (avant le pool) ; marque « interne » en 6e colonne de $CONNUS.
+OCCUPES=/var/lib/arrmada/disques-occupes.txt   # disques internes laissés de côté : dev|taille|modèle|contenu
+MIN_INTERNE=120000000000                       # moins de 120 Go : pas un disque de bibliothèque
+# Disques physiques qui portent le système, les applis ou la bibliothèque du serveur (jamais proposés à l'effacement)
+disques_systeme() {
+  local m s
+  for m in / /boot /boot/efi /home /var /usr "${ENVF%/*}" "$MEDIA" "$INTERNE"; do
+    s=$(findmnt -n -o SOURCE --target "$m" 2>/dev/null | sed 's/\[.*//'); [[ -b "$s" ]] || continue
+    lsblk -lnspo NAME,TYPE "$s" 2>/dev/null | awk '$2 == "disk" {print $1}'
+  done
+  swapon --show=NAME --noheadings 2>/dev/null | while read -r s; do [[ -b "$s" ]] && lsblk -lnspo NAME,TYPE "$s" | awk '$2 == "disk" {print $1}'; done
+}
+# Disques internes candidats : nom, taille, modèle (ni USB, ni amovible, ni zram/loop/lecteur, 120 Go et plus)
+disques_internes() {
+  lsblk -J -b -d -p -o NAME,TYPE,TRAN,RM,SIZE,MODEL 2>/dev/null | jq -r --argjson min "$MIN_INTERNE" '
+    .blockdevices[] | select(.type == "disk" and (.name | test("/dev/(zram|loop|sr|fd|nbd)") | not)
+      and (.tran // "") != "usb" and ((.rm | tostring) | test("^(true|1)$") | not) and ((.size // 0) | tonumber) >= $min)
+    | [.name, (.size | tostring), ((.model // "disque") | gsub("\\s+$"; ""))] | @tsv'
+}
+# Systèmes de fichiers d'un disque (lui-même, ses partitions, un RAID/LVM posé dessus) : dev uuid fs point_de_montage
+fs_du_disque() {
+  lsblk -J -b -p -o NAME,UUID,FSTYPE,MOUNTPOINT "$1" 2>/dev/null \
+    | jq -r '[.. | objects | select(.fstype != null and .uuid != null)] | unique_by(.uuid)[] | [.name, .uuid, .fstype, (.mountpoint // "")] | @tsv'
+}
+vierge() {   # aucune partition, aucune signature (table, système de fichiers, RAID, LVM), rien par-dessus, rien de monté
+  local d=$1
+  [[ -z "$(lsblk -nlpo NAME "$d" | tail -n +2)" ]] && [[ -z "$(wipefs -n -O TYPE --noheadings "$d" 2>/dev/null)" ]] \
+    && ! blkid -p "$d" >/dev/null 2>&1 && [[ -z "$(ls -A "/sys/block/${d##*/}/holders" 2>/dev/null)" ]] && ! findmnt -rn -S "$d" >/dev/null
+}
+point_systeme() { [[ "$1" =~ ^(/|/boot(/.*)?|/efi|/home(/.*)?|/var(/.*)?|/usr(/.*)?|/tmp|/opt(/.*)?|/root|/srv|\[SWAP\])$ || "$1" == "${ENVF%/*}"* || "$1" == "$MEDIA"* || "$1" == "$DISQUES"* ]]; }
+contenu() {   # ce qu'il y a à la racine (hors lost+found et dossiers cachés), 120 caractères au plus ; vide = rien
+  find "$1" -mindepth 1 -maxdepth 1 ! -name lost+found ! -name '.*' -printf '%f, ' 2>/dev/null | head -c 120 | sed 's/, $//'
+}
+nom_interne() {   # nom court et libre : étiquette, sinon disque-<début de l'UUID>
+  local n; n=$(tr -c 'A-Za-z0-9_-' '-' <<<"$2" | sed 's/-*$//; s/^-*//' | cut -c1-24); n=${n:-disque-${1:0:8}}
+  cut -f2 "$CONNUS" | grep -qixF "$n" && n="${n}-${1:0:4}"
+  echo "$n"
+}
+# Ajoute un système de fichiers interne à la bibliothèque. $5 = point de montage actuel (vide si non monté)
+interne_ajouter() {
+  local dev=$1 uuid=$2 fs=$3 label=$4 deja=$5 nom p unite dir
+  nom=$(nom_interne "$uuid" "$label"); p="$DISQUES/$nom"
+  unite=$(systemd-escape -p --suffix=mount "$p")
+  if [[ -n "$deja" ]]; then   # déjà monté par le système (installation du serveur) : même dossier, vu aussi ici
+    printf '[Unit]\nDescription=ArrMada : disque interne %s (%s)\nRequiresMountsFor=%s\nBefore=arrmada-stockage.service\n[Mount]\nWhat=%s\nWhere=%s\nOptions=bind\n[Install]\nWantedBy=local-fs.target\n' \
+      "$nom" "$deja" "$deja" "$deja" "$p" > "/etc/systemd/system/$unite"
+  else
+    printf '[Unit]\nDescription=ArrMada : disque interne %s\nBefore=arrmada-stockage.service\n[Mount]\nWhat=/dev/disk/by-uuid/%s\nWhere=%s\nType=%s\nOptions=%s,nofail\n[Install]\nWantedBy=local-fs.target\n' \
+      "$nom" "$uuid" "$p" "$fs" "$(opts_fs "$fs")" > "/etc/systemd/system/$unite"
+  fi
+  install -d -m 755 "$DISQUES"; mkdir -p "$p"; systemctl daemon-reload
+  systemctl enable --now "$unite" >/dev/null 2>&1 && monte "$p" || { log "${dev} : montage impossible (journalctl -u ${unite}), disque laissé de côté."; systemctl disable "$unite" >/dev/null 2>&1; rm -f "/etc/systemd/system/$unite"; rmdir "$p" 2>/dev/null; return 1; }
+  dir=$(marque "$p"); [[ -n "$dir" ]] || { dir=ArrMada; mkdir "$p/$dir"; }
+  chown -R "$CUID:$CGID" "$p/$dir"; chmod 2775 "$p/$dir"; chmod -R u+rwX,g+rwX "$p/$dir"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$uuid" "$nom" "$dir" "$fs" "$(date +%F)" interne >> "$CONNUS"
+  log "${nom} (${dev}, $(go "$(df -B1 --output=size "$p" | tail -n1)")) : disque interne ajouté à la bibliothèque."
+  touch "$RUN/nouveau-$nom"
+}
+preparer_vierge() {   # $1 disque vierge → une partition ext4 sur tout le disque, puis ajout
+  local d=$1 part uuid lab n
+  vierge "$d" || { log "${d} : n'est plus vierge, rien n'est fait."; return 1; }
+  n=$(( $(grep -c $'\tinterne$' "$CONNUS") + 2 )); lab="ArrMada-${n}"
+  log "${d} : disque vide — préparation (partition ext4 « ${lab} » sur tout le disque)…"
+  printf 'label: gpt\n,,L\n' | sfdisk -q -W always "$d" >/dev/null 2>&1 || { log "${d} : partitionnement refusé."; return 1; }
+  udevadm settle 2>/dev/null; part=$(lsblk -nlpo NAME,TYPE "$d" | awk '$2 == "part" {print $1; exit}')
+  [[ -b "$part" ]] && mkfs.ext4 -q -F -m 1 -T largefile -L "$lab" "$part" >/dev/null 2>&1 || { log "${d} : formatage raté."; return 1; }
+  udevadm settle 2>/dev/null; uuid=$(blkid -s UUID -o value "$part")
+  [[ -n "$uuid" ]] && interne_ajouter "$part" "$uuid" ext4 "$lab" ""
+}
+internes() {
+  [[ "${C[internes]}" == true ]] || { rm -f "$OCCUPES"; return 0; }
+  command -v mergerfs >/dev/null || { if command -v apt-get >/dev/null; then DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mergerfs attr; else dnf install -y -q mergerfs attr; fi >/dev/null 2>&1 || { log "Disques internes : mergerfs non installé (réseau ?)."; return 1; }; }
+  local sys d taille modele dev uuid fs mp label ajoute ecartes c estsys occupes=() sonde="$RUN/sonde-interne"
+  sys=$(disques_systeme | sort -u)
+  while IFS=$'\t' read -r d taille modele; do
+    [[ -n "$d" ]] || continue
+    # Disque qui porte le système (même en partie, ex. miroir du système sur deux disques) : jamais effacé ni
+    # signalé, mais ses autres partitions, vides, sont prises (découpage conseillé d'un serveur loué à deux disques)
+    estsys=0; grep -qxF "$d" <<<"$sys" && estsys=1
+    if (( ! estsys )) && vierge "$d"; then preparer_vierge "$d"; continue; fi
+    ajoute=0; ecartes=()
+    while IFS=$'\t' read -r dev uuid fs mp; do
+      grep -q "^${uuid}"$'\t' "$CONNUS" && { ajoute=1; continue; }
+      [[ "$fs" =~ ^(ext4|xfs|btrfs)$ ]] || { ecartes+=("${dev##*/} ${fs}"); continue; }
+      [[ -n "$mp" ]] && point_systeme "$mp" && { ecartes+=("${dev##*/} monté sur ${mp}"); continue; }
+      label=$(blkid -s LABEL -o value "$dev" 2>/dev/null)
+      if [[ -n "$mp" ]]; then c=$(contenu "$mp"); [[ -n "$(marque "$mp")" ]] && c=""
+      else
+        mkdir -p "$sonde"; mount -o ro "$dev" "$sonde" 2>/dev/null || { ecartes+=("${dev##*/} illisible"); continue; }
+        c=$(contenu "$sonde"); [[ -n "$(marque "$sonde")" ]] && c=""; umount "$sonde"
+      fi
+      if [[ -n "$c" ]]; then ecartes+=("${dev##*/} : ${c}"); continue; fi
+      interne_ajouter "$dev" "$uuid" "$fs" "$label" "$mp" && ajoute=1
+    done < <(fs_du_disque "$d")
+    if (( ! ajoute && ! estsys )); then
+      (( ${#ecartes[@]} )) || ecartes=("partitions sans système de fichiers reconnu")
+      occupes+=("${d}|${taille}|${modele}|$(printf '%s ; ' "${ecartes[@]}" | sed 's/ ; $//')")
+    fi
+  done < <(disques_internes)
+  if (( ${#occupes[@]} )); then
+    printf '%s\n' "${occupes[@]}" > "$OCCUPES"
+    for c in "${occupes[@]}"; do
+      IFS='|' read -r d taille modele _ <<<"$c"
+      [[ -e "$RUN/occupe-${d##*/}" ]] || log "${d} (${modele}, $(go "$taille")) : contient déjà des données, laissé tel quel. Pour l'effacer et l'ajouter à la bibliothèque : arrmada-stockage initialiser ${d}"
+      touch "$RUN/occupe-${d##*/}"
+    done
+  else rm -f "$OCCUPES"; fi
+  return 0
+}
+# Efface un disque interne laissé de côté, puis l'ajoute. Confirmation : taper EFFACER-sdX (ou la donner en 2e argument).
+initialiser() {
+  local d=${1:-} rep=${2:-} n sys uuid u p unite
+  [[ -b "$d" && "$(lsblk -dno TYPE "$d" 2>/dev/null)" == disk ]] || { echo "Usage : arrmada-stockage initialiser /dev/sdX (le disque entier, pas une partition)."; return 2; }
+  n=${d##*/}
+  [[ "$(lsblk -dno TRAN "$d")" == usb ]] && { echo "${d} est un disque USB : pour l'ajouter sans l'effacer, arrmada-stockage adopter /dev/${n}1 ; pour l'effacer, le formater depuis un autre ordinateur."; return 2; }
+  sys=$(disques_systeme | sort -u)
+  grep -qxF "$d" <<<"$sys" && { echo "REFUSÉ : ${d} porte le système, les applis ou la bibliothèque de ce serveur."; return 2; }
+  echo "Disque ${d} : $(lsblk -dno MODEL,SERIAL "$d" | xargs), $(go "$(lsblk -bdno SIZE "$d")")"
+  lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$d" | sed 's/^/  /'
+  echo "TOUT ce qu'il contient sera EFFACÉ, sans retour possible."
+  if [[ -z "$rep" ]]; then [[ -t 0 ]] || { echo "Confirmation requise : arrmada-stockage initialiser ${d} EFFACER-${n}"; return 2; }
+    read -r -p "Pour confirmer, taper EFFACER-${n} : " rep; fi
+  [[ "$rep" == "EFFACER-${n}" ]] || { echo "Abandon : rien n'a été touché."; return 1; }
+  # Ce disque était déjà dans la bibliothèque (partition ajoutée) : retiré du pool et démonté d'abord
+  while IFS=$'\t' read -r _ uuid _ _; do
+    u=$(awk -F'\t' -v x="$uuid" '$1 == x {print $2}' "$CONNUS"); [[ -n "$u" ]] || continue
+    p="$DISQUES/$u"; unite=$(systemd-escape -p --suffix=mount "$p")
+    retirer_branche "$p/$(awk -F'\t' -v x="$uuid" '$1 == x {print $3}' "$CONNUS")"
+    systemctl disable --now "$unite" >/dev/null 2>&1; rm -f "/etc/systemd/system/$unite"; rmdir "$p" 2>/dev/null
+    sed -i "/^${uuid}\t/d" "$CONNUS"
+  done < <(fs_du_disque "$d")
+  systemctl daemon-reload
+  if findmnt -rn -o SOURCE | sed 's/\[.*//' | grep -qE "^${d}(p?[0-9]+)?$"; then
+    echo "REFUSÉ : une partition de ${d} est encore utilisée ($(findmnt -rn -o SOURCE,TARGET | grep "^${d}" | head -n3 | paste -sd' ')). La démonter (et l'enlever de /etc/fstab), puis relancer."; return 1
+  fi
+  [[ -z "$(ls -A "/sys/block/${n}/holders" 2>/dev/null)" ]] || { echo "REFUSÉ : ${d} fait partie d'un RAID ou d'un volume LVM ($(ls "/sys/block/${n}/holders" | paste -sd' ')) : le défaire d'abord."; return 1; }
+  wipefs -a -q "$d"?* 2>/dev/null; wipefs -a -q "$d" || { echo "Effacement refusé par le système."; return 1; }
+  udevadm settle 2>/dev/null; blockdev --rereadpt "$d" 2>/dev/null; udevadm settle 2>/dev/null
+  rm -f "$RUN/occupe-${n}"; sed -i "\#^${d}|#d" "$OCCUPES" 2>/dev/null
+  preparer_vierge "$d" || return 1
+  actualiser
+}
+
+# ── État : JSON pour la page Réglages et le message d'accueil (lu sans jamais toucher un disque réseau)
+etat_json() {
+  local l=() uuid nom dir fs _date p taille libre e ej b nas=${C[nas]%/}
+  mesure() { local r; r=$(timeout 8 df -B1 --output=size,avail "$1" 2>/dev/null | tail -n1) || r="0 0"; echo "${r:-0 0}"; }
+  actif() { branches_pool | grep -qxF "$1" && echo true || echo false; }
+  read -r taille libre < <(mesure "$([[ -d "$INTERNE" ]] && echo "$INTERNE" || echo "$MEDIA")")
+  l+=("$(jq -nc --arg t "$taille" --arg f "$libre" --argjson a "$(pool_ok && actif "$INTERNE" || echo true)" \
+    '{id:"interne", type:"interne", nom:"Disque du serveur", etat:"actif", taille:($t|tonumber), libre:($f|tonumber), dans_pool:$a, ejectable:false}')")
+  local genre
+  while IFS=$'\t' read -r uuid nom dir fs _date genre; do
+    [[ -n "$uuid" ]] || continue
+    p="$DISQUES/$nom"; taille=0 libre=0
+    if monte "$p"; then read -r taille libre < <(mesure "$p"); e=actif; ej=true
+    elif [[ -e "$RUN/ejecte-$uuid" ]]; then e=ejecte; ej=false
+    else e=absent; ej=false; fi
+    l+=("$(jq -nc --arg n "$nom" --arg fs "$fs" --arg e "$e" --arg t "$taille" --arg f "$libre" --argjson ej $ej --argjson a "$(actif "$p/$dir")" \
+      --arg ty "$([[ "${genre:-}" == interne ]] && echo disque || echo usb)" \
+      '{id:$n, type:$ty, nom:$n, fs:$fs, etat:$e, taille:($t|tonumber), libre:($f|tonumber), dans_pool:$a, ejectable:($ej and $ty == "usb")}')")
+  done < "$CONNUS"
+  if [[ -n "$nas" ]]; then
+    p="$DISQUES/nas"; taille=0 libre=0
+    if monte "$p" && vivant "$p"; then read -r taille libre < <(mesure "$p"); e=actif
+    else e=$(cat "$RUN/nas-etat" 2>/dev/null); [[ "$e" == ecriture_refusee || "$e" == pas_dedie ]] || e=injoignable; fi
+    l+=("$(jq -nc --arg s "$nas" --arg e "$e" --arg t "$taille" --arg f "$libre" --argjson a "$(actif "$p")" \
+      '{id:"nas", type:"nas", nom:$s, etat:$e, taille:($t|tonumber), libre:($f|tonumber), dans_pool:$a, ejectable:false}')")
+  fi
+  # Dossiers du NAS en lecture seule (arrmada-nas) : rappelés pour l'état
+  local t v pt
+  while IFS='=' read -r t v; do
+    [[ -n "$v" ]] || continue
+    case $t in musique) pt="$MEDIA/musique/NAS" ;; films|series|livres) pt="$MEDIA/nas/$t" ;; *) continue ;; esac
+    if monte "$pt" && vivant "$pt"; then e=actif; else e=injoignable; fi
+    l+=("$(jq -nc --arg t "$t" --arg s "$v" --arg e "$e" '{id:("lecture-"+$t), type:"nas-lecture", nom:$s, bibliotheque:$t, etat:$e, ejectable:false}')")
+  done < <(cat /etc/arrmada/nas.conf 2>/dev/null)
+  read -r taille libre < <(pool_ok && mesure "$MEDIA" || echo "0 0")
+  printf '%s\n' "${l[@]}" | jq -s --argjson pool "$(pool_ok && echo true || echo false)" --arg pr "${C[priorite]}" --arg m "${C[marge]}" \
+    --arg t "$taille" --arg f "$libre" --arg msg "$(find "$RUN/message" -mmin -10 -exec cat {} \; 2>/dev/null)" --argjson usb "$([[ "${C[usb]}" == true ]] && echo true || echo false)" \
+    --arg mig "$(cat "$RUN/migration" 2>/dev/null)" --arg pl "${C[place]:-0}" \
+    '{maj:(now|floor), pool:$pool, usb:$usb, priorite:$pr, marge:($m|tonumber), place:(($pl|tonumber?) // 0), migration:$mig, taille:($t|tonumber), libre:($f|tonumber), message:$msg, disques:.}' \
+    > "$ETAT_WEB.tmp" 2>/dev/null && chmod 644 "$ETAT_WEB.tmp" && mv -f "$ETAT_WEB.tmp" "$ETAT_WEB"
+}
+
+etat_texte() {
+  local j; etat_json; j=$(cat "$ETAT_WEB" 2>/dev/null) || { echo "État indisponible."; return; }
+  if [[ "$(jq -r .pool <<<"$j")" == true ]]; then
+    echo "Stockage réuni sur ${MEDIA} : $(go "$(jq .taille <<<"$j")"), $(go "$(jq .libre <<<"$j")") libres — priorité : $(jq -r '.priorite | sub("nas_seul"; "tout sur le NAS")' <<<"$j"), $(jq -r .marge <<<"$j") Go gardés libres par disque."
+    [[ -n "$(jq -r '.migration // ""' <<<"$j")" ]] && echo "  Déplacement des médias du serveur vers le NAS en cours ($(jq -r .migration <<<"$j")/) — suivi : journalctl -fu arrmada-stockage-migration"
+  else
+    echo "Stockage : disque du serveur seul (aucun disque d'appoint$([[ "${C[usb]}" == true ]] && echo " ; un disque USB avec un dossier ArrMada à sa racine est ajouté dès son branchement"))."
+  fi
+  jq -r '.disques[] | [.type, .nom, .etat, (.taille|tostring), (.libre|tostring), (.dans_pool|tostring), (.bibliotheque // "")] | @tsv' <<<"$j" \
+  | while IFS=$'\t' read -r ty n e t f a bib; do
+      case $ty in
+        interne) printf '  %-22s %-12s %s / %s libres\n' "Disque du serveur" "actif" "$(go "$f")" "$(go "$t")" ;;
+        usb) printf '  %-22s %-12s %s\n' "USB $n" "$e" "$([[ $e == actif ]] && echo "$(go "$f") / $(go "$t") libres$([[ $a == true ]] || echo " (hors pool !)") — éjecter : arrmada-stockage ejecter $n" || echo "débranché")" ;;
+        nas) printf '  %-22s %-12s %s\n' "NAS d'appoint" "$(sed 's/ecriture_refusee/écriture refusée/; s/pas_dedie/pas dédié/' <<<"$e")" "$n$([[ $e == actif ]] && echo " — $(go "$f") / $(go "$t") libres")$([[ $e == ecriture_refusee ]] && echo " — joignable, mais le compte n'a pas le droit d'écrire dans ce dossier")$([[ $e == pas_dedie ]] && echo " — ce dossier contient autre chose que des médias d'ArrMada : indiquer un dossier vide")" ;;
+        nas-lecture) printf '  %-22s %-12s %s\n' "NAS ${bib} (lecture)" "$e" "$n" ;;
+        disque) printf '  %-22s %-12s %s\n' "Interne $n" "$e" "$([[ $e == actif ]] && echo "$(go "$f") / $(go "$t") libres$([[ $a == true ]] || echo " (hors pool !)")" || echo "absent")" ;;
+      esac
+    done
+  local od ot om oc
+  while IFS='|' read -r od ot om oc; do
+    [[ -n "$od" ]] && printf '  %-22s %-12s %s\n' "Interne ${od#/dev/}" "non utilisé" "${om}, $(go "$ot") : contient déjà des données (${oc}) — l'effacer et l'ajouter : arrmada-stockage initialiser ${od}"
+  done < <(cat "$OCCUPES" 2>/dev/null)
+  echo "  (disques USB détectés : $(usb_liste | awk -F'\t' '{printf "%s %s %s%s  ", $1, $3, $4, ($5=="cle" ? " [clé, refusée]" : "")}')$(usb_liste | grep -q . || echo aucun))"
+}
+
+actualiser() {
+  [[ "${C[usb]}" == true ]] && ! voulu && usb_brancher   # premier disque marqué ArrMada : adopté, le pool naît
+  if ! voulu; then
+    if pool_ok; then
+      nas_monter   # NAS d'appoint retiré des réglages : détaché d'office (rien à éjecter sur un NAS)
+      local reste; reste=$(branches_pool | grep -vxF "$INTERNE")
+      if [[ -n "$reste" ]]; then log "Disques d'appoint désactivés dans les réglages, mais encore branchés : $(sed "s|$DISQUES/||; s|/[^/]*$||" <<<"$reste" | paste -sd' ') — les éjecter (arrmada-stockage ejecter NOM) puis relancer le script."
+      else
+        ro_unites > "$RUN/ro-unites"; xargs -r systemctl stop < "$RUN/ro-unites" 2>/dev/null
+        conteneurs_media > "$RUN/arretes"; xargs -r /usr/local/bin/arrmada-appli stop -t 20 < "$RUN/arretes" >/dev/null 2>&1 9>&-
+        systemctl stop arrmada-stockage.service
+        pool_ok || { chmod --reference="$INTERNE" "$MEDIA"; chown --reference="$INTERNE" "$MEDIA"; deplacer vers_media; }
+        xargs -r systemctl start < "$RUN/ro-unites" 2>/dev/null; rm -f "$RUN/ro-unites"
+        xargs -r /usr/local/bin/arrmada-appli start < "$RUN/arretes" >/dev/null 2>&1 9>&-; rm -f "$RUN/arretes"
+        log "Pool retiré : disque du serveur seul."; conteneurs forcer
+      fi
+    fi
+    etat_json; return 0
+  fi
+  if ! pool_ok; then
+    systemctl start arrmada-stockage.service || { log "Le pool ne démarre pas : journalctl -u arrmada-stockage"; return 1; }
+  fi
+  usb_brancher; nas_monter; appliquer_branches
+  # Disques revenus : torrents arrêtés à l'éjection repris
+  local f uuid
+  for f in /var/lib/arrmada/stockage-torrents-*; do
+    [[ -e "$f" ]] || continue; uuid=${f##*-}
+    monte "$DISQUES/$(awk -F'\t' -v u="$uuid" '$1==u{print $2}' "$CONNUS")" || continue
+    qb_reprise "$(cat "$f")" && { rm -f "$f"; log "Torrents arrêtés à l'éjection repris."; }
+  done
+  conteneurs "${1:-}"; prevenir
+  # Tout sur le NAS : il reste des médias sur le serveur → déplacement en arrière-plan (service à part : des heures
+  # pour une grosse bibliothèque, sans bloquer les disques USB ni la page Réglages)
+  a_migrer && ! systemctl is-active --quiet arrmada-stockage-migration.service \
+    && systemctl --no-block start arrmada-stockage-migration.service 2>/dev/null
+  etat_json
+}
+
+# ── Tout sur le NAS : médias du disque du serveur déplacés sur le NAS, sous le pool (le chemin vu par les applis ne
+# change pas : /data/films/X reste /data/films/X). Copie puis retrait de l'original, fichier par fichier, seulement
+# quand la copie est complète ; reprend là où elle s'est arrêtée (NAS éteint, redémarrage). Lent : la vitesse du réseau.
+a_migrer() {   # vrai s'il reste quelque chose sur le serveur (même un dossier vide : NAS éteint, il ferait croire à
+               # Jellyfin une bibliothèque vide au lieu d'absente)
+  local d
+  [[ "${C[priorite]}" == nas_seul && -d "$INTERNE" ]] || return 1
+  for d in "${MEDIAS_NAS[@]}"; do
+    if [[ "$d" == musique ]]; then
+      find "$INTERNE/musique" -mindepth 1 -maxdepth 1 ! -name NAS -print -quit 2>/dev/null | grep -q . && return 0
+    else [[ -d "$INTERNE/$d" ]] && return 0; fi
+  done
+  return 1
+}
+migrer() {
+  a_migrer || { rm -f "$RUN/migration"; return 0; }
+  local nas=$DISQUES/nas d src dst f r n=0 rc ex
+  if ! { pool_ok && monte "$nas" && vivant "$nas" && branches_pool | grep -qxF "$nas"; }; then
+    log "Tout sur le NAS : NAS d'appoint absent, déplacement des médias reporté (nouvel essai toutes les 2 min)."; return 0
+  fi
+  for d in "${MEDIAS_NAS[@]}"; do
+    src=$INTERNE/$d dst=$nas/$d
+    [[ -d "$src" ]] || continue
+    printf '%s' "$d" > "$RUN/migration"; etat_json
+    ex=(); [[ "$d" == musique ]] && ex=(--exclude=/NAS)   # point de montage de la collection du NAS (lecture seule)
+    en_ct mkdir -p "$dst" 2>/dev/null
+    ionice -c3 nice -n19 setpriv --reuid="$CUID" --regid="$CGID" --clear-groups -- \
+      rsync -rlt --chmod=D775,F664 --partial-dir=.arrmada-partiel "${ex[@]}" "$src/" "$dst/"; rc=$?
+    if (( rc != 0 && rc != 24 )); then   # 24 : fichier disparu pendant la copie (supprimé par le ménage) : sans gravité
+      log "Tout sur le NAS : copie de ${d}/ interrompue (code rsync ${rc} : NAS débranché, plein ?) — reprise au prochain passage."
+      rm -f "$RUN/migration"; etat_json; return 1
+    fi
+    while IFS= read -r -d '' f; do
+      r=${f#"$src/"}
+      [[ "$(stat -c %s "$f" 2>/dev/null)" == "$(timeout 30 stat -c %s "$dst/$r" 2>/dev/null)" ]] && rm -f -- "$f" && n=$((n+1))
+    done < <(find "$src" -path "$src/NAS" -prune -o \( -type f -o -type l \) -print0 2>/dev/null)
+    find "$src" -mindepth 1 -depth -type d -empty ! -path "$src/NAS" -delete 2>/dev/null
+    rmdir "$src" 2>/dev/null
+  done
+  rm -f "$RUN/migration"
+  (( n )) && log "Tout sur le NAS : ${n} fichier(s) déplacé(s) du disque du serveur vers le NAS."
+  a_migrer || log "Tout sur le NAS : le disque du serveur ne contient plus de médias (configuration, livres et téléchargements en cours seulement)."
+  etat_json; return 0
+}
+
+# ── Demandes de la page Réglages (bouton « Éjecter ») : déposées par le conteneur, revérifiées ici
+traiter() {
+  local f n
+  shopt -s nullglob
+  for f in "@DEMANDES@"/*.req; do
+    n=$(head -c 64 "$f" | tr -cd 'A-Za-z0-9_-'); rm -f "$f"
+    [[ -n "$n" ]] || continue
+    printf '%s' "Éjection de « ${n} » en cours…" > "$RUN/message"; etat_json
+    if out=$(ejecter "$n" 2>&1 | tail -n1); then printf '%s' "✅ ${out#\[arrmada-stockage\] }" > "$RUN/message"
+    else printf '%s' "⚠️ ${out#\[arrmada-stockage\] }" > "$RUN/message"; fi
+    etat_json
+  done
+}
+
+case ${1:-etat} in   # une seule commande qui monte ou démonte à la fois (branchement, timer, page, console)
+  actualiser|usb|ejecter|adopter|oublier|traiter|internes|initialiser) exec 9>"$RUN/verrou"; flock -w 180 9 || { echo "Une autre opération sur les disques est en cours : réessayer."; exit 1; } ;;
+esac
+case ${1:-etat} in
+  etat|"") etat_texte ;;
+  voulu) voulu ;;
+  arreter) findmnt -n --mountpoint "$MEDIA" -o FSTYPE | grep -q '^fuse.mergerfs' && umount -l "$MEDIA"; exit 0 ;;
+  ejecter) [[ -n "${2:-}" ]] || { echo "Usage : arrmada-stockage ejecter NOM (disques : $(cut -f2 "$CONNUS" | paste -sd' '))"; exit 2; }; ejecter "$2" ;;
+  adopter) adopter "${2:-}" ;;
+  oublier) oublier "${2:-}" ;;
+  internes) internes ;;
+  initialiser) initialiser "${2:-}" "${3:-}" ;;
+  actualiser) actualiser "${2:-}" ;;
+  usb) sleep 2; actualiser ;;
+  preparer) preparer ;;
+  pool) pool_exec ;;
+  attendre) attendre ;;
+  traiter) traiter ;;
+  json) etat_json; cat "$ETAT_WEB" ;;
+  migrer) exec 8>"$RUN/verrou-migration"; flock -n 8 || { echo "Déplacement vers le NAS déjà en cours."; exit 0; }; migrer ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+exit $?
+}

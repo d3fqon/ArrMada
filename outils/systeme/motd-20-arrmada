@@ -1,0 +1,79 @@
+#!/bin/bash
+# Généré par __SCRIPT__ : adresses pour joindre le serveur, état, conseil de réservation d'IP.
+B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' C=$'\e[36m' N=$'\e[0m'
+dev=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev") print $(i+1)}' | head -1 || true)
+ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1 || true)
+mac=$(cat "/sys/class/net/${dev}/address" 2>/dev/null)
+want=$(awk -F= '$1=="NODE_IP"{print $2}' "__ENV__" 2>/dev/null)
+# Adresse fixe d'ArrMada posée sans redémarrer : elle répond déjà, l'ancienne sert de source jusqu'au redémarrage
+[[ -n "$want" ]] && ip -4 -o addr show dev "$dev" 2>/dev/null | grep -qF "inet ${want}/" && ip=$want
+etat=$(jq -r '.title // empty' "__BASE__/homer/status.json" 2>/dev/null)
+printf '\n %s☠  %s%s\n' "$B" "__DISPLAY__" "$N"
+printf '   Page d'\''accueil     %shttp://__NODE__.local%s   ·   %shttp://%s%s\n' "$C" "$N" "$C" "${ip:-?}" "$N"
+printf '   Services           %s__SCHEMA__://<service>.__DOM__%s  %s(DNS de l'\''appareil = %s)%s\n' "$C" "$N" "$D" "${ip:-?}" "$N"
+__TAILSCALE__printf '   Hors de la maison  appli Tailscale, puis %s__SCHEMA__://accueil.__DOM__%s\n' "$C" "$N"
+printf '   Réglages           %s__SCHEMA__://reglages.__DOM__%s  %s(modes et options, sans toucher au script)%s\n' "$C" "$N" "$D" "$N"
+[[ -n "$etat" ]] && printf '   État               %s\n' "$etat"
+# Bilan de santé (arrmada-doctor-doctor, chaque matin), applis en mode dégradé (stack-maj, dimanche), redémarrage prévu
+bj="__BASE__/reglages/bilan.json"
+r=$(jq -r '.resume // empty' "$bj" 2>/dev/null); [[ -n "$r" && "$r" != ✅* ]] && printf '   Bilan de santé     %s %s(détail : arrmada-doctor-doctor)%s\n' "$r" "$D" "$N"
+mj="__BASE__/reglages/maj.json"
+if [[ -f /run/reboot-required ]]; then
+  h="__REBOOT__"
+  [[ -n "$h" ]] && printf '   Redémarrage        prévu à %s cette nuit %s(correctif du système)%s\n' "$h" "$D" "$N" \
+    || printf '   %sRedémarrage%s        nécessaire pour un correctif du système %s(page Réglages > Serveur)%s\n' "$Y" "$N" "$D" "$N"
+fi
+nm=$(jq -r '[.figees[]?.conteneurs] | join(", ")' "$mj" 2>/dev/null); [[ -n "$nm" ]] && printf '   %sMode dégradé%s       %s : nouvelle version en attente de ton accord %s(arrmada-maj etat)%s\n' "$Y" "$N" "$nm" "$D" "$N"
+# Stockage : lu dans l'état écrit par arrmada-stockage (toutes les 2 min) — jamais de disque réseau touché ici
+st="__BASE__/reglages/stockage.json"
+if [[ -r "$st" ]] && jq -e .disques "$st" >/dev/null 2>&1; then
+  go() { awk -v b="${1:-0}" 'BEGIN{ if (b >= 1e12) printf "%.1f To", b/1e12; else printf "%.0f Go", b/1e9 }' | sed 's/\./,/'; }
+  vieux=""; (( $(date +%s) - $(jq -r '.maj // 0' "$st") > 900 )) && vieux=" ${D}(état du $(date -d "@$(jq -r .maj "$st")" '+%d/%m %H:%M'))${N}"
+  if [[ "$(jq -r .pool "$st")" == true ]]; then
+    case $(jq -r .priorite "$st") in usb) pr="disques ajoutés d'abord" ;; nas) pr="NAS d'abord" ;; nas_seul) pr="tout sur le NAS" ;; equilibre) pr="le disque le plus libre" ;; *) pr="disque du serveur d'abord" ;; esac
+    [[ -n "$(jq -r '.migration // ""' "$st")" ]] && pr+=", déplacement vers le NAS en cours"
+    printf '   Stockage           %s libres sur %s %s(disques réunis · %s)%s%s\n' "$(go "$(jq .libre "$st")")" "$(go "$(jq .taille "$st")")" "$D" "$pr" "$N" "$vieux"
+  fi
+  while IFS=$'\t' read -r ty nom e t f bib; do
+    case $e in actif) s="${G}✓${N}" ;; injoignable|ecriture_refusee|pas_dedie) s="${R}✗${N}" ;; *) s="${D}○${N}" ;; esac
+    lib=""; [[ "$e" == actif && "$t" != 0 ]] && lib="$(go "$f") libres sur $(go "$t")"
+    [[ "$e" == actif && "$t" != 0 ]] && (( f * 10 < t )) && lib="${Y}${lib} (presque plein)${N}"
+    case $ty in
+      interne) [[ "$(jq -r .pool "$st")" == true ]] && printf '     %s %-22s %s\n' "$s" "Disque du serveur" "$lib" \
+                 || printf '   Stockage           disque du serveur : %s%s\n' "$lib" "$vieux" ;;
+      usb) case $e in
+             actif) printf '     %s %-22s %s  %s(éjecter : arrmada-stockage ejecter %s)%s\n' "$s" "USB $nom" "$lib" "$D" "$nom" "$N" ;;
+             ejecte) printf '     %s %-22s éjecté : peut être débranché\n' "$s" "USB $nom" ;;
+             *) printf '     %s %-22s débranché\n' "$s" "USB $nom" ;;
+           esac ;;
+      nas) [[ "$e" == actif ]] && printf '     %s %-22s %s  %s%s%s\n' "$s" "NAS d'appoint" "$lib" "$D" "$nom" "$N" \
+             || { [[ "$e" == pas_dedie ]] && printf '     %s %-22s %spas dédié%s (%s) : il contient autre chose que des médias ArrMada\n' "$s" "NAS d'appoint" "$R" "$N" "$nom"; } \
+             || { [[ "$e" == ecriture_refusee ]] \
+                  && printf '     %s %-22s %sécriture refusée%s (%s) : droits du compte sur ce dossier du NAS\n' "$s" "NAS d'appoint" "$R" "$N" "$nom" \
+                  || printf '     %s %-22s %sinjoignable%s (%s) : retiré en attendant son retour\n' "$s" "NAS d'appoint" "$R" "$N" "$nom"; } ;;
+      nas-lecture) printf '     %s %-22s %s%s\n' "$s" "NAS ${bib} (lecture)" "$nom" "$([[ "$e" == actif ]] || echo " : injoignable")" ;;
+    esac
+  done < <(jq -r '.disques[] | [.type, .nom, .etat, ((.taille // 0)|tostring), ((.libre // 0)|tostring), (.bibliotheque // "")] | @tsv' "$st" 2>/dev/null)
+  if [[ "$(jq -r .pool "$st")" != true && "$(jq -r .usb "$st")" == true ]]; then
+    printf '     %sPlus de place : brancher un disque USB qui porte un dossier ArrMada à sa racine.%s\n' "$D" "$N"
+  fi
+fi
+printf '   Adresse IP         %s · carte %s · MAC %s\n' "${ip:-?}" "${dev:-?}" "${mac:-?}"
+if [[ -n "$want" && -n "$ip" && "$ip" != "$want" ]]; then
+  printf '   %s✗ L'\''adresse a changé : %s au déploiement, %s maintenant.%s\n' "$R$B" "$want" "$ip" "$N"
+  printf '     Pi-hole et les adresses *.__DOM__ ne marchent plus : relancer le script en root (%s).\n' "__SCRIPTPATH__"
+elif [[ -f /etc/arrmada/adresse-fixe.json ]]; then
+  printf '   %s✓ Adresse fixe%s %s(posée par ArrMada : page Réglages, rubrique Réseau)%s\n' "$G" "$N" "$D" "$N"
+elif [[ -n "$ip" && "$(cat /etc/arrmada/ip-reservee 2>/dev/null)" == "$ip" ]]; then
+  printf '   %s✓ Adresse réservée dans la box%s %s(déclarée avec ip-reservee)%s\n' "$G" "$N" "$D" "$N"
+elif ip -4 -o addr show dev "$dev" 2>/dev/null | grep -q " dynamic "; then
+  printf '   %s⚠ Adresse donnée par la box (DHCP) : réservez-la pour qu'\''elle ne change jamais.%s\n' "$Y$B" "$N"
+  printf '     Box → réglages DHCP → « réservation » / « bail statique » : associer la MAC %s à %s.\n' "${mac:-?}" "${ip:-?}"
+  printf '     %sSinon, après une coupure, la box peut en donner une autre : DNS et services *.__DOM__ hors service.%s\n' "$D" "$N"
+  printf '     Une fois la réservation faite dans la box, taper %sip-reservee%s (en root) : ce message disparaît.\n' "$B" "$N"
+  printf '     %sOu : adresse fixe sur le serveur, page Réglages > rubrique Réseau (adresse conseillée proposée).%s\n' "$D" "$N"
+else
+  printf '   %s✓ Adresse IP fixe%s\n' "$G" "$N"
+fi
+printf '   Commandes          ll · appareils · arrmada-stockage · stack-diag (root) · su - __USER__ (conteneurs)\n'
+printf '   Éteindre           %spoweroff%s (root), bouton de la page Réglages, ou appui bref sur le bouton marche\n\n' "$B" "$N"

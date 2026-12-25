@@ -1,0 +1,323 @@
+#!/bin/bash
+# appareils — tri automatique des appareils du LAN (généré par Projet_ArrMada_deploy-stack.sh).
+# Chaque nouvel appareil est classé tout seul (scan chaque minute) : ordinateurs, téléphones et tablettes sont
+# autorisés ; objets connectés (prises, caméras, interphone, TV, enceintes, imprimantes, NAS, répéteurs...) sont bloqués :
+# ils gardent le DNS Pi-hole (donc Internet) mais ne voient ni Homer, ni les services, ni SSH.
+# Ordre de décision : choix manuel > nom réseau (iphone, laptop, esp-, tv...) > adresse MAC privée (téléphones,
+# tablettes et PC récents) > fabricant (Espressif, Tuya, Ring, Epson...) > inconnu = autorisé.
+#   appareils                          qui est autorisé / bloqué, et pourquoi
+#   appareils autoriser <ip|mac> [nom] forcer l'autorisation (prioritaire sur le tri automatique)
+#   appareils bloquer   <ip|mac> [nom] forcer le blocage
+#   appareils oublier   <ip|mac>       revenir au tri automatique
+#   appareils scan                     classer les nouveaux appareils (lancé chaque minute)
+#   appareils appliquer [--force]      régénérer et charger le pare-feu
+#   appareils traiter                  appliquer les demandes de l'interface web (http://appareils.<domaine>)
+set -euo pipefail
+LAN_SUBNET="@LAN_SUBNET@"
+LISTE=/etc/stack-appareils.txt        # une ligne par appareil : mac|autorise ou bloque|manuel, protege ou auto: raison|nom
+OUBLI_JOURS="@OUBLI_JOURS@"           # appareil absent depuis N jours : effacé de la liste (0 = jamais)
+WEB=@BASE_DIR@/appareils               # échange avec l'interface web : etat.json (lu par elle), demandes/*.req (écrites par elle)
+NFT=/etc/nftables.conf
+IFACE=$(ip route show default | awk '{print $5; exit}')
+
+# Mots-clés (nom réseau puis fabricant, insensibles à la casse)
+NOM_OK='iphone|ipad|android|galaxy|pixel|oneplus|redmi|poco|macbook|imac|laptop|desktop|pc|portable|tablet|tablette|surface|thinkpad|windows|ubuntu|fedora|debian|fractal'
+NOM_KO='esp|tasmota|shelly|tuya|sonoff|ring|interphone|camera|cam-|nest|echo|alexa|chromecast|google-home|tv|tele|bravia|roku|soundbar|sonos|speaker|enceinte|epson|brother|canon|printer|imprim|nas|syno|truenas|qnap|homeassistant|hass|zigbee|hue|miner|repeteur|repeater|freebox|player|plug|prise|thermostat|aspirateur|roborock|vacuum|watch'
+FAB_OK='Apple|Intel Corporate|Dell|Lenovo|ASUSTek|Micro-Star|Microsoft|AzureWave|Liteon|Hon Hai|Acer|Framework|HP Inc|Hewlett Packard$|Samsung Electronics|Motorola|OnePlus|Huawei Device|Fairphone'
+FAB_KO='Espressif|Tuya|Ring|Amazon|Google|Sonos|Signify|Philips Lighting|LG Innotek|LG Electronics|Seiko Epson|Brother|Canon|Synology|QNAP|Hewlett Packard Enterprise|Roku|Netatmo|Withings|iRobot|Ezviz|Hikvision|Dahua|Reolink|TP-LINK|Xiaomi|Freebox|Sagemcom|Technicolor|Arcadyan|Shenzhen|Hangzhou|Beijing|Guangdong|Nintendo|Sony Interactive|Texas Instruments|Silicon Labs|Murata|Universal Global|Chongqing|Hui Zhou|Realme Chongqing'
+
+[[ $EUID -eq 0 ]] || { echo "À lancer en root (sudo appareils ...)." >&2; exit 1; }
+touch "$LISTE"; chmod 644 "$LISTE"
+
+mac_de() {  # ip ou mac -> mac en minuscules
+  local x=${1,,}
+  if [[ $x =~ ^([0-9a-f]{2}:){5}[0-9a-f]{2}$ ]]; then echo "$x"; return; fi
+  ping -c1 -W1 "$x" >/dev/null 2>&1 || true
+  ip neigh show "$x" | awk '/lladdr/{print $5; exit}'
+}
+nom_de() { getent hosts "$1" 2>/dev/null | awk '{sub(/\.home$/,"",$2); sub(/\.local$/,"",$2); print $2; exit}' || true; }
+fabricant() {
+  local o=${1//:/}; o=${o:0:6}; o=${o^^}
+  { grep -m1 "^$o" /usr/share/arp-scan/ieee-oui.txt 2>/dev/null | cut -f2-
+    grep -m1 "^${o:0:2}-${o:2:2}-${o:4:2}" /usr/share/ieee-data/oui.txt 2>/dev/null | cut -f3; } 2>/dev/null | head -1 | tr -d '\r|' || true   # oui.txt : fins de ligne Windows ; head s'arrête au 1er : « Broken pipe » tu
+}
+ligne() { awk -F'|' -v m="$1" '$1==m' "$LISTE"; }
+autorises() { awk -F'|' '!/^#/ && $2=="autorise" {print $1}' "$LISTE"; }
+client_ssh() { [[ -n ${SSH_CLIENT:-} ]] && mac_de "${SSH_CLIENT%% *}" || true; }
+ecrire() {  # mac decision origine nom (remplace la ligne existante)
+  local tmp; tmp=$(mktemp "${LISTE}.XXXXXX")
+  local o=${3//[$'\r\n|']/} n=${4//[$'\r\n|']/}   # un \r ou un | dans un champ casserait la liste (une ligne coupée en deux)
+  # Fichier neuf puis renommé d'un coup : relue au même instant (pare-feu reconstruit), la liste n'est jamais vide
+  awk -F'|' -v m="$1" '$1!=m' "$LISTE" > "$tmp"; echo "$1|$2|$o|${n:-?}" >> "$tmp"
+  chmod --reference="$LISTE" "$tmp" 2>/dev/null || true; mv -f "$tmp" "$LISTE"
+}
+
+classer() {  # mac nom -> "autorise|auto: raison" ou "bloque|auto: raison"
+  local mac=$1 nom=${2,,} fab
+  fab=$(fabricant "$mac")
+  local ko="(^|[^a-z])($NOM_KO)" ok="(^|[^a-z])($NOM_OK)"   # mot-clé en début de mot : « jonas » n'est pas un NAS
+  if [[ -n $nom && $nom =~ $ko ]]; then echo "bloque|auto: nom « $2 »"; return; fi
+  if [[ -n $nom && $nom =~ $ok ]]; then echo "autorise|auto: nom « $2 »"; return; fi
+  # Bit « adresse locale » : les téléphones, tablettes et PC récents utilisent une MAC privée aléatoire
+  if (( 0x${mac:0:2} & 2 )); then echo "autorise|auto: MAC privée (téléphone/tablette/PC)"; return; fi
+  if [[ -n $fab ]] && grep -qiwE "$FAB_KO" <<<"$fab"; then echo "bloque|auto: fabricant $fab"; return; fi
+  if [[ -n $fab ]] && grep -qiwE "$FAB_OK" <<<"$fab"; then echo "autorise|auto: fabricant $fab"; return; fi
+  echo "autorise|auto: inconnu (${fab:-fabricant non référencé}) — à vérifier"
+}
+
+voisins() {  # "ip mac" des appareils présents
+  if command -v arp-scan >/dev/null; then
+    arp-scan -I "$IFACE" --localnet --retry=2 -q -x 2>/dev/null
+  else
+    ip -4 neigh show dev "$IFACE" | awk '/lladdr/{print $1"\t"$5}'
+  fi | awk -v gw="$(ip route show default | awk '{print $3; exit}')" '$1!=gw' | sort -t. -k4 -n
+}
+
+appliquer() {
+  local force=${1:-} elements moi
+  moi=$(client_ssh)
+  if [[ -n $moi && $force != --force ]] && ! autorises | grep -qx "$moi"; then
+    echo "Refusé : l'appareil depuis lequel tu es connecté ($moi) ne serait plus autorisé — tu perdrais l'accès SSH." >&2
+    echo "Autorise-le d'abord (appareils autoriser ${SSH_CLIENT%% *}), ou force avec : appareils appliquer --force" >&2
+    exit 1
+  fi
+  elements=$(awk -F'|' '!/^#/ && $2=="autorise" {n=$4; gsub(/"/,"",n); printf "%s%s comment \"%s\"", sep, $1, n; sep=", "}' "$LISTE")
+  {
+    cat <<EOF
+#!/usr/sbin/nft -f
+# Généré par la commande « appareils » (Projet_ArrMada_deploy-stack.sh) — accès local uniquement, objets connectés exclus.
+# Ne pas modifier à la main : voir « appareils ».
+flush ruleset
+table inet stack_filter {
+  set appareils {
+    type ether_addr
+EOF
+    [[ -n $elements ]] && echo "    elements = { $elements }"
+    cat <<EOF
+  }
+  chain input {
+    type filter hook input priority filter; policy drop;
+EOF
+    # TV de la Freebox (fichier posé par Projet_ArrMada_deploy-stack.sh) : le relais local n'est joignable que depuis la
+    # machine (Jellyfin) ; l'image arrive de la box en UDP sur des ports choisis à chaque chaîne : on accepte l'UDP
+    # venant de la box elle-même (son adresse est relue ici, elle change d'un réseau à l'autre), et rien d'autre.
+    if [[ -r /etc/arrmada/tv-freebox ]]; then
+      local tvport gw gwmac
+      tvport=$(sed -n 's/^port=//p' /etc/arrmada/tv-freebox); gw=$(ip -4 route show default | awk '{print $3; exit}')
+      if [[ $tvport =~ ^[0-9]+$ ]]; then echo "    tcp dport ${tvport} iifname != \"lo\" drop                 # relais TV : réservé à la machine (Jellyfin)"; fi
+      # Adresse ET carte réseau (MAC) de la box : un appareil du LAN qui se ferait passer pour elle reste dehors.
+      gwmac=$(mac_de "$gw")
+      if [[ $gw =~ ^[0-9.]+$ && $gwmac =~ ^([0-9a-f]{2}:){5}[0-9a-f]{2}$ ]]; then
+        echo "    ip saddr ${gw} ether saddr ${gwmac} udp dport 1024-65535 accept   # images de la TV envoyées par la Freebox (multiposte)"
+      elif [[ $gw =~ ^[0-9.]+$ ]]; then
+        echo "    ip saddr ${gw} udp dport 1024-65535 accept   # images de la TV envoyées par la Freebox (multiposte)"
+      fi
+    fi
+    cat <<EOF
+    iif lo accept
+    iifname "tailscale0" accept                         # accès distant de secours : seuls les appareils du compte Tailscale
+    udp dport 41641 accept                              # Tailscale en connexion directe (sinon relais, plus lent) ; chiffré et authentifié
+    ct state established,related accept
+    ct state invalid drop
+    meta l4proto ipv6-icmp accept                       # indispensable à IPv6 (voisins, routeur)
+    icmp type { echo-request, destination-unreachable, time-exceeded } accept
+    udp dport { 68, 546 } accept                        # réponses DHCP de la box
+EOF
+    if [[ -n $elements ]]; then
+      cat <<EOF
+    ip saddr ${LAN_SUBNET} ether saddr @appareils accept               # ordinateurs, tablettes, téléphones : tout
+    ip6 saddr { fe80::/10, fd00::/8 } ether saddr @appareils accept
+    # Autres appareils du LAN (objets connectés...) : DNS Pi-hole et mDNS seulement, pour ne pas leur couper Internet.
+    ip saddr ${LAN_SUBNET} meta l4proto { tcp, udp } th dport 53 accept
+    ip6 saddr { fe80::/10, fd00::/8 } meta l4proto { tcp, udp } th dport 53 accept
+    udp dport 5353 accept
+EOF
+    else
+      cat <<EOF
+    # Aucun appareil classé : tout le LAN est autorisé (« appareils scan » pour lancer le tri).
+    ip saddr ${LAN_SUBNET} accept
+    ip6 saddr { fe80::/10, fd00::/8 } accept
+EOF
+    fi
+    cat <<EOF
+    # Le reste : refus immédiat plutôt que silence (un appareil qui tente l'IPv6 bascule tout de suite en IPv4).
+    meta l4proto tcp reject with tcp reset
+    reject
+  }
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+EOF
+    # Passerelle vers le NAS (Projet_ArrMada_deploy-stack.sh, TAILSCALE_PASSERELLE_NAS) : un autre navire du compte
+    # Tailscale range ses films sur le NAS. Seuls les ports de partage : SMB 445, NFS v4 2049, SFTP 22.
+    local nas=""
+    [[ -r /etc/arrmada/passerelle-nas ]] && nas=$(grep -E '^[0-9.]+$' /etc/arrmada/passerelle-nas | paste -sd, | sed 's/,/, /g')
+    if [[ -n $nas ]]; then
+      cat <<EOF
+    ct state established,related accept
+    iifname "tailscale0" ip saddr 100.64.0.0/10 ip daddr { ${nas} } tcp dport { 22, 445, 2049 } accept   # passerelle vers le NAS
+  }
+}
+table ip arrmada_passerelle {
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip saddr 100.64.0.0/10 ip daddr { ${nas} } oifname != "tailscale0" masquerade   # le NAS voit ce serveur
+  }
+}
+EOF
+    else
+      cat <<EOF
+  }
+}
+EOF
+    fi
+    cat <<EOF
+EOF
+  } > "$NFT.new"
+  nft -c -f "$NFT.new" || { echo "Règles invalides, pare-feu inchangé ($NFT.new)." >&2; exit 1; }
+  mv "$NFT.new" "$NFT"; nft -f "$NFT"
+}
+
+scan() {  # classe les appareils jamais vus ; recharge le pare-feu seulement si besoin
+  local change=0 ip mac nom r presents; presents=$(voisins); presents_cache=$presents
+  oublier_absents && change=1
+  while read -r ip mac; do
+    [[ -z $ip ]] && continue
+    mac=${mac,,}; [[ -n $(ligne "$mac") ]] && continue
+    nom=$(nom_de "$ip"); r=$(classer "$mac" "$nom")
+    ecrire "$mac" "${r%%|*}" "${r#*|}" "${nom:-$ip}"; change=1
+    logger -t appareils "nouvel appareil $ip $mac ${nom:-?} : ${r%%|*} (${r#*|})"
+  done <<<"$presents"
+  (( change )) && appliquer --force
+  exporter "$presents"
+  return 0
+}
+
+oublier_absents() {  # absents depuis OUBLI_JOURS jours : effacés de la liste (re-triés s'ils reviennent), sauf bloqués à la main et protégé
+  [[ $OUBLI_JOURS =~ ^[0-9]+$ ]] && (( OUBLI_JOURS > 0 )) && [[ -s $WEB/etat.json ]] || return 1
+  local vieux tmp
+  vieux=$(J=$OUBLI_JOURS python3 -I -c '
+import json, os, sys, time
+j = int(os.environ["J"]) * 86400; now = time.time()
+for a in json.load(open(sys.argv[1]))["appareils"]:
+    ref = a.get("vu") or a.get("premier") or now
+    if not a.get("present") and now - ref > j and a.get("origine") != "protege" and not (a.get("decision") == "bloque" and a.get("origine") == "manuel"):
+        print(a["mac"])' "$WEB/etat.json" 2>/dev/null) || return 1
+  [[ -n $vieux ]] || return 1
+  tmp=$(mktemp); awk -F'|' 'NR==FNR{v[$1]=1; next} !($1 in v)' <(echo "$vieux") "$LISTE" > "$tmp"
+  if cmp -s "$tmp" "$LISTE"; then rm -f "$tmp"; return 1; fi
+  cat "$tmp" > "$LISTE"; rm -f "$tmp"
+  logger -t appareils "absents depuis plus de ${OUBLI_JOURS} j, effacés de la liste : $(paste -sd' ' <<<"$vieux")"
+}
+
+exporter() {  # état complet pour l'interface web (fichier remplacé d'un bloc : jamais à moitié écrit)
+  [[ -d $WEB ]] || return 0
+  local presents=${1-$(voisins)} msg=${2:-}
+  PRESENTS=$presents MSG=$msg LISTE=$LISTE WEB=$WEB OUBLI=$OUBLI_JOURS OUI_A=/usr/share/arp-scan/ieee-oui.txt OUI_B=/usr/share/ieee-data/oui.txt \
+  python3 -I - <<'PYEOF'
+import json, os, re, time, tempfile
+E = os.environ; now = int(time.time()); web = E["WEB"]
+try: old = {d["mac"]: d for d in json.load(open(os.path.join(web, "etat.json")))["appareils"]}
+except Exception: old = {}
+pres = {}
+for l in E["PRESENTS"].splitlines():
+    p = l.split()
+    if len(p) >= 2: pres[p[1].lower()] = p[0]
+def fab(mac):
+    o = mac.replace(":", "")[:6].upper()
+    for f, pre in ((E["OUI_A"], o + "\t"), (E["OUI_B"], "-".join([o[0:2], o[2:4], o[4:6]]))):
+        try:
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    if line.startswith(pre): return line.split("\t")[-1].strip()
+        except OSError: pass
+    return ""
+out = []
+for line in open(E["LISTE"], encoding="utf-8", newline="\n"):   # newline : un \r égaré ne coupe plus la ligne
+    if line.startswith("#") or "|" not in line: continue
+    mac, dec, orig, nom = [x.strip() for x in (line.split("|", 3) + ["", "", ""])[:4]]
+    if not re.fullmatch(r"([0-9a-f]{2}:){5}[0-9a-f]{2}", mac): continue   # ligne abîmée : ignorée plutôt que tout bloquer
+    o = old.get(mac, {})
+    out.append({"mac": mac, "decision": dec, "origine": orig, "nom": nom,
+                "ip": pres.get(mac) or o.get("ip", ""), "present": mac in pres,
+                "fabricant": o["fabricant"] if "fabricant" in o else fab(mac),
+                "premier": o.get("premier", now), "vu": now if mac in pres else o.get("vu", 0),
+                "prive": bool(int(mac[:2], 16) & 2)})
+fd, tmp = tempfile.mkstemp(dir=web, suffix=".tmp")
+with os.fdopen(fd, "w") as f: json.dump({"maj": now, "message": E["MSG"], "oubli_jours": int(E.get("OUBLI") or 0) if (E.get("OUBLI") or "").isdigit() else 0, "appareils": out}, f, ensure_ascii=False)
+os.chmod(tmp, 0o644); os.replace(tmp, os.path.join(web, "etat.json"))
+PYEOF
+}
+
+traiter() {  # demandes déposées par l'interface web (qui n'a aucun droit : tout est revérifié ici)
+  local f action mac nom cur d o n tmp msg="" nb=0
+  shopt -s nullglob
+  for f in "$WEB"/demandes/*.req; do
+    IFS='|' read -r action mac nom < "$f" || true; rm -f -- "$f"
+    mac=${mac,,}; nom=$(tr -d '|"\\`$<>{}\r' <<<"${nom:-}" | cut -c1-40)
+    [[ $mac =~ ^([0-9a-f]{2}:){5}[0-9a-f]{2}$ ]] || continue
+    cur=$(ligne "$mac"); IFS='|' read -r _ d o n <<<"$cur"
+    case $action in
+      autorise|bloque)
+        if [[ $action == bloque && $o == protege ]]; then msg="Refusé : ${n} est l'appareil d'administration protégé (déblocage seulement par SSH)."; continue; fi
+        ecrire "$mac" "$action" "$([[ $o == protege ]] && echo protege || echo manuel)" "${nom:-${n:-$mac}}"
+        msg="${nom:-${n:-$mac}} : $([[ $action == autorise ]] && echo autorisé || echo bloqué)." ;;
+      nommer)
+        [[ -n $cur && -n $nom ]] || continue
+        ecrire "$mac" "$d" "$o" "$nom"; msg="Renommé en « $nom »." ;;
+      oublier)
+        [[ -n $cur && $o != protege ]] || continue
+        tmp=$(mktemp); awk -F'|' -v m="$mac" '$1!=m' "$LISTE" > "$tmp"; cat "$tmp" > "$LISTE"; rm -f "$tmp"
+        msg="${n:-$mac} : remis au tri automatique." ;;
+      *) continue ;;
+    esac
+    nb=$((nb+1)); logger -t appareils "interface web : $action $mac ${nom:-}"
+  done
+  (( nb )) && { appliquer --force; scan; }
+  exporter "${presents_cache:-$(voisins)}" "$msg"
+}
+
+etat() {
+  local moi presents; moi=$(client_ssh); presents=$(voisins)
+  echo "Présents sur le réseau (${LAN_SUBNET}) :"
+  while read -r ip mac; do
+    [[ -z $ip ]] && continue; mac=${mac,,}
+    IFS='|' read -r _ d o n <<<"$(ligne "$mac")"
+    case $d in autorise) s="AUTORISÉ";; bloque) s="bloqué  ";; *) s="à classer";; esac
+    [[ $o == protege ]] && o="protégé (administration)"
+    [[ $mac == "$moi" ]] && n="$n (toi, SSH)"
+    printf "  %s  %-15s %-20s %-18s %s\n" "$s" "$ip" "${n:-?}" "$mac" "$o"
+  done <<<"$presents"
+  echo; echo "Connus mais absents :"
+  awk -F'|' '!/^#/ && NF' "$LISTE" | while IFS='|' read -r mac d o n; do
+    grep -qi "$mac" <<<"$presents" && continue
+    printf "  %s  %-20s %-18s %s\n" "$([[ $d == autorise ]] && echo AUTORISÉ || echo 'bloqué  ')" "$n" "$mac" "$o"
+  done
+}
+
+manuel() {  # decision ip|mac [nom]
+  [[ -n ${2:-} ]] || { echo "Usage : appareils $1 <ip|mac> [nom]" >&2; exit 1; }
+  local mac nom; mac=$(mac_de "$2"); [[ -n $mac ]] || { echo "Appareil $2 introuvable (allumé ? connecté ?)." >&2; exit 1; }
+  nom=${3:-$(nom_de "$2")}; [[ -z $nom ]] && nom=$(ligne "$mac" | cut -d'|' -f4)
+  ecrire "$mac" "$1" "manuel" "${nom:-$2}"; appliquer
+  echo "$mac (${nom:-$2}) : $([[ $1 == autorise ]] && echo autorisé || echo bloqué)."
+}
+
+# Un seul à la fois (scan chaque minute, interface web, commande à la main) : deux pare-feu écrits en même temps
+# se mélangeaient. La lecture seule (etat) n'attend pas.
+if [[ "${1:-etat}" != etat && "${1:-etat}" != liste ]]; then
+  exec 8>/run/appareils.lock; flock -w 60 8 || { echo "appareils : occupé, réessayer." >&2; exit 1; }
+fi
+case ${1:-etat} in
+  etat|liste) etat ;;
+  autoriser) manuel autorise "${@:2}" ;;
+  bloquer)   manuel bloque "${@:2}" ;;
+  oublier|retirer)
+    [[ -n ${2:-} ]] || { echo "Usage : appareils oublier <ip|mac>" >&2; exit 1; }
+    mac=$(mac_de "$2"); [[ -n $mac ]] || mac=${2,,}
+    tmp=$(mktemp); awk -F'|' -v m="$mac" '$1!=m' "$LISTE" > "$tmp"; cat "$tmp" > "$LISTE"; rm -f "$tmp"
+    scan; appliquer; echo "$mac remis au tri automatique." ;;
+  scan) scan ;;
+  traiter) traiter ;;
+  appliquer) appliquer "${2:-}"; echo "Pare-feu rechargé : $(autorises | wc -l) appareil(s) autorisé(s)." ;;
+  *) sed -n '2,16p' "$0" | sed 's/^# \?//'; exit 1 ;;
+esac

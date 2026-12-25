@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# arrmada-nas — dossiers du NAS en lecture seule (généré par @SCRIPT_NAME@, liste dans @CONF@ : CONFIG du script ou
+# page Réglages, rubriques « Plus de place » et « Collection d'un NAS »). Lancé à chaque passage du script et toutes les 10 min par
+# arrmada-nas.timer : un NAS éteint puis rallumé est retrouvé tout seul.
+#   arrmada-nas          monte les dossiers, les fait voir aux applis, copie les nouveaux livres dans Calibre-Web
+#   arrmada-nas monter   montages seulement
+#   arrmada-nas etat     état de chaque dossier
+# Rien n'est jamais écrit sur le NAS : montages « ro » (lecture seule), y compris pour root.
+# Tout le corps est entre accolades : le script peut réécrire ce fichier pendant qu'il tourne.
+{
+set -uo pipefail
+CONF=@CONF@ CRED=@CRED@ PASS=/etc/arrmada/nas.pass NUSER=$(sed -n 's/^username=//p' @CRED@ 2>/dev/null) MEDIA=@MEDIA_ROOT@ U=@USER@ TUID=@TUID@ CUID=@CUID@ CGID=@CGID@ ENVF=@ENVF@
+VU=/var/lib/arrmada/nas-livres.txt   # livres du NAS déjà copiés (taille, chemin) : jamais recopiés, même supprimés de Calibre
+LOT=40                               # livres copiés au plus par passage (CWA les importe un par un)
+EXT='epub|kepub|mobi|azw|azw3|azw4|pdf|fb2|cbz|cbr|cb7|djvu|lit'
+declare -A POINT=([films]="$MEDIA/nas/films" [series]="$MEDIA/nas/series" [musique]="$MEDIA/musique/NAS" [livres]="$MEDIA/nas/livres")
+# Où chaque conteneur voit chaque dossier (pour vérifier qu'il le voit vraiment)
+declare -A VUE=([jellyfin:films]=/media/nas/films [jellyfin:series]=/media/nas/series [jellyfin:musique]=/media/musique/NAS [navidrome:musique]=/music/NAS)
+declare -A SRC=()
+if [[ -r "$CONF" ]]; then
+  while IFS='=' read -r t v; do [[ -n "${POINT[$t]:-}" && -n "$v" ]] && SRC[$t]=$v; done < "$CONF"
+fi
+log() { echo "[arrmada-nas] $*"; }
+up() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman "$@"; }
+unite() { systemd-escape -p --suffix=mount "$1"; }
+monte() { findmnt -rn --mountpoint "$1" >/dev/null 2>&1; }   # table des montages : mountpoint bloquerait sur un NAS mort
+
+if [[ "${1:-}" == etat ]]; then
+  for t in films series musique livres; do
+    p=${POINT[$t]}
+    if [[ -z "${SRC[$t]:-}" ]]; then printf '%-8s : —\n' "$t"
+    elif monte "$p"; then printf '%-8s : monté   %s  ->  %s\n' "$t" "${SRC[$t]}" "$p"
+    else printf '%-8s : ABSENT  %s (NAS éteint, adresse ou identifiants ?) → journalctl -u %s\n' "$t" "${SRC[$t]}" "$(unite "$p")"; fi
+  done
+  [[ -n "${SRC[livres]:-}" && -s "$VU" ]] && echo "livres copiés du NAS vers Calibre-Web : $(wc -l < "$VU")"
+  if grep -q '=sftp://' "$CONF" 2>/dev/null && [[ ! -s "$PASS" && -s /etc/arrmada/nas_ssh_ed25519.pub ]]; then
+    echo "SFTP : clé du serveur à ajouter aux clés autorisées du compte sur le NAS :"; cat /etc/arrmada/nas_ssh_ed25519.pub
+  fi
+  exit 0
+fi
+
+# 1. Une unité de montage par dossier renseigné ; celles des dossiers vidés sont retirées (rien n'est touché sur le NAS).
+recharger=0
+for t in films series musique livres; do
+  p=${POINT[$t]} s=${SRC[$t]:-}; u=$(unite "$p"); f=/etc/systemd/system/$u
+  if [[ -z "$s" ]]; then
+    if [[ -f "$f" ]]; then
+      systemctl disable --now "$u" >/dev/null 2>&1 || umount -l "$p" 2>/dev/null
+      rm -f "$f"; recharger=1; rmdir "$p" 2>/dev/null
+      log "${t} : dossier du NAS retiré des applis (rien n'a été touché sur le NAS)."
+    fi
+    continue
+  fi
+  if [[ "$s" == sftp://* ]]; then
+    # sftp://nas[:port]/chemin -> utilisateur@nas:/chemin (sshfs) ; ro = rien ne peut y être écrit
+    r=${s#sftp://}; hp=${r%%/*}; typ=fuse.sshfs
+    [[ -n "$NUSER" ]] || { log "${t} : SFTP sans identifiant du NAS (NAS_UTILISATEUR) — non monté."; continue; }
+    s="${NUSER}@${hp%%:*}:/${r#*/}"; s=${s%/}; [[ "$s" == *: ]] && s+=/
+    opt="ro,allow_other,idmap=none,uid=${TUID},gid=${TUID},umask=0022,reconnect,ssh_command=/usr/local/sbin/arrmada-nas-ssh,_netdev"
+    [[ "$hp" == *:* ]] && opt+=",port=${hp##*:}"
+  elif [[ "$s" == //* ]]; then
+    s=${s%/}; typ=cifs
+    # Fichiers à TARGET_USER, lisibles par tous les conteneurs ; ro = rien ne peut y être écrit, même par root.
+    opt="ro,uid=${TUID},gid=${TUID},file_mode=0644,dir_mode=0755,iocharset=utf8,noserverino,soft,_netdev"
+    if [[ -s "$CRED" ]]; then opt+=",credentials=${CRED}"; else opt+=",guest"; fi
+  else
+    typ=nfs; opt="ro,soft,timeo=50,retrans=2,_netdev"   # NAS éteint : erreur en ~15 s au lieu de plusieurs minutes
+  fi
+  # L'empreinte des identifiants fait partie de l'unité : un mot de passe changé remonte le dossier.
+  neuf=$(printf '%s\n' "# Généré par arrmada-nas — identifiants : $( { [[ "$typ" == cifs ]] && cat "$CRED"; [[ "$typ" == fuse.sshfs ]] && cat "$PASS"; } 2>/dev/null | sha256sum | cut -c1-12)" \
+    "[Unit]" "Description=ArrMada : dossier ${t} du NAS (lecture seule)" "After=network-online.target arrmada-stockage.service" "Wants=network-online.target" "" \
+    "[Mount]" "What=${s}" "Where=${p}" "Type=${typ}" "Options=${opt}" "TimeoutSec=30" "" "[Install]" "WantedBy=remote-fs.target")
+  if [[ "$(cat "$f" 2>/dev/null)" != "$neuf" ]]; then
+    if monte "$p"; then systemctl stop "$u" >/dev/null 2>&1 || umount -l "$p"; fi
+    printf '%s\n' "$neuf" > "$f"; recharger=1
+  fi
+done
+(( recharger )) && systemctl daemon-reload
+
+# 2. Montage. Démonté, le point de montage est verrouillé (root, 000) : une appli voit alors un dossier ILLISIBLE, jamais
+#    un dossier vide, et ne retire rien de sa bibliothèque (vus, favoris, reprises conservés) en attendant le retour du NAS.
+mkdir -p "$MEDIA/nas"; chmod 755 "$MEDIA/nas"
+for t in films series musique livres; do
+  p=${POINT[$t]} s=${SRC[$t]:-}; [[ -n "$s" ]] || continue; u=$(unite "$p")
+  monte "$p" && continue
+  mkdir -p "$p"; chown root:root "$p"; chmod 000 "$p"
+  systemctl enable "$u" >/dev/null 2>&1
+  if systemctl start "$u" >/dev/null 2>&1; then
+    log "${t} : ${s} monté (lecture seule)."
+  else
+    log "${t} : ${s} injoignable (NAS éteint, adresse, identifiants ?) — nouvel essai dans 10 min. Détail : journalctl -u ${u}"
+  fi
+done
+[[ "${1:-}" == monter ]] && exit 0
+
+# 3. Un conteneur démarré avant un montage (ou resté sur un ancien) ne voit pas le dossier tel qu'il est : redémarré.
+declare -A RELANCER=()
+actifs=$(up ps --format '{{.Names}}' 2>/dev/null)
+for k in "${!VUE[@]}"; do
+  c=${k%%:*} t=${k#*:} v=${VUE[$k]}
+  grep -qx "$c" <<<"$actifs" || continue
+  hote=0; monte "${POINT[$t]}" && hote=1
+  # Dans le conteneur : un dossier sur un autre périphérique que son parent = montage visible
+  dedans=0; [[ $(timeout 30 runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman exec "$c" stat -c %d "$v" "${v%/*}" 2>/dev/null | uniq | wc -l) == 2 ]] && dedans=1
+  (( hote != dedans )) && RELANCER[$c]=1
+done
+for c in "${!RELANCER[@]}"; do
+  log "${c} redémarré pour voir les dossiers du NAS tels qu'ils sont maintenant."
+  up restart -t 20 "$c" >/dev/null 2>&1 || log "${c} : redémarrage impossible."
+done
+# Jellyfin ne voit pas seul ce qui arrive sur un partage réseau (pas de notification) : analyse demandée après un
+# redémarrage, ou quand le contenu d'un dossier du NAS a changé depuis le passage précédent (film ou épisode ajouté,
+# renommé, retiré ; relevé des dossiers et fichiers sur 4 niveaux, sans rien lire des fichiers eux-mêmes).
+nas_change=""
+for t in films series musique; do
+  [[ -n "${SRC[$t]:-}" ]] && monte "${POINT[$t]}" || continue
+  sig=$(timeout 120 find "${POINT[$t]}" -maxdepth 4 -printf '%s %T@ %P\n' 2>/dev/null | sort | md5sum | cut -c1-32) || continue
+  [[ "$(cat "/var/lib/arrmada/nas-contenu-$t" 2>/dev/null)" == "$sig" ]] && continue
+  [[ -e "/var/lib/arrmada/nas-contenu-$t" ]] && nas_change+=" $t"   # premier relevé : référence seulement
+  echo "$sig" > "/var/lib/arrmada/nas-contenu-$t"
+done
+[[ -n "$nas_change" ]] && log "Nouveautés sur le NAS (${nas_change# }) : Jellyfin les cherche."
+if [[ -n "${RELANCER[jellyfin]:-}" || -n "$nas_change" ]]; then
+  key=$(sed -n 's/^JELLYFIN_API_KEY=//p' "$ENVF" 2>/dev/null)
+  for _ in $(seq 1 40); do curl -sf -m 5 -o /dev/null http://127.0.0.1:8096/health && break; sleep 3; done
+  [[ -n "$key" ]] && curl -sf -m 20 -X POST -H "Authorization: MediaBrowser Token=\"${key}\"" http://127.0.0.1:8096/Library/Refresh >/dev/null \
+    && log "Jellyfin : analyse des bibliothèques lancée."
+fi
+
+# 4. Livres du NAS -> import-livres : COPIÉS (CWA supprime ce qu'il a importé), par lots pour ne pas l'engorger.
+if [[ -n "${SRC[livres]:-}" ]] && monte "${POINT[livres]}"; then
+  touch "$VU"; chmod 600 "$VU"
+  attente=$(find "$MEDIA/import-livres" -type f 2>/dev/null | wc -l || true)
+  if (( attente < 20 )); then
+    tmpd="$MEDIA/.nas-copie"; mkdir -p "$tmpd"; chmod 700 "$tmpd"   # même disque qu'import-livres : arrivée d'un bloc
+    nouveaux=$(LC_ALL=C comm -23 <(find "${POINT[livres]}" -type f -regextype posix-extended -iregex ".*\.(${EXT})" \
+      ! -name '._*' -printf '%s\t%P\n' 2>/dev/null | LC_ALL=C sort -u) <(LC_ALL=C sort -u "$VU"))
+    reste=$(grep -c . <<<"$nouveaux"); n=0
+    while IFS=$'\t' read -r sz r; do
+      [[ -n "$r" ]] || continue; (( n >= LOT )) && break
+      b=${r##*/}; dest="$MEDIA/import-livres/nas-${b}"
+      [[ -e "$dest" ]] && continue   # homonyme encore en cours d'import : au prochain passage
+      if install -m 0664 -o "$CUID" -g "$CGID" "${POINT[livres]}/${r}" "$tmpd/${b}" 2>/dev/null && mv -f "$tmpd/${b}" "$dest"; then
+        printf '%s\t%s\n' "$sz" "$r" >> "$VU"; n=$((n+1))
+      else
+        rm -f "$tmpd/${b}"
+      fi
+    done <<<"$nouveaux"
+    (( n )) && log "Livres : ${n} copié(s) du NAS vers Calibre-Web$( (( reste > n )) && echo " (encore $((reste - n)) à venir, par lots de ${LOT} toutes les 10 min)")."
+  fi
+fi
+exit 0
+}

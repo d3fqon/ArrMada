@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# arrmada-plex — finit de régler Plex (généré par @SCRIPT_NAME@ quand PLEX est choisi). À chaque passage du script et
+# toutes les 10 min (arrmada-plex.timer), tant qu'il reste quelque chose à faire :
+#   1. attend que le serveur soit relié à un compte plex.tv (première visite de http://plex.<domaine>, ou « lier ») ;
+#   2. referme l'accès sans compte, ouvert depuis la maison pour cette première visite (allowedNetworks) ;
+#   3. crée une seule fois les bibliothèques Films, Séries (et Films libres), en français, avec les dossiers du NAS
+#      s'ils sont montés à ce moment-là : une bibliothèque supprimée ensuite dans Plex n'est jamais recréée.
+#   arrmada-plex             règle ce qui reste à régler
+#   arrmada-plex lier CODE   relie le serveur au compte plex.tv du code (https://plex.tv/claim, valable 4 minutes)
+#   arrmada-plex etat        où on en est
+# Tout le corps est entre accolades : le script peut réécrire ce fichier pendant qu'il tourne.
+{
+set -uo pipefail
+PREFS="@BASE@/plex/Library/Application Support/Plex Media Server/Preferences.xml"
+FAIT=/var/lib/arrmada/plex-fait   # étapes déjà faites, une par ligne
+PMS=http://127.0.0.1:32400 U=@USER@ MEDIA=@MEDIA@ LIBRES=@LIBRES@ LANG_PLEX=@LANGPLEX@
+log() { echo "[arrmada-plex] $*"; }
+pref() { grep -o " $1=\"[^\"]*\"" "$PREFS" 2>/dev/null | head -n1 | cut -d'"' -f2; }
+fait() { grep -qxF "$1" "$FAIT" 2>/dev/null; }
+noter() { mkdir -p "${FAIT%/*}"; echo "$1" >> "$FAIT"; }
+up() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman "$@"; }
+uri() { jq -rn --arg v "$1" '$v|@uri'; }
+
+regler() {
+  local tok sections
+  curl -sf -m 5 -o /dev/null "${PMS}/identity" || { log "Plex ne répond pas encore (démarrage ?) : nouvel essai plus tard."; return 0; }
+  tok=$(pref PlexOnlineToken)
+  if [[ -z "$tok" ]]; then
+    log "En attente : ouvrir Plex depuis la maison, se connecter à son compte plex.tv et revendiquer le serveur (ou : arrmada-plex lier CODE)."
+    return 0
+  fi
+  P() { curl -sf -m 60 -X "$1" -H "X-Plex-Token: ${tok}" -H "Accept: application/json" "${PMS}$2"; }
+  if [[ -n "$(pref allowedNetworks)" ]]; then
+    P PUT "/:/prefs?allowedNetworks=" >/dev/null && log "Accès sans compte refermé : chacun entre avec son compte plex.tv." \
+      || log "Accès sans compte pas encore refermé (nouvel essai dans 10 min)."
+  fi
+  sections=$(P GET /library/sections) || { log "Bibliothèques illisibles : nouvel essai dans 10 min."; return 0; }
+  biblio() {   # $1 = repère, $2 = nom, $3 = type, $4 = agent, $5 = scanner, $6… = dossiers (dans le conteneur)
+    local d lieux="" vus=()
+    fait "biblio:$1" && return 0
+    [[ -d "${MEDIA}${6#/media}" ]] || return 0
+    for d in "${@:6}"; do   # dossier du NAS (lecture seule, arrmada-nas) : seulement s'il est monté à la création
+      [[ "$d" == "$6" ]] || findmnt -rn --mountpoint "${MEDIA}${d#/media}" >/dev/null 2>&1 || continue
+      lieux+="&location=$(uri "$d")"; vus+=("$d")
+    done
+    if ! jq -e --arg n "$2" '.MediaContainer.Directory[]? | select(.title == $n)' <<<"$sections" >/dev/null 2>&1; then
+      P POST "/library/sections?name=$(uri "$2")&type=$3&agent=$4&scanner=$(uri "$5")&language=${LANG_PLEX}${lieux}" >/dev/null \
+        || { log "Bibliothèque « $2 » non créée : nouvel essai dans 10 min."; return 0; }
+      log "Bibliothèque « $2 » créée (${vus[*]}), langue ${LANG_PLEX}."
+    fi
+    noter "biblio:$1"
+  }
+  biblio films "@BIB_FILMS@" movie tv.plex.agents.movie "Plex Movie" /media/films /media/nas/films
+  biblio series "@BIB_SERIES@" show tv.plex.agents.series "Plex TV Series" /media/series /media/nas/series
+  [[ "$LIBRES" == true ]] && biblio libres "@BIB_LIBRES@" movie tv.plex.agents.movie "Plex Movie" /media/libres/films
+  return 0
+}
+
+lier() {
+  local code=${1:-} id tok
+  [[ "$code" =~ ^claim-[A-Za-z0-9_-]{8,}$ ]] || { log "Code attendu : claim-… (à prendre sur https://plex.tv/claim, valable 4 minutes)."; return 2; }
+  [[ -z "$(pref PlexOnlineToken)" ]] || { log "Le serveur est déjà relié à un compte plex.tv."; return 0; }
+  id=$(pref ProcessedMachineIdentifier)
+  [[ -n "$id" ]] || { log "Plex n'a pas encore fini son premier démarrage : réessayer dans une minute."; return 1; }
+  tok=$(curl -sf -m 30 -X POST -H "X-Plex-Client-Identifier: ${id}" -H "X-Plex-Product: Plex Media Server" -H "X-Plex-Version: 1.1" \
+    -H "X-Plex-Provides: server" -H "X-Plex-Platform: Linux" -H "X-Plex-Platform-Version: 1.0" -H "X-Plex-Device-Name: PlexMediaServer" \
+    -H "X-Plex-Device: Linux" "https://plex.tv/api/claim/exchange?token=${code}" | grep -o 'authToken="[^"]*"' | head -n1 | cut -d'"' -f2) || tok=""
+  [[ -n "$tok" ]] || { log "Code refusé par plex.tv (il ne vaut que 4 minutes : en reprendre un)."; return 1; }
+  up stop -t 30 plex >/dev/null 2>&1
+  if ! python3 -I - "$PREFS" "$tok" <<'PY'
+import sys, xml.etree.ElementTree as ET
+f, tok = sys.argv[1:3]
+t = ET.parse(f); t.getroot().set("PlexOnlineToken", tok)
+t.write(f, encoding="utf-8", xml_declaration=True)   # même fichier (propriétaire gardé)
+PY
+  then
+    log "Réglages de Plex illisibles : serveur non relié."; up start plex >/dev/null 2>&1; return 1
+  fi
+  up start plex >/dev/null 2>&1
+  log "Serveur relié au compte plex.tv."
+  for _ in $(seq 1 30); do curl -sf -m 5 -o /dev/null "${PMS}/identity" && break; sleep 3; done
+  regler
+}
+
+etat() {
+  local tok
+  curl -sf -m 5 -o /dev/null "${PMS}/identity" && log "Plex répond." || log "Plex ne répond pas."
+  tok=$(pref PlexOnlineToken)
+  if [[ -n "$tok" ]]; then log "Relié à un compte plex.tv."; else log "Pas encore relié à un compte plex.tv."; fi
+  if [[ -n "$(pref allowedNetworks)" ]]; then log "Accès sans compte depuis la maison : ouvert (se referme une fois le serveur relié)."
+  else log "Accès sans compte : fermé."; fi
+  [[ -n "$tok" ]] && curl -sf -m 20 -H "X-Plex-Token: ${tok}" -H "Accept: application/json" "${PMS}/library/sections" \
+    | jq -r '.MediaContainer.Directory[]? | "[arrmada-plex] Bibliothèque « \(.title) » : \([.Location[]?.path] | join(", "))"' 2>/dev/null
+  return 0
+}
+
+case "${1:-}" in
+  lier) lier "${2:-}"; exit $? ;;
+  etat) etat ;;
+  *)    regler ;;
+esac
+exit 0
+}

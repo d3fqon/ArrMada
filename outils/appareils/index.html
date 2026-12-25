@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appareils du réseau</title>
+<link rel="icon" id="favicon" type="image/svg+xml" href="favicon/6.svg">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#6b7280;--line:#e3e6eb;--ok:#16a34a;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--shadow:0 1px 3px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#9aa3b2;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+@media (min-width:1500px){.wrap{max-width:1680px;padding-inline:28px}.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));align-items:start}}
+header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+header h1{font-size:22px;margin:0;flex:1}
+#langue{font:inherit;font-size:13.5px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 6px;cursor:pointer}
+a.back{color:var(--acc);text-decoration:none;font-size:14px;white-space:nowrap}
+.intro{color:var(--mut);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;box-shadow:var(--shadow)}
+.chip b{margin-left:4px}
+.chip.on{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:-1px}
+.search{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);font:inherit;margin-bottom:14px}
+.list{display:flex;flex-direction:column;gap:10px}
+.dev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;box-shadow:var(--shadow)}
+.dev.off{opacity:.62}
+.ico{font-size:28px;text-align:center}
+.name{font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;word-break:break-word}
+.name button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;padding:2px}
+.meta{color:var(--mut);font-size:13px}
+.why{font-size:12.5px;color:var(--mut);margin-top:3px}
+.why a{color:var(--acc);cursor:pointer;text-decoration:underline}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:4px;vertical-align:1px}
+.dot.on{background:var(--ok)}
+.badge{font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px}
+.b-new{background:#dbeafe;color:#1e40af}.b-warn{background:var(--warnbg);color:var(--warn)}.b-me{background:#ede9fe;color:#5b21b6}.b-lock{background:var(--line);color:var(--txt)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--mut);font:inherit;font-size:14px;padding:9px 12px;cursor:pointer;min-width:92px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg .y.sel{background:var(--okbg);color:var(--ok);font-weight:600}
+.seg .n.sel{background:var(--kobg);color:var(--ko);font-weight:600}
+.seg button:disabled{cursor:not-allowed}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.help{margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--mut)}
+.help summary{cursor:pointer;color:var(--txt);font-weight:600}
+.help li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#1d2330;color:#fff;padding:11px 18px;border-radius:10px;transition:transform .25s;max-width:calc(100% - 32px);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.busy{pointer-events:none;opacity:.5}
+.bandeau{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warnbg);border:1px solid var(--warn);border-radius:14px;padding:12px 14px;color:var(--txt)}
+.btn-ok{border:0;border-radius:10px;background:var(--ok);color:#fff;font:inherit;font-weight:600;padding:9px 14px;cursor:pointer}
+details.absents{display:flex;flex-direction:column;gap:10px}details.absents>summary{cursor:pointer;color:var(--mut);padding:8px 4px}
+details.absents>.dev{margin-top:10px}
+.chip.det{margin-left:auto}
+@media (max-width:560px){.dev{grid-template-columns:36px 1fr}.ico{font-size:24px}.seg{grid-column:1/-1}.seg button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>📡 Appareils du réseau</h1><select id="langue" aria-label="Langue / Language" title="Langue / Language"></select><a class="back" href="http://__NODE__.local/">← Accueil</a></header>
+  <p class="intro">Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.</p>
+  <details class="help" id="aide">
+    <summary>Comment le tri automatique décide ?</summary>
+    <ol>
+      <li><b>Votre choix</b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.</li>
+      <li><b>Le nom de l'appareil</b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.</li>
+      <li><b>Adresse privée</b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.</li>
+      <li><b>Le fabricant</b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.</li>
+      <li><b>Inconnu</b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class="badge b-warn">À vérifier</span>.</li>
+      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>
+    </ol>
+    L'appareil d'administration <span class="badge b-lock">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.
+  </details>
+  <div class="chips" id="chips"></div>
+  <input class="search" id="q" type="search" placeholder="Rechercher un appareil (nom, IP, fabricant)…" autocomplete="off">
+  <div class="list" id="list"><div class="empty">Chargement…</div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+// Langue : celle choisie sur l'accueil ou une autre page (cookie arrmada_lang, partagé par les pages du domaine), sinon
+// celle du navigateur. Les raisons du tri et les messages viennent du serveur en français : traduits ici.
+const LANGUES = [["fr", "Français"], ["en", "English"]];
+const LANGUE = (() => {
+  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
+  if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
+  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
+})();
+const EN = LANGUE === "en";
+const L = (fr, en) => EN ? en : fr, T = L;   // T : là où une liste locale s'appelle L
+function choisirLangue(l) {
+  const h = location.hostname, dom = /^[0-9.]+$|^\[/.test(h) || h.split(".").length < 3 ? "" : "; domain=" + h.replace(/^[^.]+\./, "");
+  document.cookie = "arrmada_lang=; path=/; max-age=0";
+  document.cookie = `arrmada_lang=${l}; path=/; max-age=31536000; SameSite=Lax${dom}`;
+  location.reload();
+}
+document.documentElement.lang = LANGUE;
+for (const [v, nom] of LANGUES) $("#langue").add(new Option(nom, v, false, v === LANGUE));
+$("#langue").addEventListener("change", e => choisirLangue(e.target.value));
+if (EN) {
+  document.title = "Network devices";
+  $("header h1").textContent = "📡 Network devices";
+  $("a.back").textContent = "← Home";
+  $(".intro").textContent = "Choose who may use the server. Blocked devices (smart objects…) keep Internet access, but see neither the home page nor the services. Each new device is sorted automatically in under a minute.";
+  $("#aide").innerHTML = `<summary>How does the automatic sorting decide?</summary>
+    <ol>
+      <li><b>Your choice</b> (✅ / ⛔ buttons of each device) always comes first.</li>
+      <li><b>The device's name</b>: « iphone », « laptop », « galaxy »… are allowed; « tv », « nas », « epson », « ring »… are blocked.</li>
+      <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>
+      <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>
+      <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class="badge b-warn">To check</span>.</li>
+      <li><b>💤 Tidies up on its own</b>: a device away for a month (adjustable: Settings page, Network section) disappears from the list; if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>
+    </ol>
+    The admin device <span class="badge b-lock">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.`;
+  $("#q").placeholder = "Search a device (name, IP, manufacturer)…";
+  $("#list").firstElementChild.textContent = "Loading…";
+}
+// Raison du tri, écrite en français par le serveur (« auto: fabricant Apple »…), redite en mots simples dans les deux langues
+const raisonSimple = r => {
+  let m;
+  if ((m = r.match(/^nom « (.*) »$/))) return L(`d'après son nom (${m[1]})`, `from its name (${m[1]})`);
+  if (/^MAC privée/.test(r)) return L("adresse privée, comme les téléphones, tablettes et ordinateurs récents", "private address, like recent phones, tablets and computers");
+  if ((m = r.match(/^fabricant (.*)$/))) return L(`d'après sa marque (${m[1]})`, `from its brand (${m[1]})`);
+  if (/^inconnu/.test(r)) return L("marque inconnue : autorisé en attendant que vous confirmiez", "unknown brand: allowed until you confirm");
+  return r;
+};
+let etat = {appareils: []}, filtre = localGet("filtre") || "tous", attente = null, details = localGet("details") === "1";
+
+function localGet(k){ try { return localStorage.getItem(k) } catch(e){ return null } }
+function localSet(k,v){ try { localStorage.setItem(k,v) } catch(e){} }
+
+const CAT = [
+  [/iphone|android|galaxy|pixel|phone|redmi|oneplus|xperia|poco/, "📱"],
+  [/ipad|tablet|tablette|kindle|\btab\b/, "📲"],
+  [/laptop|macbook|portable|thinkpad|surface|notebook/, "💻"],
+  [/desktop|imac|\bpc\b|-pc|tour|fractal|windows|ubuntu|debian/, "🖥️"],
+  [/\btv\b|tele|chromecast|bravia|roku|player|fire/, "📺"],
+  [/soundbar|sonos|speaker|enceinte|echo|homepod|lg innotek/, "🔊"],
+  [/epson|brother|canon|printer|imprim/, "🖨️"],
+  [/nas|syno|truenas|qnap/, "🗄️"],
+  [/ring|cam|interphone|doorbell|ezviz|hikvision|reolink/, "📷"],
+  [/homeassistant|hass|zigbee|hue|signify/, "🏠"],
+  [/repeteur|repeater|freebox|router|wifi|mesh/, "📶"],
+  [/esp|tuya|shelly|sonoff|plug|prise|miner|espressif/, "🔌"],
+  [/apple|samsung|xiaomi|huawei/, "📱"],
+  [/intel|dell|lenovo|asus|hp inc|acer|micro-star/, "💻"],
+];
+function icone(a){
+  const s = (a.nom + " " + a.fabricant).toLowerCase();
+  for (const [re, e] of CAT) if (re.test(s)) return e;
+  return a.prive ? "📱" : "❔";
+}
+const aVerifier = a => a.origine.startsWith("auto: inconnu");
+function depuis(t){
+  if (!t) return L("jamais vu en ligne", "never seen online");
+  const m = Math.round((Date.now()/1000 - t) / 60);
+  if (m < 2) return L("vu à l'instant", "seen just now");
+  if (m < 60) return L(`vu il y a ${m} min`, `seen ${m} min ago`);
+  if (m < 1440) return L(`vu il y a ${Math.round(m/60)} h`, `seen ${Math.round(m/60)} h ago`);
+  return L(`vu il y a ${Math.round(m/1440)} j`, `seen ${Math.round(m/1440)} d ago`);
+}
+function raison(a){
+  if (a.origine === "protege") return L("Appareil d'administration, toujours autorisé", "Admin device, always allowed");
+  if (a.origine === "manuel") return L("Votre choix", "Your choice");
+  return L("Choix automatique, ", "Automatic choice, ") + raisonSimple(a.origine.replace(/^auto: /, ""));
+}
+
+function chips(){
+  const L = etat.appareils, n = f => L.filter(f).length;
+  const defs = [["tous",EN?"All":"Tous",L.length],["autorise",EN?"✅ Allowed":"✅ Autorisés",n(a=>a.decision==="autorise")],
+                ["bloque",EN?"⛔ Blocked":"⛔ Bloqués",n(a=>a.decision==="bloque")],["verifier",EN?"⚠️ To check":"⚠️ À vérifier",n(aVerifier)],
+                ["enligne",EN?"🟢 Online":"🟢 En ligne",n(a=>a.present)]];
+  $("#chips").replaceChildren(...defs.map(([k,t,c]) => {
+    const b = el("button", "chip" + (filtre===k ? " on" : ""), t); b.append(el("b", "", String(c)));
+    b.onclick = () => { filtre = k; localSet("filtre", k); rendu(); }; return b;
+  }));
+  // Adresses, fabricants et raison du tri : cachés par défaut (inutiles au quotidien), un clic les montre
+  const d = el("button", "chip det" + (details ? " on" : ""), T("🔎 Détails techniques", "🔎 Technical details"));
+  d.setAttribute("aria-pressed", String(details));
+  d.onclick = () => { details = !details; localSet("details", details ? "1" : "0"); rendu(); };
+  $("#chips").append(d);
+}
+function el(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+function rendu(){
+  chips();
+  const q = $("#q").value.trim().toLowerCase();
+  let L = etat.appareils.filter(a => ({tous:1, autorise:a.decision==="autorise", bloque:a.decision==="bloque",
+            verifier:aVerifier(a), enligne:a.present})[filtre]);
+  if (q) L = L.filter(a => (a.nom+" "+a.ip+" "+a.fabricant+" "+a.mac).toLowerCase().includes(q));
+  L.sort((x,y) => (aVerifier(y)-aVerifier(x)) || (y.present-x.present) || x.nom.localeCompare(y.nom, "fr", {numeric:true}));
+  const nv = etat.appareils.filter(aVerifier).length, haut = [];
+  if (nv && !q) {   // inconnus : déjà autorisés en attendant, un clic les confirme tous
+    const b = el("div", "bandeau");
+    b.append(el("div", "", T(`🆕 ${nv} appareil${nv > 1 ? "s" : ""} inconnu${nv > 1 ? "s" : ""} : ${nv > 1 ? "ils ont" : "il a"} accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur ${nv > 1 ? "chacun" : "lui"}.`,
+      `🆕 ${nv} unknown device${nv > 1 ? "s" : ""}: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on ${nv > 1 ? "each one" : "it"}.`)));
+    const ok = el("button", "btn-ok", T(nv > 1 ? "✅ Ils sont tous à moi" : "✅ Il est à moi", nv > 1 ? "✅ They are all mine" : "✅ It is mine"));
+    ok.onclick = toutConfirmer; b.append(ok); haut.push(b);
+  }
+  // Vue « Tous » : les appareils absents depuis plus d'une semaine sont rangés à part, repliés
+  const vieux = a => !a.present && !aVerifier(a) && (!a.vu || Date.now()/1000 - a.vu > 7 * 86400);
+  const absents = filtre === "tous" && !q ? L.filter(vieux) : [];
+  if (absents.length) L = L.filter(a => !vieux(a));
+  if (!L.length && !absents.length) return $("#list").replaceChildren(...haut,el("div","empty", etat.appareils.length ? (EN ? "No device in this filter." : "Aucun appareil dans ce filtre.") : (EN ? "No device sorted yet (the first pass happens within a minute)." : "Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).")));
+  const out = [...haut, ...L.map(carte)];
+  if (absents.length) {
+    const d = el("details", "absents"); d.open = localGet("absents") === "1";
+    d.ontoggle = () => localSet("absents", d.open ? "1" : "0");
+    const oj = etat.oubli_jours || 0, oubli = oj ? T(` · effacés seuls au bout de ${oj} jours`, ` · removed on their own after ${oj} days`) : "";
+    d.append(el("summary", "", T(`💤 Absents depuis plus d'une semaine (${absents.length})`, `💤 Away for over a week (${absents.length})`) + oubli), ...absents.map(carte));
+    out.push(d);
+  }
+  $("#list").replaceChildren(...out);
+}
+async function toutConfirmer(){
+  const liste = etat.appareils.filter(aVerifier);
+  attente = "tous"; document.querySelector(".bandeau")?.classList.add("busy");
+  let ko = 0;
+  for (const a of liste) {
+    try {
+      const r = await fetch("api/action", {method:"POST", headers:{"Content-Type":"application/json","X-Requested-With":"appareils"},
+                                           body: JSON.stringify({action:"autorise", mac:a.mac, nom:""})});
+      if (!r.ok) ko++;
+    } catch(e) { ko++; }
+    await new Promise(ok => setTimeout(ok, 400));
+  }
+  for (let i = 0; i < 15 && etat.appareils.some(aVerifier); i++) { await new Promise(ok => setTimeout(ok, 1000)); await charger(true); }
+  attente = null; rendu();
+  toast(ko ? L(`${ko} demande(s) refusée(s) : réessayer.`, `${ko} request(s) refused: try again.`) : L("✅ C'est noté : ils sont à vous.", "✅ Noted: they are yours."));
+}
+
+function carte(a){
+  const d = el("div", "dev" + (a.present ? "" : " off"));
+  if (attente === a.mac) d.classList.add("busy");
+  d.append(el("div", "ico", icone(a)));
+  const mid = el("div");
+  const nm = el("div", "name", a.nom || L("Appareil sans nom", "Unnamed device"));   // l'adresse MAC reste dans la ligne du dessous
+  const ed = el("button", "", "✏️"); ed.title = L("Renommer", "Rename"); ed.onclick = () => renommer(a); nm.append(ed);
+  if (Date.now()/1000 - a.premier < 86400) nm.append(el("span","badge b-new",L("Nouveau", "New")));
+  if (aVerifier(a)) { const v = el("span","badge b-warn",L("À vérifier", "To check")); v.title = L("Appareil inconnu : s'il est à vous, cliquez « Autorisé » (ou renommez-le) ; sinon « Bloqué ».", "Unknown device: if it is yours, click « Allowed » (or rename it); otherwise « Blocked »."); nm.append(v); }
+  if (a.origine === "protege") nm.append(el("span","badge b-lock",L("🔒 Protégé", "🔒 Protected")));
+  if (etat.client && a.ip === etat.client) nm.append(el("span","badge b-me",L("Cet appareil", "This device")));
+  mid.append(nm);
+  const meta = el("div","meta");
+  const dot = el("span", "dot" + (a.present ? " on" : "")); meta.append(dot);
+  const tech = [a.ip, a.nom ? "" : a.mac, a.fabricant || (a.prive ? L("adresse privée", "private address") : L("fabricant inconnu", "unknown manufacturer"))].filter(Boolean);
+  meta.append(document.createTextNode([a.present ? L("en ligne", "online") : depuis(a.vu), ...(details ? tech : [])].join(" · ")));
+  d.title = [...tech, raison(a)].join(" · ");
+  mid.append(meta);
+  if (details || a.origine === "manuel") {
+    const why = el("div","why", details ? raison(a) : "✋ " + L("Votre choix", "Your choice"));
+    if (a.origine === "manuel") { why.append(" · "); const r = el("a","", L("revenir au tri automatique", "back to automatic sorting")); r.onclick = () => action(a, "oublier"); why.append(r); }
+    mid.append(why);
+  }
+  d.append(mid);
+  const seg = el("div","seg");
+  const y = el("button", "y" + (a.decision==="autorise" ? " sel" : ""), L("✅ Autorisé", "✅ Allowed"));
+  const n = el("button", "n" + (a.decision==="bloque" ? " sel" : ""), L("⛔ Bloqué", "⛔ Blocked"));
+  y.onclick = () => (a.decision !== "autorise" || aVerifier(a)) && action(a, "autorise");   // « À vérifier » : un clic confirme
+  n.onclick = () => {
+    if (a.decision === "bloque") return;
+    if (etat.client && a.ip === etat.client && !confirm(L("C'est l'appareil que vous utilisez en ce moment : vous perdrez l'accès au serveur depuis celui-ci. Continuer ?", "This is the device you are using right now: you will lose access to the server from it. Continue?"))) return;
+    action(a, "bloque");
+  };
+  if (a.origine === "protege") { n.disabled = true; n.title = L("Appareil d'administration : non bloquable d'ici", "Admin device: cannot be blocked from here"); }
+  seg.append(y, n); d.append(seg);
+  return d;
+}
+
+function renommer(a){
+  const nom = prompt(L("Nouveau nom pour cet appareil :", "New name for this device:"), a.nom);
+  if (nom && nom.trim() && nom.trim() !== a.nom) action(a, "nommer", nom.trim());
+}
+
+async function action(a, act, nom){
+  attente = a.mac; rendu();
+  const avant = etat.maj;
+  try {
+    const r = await fetch("api/action", {method:"POST", headers:{"Content-Type":"application/json","X-Requested-With":"appareils"},
+                                         body: JSON.stringify({action:act, mac:a.mac, nom: nom || ""})});
+    if (!r.ok) throw new Error((await r.json().catch(()=>({}))).erreur || r.status);
+    for (let i = 0; i < 30; i++) {            // le serveur applique en ~2 s (pare-feu + nouveau scan du réseau)
+      await new Promise(ok => setTimeout(ok, 700));
+      await charger(true);
+      if (etat.maj !== avant) { toast(EN ? messageEN(a, act, nom) : (etat.message || "C'est fait.")); break; }
+      if (i === 29) toast(L("Demande envoyée, appliquée dans un instant.", "Request sent, applied in a moment."));
+    }
+  } catch(e) { toast(L("Échec : ", "Failed: ") + e.message); }
+  attente = null; rendu();
+}
+
+// Message du serveur (en français) refait en anglais à partir de l'action demandée
+function messageEN(a, act, nom){
+  if (/^Refusé/.test(etat.message || "")) return "Refused: this is the protected admin device (unblock over SSH only).";
+  const n = a.nom || "Unnamed device";
+  return {autorise: `${n}: allowed.`, bloque: `${n}: blocked.`, nommer: `Renamed to « ${nom} ».`, oublier: `${n}: back to automatic sorting.`}[act] || "Done.";
+}
+let tt;
+function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove("show"), 3500); }
+
+async function charger(silence){
+  try {
+    const r = await fetch("api/etat", {cache:"no-store"});
+    if (!r.ok) throw new Error(r.status === 403 ? L("réservé au compte administrateur", "admin account only") : r.status);
+    etat = await r.json();
+  } catch(e) { if (!silence) $("#list").replaceChildren(el("div","empty",L("Impossible de lire l'état : ", "Cannot read the state: ") + e.message)); return; }
+  if (!silence) rendu();
+}
+$("#q").oninput = rendu;
+charger();
+setInterval(() => { if (!attente) charger(); }, 30000);
+
+// Icône d'onglet animée : un interrupteur qui passe de « on » (vert) à « off » (gris) et revient, rappel de ce que fait
+// la page. 7 images (favicon/0.svg = off … 6.svg = on), mises en cache par le navigateur. Immobile (sur « on ») si
+// le système demande de réduire les animations.
+(() => {
+  const ico = document.getElementById("favicon");
+  if (!ico || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const seq = [6,6,6,6,6,6,5,4,3,2,1,0,0,0,0,0,0,1,2,3,4,5];
+  let i = 0;
+  setInterval(() => { i = (i + 1) % seq.length; ico.href = "favicon/" + seq[i] + ".svg"; }, 120);
+})();
+</script>
+</body>
+</html>

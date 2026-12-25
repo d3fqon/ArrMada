@@ -73,14 +73,15 @@ js = lambda *n: json.dumps({k: donnees[k] for k in n}, ensure_ascii=False).repla
 page("reglages.html", "reglages.html", js("reglages", "equipage"))
 page("index.html", "appareils.html", js("appareils"))
 
-# ───── L'assistant de premier lancement : extrait du script, servi par un faux serveur, installation simulée ─────
+# ───── L'assistant de premier lancement : pris dans outils/assistant/, servi par un faux serveur, installation simulée ─────
 SCRIPT = os.path.join(ICI, "..", "Projet_ArrMada_deploy-stack.sh")
 S = open(SCRIPT, encoding="utf-8").read()
 bloc = lambda debut, fin: S.split(debut, 1)[1].split("\n" + fin + "\n", 1)[0].lstrip("\n")
-html = bloc("""cat > "${dir}/assistant.html" <<'ASSISTANT_HTML_EOF'""", "ASSISTANT_HTML_EOF")
-html = html.replace("/*@QR_JS@*/", bloc("QR_JS=$(cat <<'QR_JS_EOF'", "QR_JS_EOF"))
-html = html.replace("/*@ICONES_JS@*/", bloc("ICONES_JS=$(cat <<'ICONES_JS_EOF'", "ICONES_JS_EOF"))
-apy = bloc("""cat > "${dir}/assistant.py" <<'ASSISTANT_PY_EOF'""", "ASSISTANT_PY_EOF")
+outil = lambda rel: open(os.path.join(ICI, "..", "outils", rel), encoding="utf-8").read()
+html = outil("assistant/assistant.html")
+html = html.replace("/*@QR_JS@*/", outil("web/qr.js").rstrip("\n"))
+html = html.replace("/*@ICONES_JS@*/", outil("web/icones.js").rstrip("\n"))
+apy = outil("assistant/assistant.py")
 schema = json.loads(bloc("REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'", "REGLAGES_JSON"))
 en = json.loads(bloc("REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'", "REGLAGES_EN_JSON"))
 liste = lambda nom: json.loads(re.search(nom + r" = (\[.*?\])", apy, re.S).group(1).replace("\n", " "))

@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+# arrmada-reprise — « Reprendre une installation existante » (généré par __SCRIPT__, lancé en root par arrmada-entretien).
+# On donne l'adresse et la clé de son ancien Radarr, Sonarr, Lidarr ou Jellyfin (page Réglages, rubrique Films et séries) :
+#   tester    : chaque ancienne appli répond-elle, avec cette clé ? (version, nombre de titres)
+#   reprendre : films, séries et artistes suivis ajoutés ici (sans rien télécharger, sauf si demandé) ; comptes Jellyfin
+#               rapprochés par leur nom, et ce que chacun a vu marqué « vu » ici
+#   vus       : « vu » reposé sur ce qui est arrivé depuis (lancé chaque heure tant qu'il en reste en attente)
+# Rien n'est modifié sur l'ancienne machine (lecture seule). Les clés ne sont lues que dans la demande, effacée aussitôt.
+import json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+
+ENV, PROFIL, REGL = "__ENV__", "__PROFIL__", "__REGL__"
+DEMANDE, SORTIE = os.path.join(REGL, "reprise-demande.json"), os.path.join(REGL, "reprise.json")
+ATTENTE = "/var/lib/arrmada/reprise-vus.json"
+ICI = {"radarr": ("RADARR_API_KEY", "http://127.0.0.1:7878", "/api/v3"), "sonarr": ("SONARR_API_KEY", "http://127.0.0.1:8989", "/api/v3"),
+       "lidarr": ("LIDARR_API_KEY", "http://127.0.0.1:8686", "/api/v1"), "jellyfin": ("JELLYFIN_API_KEY", "http://127.0.0.1:8096", "")}
+_SANS_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def cle_env(nom):
+    try:
+        for ligne in open(ENV, encoding="utf-8"):
+            k, _, v = ligne.strip().partition("=")
+            if k == nom:
+                return v.strip().strip('"')
+    except OSError:
+        pass
+    return ""
+
+
+def http(appli, base, cle, chemin, methode="GET", corps=None, delai=60):
+    h = {"Content-Type": "application/json", "Accept": "application/json"}
+    if appli == "jellyfin":
+        h["Authorization"] = f'MediaBrowser Token="{cle}"'
+    else:
+        h["X-Api-Key"] = cle
+    req = urllib.request.Request(base.rstrip("/") + chemin, method=methode, headers=h, data=json.dumps(corps).encode() if corps is not None else None)
+    with _SANS_PROXY.open(req, timeout=delai) as r:
+        b = r.read()
+        return json.loads(b) if b else None
+
+
+def ici(appli, chemin, methode="GET", corps=None, delai=60):
+    k, base, pre = ICI[appli]
+    return http(appli, base, cle_env(k), pre + chemin, methode, corps, delai)
+
+
+def la_bas(appli, d, chemin):
+    return http(appli, d["url"], d["cle"], ICI[appli][2] + chemin, delai=120)
+
+
+def ecrire(chemin, d, mode=0o644):
+    tmp = chemin + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.chmod(tmp, mode)
+    os.replace(tmp, chemin)
+
+
+def lire(chemin, defaut):
+    try:
+        return json.load(open(chemin, encoding="utf-8"))
+    except (OSError, ValueError):
+        return defaut
+
+
+def motif(e):
+    if isinstance(e, urllib.error.HTTPError):
+        return "cle" if e.code in (401, 403) else f"http-{e.code}"
+    return "injoignable"
+
+
+def tester(apps):
+    out = {}
+    for appli, d in apps.items():
+        try:
+            if appli == "jellyfin":
+                s = http(appli, d["url"], d["cle"], "/System/Info")
+                n = len(http(appli, d["url"], d["cle"], "/Users") or [])
+                out[appli] = {"ok": True, "version": s.get("Version", ""), "nombre": n}
+            else:
+                s = la_bas(appli, d, "/system/status")
+                n = len(la_bas(appli, d, {"radarr": "/movie", "sonarr": "/series", "lidarr": "/artist"}[appli]) or [])
+                out[appli] = {"ok": True, "version": s.get("version", ""), "nombre": n}
+        except (urllib.error.URLError, OSError, ValueError, AttributeError) as e:
+            out[appli] = {"ok": False, "motif": motif(e)}
+    return out
+
+
+def profil(appli):
+    ps = ici(appli, "/qualityprofile") or []
+    return next((p["id"] for p in ps if p.get("name") == PROFIL), None) or next((p["id"] for p in ps if "ArrMada" in p.get("name", "")), None) or ps[0]["id"]
+
+
+def reprendre_arr(appli, d, chercher):
+    """Les titres suivis là-bas, ajoutés ici s'ils n'y sont pas (même suivi ; recherche seulement si demandée)."""
+    r = {"ajoutes": 0, "deja": 0, "rates": []}
+    prof = profil(appli)
+    if appli == "radarr":
+        deja = {m.get("tmdbId") for m in ici(appli, "/movie") or []}
+        for m in la_bas(appli, d, "/movie") or []:
+            if not m.get("tmdbId") or m["tmdbId"] in deja:
+                r["deja"] += bool(m.get("tmdbId"))
+                continue
+            try:
+                x = ici(appli, f"/movie/lookup/tmdb?tmdbId={m['tmdbId']}")
+                x.update(qualityProfileId=prof, rootFolderPath="/data/films", monitored=bool(m.get("monitored")),
+                         minimumAvailability=m.get("minimumAvailability") or "released",
+                         addOptions={"searchForMovie": bool(chercher and m.get("monitored"))})
+                ici(appli, "/movie", "POST", x)
+                deja.add(m["tmdbId"])
+                r["ajoutes"] += 1
+            except (urllib.error.URLError, OSError, ValueError, TypeError, AttributeError) as e:
+                r["rates"].append({"nom": m.get("title", ""), "raison": motif(e)})
+    elif appli == "sonarr":
+        deja = {s.get("tvdbId") for s in ici(appli, "/series") or []}
+        for s in la_bas(appli, d, "/series") or []:
+            if not s.get("tvdbId") or s["tvdbId"] in deja:
+                r["deja"] += bool(s.get("tvdbId"))
+                continue
+            try:
+                x = (ici(appli, f"/series/lookup?term=tvdb:{s['tvdbId']}") or [None])[0]
+                if not x:
+                    raise ValueError("introuvable")
+                suivies = {z.get("seasonNumber"): bool(z.get("monitored")) for z in s.get("seasons") or []}
+                for z in x.get("seasons") or []:
+                    z["monitored"] = suivies.get(z.get("seasonNumber"), False)
+                x.update(qualityProfileId=prof, rootFolderPath="/data/series", monitored=bool(s.get("monitored")), seasonFolder=True,
+                         addOptions={"searchForMissingEpisodes": bool(chercher and s.get("monitored")), "searchForCutoffUnmetEpisodes": False})
+                ici(appli, "/series", "POST", x)
+                deja.add(s["tvdbId"])
+                r["ajoutes"] += 1
+            except (urllib.error.URLError, OSError, ValueError, TypeError, AttributeError) as e:
+                r["rates"].append({"nom": s.get("title", ""), "raison": motif(e)})
+    else:
+        deja = {a.get("foreignArtistId") for a in ici(appli, "/artist") or []}
+        meta = (ici(appli, "/metadataprofile") or [{"id": 1}])[0]["id"]
+        for a in la_bas(appli, d, "/artist") or []:
+            fid = a.get("foreignArtistId")
+            if not fid or fid in deja:
+                r["deja"] += bool(fid)
+                continue
+            try:
+                x = (ici(appli, "/artist/lookup?term=" + urllib.parse.quote("lidarr:" + fid)) or [None])[0]
+                if not x:
+                    raise ValueError("introuvable")
+                x.update(qualityProfileId=prof, metadataProfileId=meta, rootFolderPath="/data/musique", monitored=bool(a.get("monitored")),
+                         addOptions={"monitor": "all" if a.get("monitored") else "none", "searchForMissingAlbums": bool(chercher and a.get("monitored"))})
+                ici(appli, "/artist", "POST", x)
+                deja.add(fid)
+                r["ajoutes"] += 1
+            except (urllib.error.URLError, OSError, ValueError, TypeError, AttributeError) as e:
+                r["rates"].append({"nom": a.get("artistName", ""), "raison": motif(e)})
+    r["rates"] = r["rates"][:50]
+    return r
+
+
+def simple(nom):
+    """« Hélène Dupré » et « helene-dupre » : le même compte (l'Équipage écrit les prénoms sans accent ni espace)."""
+    s = unicodedata.normalize("NFD", nom or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def cles_jf(it, series):
+    """Ce qui identifie un film ou un épisode d'une installation à l'autre (les identifiants internes de Jellyfin diffèrent)."""
+    p = {k.lower(): str(v) for k, v in (it.get("ProviderIds") or {}).items() if v}
+    if it.get("Type") == "Movie":
+        return [("film", k, p[k]) for k in ("tmdb", "imdb") if k in p]
+    out = [("ep", k, p[k]) for k in ("tvdb", "imdb") if k in p]
+    sp = series.get(it.get("SeriesId")) or {}
+    if it.get("IndexNumber") is not None:
+        out += [("num", k, sp[k], it.get("ParentIndexNumber") or 0, it["IndexNumber"]) for k in ("tvdb", "tmdb", "imdb") if k in sp]
+    return out
+
+
+def index_jf(appel):
+    series = {s["Id"]: {k.lower(): str(v) for k, v in (s.get("ProviderIds") or {}).items() if v}
+              for s in (appel("/Items?Recursive=true&IncludeItemTypes=Series&Fields=ProviderIds") or {}).get("Items", [])}
+    return series
+
+
+def index_ici():
+    ap = lambda c: ici("jellyfin", c, delai=300)
+    series = index_jf(ap)
+    idx = {}
+    for it in (ap("/Items?Recursive=true&IncludeItemTypes=Movie,Episode&Fields=ProviderIds") or {}).get("Items", []):
+        for k in cles_jf(it, series):
+            idx.setdefault(json.dumps(k), it["Id"])
+    return idx
+
+
+def marquer_vu(uid, item):
+    try:
+        ici("jellyfin", f"/UserPlayedItems/{item}?userId={uid}", "POST")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        ici("jellyfin", f"/Users/{uid}/PlayedItems/{item}", "POST")   # Jellyfin d'avant 10.9
+
+
+def reprendre_jf(d):
+    r = {"comptes": [], "absents": [], "vus": 0, "attente": 0}
+    nouveaux = {simple(u["Name"]): u for u in ici("jellyfin", "/Users") or [] if not (u.get("Policy") or {}).get("IsDisabled")}
+    anciens = http("jellyfin", d["url"], d["cle"], "/Users") or []
+    ap = lambda c: http("jellyfin", d["url"], d["cle"], c, delai=300)
+    series_la = index_jf(ap)
+    idx = index_ici()
+    attente = lire(ATTENTE, [])
+    for u in anciens:
+        n = nouveaux.get(simple(u.get("Name")))
+        if not n:
+            r["absents"].append(u.get("Name", ""))
+            continue
+        r["comptes"].append({"ancien": u.get("Name", ""), "nouveau": n["Name"]})
+        vus = (ap(f"/Users/{u['Id']}/Items?Recursive=true&IsPlayed=true&IncludeItemTypes=Movie,Episode&Fields=ProviderIds") or {}).get("Items", [])
+        for it in vus:
+            ks = [json.dumps(k) for k in cles_jf(it, series_la)]
+            item = next((idx[k] for k in ks if k in idx), None)
+            if item:
+                try:
+                    marquer_vu(n["Id"], item)
+                    r["vus"] += 1
+                except (urllib.error.URLError, OSError):
+                    pass
+            elif ks:
+                attente.append({"compte": n["Name"], "cles": ks, "titre": it.get("SeriesName") or it.get("Name", "")})
+    vu = set()   # sans doublons (une seconde reprise ne rajoute rien)
+    attente = [a for a in attente if not (json.dumps([a["compte"], a["cles"]]) in vu or vu.add(json.dumps([a["compte"], a["cles"]])))]
+    if attente:
+        ecrire(ATTENTE, attente, 0o600)
+    r["attente"] = len(attente)
+    return r
+
+
+def vus_en_attente():
+    attente = lire(ATTENTE, [])
+    if not attente:
+        return 0
+    comptes = {u["Name"]: u["Id"] for u in ici("jellyfin", "/Users") or []}
+    idx = index_ici()
+    reste, poses = [], 0
+    for a in attente:
+        item = next((idx[k] for k in a["cles"] if k in idx), None)
+        if item and a["compte"] in comptes:
+            try:
+                marquer_vu(comptes[a["compte"]], item)
+                poses += 1
+                continue
+            except (urllib.error.URLError, OSError):
+                pass
+        reste.append(a)
+    if reste:
+        ecrire(ATTENTE, reste, 0o600)
+    else:
+        os.remove(ATTENTE)
+    sortie = lire(SORTIE, {})
+    if sortie.get("resultat", {}).get("jellyfin"):
+        sortie["resultat"]["jellyfin"]["attente"] = len(reste)
+        sortie["resultat"]["jellyfin"]["vus"] = sortie["resultat"]["jellyfin"].get("vus", 0) + poses
+        ecrire(SORTIE, sortie)
+    return poses
+
+
+def demande():
+    d = lire(DEMANDE, {})
+    try:
+        os.remove(DEMANDE)
+    except OSError:
+        pass
+    apps = {a: v for a, v in (d.get("apps") or {}).items() if a in ICI and isinstance(v, dict) and v.get("url") and v.get("cle")}
+    return apps, bool(d.get("chercher"))
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    if mode == "vus":
+        print(json.dumps({"vus": vus_en_attente()}))
+        sys.exit(0)
+    apps, chercher = demande()
+    sortie = lire(SORTIE, {})
+    sortie["test"] = tester(apps)
+    sortie["maj"] = int(time.time())
+    if mode == "reprendre":
+        res = {}
+        for appli, d in apps.items():
+            if not sortie["test"].get(appli, {}).get("ok"):
+                continue
+            try:
+                res[appli] = reprendre_jf(d) if appli == "jellyfin" else reprendre_arr(appli, d, chercher)
+            except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError, IndexError) as e:
+                res[appli] = {"erreur": motif(e) if isinstance(e, (urllib.error.URLError, OSError)) else "reponse"}
+        sortie["resultat"] = res
+        sortie["chercher"] = chercher
+    ecrire(SORTIE, sortie)
+    t = sortie["test"]
+    print(json.dumps({"ok": sum(1 for x in t.values() if x.get("ok")), "ko": sum(1 for x in t.values() if not x.get("ok")),
+                      "ajoutes": sum(x.get("ajoutes", 0) for x in (sortie.get("resultat") or {}).values() if mode == "reprendre"),
+                      "vus": ((sortie.get("resultat") or {}).get("jellyfin") or {}).get("vus", 0) if mode == "reprendre" else 0}))

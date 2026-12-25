@@ -1,0 +1,236 @@
+#!/usr/bin/env bash
+# arrmada-sauvegarde — généré par @SCRIPT_NAME@ (arrmada-sauvegarde.timer, chaque nuit à 2 h 30). En root.
+#   arrmada-sauvegarde              sauvegarde maintenant (applis figées une à deux minutes : copie cohérente)
+#   arrmada-sauvegarde etat         dernière sauvegarde, destination, place prise
+#   arrmada-sauvegarde liste        les sauvegardes gardées (7 jours, 4 semaines, 6 mois)
+#   arrmada-sauvegarde cle          clé de la copie hors de la maison (à noter à part pour la relire après un incendie)
+#   arrmada-sauvegarde cle-ssh      clé publique à autoriser sur le serveur de la copie hors de la maison (SFTP)
+#   arrmada-sauvegarde restaurer    marche à suivre pour tout remettre en place (rien n'est écrasé sans le demander)
+#   arrmada-sauvegarde restaurer tout [ID]  remet toute la configuration d'une sauvegarde (la dernière par défaut), en
+#                                   une fois : applis arrêtées, configuration actuelle mise de côté, puis script relancé
+# Contenu : réglages et bases des applis (/srv/containers sans journaux ni caches), /etc/arrmada, /var/lib/arrmada,
+# la bibliothèque de livres, ce script et les manuels. Pas les films ni la musique : ils se retéléchargent.
+# NON CHIFFRÉE (choix du capitaine) : elle contient tous les mots de passe et clés des applis et du VPN. Le disque
+# d'appoint et le NAS se gardent donc comme un trousseau de clés. La copie distante, elle, est chiffrée : sa clé est
+# tirée à la création du dépôt distant (/etc/arrmada/sauvegarde-distante-cle, donc aussi dans la copie de la maison).
+# Une copie distante créée avant (non chiffrée) le reste ; vider le dépôt distant pour qu'il soit recréé chiffré.
+set -uo pipefail
+U="@USER@" BASE="@BASE@" MEDIA="@MEDIA@" OU="@OU@" SCRIPTS_DIR="@SCRIPT_DIR@"
+SSHK=/etc/arrmada/sauvegarde-ssh ETAT=/var/lib/arrmada/sauvegarde.json
+DISQUES=/srv/arrmada-disques CONNUS=/var/lib/arrmada/stockage-usb.list
+DISTANT=$(head -n1 /etc/arrmada/sauvegarde-distante 2>/dev/null) DCLE=/etc/arrmada/sauvegarde-distante-cle
+export RESTIC_CACHE_DIR=/var/cache/arrmada-restic
+mkdir -p /var/lib/arrmada /var/cache/arrmada-restic
+log() { echo "[arrmada-sauvegarde] $*"; [[ -n "${INVOCATION_ID:-}" ]] || logger -t arrmada-sauvegarde -- "$*" 2>/dev/null || true; }
+up() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman "$@"; }
+monte() { findmnt -rn --mountpoint "$1" >/dev/null 2>&1; }
+# Écriture possible ? Sous timeout : un NAS éteint bloquerait (montage « soft » : jusqu'à ~15 s)
+ecrit() { timeout 20 mkdir -p "$1" 2>/dev/null && timeout 20 touch "$1/.essai" 2>/dev/null && rm -f "$1/.essai"; }
+uenv() { runuser -u "$U" -- env -C / "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
+# Options SFTP : clé dédiée, jamais de question (hôte inconnu accepté une fois puis retenu)
+sftp_opts=(-o "sftp.args=-i $SSHK -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/var/lib/arrmada/sauvegarde-hotes -o ConnectTimeout=20")
+# Dépôts sans mot de passe (aucune clé à garder) : restaurer demande seulement le disque ou l'accès au dépôt
+rd() { local r=$1; shift; if [[ "$r" == sftp:* ]]; then restic -r "$r" "${sftp_opts[@]}" --insecure-no-password "$@"; else restic -r "$r" --insecure-no-password "$@"; fi; }
+# Copie distante : chiffrée avec la clé tirée à sa création (sans clé : ancienne copie non chiffrée)
+dpass() { if [[ -s "$DCLE" ]]; then echo "--password-file=$DCLE"; else echo --insecure-no-password; fi; }
+rdd() { local o=(); [[ "$DISTANT" == sftp:* ]] && o=("${sftp_opts[@]}"); restic -r "$DISTANT" "${o[@]}" "$(dpass)" "$@"; }
+
+# Destination locale : « usb » (premier disque USB adopté et branché), « nas » (dossier d'appoint monté), « serveur »
+# (/var/backups/arrmada : protège des erreurs et des mises à jour ratées, pas d'une panne du disque). « auto » = dans cet ordre.
+local_usb() {
+  local uuid nom _
+  while IFS=$'\t' read -r uuid nom _; do
+    [[ -n "$uuid" ]] && monte "$DISQUES/$nom" && ecrit "$DISQUES/$nom/.arrmada-sauvegarde" \
+      && { echo "$DISQUES/$nom/.arrmada-sauvegarde|usb:$nom"; return 0; }
+  done < <(cat "$CONNUS" 2>/dev/null)
+  return 1
+}
+local_nas() {
+  monte "$DISQUES/nas" && ecrit "$DISQUES/nas/.arrmada-sauvegarde" \
+    && echo "$DISQUES/nas/.arrmada-sauvegarde|nas"
+}
+local_serveur() { mkdir -p /var/backups/arrmada && chmod 700 /var/backups/arrmada && echo "/var/backups/arrmada/depot|serveur"; }
+destination() {
+  case $OU in
+    usb) local_usb || local_serveur ;;
+    nas) local_nas || local_serveur ;;
+    serveur) local_serveur ;;
+    *) local_usb || local_nas || local_serveur ;;
+  esac
+}
+etat_ecrit() {   # $1 etat, $2 message, $3 destination, $4 durée (s), $5 taille ; copie distante gardée telle quelle
+  local ancien; ancien=$(cat "$ETAT" 2>/dev/null || echo '{}')
+  jq -n --argjson a "$ancien" --arg e "$1" --arg m "$2" --arg d "${3:-}" --argjson s "${4:-0}" --arg t "${5:-}" \
+    '$a + {etat:$e, message:$m, destination:$d, duree:$s, taille:$t, date:(now|floor)}
+     + (if $e == "ok" then {derniere_ok:(now|floor)} else {} end)' > "$ETAT.tmp" && mv "$ETAT.tmp" "$ETAT"
+  install -m 644 -o "$U" -g "$U" "$ETAT" "$BASE/reglages/sauvegarde.json" 2>/dev/null || true   # carte Santé du navire
+}
+distant_ecrit() {
+  local ancien; ancien=$(cat "$ETAT" 2>/dev/null || echo '{}')
+  jq -n --argjson a "$ancien" --arg e "$1" --arg m "$2" \
+    '$a + {distant:{etat:$e, message:$m, date:(now|floor)} + (if $e == "ok" then {derniere_ok:(now|floor)} else {derniere_ok:($a.distant.derniere_ok // 0)} end)}' \
+    > "$ETAT.tmp" && mv "$ETAT.tmp" "$ETAT"
+  install -m 644 -o "$U" -g "$U" "$ETAT" "$BASE/reglages/sauvegarde.json" 2>/dev/null || true
+}
+
+case ${1:-lancer} in
+  cle)
+    if [[ -s "$DCLE" ]]; then
+      echo "Clé de la copie hors de la maison ($DISTANT) :"; cat "$DCLE"
+      echo "À noter à part (papier, gestionnaire de mots de passe) : sans elle, la copie distante est illisible si la maison brûle."
+    else echo "Pas de clé : pas de copie hors de la maison, ou ancienne copie non chiffrée (vider le dépôt distant pour qu'il soit recréé chiffré)."; fi
+    exit 0 ;;
+  cle-ssh)
+    [[ -s "$SSHK" ]] || ssh-keygen -q -t ed25519 -N '' -C "arrmada-sauvegarde@$(hostname)" -f "$SSHK"
+    cat "$SSHK.pub"; exit 0 ;;
+  etat)
+    jq -r '"Dernier passage : \(.date // 0 | strflocaltime("%d/%m %H:%M")) — \(.etat) : \(.message)",
+           "Destination : \(.destination)", "Copie hors de la maison : \(.distant.etat // "aucune") \(.distant.message // "")"' "$ETAT" 2>/dev/null \
+      || echo "Aucune sauvegarde encore."
+    exit 0 ;;
+  liste)
+    IFS='|' read -r R _ < <(destination); rd "$R" snapshots --compact; exit $? ;;
+  restaurer)
+    IFS='|' read -r R _ < <(destination)
+    if [[ "${2:-}" == tout ]]; then
+      snap=${3:-latest}
+      [[ "$snap" =~ ^([0-9a-f]{8,64}|latest)$ ]] || { echo "Usage : arrmada-sauvegarde restaurer tout [ID] (ID : arrmada-sauvegarde liste)"; exit 2; }
+      quand=$(rd "$R" snapshots --json --tag arrmada "$snap" 2>/dev/null | jq -r 'last | .time // empty' | cut -c1-16 | tr T ' ' || true)
+      [[ -n "$quand" ]] || { echo "Sauvegarde « $snap » introuvable dans $R (arrmada-sauvegarde liste)."; exit 1; }
+      [[ -t 0 ]] || { echo "À lancer dans un terminal (une confirmation est demandée)."; exit 2; }
+      echo "Remettre TOUTE la configuration telle qu'elle était le ${quand} (sauvegarde « ${snap} », dépôt ${R}) :"
+      echo "réglages et bases des applis (${BASE}), /etc/arrmada, /var/lib/arrmada. Ce qui a changé depuis (demandes,"
+      echo "comptes, lectures en cours) est perdu. Films, séries, musique et livres ne sont pas touchés. Applis coupées ~20 min."
+      read -r -p "Taper oui pour continuer : " r; [[ "$r" == oui ]] || { echo "Rien n'a changé."; exit 0; }
+      exec 9>/run/arrmada-sauvegarde.lock; flock -n 9 || { echo "Une sauvegarde tourne : réessayer dans quelques minutes."; exit 1; }
+      d=$(date +%Y%m%d-%H%M); cotes=()
+      log "Restauration de la sauvegarde du ${quand} : arrêt des applis."
+      /usr/local/bin/arrmada-appli stop tout >/dev/null 2>&1
+      up stop -a -t 30 >/dev/null 2>&1
+      # Configuration actuelle mise de côté (pas écrasée : des bases plus récentes mêlées aux anciennes s'abîmeraient)
+      for c in "$BASE" /etc/arrmada /var/lib/arrmada; do
+        [[ -e "$c" ]] && mv "$c" "${c}.avant-restauration-${d}" && cotes+=("$c")
+      done
+      if ! rd "$R" restore "$snap" --target / --include "$BASE" --include /etc/arrmada --include /var/lib/arrmada; then
+        for c in "${cotes[@]}"; do rm -rf "$c"; mv "${c}.avant-restauration-${d}" "$c"; done
+        echo "Restauration ratée : configuration d'avant remise telle quelle. Relancer le script pour redémarrer les applis."; exit 1
+      fi
+      mkdir -p /var/lib/arrmada
+      log "Sauvegarde du ${quand} remise ; relance du script."
+      env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" bash "$SCRIPTS_DIR/@SCRIPT_NAME@" < /dev/null; rc=$?
+      echo
+      echo "Restauration faite (script : code ${rc}). Configuration d'avant gardée à côté, à effacer quand tout va bien :"
+      for c in "${cotes[@]}"; do echo "  rm -rf ${c}.avant-restauration-${d}"; done
+      exit "$rc"
+    fi
+    cat <<EOF
+Restaurer (manuel du capitaine, 5.3) — dépôt local : $R
+  1. Voir les sauvegardes :  restic -r $R --insecure-no-password snapshots
+  2. Remettre un seul fichier ou dossier (sans rien écraser) :
+       restic -r $R --insecure-no-password restore latest --target /var/tmp/restauration --include /srv/containers/radarr
+     puis copier ce qu'il faut à sa place, applis arrêtées.
+  3. Tout remettre d'un coup (configuration actuelle mise de côté, script relancé) :
+       arrmada-sauvegarde restaurer tout          (la dernière ; ou : restaurer tout ID)
+  4. Machine neuve : Debian avec le MÊME nom de machine, restic installé, le disque USB branché (ou le NAS monté),
+       restic -r <dépôt> --insecure-no-password restore latest --target /
+     puis relancer le script ($SCRIPTS_DIR). Les films et la musique se retéléchargent. Aucune clé à fournir.
+  5. Depuis la copie hors de la maison : même chose avec -r <dépôt distant>, en remplaçant --insecure-no-password
+       par --password-file <fichier contenant la clé> (arrmada-sauvegarde cle, à noter à part).
+EOF
+    exit 0 ;;
+  lancer) ;;
+  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+
+command -v restic >/dev/null || { etat_ecrit echec "restic absent : relancer le script d'installation"; exit 1; }
+exec 9>/run/arrmada-sauvegarde.lock; flock -n 9 || { log "Une sauvegarde tourne déjà."; exit 0; }
+# Pas pendant une installation, une mise à jour des applis ou un déplacement vers le NAS (elles arrêtent les applis) :
+# nouvel essai dans une heure (minuterie de rattrapage).
+p=$(cat /run/arrmada-deploy.pid 2>/dev/null); occupe=false
+{ [[ -n "$p" ]] && grep -qaF "@SCRIPT_NAME@" "/proc/${p}/cmdline" 2>/dev/null; } && occupe=true
+systemctl is-active -q arrmada-reglages.service && occupe=true
+systemctl is-active -q arrmada-stockage-migration.service && occupe=true
+uenv systemctl --user is-active -q stack-update.service stack-maj-demande.service && occupe=true
+if [[ "$occupe" == true ]]; then
+  log "Installation ou mise à jour en cours : sauvegarde remise à plus tard."
+  systemd-run --on-active=1h --unit="arrmada-sauvegarde-reprise-$(date +%s)" /usr/local/sbin/arrmada-sauvegarde >/dev/null 2>&1 || true
+  exit 0
+fi
+
+IFS='|' read -r R OUL < <(destination)
+debut=$(date +%s)
+if ! rd "$R" cat config >/dev/null 2>&1; then
+  rd "$R" init >/dev/null 2>&1 || { etat_ecrit echec "dépôt impossible à créer sur ${OUL} (${R})" "$OUL"; log "Dépôt impossible à créer : $R"; exit 1; }
+  log "Nouveau dépôt de sauvegarde : $R (${OUL})."
+fi
+# Verrous d'une sauvegarde interrompue (coupure, redémarrage) : restic ne retire que ceux dont le processus est mort
+rd "$R" unlock >/dev/null 2>&1 || true
+
+chemins=(/srv/containers /etc/arrmada /var/lib/arrmada)
+for c in /etc/stack-appareils.txt "$MEDIA/livres" "$SCRIPTS_DIR"/Projet_ArrMada_*.sh "$SCRIPTS_DIR"/ArrMada_*.md; do [[ -e "$c" ]] && chemins+=("$c"); done
+exclus=(--exclude-caches --exclude '*.log' --exclude '*.log.[0-9]*' --exclude "$BASE/*/logs" --exclude "$BASE/*/log"
+  --exclude "$BASE/*/Backups" --exclude "$BASE/*/backups" --exclude "$BASE/jellyfin/cache" --exclude "$BASE/jellyfin/config/transcodes"
+  --exclude "$BASE/navidrome/cache" --exclude "$BASE/navidrome/artwork" --exclude "$BASE/scripts/maj/sauvegardes"
+  --exclude "$BASE/cwa/processed_books"   # copies de livres déjà dans la bibliothèque (sauvegardée, elle)
+  --exclude "$BASE/*/MediaCover" --exclude /var/lib/arrmada/sauvegarde.json
+  --exclude "$BASE/plex/transcode" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Cache"
+  --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Metadata" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Media"
+  --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Codecs" --exclude "$BASE/plex/Library/Application Support/Plex Media Server/Crash Reports"
+  --exclude "$BASE/airsonic/transcode" --exclude "$BASE/airsonic/lucene*" --exclude "$BASE/whisper")   # Plex, Airsonic : caches et images, refaits seuls
+
+# Applis figées pendant la copie (podman pause : comme une photo, elles reprennent où elles en étaient) : bases de
+# données cohérentes sans rien arrêter. Jellyfin n'est pas figé si quelqu'un regarde quelque chose.
+cle_jf=$(awk -F= '$1=="JELLYFIN_API_KEY"{print $2; exit}' "$BASE/.env.generated" 2>/dev/null)
+lect=$(curl -sf -m 10 -H "Authorization: MediaBrowser Token=\"${cle_jf}\"" "http://127.0.0.1:8096/Sessions?activeWithinSeconds=900" 2>/dev/null \
+  | jq '[.[] | select(.NowPlayingItem and (.PlayState.IsPaused | not))] | length' 2>/dev/null || echo 0)
+mapfile -t figes < <(up ps --filter status=running --format '{{.Names}}' 2>/dev/null | { if (( ${lect:-0} > 0 )); then grep -vx jellyfin; else cat; fi; })
+degele() { (( ${#figes[@]} )) && up unpause "${figes[@]}" >/dev/null 2>&1; figes=(); }
+trap degele EXIT
+(( ${#figes[@]} )) && up pause "${figes[@]}" >/dev/null 2>&1
+# Garde-fou : jamais plus de 20 minutes figées, même si la copie traîne (première copie sur un NAS lent…)
+# (sans le verrou 9, et le « sleep » arrêté avec lui : sinon il garderait le verrou 20 min après la sauvegarde)
+( exec 9>&-; trap 'kill "$s" 2>/dev/null; exit 0' TERM; sleep 1200 & s=$!; wait "$s"; up unpause "${figes[@]}" >/dev/null 2>&1 ) & veille=$!
+sortie=$(nice -n 10 ionice -c3 restic -r "$R" --insecure-no-password backup --tag arrmada --host "$(hostname)" \
+  "${exclus[@]}" "${chemins[@]}" 2>&1); rc=$?
+degele; kill "$veille" 2>/dev/null
+# rc 3 = quelques fichiers illisibles (fichier qui disparaît pendant la copie…) : sauvegarde faite quand même
+if (( rc != 0 && rc != 3 )); then
+  etat_ecrit echec "$(grep -iv '^\(open\|no parent\|repository\)' <<<"$sortie" | tail -n1 | cut -c1-200)" "$OUL" "$(( $(date +%s) - debut ))"
+  log "Échec de la sauvegarde : $(tail -n3 <<<"$sortie" | paste -sd' ' | cut -c1-300)"; exit 1
+fi
+# Garder 7 jours, 4 semaines, 6 mois ; place récupérée le dimanche, contrôle d'une partie des données le 1er du mois
+garde=(forget --tag arrmada --keep-daily 7 --keep-weekly 4 --keep-monthly 6); [[ $(date +%u) == 7 ]] && garde+=(--prune)
+rd "$R" "${garde[@]}" >/dev/null 2>&1 \
+  || log "Tri des anciennes sauvegardes impossible (nouvel essai demain)."
+if [[ $(date +%d) == 01 ]] && ! rd "$R" check --read-data-subset=5% >/dev/null 2>&1; then
+  etat_ecrit echec "contrôle mensuel : dépôt abîmé (${R}) → restic -r ${R} check" "$OUL" "$(( $(date +%s) - debut ))"; exit 1
+fi
+taille=$(du -sh "$R" 2>/dev/null | cut -f1 || true)
+# Disque USB ou NAS choisi mais absent : faite quand même, sur le disque du serveur, et dit (sinon on croyait la copie à l'abri)
+repli=""; [[ "$OU" =~ ^(usb|nas)$ && "$OUL" == serveur ]] && repli="$( [[ "$OU" == usb ]] && echo "disque USB" || echo NAS) absent, faite sur le disque du serveur ; "
+[[ -n "$repli" ]] && log "Attention : ${repli%% ; }."
+etat_ecrit ok "${repli}$(grep -o 'Added to the repository: [^(]*' <<<"$sortie" | sed 's/Added to the repository: /ajouté : /' | head -1)" \
+  "$OUL" "$(( $(date +%s) - debut ))" "${taille:-?}"
+log "Sauvegarde faite sur ${OUL} en $(( $(date +%s) - debut )) s (dépôt : ${taille:-?})."
+
+# Seconde copie hors de la maison : les sauvegardes du dépôt local y sont recopiées (rien de nouveau à figer)
+if [[ -n "$DISTANT" ]]; then
+  [[ "$DISTANT" != sftp* || -s "$SSHK" ]] || ssh-keygen -q -t ed25519 -N '' -C "arrmada-sauvegarde@$(hostname)" -f "$SSHK"
+  rdd cat config >/dev/null 2>&1; rc=$?
+  if (( rc != 0 )); then
+    if (( rc == 12 )); then   # code 12 de restic : dépôt là, mais pas avec cette clé
+      distant_ecrit echec "clé de la copie distante absente ou différente : remettre ${DCLE} depuis une sauvegarde de la maison, ou vider le dépôt distant"; exit 1
+    fi
+    [[ -s "$DCLE" ]] || ( umask 077; head -c 32 /dev/urandom | base64 > "$DCLE" )   # dépôt neuf : chiffré
+    rdd init --from-repo "$R" --from-insecure-no-password --copy-chunker-params >/dev/null 2>&1 \
+      || { distant_ecrit echec "dépôt injoignable ou impossible à créer (clé SSH autorisée ? arrmada-sauvegarde cle-ssh)"; exit 1; }
+  fi
+  od=(); [[ "$DISTANT" == sftp:* ]] && od=("${sftp_opts[@]}")
+  if s=$(timeout 6h nice -n 10 restic -r "$DISTANT" "${od[@]}" "$(dpass)" copy --from-repo "$R" --from-insecure-no-password --tag arrmada 2>&1); then
+    rdd "${garde[@]}" >/dev/null 2>&1
+    distant_ecrit ok "copie à jour"
+  else
+    distant_ecrit echec "$(tail -n1 <<<"$s" | cut -c1-200)"; log "Copie hors de la maison ratée : $(tail -n1 <<<"$s" | cut -c1-200)"; exit 1
+  fi
+fi
+exit 0
