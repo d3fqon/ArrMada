@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 24 December 2026 (v1.18.0)
+version: 25 December 2026 (v1.19.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -726,7 +726,7 @@ Years of movies, music or books on a NAS? ArrMada **shows them in its apps witho
 
 #### The spyglass: finding shares and testing an access
 
-**NAS** section: **🔎 Find network shares** finds within ten seconds the NAS, routers and computers sharing over SMB or NFS, each with its **Use for…** list (movies, shows, music, books, overflow folder). **🧪 Test**, next to each folder, tries the access **before** applying (and writing for the overflow, with a test folder deleted at once), and says **where it's stuck**, with what to do: unknown name (use the IP), silent NAS, sharing not enabled, username or password refused (the NAS never says which), unknown account let in as guest, folder rights, typo in the path (the test lists the visible shares), address refused over NFS, SMB1 only, write refused. As root: `arrmada-nas-sonde chercher`, `arrmada-nas-sonde tester //nas/video/Films [appoint]`, `arrmada-nas etat`.
+**NAS** section: **🔎 Find network shares** finds within ten seconds the NAS, routers and computers sharing over SMB or NFS, each with its **Use for…** list (movies, shows, music, books, overflow folder). **🧪 Test**, next to each folder, tries the access **before** applying (and writing for the overflow, with a test folder deleted at once), and says **where it's stuck**, with what to do: unknown name (use the IP), silent NAS, sharing not enabled, username or password refused (the NAS never says which), unknown account let in as guest, folder rights, typo in the path (the test lists the visible shares), address refused over NFS, SMB1 only, write refused, NFS NAS saving everything under another account (writing is tried as the apps do). **Rights to give**: read on the collection folders; read, write and delete on the overflow folder. SMB: an account, or guest if the NAS allows it; SFTP: always an account; NFS: no account, but the server's address allowed, and for the overflow a share **without mapping** (Synology: Squash = « No mapping »; TrueNAS: empty Mapall) and a folder open for writing. With the NAS off, the overflow folder leaves the storage and comes back on its own; the collection stays in Jellyfin. As root: `arrmada-nas-sonde chercher`, `arrmada-nas-sonde tester //nas/video/Films [appoint]`, `arrmada-nas etat`.
 
 #### Everything on the NAS: the ship only keeps the helm
 
@@ -839,7 +839,7 @@ Table: Sharing policy tiers
 
 **Cross-seeding (cross-seed).** Every day, cross-seed looks on your private trackers for files you already have, and seeds them there too: extra upload, without downloading anything or taking space (`cross-seed` category), never where it's forbidden (ShareIsland). It's the best way to earn Zen during a block.
 
-**Free torrents (autobrr).** *Freeleech* torrents don't count as downloaded, but the upload does. autobrr (card in the **Administration** menu, `admin` and the administration password) grabs them as soon as they're out, when there are the most people to upload to, within the tier's limits (table), filed apart outside the library (`downloads/freeleech`) and removed after seeding. It pauses when their space is full or the disk nears the clean-up threshold, hence a sometimes empty list.
+**Free torrents (autobrr).** *Freeleech* torrents don't count as downloaded, but the upload does. autobrr (card in the **Administration** menu, `admin` and the administration password) grabs them as soon as they're out, when there are the most people to upload to, within the tier's limits (table), filed apart outside the library (`downloads/freeleech`) and removed after seeding. It pauses when their space is full or the disk nears the clean-up threshold, hence a sometimes empty list. They take whatever the tracker offers, adult content included (never in the library, invisible in the apps); set **Adult content** to « Kept out everywhere » to keep it out of here too (tracker's adult category and names with XXX). What is already there stays until it has finished seeding.
 
 **When a tracker blocks.** Buffer or ratio exhausted, a tracker may refuse downloads while letting seeding continue; qBittorrent only shows a misleading « timed out ». ArrMada reads the real reason (every 6 hours at most) and shows it in the health check (« Marge epuisee : telechargement bloque »). **Ratio protection** (automatic) then takes over: its downloads are **paused** (`tracker-bloque` tag), those that received nothing **handed back after 12 hours** to be searched elsewhere (one kept, as a witness); its **automatic searches are switched off** (« ArrMada ratio en pause » profile, manual search still possible) until **24 hours after the unblock**; and all its seeding continues without limit (rule 4). Nothing to repair: seeding restores the account, and the site says how much is missing.
 

@@ -68,7 +68,7 @@ export DEBIAN_FRONTEND=noninteractive   # apt sans questions ni bruit « debconf
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.18.0"
+ARRMADA_VERSION="1.19.0"
 
 # Réglages modifiables depuis la page web « Réglages » (http://reglages.<domaine>, administrateurs) : la liste ci-dessous
 # (un réglage par ligne : nom de variable, type, bornes, texte affiché) décrit ce que la page montre et ce que
@@ -221,10 +221,10 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "NAS_SERIES", "type": "texte", "label": "Collection : séries", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/video/Series", "aide": "Un dossier par série."},
   {"cle": "NAS_MUSIQUE", "type": "texte", "label": "Collection : musique", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/music"},
   {"cle": "NAS_LIVRES", "type": "texte", "label": "Collection : livres (copiés dans la Bibliothèque de bord)", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/livres", "aide": "Les originaux restent sur le NAS ; les nouveaux sont copiés toutes les 10 minutes."},
-  {"cle": "STOCKAGE_NAS", "type": "texte", "label": "Dossier d'appoint (écriture) : de la place en plus", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/partage/ArrMada", "aide": "Un dossier rien que pour ArrMada (jamais celui de la collection), où le serveur peut écrire et effacer. Réseau filaire conseillé."},
+  {"cle": "STOCKAGE_NAS", "type": "texte", "label": "Dossier d'appoint (écriture) : de la place en plus", "motif": "^(?:sftp://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/[^\"$`%\\\\\\u0000-\\u001f]*|//[A-Za-z0-9._-]+(?:/[^/\"$`%\\\\\\u0000-\\u001f]+)+/?|[A-Za-z0-9._-]+:/[^\"$`%\\\\\\u0000-\\u001f]*)?$", "exemple": "//nas.local/partage/ArrMada", "aide": "Un dossier rien que pour ArrMada (jamais celui de la collection), où le serveur peut écrire et effacer. Réseau filaire conseillé. En NFS : partage en lecture/écriture sans mappage (Synology : Squash = « Aucun mappage »), dossier ouvert en écriture à tous. « Tester » vérifie l'écriture sous l'identité des applis."},
   {"cle": "STOCKAGE_NAS_SEUL", "type": "bool", "label": "Tout sur le NAS (le serveur ne garde que la configuration)", "aide": "Films, séries et musique vont sur le NAS ; ce qui est déjà sur le serveur y est déplacé peu à peu. Les livres restent sur le serveur. NAS éteint : médias indisponibles, rien n'est effacé.", "si": [{"STOCKAGE_NAS": "*"}]},
   {"cle": "STOCKAGE_NAS_PLACE", "type": "entier", "label": "Place accordée à ArrMada sur le NAS", "min": 0, "max": 200000, "unite": "Go", "aide": "Le ménage ne compte que la place des médias d'ArrMada, jamais vos photos ou documents. 0 = pas de ménage par manque de place.", "si": [{"STOCKAGE_NAS_SEUL": ["true"]}]},
-  {"cle": "NAS_UTILISATEUR", "type": "texte", "label": "Identifiant du NAS", "motif": "^[A-Za-z0-9._@-]{0,64}$", "aide": "Compte du NAS qui peut lire la collection et écrire dans le dossier d'appoint. Vide = invité (SMB). Inutile en NFS.", "si": [{"NAS_FILMS": "*"}, {"NAS_SERIES": "*"}, {"NAS_MUSIQUE": "*"}, {"NAS_LIVRES": "*"}, {"STOCKAGE_NAS": "*"}]},
+  {"cle": "NAS_UTILISATEUR", "type": "texte", "label": "Identifiant du NAS", "motif": "^[A-Za-z0-9._@-]{0,64}$", "aide": "Compte du NAS. Droits à lui donner : lecture sur les dossiers de la collection ; lecture, écriture et suppression sur le dossier d'appoint. Vide = invité (SMB, si le NAS l'autorise). Inutile en NFS ; obligatoire en SFTP. « Tester », à côté de chaque dossier, vérifie le compte et ses droits et dit quoi corriger.", "si": [{"NAS_FILMS": "*"}, {"NAS_SERIES": "*"}, {"NAS_MUSIQUE": "*"}, {"NAS_LIVRES": "*"}, {"STOCKAGE_NAS": "*"}]},
   {"cle": "NAS_MOT_DE_PASSE", "type": "secret", "label": "Mot de passe du NAS", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "aide": "Laisser vide pour garder l'actuel ; jamais réaffiché. En SFTP sans mot de passe : ajouter sur le NAS la clé du serveur (commande arrmada-nas etat).", "si": [{"NAS_FILMS": "*"}, {"NAS_SERIES": "*"}, {"NAS_MUSIQUE": "*"}, {"NAS_LIVRES": "*"}, {"STOCKAGE_NAS": "*"}]},
   {"cle": "STOCKAGE_NAS_UTILISATEUR", "type": "texte", "label": "Dossier d'appoint : autre compte (facultatif)", "motif": "^[A-Za-z0-9._@-]{0,64}$", "exemple": "arrmada", "aide": "Si le dossier d'appoint est réservé à un autre compte que celui ci-dessus : son identifiant et son mot de passe ici. Vide = le compte ci-dessus. Inutile en NFS.", "si": [{"STOCKAGE_NAS": "*"}], "expert": true},
   {"cle": "STOCKAGE_NAS_MOT_DE_PASSE", "type": "secret", "label": "Mot de passe de cet autre compte", "motif": "^[^\\u0000-\\u001f\\u007f]{0,128}$", "aide": "Jamais réaffiché. Laisser vide pour le garder.", "si": [{"STOCKAGE_NAS": "*", "STOCKAGE_NAS_UTILISATEUR": "*"}], "expert": true}
@@ -290,7 +290,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "FREELEECH", "type": "choix", "label": "Torrents gratuits pour le ratio", "choix": [["auto", "Automatique : s'il y a un tracker privé"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Prend les torrents gratuits (« freeleech ») des trackers privés dès leur sortie : seul l'envoi compte, de quoi monter le ratio. Rangés à part, retirés après leur partage.", "si": [{"TELECHARGEMENTS": ["true"]}]},
   {"cle": "FREELEECH_GO", "type": "entier", "label": "Place pour les torrents gratuits", "min": 5, "max": 5000, "unite": "Go", "aide": "Au-delà, plus aucun ajout. Pause aussi quand le disque approche du seuil du ménage.", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "FREELEECH_PAR_JOUR", "type": "entier", "label": "Torrents gratuits par jour, au plus", "min": 1, "max": 50, "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
-  {"cle": "FREELEECH_TAILLE_MAX", "type": "entier", "label": "Taille d'un torrent gratuit, au plus", "min": 1, "max": 500, "unite": "Go", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
+  {"cle": "FREELEECH_TAILLE_MAX", "type": "entier", "label": "Taille d'un torrent gratuit, au plus", "min": 1, "max": 500, "unite": "Go", "si": [{"PARTAGE_PROFIL": ["sur_mesure"], "FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
+  {"cle": "CONTENU_ADULTE", "type": "choix", "label": "Contenu pour adultes", "choix": [["bibliotheque", "Écarté de la bibliothèque seulement"], ["partout", "Écarté partout, torrents gratuits compris"]], "aide": "La bibliothèque ne prend jamais de contenu pour adultes (films, séries, musique, livres seulement). Les torrents gratuits, eux, prennent tout ce que le tracker offre, y compris ce contenu : invisible dans les applis, il sert juste au ratio. « Partout » l'écarte aussi des torrents gratuits (catégorie adulte du tracker, et noms en XXX).", "si": [{"FREELEECH": ["auto", "true"], "TELECHARGEMENTS": ["true"]}]}
  ]},
  {"groupe": "Connexion Internet", "icone": "📶", "resume": "laisser la priorité à la maison", "si": [{"TELECHARGEMENTS": ["true"]}], "options": [
   {"cle": "DEBIT_PRIORITE", "type": "choix", "label": "Priorité à la maison", "choix": [["auto", "Automatique (petites connexions seulement)"], ["true", "Toujours"], ["false", "Jamais"]], "aide": "Les torrents ne prennent qu'une part de la ligne aux heures où la maison s'en sert.", "si": [{"TELECHARGEMENTS": ["true"]}]},
@@ -442,7 +443,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "CLEANUP_CLASSIC_VOTES_THRESHOLD": {"label": "Protected classics: votes of at least"},
   "CLEANUP_CRITICAL_PERCENT": {"label": "Alert if the disk stays full above", "aide": "After the full clean-up: alert on phones (Alerts section).", "unite": "%"},
   "STOCKAGE_USB": {"label": "Extra USB disks", "aide": "External hard drives or SSDs (no USB sticks: they would wear out fast). First create on the disk a folder named ArrMada, at the very top (not inside another folder). ⚠️ Always « Eject » before unplugging it (Disks card, at the top), and do not touch its ArrMada folder from another computer."},
-  "STOCKAGE_NAS": {"label": "Extra folder (writable): more room", "aide": "A folder just for ArrMada (never the collection's), where the server may write and delete. Wired network recommended."},
+  "STOCKAGE_NAS": {"label": "Extra folder (writable): more room", "aide": "A folder just for ArrMada (never the collection's), where the server may write and delete. Wired network recommended. With NFS: read/write share without mapping (Synology: Squash = « No mapping »), folder open for writing to everyone. « Test » checks writing as the apps do."},
   "STOCKAGE_NAS_SEUL": {"label": "Everything on the NAS (the server only keeps the configuration)", "aide": "Movies, shows and music go to the NAS; what is already on the server moves there little by little. Books stay on the server. NAS off: media unavailable, nothing is deleted."},
   "STOCKAGE_NAS_PLACE": {"label": "Space granted to ArrMada on the NAS", "aide": "Clean-up only counts the space of ArrMada's media, never your photos or documents. 0 = no clean-up for lack of space.", "unite": "GB"},
   "STOCKAGE_PRIORITE": {"label": "Where to put new files", "aide": "Files already stored do not move. No effect with « Everything on the NAS ».", "choix": {"interne": "Server disk first, then added disks (internal, USB), then NAS", "usb": "Added disks first, internal or USB (keeps the server disk free)", "nas": "NAS first, then added disks, then the server", "equilibre": "The disk with the most free space"}},
@@ -452,7 +453,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "NAS_SERIES": {"label": "Collection: TV shows", "aide": "One folder per show."},
   "NAS_MUSIQUE": {"label": "Collection: music"},
   "NAS_LIVRES": {"label": "Collection: books (copied to the ship's library)", "aide": "The originals stay on the NAS; new ones are copied every 10 minutes."},
-  "NAS_UTILISATEUR": {"label": "NAS user name", "aide": "NAS account allowed to read the collection and write to the extra folder. Empty = guest (SMB). Not needed with NFS."},
+  "NAS_UTILISATEUR": {"label": "NAS user name", "aide": "NAS account. Rights to give it: read on the collection folders; read, write and delete on the extra folder. Empty = guest (SMB, if the NAS allows it). Not needed with NFS; required with SFTP. « Test », next to each folder, checks the account and its rights and says what to fix."},
   "STOCKAGE_NAS_UTILISATEUR": {"label": "Extra folder: other account (optional)", "aide": "If the extra folder is reserved for another account than the one above: its user name and password here. Empty = the account above. Not needed with NFS."},
   "STOCKAGE_NAS_MOT_DE_PASSE": {"label": "Password of this other account", "aide": "Never shown again. Leave empty to keep it."},
   "NAS_MOT_DE_PASSE": {"label": "NAS password", "aide": "Leave empty to keep the current one; never shown again. SFTP without password: add the server's key on the NAS (command arrmada-nas etat)."},
@@ -511,6 +512,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "FREELEECH_GO": {"label": "Space for free torrents", "aide": "Beyond that, nothing new is added. Also paused when the disk nears the clean-up threshold.", "unite": "GB"},
   "FREELEECH_PAR_JOUR": {"label": "Free torrents per day, at most"},
   "FREELEECH_TAILLE_MAX": {"label": "Size of a free torrent, at most", "unite": "GB"},
+  "CONTENU_ADULTE": {"label": "Adult content", "aide": "The library never takes adult content (films, series, music and books only). Free torrents, though, take whatever the tracker offers, adult content included: invisible in the apps, it only serves the ratio. « Everywhere » also keeps it out of free torrents (tracker's adult category, and names with XXX).", "choix": {"bibliotheque": "Kept out of the library only", "partout": "Kept out everywhere, free torrents included"}},
   "DEBIT_PRIORITE": {"label": "House first", "aide": "Torrents only take a share of the line at the hours the house uses it.", "choix": {"auto": "Automatic (small connections only)", "true": "Always", "false": "Never"}},
   "DEBIT_SEUIL_DESCENTE": {"label": "Small connection: download below", "unite": "Mb/s"},
   "DEBIT_SEUIL_MONTEE": {"label": "Small connection: upload below", "unite": "Mb/s"},
@@ -820,7 +822,7 @@ NODE_NAME="$(hostname -s)"
 PROJECT_NAME="ArrMada"                  # nom du projet, affiché avec le nom du navire (Homer, Jellyfin, Authentik, services systemd)
 # Nom affiché : celui de la flotte (+ numéro s'il y en a un), sinon le nom de la machine tel quel.
 _node_base="${NODE_NAME%"${NODE_NAME##*[!0-9]}"}"; _node_num="${NODE_NAME#"$_node_base"}"; _node_base="${_node_base%-}"
-NAVIRE_NOM="$NODE_NAME"; NAVIRE_REF=""   # ex. « Black Pearl 02 » et « Pirates des Caraïbes : Jack Sparrow »
+NAVIRE_NOM="${NODE_NAME^}"; NAVIRE_REF=""   # hors flotte : majuscule en tête (monserveur → Monserveur) ; ex. « Black Pearl 02 » et « Pirates des Caraïbes : Jack Sparrow »
 if [[ "$LANGUE" == fr ]]; then _l=("${NAVIRES_FR[@]}" "${NAVIRES_EN[@]}"); else _l=("${NAVIRES_EN[@]}" "${NAVIRES_FR[@]}"); fi
 for _x in "${_l[@]}"; do
   [[ "${_x%%|*}" == "$_node_base" ]] || continue
@@ -1595,6 +1597,9 @@ Redacted|flacsfor.me,redacted|3||oui|non
 #     bibliothèque, retirés après leur partage. Au plus FREELEECH_PAR_JOUR par jour, FREELEECH_TAILLE_MAX Go chacun,
 #     FREELEECH_GO Go en tout ; mis en pause aussi quand le disque approche du seuil du ménage. auto = s'il y a au
 #     moins un tracker privé.
+#   CONTENU_ADULTE : bibliotheque = jamais dans la bibliothèque (catégories Prowlarr des applis : films, séries, musique,
+#     livres), mais les torrents gratuits prennent tout ; partout = écarté aussi des torrents gratuits (flux autobrr
+#     limités aux catégories hors adulte, noms en XXX refusés).
 #   PARTAGE_PROFIL : politique de partage, selon la taille des disques (auto) ou un palier choisi : mini (< 450 Go), econome
 #     (450 Go-2 To), normal (2-4 To), genereux (4-8 To), archive (8 To et plus). Le palier fixe les valeurs ci-dessus et ci-dessous
 #     (partage minimum, ratio, durée, torrents gratuits) et PARTAGE_ARCHIVE_GO. sur_mesure = chaque valeur à la main
@@ -1662,6 +1667,7 @@ FREELEECH="${FREELEECH:-auto}"
 FREELEECH_GO="${FREELEECH_GO:-$_pf}"
 FREELEECH_PAR_JOUR="${FREELEECH_PAR_JOUR:-$_pn}"
 FREELEECH_TAILLE_MAX="${FREELEECH_TAILLE_MAX:-$_pt}"
+CONTENU_ADULTE="${CONTENU_ADULTE:-bibliotheque}"; [[ "$CONTENU_ADULTE" == partout ]] || CONTENU_ADULTE=bibliotheque
 for _k in $REGLAGES_CLES; do [[ -v "REGLAGES_VALEUR[$_k]" ]] || REGLAGES_VALEUR[$_k]=${!_k-}; done   # page Réglages : le reste
 
 # Tout film Radarr portant le tag "classique" est protégé, quels que soient
@@ -1831,6 +1837,10 @@ own_root_items() {
 
 [[ $EUID -eq 0 ]] || die "Ce script doit être exécuté en root."
 id -u "$TARGET_USER" &>/dev/null || die "L'utilisateur '$TARGET_USER' n'existe pas."
+# Noyau en cours retiré (mise à jour du noyau sans redémarrage) : plus aucun module chargeable (pare-feu, réseau des
+# conteneurs), et l'échec arriverait plus loin avec un message trompeur. Rien n'a encore été modifié à ce stade.
+[[ -d "/lib/modules/$(uname -r)" ]] \
+  || die "Le noyau en cours ($(uname -r)) n'est plus installé (mis à jour ou remplacé) : redémarrer la machine, puis relancer ce script. Rien n'a été modifié."
 if [[ "$OS_FAMILLE" == rhel ]]; then
   warn "Fedora/RHEL : prise en charge PRÉPARATOIRE, non testée de bout en bout (ArrMada vise Debian 13). Ce qui manque : docs/compatibilite-rhel.md."
   # Les dossiers montés dans les conteneurs n'ont pas encore d'étiquette SELinux (:Z) : en mode Enforcing, les applis
@@ -3759,7 +3769,7 @@ const NAVS = () => ((S.navires || {})[vals.LANGUE === "fr" ? "fr" : "autres"]) |
 function navInfo(n) {   // [nom affiché, à qui il appartient]
   const m = /^(.*?)-?(\d*)$/.exec(n || ""), tous = [...NAVS(), ...((S.navires || {}).fr || []), ...((S.navires || {}).autres || [])];
   const x = m && tous.find(x => x[0] === m[1]);
-  return x ? [x[1] + (m[2] ? " " + m[2] : ""), x[2]] : [n || "", ""];
+  return x ? [x[1] + (m[2] ? " " + m[2] : ""), x[2]] : [(n || "").charAt(0).toUpperCase() + (n || "").slice(1), ""];
 }
 function navSuivreLangue() {
   if (!NAV_AUTO) return;
@@ -4258,7 +4268,7 @@ nom_de() { getent hosts "$1" 2>/dev/null | awk '{sub(/\.home$/,"",$2); sub(/\.lo
 fabricant() {
   local o=${1//:/}; o=${o:0:6}; o=${o^^}
   { grep -m1 "^$o" /usr/share/arp-scan/ieee-oui.txt 2>/dev/null | cut -f2-
-    grep -m1 "^${o:0:2}-${o:2:2}-${o:4:2}" /usr/share/ieee-data/oui.txt 2>/dev/null | cut -f3; } | head -1 | tr -d '\r|' || true   # oui.txt : fins de ligne Windows
+    grep -m1 "^${o:0:2}-${o:2:2}-${o:4:2}" /usr/share/ieee-data/oui.txt 2>/dev/null | cut -f3; } 2>/dev/null | head -1 | tr -d '\r|' || true   # oui.txt : fins de ligne Windows ; head s'arrête au 1er : « Broken pipe » tu
 }
 ligne() { awk -F'|' -v m="$1" '$1==m' "$LISTE"; }
 autorises() { awk -F'|' '!/^#/ && $2=="autorise" {print $1}' "$LISTE"; }
@@ -4632,7 +4642,9 @@ step "Journal du disque (ext4) : écrit toutes les 60 s au lieu de 5 s..."
 # Les bases (SQLite, PostgreSQL) forcent elles-mêmes l'écriture de ce qui compte : le reste (journaux, fichiers
 # ordinaires) peut attendre. Moins de réveils du disque ; une coupure de courant perd au pire la dernière minute de
 # ces écritures-là, jamais la cohérence du disque. Seulement si aucun commit= n'est déjà réglé (choix gardé).
-_pts=(/); _bmp=$(findmnt -no TARGET --target "$BASE_DIR" 2>/dev/null); [[ -n "$_bmp" && "$_bmp" != / ]] && _pts+=("$_bmp")
+# Première installation sans assistant : BASE_DIR n'existe pas encore (findmnt échouait et arrêtait le script) → son plus proche parent existant.
+_bd="$BASE_DIR"; while [[ ! -e "$_bd" && "$_bd" != / ]]; do _bd=$(dirname "$_bd"); done
+_pts=(/); _bmp=$(findmnt -no TARGET --target "$_bd" 2>/dev/null) || _bmp=""; [[ -n "$_bmp" && "$_bmp" != / ]] && _pts+=("$_bmp")
 backup_once /etc/fstab
 for _mp in "${_pts[@]}"; do
   [[ "$(findmnt -no FSTYPE --target "$_mp")" == ext4 ]] || continue
@@ -8562,7 +8574,10 @@ own_root_items "$BASE_DIR" "$MEDIA_ROOT"
 chmod 750 "$BASE_DIR"
 # Médias : propriété de l'UID interne 1000 (= "abc" des images linuxserver, Bindery : Sonarr/Radarr/Lidarr/Bindery/qBittorrent/CWA
 # écrivent dedans) et lisibles par tous (Jellyfin, Navidrome).
-chmod 775 "$MEDIA_ROOT" "$MEDIA_ROOT"/{films,series,musique,livres,import-livres,downloads,youtube} "$MEDIA_ROOT/musique/YouTube"
+# Disques réunis (mergerfs) : un chmod sur la racine s'appliquerait à celle de CHAQUE disque, dont le dossier prêté par le
+# NAS (il pourrait s'y refermer aux applis). La racine du pool suit celle du disque du serveur, réglée par arrmada-stockage.
+[[ "$(findmnt -n -o FSTYPE --mountpoint "$MEDIA_ROOT" 2>/dev/null | tail -n1)" == fuse.mergerfs ]] || chmod 775 "$MEDIA_ROOT"
+chmod 775 "$MEDIA_ROOT"/{films,series,musique,livres,import-livres,downloads,youtube} "$MEDIA_ROOT/musique/YouTube"
 user_unshare_chown 1000:1000 "$MEDIA_ROOT"/{films,series,musique,livres,import-livres,downloads,youtube} "$MEDIA_ROOT/musique/YouTube"
 # « Arrivages » (dossier réseau) : une collection de films et de séries à faire entrer dans la soute, depuis la page Réglages
 # (rubrique Films et séries, arrmada-arrivages). Même disque que films/ et series/ : Radarr et Sonarr y déplacent d'un bloc.
@@ -8810,9 +8825,12 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
     elif [[ -n "$TAILSCALE_AUTHKEY" ]]; then
       tailscale up --auth-key="$_ts_cle" "${_ts_tags[@]}" "${_ts_opts[@]}" --timeout=60s \
         || warn "Tailscale : clé refusée (expirée, déjà utilisée, ou étiquette ${TS_TAG} manquante ?) — voir doc 3.7, corriger la clé (page Réglages) et relancer."
-    else
+    elif [[ -t 1 ]]; then
       log "Tailscale : ouvre le lien ci-dessous et connecte-toi à ton compte (5 min max, sinon relance le script) :"
       tailscale up "${_ts_opts[@]}" --timeout=300s || warn "Tailscale : connexion non faite — relancer le script pour réessayer."
+    else
+      # Sans terminal (page Réglages, installation sans surveillance) : personne pour ouvrir le lien, on n'attend pas 5 min.
+      log "Tailscale : pas encore relié à un compte — clé dans Réglages (rubrique « Accès à distance »), ou en SSH : sudo tailscale up --ssh"
     fi
     tailscale set --auto-update >/dev/null 2>&1 || true   # mises à jour de Tailscale lui-même (hors correctifs Debian)
     TS_STATE=$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty') || TS_STATE=""
@@ -8946,6 +8964,10 @@ step "Stockage : disques d'appoint (USB, NAS), dossiers du NAS en lecture seule 
 # appartiennent : CWA peut les supprimer après import, exactement comme ceux de Bindery.
 _sub_uid=$(awk -F: -v u="$TARGET_USER" '$1==u{print $2; exit}' /etc/subuid); _sub_gid=$(awk -F: -v u="$TARGET_USER" '$1==u{print $2; exit}' /etc/subgid)
 CT_UID=$(( ${_sub_uid:-100000} + 999 )); CT_GID=$(( ${_sub_gid:-100000} + 999 ))
+# Écrire dans la médiathèque sous l'identité des applis (uid 1000 des conteneurs) : celle qui possède ses dossiers.
+# Pas « podman unshare » : à travers mergerfs (disques réunis), une écriture se fait avec l'identité de l'appelant SANS
+# ses capacités (root du conteneur = ${TARGET_USER} sur l'hôte) : refusée dans les dossiers des applis.
+en_appli() { setpriv --reuid="$CT_UID" --regid="$CT_GID" --clear-groups -- "$@"; }
 _paquets=()
 for _v in "$NAS_FILMS" "$NAS_SERIES" "$NAS_MUSIQUE" "$NAS_LIVRES" "$STOCKAGE_NAS"; do
   [[ -z "$_v" ]] && continue
@@ -9193,6 +9215,7 @@ nas_monter() {
   if monte "$p" && vivant "$p"; then
     if touch "$p/.arrmada-test" 2>/dev/null; then
       rm -f "$p/.arrmada-test"
+      nas_nfs_droits "$p" "$s" || { umount -l "$p"; return 0; }
       nas_dedie "$p" "$s" || { umount -l "$p"; return 0; }
       log "NAS d'appoint ${s} monté (lecture et écriture$( [[ -s "$CRED" ]] && echo ", compte $(sed -n 's/^username=//p' "$CRED")" || echo ", invité" ))."; touch "$RUN/nouveau-nas"
       echo "$compte" > "$RUN/nas-compte"
@@ -9207,6 +9230,25 @@ nas_monter() {
     return 0
   fi
   rm -f "$RUN/nas-etat"
+}
+
+# NFS : les applis (UID @CUID@ sur ce serveur) doivent pouvoir écrire, et retrouver leurs fichiers à leur nom. Un NAS
+# qui enregistre tout sous un autre compte (all_squash, « Mapall ») : mergerfs refuserait ensuite toute modification.
+nas_nfs_droits() {   # $1 = point de montage, $2 = adresse
+  local p=$1 d o etat="" msg=""
+  [[ "$(findmnt -no FSTYPE --mountpoint "$p" 2>/dev/null)" == nfs* ]] || return 0
+  d="$p/.arrmada-droits-$$"
+  if en_ct mkdir "$d" 2>/dev/null; then
+    o=$(stat -c %u "$d" 2>/dev/null); rmdir "$d" 2>/dev/null || rm -rf "$d"
+    [[ "$o" == "$CUID" ]] && return 0
+    etat=ecriture_refusee
+    msg="le NAS enregistre les fichiers d'ArrMada sous un autre compte (UID ${o} au lieu de ${CUID}) : les applis ne pourraient plus modifier ce qu'elles y déposent. Sur le NAS, régler ce partage NFS sans mappage (Synology : Squash = « Aucun mappage » ; TrueNAS : champs Mapall vides ; Linux : pas d'all_squash)"
+  else
+    etat=ecriture_refusee
+    msg="joignable, mais les applis (UID ${CUID} sur ce serveur) ne peuvent pas y écrire. Sur le NAS, ouvrir ce dossier en écriture à tous (chmod 777), ou le donner à l'UID ${CUID}"
+  fi
+  [[ "$(cat "$RUN/nas-etat" 2>/dev/null)" == "$etat" ]] || log "NAS d'appoint $2 : ${msg} — non utilisé, nouvel essai toutes les 2 min."
+  echo "$etat" > "$RUN/nas-etat"; return 1
 }
 
 # Dossier vraiment dédié à ArrMada ? À sa première utilisation, il ne doit contenir que des dossiers d'ArrMada (ou rien) :
@@ -9350,7 +9392,10 @@ conteneurs() {
       [[ "$src" == "$MEDIA" || "$src" == "$MEDIA"/* ]] || continue
       [[ "$src" == "$MEDIA"/nas/* || "$src" == "$MEDIA"/musique/NAS* ]] && continue
       hote=$(timeout 10 stat -c %d "$src" 2>/dev/null) || continue
-      dedans=$(timeout 20 runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman exec "$c" stat -c %d "$dst" 2>/dev/null) || continue   # pas de stat dedans : on ne sait pas, on ne touche à rien
+      # Pool remonté pendant que l'appli tournait : son ancien montage est mort (« not connected ») → à relancer.
+      # Pas de stat dedans (autre erreur) : on ne sait pas, on ne touche à rien.
+      dedans=$(timeout 20 runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" podman exec "$c" stat -c %d "$dst" 2>&1) \
+        || { [[ "$dedans" == *"not connected"* ]] && { rel+=("$c"); break; }; continue; }
       [[ "$hote" == "$dedans" ]] || { rel+=("$c"); break; }
     done <<<"$j"
   done
@@ -9900,6 +9945,7 @@ import ipaddress, json, os, re, secrets, shutil, socket, subprocess, sys, tempfi
 from concurrent.futures import ThreadPoolExecutor
 
 REGL = "@REGL@"
+CUID, CGID = "@CUID@", "@CGID@"   # identité des applis sur ce serveur (UID 1000 de leurs conteneurs)
 ETAT, DEM = os.path.join(REGL, "nas.json"), os.path.join(REGL, "nas")
 CONF = "/etc/arrmada"
 RUN = "/run/arrmada-nas-sonde"
@@ -9932,10 +9978,10 @@ def ecrire(cle, val):
     os.chmod(tmp, 0o644); os.replace(tmp, ETAT)
 
 
-def cmd(args, timeout=15, entree=None, env=None):
+def cmd(args, timeout=15, entree=None, env=None, cwd=None):
     try:
         p = subprocess.run(args, capture_output=True, text=True, timeout=timeout, input=entree,
-                           env=env, errors="replace")
+                           env=env, errors="replace", cwd=cwd)
         return p.returncode, p.stdout + p.stderr
     except subprocess.TimeoutExpired:
         return 124, "délai dépassé"
@@ -10296,14 +10342,28 @@ def tester_nfs(e, hote, chemin, ecriture):
                         M("Droits du dossier sur le NAS : autoriser la lecture à tous, ou mapper les accès (« squash ») vers un compte qui peut lire.",
                           "Folder rights on the NAS: allow reading for everyone, or map access (« squash ») to an account that can read."))
         if ecriture:
-            f = os.path.join(pt, ".arrmada-essai-" + secrets.token_hex(4))
-            try:
-                os.mkdir(f); os.rmdir(f)
-                e.ok("Écriture possible (dossier d'essai créé puis effacé)", "Writing works (test folder created then removed)")
-            except OSError as x:
-                e.ko(f"Écriture refusée ({x.strerror})", f"Writing refused ({x.strerror})",
-                     M("Partage NFS en lecture/écriture, et accès mappés (« all_squash » ou « squash ») vers le propriétaire du dossier sur le NAS.",
-                       "NFS share read/write, with access mapped (« all_squash » or « squash ») to the folder's owner on the NAS."))
+            # Essai sous l'identité des applis : c'est elles qui écriront, et elles doivent retrouver leurs fichiers à
+            # leur nom (un NAS qui enregistre tout sous un autre compte : les applis ne pourraient plus les modifier)
+            # (depuis le point de montage lui-même : les applis n'ont pas accès au dossier de travail, réservé à root)
+            nom = ".arrmada-essai-" + secrets.token_hex(4); f = os.path.join(pt, nom)
+            rc, out = cmd(["setpriv", f"--reuid={CUID}", f"--regid={CGID}", "--clear-groups", "--", "mkdir", nom], timeout=20, cwd=pt)
+            if rc == 0:
+                try: proprio = os.stat(f).st_uid
+                except OSError: proprio = None
+                cmd(["setpriv", f"--reuid={CUID}", f"--regid={CGID}", "--clear-groups", "--", "rmdir", nom], timeout=20, cwd=pt)
+                if proprio is None or str(proprio) == CUID:
+                    e.ok("Écriture possible (dossier d'essai créé puis effacé)", "Writing works (test folder created then removed)")
+                else:
+                    e.ko(f"Écriture acceptée, mais enregistrée sous un autre compte (UID {proprio} au lieu de {CUID})",
+                         f"Writing accepted, but saved under another account (UID {proprio} instead of {CUID})",
+                         M("Sur le NAS, régler ce partage NFS sans mappage (Synology : Squash = « Aucun mappage » ; TrueNAS : Mapall vide), "
+                           f"et ouvrir le dossier en écriture à tous (chmod 777) ou le donner à l'UID {CUID}.",
+                           "On the NAS, set this NFS share without mapping (Synology: Squash = « No mapping »; TrueNAS: empty Mapall), "
+                           f"and open the folder for writing to everyone (chmod 777) or give it to UID {CUID}."))
+            else:
+                e.ko("Écriture refusée", "Writing refused",
+                     M(f"Partage NFS en lecture/écriture, sans mappage, et dossier ouvert en écriture à tous (chmod 777) ou donné à l'UID {CUID} sur le NAS.",
+                       f"NFS share read/write, without mapping, and folder open for writing to everyone (chmod 777) or given to UID {CUID} on the NAS."))
     finally:
         cmd(["umount", "-l", pt], timeout=20)
         try: os.rmdir(pt)
@@ -10447,7 +10507,7 @@ if __name__ == "__main__":
     else:
         print(__doc__ or "Usage : arrmada-nas-sonde chercher | tester CIBLE [appoint]")
 NASSONDE_EOF
-sed -i "s|@REGL@|${BASE_DIR}/reglages|; s|@SCRIPT_NAME@|${SCRIPT_NAME}|" /usr/local/sbin/arrmada-nas-sonde
+sed -i "s|@REGL@|${BASE_DIR}/reglages|; s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@CUID@|${CT_UID}|; s|@CGID@|${CT_GID}|" /usr/local/sbin/arrmada-nas-sonde
 chmod 755 /usr/local/sbin/arrmada-nas-sonde
 install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 700 "${BASE_DIR}/reglages/nas"   # demandes (mot de passe à essayer : 600)
 rm -f "${BASE_DIR}/reglages/nas/"*.req
@@ -10603,8 +10663,19 @@ for c in "${!RELANCER[@]}"; do
   log "${c} redémarré pour voir les dossiers du NAS tels qu'ils sont maintenant."
   up restart -t 20 "$c" >/dev/null 2>&1 || log "${c} : redémarrage impossible."
 done
-# Jellyfin ne voit pas seul ce qui arrive sur un partage réseau (pas de notification) : analyse demandée après redémarrage.
-if [[ -n "${RELANCER[jellyfin]:-}" ]]; then
+# Jellyfin ne voit pas seul ce qui arrive sur un partage réseau (pas de notification) : analyse demandée après un
+# redémarrage, ou quand le contenu d'un dossier du NAS a changé depuis le passage précédent (film ou épisode ajouté,
+# renommé, retiré ; relevé des dossiers et fichiers sur 4 niveaux, sans rien lire des fichiers eux-mêmes).
+nas_change=""
+for t in films series musique; do
+  [[ -n "${SRC[$t]:-}" ]] && monte "${POINT[$t]}" || continue
+  sig=$(timeout 120 find "${POINT[$t]}" -maxdepth 4 -printf '%s %T@ %P\n' 2>/dev/null | sort | md5sum | cut -c1-32) || continue
+  [[ "$(cat "/var/lib/arrmada/nas-contenu-$t" 2>/dev/null)" == "$sig" ]] && continue
+  [[ -e "/var/lib/arrmada/nas-contenu-$t" ]] && nas_change+=" $t"   # premier relevé : référence seulement
+  echo "$sig" > "/var/lib/arrmada/nas-contenu-$t"
+done
+[[ -n "$nas_change" ]] && log "Nouveautés sur le NAS (${nas_change# }) : Jellyfin les cherche."
+if [[ -n "${RELANCER[jellyfin]:-}" || -n "$nas_change" ]]; then
   key=$(sed -n 's/^JELLYFIN_API_KEY=//p' "$ENVF" 2>/dev/null)
   for _ in $(seq 1 40); do curl -sf -m 5 -o /dev/null http://127.0.0.1:8096/health && break; sleep 3; done
   [[ -n "$key" ]] && curl -sf -m 20 -X POST -H "Authorization: MediaBrowser Token=\"${key}\"" http://127.0.0.1:8096/Library/Refresh >/dev/null \
@@ -16896,7 +16967,7 @@ else
     eff_max_del=30
     log "[CRITIQUE] Disque à \${usage_pct}% (seuil critique \${CLEANUP_CRITICAL_PERCENT}%) — contraintes relâchées pour ce passage."
     marque="${BASE_DIR}/reglages/alerte-critique"   # une alerte par 24 h, pas une toutes les 2 h ; réarmée sous le seuil
-    if [[ "\$MANUEL" != apercu && -z "\$(find "\$marque" -mmin -1440 2>/dev/null)" ]]; then touch "\$marque"; send_alert "[${NODE_NAME}] Disque critique : \${usage_pct}% utilisé sur \${lieu}. Ménage en mode urgence\$( [[ "\${CLEANUP_DRY_RUN}" == "true" ]] && echo ' (DRY-RUN : rien ne sera réellement supprimé, vérifie les logs)' )."; fi
+    if [[ "\$MANUEL" != apercu && -z "\$(find "\$marque" -mmin -1440 2>/dev/null)" ]]; then touch "\$marque"; send_alert "[${NAVIRE_NOM}] Disque critique : \${usage_pct}% utilisé sur \${lieu}. Ménage en mode urgence\$( [[ "\${CLEANUP_DRY_RUN}" == "true" ]] && echo ' (DRY-RUN : rien ne sera réellement supprimé, vérifie les logs)' )."; fi
   fi
 
   while IFS= read -r item; do
@@ -21191,8 +21262,9 @@ free_orphaned_port() {
   #     (podman interrogé EN TANT QUE TARGET_USER, sinon on ne voit rien).
   # Tout autre process qui occupe le port est seulement signalé, jamais tué.
   local port="$1" pid="" comm=""
+  # 127.0.0.53/54 : écouteur local de systemd-resolved (Debian cloud, Ubuntu), sans conflit : Pi-hole publie le 53 sur l'IP du serveur.
   pid=$(ss -tlnp 2>/dev/null | awk -v p=":${port}\$" '
-    $4 ~ p {
+    $4 ~ p && $4 !~ /^127\.0\.0\.5[34](%[a-z0-9]+)?:/ {
       if (match($0, /pid=[0-9]+/)) print substr($0, RSTART+4, RLENGTH-4)
     }' | head -1) || pid=""
   [[ -z "$pid" ]] && return 0
@@ -21645,6 +21717,8 @@ arr_disable_analytics_and_rootfolder() {
         log "${name} : noms d'accès mis à jour ($(jq -r '.allowedHosts' <<<"$new_cfg" | cut -d, -f1)), redémarrage."
         arrmada_appli restart "${name,,}" >/dev/null 2>&1 || warn "${name} : redémarrage impossible — à relancer pour appliquer les noms d'accès."
         wait_for_port "$port" "$name" || true
+        # Port ouvert ≠ appli prête (sous Podman, le relais du port s'ouvre avant l'appli) : on attend que l'API réponde
+        local _t; for _t in $(seq 1 60); do curl -sf -m 5 -H "X-Api-Key: ${key}" "${base}/system/status" >/dev/null 2>&1 && break; sleep 2; done
       fi
     else
       warn "${name}: échec désactivation analytics (${API_ERR})."; ok=0
@@ -23145,15 +23219,24 @@ autobrr_config() {
     | jq -c '[.[]? | select(.enable and .protocol == "torrent" and .privacy != "public") | {id, name}]') || prowl=""
   [[ -n "$prowl" ]] || { warn "autobrr : Prowlarr injoignable, flux non mis à jour."; rm -f "$J"; return 0; }
   local flux; flux=$(ab "${A}/feeds") || flux="[]"
-  local pid pnom url iid
+  local pid pnom url iid cats='[]' fl
+  # Contenu pour adultes écarté partout : flux limités aux catégories Torznab hors adulte (6000) et hors « autre » (8000)
+  [[ "$CONTENU_ADULTE" == partout ]] && cats='[1000,2000,3000,4000,5000,7000]'
   while IFS=$'\t' read -r pid pnom; do
     [[ -n "$pid" ]] || continue
     url="http://gluetun:9696/${pid}/api"
-    jq -e --arg u "$url" 'any(.[]?; .url == $u)' <<<"$flux" >/dev/null && continue
+    fl=$(jq -c --arg u "$url" '[.[]? | select(.url == $u)][0] // empty' <<<"$flux")
+    if [[ -n "$fl" ]]; then   # flux existant : catégories remises d'aplomb si le réglage a changé
+      jq -e --argjson c "$cats" '(.categories // []) == $c' <<<"$fl" >/dev/null && continue
+      ab -o /dev/null -X PUT -d "$(jq -c --argjson c "$cats" '.categories = $c' <<<"$fl")" "${A}/feeds/$(jq -r .id <<<"$fl")" \
+        && log "autobrr : flux de « ${pnom} » : contenu pour adultes $([[ "$cats" == '[]' ]] && echo admis || echo écarté)." \
+        || warn "autobrr : catégories du flux de « ${pnom} » non mises à jour."
+      continue
+    fi
     iid=$(ab -X POST -d "$(jq -nc --arg n "$pnom" '{name: $n, identifier: "torznab", identifier_external: $n, implementation: "torznab", enabled: true, base_url: "", settings: {}}')" \
       "${A}/indexer" | jq -r '.id // empty') || iid=""
-    [[ -n "$iid" ]] && ab -o /dev/null -X POST -d "$(jq -nc --arg n "$pnom" --arg u "$url" --arg k "$PROWLARR_API_KEY" --argjson i "$iid" \
-      '{name: $n, type: "TORZNAB", enabled: true, url: $u, api_key: $k, indexer_id: $i, interval: 15, timeout: 60, max_age: 86400, categories: [],
+    [[ -n "$iid" ]] && ab -o /dev/null -X POST -d "$(jq -nc --arg n "$pnom" --arg u "$url" --arg k "$PROWLARR_API_KEY" --argjson i "$iid" --argjson c "$cats" \
+      '{name: $n, type: "TORZNAB", enabled: true, url: $u, api_key: $k, indexer_id: $i, interval: 15, timeout: 60, max_age: 86400, categories: $c,
         settings: {download_type: "TORRENT", cache_ttl_days: 31, max_pages: 1, process_order: "NEWEST_FIRST"}}')" "${A}/feeds" \
       && log "autobrr : flux de « ${pnom} » ajouté." || warn "autobrr : flux de « ${pnom} » non ajouté."
   done < <(jq -r '.[] | "\(.id)\t\(.name)"' <<<"$prowl")
@@ -23171,11 +23254,11 @@ autobrr_config() {
       "${A}/filters" | jq -r '.id // empty') || fid=""
   else fid=$(jq -r .id <<<"$filtre"); fi
   [[ -n "$fid" ]] || { warn "autobrr : filtre non créé."; rm -f "$J"; return 0; }
-  corps=$(ab "${A}/filters/${fid}" | jq -c --argjson idx "$idx" --argjson cl "$cl" --arg max "${FREELEECH_TAILLE_MAX} GB" --argjson n "$FREELEECH_PAR_JOUR" '
+  corps=$(ab "${A}/filters/${fid}" | jq -c --argjson idx "$idx" --argjson cl "$cl" --arg max "${FREELEECH_TAILLE_MAX} GB" --argjson n "$FREELEECH_PAR_JOUR" --arg sauf "$([[ "$CONTENU_ADULTE" == partout ]] && echo '*XXX*')" '
     del(.release_profile_duplicate) | .resolutions //= [] | .codecs //= [] | .sources //= [] | .containers //= [] | .match_hdr //= []
     | .except_hdr //= [] | .match_other //= [] | .except_other //= [] | .match_release_types //= [] | .formats //= [] | .quality //= []
     | .media //= [] | .origins //= [] | .except_origins //= [] | .bonus //= [] | .external //= []
-    | .freeleech = true | .max_size = $max | .max_downloads = $n | .max_downloads_unit = "DAY" | .indexers = $idx
+    | .freeleech = true | .except_releases = $sauf | .max_size = $max | .max_downloads = $n | .max_downloads_unit = "DAY" | .indexers = $idx
     | .actions = [((.actions // [])[0] // {}) + {name: "qBittorrent", type: "QBITTORRENT", enabled: true, client_id: $cl, category: "freeleech",
                    save_path: "/data/downloads/freeleech", tags: "autobrr", paused: false, ignore_rules: false}]') || corps=""   # même action (son id) : pas une de plus à chaque passage
   [[ -n "$corps" ]] && ab -o /dev/null -X PUT -d "$corps" "${A}/filters/${fid}" \
@@ -23467,7 +23550,8 @@ jellyfin_provision() {
   local JF="http://127.0.0.1:8096" CT="Content-Type: application/json"
   local AUTHH='Authorization: MediaBrowser Client="deploy-stack", Device="script", DeviceId="deploy-stack", Version="1.0"'
   local pub wiz tok A libs users uid name pol jf_ok=1
-  pub=$(curl -sf "${JF}/System/Info/Public") || { warn "Jellyfin: infos publiques inaccessibles — provisioning sauté."; return 0; }
+  local _t; for _t in $(seq 1 60); do pub=$(curl -sf -m 5 "${JF}/System/Info/Public") && break; sleep 3; done   # port ouvert avant la fin du démarrage (503)
+  [[ -n "$pub" ]] || { warn "Jellyfin: infos publiques inaccessibles — provisioning sauté."; return 0; }
   wiz=$(jq -r '.StartupWizardCompleted' <<<"$pub" 2>/dev/null) || wiz=""
   if [[ "$wiz" != "true" ]]; then
     curl -sf -X POST -H "$CT" -d "{\"UICulture\":\"${J_CULTURE}\",\"MetadataCountryCode\":\"${L_PAYS}\",\"PreferredMetadataLanguage\":\"${L_ISO2}\"}" "${JF}/Startup/Configuration" >/dev/null \
@@ -26510,6 +26594,9 @@ final_check
 # VPN (webseed HTTP : ne dépend pas des pairs), sur Invidious et en MP3 par MeTube (vers Navidrome). Source injoignable = test signalé « sauté », jamais
 # remplacé par un contenu factice. Une œuvre déjà présente dans la bibliothèque n'est jamais supprimée par le test.
 E2E_NAME="ArrMada E2E"   # dossier temporaire du test musique
+e2e_rm() {   # dossier de test : un fichier encore ouvert sur un NAS (NFS : .nfsXXXX) retarde sa suppression, jamais bloquant
+  rm -rf "$1" 2>/dev/null || { sleep 5; rm -rf "$1" 2>/dev/null; } || { sleep 20; rm -rf "$1" 2>/dev/null; } || true
+}
 E2E_TORRENT_URL="https://webtorrent.io/torrents/big-buck-bunny.torrent"
 E2E_TORRENT_HASH="dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c"
 E2E_RESULTS=()
@@ -26725,7 +26812,7 @@ e2e_jellyfin() {
       rm -f "$tmp"; e2e_saute "Jellyfin : film libre « ${title} » non téléchargeable (${E2E_FILM_URL%/*/*}) — test sauté."; return 0
     fi
     # podman unshare : écrit même dans un dossier de genre créé par Radarr (autre propriétaire)
-    user_podman unshare sh -c 'mkdir -p "$1" && cat > "$1/$2"' _ "${MEDIA_ROOT}/${dir}" "$file" <"$tmp"; rm -f "$tmp"
+    en_appli sh -c 'mkdir -p "$1" && cat > "$1/$2"' _ "${MEDIA_ROOT}/${dir}" "$file" <"$tmp"; rm -f "$tmp"
   fi
   curl -s -m 15 -o /dev/null -X POST -H "$A" "${JF}/Library/Refresh"
   if e2e_wait 240 e2e_jf_find; then
@@ -26747,7 +26834,7 @@ e2e_jellyfin() {
   else
     e2e_ko "Jellyfin : film « ${title} » posé dans ${MEDIA_ROOT}/films mais pas trouvé après 4 min de scan."
   fi
-  (( ours )) && rm -rf "${MEDIA_ROOT:?}/${dir}"
+  (( ours )) && e2e_rm "${MEDIA_ROOT:?}/${dir}"
   return 0
 }
 
@@ -26773,17 +26860,18 @@ e2e_navidrome() {
     sid=$(jq -r '.id // empty' <<<"$song" 2>/dev/null)
     [[ -n "$sid" ]]
   }
-  rm -rf "${MEDIA_ROOT:?}/${dir}"
+  e2e_rm "${MEDIA_ROOT:?}/${dir}"
   [[ "$(e2e_nd ping.view | jq -r '.["subsonic-response"].status' 2>/dev/null)" == "ok" ]] \
     || { e2e_ko "Navidrome : connexion \"admin\" refusée via ${SCHEMA}://navidrome.${SSO_DOMAIN}/rest (mot de passe changé ?)."; return 0; }
-  user_podman exec jellyfin mkdir -p "/media/${dir}/Album test"
+  user_podman exec --user 1000:1000 jellyfin mkdir -p "/media/${dir}/Album test" \
+    || { e2e_ko "Navidrome : dossier de test impossible à créer dans ${MEDIA_ROOT}/musique (droits ?)."; return 0; }
   # 1. Vrai morceau libre de droits (téléchargé par l'hôte, déposé par le conteneur : bons droits sur le fichier)
   tmp=$(mktemp)
   if curl -sfL -m 120 -o "$tmp" "$E2E_MUSIC_URL" && [[ $(stat -c %s "$tmp") -gt 100000 ]] \
-      && user_podman exec -i jellyfin sh -c 'cat > "$1"' _ "/media/${dir}/Album test/01 - test.mp3" <"$tmp"; then
+      && user_podman exec -i --user 1000:1000 jellyfin sh -c 'cat > "$1"' _ "/media/${dir}/Album test/01 - test.mp3" <"$tmp"; then
     real=1; title=$(jq -r .title <<<"$E2E_MUSIC_TAGS"); want=$(jq -r .artist <<<"$E2E_MUSIC_TAGS")
   else
-    rm -f "$tmp"; rm -rf "${MEDIA_ROOT:?}/${dir}"
+    rm -f "$tmp"; e2e_rm "${MEDIA_ROOT:?}/${dir}"
     e2e_saute "Navidrome : morceau libre (${E2E_MUSIC_URL%%/music*}) non téléchargeable — test sauté."; return 0
   fi
   rm -f "$tmp"
@@ -26824,7 +26912,7 @@ e2e_navidrome() {
   else
     e2e_ko "Navidrome : morceau de test posé dans ${MEDIA_ROOT}/musique mais absent après 2 min de scan."
   fi
-  rm -rf "${MEDIA_ROOT:?}/${dir}"
+  e2e_rm "${MEDIA_ROOT:?}/${dir}"
   e2e_nd startScan.view >/dev/null   # retire le morceau de la bibliothèque
 }
 
@@ -26840,9 +26928,9 @@ e2e_calibre() {
   local py="/lsiopy/bin/python3" title author before="" ids="" new="" res id tmp meta f="e2e-arrmada.epub" via="" auth
   title=$(jq -r .title <<<"$E2E_BOOK"); author=$(jq -r .author <<<"$E2E_BOOK")
   e2e_cwa_ids() {   # identifiants Calibre des livres portant ce titre
-    ids=$(user_podman exec calibreweb "$py" -c 'import sqlite3,sys
+    ids=$(user_podman exec -u abc calibreweb "$py" -c 'import sqlite3,sys
 c=sqlite3.connect("file:/calibre-library/metadata.db?mode=ro",uri=True)
-print(" ".join(str(r[0]) for r in c.execute("select id from books where title=?",(sys.argv[1],))))' "$title" 2>/dev/null)
+print(" ".join(str(r[0]) for r in c.execute("select id from books where title=?",(sys.argv[1],))))' "$title" 2>/dev/null) || ids=""   # base illisible : rien trouvé (le test le dit)
   }
   e2e_cwa_new() { e2e_cwa_ids; new=$(comm -13 <(tr ' ' '\n' <<<"$before" | sort) <(tr ' ' '\n' <<<"$ids" | sort) | xargs); [[ -n "$new" ]]; }
   rm -f "${MEDIA_ROOT}/import-livres/${f}"
@@ -26881,7 +26969,7 @@ print(" ".join(str(r[0]) for r in c.execute("select id from books where title=?"
       rm -f "${MEDIA_ROOT}/import-livres/${f}"; return 0
     fi
     # Métadonnées lues dans l'EPUB par Calibre : titre, auteur, langue
-    meta=$(user_podman exec calibreweb "$py" -c 'import sqlite3,sys,json
+    meta=$(user_podman exec -u abc calibreweb "$py" -c 'import sqlite3,sys,json
 c=sqlite3.connect("file:/calibre-library/metadata.db?mode=ro",uri=True); i=int(sys.argv[1])
 a=[r[0] for r in c.execute("select a.name from authors a join books_authors_link l on l.author=a.id where l.book=?",(i,))]
 g=[r[0] for r in c.execute("select l.lang_code from languages l join books_languages_link b on b.lang_code=l.id where b.book=?",(i,))]
@@ -27145,7 +27233,7 @@ e2e_tests() {
 DEMO_FILMS=(
   "Elephants Dream|2006|https://download.blender.org/ED/elephantsdream-480-h264-st-aac.mov|Animation"         # 99 Mo, CC-BY 2.5
   "Tears of Steel|2012|https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov|Science-fiction" # 372 Mo, CC-BY 3.0
-  "Sintel|2010|https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv|Animation"                   # 1,2 Go, CC-BY 3.0
+  "Sintel|2010|https://archive.org/download/Sintel/sintel-2048-surround.mp4|Animation"                       # 310 Mo, CC-BY 3.0 (Blender ne le sert plus que zippé)
 )
 # Musique : titres de Kevin MacLeod (incompetech.com, CC-BY 4.0), fichiers déjà tagués (artiste, album, genre).
 DEMO_MUSIQUE_URL="https://incompetech.com/music/royalty-free/mp3-royaltyfree"
@@ -27169,9 +27257,9 @@ DEMO_MARK=".arrmada-demo"
 DEMO_STATE="${BASE_DIR}/.demo-livres"   # identifiants Calibre des livres de démo importés
 
 demo_cwa_ids() {   # tous les identifiants de livres Calibre, triés
-  user_podman exec calibreweb /lsiopy/bin/python3 -c 'import sqlite3
+  user_podman exec -u abc calibreweb /lsiopy/bin/python3 -c 'import sqlite3
 c=sqlite3.connect("file:/calibre-library/metadata.db?mode=ro",uri=True)
-print("\n".join(str(r[0]) for r in c.execute("select id from books order by id")))' 2>/dev/null
+print("\n".join(str(r[0]) for r in c.execute("select id from books order by id")))' 2>/dev/null || true   # bibliothèque absente ou CWA arrêté : liste vide
 }
 demo_rescan() {   # Jellyfin et Navidrome relisent leurs bibliothèques tout de suite (sinon : à leur prochain passage)
   local salt; salt=$(printf '%04x%04x' $RANDOM $RANDOM)
@@ -27209,14 +27297,17 @@ demo_dataset() {
     avant=$(find "${MEDIA_ROOT}/films" -mindepth 2 -maxdepth 3 -path "*/${title} (${year})/${DEMO_MARK}" 2>/dev/null | head -1)
     avant=${avant%/*}
     if [[ -n "$avant" && "$avant" != "${MEDIA_ROOT}/${dir}" && ! -e "${MEDIA_ROOT}/${dir}" ]]; then
-      user_podman unshare sh -c 'mkdir -p "${2%/*}" && mv "$1" "$2"' _ "$avant" "${MEDIA_ROOT}/${dir}" \
+      en_appli sh -c 'mkdir -p "${2%/*}" && mv "$1" "$2"' _ "$avant" "${MEDIA_ROOT}/${dir}" \
         && { rmdir "${avant%/*}" 2>/dev/null || true; log "  Démo : film « ${title} » rangé dans ${dir%/*}/."; }
     fi
     [[ -d "${MEDIA_ROOT}/${dir}" ]] && continue   # déjà là (démo précédente ou film à toi) : rien à faire
     tmp=$(mktemp)
-    # podman unshare : écrit même dans un dossier de genre créé par Radarr (autre propriétaire)
+    # Déposé sous l'identité des applis (en_appli). Un dossier de genre créé autrefois par le root d'un conteneur
+    # (= ${TARGET_USER} sur l'hôte, 755) leur serait fermé : rendu aux applis, comme ceux que crée Radarr.
+    [[ -d "${MEDIA_ROOT}/${dir%/*}" && "$(stat -c %u "${MEDIA_ROOT}/${dir%/*}")" == "$(id -u "$TARGET_USER")" ]] \
+      && chown "${CT_UID}:${CT_GID}" "${MEDIA_ROOT}/${dir%/*}" 2>/dev/null
     if curl -sfL -m 1800 -A "$UA" -o "$tmp" "$url" && (( $(stat -c %s "$tmp") > 10000000 )) \
-        && user_podman unshare sh -c 'mkdir -p "$1" && cat > "$1/$2" && touch "$1/$3"' _ "${MEDIA_ROOT}/${dir}" "${title} (${year}).${url##*.}" "$DEMO_MARK" <"$tmp"; then
+        && en_appli sh -c 'mkdir -p "$1" && cat > "$1/$2" && touch "$1/$3"' _ "${MEDIA_ROOT}/${dir}" "${title} (${year}).${url##*.}" "$DEMO_MARK" <"$tmp"; then
       ok=$((ok+1)); log "  Démo : film « ${title} » (${year}) ajouté."
     else
       ko=$((ko+1)); rm -rf "${MEDIA_ROOT:?}/${dir}"; warn "  Démo : film « ${title} » non téléchargeable (${url%/*}) — ignoré."
@@ -27225,12 +27316,15 @@ demo_dataset() {
   done
   # 2. Musique → Navidrome
   dir="musique/Kevin MacLeod - Démo ArrMada"
-  user_podman exec jellyfin sh -c 'mkdir -p "$1" && touch "$1/$2"' _ "/media/${dir}" "$DEMO_MARK"
+  # Créé autrefois par le root du conteneur (= ${TARGET_USER} sur l'hôte) : rendu aux applis.
+  [[ -d "${MEDIA_ROOT}/${dir}" ]] && chown -R "${CT_UID}:${CT_GID}" "${MEDIA_ROOT}/${dir}" 2>/dev/null
+  user_podman exec --user 1000:1000 jellyfin sh -c 'mkdir -p "$1" && touch "$1/$2"' _ "/media/${dir}" "$DEMO_MARK" \
+    || warn "  Démo : dossier ${MEDIA_ROOT}/${dir} impossible à créer (droits ?) — musique de démo ignorée."
   for title in "${DEMO_MUSIQUES[@]}"; do
     [[ -s "${MEDIA_ROOT}/${dir}/${title}.mp3" ]] && continue
     tmp=$(mktemp)
     if curl -sfL -m 300 -A "$UA" -o "$tmp" "${DEMO_MUSIQUE_URL}/$(jq -rn --arg t "$title" '$t|@uri').mp3" && (( $(stat -c %s "$tmp") > 100000 )) \
-        && user_podman exec -i jellyfin sh -c 'cat > "$1"' _ "/media/${dir}/${title}.mp3" <"$tmp"; then
+        && user_podman exec -i --user 1000:1000 jellyfin sh -c 'cat > "$1"' _ "/media/${dir}/${title}.mp3" <"$tmp"; then
       ok=$((ok+1))
     else
       ko=$((ko+1)); warn "  Démo : morceau « ${title} » non téléchargeable — ignoré."
@@ -27350,7 +27444,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
   _pont_soutien=""; [[ "$SOUTIEN_ACTIF" == true && -n "$SOUTIEN_LIENS" ]] && _pont_soutien="${_pont_classique}assets/soutien.html"
   # « Signaler un problème » : en dernier recours, un message part sur les téléphones abonnés aux alertes (ALERTES_NTFY)
   # Invité (INVITE) : la porte est ouverte et le compte Jellyfin par lequel il voit la bibliothèque (préparé plus haut)
-  _pont_inv=""; [[ "$INVITE_ACTIF" == true ]] && _pont_inv=$(cut -d'|' -f2 "${BASE_DIR}/jellyfin/.compte-invite" 2>/dev/null | tr -d '-')
+  _pont_inv=""; [[ "$INVITE_ACTIF" == true ]] && _pont_inv=$(cut -d'|' -f2 "${BASE_DIR}/jellyfin/.compte-invite" 2>/dev/null | tr -d '-') || _pont_inv=""   # absent si Jellyfin n'a pas été configuré
   [[ "$INVITE_ACTIF" == true && -z "$_pont_inv" ]] && warn "Le Pont : compte Jellyfin de l'Invité introuvable — l'Invité ne verra ni films ni séries (relancer le script)."
   if [[ -n "$_pont_svc" ]]; then
     jq -n --argjson services "$_pont_svc" --arg mode "$_pont_mode" --arg lang "$_pont_lang" --arg sch "$SCHEMA" --arg dom "$SSO_DOMAIN" \
