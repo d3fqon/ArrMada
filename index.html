@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArrMada — self-hosted family media server in one script (Jellyfin, Sonarr, Radarr, Plex)</title>
+<meta name="description" content="ArrMada turns an old PC or a VM into a self-hosted family media server: Jellyfin or Plex, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent behind a VPN, Seerr, Navidrome, single sign-on and ad blocking. One script, a browser wizard, free and open source (GPL-3.0).">
+<meta name="keywords" content="self-hosted media server, home media server, Jellyfin, Plex, arr stack, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent VPN, Seerr, Navidrome, homelab, Proxmox, TrueNAS, Unraid, Debian, Ubuntu, Podman, serveur multimédia auto-hébergé">
+<meta name="author" content="d3fqon">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://d3fqon.github.io/ArrMada/">
+<link rel="icon" href="ArrMada_Documentation_images/logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1b2a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ArrMada">
+<meta property="og:title" content="ArrMada — the whole family's media server, in one script">
+<meta property="og:description" content="Jellyfin or Plex, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent + VPN, Seerr, Navidrome, SSO and ad blocking, installed and looked after by a single script. USB stick and VM images for Proxmox, TrueNAS, Unraid, ESXi, VirtualBox.">
+<meta property="og:url" content="https://d3fqon.github.io/ArrMada/">
+<meta property="og:image" content="https://d3fqon.github.io/ArrMada/ArrMada_Documentation_images/video-presentation-en.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="ArrMada presentation">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ArrMada — the whole family's media server, in one script">
+<meta name="twitter:description" content="Self-hosted Jellyfin/Plex + *arr stack + VPN + SSO, installed by one script. Free and open source.">
+<meta name="twitter:image" content="https://d3fqon.github.io/ArrMada/ArrMada_Documentation_images/video-presentation-en.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ArrMada",
+  "alternateName": "Arrmada",
+  "description": "Self-hosted family media server in one script: Jellyfin or Plex, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent behind a VPN, Seerr, Navidrome, Authentik single sign-on and Pi-hole ad blocking, with a browser wizard and a settings page.",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Home media server",
+  "operatingSystem": "Debian 13, Ubuntu 24.04",
+  "url": "https://d3fqon.github.io/ArrMada/",
+  "downloadUrl": "https://github.com/d3fqon/ArrMada/releases/latest",
+  "codeRepository": "https://github.com/d3fqon/ArrMada",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "inLanguage": ["en", "fr", "de", "es", "it", "pt-BR"],
+  "image": "https://d3fqon.github.io/ArrMada/ArrMada_Documentation_images/video-presentation-en.jpg",
+  "screenshot": "https://d3fqon.github.io/ArrMada/ArrMada_Documentation_images/accueil-en.png",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+  "author": {"@type": "Person", "name": "d3fqon", "url": "https://github.com/d3fqon"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "What is ArrMada?",
+     "acceptedAnswer": {"@type": "Answer", "text": "A free, open-source script that turns a spare PC or a virtual machine into a complete home media server: Jellyfin or Plex for movies and shows, Navidrome for music, Calibre-Web for books, Seerr for requests, the Sonarr / Radarr / Lidarr / Prowlarr stack, qBittorrent behind a VPN, single sign-on and ad blocking. A browser wizard replaces every config file."}},
+    {"@type": "Question", "name": "Is it legal? Do I need a VPN?",
+     "acceptedAnswer": {"@type": "Answer", "text": "By default ArrMada runs in copyright-free mode: no VPN, no account, only public-domain and freely licensed works. Peer-to-peer downloads are an option that needs your own VPN subscription and always go through it."}},
+    {"@type": "Question", "name": "Is ArrMada a seedbox?",
+     "acceptedAnswer": {"@type": "Answer", "text": "It shares the downloading and seeding part with a seedbox, but runs at home, keeps the files on your own disks and adds the whole media centre on top: streaming, music, books, accounts, requests and automatic updates. Pairing it with a rented seedbox brings nothing, except when the home connection is slow."}},
+    {"@type": "Question", "name": "What hardware and systems does it run on?",
+     "acceptedAnswer": {"@type": "Answer", "text": "A 64-bit PC with 4 GB of RAM (8 recommended) and a 120 GB SSD, on Debian 13 or Ubuntu 24.04. Ready-made images exist for a USB stick, Proxmox VE, TrueNAS SCALE, Unraid, VMware ESXi and VirtualBox."}},
+    {"@type": "Question", "name": "How is it different from Docker Compose templates like YAMS or other arr-stack presets?",
+     "acceptedAnswer": {"@type": "Answer", "text": "ArrMada does not stop at starting containers: it wires the apps together, creates the family accounts, sets languages, profiles and libraries, watches the services, backs up, and updates itself in one click with automatic rollback. Everything runs in rootless Podman."}}
+  ]
+}
+</script>
+<style>
+:root{--bg:#0d1b2a;--bg2:#13263b;--txt:#e8eef4;--mut:#a9b8c7;--acc:#f2b632;--lnk:#7fb8ff}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+a{color:var(--lnk)}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 32px;text-align:center}
+header img.logo{width:120px;height:120px;border-radius:24px}
+h1{font-size:2.6em;margin:.3em 0 .1em;letter-spacing:-.5px}
+.tag{font-size:1.25em;color:var(--mut);margin:0 auto;max-width:760px}
+.stack{font-size:.9em;color:var(--mut);margin-top:10px}
+.btns{margin:28px 0 8px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid #2c4a6b;color:var(--txt);background:var(--bg2)}
+.btn.p{background:var(--acc);color:#1b1300;border-color:var(--acc)}
+.langs{font-size:.9em;color:var(--mut)}
+section{padding:36px 0;border-top:1px solid #1f3650}
+h2{font-size:1.6em;margin:0 0 .6em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--bg2);border:1px solid #1f3650;border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 .3em;font-size:1.05em}
+.card p{margin:0;color:var(--mut);font-size:.95em}
+figure{margin:0;text-align:center}
+figure img{max-width:100%;height:auto;border-radius:12px;border:1px solid #1f3650}
+figcaption{color:var(--mut);font-size:.9em;margin-top:6px}
+pre{background:#08121d;border:1px solid #1f3650;border-radius:10px;padding:14px;overflow-x:auto;font-size:.82em;white-space:pre-wrap;word-break:break-all}
+details{background:var(--bg2);border:1px solid #1f3650;border-radius:10px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+footer{padding:32px 0 48px;color:var(--mut);font-size:.9em;text-align:center;border-top:1px solid #1f3650}
+</style>
+</head>
+<body>
+<header class="w">
+  <img class="logo" src="ArrMada_Documentation_images/logo.svg" alt="ArrMada logo" width="120" height="120">
+  <h1>ArrMada</h1>
+  <p class="tag">The whole family's <strong>self-hosted media server</strong>, installed and looked after by <strong>one script</strong>. On a simple PC, even an old one, or a virtual machine.</p>
+  <p class="stack">Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Calibre-Web · Invidious · Authentik SSO · Pi-hole · rootless Podman</p>
+  <div class="btns">
+    <a class="btn p" href="https://github.com/d3fqon/ArrMada/releases/latest">⬇️ Download</a>
+    <a class="btn" href="demo/">▶ Live demo</a>
+    <a class="btn" href="https://github.com/d3fqon/ArrMada">GitHub</a>
+    <a class="btn" href="https://youtu.be/bcIf04qg7aU">🎬 3-min video</a>
+  </div>
+  <p class="langs">Read more in <a href="https://github.com/d3fqon/ArrMada#readme">English</a> · <a href="https://github.com/d3fqon/ArrMada/blob/main/README.fr.md" hreflang="fr">Français</a> · <a href="https://github.com/d3fqon/ArrMada/blob/main/README.de.md" hreflang="de">Deutsch</a> · <a href="https://github.com/d3fqon/ArrMada/blob/main/README.es.md" hreflang="es">Español</a> · <a href="https://github.com/d3fqon/ArrMada/blob/main/README.it.md" hreflang="it">Italiano</a> · <a href="https://github.com/d3fqon/ArrMada/blob/main/README.pt-BR.md" hreflang="pt-BR">Português</a></p>
+</header>
+
+<main class="w">
+<section>
+  <figure>
+    <a href="https://youtu.be/bcIf04qg7aU"><img src="ArrMada_Documentation_images/video-presentation-en.jpg" alt="Watch the ArrMada presentation video: a self-hosted home media server in one script" width="1280" height="720" loading="lazy"></a>
+    <figcaption>▶️ <a href="https://youtu.be/bcIf04qg7aU">The 3-minute presentation</a> · <a href="https://youtu.be/MpDWEMJl1Wc" hreflang="fr">en français</a> — or <a href="demo/">try the online demo</a> (made-up data, no server).</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>A complete home media centre, not just a Docker Compose file</h2>
+  <div class="grid">
+    <div class="card"><h3>🎬 Movies and shows</h3><p>Jellyfin (or Plex, or both) on the TV, phone and computer, a profile per family member, live TV with programme guide.</p></div>
+    <div class="card"><h3>🙋 Ask, it arrives</h3><p>Seerr takes requests; Sonarr, Radarr, Lidarr and Prowlarr find, sort and rename; you get notified when it's ready.</p></div>
+    <div class="card"><h3>🎵 Music, books, YouTube</h3><p>Navidrome for music and radio, Calibre-Web for e-books, Invidious for YouTube without ads or tracking.</p></div>
+    <div class="card"><h3>🔑 One account</h3><p>Authentik single sign-on: one login for every app, guest access for friends, avatars for everyone.</p></div>
+    <div class="card"><h3>📜 Legal by default</h3><p>Copyright-free mode out of the box: public-domain films, freely licensed music, literary classics. No VPN needed.</p></div>
+    <div class="card"><h3>🏴‍☠️ Downloads, if you want</h3><p>Optional peer-to-peer through qBittorrent, always behind your own VPN (they stop if it drops), freeleech helpers for your ratio.</p></div>
+    <div class="card"><h3>🔧 No terminal after install</h3><p>A browser wizard, a settings page, health checks, backups, NAS and network shares, ad blocking for the whole house.</p></div>
+    <div class="card"><h3>⛵ Updates itself</h3><p>One-click updates with backup, checksum verification and automatic rollback if anything fails.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Install in minutes</h2>
+  <div class="grid">
+    <div class="card"><h3>💾 USB stick</h3><p><a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-USB.iso">ArrMada-USB.iso</a>: a spare PC, no Linux knowledge needed.</p></div>
+    <div class="card"><h3>🖥️ Virtual machine</h3><p><a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.qcow2">qcow2</a> for Proxmox VE, TrueNAS SCALE, Unraid; <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada-VM.ova">OVA</a> for VMware ESXi, Workstation, VirtualBox.</p></div>
+    <div class="card"><h3>☁️ cloud-init</h3><p>A fully automatic, wizard-free install for any hypervisor, from <a href="https://github.com/d3fqon/ArrMada/blob/main/cloud-init/arrmada-en.yaml">one YAML file</a>.</p></div>
+  </div>
+  <p>On <strong>Debian 13 or Ubuntu 24.04</strong>, one line:</p>
+  <pre>sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq &amp;&amp; apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt &amp;&amp; bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'</pre>
+  <p>On a <strong>Proxmox VE</strong> host, one command creates the VM, Helper-Scripts style:</p>
+  <pre>bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"</pre>
+  <p>Hardware: 64-bit PC, 4 GB RAM (8 recommended), 120 GB SSD. Full guide in the <a href="https://github.com/d3fqon/ArrMada/blob/main/ArrMada_Manuel_Capitaine-en.md">captain's manual</a>.</p>
+</section>
+
+<section>
+  <h2>Questions</h2>
+  <details><summary>Is it legal? Do I need a VPN?</summary><p>By default ArrMada runs in copyright-free mode: no VPN, no account, only public-domain and freely licensed works. Peer-to-peer downloads are an option that needs your own VPN subscription and always go through it.</p></details>
+  <details><summary>Is ArrMada a seedbox?</summary><p>It shares the downloading and seeding part with a seedbox, but runs at home, keeps the files on your own disks and adds the whole media centre on top. Pairing it with a rented seedbox brings nothing, except when the home connection is slow.</p></details>
+  <details><summary>How is it different from arr-stack templates?</summary><p>ArrMada does not stop at starting containers: it wires the apps together, creates the family accounts, sets languages, quality profiles and libraries, watches the services, backs up, and updates itself with automatic rollback. Everything runs in rootless Podman.</p></details>
+  <details><summary>Which languages?</summary><p>French first; English, German, Spanish, Italian and Brazilian Portuguese presets (audio, subtitles, radios, TV channels) from the first wizard question.</p></details>
+</section>
+
+<section lang="fr">
+  <h2>🇫🇷 En français</h2>
+  <p><strong>ArrMada</strong> est un <strong>serveur multimédia familial auto-hébergé</strong> installé par un seul script : Jellyfin ou Plex, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent derrière un VPN, Seerr, Navidrome, Calibre-Web, authentification unique et blocage des pubs. Mode libre de droits par défaut, assistant dans le navigateur, mises à jour en un clic. <a href="https://github.com/d3fqon/ArrMada/blob/main/README.fr.md">Lire la présentation complète</a>.</p>
+</section>
+</main>
+
+<footer class="w">
+  ArrMada · free software under <a href="https://github.com/d3fqon/ArrMada/blob/main/LICENSE">GPL-3.0</a> · <a href="https://github.com/d3fqon/ArrMada/issues">report a bug or an idea</a> · <a href="https://github.com/d3fqon/ArrMada/releases">releases</a><br>
+  Not affiliated with Jellyfin, Plex or the *arr projects.
+</footer>
+</body>
+</html>

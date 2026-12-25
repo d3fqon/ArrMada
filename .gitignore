@@ -4,6 +4,9 @@
 !/.gitignore
 !/.gitattributes
 !/.nojekyll
+!/index.html
+!/robots.txt
+!/sitemap.xml
 !/.github/
 !/pont/
 !/avatars/
