@@ -77,6 +77,14 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 </tr>
 </table>
 
+## 🏴‍☠️ Uma seedbox? Sim, e muito mais
+
+Numa frase, para quem entende: **uma seedbox e uma stack *arr com Jellyfin, montadas com um só comando, para a casa.**
+
+- **Como uma seedbox**: qBittorrent atrás de uma VPN, compartilhamento em trackers privados com gestão do ratio, torrents gratuitos (« freeleech ») para subir o ratio, cross-seeding.
+- **Diferente de uma seedbox**: não para no download, tudo chega até o sofá (Jellyfin, o Convés, perfis da família, legendas, TV ao vivo, livros, música); roda em casa, no seu próprio hardware, seus discos e seu NAS, não num servidor alugado num data center; é feito para uma família que não quer saber o que é um tracker (um assistente, uma página de ajustes, consertos automáticos); e funciona mesmo sem nenhum download (modo livre: seus arquivos, seu NAS e obras em domínio público).
+- **E junto com uma seedbox alugada?** Nenhuma vantagem real, seja qual for a montagem (downloads entregues à seedbox, ou uma mistura das duas): uma VPN custa poucos euros por mês, uma seedbox de 5 a 20; em casa, o espaço é o dos seus discos (dezenas de TB) contra 1 a 4 TB alugados; e o ArrMada já cuida do ratio sozinho (compartilhamento mantido, torrents gratuitos, cross-seeding). O único limite é a conexão da casa: com uma linha lenta (ADSL, 4G) ou um roteador que limita o upload, uma seedbox ainda pode ajudar o ratio em trackers privados exigentes.
+
 ## 🌍 Idioma
 
 O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **primeira pergunta do assistente** passa as predefinições para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. **O Convés**, a página inicial da família, fala português, assim como o manual da tripulação; a página inicial clássica (cartões) e a de ajustes estão em inglês; as mensagens do script continuam em francês.

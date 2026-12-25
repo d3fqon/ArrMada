@@ -77,6 +77,14 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 </tr>
 </table>
 
+## 🏴‍☠️ Eine Seedbox? Ja, und noch viel mehr
+
+In einem Satz, für Kenner: **eine Seedbox und ein *arr-Stack mit Jellyfin, mit einem Befehl eingerichtet, für zu Hause.**
+
+- **Wie eine Seedbox**: qBittorrent hinter einem VPN, Seeden auf privaten Trackern mit Ratio-Verwaltung, kostenlose Torrents (« Freeleech ») für die Ratio, Cross-Seeding.
+- **Anders als eine Seedbox**: Es hört nicht beim Download auf, alles landet auf dem Sofa (Jellyfin, das Deck, Familienprofile, Untertitel, Live-TV, Bücher, Musik); es läuft zu Hause, auf der eigenen Hardware, den eigenen Festplatten und dem NAS, nicht auf einem gemieteten Server im Rechenzentrum; es ist für eine Familie gemacht, die nicht wissen will, was ein Tracker ist (Einrichtungsassistent, Einstellungsseite, Selbstreparatur); und es funktioniert auch ganz ohne Downloads (freier Modus: eigene Dateien, NAS und gemeinfreie Werke).
+- **Und zusammen mit einer gemieteten Seedbox?** Kein echter Vorteil, egal wie (Downloads an die Seedbox abgegeben oder eine Mischung aus beidem): Ein VPN kostet ein paar Euro im Monat, eine Seedbox 5 bis 20; zu Hause ist der Platz der Ihrer Festplatten (Dutzende TB) gegenüber 1 bis 4 TB zur Miete; und ArrMada kümmert sich schon selbst um die Ratio (Seeden beibehalten, kostenlose Torrents, Cross-Seeding). Die einzige Grenze ist der Internetanschluss zu Hause: Bei einer langsamen Leitung (DSL, 4G) oder einem Router, der den Upload drosselt, kann eine Seedbox der Ratio auf anspruchsvollen privaten Trackern noch helfen.
+
 ## 🌍 Sprache
 
 ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige Haushalte. Die **erste Frage des Assistenten** stellt die Voreinstellungen auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. **Das Deck**, die Startseite der Familie, spricht Deutsch, ebenso das Handbuch der Crew; die klassische Startseite (Karten) und die Einstellungsseite sind auf Englisch; die Meldungen des Skripts bleiben auf Französisch.
