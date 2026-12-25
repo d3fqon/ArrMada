@@ -652,14 +652,16 @@ Tableau : Les navires de la flotte
 | `jollyroger` | `jollyroger` | Peter Pan : le navire du capitaine Crochet |
 | `blackpearl` | `blackpearl` | Pirates des Caraïbes : Jack Sparrow |
 | `hollandaisvolant` | `flyingdutchman` | Pirates des Caraïbes : Davy Jones |
-| `queenannesrevenge` | `queenannesrevenge` | Pirates des Caraïbes : Barbe Noire (le vrai aussi) |
+| `queenannesrevenge` | `queenannesrevenge` | le vrai navire de Barbe Noire (1717), repris dans Pirates des Caraïbes |
 | `executor` | `executor` | Star Wars : Dark Vador, Super Destroyer stellaire |
 | `devastator` | `devastator` | Star Wars : Dark Vador, Destroyer stellaire |
 | `atlantis` | `arcadia` | Albator (Captain Harlock) |
 | `belem` | `belem` | trois-mâts français de 1896, il navigue toujours |
 | `hermione` | `hermione` | la frégate de La Fayette, réplique qui navigue |
 
-Le **numéro est facultatif** : `blackpearl02` pour un deuxième navire du même nom (chez les grands-parents), affiché « Black Pearl 02 ». Pour rebaptiser un navire déjà installé :
+Le **numéro est facultatif** : `blackpearl02` pour un deuxième navire du même nom (chez les grands-parents), affiché « Black Pearl 02 ». Deux écritures : le **nom affiché** prend majuscules et espaces (« Black Pearl 02 ») ; le **nom de la machine** (hostname) s'écrit en minuscules, sans espace ni accent (`blackpearl02`), car il sert aux adresses. Dans l'assistant et la page Réglages, chaque navire porte une petite icône de son thème : pavillon pirate, chapeau de Peter Pan, vaisseau de Dark Vador, Albator, ou trois-mâts pour les navires qui ont vraiment existé.
+
+Pour rebaptiser un navire déjà installé : page **Réglages**, rubrique **Réseau**, **Nom du navire**, puis « Appliquer ». Ou, au terminal :
 
 ```
 hostnamectl set-hostname blackpearl02

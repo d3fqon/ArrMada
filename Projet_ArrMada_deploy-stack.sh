@@ -99,7 +99,7 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils préparés à l'installation (Jellyfin et Navidrome)", "expert": true, "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?::(?:adulte|grand_ado|ado|enfant|petit)(?::[a-z0-9-]{1,40})?)?(?: +|$)){0,12}$", "exemple": "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant", "aide": "Un prénom (sans accent ni espace) et un âge par personne. Profils créés désactivés, une seule fois ; en retirer un ne supprime rien. Pour créer, activer ou modifier un compte : bouton « 👥 Gérer l'équipage » en haut de cette rubrique."},
   {"cle": "JELLYFIN_PROFILES", "lie": "FAMILLE_MEMBRES", "type": "texte", "label": "Profils Jellyfin partagés, sans mot de passe", "motif": "^ *(?:[A-Za-z0-9_.-]{1,32}(?: +|$)){0,8}$", "exemple": "famille", "aide": "Cartes cliquables sur l'écran d'accueil de Jellyfin, sans mot de passe. Séparés par des espaces. Vide = aucun.", "expert": true},
   {"cle": "JELLYFIN_MUSIC", "type": "bool", "label": "Musique aussi dans Jellyfin", "aide": "Par défaut, la musique a son appli dédiée (Navidrome)."},
-  {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Jellyfin seul (conseillé)"], ["complement", "Les deux : Plex en plus de Jellyfin"], ["remplace", "Plex en vedette : à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte, déjà réglé. Plex demande un compte plex.tv, et une partie est payante (Plex Pass). Jellyfin reste toujours en coulisses. Première visite de Plex : revendiquer le serveur avec son compte."},
+  {"cle": "PLEX", "type": "choix", "label": "Plex, en plus ou à la place de Jellyfin", "choix": [["non", "Jellyfin seul (conseillé)"], ["complement", "Les deux : Plex en plus de Jellyfin"], ["remplace", "Plex en vedette : à la place de Jellyfin sur l'accueil"]], "aide": "Jellyfin est conseillé : libre, sans compte, déjà réglé, avec ses applis soignées et gratuites pour la télé, le téléphone et la tablette. Plex, pour une famille qui en a l'habitude, demande un compte plex.tv, et une partie est payante (Plex Pass). Jellyfin reste toujours en coulisses. Première visite de Plex : revendiquer le serveur avec son compte."},
   {"cle": "AIRSONIC", "type": "choix", "label": "Airsonic-Advanced, en plus ou à la place de Navidrome", "choix": [["non", "Navidrome seul (conseillé)"], ["complement", "Les deux : Airsonic-Advanced en plus de Navidrome"], ["remplace", "Airsonic en vedette : à la place de Navidrome sur l'accueil"]], "aide": "Navidrome est conseillé : léger, moderne, déjà réglé. Airsonic-Advanced apporte les podcasts, mais il est plus gourmand (~400 Mo) et évolue lentement. Navidrome reste toujours en coulisses."},
   {"cle": "INTERFACE", "type": "choix", "label": "Interface de la famille", "choix": [["unifie", "Unifiée : Le Pont, un seul endroit pour tout, à la place de l'accueil Homer (conseillé)"], ["classique", "Classique : l'accueil Homer, une carte par application (Le Pont reste disponible à part)"], ["sans", "Sans Le Pont (rien d'installé)"]], "aide": "Le Pont : films, séries, musique, demandes et téléchargements au même endroit, par-dessus les applis. Classique : une carte par appli, il faut savoir laquelle ouvrir. Chacun peut passer de l'un à l'autre. Pas en version légère."},
   {"cle": "INVITE", "type": "bool", "label": "Compte Invité, sans mot de passe (Le Pont)", "aide": "Un bouton « Entrer comme invité » sur la page de connexion : regarder, écouter et lire ce qui est déjà là, sans rien demander ni changer, et rien n'est retenu. Pour les amis de passage, à la maison seulement.", "si": [{"INTERFACE": ["unifie", "classique"]}]},
@@ -303,7 +303,8 @@ REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'
   {"cle": "DEBIT_PART_CHARGEES", "type": "entier", "label": "Part des torrents aux heures chargées", "min": 5, "max": 100, "unite": "%", "si": [{"DEBIT_PRIORITE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true},
   {"cle": "DEBIT_PART_NORMALES", "type": "entier", "label": "Part des torrents le reste du temps", "min": 5, "max": 100, "unite": "%", "si": [{"DEBIT_PRIORITE": ["auto", "true"], "TELECHARGEMENTS": ["true"]}], "expert": true}
  ]},
- {"groupe": "Réseau", "icone": "📍", "resume": "adresse du serveur dans la maison", "options": [
+ {"groupe": "Réseau", "icone": "📍", "resume": "nom du navire, adresse du serveur dans la maison", "options": [
+  {"cle": "NAVIRE", "type": "texte", "label": "Nom du navire", "motif": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)?$", "exemple": "blackpearl", "aide": "Un navire de la flotte ou tout autre nom ; numéro facultatif (blackpearl02) pour un deuxième navire. Changer de nom change les adresses du navire."},
   {"cle": "ADRESSAGE_IP", "type": "choix", "label": "Adresse du serveur", "choix": [["dhcp", "Donnée par la box (DHCP) : elle peut changer après une coupure"], ["fixe", "Fixe : toujours la même (conseillé)"]], "aide": "Fixe : les télés et les téléphones retrouvent toujours le serveur. Autre solution : réserver son adresse dans la box (manuel du capitaine, 3.5)."},
   {"cle": "IP_FIXE", "type": "texte", "label": "Adresse fixe du serveur", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}(?:/(?:[89]|[12][0-9]|3[0-2]))?)?$", "exemple": "192.168.1.240", "aide": "Vide : l'adresse conseillée, rappelée plus haut. Une adresse déjà prise par un autre appareil est refusée.", "si": [{"ADRESSAGE_IP": ["fixe"]}]},
   {"cle": "IP_PASSERELLE", "type": "texte", "label": "Passerelle (la box)", "motif": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:[.](?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})?$", "exemple": "192.168.1.254", "aide": "Vide : celle d'aujourd'hui, la box.", "si": [{"ADRESSAGE_IP": ["fixe"]}], "expert": true},
@@ -341,7 +342,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "Partage et ratio": {"groupe": "Sharing and ratio", "resume": "sharing on private trackers, keeping a good ratio", "note": "A good ratio without cheating: everything counted was really sent. ⚠️ Never fake uploads (RatioMaster and the like): trackers spot it by cross-checking everyone's stats, and ban."},
   "Connexion Internet": {"groupe": "Internet connection", "resume": "give the house priority"},
   "Accès à distance": {"groupe": "Remote access", "resume": "watching away from home (Tailscale)"},
-  "Réseau": {"groupe": "Network", "resume": "the server's address at home"},
+  "Réseau": {"groupe": "Network", "resume": "the ship's name, the server's address at home"},
   "Modes": {"groupe": "Modes", "resume": "language, downloads, free works, full or light version"}
  },
  "options": {
@@ -349,7 +350,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "JELLYFIN_PROFILES": {"label": "Shared Jellyfin profiles, no password", "aide": "Clickable cards on the Jellyfin home screen, no password. Separated by spaces. Empty = none."},
   "JELLYFIN_MUSIC": {"label": "Music in Jellyfin too", "aide": "By default, music has its own app (Navidrome)."},
   "LANGUE": {"label": "Language of the presets", "aide": "The language of movies, shows, subtitles and apps, and of the starting selection (radios, channels, books). A change applies from now on: what is already there stays as it is. ArrMada's pages follow the browser's language.", "choix": {"fr": "Français: French audio, radios, authors and channels", "de": "Deutsch: German dub, original with subtitles as a fallback", "es": "Español: Spanish dub, original with subtitles as a fallback", "it": "Italiano: Italian dub, original with subtitles as a fallback", "pt-BR": "Português (Brasil): Brazilian dub, original with subtitles as a fallback", "en": "English: English or original audio, English-speaking radios, authors and channels"}},
-  "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free, no account, already set up. Plex needs a plex.tv account, and part of it is paid (Plex Pass). Jellyfin always stays behind the scenes. First visit to Plex: claim the server with your account.", "choix": {"non": "Jellyfin only (recommended)", "complement": "Both: Plex as well as Jellyfin", "remplace": "Plex in the spotlight: instead of Jellyfin on the home page"}},
+  "PLEX": {"label": "Plex, in addition to or instead of Jellyfin", "aide": "Jellyfin is recommended: free, no account, already set up, with polished free apps for TV, phone and tablet. Plex, for a family already used to it, needs a plex.tv account, and part of it is paid (Plex Pass). Jellyfin always stays behind the scenes. First visit to Plex: claim the server with your account.", "choix": {"non": "Jellyfin only (recommended)", "complement": "Both: Plex as well as Jellyfin", "remplace": "Plex in the spotlight: instead of Jellyfin on the home page"}},
   "AIRSONIC": {"label": "Airsonic-Advanced, in addition to or instead of Navidrome", "aide": "Navidrome is recommended: light, modern, already set up. Airsonic-Advanced adds podcasts, but is heavier (~400 MB) and evolves slowly. Navidrome always stays behind the scenes.", "choix": {"non": "Navidrome only (recommended)", "complement": "Both: Airsonic-Advanced as well as Navidrome", "remplace": "Airsonic in the spotlight: instead of Navidrome on the home page"}},
   "INTERFACE": {"label": "Family interface", "aide": "The Deck: movies, shows, music, requests and downloads in one place, over the apps. Classic: one card per app, you need to know which one to open. Everyone can switch between them. Not in the light version.", "choix": {"unifie": "Unified: The Deck, everything in one place, instead of the Homer home page (recommended)", "classique": "Classic: the Homer home page, one card per application (The Deck stays available separately)", "sans": "No Bridge (nothing installed)"}},
   "INVITE": {"label": "Guest account, no password (The Deck)", "aide": "An « Enter as guest » button on the sign-in page: watch, listen and read what is already there, without requesting or changing anything, and nothing is remembered. For visiting friends, at home only."},
@@ -522,6 +523,7 @@ REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'
   "DEBIT_PART_CHARGEES": {"label": "Torrents' share at busy hours", "unite": "%"},
   "DEBIT_PART_NORMALES": {"label": "Torrents' share the rest of the time", "unite": "%"},
   "APPAREILS_OUBLI_JOURS": {"label": "Absent devices: remove them from the list after", "choix": {"30": "📅 One month (recommended)", "90": "Three months", "7": "One week", "0": "Never: keep everything"}, "aide": "Devices page: a device no longer seen (old phone, passing guest) disappears from the list on its own. If it ever comes back, it is sorted again like a newcomer. Devices blocked by hand always stay blocked, and the admin device is never removed."},
+  "NAVIRE": {"label": "The ship's name", "aide": "A ship of the fleet or any other name; number optional (blackpearl02) for a second ship. Changing the name changes the ship's addresses."},
   "ADRESSAGE_IP": {"label": "Server address", "aide": "Fixed: TVs and phones always find the server again. Other option: reserve its address in the router (captain's manual, 3.5).", "choix": {"dhcp": "Given by the router (DHCP): it may change after a power cut", "fixe": "Fixed: always the same (recommended)"}},
   "IP_FIXE": {"label": "Server's fixed address", "aide": "Empty: the recommended address, shown above. An address already taken by another device is refused."},
   "IP_PASSERELLE": {"label": "Gateway (the router)", "aide": "Empty: today's, the router."},
@@ -778,32 +780,48 @@ WHISPER_MODELE="${WHISPER_MODELE:-auto}"
 # numéro facultatif, ou n'importe quel autre nom. Sert de base à tout ce qui est propre à cette machine : domaine
 # *.blackpearl.home, blackpearl.local, Tailscale… Pour renommer une machine déjà installée :
 #   hostnamectl set-hostname blackpearl02   puis relancer ce script : il suit le nouveau nom partout (doc 4.9).
-# Noms de la flotte : nom technique|nom affiché|à qui il appartient. Le français a ses propres noms (Albator pilote
+# Noms de la flotte : nom technique|nom affiché|à qui il appartient|thème (icône de l'assistant et de la page Réglages :
+# pirate, peterpan, starwars, albator, reel = navire qui a vraiment existé). Le français a ses propres noms (Albator pilote
 # l'Atlantis en France, l'Arcadia ailleurs) ; les autres langues prennent la liste internationale. Numéro facultatif
 # (blackpearl, blackpearl02 → « Black Pearl 02 »). Mêmes listes : clé USB (usb/fabriquer-cle.sh), Proxmox
 # (proxmox/arrmada-vm.sh) et assistant de premier lancement.
 NAVIRES_FR=(
-  "jollyroger|Jolly Roger|Peter Pan : le navire du capitaine Crochet"
-  "blackpearl|Black Pearl|Pirates des Caraïbes : Jack Sparrow"
-  "hollandaisvolant|Hollandais volant|Pirates des Caraïbes : Davy Jones"
-  "queenannesrevenge|Queen Anne's Revenge|Pirates des Caraïbes : Barbe Noire"
-  "executor|Executor|Star Wars : Dark Vador, Super Destroyer stellaire"
-  "devastator|Devastator|Star Wars : Dark Vador, Destroyer stellaire"
-  "atlantis|Atlantis|Albator"
-  "belem|Belem|trois-mâts français de 1896, il navigue toujours"
-  "hermione|Hermione|la frégate de La Fayette, réplique qui navigue"
+  "jollyroger|Jolly Roger|Peter Pan : le navire du capitaine Crochet|peterpan"
+  "blackpearl|Black Pearl|Pirates des Caraïbes : Jack Sparrow|pirate"
+  "hollandaisvolant|Hollandais volant|Pirates des Caraïbes : Davy Jones|pirate"
+  "queenannesrevenge|Queen Anne's Revenge|le vrai navire de Barbe Noire (1717), repris dans Pirates des Caraïbes|pirate"
+  "executor|Executor|Star Wars : Dark Vador, Super Destroyer stellaire|starwars"
+  "devastator|Devastator|Star Wars : Dark Vador, Destroyer stellaire|starwars"
+  "atlantis|Atlantis|Albator|albator"
+  "belem|Belem|trois-mâts français de 1896, il navigue toujours|reel"
+  "hermione|Hermione|la frégate de La Fayette, réplique qui navigue|reel"
 )
 NAVIRES_EN=(
-  "jollyroger|Jolly Roger|Peter Pan: Captain Hook's ship"
-  "blackpearl|Black Pearl|Pirates of the Caribbean: Jack Sparrow"
-  "flyingdutchman|Flying Dutchman|Pirates of the Caribbean: Davy Jones"
-  "queenannesrevenge|Queen Anne's Revenge|Pirates of the Caribbean: Blackbeard"
-  "executor|Executor|Star Wars: Darth Vader, Super Star Destroyer"
-  "devastator|Devastator|Star Wars: Darth Vader, Star Destroyer"
-  "arcadia|Arcadia|Captain Harlock"
-  "belem|Belem|French three-master from 1896, still sailing"
-  "hermione|Hermione|Lafayette's frigate, a sailing replica"
+  "jollyroger|Jolly Roger|Peter Pan: Captain Hook's ship|peterpan"
+  "blackpearl|Black Pearl|Pirates of the Caribbean: Jack Sparrow|pirate"
+  "flyingdutchman|Flying Dutchman|Pirates of the Caribbean: Davy Jones|pirate"
+  "queenannesrevenge|Queen Anne's Revenge|Blackbeard's real ship (1717), also in Pirates of the Caribbean|pirate"
+  "executor|Executor|Star Wars: Darth Vader, Super Star Destroyer|starwars"
+  "devastator|Devastator|Star Wars: Darth Vader, Star Destroyer|starwars"
+  "arcadia|Arcadia|Captain Harlock|albator"
+  "belem|Belem|French three-master from 1896, still sailing|reel"
+  "hermione|Hermione|Lafayette's frigate, a sailing replica|reel"
 )
+# Nom choisi sur la page Réglages (NAVIRE) : la machine est renommée ici, avant tout le reste (qui suit le nouveau nom
+# partout, comme après un « hostnamectl set-hostname »), puis la demande est retirée des réglages : un renommage fait
+# plus tard au terminal n'est jamais défait par un vieux NAVIRE.
+NAVIRE_RENOMME=""
+if [[ -n "${NAVIRE:-}" && $EUID -eq 0 ]]; then
+  _avant=$(hostname -s 2>/dev/null)
+  if [[ "$NAVIRE" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ && ! "$NAVIRE" =~ ^(localhost|debian|arrmada|ubuntu)$ && "$NAVIRE" != "$_avant" ]] \
+     && command -v hostnamectl >/dev/null 2>&1 && hostnamectl set-hostname "$NAVIRE" 2>/dev/null; then
+    rm -f /etc/arrmada/navire-tire; NAVIRE_RENOMME="${_avant} → ${NAVIRE}"
+    systemctl try-restart avahi-daemon 2>/dev/null || true
+    /sbin/agetty --reload 2>/dev/null || true
+  fi
+  sed -i '/^NAVIRE=/d' "$REGLAGES_CONF" 2>/dev/null || true
+fi
+NAVIRE=""
 # Nom générique (Debian installé sans nom, image de VM ou de Proxmox « arrmada ») : un navire de la flotte, tiré au
 # sort dans la langue choisie ; l'assistant de premier lancement le montre, modifiable (/etc/arrmada/navire-tire).
 case "$(hostname -s 2>/dev/null)" in
@@ -826,7 +844,7 @@ NAVIRE_NOM="${NODE_NAME^}"; NAVIRE_REF=""   # hors flotte : majuscule en tête (
 if [[ "$LANGUE" == fr ]]; then _l=("${NAVIRES_FR[@]}" "${NAVIRES_EN[@]}"); else _l=("${NAVIRES_EN[@]}" "${NAVIRES_FR[@]}"); fi
 for _x in "${_l[@]}"; do
   [[ "${_x%%|*}" == "$_node_base" ]] || continue
-  _y="${_x#*|}"; NAVIRE_NOM="${_y%%|*}${_node_num:+ $_node_num}"; NAVIRE_REF="${_y#*|}"; break
+  _y="${_x#*|}"; NAVIRE_NOM="${_y%%|*}${_node_num:+ $_node_num}"; NAVIRE_REF="${_y#*|}"; NAVIRE_REF="${NAVIRE_REF%%|*}"; break
 done
 unset _l _x _y _n
 DISPLAY_NAME="${PROJECT_NAME} - ${NAVIRE_NOM}"          # ex. "ArrMada - Jolly Roger 01" (« ArrMada project - … » jusqu'au 2026-12-14)
@@ -1878,6 +1896,7 @@ id -u "$TARGET_USER" &>/dev/null || die "L'utilisateur '$TARGET_USER' n'existe p
   || die "Le noyau en cours ($(uname -r)) n'est plus installé (mis à jour ou remplacé) : redémarrer la machine, puis relancer ce script. Rien n'a été modifié."
 # Machine restée en UTC (image cloud ou de VM sans fuseau) : celui déduit de la langue, pour que les tâches de nuit
 # (ménage, redémarrage, sauvegarde) tournent à l'heure de la maison, comme les applis
+[[ -n "$NAVIRE_RENOMME" ]] && log "Navire renommé (page Réglages) : ${NAVIRE_RENOMME} ; toutes les adresses suivent le nouveau nom."
 if [[ -n "${HOTE_TZ_UTC:-}" ]] && timedatectl set-timezone "$HOTE_TZ" 2>/dev/null; then
   log "Fuseau horaire de la machine : ${HOTE_TZ} (elle était en UTC)."
 fi
@@ -2848,6 +2867,45 @@ function boutonCopie(b, v, copie) {   // comme le bandeau de l'accueil classique
 }
 QR_JS_EOF
 )
+# Icônes dessinées, communes à l'assistant et à la page Réglages (posées à la place de la ligne /*@ICONES_JS@*/) :
+# thème de chaque navire de la flotte, drapeaux des langues (les drapeaux en emoji ne s'affichent pas sous Windows),
+# copyleft (œuvres libres) et copyright (œuvres protégées). Dessins simples, sans personnage : ni Dark Vador ni
+# Albator (créations protégées), seulement le thème.
+ICONES_JS=$(cat <<'ICONES_JS_EOF'
+const ICONES = {
+"pirate": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 3v19\" stroke=\"#7a5c33\" stroke-width=\"1.8\"/><rect x=\"4\" y=\"4\" width=\"17\" height=\"12\" rx=\"1.2\" fill=\"#1b2430\"/><circle cx=\"12.5\" cy=\"8.6\" r=\"2.7\" fill=\"#fff\"/><rect x=\"11\" y=\"10.4\" width=\"3\" height=\"1.8\" rx=\".4\" fill=\"#fff\"/><circle cx=\"11.5\" cy=\"8.5\" r=\".7\" fill=\"#1b2430\"/><circle cx=\"13.5\" cy=\"8.5\" r=\".7\" fill=\"#1b2430\"/><path d=\"M8 12.2l9-3.6M8 8.6l9 3.6\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></svg>",
+"peterpan": "<svg viewBox=\"0 0 24 24\"><path d=\"M2.5 18.5Q7 6 13 4.5Q17.5 9 21.5 18.5Z\" fill=\"#3f8f3a\" stroke=\"#22521f\" stroke-width=\"1\"/><path d=\"M2 18.5h20\" stroke=\"#22521f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M14 11Q18 3 22.5 2.5Q20 7.5 15 12.5Z\" fill=\"#c0392b\" stroke=\"#7d2219\" stroke-width=\".7\"/><path d=\"M14.5 12Q18.5 6.5 21.5 3.5\" stroke=\"#7d2219\" stroke-width=\".6\" fill=\"none\"/></svg>",
+"starwars": "<svg viewBox=\"0 0 24 24\"><rect width=\"24\" height=\"24\" rx=\"4\" fill=\"#111827\"/><circle cx=\"4\" cy=\"5\" r=\".7\" fill=\"#fff\"/><circle cx=\"19\" cy=\"4\" r=\".6\" fill=\"#fff\"/><circle cx=\"6\" cy=\"20\" r=\".6\" fill=\"#fff\"/><circle cx=\"20\" cy=\"20\" r=\".5\" fill=\"#fff\"/><path d=\"M2.5 14L21 8.5V19.5Z\" fill=\"#9aa3ae\" stroke=\"#d1d5db\" stroke-width=\".6\"/><path d=\"M13 11.3l6.5-1.9v3\" fill=\"#6b7280\"/><rect x=\"16.5\" y=\"7\" width=\"3\" height=\"2\" fill=\"#d1d5db\"/><path d=\"M21 19.5L2.5 14\" stroke=\"#6b7280\" stroke-width=\".5\"/></svg>",
+"albator": "<svg viewBox=\"0 0 24 24\"><rect width=\"24\" height=\"24\" rx=\"4\" fill=\"#14213d\"/><circle cx=\"20\" cy=\"4.5\" r=\".8\" fill=\"#ffd166\"/><circle cx=\"4\" cy=\"20\" r=\".6\" fill=\"#fff\"/><circle cx=\"3.5\" cy=\"4\" r=\".5\" fill=\"#fff\"/><path d=\"M5 18.5L19 6.5M5 6.5l14 12\" stroke=\"#e5e7eb\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"11\" r=\"5\" fill=\"#f3f4f6\"/><rect x=\"9.5\" y=\"14\" width=\"5\" height=\"3\" rx=\".8\" fill=\"#f3f4f6\"/><circle cx=\"10.2\" cy=\"10.8\" r=\"1.3\" fill=\"#14213d\"/><circle cx=\"13.8\" cy=\"10.8\" r=\"1.3\" fill=\"#14213d\"/><path d=\"M11 15.2v1.6M13 15.2v1.6\" stroke=\"#14213d\" stroke-width=\".7\"/></svg>",
+"reel": "<svg viewBox=\"0 0 24 24\"><path d=\"M2 21q2.5-1.5 5 0t5 0 5 0 5 0\" stroke=\"#3d6fa8\" stroke-width=\"1.3\" fill=\"none\"/><path d=\"M2.5 16.5H21.5L19 19.8H5Z\" fill=\"#7a4a24\" stroke=\"#4a2c14\" stroke-width=\".7\"/><path d=\"M7 16.5V3M12 16.5V2M17 16.5V4\" stroke=\"#4a2c14\" stroke-width=\"1\"/><path d=\"M4.5 5h5v3.5h-5zM4.8 9.5h4.4v3.5H4.8zM9.5 3.8h5v3.7h-5zM9.8 8.5h4.4v3.8H9.8zM14.5 5.8h5v3.3h-5zM14.8 10h4.4v3.3h-4.4z\" fill=\"#fbf6ec\" stroke=\"#9aa3ae\" stroke-width=\".5\"/></svg>",
+"copyleft": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M9.5 8A4.6 4.6 0 1 1 9.5 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>",
+"copyright": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M14.5 8A4.6 4.6 0 1 0 14.5 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>"
+};
+const DRAPEAUX = {
+  fr: '<rect width="20" height="40" fill="#002654"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce1126"/>',
+  it: '<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce2b37"/>',
+  de: '<rect width="60" height="14" fill="#000"/><rect y="13.3" width="60" height="14" fill="#dd0000"/><rect y="26.6" width="60" height="13.4" fill="#ffce00"/>',
+  es: '<rect width="60" height="40" fill="#aa151b"/><rect y="10" width="60" height="20" fill="#f1bf00"/>',
+  "pt-BR": '<rect width="60" height="40" fill="#009c3b"/><path d="M30 4 56 20 30 36 4 20z" fill="#ffdf00"/><circle cx="30" cy="20" r="9" fill="#002776"/>',
+  en: '<rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/>'
+};
+function icone(n, cls) { const x = ICONES[n]; return x ? x.replace("<svg ", `<svg class="ico${cls ? " " + cls : ""}" aria-hidden="true" `) : ""; }
+function drapeau(l, cls) { const d = DRAPEAUX[l]; return d ? `<svg class="drap${cls ? " " + cls : ""}" viewBox="0 0 60 40" aria-hidden="true">${d}</svg>` : ""; }
+const INFO_NOM = {fr: "Le nom affiché garde majuscules et espaces (« Black Pearl »). Dans l'adresse, il s'écrit tout attaché, en minuscules (blackpearl.local).",
+  en: "The displayed name keeps capitals and spaces (\"Black Pearl\"). In the address, it is written as one word, in lowercase (blackpearl.local)."};
+function infoNom(enAnglais) {   // ⓘ à côté du nom du navire
+  const t = INFO_NOM[enAnglais ? "en" : "fr"].replace(/"/g, "&quot;");
+  return `<button type="button" class="info-nom" title="${t}" aria-label="${t}" onclick="const n=this.parentNode.querySelector('.info-texte');if(n)n.hidden=!n.hidden">i</button><span class="info-texte" hidden>${t}</span>`;
+}
+function iconeNoeud(html) { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild || document.createTextNode(""); }
+document.head.insertAdjacentHTML("beforeend", "<style>.ico{width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:.35em;flex:none}" +
+  ".drap{width:1.65em;height:1.1em;vertical-align:-.18em;margin-right:.45em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}" +
+  ".flotte{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.flotte button{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:.92em;cursor:pointer}" +
+  ".info-nom{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;margin-left:.4em;padding:0;border:1.5px solid #2f62cf;border-radius:50%;background:transparent;color:#2f62cf;font:italic 700 .8em/1 Georgia,serif;cursor:help;vertical-align:.1em}.info-texte{display:block;font-size:.88em;font-weight:400;opacity:.85;margin:4px 0}.info-texte[hidden]{display:none}" +
+  ".flotte button.on{border-color:#2f62cf;box-shadow:0 0 0 1px #2f62cf;font-weight:600}.navire-ctl input{width:100%;max-width:340px}.navire-info{margin-top:4px;line-height:1.55}</style>");
+ICONES_JS_EOF
+)
+inserer_icones_js() { sed -i -e '/^\/\*@ICONES_JS@\*\/$/{r /dev/stdin' -e 'd}' "$1" <<<"$ICONES_JS"; }
 inserer_qr_js() { sed -i -e '/^\/\*@QR_JS@\*\/$/{r /dev/stdin' -e 'd}' "$1" <<<"$QR_JS"; }
 
 assistant_premier_lancement() {
@@ -3266,6 +3324,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
 <script>
 "use strict";
 /*@QR_JS@*/
+/*@ICONES_JS@*/
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 // Langue : liste en haut à droite. Par défaut celle du navigateur ; le choix est gardé dans un cookie (le même que
@@ -3283,7 +3342,8 @@ const UI_EN = {
   "Profils, contrôle parental et TV en direct déjà réglés": "Profiles, parental control and live TV already set up",
   "Compte plex.tv obligatoire": "plex.tv account required",
   "Accélération et lecture hors de la maison payantes (Plex Pass)": "Hardware acceleration and playback away from home are paid (Plex Pass)",
-  "Applis soignées sur toutes les télés": "Polished apps on every TV",
+  "Applis soignées et gratuites : télé, téléphone, tablette": "Polished free apps: TV, phone, tablet",
+  "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles": "For those already used to it; apps on almost every TV and console",
   "Jellyfin seul": "Jellyfin only",
   "Les deux": "Both",
   "Plex en plus": "Plex as well",
@@ -3357,6 +3417,7 @@ const UI_EN = {
   "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Next: set up the home's devices so they find the services by name (router or DNS, « captain's manual », chapter 2), and give the family its manual, online from the home page."
 };
 const t = s => (en() && UI_EN[s]) || s;
+const ICONE_CLE = {CATALOGUE_LIBRE: "copyleft", TELECHARGEMENTS: "copyright"};   // œuvres libres / protégées
 const couper = l => l.split(en() ? /:\s/ : " : ");   // « Nom : détail » (anglais : « Name: detail »)
 const ETAPES = [
   {id: "bienvenue"},
@@ -3463,8 +3524,8 @@ const AIDE_VPN_EN = {
 const aideAssistant = k => (en() ? AIDE_VPN_EN : AIDE_VPN)[k];
 // Plex et Airsonic-Advanced : le face-à-face en deux colonnes, puis trois cartes, plutôt qu'un pavé de texte
 const DUELS = {
-  PLEX: {a: ["🎬 Jellyfin", [["✅", "Libre et gratuit, sans compte en ligne"], ["✅", "Profils, contrôle parental et TV en direct déjà réglés"]]],
-    b: ["🟧 Plex", [["🔑", "Compte plex.tv obligatoire"], ["💶", "Accélération et lecture hors de la maison payantes (Plex Pass)"], ["✨", "Applis soignées sur toutes les télés"]]],
+  PLEX: {a: ["🎬 Jellyfin", [["✅", "Libre et gratuit, sans compte en ligne"], ["📺", "Applis soignées et gratuites : télé, téléphone, tablette"], ["✅", "Profils, contrôle parental et TV en direct déjà réglés"]]],
+    b: ["🟧 Plex", [["🔑", "Compte plex.tv obligatoire"], ["💶", "Accélération et lecture hors de la maison payantes (Plex Pass)"], ["👀", "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles"]]],
     choix: {non: ["Jellyfin seul", "⭐ conseillé"], complement: ["Les deux", "Plex en plus"], remplace: ["Plex en vedette", "sur l'accueil, Jellyfin en coulisses"]},
     note: "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
   AIRSONIC: {a: ["🎵 Navidrome", [["✅", "Léger et moderne"], ["✅", "Paroles, découvertes et radios déjà réglées"]]],
@@ -3618,7 +3679,10 @@ function champ(k) {
   const lab = esc(o.label) + (S.requis.includes(k) ? " *" : "");
   let h;
   if (o.type === "bool") {
-    h = `<div class="ligne"><label class="lab" for="f-${k}">${k === "SOURDS_MALENTENDANTS" ? "🦻 " + lab : lab}</label><label class="sw"><input type="checkbox" id="f-${k}" data-k="${k}" ${v === "true" ? "checked" : ""}><span></span></label></div>`;
+    h = `<div class="ligne"><label class="lab" for="f-${k}">${k === "SOURDS_MALENTENDANTS" ? "🦻 " + lab : (ICONE_CLE[k] ? icone(ICONE_CLE[k]) : "") + lab}</label><label class="sw"><input type="checkbox" id="f-${k}" data-k="${k}" ${v === "true" ? "checked" : ""}><span></span></label></div>`;
+  } else if (o.type === "choix" && k === "LANGUE") {
+    h = `<span class="lab">${lab}</span><div class="choix langues" role="radiogroup">` + o.choix.map(([c, l]) => { const [nom, ...det] = couper(l);
+      return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === v ? "checked" : ""}><span><b>${drapeau(c)}${esc(nom)}</b>${det.length ? `<small>${esc(det.join(en() ? ": " : " : "))}</small>` : ""}</span></label>`; }).join("") + `</div>`;
   } else if (o.type === "choix" && k === "VPN_PROVIDER") {
     // 4 fournisseurs seulement (les autres : page Réglages) ; celui déjà choisi reste proposé s'il n'en fait pas partie
     const l = VPN_INFO.filter(x => o.choix.some(c => c[0] === x.id));
@@ -3684,14 +3748,6 @@ function dessinerMembres() {
 
 // Étape « Le cap » : le pavillon suit les choix. Œuvres libres seules = drapeau de la langue choisie (dessiné : les
 // drapeaux en emoji ne s'affichent pas sous Windows) ; téléchargements par torrents (pair-à-pair) = le Jolly Roger animé.
-const DRAPEAUX = {
-  fr: '<rect width="20" height="40" fill="#002654"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce1126"/>',
-  it: '<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce2b37"/>',
-  de: '<rect width="60" height="14" fill="#000"/><rect y="13.3" width="60" height="14" fill="#dd0000"/><rect y="26.6" width="60" height="13.4" fill="#ffce00"/>',
-  es: '<rect width="60" height="40" fill="#aa151b"/><rect y="10" width="60" height="20" fill="#f1bf00"/>',
-  "pt-BR": '<rect width="60" height="40" fill="#009c3b"/><path d="M30 4 56 20 30 36 4 20z" fill="#ffdf00"/><circle cx="30" cy="20" r="9" fill="#002776"/>',
-  en: '<rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/>'
-};
 function pavillonCap() {
   if (vals.TELECHARGEMENTS === "true") return `<img class="drapeau-cap" src="/logos/logo-anime.webp" alt="Jolly Roger">`;
   const d = DRAPEAUX[vals.LANGUE || "fr"];
@@ -3802,10 +3858,10 @@ function nav(prec, suiv, libSuiv = t("Continuer")) {
 let NAV_AUTO = false;
 const RE_NAV = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/, NAV_GENERIQUES = ["localhost", "debian", "arrmada", "ubuntu"];
 const NAVS = () => ((S.navires || {})[vals.LANGUE === "fr" ? "fr" : "autres"]) || [];
-function navInfo(n) {   // [nom affiché, à qui il appartient]
+function navInfo(n) {   // [nom affiché, à qui il appartient, thème de l'icône]
   const m = /^(.*?)-?(\d*)$/.exec(n || ""), tous = [...NAVS(), ...((S.navires || {}).fr || []), ...((S.navires || {}).autres || [])];
   const x = m && tous.find(x => x[0] === m[1]);
-  return x ? [x[1] + (m[2] ? " " + m[2] : ""), x[2]] : [(n || "").charAt(0).toUpperCase() + (n || "").slice(1), ""];
+  return x ? [x[1] + (m[2] ? " " + m[2] : ""), x[2], x[3] || ""] : [(n || "").charAt(0).toUpperCase() + (n || "").slice(1), "", ""];
 }
 function navSuivreLangue() {
   if (!NAV_AUTO) return;
@@ -3817,18 +3873,18 @@ function navErreur(n) {
   return NAV_GENERIQUES.includes(n) ? (en() ? "Too generic: pick a ship, or another name." : "Trop générique : choisissez un navire, ou un autre nom.") : "";
 }
 function navMaj() {
-  const n = vals["@NAVIRE"], [nom, ref] = navInfo(n), a = $("#nav-aide"), e = $("#e-\\@NAVIRE");
+  const n = vals["@NAVIRE"], [nom, ref, theme] = navInfo(n), a = $("#nav-aide"), e = $("#e-\\@NAVIRE");
   S.nom = nom; textesFixes();
-  if (a) a.innerHTML = `<b>${esc(nom)}</b>${ref ? " (" + esc(ref) + ")" : ""} · ${en() ? "address" : "adresse"} <code>http://${esc(n)}.local</code><br>` +
+  if (a) a.innerHTML = `${icone(theme)}<b>${esc(nom)}</b>${ref ? " (" + esc(ref) + ")" : ""} · ${en() ? "address" : "adresse"} <code>http://${esc(n)}.local</code><br>` +
     (en() ? "Number optional (blackpearl02, for a second ship); or any other name." : "Numéro facultatif (blackpearl02, pour un deuxième navire) ; ou tout autre nom.");
   if (e) e.textContent = "";
   document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === n.replace(/-?\d*$/, "")));
 }
 function navireBloc() {
-  return `<div class="opt"><span class="lab">${en() ? "⚓ The ship's name" : "⚓ Le nom du navire"}</span>
+  return `<div class="opt"><span class="lab">${en() ? "⚓ The ship's name" : "⚓ Le nom du navire"}${infoNom(en())}</span>
     <div class="nav-l"><input type="text" id="f-@NAVIRE" value="${esc(vals["@NAVIRE"])}" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${en() ? "Ship's name" : "Nom du navire"}">
     <button type="button" class="btn" id="nav-de" title="${en() ? "Another ship, at random" : "Un autre navire, au hasard"}">🎲</button></div>
-    <div class="nav-puces">${NAVS().map(x => `<button type="button" class="nav-p" data-nav="${esc(x[0])}" title="${esc(x[2])}">${esc(x[1])}</button>`).join("")}</div>
+    <div class="nav-puces">${NAVS().map(x => `<button type="button" class="nav-p" data-nav="${esc(x[0])}" title="${esc(x[2])}">${icone(x[3])}${esc(x[1])}</button>`).join("")}</div>
     <div class="aide" id="nav-aide"></div><div class="err" id="e-@NAVIRE"></div></div>`;
 }
 function navireBrancher() {
@@ -3936,7 +3992,7 @@ function afficher() {
   } else if (e.id === "recap") {
     const ligne = (l, v) => `<tr><td>${esc(l)}</td><td>${v}</td></tr>`;
     let h = `<tr class="grp"><td colspan="2">${t("🔑 Capitaine")}</td></tr>` + ligne(t("Mot de passe « admin »"), t("inventé par le navire, affiché à la fin sur l'écran du serveur"));
-    { const [nom, ref] = navInfo(vals["@NAVIRE"]); h += ligne(en() ? "⚓ Ship" : "⚓ Navire", `${esc(nom)}${ref ? " (" + esc(ref) + ")" : ""} · <code>http://${esc(vals["@NAVIRE"])}.local</code>`); }
+    { const [nom, ref, theme] = navInfo(vals["@NAVIRE"]); h += ligne(en() ? "⚓ Ship" : "⚓ Navire", `${icone(theme)}${esc(nom)}${ref ? " (" + esc(ref) + ")" : ""} · <code>http://${esc(vals["@NAVIRE"])}.local</code>`); }
     ETAPES.filter(x => x.cles && etapeOk(x)).forEach(x => {
       h += `<tr class="grp"><td colspan="2">${x.icone} ${esc(et(x, "titre"))}</td></tr>`;
       x.cles.filter(visible).forEach(k => {
@@ -4062,6 +4118,7 @@ function attendre() {
 </html>
 ASSISTANT_HTML_EOF
   inserer_qr_js "${dir}/assistant.html"
+  inserer_icones_js "${dir}/assistant.html"
   # Valeurs proposées : celles du script (ou déjà enregistrées) ; un secret n'est jamais renvoyé, seulement « déjà là »
   for k in LANGUE VPN_PROVIDER VPN_USER VPN_PASSWORD JELLYFIN_PROFILES FAMILLE_MEMBRES SOURDS_MALENTENDANTS SOURDS_PROFILS_JELLYFIN \
            OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY CAPITAINE_EMAIL SMTP_SERVEUR \
@@ -6273,6 +6330,8 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 <script>
 "use strict";
 /*@QR_JS@*/
+/*@ICONES_JS@*/
+/*@FLOTTE_JS@*/
 const $ = s => document.querySelector(s);
 // Langue : celle choisie sur l'accueil ou ici (cookie arrmada_lang, partagé par les pages du domaine), sinon celle du
 // navigateur. Textes de la page : dictionnaire UI ci-dessous ; réglages : traductions « en » de reglages.json.
@@ -6392,6 +6451,31 @@ function couperChoix(lib) {
   if (i > 0) return [lib.slice(0, i), lib.slice(i + (lib[i] === " " ? 3 : 2))];
   const m = lib.match(/^(.+?) \((.+)\)$/); return m ? [m[1], m[2]] : [lib, ""];
 }
+const ICONE_CLE_R = {CATALOGUE_LIBRE: "copyleft", TELECHARGEMENTS: "copyright"};   // œuvres libres / protégées
+// Nom du navire : un navire de la flotte (icône de son thème) ou tout autre nom. Vide = le nom actuel, inchangé.
+function navireInfo(n) {   // [nom affiché, à qui il appartient, thème]
+  const m = /^(.*?)-?(\d*)$/.exec(n || ""), tous = [...(LANGUE === "fr" ? FLOTTE.fr : FLOTTE.autres), ...FLOTTE.fr, ...FLOTTE.autres];
+  const x = m && tous.find(x => x[0] === m[1]);
+  return x ? [x[1] + (m[2] ? " " + m[2] : ""), x[2], x[3] || ""] : [(n || "").charAt(0).toUpperCase() + (n || "").slice(1), "", ""];
+}
+function navireControle(v, change) {
+  const escN = x => String(x).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const actuel = FLOTTE.machine, boite = el("div", {class: "navire-ctl"});
+  const choisir = x => { x = x || actuel; change(x === actuel ? "" : x); dessiner(x); };
+  const dessiner = n => {
+    const [nom, ref, theme] = navireInfo(n), base = n.replace(/-?\d*$/, "");
+    const champ = el("input", {type: "text", maxlength: "63", spellcheck: "false", autocomplete: "off", autocapitalize: "none", "aria-label": L("Nom du navire", "Ship's name")});
+    champ.value = n; champ.addEventListener("change", e => choisir(e.target.value.trim().toLowerCase()));
+    const puces = el("div", {class: "flotte"}, ...(LANGUE === "fr" ? FLOTTE.fr : FLOTTE.autres).map(x =>
+      el("button", {type: "button", class: x[0] === base ? "on" : "", title: x[2], onclick: () => choisir(x[0])}, iconeNoeud(icone(x[3])), x[1])));
+    const info = el("div", {class: "det navire-info"});
+    info.innerHTML = `${icone(theme)}<b>${escN(nom)}</b>${ref ? " (" + escN(ref) + ")" : ""} · <code>http://${escN(n)}.local</code>${infoNom(LANGUE !== "fr")}` +
+      (n !== actuel ? "<br>⚠️ " + L(`Après « Appliquer », toutes les adresses changent : cette page se rouvrira sur <code>reglages.${escN(n)}.home</code>.`,
+        `After « Apply », every address changes: this page will reopen at <code>reglages.${escN(n)}.home</code>.`) : "");
+    boite.replaceChildren(champ, puces, info);
+  };
+  dessiner(v || actuel); return boite;
+}
 function controle(o, cur) {
   const v = o.cle in modifs ? modifs[o.cle] : cur.v;
   const change = val => {
@@ -6416,7 +6500,7 @@ function controle(o, cur) {
       const conseil = RE_CONSEIL.test(lib); RE_CONSEIL.lastIndex = 0;
       const [nom, det] = couperChoix(lib.replace(RE_CONSEIL, "").trim());
       const r = el("input", {type: "radio", name: "c-" + o.cle, value: val, onchange: () => change(val)}); r.checked = val === v;
-      g.append(el("label", {}, r, el("span", {}, el("b", {}, nom, conseil && !court ? el("em", {class: "conseil"}, L("conseillé", "recommended")) : null),
+      g.append(el("label", {}, r, el("span", {}, el("b", {}, o.cle === "LANGUE" ? iconeNoeud(drapeau(val)) : "", nom, conseil && !court ? el("em", {class: "conseil"}, L("conseillé", "recommended")) : null),
         det && !court ? el("small", {}, det) : null)));
     }
     return g;
@@ -6458,6 +6542,7 @@ function controle(o, cur) {
           l.push({n: `Profil${n}`, ty: "adulte"}); ecrire(l); dessiner(); const ins = boite.querySelectorAll("input"); ins[ins.length - 1].select(); }}, L("＋ Ajouter quelqu'un", "＋ Add someone")) : ""); };
     dessiner(); return boite;
   }
+  if (o.cle === "NAVIRE") return navireControle(v, change);
   if (o.cle in LISTES) {   // liste de noms : des pastilles à retirer d'un clic, un champ pour en ajouter (pas de séparateur à taper)
     const sepL = LISTES[o.cle], boite = el("div", {class: "puces-liste"});
     const noms = () => String(o.cle in modifs ? modifs[o.cle] : cur.v).split(sepL).map(x => x.trim()).filter(Boolean);
@@ -6567,7 +6652,7 @@ function rendre(tout = true) {
       for (const o of grp.options) {
         const cur = data.valeurs[o.cle] || {v: "", source: "script"};
         const row = el("div", {class: "opt", "data-cle": o.cle});
-        const lab = el("div", {class: "lab"}, o.label);
+        const lab = el("div", {class: "lab"}, ICONE_CLE_R[o.cle] ? iconeNoeud(icone(ICONE_CLE_R[o.cle])) : "", o.label);
         const drap = Object.entries(LANGUES_SITES).filter(([k]) => k !== "en").map(([k, g]) => [k, g[1], g[2], g[0]]).find(g => o.label.startsWith(g[3]));
         if (o.type === "secret" && drap && drap[0] !== valeur("LANGUE"))
           lab.append(el("span", {class: "src langue-site", title: L(`Tracker fait pour le ${drap[1]} : surtout des versions en ${drap[1]}`, `Tracker made for ${drap[2]}: mostly ${drap[2]} versions`)}, L(`surtout en ${drap[1]}`, `mostly ${drap[2]}`)));
@@ -6584,6 +6669,7 @@ function rendre(tout = true) {
         row.append(lab, el("div", {class: "ctl"}, controle(o, cur)));
         if (row.querySelector(".cartes-choix, .puces-liste, .membres-ed")) row.classList.add("large");
         else if (o.type === "choix" && o.choix.some(c => c[1].length > 34)) row.classList.add("large", "large-select");
+        if (o.cle === "NAVIRE") row.classList.add("large");
         if (o.cle in NAS_CHEMINS) {   // dossier du NAS : suggestions de la recherche, bouton « Tester »
           row.querySelector("input")?.setAttribute("list", "nas-trouves");
           row.querySelector(".ctl").append(el("button", {class: "btn petit nas-tester", type: "button", onclick: () => nasTester(o.cle)}, L("🧪 Tester", "🧪 Test")));
@@ -8210,6 +8296,12 @@ charger();
 </html>
 REGLAGESWEB_EOF
 inserer_qr_js "${BASE_DIR}/appareils/app/reglages.html"
+inserer_icones_js "${BASE_DIR}/appareils/app/reglages.html"
+# Noms de la flotte (réglage « Nom du navire ») et nom actuel de la machine
+jq -n --argjson fr "$(printf '%s\n' "${NAVIRES_FR[@]}" | jq -R 'split("|")' | jq -s .)" \
+      --argjson autres "$(printf '%s\n' "${NAVIRES_EN[@]}" | jq -R 'split("|")' | jq -s .)" --arg m "$NODE_NAME" \
+      '"const FLOTTE = " + ({fr: $fr, autres: $autres, machine: $m} | tojson) + ";"' -r \
+  | sed -i -e '/^\/\*@FLOTTE_JS@\*\/$/{r /dev/stdin' -e 'd}' "${BASE_DIR}/appareils/app/reglages.html"
 sed -i "s|http://__NODE__.local/|http://${NODE_NAME}.local/|" "${BASE_DIR}/appareils/app/reglages.html"
 # Vignettes des thèmes de connexion (dossier du dépôt à côté du script ; absent : la page s'en passe)
 install -d -m 755 "${BASE_DIR}/appareils/app/themes"
