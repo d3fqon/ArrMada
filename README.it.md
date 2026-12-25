@@ -77,6 +77,14 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 </tr>
 </table>
 
+## 🏴‍☠️ Una seedbox? Sì, e molto di più
+
+In una frase, per gli esperti: **una seedbox e uno stack *arr con Jellyfin, installati con un solo comando, per casa.**
+
+- **Come una seedbox**: qBittorrent dietro una VPN, condivisione sui tracker privati con gestione del ratio, torrent gratuiti (« freeleech ») per alzare il ratio, cross-seeding.
+- **Non come una seedbox**: non si ferma al download, tutto arriva fino al divano (Jellyfin, il Ponte, profili della famiglia, sottotitoli, TV in diretta, libri, musica); gira in casa, sul tuo hardware, i tuoi dischi e il tuo NAS, non su un server noleggiato in un data center; è fatto per una famiglia che non vuole sapere cos'è un tracker (una procedura guidata, una pagina delle impostazioni, riparazioni automatiche); e funziona anche senza alcun download (modalità libera: i tuoi file, il tuo NAS e opere di pubblico dominio).
+- **E insieme a una seedbox a noleggio?** Nessun vero vantaggio, qualunque sia la configurazione (download affidati alla seedbox, o un misto dei due): una VPN costa pochi euro al mese, una seedbox da 5 a 20; a casa lo spazio è quello dei tuoi dischi (decine di TB) contro 1-4 TB a noleggio; e ArrMada si occupa già del ratio da solo (condivisione mantenuta, torrent gratuiti, cross-seeding). L'unico limite è la connessione di casa: con una linea lenta (ADSL, 4G) o un router che limita l'upload, una seedbox può ancora aiutare il ratio sui tracker privati più esigenti.
+
 ## 🌍 Lingua
 
 ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone. La **prima domanda dell'assistente** porta le preimpostazioni in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. **Il Ponte**, la pagina iniziale della famiglia, parla italiano, come il manuale dell'equipaggio; la pagina iniziale classica (schede) e quella delle impostazioni sono in inglese; i messaggi dello script restano in francese.

@@ -92,6 +92,14 @@ Everything is installed and configured by **a single Bash script**, with nothing
 </tr>
 </table>
 
+## 🏴‍☠️ A seedbox? Yes, and much more
+
+In one sentence for those in the know: **a seedbox and an *arr stack with Jellyfin, set up in one command, for the home.**
+
+- **Like a seedbox**: qBittorrent behind a VPN, seeding on private trackers with ratio management, free (« freeleech ») torrents to raise the ratio, cross-seeding.
+- **Unlike a seedbox**: it doesn't stop at the download, everything ends up on the sofa (Jellyfin, the Deck, family profiles, subtitles, live TV, books, music); it runs at home, on your own hardware, disks and NAS, not on a server rented in a datacenter; it's made for a family that doesn't want to know what a tracker is (a setup assistant, a settings page, self-repair); and it works with no downloading at all (free mode: your files, your NAS and public-domain works).
+- **And paired with a rented seedbox?** No real benefit, whatever the setup (downloads handed over to the seedbox, or a hybrid of both): a VPN costs a few euros a month against 5 to 20 for a seedbox; at home, the room is that of your disks (tens of TB) against 1 to 4 TB rented; and ArrMada already looks after the ratio by itself (seeding kept, free torrents, cross-seeding). The only limit is the home connection: on a slow line (ADSL, 4G) or a router that throttles upload, a seedbox can still help the ratio on demanding private trackers.
+
 ## ✨ Much more than presets
 
 Plugging Radarr into qBittorrent and copying API keys around, many projects do that. ArrMada **keeps the ship sailing on its own**, day after day, doing what a captain would do by hand if they had the time:

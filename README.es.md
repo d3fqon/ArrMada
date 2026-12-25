@@ -77,6 +77,14 @@
 </tr>
 </table>
 
+## 🏴‍☠️ ¿Una seedbox? Sí, y mucho más
+
+En una frase, para entendidos: **una seedbox y un stack *arr con Jellyfin, montados con un solo comando, para casa.**
+
+- **Como una seedbox**: qBittorrent tras una VPN, compartir en trackers privados con gestión del ratio, torrents gratuitos (« freeleech ») para subir el ratio, cross-seeding.
+- **No como una seedbox**: no se queda en la descarga, todo llega hasta el sofá (Jellyfin, la Cubierta, perfiles de la familia, subtítulos, TV en directo, libros, música); funciona en casa, en tu propio equipo, tus discos y tu NAS, no en un servidor alquilado en un centro de datos; está hecho para una familia que no quiere saber qué es un tracker (un asistente, una página de ajustes, reparaciones automáticas); y funciona incluso sin ninguna descarga (modo libre: tus archivos, tu NAS y obras de dominio público).
+- **¿Y junto a una seedbox alquilada?** Ninguna ventaja real, sea cual sea el montaje (descargas confiadas a la seedbox, o una mezcla de ambas): una VPN cuesta unos pocos euros al mes, una seedbox de 5 a 20; en casa, el espacio es el de tus discos (decenas de TB) frente a 1 a 4 TB alquilados; y ArrMada ya cuida el ratio por sí solo (se sigue compartiendo, torrents gratuitos, cross-seeding). El único límite es la conexión de casa: con una línea lenta (ADSL, 4G) o un router que limita la subida, una seedbox todavía puede ayudar al ratio en trackers privados exigentes.
+
 ## 🌍 Idioma
 
 ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **primera pregunta del asistente** pasa los ajustes predefinidos al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. **La Cubierta**, la página de inicio de la familia, habla español, igual que el manual de la tripulación; la página de inicio clásica (tarjetas) y la de ajustes están en inglés; los mensajes del script siguen en francés.

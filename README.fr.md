@@ -91,6 +91,14 @@ Tout est installé et configuré par **un seul script Bash**, sans rien à modif
 </tr>
 </table>
 
+## 🏴‍☠️ Une seedbox ? Oui, et bien plus
+
+En une phrase, pour les connaisseurs : **une seedbox et une stack *arr avec Jellyfin, montées en une commande, pour la maison.**
+
+- **Comme une seedbox** : qBittorrent derrière un VPN, le partage sur les trackers privés avec gestion du ratio, les torrents gratuits (« freeleech ») pour monter le ratio, le partage croisé.
+- **Pas comme une seedbox** : elle ne s'arrête pas au téléchargement, tout arrive jusqu'au canapé (Jellyfin, Le Pont, profils de la famille, sous-titres, TV en direct, livres, musique) ; elle tourne à la maison, sur votre matériel, vos disques et votre NAS, pas sur un serveur loué dans un datacenter ; elle est faite pour une famille qui ne veut pas savoir ce qu'est un tracker (un assistant, une page Réglages, des réparations toutes seules) ; et elle marche même sans aucun téléchargement (mode libre : vos fichiers, votre NAS et des œuvres libres de droits).
+- **Et de pair avec une seedbox louée ?** Pas de vrai intérêt, quel que soit le montage (téléchargements confiés à la seedbox, ou mélange des deux) : un VPN coûte quelques euros par mois, une seedbox 5 à 20 ; à la maison, la place est celle de vos disques (des dizaines de To), contre 1 à 4 To loués ; et ArrMada soigne déjà le ratio tout seul (partage gardé, torrents gratuits, partage croisé). La seule limite est la connexion du foyer : avec une ligne lente (ADSL, 4G) ou une box qui bride l'envoi, une seedbox peut encore aider le ratio sur les trackers privés exigeants.
+
 ## ✨ Bien plus que des préréglages
 
 Brancher Radarr sur qBittorrent et recopier des clés d'API, beaucoup de projets le font. ArrMada, lui, **fait vivre le navire tout seul**, jour après jour, avec ce qu'un capitaine ferait à la main s'il avait le temps :
