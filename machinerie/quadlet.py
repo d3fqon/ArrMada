@@ -192,9 +192,9 @@ def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None, sain=Fa
         else:
             args.append(f"--security-opt={o}")
     if "stop_signal" in s:
-        c.append(f"StopSignal={s.pop('stop_signal')}")
+        args.append(f"--stop-signal={s.pop('stop_signal')}")   # pas la clé StopSignal= : inconnue de Podman 4 (Ubuntu 24.04)
     if "stop_grace_period" in s:
-        c.append(f"StopTimeout={duree(s.pop('stop_grace_period'))}")
+        args.append(f"--stop-timeout={duree(s.pop('stop_grace_period'))}")   # idem StopTimeout=, inconnue de Podman 4
     if "hostname" in s:
         c.append(f"HostName={brut(s.pop('hostname'))}")
     if s.pop("init", False):

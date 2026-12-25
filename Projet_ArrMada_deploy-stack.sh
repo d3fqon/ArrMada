@@ -582,7 +582,7 @@ LANGUE="${LANGUE:-fr}"; [[ "$LANGUE" =~ ^(fr|en|de|es|it|pt-BR)$ ]] || LANGUE=fr
 # Fuseau horaire : celui de la machine (réglé à l'installation de Debian), Europe/Paris à défaut.
 HOTE_TZ=$(timedatectl show -p Timezone --value 2>/dev/null) || HOTE_TZ=""
 [[ "$HOTE_TZ" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ ]] || HOTE_TZ=$(cat /etc/timezone 2>/dev/null) || HOTE_TZ=""
-[[ "$HOTE_TZ" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ && "$HOTE_TZ" != Etc/UTC ]] || HOTE_TZ=$(case "$LANGUE" in en) echo Europe/London ;; de) echo Europe/Berlin ;; es) echo Europe/Madrid ;; it) echo Europe/Rome ;; pt-BR) echo America/Sao_Paulo ;; *) echo Europe/Paris ;; esac)
+[[ "$HOTE_TZ" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ && ! "$HOTE_TZ" =~ ^(Etc/)?(UTC|UCT|Universal|Zulu|GMT)$ ]] || HOTE_TZ_UTC=1 HOTE_TZ=$(case "$LANGUE" in en) echo Europe/London ;; de) echo Europe/Berlin ;; es) echo Europe/Madrid ;; it) echo Europe/Rome ;; pt-BR) echo America/Sao_Paulo ;; *) echo Europe/Paris ;; esac)
 # Codes de langue : ISO 639-1 (L_ISO2), 639-2/B (L_ISO3 : Jellyfin, Bindery), ids des *Arr (L_ARR : Radarr, L_ARR_S :
 # Sonarr ; ils ne diffèrent que pour le portugais du Brésil), nom dans Radarr, code Bazarr. Pays : celui du fuseau horaire.
 # L_VL / L_VOST : étiquettes des sorties doublées / sous-titrées dans la langue (formats personnalisés des *Arr ; le
@@ -1841,6 +1841,11 @@ id -u "$TARGET_USER" &>/dev/null || die "L'utilisateur '$TARGET_USER' n'existe p
 # conteneurs), et l'échec arriverait plus loin avec un message trompeur. Rien n'a encore été modifié à ce stade.
 [[ -d "/lib/modules/$(uname -r)" ]] \
   || die "Le noyau en cours ($(uname -r)) n'est plus installé (mis à jour ou remplacé) : redémarrer la machine, puis relancer ce script. Rien n'a été modifié."
+# Machine restée en UTC (image cloud ou de VM sans fuseau) : celui déduit de la langue, pour que les tâches de nuit
+# (ménage, redémarrage, sauvegarde) tournent à l'heure de la maison, comme les applis
+if [[ -n "${HOTE_TZ_UTC:-}" ]] && timedatectl set-timezone "$HOTE_TZ" 2>/dev/null; then
+  log "Fuseau horaire de la machine : ${HOTE_TZ} (elle était en UTC)."
+fi
 if [[ "$OS_FAMILLE" == rhel ]]; then
   warn "Fedora/RHEL : prise en charge PRÉPARATOIRE, non testée de bout en bout (ArrMada vise Debian 13). Ce qui manque : docs/compatibilite-rhel.md."
   # Les dossiers montés dans les conteneurs n'ont pas encore d'étiquette SELinux (:Z) : en mode Enforcing, les applis
@@ -23649,16 +23654,18 @@ jellyfin_provision() {
   nas_dossier "$(nom_biblio /media/series "$BIB_SERIES")" "/media/nas/series" "$NAS_SERIES"
   # (musique du NAS : sous /media/musique/NAS, donc déjà dans la bibliothèque Musique quand JELLYFIN_MUSIC=true)
   # Surveillance en temps réel : sans elle, Jellyfin ignore le signal "fichier ajouté" de Radarr/Sonarr/Lidarr
-  # et un film n'apparaît qu'au scan programmé (12 h). Métadonnées en français si rien n'est choisi.
+  # et un film n'apparaît qu'au scan programmé (12 h). Métadonnées en français si rien n'est choisi. Sous-titres
+  # cherchés depuis Jellyfin gardés dans ses propres données : sur un groupe de disques (mergerfs), Jellyfin (root du
+  # conteneur) n'a pas le droit d'écrire à côté des films ; Bazarr, lui, les y range sous l'identité des applis.
   local vf
   vf=$(curl -sf -H "$A" "${JF}/Library/VirtualFolders") || vf="[]"
   while IFS= read -r v; do
     [[ -n "$v" ]] || continue
-    curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c '{Id:.ItemId, LibraryOptions:(.LibraryOptions | .EnableRealtimeMonitor=true
+    curl -sf -X POST -H "$A" -H "$CT" -d "$(jq -c '{Id:.ItemId, LibraryOptions:(.LibraryOptions | .EnableRealtimeMonitor=true | .SaveSubtitlesWithMedia=false
         | .PreferredMetadataLanguage=(.PreferredMetadataLanguage // $l) | .MetadataCountryCode=(.MetadataCountryCode // $p))}' --arg l "$L_ISO2" --arg p "$L_PAYS" <<<"$v")" \
       "${JF}/Library/VirtualFolders/LibraryOptions" >/dev/null \
       || { warn "Jellyfin: surveillance temps réel non activée sur $(jq -r .Name <<<"$v")."; jf_ok=0; }
-  done < <(jq -c '.[]? | select(.LibraryOptions.EnableRealtimeMonitor != true or .LibraryOptions.PreferredMetadataLanguage == null)' <<<"$vf")
+  done < <(jq -c '.[]? | select(.LibraryOptions.EnableRealtimeMonitor != true or .LibraryOptions.SaveSubtitlesWithMedia != false or .LibraryOptions.PreferredMetadataLanguage == null)' <<<"$vf")
 
   # Profils sans mot de passe
   users=$(curl -sf -H "$A" "${JF}/Users") || users="[]"
@@ -27234,7 +27241,7 @@ e2e_tests() {
 DEMO_FILMS=(
   "Elephants Dream|2006|https://download.blender.org/ED/elephantsdream-480-h264-st-aac.mov|Animation"         # 99 Mo, CC-BY 2.5
   "Tears of Steel|2012|https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov|Science-fiction" # 372 Mo, CC-BY 3.0
-  "Sintel|2010|https://archive.org/download/Sintel/sintel-2048-surround.mp4|Animation"                       # 310 Mo, CC-BY 3.0 (Blender ne le sert plus que zippé)
+  "Sintel|2010|https://download.blender.org/durian/movies/Sintel.2010.720p.mkv.zip|Animation"               # 650 Mo zippé, CC-BY 3.0 (archive.org : trop lent)
 )
 # Musique : titres de Kevin MacLeod (incompetech.com, CC-BY 4.0), fichiers déjà tagués (artiste, album, genre).
 DEMO_MUSIQUE_URL="https://incompetech.com/music/royalty-free/mp3-royaltyfree"
@@ -27289,7 +27296,7 @@ demo_remove() {
 demo_dataset() {
   [[ "$DEMO_MODE" == true ]] || { demo_remove; return 0; }
   log "Démo : pose du jeu d'œuvres libres de droit (films, musique, livres) — conservé ensuite."
-  local e title year url genre dir avant tmp ok=0 ko=0 n before after new
+  local e title year url genre dir avant tmp ext ok=0 ko=0 n before after new
   local UA="ArrMada-demo (jeu de démonstration, ${SCRIPT_NAME})"
   # 1. Films → Jellyfin (déposés par le conteneur : bons droits)
   for e in "${DEMO_FILMS[@]}"; do
@@ -27307,13 +27314,18 @@ demo_dataset() {
     # (= ${TARGET_USER} sur l'hôte, 755) leur serait fermé : rendu aux applis, comme ceux que crée Radarr.
     [[ -d "${MEDIA_ROOT}/${dir%/*}" && "$(stat -c %u "${MEDIA_ROOT}/${dir%/*}")" == "$(id -u "$TARGET_USER")" ]] \
       && chown "${CT_UID}:${CT_GID}" "${MEDIA_ROOT}/${dir%/*}" 2>/dev/null
-    if curl -sfL -m 1800 -A "$UA" -o "$tmp" "$url" && (( $(stat -c %s "$tmp") > 10000000 )) \
-        && en_appli sh -c 'mkdir -p "$1" && cat > "$1/$2" && touch "$1/$3"' _ "${MEDIA_ROOT}/${dir}" "${title} (${year}).${url##*.}" "$DEMO_MARK" <"$tmp"; then
+    # Serveur trop lent (moins de 200 ko/s pendant 1 min) : abandon plutôt que de bloquer l'installation une demi-heure
+    ext=${url##*.}
+    if curl -sfL -m 1800 --speed-limit 200000 --speed-time 60 -A "$UA" -o "$tmp" "$url" && (( $(stat -c %s "$tmp") > 10000000 )) \
+        && { [[ "$ext" != zip ]] || { ext=$(python3 -c 'import sys, zipfile, shutil
+z = zipfile.ZipFile(sys.argv[1]); m = next(i for i in z.infolist() if i.filename.lower().endswith((".mkv", ".mp4", ".mov")))
+shutil.copyfileobj(z.open(m), open(sys.argv[2], "wb"), 1 << 20); print(m.filename.rsplit(".", 1)[1].lower())' "$tmp" "${tmp}.v") && mv -f "${tmp}.v" "$tmp"; }; } \
+        && en_appli sh -c 'mkdir -p "$1" && cat > "$1/$2" && touch "$1/$3"' _ "${MEDIA_ROOT}/${dir}" "${title} (${year}).${ext}" "$DEMO_MARK" <"$tmp"; then
       ok=$((ok+1)); log "  Démo : film « ${title} » (${year}) ajouté."
     else
       ko=$((ko+1)); rm -rf "${MEDIA_ROOT:?}/${dir}"; warn "  Démo : film « ${title} » non téléchargeable (${url%/*}) — ignoré."
     fi
-    rm -f "$tmp"
+    rm -f "$tmp" "${tmp}.v"
   done
   # 2. Musique → Navidrome
   dir="musique/Kevin MacLeod - Démo ArrMada"
