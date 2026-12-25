@@ -21457,13 +21457,13 @@ applis_a_relancer() {   # $1 = empreintes actuelles ; remplit RELANCER ; 1 = tou
   fi
   [[ "$(user_systemctl is-active arrmada-stack.target 2>/dev/null)" == active ]] || { STACK_POURQUOI="applis arrêtées"; return 1; }
   local n h r l st img id cur etat
-  local -A avant=() hote=() pourquoi=()
-  while read -r n h r; do [[ -n "$n" ]] && avant[$n]=$h; done < "$EMPREINTE_APPLIS_F"
-  [[ "${avant[@pile]:-}" == "$(awk '$1 == "@pile" {print $2}' <<<"$1")" ]] || { STACK_POURQUOI="réseau ou cible systemd modifiés"; return 1; }
+  local -A empr_avant=() hote=() pourquoi=()
+  while read -r n h r; do [[ -n "$n" ]] && empr_avant[$n]=$h; done < "$EMPREINTE_APPLIS_F"
+  [[ "${empr_avant[@pile]:-}" == "$(awk '$1 == "@pile" {print $2}' <<<"$1")" ]] || { STACK_POURQUOI="réseau ou cible systemd modifiés"; return 1; }
   while read -r n h r; do
     [[ -n "$n" && "$n" != @pile ]] || continue
     hote[$n]=$r
-    [[ "${avant[$n]:-}" == "$h" ]] || pourquoi[$n]="modifiée"
+    [[ "${empr_avant[$n]:-}" == "$h" ]] || pourquoi[$n]="modifiée"
   done <<<"$1"
   etat=$(user_podman ps -a --format '{{.Names}}|{{.State}}|{{.Image}}|{{.ImageID}}' 2>/dev/null) || { STACK_POURQUOI="état des conteneurs illisible"; return 1; }
   for n in "${!hote[@]}"; do
