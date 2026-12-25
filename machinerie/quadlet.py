@@ -108,6 +108,10 @@ def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None, sain=Fa
         src = v.split(":", 1)[0]
         if src.startswith("."):
             v = os.path.normpath(os.path.join(racine, src)) + v[len(src):]
+            # podman-compose crée le dossier d'un volume ./xxx absent ; podman (Quadlet) refuse de démarrer (« statfs :
+            # no such file »). Même comportement : créé au démarrage s'il manque (jamais pour un fichier déjà là).
+            if not os.path.isfile(v.split(":", 1)[0]):
+                svc.append(f"ExecStartPre=-/usr/bin/mkdir -p {brut(v.split(':', 1)[0])}")
         elif not src.startswith("/"):
             raise Inconnu(f"{nom} : volume nommé {src}")
         c.append(f"Volume={brut(v)}")
