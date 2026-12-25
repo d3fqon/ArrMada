@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Un script tout-en-un pour le serveur multimédia de toute la famille, et bien plus encore.</b><br>
-  <sub>Auto-hébergé · Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Authentik SSO · Pi-hole</sub><br>
+  <sub>Auto-hébergé · Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Authentik SSO · Pi-hole · Homelab : Proxmox, TrueNAS, Unraid</sub><br>
   Sur un simple PC, même ancien.<br>
   Films, séries, musique, livres, TV en direct et YouTube sans pub, avec un seul compte.<br>
   <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i>
@@ -18,6 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Télécharger la dernière version</b></a> ·
+  <a href="https://d3fqon.github.io/ArrMada/">🌐 Site</a> ·
   <a href="ArrMada_Manuel_Equipage.md">Manuel de l'équipage</a> ·
   <a href="ArrMada_Manuel_Capitaine.md">Manuel du capitaine</a>
 </p>
@@ -127,7 +128,7 @@ Le **Jolly Roger** est le pavillon des pirates, et le nom du navire du capitaine
 | | |
 |---|---|
 | 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés) et un SSD de 120 Go pour le système, relié à Internet. Pour les médias, 1 To ou plus est confortable ; un petit disque convient aussi (palier Mini, dès 120 Go environ). Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire. ARM 64 bits (Raspberry Pi 5…) : non testé. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative |
-| 🐧 Système | Testé sur **Debian 13**. Devrait aussi fonctionner sur une distribution proche, comme Ubuntu et ses dérivées, sans garantie |
+| 🐧 Système | Testé sur **Debian 13** et **Ubuntu 24.04 LTS**. Devrait aussi fonctionner sur leurs dérivées (Linux Mint, Pop!_OS…), sans garantie. Les autres grandes distributions sont en chantier |
 | 🏴‍☠️ VPN | Seulement pour les téléchargements. Sans VPN, le navire tourne en **mode libre de droits** : œuvres légales uniquement, rien à régler |
 
 Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel.

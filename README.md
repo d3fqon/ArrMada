@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="ArrMada_Documentation_images/logo-anime.webp" alt="ArrMada logo: the flag waving in the wind" width="180">
+  <img src="ArrMada_Documentation_images/logo-anime.webp" alt="ArrMada, self-hosted family media server: the flag waving in the wind" width="180">
 </p>
 
 <h1 align="center">ArrMada</h1>
 
 <p align="center">
   <b>An all-in-one script for the whole family's media server, and much more.</b><br>
-  <sub>Self-hosted · Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Authentik SSO · Pi-hole</sub><br>
+  <sub>Self-hosted · Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Authentik SSO · Pi-hole · Homelab: Proxmox, TrueNAS, Unraid</sub><br>
   On a simple PC, even an old one.<br>
   Movies, shows, music, books, live TV and ad-free YouTube, with a single account.<br>
   Six languages: French first, the others translated with AI (<a href="#-french-by-default-five-more-languages-on-request">details</a>).<br>
@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Download the latest version</b></a> ·
+  <a href="https://d3fqon.github.io/ArrMada/">🌐 Website</a> ·
   <a href="ArrMada_Manuel_Equipage-en.md">Crew manual</a> ·
   <a href="ArrMada_Manuel_Capitaine-en.md">Captain's manual</a>
 </p>
@@ -128,7 +129,7 @@ The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. I
 | | |
 |---|---|
 | 💻 Hardware | A PC with 4 GB of memory (8 recommended) and a 120 GB SSD for the system, connected to the Internet. For the media, 1 TB or more is comfortable; a small disk works too (Mini tier, from about 120 GB). Tested on a 2017 PC; an older one should do too. 64-bit ARM (Raspberry Pi 5…): untested. Its only limit, converting movies for devices that can't play them directly, is optional |
-| 🐧 System | Tested on **Debian 13**. Should also work on a close distribution such as Ubuntu and its derivatives, without guarantee |
+| 🐧 System | Tested on **Debian 13** and **Ubuntu 24.04 LTS**. Should also work on their derivatives (Linux Mint, Pop!_OS…), without guarantee. Other major distributions are in the works |
 | 🏴‍☠️ VPN | Only for downloads. Without a VPN, the ship sails in **copyright-free mode**: legal works only, nothing to set up |
 
 Chapter 3 of the [captain's manual](ArrMada_Manuel_Capitaine-en.md) helps you choose the hardware.

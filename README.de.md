@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Neueste Version herunterladen</b></a> ·
+  <a href="https://d3fqon.github.io/ArrMada/">🌐 Website</a> ·
   <a href="ArrMada_Manuel_Equipage-de.md">Handbuch der Crew</a> ·
   <a href="README.md">Vollständige Beschreibung (Englisch)</a>
 </p>
@@ -92,7 +93,7 @@ ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige H
 ## 🧭 Was man braucht
 
 - 💻 Ein PC mit 4 GB Arbeitsspeicher (8 empfohlen), mit Internetanschluss. Getestet auf einem PC von 2017.
-- 🐧 Getestet auf **Debian 13**; sollte auch auf Ubuntu und Ableitungen laufen, ohne Gewähr.
+- 🐧 Getestet auf **Debian 13** und **Ubuntu 24.04 LTS**; sollte auch auf deren Ableitungen laufen, ohne Gewähr. Weitere große Distributionen sind in Arbeit.
 - 🏴‍☠️ Ein VPN nur für Downloads. Ohne VPN läuft das Schiff im lizenzfreien Modus.
 
 ## 🚀 Installation

@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 25 December 2026 (v1.19.0)
+version: 25 December 2026 (v1.19.1)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -247,7 +247,7 @@ It **checks before acting** and only does the difference; a few settings are onl
 ### 3.1 Requirements
 
 - A PC with 4 GB of memory (8 recommended), connected to the Internet **by cable** preferably.
-- Tested on **Debian 13** (Ubuntu and its derivatives should do, without guarantee), with a user account (it will run the services) and a final machine name, for example `blackpearl`: every address derives from it. Left as `debian` (or `localhost`), the script draws a ship of the fleet at random (4.9).
+- Tested on **Debian 13** and **Ubuntu 24.04 LTS** (their derivatives should do, without guarantee), with a user account (it will run the services) and a final machine name, for example `blackpearl`: every address derives from it. Left as `debian` (or `localhost`), the script draws a ship of the fleet at random (4.9).
 - **A Freebox, ideally.** ArrMada was designed and tested behind a Freebox, whose settings go much further than other routers'. Elsewhere, live TV, network-wide ad blocking and the services' addresses are not guaranteed (3.6); an off-the-shelf router behind an overly locked-down box gets around its limits, except for TV.
 - Optional: a **VPN** subscription (PIA recommended, 4.12), without which the ship runs in free mode only; a **Tailscale** account (3.7).
 

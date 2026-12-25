@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Scarica l'ultima versione</b></a> ·
+  <a href="https://d3fqon.github.io/ArrMada/">🌐 Sito web</a> ·
   <a href="ArrMada_Manuel_Equipage-it.md">Manuale dell'equipaggio</a> ·
   <a href="README.md">Descrizione completa (inglese)</a>
 </p>
@@ -92,7 +93,7 @@ ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone.
 ## 🧭 Cosa serve
 
 - 💻 Un PC con 4 GB di memoria (8 consigliati), collegato a Internet. Provato su un PC del 2017.
-- 🐧 Provato su **Debian 13**; dovrebbe funzionare anche su Ubuntu e derivate, senza garanzia.
+- 🐧 Provato su **Debian 13** e **Ubuntu 24.04 LTS**; dovrebbe funzionare anche sulle loro derivate, senza garanzia. Le altre grandi distribuzioni sono in arrivo.
 - 🏴‍☠️ Una VPN solo per i download. Senza VPN, la nave naviga in modalità libera da diritti.
 
 ## 🚀 Installazione
