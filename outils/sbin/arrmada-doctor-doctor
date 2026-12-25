@@ -1,0 +1,338 @@
+#!/usr/bin/env bash
+# arrmada-doctor-doctor — généré par @SCRIPT_NAME@ : bilan de santé du navire, à lancer en root à tout moment.
+# « Doctor, doctor, please! » : la chanson d'UFO qui ouvre chaque concert d'Iron Maiden. Ici, le médecin de bord.
+#   arrmada-doctor-doctor            bilan lisible : chaque ligne OK, ATTENTION ou PANNE, avec quoi faire
+#   arrmada-doctor-doctor --page     même bilan, écrit pour la page Réglages (@BASE_DIR@/reglages/bilan.json)
+#   arrmada-doctor-doctor contacts   tout ce que le serveur contacte sur Internet, pourquoi, et comment le couper
+#   arrmada-doctor-doctor reparer CODE  réparation automatique d'un problème du bilan (code affiché sur sa ligne)
+# Ne change rien (sauf « reparer ») : il lit seulement. (Pour une lenteur, c'est stack-diag, à lancer pendant que c'est lent.)
+set -uo pipefail
+export LC_NUMERIC=C
+U="@USER@" BASE="@BASE_DIR@" ENVF="@ENV@" MEDIA="@MEDIA_ROOT@" DOM="@DOM@" NODE="@NODE@" LIGHT="@LIGHT@"
+# Réglages en vigueur au dernier déploiement (posés par le script)
+REBOOT="@REBOOT@" MAJ_SURV="@MAJ_SURV@" NTFY="@NTFY@" METEO="@METEO@" TAILSCALE="@TAILSCALE@" SOURDS="@SOURDS@" VPN_PF="@VPN_PF@" VPN_FOURN="@VPN_FOURN@" DL="@DL@"
+up() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
+# Même chose, borné dans le temps ($1 = secondes) : un podman figé ne doit pas figer le bilan (ni faire croire à tort que
+# toutes les applis sont arrêtées). Code 124 = délai dépassé.
+upt() { local t=$1; shift; timeout -k 5 "$t" runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
+val() { awk -F= -v k="$1" '$1==k{sub(/^[^=]*=/, ""); print; exit}' "$ENVF" 2>/dev/null; }
+
+# ---------------------------------------------------------------------------------------------- contacts extérieurs
+if [[ "${1:-}" == contacts ]]; then
+  c() {   # $1 actif (oui/non/selon), $2 qui, $3 pourquoi, $4 comment couper
+    printf '%s %s\n     pourquoi : %s\n     couper   : %s\n' "$([[ $1 == oui ]] && echo "●" || echo "○")" "$2" "$3" "$4"; }
+  echo "Ce que le serveur contacte sur Internet (● = actif ici, ○ = inactif ou ponctuel)"
+  echo "Tout ce qui sert aux téléchargements (sites de recherche, torrents) passe par le VPN : la box ne le voit pas."; echo
+  echo "== Toujours =="
+  c oui "deb.debian.org, security.debian.org" "correctifs de sécurité du système (chaque nuit, unattended-upgrades)" "déconseillé ; apt-mark hold PAQUET pour un paquet précis"
+  c oui "docker.io, ghcr.io, lscr.io, quay.io" "nouvelles versions des applis (dimanche 4 h)" "systemctl --user disable --now stack-update.timer (compte @USER@) — plus aucun correctif"
+  c "$( [[ "$MAJ_SURV" == false ]] && echo non || echo oui )" "api.github.com" "notes de version, lues avant d'installer une appli (mises à jour surveillées)" "Réglages > Mises à jour > décocher la vérification"
+  c "$( [[ "$DL" == true ]] && echo oui || echo non )" "serveur du VPN (${VPN_FOURN:-fournisseur})" "tunnel chiffré des téléchargements et des recherches" "aucun : sans VPN, qBittorrent et Prowlarr sont coupés (protection)"
+  c "$( [[ "$DL" == true ]] && echo oui || echo non )" "sites de recherche (via le VPN)" "trouver les films, séries, livres et albums (Prowlarr)" "Prowlarr > Indexers : désactiver un site"
+  c oui "8.8.8.8 / 8.8.4.4 (Google), réglable dans Pi-hole" "résolution DNS des appareils de la maison (Pi-hole), listes de blocage (raw.githubusercontent.com, chaque semaine)" "Pi-hole > Settings > DNS : choisir un autre fournisseur (ex. Quad9)"
+  c oui "api.themoviedb.org, image.tmdb.org" "fiches et affiches des films et séries (Radarr, Sonarr, Seerr, Jellyfin)" "aucun : indispensable"
+  c "$( [[ "$DL" == true ]] && echo oui || echo non )" "radarr.servarr.com, skyhook.sonarr.tv, api.lidarr.audio, musicbrainz.org" "métadonnées propres à Radarr, Sonarr, Lidarr" "aucun : indispensable"
+  c oui "coverartarchive.org (Lidarr) ; Apple Music, Deezer, Last.fm, ListenBrainz (Navidrome)" "pochettes, photos et biographies d'artistes" "Navidrome : vider ND_AGENTS dans le compose (plus de photos ni de biographies)"
+  c oui "openlibrary.org, Google Books, Hardcover (Bindery, Calibre-Web)" "fiches des livres" "Calibre-Web > Réglages : sources de métadonnées"
+  c oui "YouTube (google.com, googlevideo.com)" "vidéos regardées par Invidious, téléchargées par MeTube" "Réglages > Modes : version légère (sans Invidious)"
+  echo; echo "== Selon les réglages =="
+  c "$( [[ -n "$NTFY" ]] && echo oui || echo non )" "ntfy.sh (ou ton serveur ntfy)" "alertes sur les téléphones" "Réglages > Alertes : vider le sujet"
+  c "$( [[ -s "$BASE/scripts/alertes-apprise.txt" ]] && echo oui || echo non )" "services des « autres canaux » (e-mail, Telegram, Discord…)" "alertes" "Réglages > Alertes : vider « autres canaux »"
+  c "$( [[ -n "$METEO" ]] && echo oui || echo non )" "api.open-meteo.com" "météo de la page d'accueil (toutes les 30 min, sans compte)" "Réglages > Famille : vider la ville"
+  c "$( [[ "$TAILSCALE" != true ]] && echo non || echo oui )" "controlplane.tailscale.com, relais DERP" "accès depuis l'extérieur de la maison" "Réglages > Accès à distance"
+  c "$( [[ "$SOURDS" == true ]] && echo oui || echo non )" "opensubtitles.com et autres sites de sous-titres (Bazarr)" "sous-titres français" "Réglages > Sous-titres"
+  c "$( [[ -n "$(ls -A "$BASE/whisper" 2>/dev/null)" ]] && echo oui || echo non )" "huggingface.co" "modèle de Whisper, une seule fois (le son des films ne sort jamais de la maison)" "Réglages > Sous-titres > Whisper : Jamais"
+  c oui "api.github.com, github.com" "nouvelle version d'ArrMada ? (une fois par jour ; rien n'est installé sans votre accord)" "aucun réglage (requête sans donnée personnelle)"
+  c selon "ipinfo.io, api.ipify.org, ifconfig.co, icanhazip.com" "vérifier que le VPN cache bien l'adresse (tests, bilan, contrôle du débit)" "aucun réglage ; requêtes sans donnée personnelle"
+  c selon "speed.cloudflare.com" "mesure du débit de la ligne (priorité à la maison)" "Réglages > Connexion Internet"
+  c selon "webtorrent.io, archive.org, gutenberg.org, freepd/incompetech, download.blender.org" "œuvres libres des tests de bout en bout et de la démo" "E2E_TESTS=false, Réglages > Modes > démo"
+  exit 0
+fi
+
+# ------------------------------------------------------------------------------------------- réparation automatique
+# arrmada-doctor-doctor reparer CODE : refait le bilan, retrouve la ligne CODE et exécute SA réparation (liste blanche
+# ci-dessous ; la demande ne donne que le code, jamais la commande), puis refait le bilan pour montrer le résultat.
+if [[ "${1:-}" == reparer ]]; then
+  code="${2:-}"; [[ "$code" =~ ^[A-Z0-9-]{2,30}$ ]] || { echo "Code inconnu : ${code:-aucun}"; exit 2; }
+  bj="$BASE/reglages/bilan.json"
+  "$0" --page >/dev/null 2>&1
+  r=$(jq -r --arg c "$code" '[.lignes[]? | select(.code == $c) | .reparation][0] // empty' "$bj" 2>/dev/null)
+  if ! jq -e --arg c "$code" 'any(.lignes[]?; .code == $c)' "$bj" >/dev/null 2>&1; then echo "Rien à réparer : $code n'apparaît plus dans le bilan."; exit 0; fi
+  [[ -n "$r" ]] || { echo "Pas de réparation automatique pour $code : suivre le conseil affiché."; exit 3; }
+  pile() { upt 600 /usr/local/bin/arrmada-appli restart tout >/dev/null 2>&1; }
+  ok_r=true
+  case "$r" in
+    relancer:*)
+      IFS=',' read -r -a cts <<<"${r#relancer:}"; manque=false
+      for c in "${cts[@]}"; do [[ "$c" =~ ^[a-z0-9_.-]{1,40}$ ]] && upt 20 podman container exists "$c" || manque=true; done
+      if $manque; then echo "Une appli manque : relance de toute la pile (deux à cinq minutes)…"; pile || ok_r=false
+      else echo "Relance de ${cts[*]}…"; upt 300 /usr/local/bin/arrmada-appli restart -t 15 "${cts[@]}" >/dev/null 2>&1 || ok_r=false; fi
+      sleep 20 ;;
+    pile) echo "Relance de toute la pile (deux à cinq minutes)…"; pile || ok_r=false; sleep 30 ;;
+    taches)
+      # Minuteries de bilan de santé (<id 64 hex>-….timer) d'un conteneur disparu (arrêt brutal, machine saturée) :
+      # elles échouent à chaque passage et l'erreur revenait aussitôt après « Réparer ».
+      for t in $(upt 20 systemctl --user list-timers --all --plain --no-legend 2>/dev/null | grep -oE '\b[0-9a-f]{64}-[0-9a-f]+\.timer\b' | sort -u); do
+        upt 20 podman container exists "${t%%-*}" || upt 20 systemctl --user stop "$t" >/dev/null 2>&1; done
+      for t in $(systemctl --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /^arrmada-.*\.service$/ {print $1}'); do
+        systemctl reset-failed "$t" 2>/dev/null; systemctl start --no-block "$t" >/dev/null 2>&1; done
+      for t in $(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '$1 ~ /\.service$/ && $1 !~ /^[0-9a-f]{64}-/ {print $1}'); do
+        upt 20 systemctl --user reset-failed "$t" 2>/dev/null; upt 20 systemctl --user start --no-block "$t" >/dev/null 2>&1; done
+      systemctl reset-failed 2>/dev/null; upt 20 systemctl --user reset-failed 2>/dev/null; sleep 15 ;;
+    vpn) echo "Changement de serveur VPN…"; up "$BASE/scripts/vpn-debit.sh" changer >/dev/null 2>&1
+      for _ in $(seq 18); do upt 30 podman healthcheck run gluetun >/dev/null 2>&1 && break; sleep 5; done; sleep 10 ;;
+    vpn-voisins) upt 300 systemctl --user start vpn-voisins.service >/dev/null 2>&1 || ok_r=false; sleep 10 ;;
+    fuite) echo "qBittorrent arrêté (protection) : relancer le script pour le remettre derrière le VPN."; upt 30 /usr/local/bin/arrmada-appli stop -t 5 qbittorrent >/dev/null 2>&1 || ok_r=false ;;
+    heure) timedatectl set-ntp true || ok_r=false; sleep 10 ;;
+    sauvegarde) systemctl start arrmada-sauvegarde.service >/dev/null 2>&1 || ok_r=false ;;
+    menage-apercu) up env APERCU=1 "$BASE/scripts/cleanup-by-space.sh" >/dev/null 2>&1 || ok_r=false
+      echo "Aperçu du ménage prêt : Réglages > Ménage du disque (rien n'est effacé sans votre accord)." ;;
+    *) echo "Réparation « $r » inconnue : rien fait."; exit 3 ;;
+  esac
+  "$0" --page >/dev/null 2>&1
+  if jq -e --arg c "$code" 'any(.lignes[]?; .code == $c)' "$bj" >/dev/null 2>&1; then
+    if [[ "$r" == menage-apercu || "$r" == fuite ]] && $ok_r; then exit 0; fi
+    echo "Réparation faite, mais $code est encore signalé : $(jq -r --arg c "$code" '[.lignes[] | select(.code == $c) | .message][0]' "$bj")"; exit 1
+  fi
+  $ok_r && { echo "Réparé : $code n'apparaît plus dans le bilan."; exit 0; }
+  echo "La réparation a renvoyé une erreur, mais $code n'apparaît plus dans le bilan."; exit 0
+fi
+
+# -------------------------------------------------------------------------------------------------------- bilan
+PAGE=false; [[ "${1:-}" == --page ]] && PAGE=true
+LIGNES=()   # niveau|code|réparation|sujet|message|remède
+# Code : identifiant stable du problème (affiché, et clé du bouton « Réparer » de la page Réglages). Réparation : geste
+# automatique sûr, exécuté par arrmada-entretien (root) qui le relit ICI, dans bilan.json, jamais dans la demande :
+#   relancer:c1,c2 (conteneurs du compose) | pile (toute la stack) | taches | vpn | vpn-voisins | fuite | heure |
+#   sauvegarde | menage-apercu
+ok()   { LIGNES+=("ok|||$1|$2|"); }
+att()  { LIGNES+=("attention|${4:-}|${5:-}|$1|$2|${3:-}"); }
+ko()   { LIGNES+=("panne|${4:-}|${5:-}|$1|$2|${3:-}"); }
+# Avertissement ignoré depuis la page Réglages (« 🔕 Ignorer », bilan-ignores.json écrit par la page) : vrai si CODE est
+# ignoré, et IGNORE_JUSQU = échéance (0 = pour toujours). À l'échéance, une minuterie refait le bilan : il réapparaît.
+ignore() {
+  local j; j=$(jq -r --arg c "$1" '.[$c] // empty | numbers | floor' "$BASE/reglages/bilan-ignores.json" 2>/dev/null)
+  [[ "$j" =~ ^[0-9]{1,11}$ ]] || return 1
+  IGNORE_JUSQU=$j; (( j == 0 || j > $(date +%s) )) || return 1
+  if (( j > 0 )) && $PAGE; then
+    systemctl stop arrmada-bilan-reveil.timer 2>/dev/null; systemctl reset-failed arrmada-bilan-reveil.service 2>/dev/null
+    systemd-run --quiet --unit=arrmada-bilan-reveil --on-active=$(( j - $(date +%s) + 5 )) --timer-property=AccuracySec=10s \
+      /usr/bin/systemctl start --no-block arrmada-bilan.service >/dev/null 2>&1 || true
+  fi
+}
+[[ $EUID -eq 0 ]] || { echo "À lancer en root (sudo arrmada-doctor-doctor)."; exit 2; }
+
+# 1. Conteneurs : tous ceux du compose doivent tourner (et être en bonne santé quand ils savent le dire)
+declare -A st=()
+ps_sortie=$(upt 60 podman ps -a --format '{{.Names}}|{{.Status}}' 2>/dev/null); ps_rc=$?
+while IFS='|' read -r n s; do [[ -n "$n" ]] && st[$n]=$s; done <<< "$ps_sortie"
+mauvais=() lents=() total=0 absents=0
+if (( ps_rc != 0 )); then
+  # podman ne répond pas : impossible de savoir quelles applis tournent. On le dit, au lieu de « tout est arrêté ».
+  ko "Podman" "$( (( ps_rc == 124 )) && echo "ne répond pas (pas de réponse en 60 s)" || echo "en erreur (code ${ps_rc})") : état des applis et du VPN inconnu" \
+     "su - $U -c 'podman ps' ; si rien ne vient : arrmada-appli restart tout, ou redémarrer le serveur" PODMAN pile
+fi
+(( ps_rc == 0 )) && while read -r n; do
+  [[ -n "$n" ]] || continue; total=$((total+1)); s=${st[$n]:-absent}
+  if [[ "$s" == Up* && "$s" != *unhealthy* ]]; then [[ "$s" == *starting* ]] && lents+=("$n")
+  else mauvais+=("$n (${s%% (*})"); [[ "$s" == absent ]] && absents=$((absents+1)); fi
+done < <(awk '$1=="container_name:"{print $2}' "$BASE/docker-compose.yml" 2>/dev/null)
+if (( ${#mauvais[@]} )); then
+  ko "Applis" "${#mauvais[@]} sur ${total} à l'arrêt ou malade(s) : ${mauvais[*]}" \
+     "voir pourquoi : su - $U -c 'podman logs --tail 40 ${mauvais[0]%% *}' ; relancer tout : arrmada-appli restart tout" \
+     APP-ARRET "$(if (( absents )); then echo pile; else echo "relancer:$(printf '%s\n' "${mauvais[@]}" | awk '{print $1}' | paste -sd,)"; fi)"
+elif (( ${#lents[@]} )); then att "Applis" "en cours de démarrage : ${lents[*]}" "attendre 2 minutes puis relancer le bilan" APP-DEMARRAGE
+elif (( ps_rc == 0 )); then ok "Applis" "les ${total} tournent"; fi
+
+# 2. Services de fond (minuteries, montages) en échec
+f_sys=$(systemctl --failed --plain --no-legend 2>/dev/null | awk '{print $1}' | paste -sd' ' || true)
+# (sans les contrôles de santé ponctuels d'un conteneur déjà recréé : <id de 64 caractères>-….service, sans objet)
+f_usr=$(upt 20 systemctl --user --failed --plain --no-legend 2>/dev/null | awk '$1 !~ /^[0-9a-f]{64}-/ {print $1}' | paste -sd' ' || true)
+if [[ -n "$f_sys$f_usr" ]]; then
+  att "Tâches de fond" "en échec : ${f_sys}${f_sys:+ }${f_usr}" \
+      "lire l'erreur : $( [[ -n "$f_sys" ]] && echo "journalctl -u ${f_sys%% *} -n 30" || echo "su - $U -c 'journalctl --user -u ${f_usr%% *} -n 30'" ) ; elles réessaient seules à leur prochain passage" \
+      TACHE-ECHEC taches
+else ok "Tâches de fond" "aucune en échec"; fi
+
+# 3. VPN : actif, et l'adresse vue d'Internet par qBittorrent n'est PAS celle de la maison
+ip_pub() { local u r; for u in https://ipinfo.io/ip https://api.ipify.org https://ifconfig.co/ip https://icanhazip.com; do
+  r=$("$@" curl -sf -m 10 "$u" 2>/dev/null | tr -d '[:space:]') || r=""; [[ "$r" =~ ^[0-9a-f.:]{7,45}$ ]] && { echo "$r"; return; }; done; }
+if [[ "$DL" != true ]] || (( ps_rc != 0 )); then
+  :   # sans téléchargements (TELECHARGEMENTS=false) : pas de VPN ; podman muet : déjà signalé plus haut
+elif [[ "${st[gluetun]:-}" != *"(healthy)"* ]]; then
+  ko "VPN" "coupé : les téléchargements et les recherches sont arrêtés (c'est voulu, pour ne pas exposer la maison)" \
+     "su - $U -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN" VPN-COUPE vpn
+else
+  maison=$(ip_pub); vpn=$(ip_pub upt 50 podman exec qbittorrent)
+  if [[ -z "$vpn" ]]; then att "VPN" "actif, mais qBittorrent n'atteint pas Internet" "su - $U -c 'systemctl --user start vpn-voisins'" VPN-INTERNET vpn-voisins
+  elif [[ -n "$maison" && "$vpn" == "$maison" ]]; then ko "VPN" "FUITE : qBittorrent sort avec l'adresse de la maison (${maison})" "arrêter qBittorrent tout de suite : arrmada-appli stop qbittorrent, puis relancer le script" VPN-FUITE fuite
+  else
+    pf=""; [[ "$VPN_PF" == on ]] && { pf=$(upt 20 podman exec gluetun cat /tmp/gluetun/forwarded_port 2>/dev/null | tr -cd 0-9); pf=${pf:-aucun}; }
+    if [[ "$pf" == aucun ]]; then att "VPN" "actif (adresse ${vpn}), mais pas de port redirigé : partage des torrents ralenti" "réparé tout seul en 30 min au plus (vpn-debit) ; sinon : su - $U -c '${BASE}/scripts/vpn-debit.sh changer'" VPN-PORT vpn
+    else ok "VPN" "actif, adresse vue d'Internet ${vpn}${maison:+ (maison : ${maison})}${pf:+, port redirigé ${pf}}"; fi
+  fi
+fi
+# 3b. Trackers privés qui refusent le téléchargement (motif lu par partage-ratio, moins d'un jour)
+if [[ "$DL" == true && -s "$BASE/debit/trackers-refus.txt" ]]; then
+  declare -A deja=()
+  while IFS=$'\t' read -r hote quand motif; do
+    [[ -n "$hote" && "$quand" =~ ^[0-9]+$ ]] && (( $(date +%s) - quand < 86400 )) || continue
+    [[ -n "${deja[$motif]:-}" ]] && continue; deja[$motif]=1   # un même tracker a souvent deux adresses d'annonce
+    att "Tracker ${hote}" "refuse les téléchargements : « ${motif} » (le partage continue, et c'est lui qui rétablit le compte)" \
+      "voir le détail sur le site du tracker ; Réglages > Partage et ratio : garder le partage minimum, le partage croisé et les torrents gratuits" TRACKER-BLOQUE
+  done < "$BASE/debit/trackers-refus.txt"
+fi
+
+# 4. Bilan de santé propre aux *Arr (erreurs seulement : leurs avertissements sont souvent passagers)
+for a in "Sonarr 8989 v3 sonarr" "Radarr 7878 v3 radarr" "Lidarr 8686 v1 lidarr" "Prowlarr 9696 v1 prowlarr"; do
+  read -r nom port v dossier <<<"$a"
+  cle=$(sed -n 's:.*<ApiKey>\(.*\)</ApiKey>.*:\1:p' "$BASE/$dossier/config.xml" 2>/dev/null)
+  [[ -n "$cle" ]] || continue
+  if ! j=$(curl -sf -m 15 -H "X-Api-Key: ${cle}" "http://127.0.0.1:${port}/api/${v}/health" 2>/dev/null); then
+    [[ "${st[$dossier]:-}" == Up* ]] && att "$nom" "ne répond pas à son adresse locale" "su - $U -c 'podman logs --tail 30 ${dossier}'" "${dossier^^}-MUET" "relancer:${dossier}"; continue
+  fi
+  e=$(jq -r '[.[] | select(.type == "error") | .message] | join(" | ")' <<<"$j" 2>/dev/null | cut -c1-300)
+  [[ -n "$e" ]] && att "$nom" "signale : ${e}" "page ${nom} > System > Status (lien « wiki » à côté de chaque message)" "${dossier^^}-ERREUR" || ok "$nom" "aucune erreur"
+done
+
+# 5. Réseau de la maison : adresse inchangée, DNS (Pi-hole), page d'accueil
+ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1 || true); want=$(val NODE_IP)
+[[ -n "$want" ]] && ip -4 -o addr show 2>/dev/null | grep -qF "inet ${want}/" && ip=$want   # adresse fixe posée sans redémarrer
+if [[ -n "$want" && -n "$ip" && "$ip" != "$want" ]]; then
+  ko "Adresse du serveur" "a changé (${want} → ${ip}) : les adresses *.${DOM} ne marchent plus" "réserver ${want} dans la box pour ce serveur et redémarrer, ou relancer le script" IP-CHANGEE
+else ok "Adresse du serveur" "${ip:-?}"; fi
+r=$(dig +short +tries=1 +time=3 "@${ip:-127.0.0.1}" "accueil.${DOM}" 2>/dev/null | head -n1 || true)
+r2=$(dig +short +tries=1 +time=3 "@${ip:-127.0.0.1}" "debian.org" 2>/dev/null | head -n1 || true)
+if [[ -z "$r" || -z "$r2" ]]; then ko "DNS (Pi-hole)" "ne répond pas$( [[ -n "$r" ]] && echo " pour les noms d'Internet" ) : les appareils de la maison n'ouvrent plus rien" "arrmada-appli restart pihole" DNS-KO relancer:pihole
+else ok "DNS (Pi-hole)" "répond (accueil.${DOM} → ${r})"; fi
+code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "Host: ${NODE}.local" http://127.0.0.1/ 2>/dev/null)
+[[ "$code" =~ ^(2|3) ]] && ok "Page d'accueil" "répond" || ko "Page d'accueil" "ne répond pas (code ${code:-aucun})" "su - $U -c 'podman logs --tail 30 traefik'" ACCUEIL-KO relancer:traefik,homer
+
+# 6. Place et santé des disques
+for d in / "$MEDIA"; do
+  p=$(timeout 10 df -P "$d" 2>/dev/null | awk 'NR==2{print $5+0}' || true); l=$(timeout 10 df -P -h "$d" 2>/dev/null | awk 'NR==2{print $4}')
+  [[ -n "$p" ]] || continue
+  if (( p >= 97 )); then ko "Place ($d)" "${p} % utilisés, ${l} libres : les applis vont s'arrêter" "Réglages > Ménage du disque, ou Plus de place" PLACE-PLEINE menage-apercu
+  elif (( p >= 90 )); then att "Place ($d)" "${p} % utilisés, ${l} libres" "Réglages > Ménage du disque, ou Plus de place" PLACE-HAUTE menage-apercu
+  else ok "Place ($d)" "${p} % utilisés, ${l} libres"; fi
+  [[ "$(timeout 10 df -P "$d" | awk 'NR==2{print $1}')" == "$(timeout 10 df -P "$MEDIA" | awk 'NR==2{print $1}')" ]] && [[ "$d" == / ]] && break
+done
+IFS='|' read -r ds dt < "$BASE/scripts/disque-sante.txt" 2>/dev/null || ds=""
+case "$ds" in
+  panne) ko "Santé des disques" "$dt" "sauvegarder tout de suite (doc 5.3), puis changer le disque" DISQUE-PANNE sauvegarde ;;
+  attention) att "Santé des disques" "$dt" "sauvegarder (doc 5.3) et prévoir un disque de rechange" DISQUE-USURE sauvegarde ;;
+  ok) ok "Santé des disques" "bonne (SMART)" ;;
+esac
+stj="$BASE/reglages/stockage.json"
+if [[ -r "$stj" ]] && jq -e .disques "$stj" >/dev/null 2>&1; then
+  while IFS='|' read -r t n e; do
+    case "$t:$e" in
+      nas:actif|nas-lecture:actif|usb:*|interne:*) ;;
+      nas:pas_dedie) ko "NAS d'appoint" "dossier refusé : il contient autre chose que des médias d'ArrMada" "Réglages > Plus de place : indiquer un dossier vide, dédié" NAS-REFUSE ;;
+      nas:*) ko "NAS d'appoint" "${e//_/ } : les films et séries qui y sont ont disparu des applis" "vérifier que le NAS est allumé ; arrmada-stockage etat" NAS-ABSENT ;;
+      nas-lecture:*) att "Collection du NAS ($n)" "${e//_/ }" "vérifier que le NAS est allumé ; arrmada-nas etat" NAS-LECTURE ;;
+    esac
+  done < <(jq -r '.disques[] | "\(.type)|\(.bibliotheque // .nom)|\(.etat)"' "$stj")
+fi
+
+# 7. Mises à jour des applis (stack-maj) et du système
+mj="$BASE/reglages/maj.json"
+if [[ -r "$mj" ]]; then
+  while IFS='|' read -r cts de vers raison; do
+    att "Mode dégradé" "${cts} reste en ${de}, la ${vers} attend votre accord (${raison})" "lire ses notes de version, puis : page Réglages (Santé du navire) > Installer, ou arrmada-maj accepter ${cts%% *}" MAJ-ATTENTE
+  done < <(jq -r '.figees[] | "\(.conteneurs)|\(.de)|\(.vers)|\(.raisons[0] // "")"' "$mj" 2>/dev/null)
+  [[ "$(jq '.figees | length' "$mj" 2>/dev/null)" == 0 ]] && ok "Mode des applis" "dernière version automatique, pour toutes"
+  case "$(jq -r '.derniere.resultat // ""' "$mj")" in
+    echec) ko "Dernière mise à jour" "$(jq -r .derniere.message "$mj")" "arrmada-maj etat ; sauvegardes des réglages dans ${BASE}/scripts/maj/sauvegardes" MAJ-ECHEC ;;
+    retour) att "Dernière mise à jour" "$(jq -r .derniere.message "$mj")" "" MAJ-RETOUR ;;
+    ok|degrade|retenue) ok "Dernière mise à jour" "$(date -d "@$(jq -r .derniere.debut "$mj")" '+%d/%m à %H h %M') : $(jq -r .derniere.message "$mj" | cut -c1-200)" ;;
+  esac
+  vieux=$(( ( $(date +%s) - $(jq -r '.derniere.debut // 0' "$mj") ) / 86400 ))
+  (( vieux > 15 )) && att "Mises à jour" "aucune depuis ${vieux} jours" "su - $U -c 'systemctl --user status stack-update.timer'" MAJ-ANCIENNE
+fi
+# 7a. ArrMada lui-même (arrmada-navire) : une nouvelle version est un point à surveiller (orange sur la carte de l'accueil),
+# avec le bouton de la page Réglages, et l'installation toute seule la nuit après le délai d'ARRMADA_MAJ_AUTO
+nj=/var/lib/arrmada/navire/etat.json
+if [[ -s "$nj" ]]; then
+  ni=$(jq -r '.installee // "?"' "$nj"); nd=$(jq -r '.derniere // ""' "$nj"); nf=$(jq -r '.fin // 0' "$nj")
+  if [[ "$(jq -r '.etat // ""' "$nj")" =~ ^(echec|retour)$ ]] && (( $(date +%s) - nf < 7 * 86400 )); then
+    att "Mise à jour d'ArrMada" "$(jq -r .message "$nj")" "arrmada-navire journal" NAVIRE-MAJ
+  elif [[ "$(jq -r '.dev // false' "$nj")" == true ]]; then ok "Version d'ArrMada" "${ni} (copie de développement)"
+  elif [[ "$(jq -r '.disponible // false' "$nj")" == true ]]; then
+    att "Version d'ArrMada" "${ni} ; la ${nd} est sortie" "page Réglages (Santé du navire) > ⬆️ Mettre à jour$( [[ "$(jq -r '.auto // ""' "$nj")" =~ ^[0-9]+$ ]] && echo " ; sinon elle s'installe toute seule la nuit, $(jq -r .auto "$nj") jours après sa sortie" ), ou arrmada-navire mettre-a-jour" ARRMADA-MAJ
+  elif [[ -n "$nd" ]]; then ok "Version d'ArrMada" "${ni}, la dernière"; fi
+fi
+# 7b. Sauvegarde de la configuration (arrmada-sauvegarde)
+sj=/var/lib/arrmada/sauvegarde.json
+if [[ ! -s "$sj" ]]; then
+  if systemctl is-enabled -q arrmada-sauvegarde.timer 2>/dev/null; then ok "Sauvegarde" "la première est prévue dans les minutes ou la nuit qui viennent"
+  else ok "Sauvegarde" "désactivée (Réglages > Entretien)"; fi
+else
+  se=$(jq -r .etat "$sj"); sd=$(jq -r '.derniere_ok // 0' "$sj"); sa=$(( ( $(date +%s) - sd ) / 3600 ))
+  so=$(jq -r '.destination // ""' "$sj" | sed 's/^usb:/disque USB /; s/^nas$/NAS d'"'"'appoint/; s/^serveur$/disque du serveur/')
+  if [[ "$se" == desactive ]]; then ok "Sauvegarde" "désactivée (Réglages > Entretien) ; la dernière date du $(date -d "@$sd" '+%d/%m')"
+  elif [[ "$se" == echec ]] && (( sa > 50 )); then ko "Sauvegarde" "en échec ($(jq -r .message "$sj")), dernière réussie il y a $(( sa / 24 )) jour(s)" "arrmada-sauvegarde (en root) pour voir l'erreur" SAUVEGARDE-ECHEC sauvegarde
+  elif [[ "$se" == echec ]]; then att "Sauvegarde" "ratée cette nuit : $(jq -r .message "$sj")" "nouvel essai la nuit prochaine ; arrmada-sauvegarde (en root) pour voir l'erreur" SAUVEGARDE-RATEE sauvegarde
+  elif (( sa > 50 )); then att "Sauvegarde" "la dernière date de $(( sa / 24 )) jour(s)" "serveur éteint la nuit ? arrmada-sauvegarde (en root)" SAUVEGARDE-VIEILLE sauvegarde
+  else ok "Sauvegarde" "$(date -d "@$sd" '+%d/%m à %H h %M'), sur ${so} ($(jq -r '.taille // "?"' "$sj"))"; fi
+  case "$(jq -r '.distant.etat // ""' "$sj")" in
+    echec) att "Copie hors de la maison" "$(jq -r .distant.message "$sj")" "clé SSH autorisée sur le serveur distant ? arrmada-sauvegarde cle-ssh" COPIE-DISTANTE ;;
+    ok) ok "Copie hors de la maison" "à jour le $(date -d "@$(jq -r .distant.date "$sj")" '+%d/%m')" ;;
+  esac
+fi
+RB=""; rj=/var/lib/arrmada/redemarrage.json
+if [[ -f /run/reboot-required ]]; then
+  pk=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-80 || true)
+  nr=$(jq -r 'if .etat == "reporte" then .reports else 0 end' "$rj" 2>/dev/null || echo 0)
+  if [[ -z "$REBOOT" ]]; then
+    att "Système" "un correctif attend un redémarrage (${pk})" "Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Mises à jour)" SYSTEME-CORRECTIF
+  elif (( nr >= 3 )); then
+    att "Système" "redémarrage pour un correctif reporté ${nr} nuits de suite ($(jq -r .raison "$rj"))" "Réglages > Serveur > Redémarrer, au moment qui arrange" SYSTEME-REPORT
+  elif (( nr > 0 )); then
+    ok "Système" "redémarrage pour un correctif reporté la nuit dernière ($(jq -r .raison "$rj")) : nouvel essai à ${REBOOT}"
+  else
+    ok "Système" "correctif installé (${pk}) : redémarrage automatique à ${REBOOT} cette nuit"
+    RB="🔁 Un correctif du système vient d'être installé : redémarrage automatique à ${REBOOT} cette nuit (3 minutes de coupure)."
+  fi
+else
+  dr=$(jq -r 'select(.etat == "fait") | .date' "$rj" 2>/dev/null)
+  ok "Système" "à jour$( [[ -n "$dr" ]] && echo ", dernier redémarrage automatique le $(date -d "@$dr" '+%d/%m à %H h %M')" )"
+fi
+[[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" == yes ]] && ok "Heure" "à l'heure (synchronisée)" \
+  || att "Heure" "pas synchronisée : connexions (SSO) et planning des tâches peuvent dérailler" "timedatectl set-ntp true" HEURE heure
+
+# 8. Mémoire, alertes
+read -r mt ma < <(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t, a}' /proc/meminfo)
+mp=$(( 100 * (mt - ma) / mt ))
+(( mp >= 90 )) && att "Mémoire" "${mp} % utilisée" "$( [[ "$LIGHT" == true ]] && echo "arrêter un service peu utilisé, ou ajouter de la RAM" || echo "Réglages > Modes : version légère, ou ajouter de la RAM" )" MEMOIRE || ok "Mémoire" "${mp} % utilisée"
+if [[ -z "$NTFY" && ! -s "$BASE/scripts/alertes-apprise.txt" ]] && ignore ALERTES-ABSENTES; then
+  LIGNES+=("ok|ALERTES-ABSENTES||Alertes|aucune ; avertissement ignoré $( ((IGNORE_JUSQU)) && date -d "@$IGNORE_JUSQU" "+jusqu'au %d/%m à %H:%M" || echo 'pour toujours')|")
+elif [[ -z "$NTFY" && ! -s "$BASE/scripts/alertes-apprise.txt" ]]; then
+  att "Alertes" "aucune : personne ne sera prévenu d'une panne" "Réglages > Alertes (ntfy sur le téléphone, ou e-mail, Telegram, Discord…)" ALERTES-ABSENTES
+else ok "Alertes" "configurées"; fi
+
+# ------------------------------------------------------------------------------------------------------ restitution
+np=0 na=0; for l in "${LIGNES[@]}"; do case "${l%%|*}" in panne) np=$((np+1)) ;; attention) na=$((na+1)) ;; esac; done
+if (( np )); then res="❌ ${np} panne(s)$( ((na)) && echo ", ${na} point(s) à surveiller" )"
+elif (( na )); then res="⚠️ ${na} point(s) à surveiller"; else res="✅ Tout va bien"; fi
+if $PAGE; then
+  printf '%s\n' "${LIGNES[@]}" | jq -R -s --arg r "$res" --arg rb "$RB" '{maj:(now|floor), resume:$r, redemarrage:$rb, lignes:(split("\n") | map(select(length > 0) | split("|")
+    | {niveau:.[0], code:.[1], reparation:.[2], sujet:.[3], message:.[4], remede:(.[5:] | join("|"))}))}' > "$BASE/reglages/bilan.json.tmp" \
+    && chmod 644 "$BASE/reglages/bilan.json.tmp" && mv -f "$BASE/reglages/bilan.json.tmp" "$BASE/reglages/bilan.json"
+  exit 0
+fi
+B=$'\e[1m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' D=$'\e[2m' N=$'\e[0m'; [[ -t 1 ]] || B="" G="" Y="" R="" D="" N=""
+echo "${B}🎸 Doctor, doctor, please! — bilan de santé de $(hostname), $(date '+%d/%m/%Y à %H:%M')${N}"
+for niv in panne attention ok; do
+  for l in "${LIGNES[@]}"; do
+    IFS='|' read -r n c r s m f <<<"$l"; [[ "$n" == "$niv" ]] || continue
+    s="$s$(printf '%*s' $(( ${#s} < 22 ? 22 - ${#s} : 0 )) '')"   # ${#s} compte les lettres accentuées pour une
+    case $n in ok) printf ' %s✅ OK%s        %s %s\n' "$G" "$N" "$s" "$m" ;;
+      attention) printf ' %s⚠️  ATTENTION%s %s %s\n' "$Y" "$N" "$s" "$m" ;;
+      panne) printf ' %s❌ PANNE%s     %s %s\n' "$R" "$N" "$s" "$m" ;; esac
+    [[ -n "$f" ]] && printf '              %s→ %s%s\n' "$D" "$f" "$N"
+    [[ -n "$c" ]] && printf '              %scode %s%s%s\n' "$D" "$c" "$( [[ -n "$r" ]] && echo " : réparation automatique possible (bouton « Réparer » de la page Réglages, ou arrmada-doctor-doctor reparer $c)" )" "$N"
+  done
+done
+echo; echo "${B}${res}${N}   ${D}(contacts extérieurs : arrmada-doctor-doctor contacts)${N}"
+(( np )) && exit 2; (( na )) && exit 1; exit 0

@@ -22,6 +22,12 @@ jobs:
           shellcheck -S warning Projet_ArrMada_deploy-stack.sh
       - name: Syntaxe Bash
         run: bash -n Projet_ArrMada_deploy-stack.sh
+      - name: Outils du navire (outils/ : syntaxe Bash et Python)
+        run: |
+          for f in $(grep -rlE '^#!(/bin/bash|/usr/bin/env bash)' outils); do bash -n "$f" || exit 1; done
+          for f in $(grep -rlE '^#!(/usr/bin/env python3|/usr/bin/python3)' outils) $(find outils -name '*.py'); do
+            python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "$f" || exit 1
+          done
       - name: JSON des réglages (page Réglages et assistant)
         run: |
           for m in REGLAGES_JSON REGLAGES_EN_JSON; do

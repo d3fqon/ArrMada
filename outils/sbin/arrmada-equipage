@@ -1,0 +1,629 @@
+#!/usr/bin/python3 -I
+# arrmada-equipage — comptes de l'équipage, fenêtre « Équipage » de la page Réglages (généré par @SCRIPT_NAME@, lancé
+# en root par arrmada-equipage.path). Un membre = un compte Authentik (connexion), Jellyfin (films) et Navidrome (musique)
+# au même identifiant et au même mot de passe ; pour un enfant, Jellyfin reste sans mot de passe, avec une limite d'âge.
+# La page dépose une demande (fichier 600, mot de passe compris, effacé à la lecture) ; l'état, sans aucun mot de passe,
+# est écrit dans reglages/equipage.json. Retirer quelqu'un le DÉSACTIVE (historique gardé) ; supprimer est un second geste.
+import base64, glob, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.request
+os.environ["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"   # runuser, podman, logger : même lancé à la main
+B = "@BASE_DIR@"; U = "@USER@"; REGL = os.path.join(B, "reglages"); DEM = os.path.join(REGL, "equipage")
+ETAT = os.path.join(REGL, "equipage.json"); ENVF = os.path.join(B, ".env.generated")
+GALERIE = os.path.join(B, "appareils", "app", "avatars")   # galerie des avatars (posée par le script)
+AK = "http://127.0.0.1:9100/api/v3"; JF = "http://127.0.0.1:8096"
+ADMIN_GROUP = "authentik Admins"
+IDENT = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
+TYPES = ("adulte", "grand_ado", "ado", "enfant", "petit")
+# Échelle de Jellyfin : 0 = tous publics, 10 = FR-10 / PG, 13 = FR-12 / PG-13, 16 = FR-16 ; adulte = sans limite
+NOTE_MAX = {"grand_ado": 16, "ado": 13, "enfant": 10, "petit": 0}
+SANS_MDP_FILMS = ("enfant", "petit")   # profil de films sans mot de passe (télé), films non classés bloqués
+# Temps d'écran (films et séries, Jellyfin) : règles lues par arrmada-temps-ecran, qui compte et applique
+TEMPS_REGLES = "/var/lib/arrmada/temps-regles.json"; TEMPS_ETAT = "/var/lib/arrmada/temps-ecran.json"
+LIB_TYPE = {"adulte": "Adulte", "grand_ado": "Grand ado (-16 ans)", "ado": "Ado (-12 ans)", "enfant": "Enfant (-10 ans)", "petit": "Tout-petit (tous publics)"}
+
+
+def palier(an):
+    """Palier d'après l'année de naissance : âge atteint dans l'année, comme les interdictions « -10, -12, -16 ans »."""
+    a = time.localtime().tm_year - an
+    return "petit" if a < 10 else "enfant" if a < 12 else "ado" if a < 16 else "grand_ado" if a < 18 else "adulte"
+
+
+def temps_de(ua):
+    at = (ua or {}).get("attributes") or {}
+    t = at.get("arrmada_temps")
+    return (t if type(t) is int and 0 <= t <= 720 else 0), ("couper" if at.get("arrmada_temps_fin") == "couper" else "finir")
+
+
+def journee():
+    """Journée du temps d'écran : de 4 h du matin à 4 h du matin (un film du soir compte pour la veille)."""
+    return time.strftime("%Y-%m-%d", time.localtime(time.time() - 4 * 3600))
+
+
+def naissance_de(ua):
+    v = ((ua or {}).get("attributes") or {}).get("arrmada_naissance")
+    return v if type(v) is int and 1900 <= v <= time.localtime().tm_year else None
+# Sous-titres toujours affichés pour un membre sourd ou malentendant (case de l'assistant) ; langue du navire ; les
+# comptes ainsi réglés sont notés dans ST_FICHIER, et le script ne leur applique plus SOURDS_PROFILS_JELLYFIN
+LANG3 = "@LANG3@"; SOURDS_GLOBAL = "@SOURDS@" == "true"
+ST_FICHIER = os.path.join(B, "jellyfin", ".sous-titres-equipage")
+
+
+class Erreur(Exception):
+    pass
+
+
+def env():
+    v = {}
+    try:
+        for l in open(ENVF, encoding="utf-8"):
+            if "=" in l and not l.startswith("#"):
+                k, _, x = l.rstrip("\n").partition("=")
+                v[k] = x.strip().strip("'\"")
+    except OSError:
+        pass
+    return v
+
+
+E = env()
+
+
+def http(methode, url, entetes, corps=None, delai=20):
+    donnees = None if corps is None else json.dumps(corps).encode()
+    r = urllib.request.Request(url, data=donnees, method=methode, headers={**entetes, **({"Content-Type": "application/json"} if donnees else {})})
+    try:
+        with urllib.request.urlopen(r, timeout=delai) as rep:
+            t = rep.read()
+            return json.loads(t) if t.strip() else {}
+    except urllib.error.HTTPError as e:
+        raise Erreur(f"{url.split('/')[2]} a répondu {e.code} : {e.read()[:200].decode(errors='replace')}")
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise Erreur(f"{url.split('/')[2]} injoignable ({e})")
+
+
+def jf_brut(methode, chemin, corps=None, ctype=None):
+    """Jellyfin sans JSON : une image à lire, ou à poser (Jellyfin attend l'image en base64)."""
+    r = urllib.request.Request(JF + chemin, data=corps, method=methode,
+                               headers={"Authorization": f'MediaBrowser Token="{E.get("JELLYFIN_API_KEY", "")}"', **({"Content-Type": ctype} if ctype else {})})
+    try:
+        with urllib.request.urlopen(r, timeout=30) as rep:
+            return rep.read(3_000_000)
+    except urllib.error.HTTPError as e:
+        raise Erreur(f"Jellyfin a répondu {e.code} (avatar)")
+    except (urllib.error.URLError, OSError) as e:
+        raise Erreur(f"Jellyfin injoignable ({e})")
+
+
+def avatar_poser(uid, b64):
+    tete = base64.b64decode(b64[:16])
+    jf_brut("POST", f"/UserImage?userId={uid}", b64.encode(), "image/jpeg" if tete[:3] == b"\xff\xd8\xff" else "image/png")
+
+
+def avatar_tire(uid, ident):
+    """Nouveau membre sans avatar choisi : un dessin de la galerie, toujours le même pour un identifiant donné."""
+    try:
+        ids = [a for c in json.load(open(os.path.join(GALERIE, "catalogue.json"), encoding="utf-8")) for a in c["avatars"]]
+        choix = ids[int(hashlib.sha256(ident.encode()).hexdigest(), 16) % len(ids)]
+        png = subprocess.run(["rsvg-convert", "-w", "512", "-h", "512", os.path.join(GALERIE, choix + ".svg")], capture_output=True, timeout=30, check=True).stdout
+    except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError):
+        return
+    avatar_poser(uid, base64.b64encode(png).decode())
+
+
+def vignettes(a, j):
+    """Copie (96 px) de l'avatar Jellyfin de chacun, pour les cartes de la page Réglages, et dans Authentik (attribut
+    « avatar », que la page de connexion et « Mon compte » affichent) ; refaite quand l'image change, que l'avatar vienne
+    de la page, du Pont ou de Jellyfin lui-même. Jellyfin fait foi : Authentik ne permet pas d'envoyer une image, et
+    Navidrome n'a que Gravatar (une empreinte de l'e-mail envoyée sur Internet : laissé de côté)."""
+    d = os.path.join(REGL, "avatars")
+    os.makedirs(d, mode=0o755, exist_ok=True)
+    for x in glob.glob(os.path.join(d, "*.jpg*")) if j else ():   # membre supprimé : sa vignette part avec lui
+        if os.path.basename(x).split(".")[0] not in j:
+            try: os.remove(x)
+            except OSError: pass
+    for cle, uj in j.items():
+        if not IDENT.fullmatch(cle):
+            continue
+        tag, f = uj.get("PrimaryImageTag") or "", os.path.join(d, cle + ".jpg")
+        try:
+            if not tag:
+                for x in (f, f + ".tag"):
+                    if os.path.exists(x): os.remove(x)
+                continue
+            if os.path.isfile(f) and open(f + ".tag", encoding="utf-8").read() == tag:
+                continue
+        except OSError:
+            pass
+        try:
+            img = jf_brut("GET", f"/Users/{uj['Id']}/Images/Primary?maxWidth=96&format=Jpg&quality=85")
+        except Erreur:
+            continue
+        for chemin, contenu in ((f, img), (f + ".tag", tag.encode())):
+            with open(chemin + ".tmp", "wb") as o:
+                o.write(contenu)
+            os.chmod(chemin + ".tmp", 0o644); os.replace(chemin + ".tmp", chemin)
+    for cle, ua in a.items():
+        attrs = dict(ua.get("attributes") or {})
+        tag = (j.get(cle) or {}).get("PrimaryImageTag") or ""
+        if attrs.get("arrmada_avatar", "") == tag:
+            continue
+        if tag:
+            try:
+                attrs["avatar"] = "data:image/jpeg;base64," + base64.b64encode(open(os.path.join(REGL, "avatars", cle + ".jpg"), "rb").read()).decode()
+            except OSError:
+                continue
+            attrs["arrmada_avatar"] = tag
+        else:
+            attrs.pop("avatar", None); attrs.pop("arrmada_avatar", None)
+        try:
+            ak("PATCH", f"/core/users/{ua['pk']}/", {"attributes": attrs})
+        except Erreur:
+            pass
+
+
+# Airsonic-Advanced (AIRSONIC, si installé) : ses comptes de la famille sont ceux créés à l'installation (identifiant =
+# mot de passe, voir airsonic_provision). Pas d'API pour l'avatar d'un autre : on se connecte en son nom et on passe
+# par « Réglages personnels » comme à la main (envoi de l'image, puis « image personnelle »). Lancé dans le réseau des
+# conteneurs ; l'image arrive par l'entrée standard, après le mot de passe. Affiche ok ou refus.
+AS_COMPTES = os.path.join(B, "airsonic", ".comptes-famille"); AS_MARQUE = os.path.join(B, "airsonic", ".avatars.json")
+AS_AV = r'''import re, sys, uuid, http.cookiejar, urllib.parse, urllib.request, base64
+from html.parser import HTMLParser
+BASE, USER = sys.argv[1], sys.argv[2]
+MDP, _, IMG = sys.stdin.read().partition("\n")
+op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def get(c): return op.open(BASE + c, timeout=30).read().decode("utf-8", "replace")
+def jeton(p): return re.search(r'name="_csrf" value="([^"]+)"', p).group(1)
+def envoyer(c, donnees, entetes=None): return op.open(urllib.request.Request(BASE + c, data=donnees, headers=entetes or {}), timeout=30)
+r = envoyer("/login", urllib.parse.urlencode({"_csrf": jeton(get("/login")), "j_username": USER, "j_password": MDP}).encode())
+if "/login" in r.geturl():
+    print("refus"); sys.exit(2)
+
+
+class Formulaire(HTMLParser):
+    """Champs du formulaire /personalSettings, tels que le navigateur les enverrait."""
+    def __init__(s):
+        super().__init__(); s.dedans = False; s.champs = []; s.liste = None; s.zone = None
+    def handle_starttag(s, t, a):
+        a = dict(a)
+        if t == "form": s.dedans = a.get("action") == "/personalSettings"
+        if not s.dedans: return
+        ty = (a.get("type") or "text").lower()
+        if t == "input" and a.get("name") and ty not in ("submit", "button", "reset", "file", "image"):
+            if ty in ("checkbox", "radio") and "checked" not in a: return
+            s.champs.append((a["name"], a.get("value") if a.get("value") is not None else "on"))
+        if t == "select": s.liste = a.get("name"); s.premier = s.choisi = None
+        if t == "option" and s.liste:
+            if s.premier is None: s.premier = a.get("value")
+            if "selected" in a: s.choisi = a.get("value")
+        if t == "textarea": s.zone = [a.get("name"), ""]
+    def handle_data(s, d):
+        if s.zone: s.zone[1] += d
+    def handle_endtag(s, t):
+        if t == "select" and s.liste: s.champs.append((s.liste, s.choisi if s.choisi is not None else s.premier or "")); s.liste = None
+        if t == "textarea" and s.zone: s.champs.append(tuple(s.zone)); s.zone = None
+        if t == "form": s.dedans = False
+
+
+def lire():
+    f = Formulaire(); f.feed(get("/personalSettings")); return f.champs
+
+
+choix = "-1"
+if IMG.strip():
+    b = uuid.uuid4().hex
+    corps = (f'--{b}\r\nContent-Disposition: form-data; name="_csrf"\r\n\r\n{jeton(get("/personalSettings"))}\r\n'
+             f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="avatar.jpg"\r\nContent-Type: image/jpeg\r\n\r\n').encode() \
+        + base64.b64decode(IMG.strip()) + f"\r\n--{b}--\r\n".encode()
+    envoyer("/avatarUpload", corps, {"Content-Type": f"multipart/form-data; boundary={b}"})
+    choix = "-2"
+envoyer("/personalSettings", urllib.parse.urlencode([(k, v) for k, v in lire() if k != "avatarId"] + [("avatarId", choix)]).encode())
+print("ok" if dict(lire()).get("avatarId") == choix else "refus")
+'''
+
+
+def airsonic_avatars(j):
+    try:
+        comptes = [l.strip().lower() for l in open(AS_COMPTES, encoding="utf-8") if l.strip()]
+    except OSError:
+        return   # pas d'Airsonic
+    vus = lire_json(AS_MARQUE)
+    a_faire = [c for c in comptes if ((j.get(c) or {}).get("PrimaryImageTag") or "") != vus.get(c, "")]
+    if not a_faire:
+        return
+    ip = uenv("podman", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", "airsonic").stdout.strip()
+    if not ip:
+        return
+    for c in a_faire:
+        tag, img = (j.get(c) or {}).get("PrimaryImageTag") or "", ""
+        if tag:
+            try:
+                img = base64.b64encode(open(os.path.join(REGL, "avatars", c + ".jpg"), "rb").read()).decode()
+            except OSError:
+                continue
+        r = uenv("podman", "unshare", "--rootless-netns", "python3", "-I", "-c", AS_AV, f"http://{ip}:4040", c, entree=c + "\n" + img)
+        if r.stdout.strip().endswith("ok"):
+            vus[c] = tag   # mot de passe changé dans Airsonic : refus, laissé tel quel (réessayé au tour suivant)
+    with open(AS_MARQUE + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(vus, f)
+    os.replace(AS_MARQUE + ".tmp", AS_MARQUE)
+
+
+def ak(methode, chemin, corps=None):
+    return http(methode, AK + chemin, {"Authorization": "Bearer " + E.get("AUTHENTIK_BOOTSTRAP_TOKEN", "")}, corps)
+
+
+def jf(methode, chemin, corps=None):
+    return http(methode, JF + chemin, {"Authorization": f'MediaBrowser Token="{E.get("JELLYFIN_API_KEY", "")}"'}, corps)
+
+
+# Navidrome n'a pas de port publié : curl dans le réseau des conteneurs (rootless), tout passé par l'entrée standard
+# (jamais un mot de passe ni un jeton sur la ligne de commande, visible de tous dans ps).
+def uenv(*cmd, entree=None):
+    uid = subprocess.run(["id", "-u", U], capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["runuser", "-u", U, "--", "env", "-C", "/", f"HOME=/home/{U}", f"XDG_RUNTIME_DIR=/run/user/{uid}", *cmd],
+                          input=entree, capture_output=True, text=True, timeout=60)
+
+
+ND_IP = None
+ND_TOK = None
+
+
+def cfg(v):
+    return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def nd(methode, chemin, corps=None):
+    global ND_IP, ND_TOK
+    if ND_IP is None:
+        try:
+            ND_IP = uenv("podman", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", "navidrome").stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            ND_IP = ""
+        if not ND_IP:
+            raise Erreur("Navidrome n'est pas lancé")
+    lignes = [f"url = {cfg(f'http://{ND_IP}:4533{chemin}')}", f"request = {cfg(methode)}", "silent", "max-time = 20",
+              'write-out = "\\n%{http_code}"', 'header = "Content-Type: application/json"']
+    if chemin != "/auth/login":
+        if ND_TOK is None:
+            ND_TOK = nd("POST", "/auth/login", {"username": "admin", "password": E.get("AUTHENTIK_BOOTSTRAP_PASSWORD", "")}).get("token")
+            if not ND_TOK:
+                raise Erreur("Navidrome : connexion admin impossible")
+        lignes.append(f"header = {cfg('x-nd-authorization: Bearer ' + ND_TOK)}")
+    if corps is not None:
+        lignes.append(f"data-binary = {cfg(json.dumps(corps))}")
+    try:
+        r = uenv("podman", "unshare", "--rootless-netns", "curl", "-K", "-", entree="\n".join(lignes) + "\n")
+    except (OSError, subprocess.SubprocessError) as e:
+        raise Erreur(f"Navidrome injoignable ({type(e).__name__})")
+    texte, _, code = r.stdout.rpartition("\n")
+    if not code.isdigit() or int(code) >= 300:
+        raise Erreur(f"Navidrome a répondu {code or 'rien'} : {texte[:200]}")
+    try:
+        return json.loads(texte) if texte.strip() else {}
+    except ValueError:
+        return {}
+
+
+def exclus_jellyfin():
+    noms = {"admin"}
+    noms.update(p.lower() for p in "@PROFILS@".split())   # profils partagés (« famille »…), sans mot de passe
+    try:
+        noms.add(open(os.path.join(B, "jellyfin", ".compte-invite"), encoding="utf-8").read().split("|")[0].strip().lower())
+    except OSError:
+        pass
+    return noms
+
+
+def comptes():
+    """Les comptes des trois applis, indexés par identifiant en minuscules."""
+    a, j, n = {}, {}, {}
+    for u in ak("GET", "/core/users/?page_size=500&type=internal").get("results", []):
+        nom = u.get("username", "")
+        if nom in ("admin", "akadmin") or nom.startswith("ak-") or u.get("path", "").startswith("goauthentik.io"):
+            continue
+        a[nom.lower()] = u
+    ex = exclus_jellyfin()
+    for u in jf("GET", "/Users"):
+        if u.get("Name", "").lower() not in ex:
+            j[u["Name"].lower()] = u
+    try:
+        for u in nd("GET", "/api/user"):
+            if u.get("userName", "").lower() not in ("admin", "pont"):
+                n[u["userName"].lower()] = u
+    except Erreur:
+        n = None   # Navidrome absent ou arrêté : on le dit, sans bloquer le reste
+    return a, j, n
+
+
+# Profils préparés par le script (FAMILLE_MEMBRES, « Nom:type ») : leur type, tant qu'ils n'ont pas de compte de connexion
+PREPARES = {x.split(":")[0].lower(): (x.split(":") + ["adulte"])[1] for x in "@MEMBRES@".split()}
+
+
+def type_de(a, j, cle=""):
+    t = ((a or {}).get("attributes") or {}).get("arrmada_type") or (None if a else PREPARES.get(cle))
+    if t in TYPES:
+        return t
+    m = ((j or {}).get("Policy") or {}).get("MaxParentalRating")
+    return ("adulte" if m is None else "petit" if m <= 0 else "enfant" if m <= 10 else "ado" if m <= 13
+            else "grand_ado" if m <= 17 else "adulte")
+
+
+def etat_ecrire(operation=None):
+    try:
+        a, j, n = comptes()
+        erreur = ""
+    except Erreur as e:
+        a, j, n, erreur = {}, {}, {}, str(e)
+    membres = []
+    try:
+        vignettes(a, j)
+        airsonic_avatars(j)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    te = lire_json(TEMPS_ETAT)
+    du_jour = te.get("jour") == journee()
+    temps_vu = te.get("vu", {}) if du_jour else {}
+    temps_bonus = te.get("bonus", {}) if du_jour else {}
+    regles = {}
+    for cle, ua in a.items():
+        t, fin = temps_de(ua)
+        uj = j.get(cle)
+        if t and uj and ua.get("is_active"):
+            regles[cle] = {"minutes": t, "fin": fin, "id": uj["Id"], "nom": ua.get("name") or cle}
+    os.makedirs(os.path.dirname(TEMPS_REGLES), exist_ok=True)
+    with open(TEMPS_REGLES + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(regles, f, ensure_ascii=False)
+    os.replace(TEMPS_REGLES + ".tmp", TEMPS_REGLES)
+    for cle in sorted(set(a) | set(j) | set(n or {})):
+        ua, uj, un = a.get(cle), j.get(cle), (n or {}).get(cle)
+        pol = (uj or {}).get("Policy") or {}
+        membres.append({
+            "identifiant": (ua or {}).get("username") or cle,
+            "nom": (ua or {}).get("name") or (un or {}).get("name") or (uj or {}).get("Name"),
+            "type": type_de(ua, uj, cle),
+            "naissance": naissance_de(ua),
+            "temps": temps_de(ua)[0], "temps_fin": temps_de(ua)[1],
+            "temps_vu": temps_vu.get(cle, 0) // 60, "temps_bonus": temps_bonus.get(cle, 0),
+            "admin": bool(ua and any(g.get("name") == ADMIN_GROUP for g in ua.get("groups_obj") or [])),
+            "connexion": None if not ua else ("actif" if ua.get("is_active") else "inactif"),
+            "films": None if not uj else ("inactif" if pol.get("IsDisabled") else "actif"),
+            "musique": None if n is None else ("actif" if un else None),
+            "actif": bool((ua and ua.get("is_active")) or (uj and not pol.get("IsDisabled"))),
+            "sourd": ((uj or {}).get("Configuration") or {}).get("SubtitleMode") == "Always",
+            "avatar": (uj or {}).get("PrimaryImageTag") or "",
+        })
+    d = {"maj": int(time.time()), "membres": membres, "navidrome": n is not None, "erreur": erreur, "sous_titres_cherches": SOURDS_GLOBAL}
+    if operation:
+        d["operation"] = operation
+    else:
+        d["operation"] = (lire_json(ETAT).get("operation") or {})
+    tmp = ETAT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.chmod(tmp, 0o644)
+    subprocess.run(["chown", f"{U}:{U}", tmp])
+    os.replace(tmp, ETAT)
+
+
+def lire_json(f):
+    try:
+        return json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def politique_jellyfin(uid, type_, actif):
+    p = jf("GET", f"/Users/{uid}")["Policy"]
+    p.update(IsDisabled=not actif, IsHidden=False, IsAdministrator=False, EnableContentDeletion=False)
+    if type_ == "adulte":
+        p.update(MaxParentalRating=None, BlockUnratedItems=[])
+    else:
+        p.update(MaxParentalRating=NOTE_MAX[type_], BlockUnratedItems=["Movie", "Series"] if type_ in SANS_MDP_FILMS else [])
+    jf("POST", f"/Users/{uid}/Policy", p)
+
+
+def sous_titres_jellyfin(uid, sourd):
+    c = jf("GET", f"/Users/{uid}").get("Configuration") or {}
+    if sourd:
+        c.update(SubtitleMode="Always", SubtitleLanguagePreference=LANG3)
+    elif c.get("SubtitleMode") == "Always":
+        c.update(SubtitleMode="Default", SubtitleLanguagePreference="")
+    jf("POST", f"/Users/{uid}/Configuration", c)
+    st = lire_json(ST_FICHIER)
+    st = st if isinstance(st, dict) else {}
+    st[uid] = bool(sourd)
+    os.makedirs(os.path.dirname(ST_FICHIER), exist_ok=True)
+    with open(ST_FICHIER + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(st, f)
+    os.replace(ST_FICHIER + ".tmp", ST_FICHIER)
+def enregistrer(d):
+    """Crée ou met à jour un membre dans les trois applis (renommage compris : « ancien » = identifiant actuel)."""
+    ident, nom, type_, mdp, ancien = d["identifiant"], d["nom"], d["type"], d.get("mot_de_passe") or "", (d.get("ancien") or d["identifiant"]).lower()
+    if type(d.get("naissance")) is int:
+        type_ = palier(d["naissance"])   # l'année l'emporte sur le palier choisi
+    a, j, n = comptes()
+    if ident.lower() != ancien and (ident.lower() in a or ident.lower() in j or (n and ident.lower() in n)):
+        raise Erreur(f"l'identifiant « {ident} » est déjà pris")
+    ua, uj, un = a.get(ancien), j.get(ancien), (n or {}).get(ancien)
+    if not mdp and not ua:
+        raise Erreur("un mot de passe est nécessaire pour la première connexion")
+    fait = []
+    # 1. Connexion (Authentik)
+    attrs = {**((ua or {}).get("attributes") or {}), "arrmada_type": type_}
+    if type(d.get("temps")) is int:   # temps d'écran par jour (0 = sans limite) et ce qui se passe à la fin
+        attrs["arrmada_temps"] = d["temps"]
+        attrs["arrmada_temps_fin"] = "couper" if d.get("temps_fin") == "couper" else "finir"
+    if "naissance" in d:   # année donnée (palier qui suit les anniversaires) ou retirée (null : palier choisi à la main)
+        if type(d["naissance"]) is int: attrs["arrmada_naissance"] = d["naissance"]
+        else: attrs.pop("arrmada_naissance", None)
+    if isinstance(d.get("sourd"), bool):
+        attrs["arrmada_sourd"] = d["sourd"]
+    if ua:
+        ak("PATCH", f"/core/users/{ua['pk']}/", {"username": ident, "name": nom, "is_active": True, "attributes": attrs})
+        pk = ua["pk"]
+    else:
+        pk = ak("POST", "/core/users/", {"username": ident, "name": nom, "is_active": True, "path": "arrmada", "type": "internal", "attributes": attrs})["pk"]
+    if mdp:
+        ak("POST", f"/core/users/{pk}/set_password/", {"password": mdp})
+    fait.append("connexion")
+    # 2. Films (Jellyfin) : même nom que la connexion (Le Pont les relie par ce nom)
+    if uj:
+        uid = uj["Id"]
+        if uj["Name"] != ident:
+            u = jf("GET", f"/Users/{uid}"); u["Name"] = ident; jf("POST", f"/Users/{uid}", u)
+    else:
+        uid = jf("POST", "/Users/New", {"Name": ident})["Id"]
+    if type_ in SANS_MDP_FILMS:
+        jf("POST", f"/Users/{uid}/Password", {"ResetPassword": True})
+    elif mdp:
+        jf("POST", f"/Users/{uid}/Password", {"NewPw": mdp})
+    politique_jellyfin(uid, type_, True)
+    if isinstance(d.get("sourd"), bool):
+        sous_titres_jellyfin(uid, d["sourd"])
+    if d.get("avatar"):
+        avatar_poser(uid, d["avatar"])
+    elif not uj:
+        avatar_tire(uid, ident.lower())
+    fait.append("films")
+    # 3. Musique (Navidrome)
+    if n is not None:
+        corps = {"userName": ident.lower(), "name": nom, "isAdmin": False}
+        if mdp:
+            corps["password"] = mdp
+        if un:
+            nd("PUT", f"/api/user/{un['id']}", {**corps, "id": un["id"]})
+        elif mdp:
+            nd("POST", "/api/user", corps)
+        fait.append("musique")
+    return fait
+
+
+def desactiver(ident):
+    a, j, n = comptes()
+    k = ident.lower(); fait = []
+    if k in a:
+        ak("PATCH", f"/core/users/{a[k]['pk']}/", {"is_active": False}); fait.append("connexion")
+    if k in j:
+        p = jf("GET", f"/Users/{j[k]['Id']}")["Policy"]; p["IsDisabled"] = True; jf("POST", f"/Users/{j[k]['Id']}/Policy", p); fait.append("films")
+    if n and k in n:   # Navidrome ne sait pas désactiver : mot de passe tiré au hasard, jamais montré
+        u = n[k]; nd("PUT", f"/api/user/{u['id']}", {"id": u["id"], "userName": u["userName"], "name": u.get("name", ""), "isAdmin": False,
+                                                    "password": secrets.token_urlsafe(24)}); fait.append("musique")
+    if not fait:
+        raise Erreur(f"aucun compte « {ident} »")
+    return fait
+
+
+def supprimer(ident):
+    a, j, n = comptes()
+    k = ident.lower()
+    if (k in a and a[k].get("is_active")) or (k in j and not (j[k].get("Policy") or {}).get("IsDisabled")):
+        raise Erreur("le désactiver d'abord")
+    fait = []
+    if k in a:
+        ak("DELETE", f"/core/users/{a[k]['pk']}/"); fait.append("connexion")
+    if k in j:
+        jf("DELETE", f"/Users/{j[k]['Id']}"); fait.append("films")
+    if n and k in n:
+        nd("DELETE", f"/api/user/{n[k]['id']}"); fait.append("musique")
+    return fait
+
+
+def valide(d):
+    if not isinstance(d, dict) or d.get("action") not in ("etat", "enregistrer", "desactiver", "supprimer", "temps_bonus"):
+        return False
+    if d["action"] == "etat":
+        return True
+    if not (isinstance(d.get("identifiant"), str) and IDENT.fullmatch(d["identifiant"])):
+        return False
+    if d["action"] == "temps_bonus":
+        return type(d.get("minutes")) is int and 0 < d["minutes"] <= 240
+    if d["action"] != "enregistrer":
+        return True
+    m, an = d.get("mot_de_passe"), d.get("ancien")
+    return (isinstance(d.get("nom"), str) and 0 < len(d["nom"].strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", d["nom"])
+            and d.get("type") in TYPES and (d.get("naissance") is None or (type(d["naissance"]) is int and 1900 <= d["naissance"] <= time.localtime().tm_year))
+            and (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip()))
+            and (an in (None, "") or (isinstance(an, str) and IDENT.fullmatch(an.lower())))
+            and d.get("sourd") in (None, True, False)
+            and (d.get("temps") is None or (type(d["temps"]) is int and 0 <= d["temps"] <= 720)) and d.get("temps_fin") in (None, "finir", "couper")
+            and (d.get("avatar") is None or (isinstance(d["avatar"], str) and 100 < len(d["avatar"]) <= 900_000 and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", d["avatar"])
+                                             and base64.b64decode(d["avatar"][:16])[:3] in (b"\xff\xd8\xff", b"\x89PN"))))
+
+
+LIBELLE = {"connexion": "connexion", "films": "films", "musique": "musique", "temps": "temps d'écran"}
+
+
+def temps_bonus(d):
+    """« ➕ 30 min » de la fenêtre Équipage : du temps en plus, pour aujourd'hui seulement."""
+    cle = d["identifiant"].lower()
+    te = lire_json(TEMPS_ETAT)
+    if te.get("jour") != journee():
+        te = {"jour": journee()}
+    te.setdefault("bonus", {})[cle] = te.get("bonus", {}).get(cle, 0) + d["minutes"]
+    os.makedirs(os.path.dirname(TEMPS_ETAT), exist_ok=True)
+    with open(TEMPS_ETAT + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(te, f, ensure_ascii=False)
+    os.replace(TEMPS_ETAT + ".tmp", TEMPS_ETAT)   # arrmada-temps-ecran relit le fichier à chaque tour (20 s)
+    return ["temps"]
+
+
+def recalculer():
+    """Chaque nuit : un membre avec une année de naissance passe tout seul au palier de son âge (10, 12, 16, 18 ans)."""
+    a, j, _ = comptes()
+    for cle, ua in a.items():
+        an = naissance_de(ua)
+        if an is None:
+            continue
+        ancien, neuf = type_de(ua, j.get(cle), cle), palier(an)
+        if neuf == ancien:
+            continue
+        ak("PATCH", f"/core/users/{ua['pk']}/", {"attributes": {**(ua.get("attributes") or {}), "arrmada_type": neuf}})
+        uj = j.get(cle)
+        if uj:
+            politique_jellyfin(uj["Id"], neuf, not ((uj.get("Policy") or {}).get("IsDisabled")))
+        nom = ua.get("name") or ua.get("username")
+        msg = f"{nom} passe de « {LIB_TYPE.get(ancien, ancien)} » à « {LIB_TYPE[neuf]} » (année de naissance {an})."
+        if ancien in SANS_MDP_FILMS and neuf not in SANS_MDP_FILMS:
+            msg += " Son profil de films n'a toujours pas de mot de passe : lui en donner un (page Réglages, Équipage, Mot de passe)."
+        subprocess.run(["logger", "-t", "arrmada-equipage", msg])
+        subprocess.run([os.path.join(B, "scripts", "alerte.sh"), "équipage", msg, "2"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    etat_ecrire()
+
+
+def main():
+    if sys.argv[1:] == ["recalculer"]:
+        recalculer(); return
+    if sys.argv[1:] == ["avatars"]:   # minuterie : un avatar changé dans Le Pont ou Jellyfin suit dans Authentik et la page
+        etat_ecrire(); return
+    demandes = []
+    for f in sorted(glob.glob(os.path.join(DEM, "*.req")), key=os.path.getmtime):
+        try:
+            demandes.append(json.load(open(f, encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
+        finally:
+            try: os.remove(f)
+            except OSError: pass
+    if not demandes:
+        etat_ecrire(); return
+    for d in demandes:
+        if not valide(d):
+            continue
+        if d["action"] == "etat":
+            etat_ecrire(); continue
+        op = {"id": str(d.get("id", ""))[:16], "action": d["action"], "identifiant": d["identifiant"], "etat": "en_cours", "maj": int(time.time())}
+        etat_ecrire({**op, "message": "En cours…"})
+        try:
+            fait = {"enregistrer": enregistrer, "desactiver": lambda x: desactiver(x["identifiant"]),
+                    "supprimer": lambda x: supprimer(x["identifiant"]), "temps_bonus": temps_bonus}[d["action"]](d)
+            op.update(etat="ok", message=", ".join(LIBELLE[x] for x in fait))
+        except Erreur as e:
+            op.update(etat="echec", message=str(e)[:300])
+        except Exception as e:   # jamais de trace avec un mot de passe : le type seul
+            op.update(etat="echec", message=f"erreur inattendue ({type(e).__name__})")
+        d.pop("mot_de_passe", None)
+        op["maj"] = int(time.time())
+        etat_ecrire(op)
+        subprocess.run(["logger", "-t", "arrmada-equipage", f"{op['action']} {op['identifiant']} : {op['etat']} ({op['message']})"])
+
+
+if __name__ == "__main__":
+    main()

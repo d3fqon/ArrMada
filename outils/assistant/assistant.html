@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArrMada — premier lancement</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏴‍☠️</text></svg>">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#6b7280;--line:#e3e6eb;--ok:#16a34a;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--accbg:#e8effd;--shadow:0 1px 3px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#9aa3b2;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--accbg:#1a2740;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header .logo{font-size:34px;line-height:1}
+header h1{font-size:21px;margin:0}
+header p{margin:0;color:var(--mut);font-size:13.5px}
+.pas{display:flex;gap:6px;margin:0 0 18px}
+.pas i{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background .3s}
+.pas i.fait{background:var(--acc)}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px}
+.carte h2{margin:0 0 4px;font-size:19px}
+.drapeau-cap{height:28px;width:auto;vertical-align:-7px;margin-right:2px;border-radius:3px}
+svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.carte .sous{color:var(--mut);margin:0 0 16px}
+.opt{padding:12px 0;border-top:1px solid var(--line)}
+.opt[hidden]{display:none}
+.opt .lab{font-weight:600;display:block;margin-bottom:6px}
+.opt .aide{color:var(--mut);font-size:13px;margin-top:5px}
+.opt .aide.pour{margin-top:4px}
+.membre{display:flex;gap:8px;align-items:center;margin:0 0 8px}.m-av{flex:none;width:38px;height:38px;border-radius:50%;border:1px dashed #94a3b8;background:none;padding:0;cursor:pointer;font-size:18px;overflow:hidden}.m-av img{width:100%;height:100%;display:block}.membre .m-nom{flex:1;min-width:0}.membre select{flex:none;width:auto}
+.m-x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 6px;line-height:1}.m-x:hover{color:#c0392b}.m-plus{margin-top:2px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.duel-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.duel-c.a{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));background:var(--okbg)}
+.duel-c b{display:block;margin-bottom:6px}
+.duel-c ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px}
+.duel-c li{display:flex;gap:7px}
+.choix.duo{grid-template-columns:repeat(3,1fr)}
+.qr-ntfy[hidden]{display:none}
+.qr-ntfy{display:flex;gap:14px;align-items:center;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.qr-ntfy .qr-img{flex:none;width:128px;height:128px;border-radius:8px;overflow:hidden}
+.qr-ntfy svg{width:100%;height:100%;display:block}
+.qr-ntfy small{display:block;color:var(--mut);margin-top:4px;font-size:13px}
+.copie-ntfy{cursor:copy;padding:1px 7px;border-radius:5px;background:rgba(127,127,127,.2);color:var(--txt);position:relative;display:inline-block;min-width:4.6em;text-align:center;font-size:13px;word-break:break-all}
+.copie-ntfy.copie::after{content:attr(data-ok);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:5px;background:#2fbf71;color:#fff;font-family:sans-serif;white-space:nowrap}
+.qr-ntfy .indice{font-size:12px;opacity:.75;white-space:nowrap}
+@media (max-width:560px){.duel,.choix.duo{grid-template-columns:1fr}}
+.opt .aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:8px}
+.opt .err{color:var(--ko);font-size:13px;margin-top:4px}
+.nav-l{display:flex;gap:8px;align-items:center}.nav-l input{flex:1;min-width:0}.nav-l .btn{padding:8px 12px}
+.nav-puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nav-p{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:4px 10px;cursor:pointer}
+.nav-p.on{border-color:var(--acc,#2f6fed);font-weight:600}
+.ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ligne .lab{margin:0;flex:1}
+select,input[type=text],input[type=password]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input.bad{border-color:var(--ko)}
+.sw{position:relative;display:inline-block;width:46px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:13px;background:#8b93a1;transition:background .2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.choix{display:grid;gap:8px;margin:4px 0 6px}
+.choix label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.choix label:has(input:checked){border-color:var(--acc);background:var(--accbg)}
+.choix input{margin-top:4px}
+.choix small{display:block;color:var(--mut)}
+.choix .badge{font-style:normal;font-size:12px;font-weight:600;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.choix.logos label{align-items:center}
+.choix .apercu{flex:none;width:74px;height:64px;border-radius:8px;background:#214ba5;display:flex;align-items:center;justify-content:center}
+.choix .apercu img{max-width:62px;max-height:54px}
+.choix .carac{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:4px}
+@media (max-width:560px){.choix .carac{grid-template-columns:1fr}}
+.encadre{border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:14px}
+.encadre.info{background:var(--accbg)}
+.encadre.att{background:var(--warnbg)}
+.encadre.ko{background:var(--kobg);color:var(--ko)}
+.encadre.ok{background:var(--okbg)}
+.encadre[hidden]{display:none}
+ul.liste{margin:8px 0 0;padding-left:20px}
+ul.liste li{margin:3px 0}
+table.recap{width:100%;border-collapse:collapse;font-size:14px}
+table.recap td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
+table.recap td:first-child{color:var(--mut);width:45%}
+table.recap tr.grp td{font-weight:600;color:var(--txt);padding-top:14px;border-top:0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.btn{font:inherit;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.petit{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn[hidden]{display:none}
+.centre{text-align:center}
+.roue{width:46px;height:46px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--acc);margin:10px auto 14px;animation:t 1s linear infinite}
+@keyframes t{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.roue{animation-duration:4s}}
+.gros{font-size:44px;line-height:1;margin:6px 0 10px}
+code{font-family:ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
+#e-accord,#e-accord-vpn{color:var(--ko);font-size:13px;margin-top:4px}
+.accord{display:flex;gap:.6em;align-items:flex-start;margin-top:.8em;font-weight:600;cursor:pointer}.accord input{margin-top:.25em;width:1.1em;height:1.1em;flex:none}
+#langue{margin-left:auto;width:auto;padding:5px 8px;font-size:13.5px;background:var(--card)}
+/* Easter egg : la musique de l'abordage (VPN activé), avec son petit panneau de volume */
+#musique{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
+  background:rgba(20,26,36,.92);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px}
+#musique input{width:110px;accent-color:#e0b24a}
+#musique button{background:none;border:0;color:inherit;font-size:16px;cursor:pointer;padding:2px 4px}
+#musique[hidden]{display:none}
+#mus-bulle{position:absolute;right:0;bottom:calc(100% + 8px);width:min(380px,calc(100vw - 28px));box-sizing:border-box;padding:10px 12px;border-radius:10px;
+  background:rgba(20,26,36,.96);box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:13px;line-height:1.45;white-space:pre-line}
+#mus-bulle[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">🏴‍☠️</div>
+    <div><h1 data-t>ArrMada — premier lancement</h1><p id="navire" data-t>Préparation du navire</p></div>
+    <select id="langue" aria-label="Langue / Language"></select>
+  </header>
+  <div class="pas" id="pas" aria-hidden="true"></div>
+  <main class="carte" id="carte" aria-live="polite"><p class="sous" data-t>Chargement…</p></main>
+  <footer id="pied"></footer>
+</div>
+<script>
+"use strict";
+/*@QR_JS@*/
+/*@ICONES_JS@*/
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+// Langue : liste en haut à droite. Par défaut celle du navigateur ; le choix est gardé dans un cookie (le même que
+// l'accueil et la page Réglages). Changer de langue ne perd rien : la page se redessine avec les réponses déjà données.
+const LANGUES = [["fr", "Français"], ["en", "English"]];
+let LANGUE = (() => {
+  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
+  if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
+  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
+})();
+const en = () => LANGUE === "en";
+// Textes fixes de l'assistant en anglais (clé : le texte français)
+const UI_EN = {
+  "Libre et gratuit, sans compte en ligne": "Free software, no online account",
+  "Profils, contrôle parental et TV en direct déjà réglés": "Profiles, parental control and live TV already set up",
+  "Compte plex.tv obligatoire": "plex.tv account required",
+  "Accélération et lecture hors de la maison payantes (Plex Pass)": "Hardware acceleration and playback away from home are paid (Plex Pass)",
+  "Applis soignées et gratuites : télé, téléphone, tablette": "Polished free apps: TV, phone, tablet",
+  "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles": "For those already used to it; apps on almost every TV and console",
+  "Jellyfin seul": "Jellyfin only",
+  "Les deux": "Both",
+  "Plex en plus": "Plex as well",
+  "Plex en vedette": "Plex in the spotlight",
+  "sur l'accueil, Jellyfin en coulisses": "on the home page, Jellyfin behind the scenes",
+  "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur.": "🔑 First visit to Plex: sign in to your plex.tv account and claim the server.",
+  "Léger et moderne": "Light and modern",
+  "Paroles, découvertes et radios déjà réglées": "Lyrics, discoveries and radios already set up",
+  "Podcasts, interface classique": "Podcasts, classic interface",
+  "Plus gourmand (~400 Mo de mémoire)": "Heavier (~400 MB of memory)",
+  "Évolue lentement": "Evolves slowly",
+  "Navidrome seul": "Navidrome only",
+  "Airsonic en plus": "Airsonic as well",
+  "Airsonic en vedette": "Airsonic in the spotlight",
+  "sur l'accueil, Navidrome en coulisses": "on the home page, Navidrome behind the scenes",
+  "📱 Abonner un téléphone": "📱 Subscribe a phone",
+  "Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.": "Android: scan this QR code with the camera, the ntfy app subscribes on its own.",
+  "iPhone : dans l'appli ntfy, toucher « + » et coller le nom": "iPhone: in the ntfy app, tap « + » and paste the name",
+  "Cliquer pour copier": "Click to copy", "👆 clic = copié": "👆 click = copied", "✓ copié": "✓ copied",
+  "Musique de l'abordage": "Boarding music", "À propos de cette chanson": "About this song",
+  "« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).":
+    "“Hoist the Colours” comes from Pirates of the Caribbean, but aboard it reads differently:\n👑 the imprisoned queen is Arcom (France's anti-piracy watchdog);\n⏰ when the hour strikes: the script starts;\n🏴‍☠️ the colours we hoist: ArrMada's flag;\n🤝 the brothers: every other crew sailing under ArrMada;\n🕊️ freedom and the pirates' soul that shall never die: the VPN, torrents and the rest of the buccaneering (which the law frowns upon: see the warning).", "Couper le son": "Mute", "Volume": "Volume", "Arrêter la musique": "Stop the music",
+  "ArrMada — premier lancement": "ArrMada — first launch",
+  "Préparation du navire": "Getting the ship ready",
+  "Chargement…": "Loading…",
+  "Navire ": "Ship ",
+  "Cette page s'arrête d'elle-même à la fin de l'assistant. Tout se modifie ensuite sur la page <b>Réglages</b>.": "This page stops on its own at the end of the wizard. Everything can then be changed on the <b>Settings</b> page.",
+  "← Retour": "← Back",
+  "Continuer": "Continue",
+  "C'est parti →": "Let's go →",
+  "⚓ Lever l'ancre": "⚓ Weigh anchor",
+  "Envoi…": "Sending…",
+  "Refusé — ": "Refused — ",
+  "Serveur injoignable.": "Server unreachable.",
+  "Serveur injoignable : l'assistant est peut-être déjà terminé.": "Server unreachable: the wizard may already be over.",
+  "Obligatoire.": "Required.",
+  "Forme non permise": "Format not allowed",
+  " (exemple : ": " (example: ",
+  "Cochez la case pour continuer.": "Tick the box to continue.",
+  "Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.": "Keep at least one of the two: otherwise only the captain could watch movies.",
+  "déjà renseigné (laisser vide pour le garder)": "already filled in (leave empty to keep it)",
+  "ex. ": "e.g. ",
+  "valeur non permise": "value not allowed",
+  "obligatoire": "required",
+  "demande illisible": "unreadable request",
+  "oui": "yes", "non": "no", "vide": "empty", "inchangé": "unchanged",
+  "⭐ conseillé": "⭐ recommended",
+  "L'intérêt :": "Why:", "L'impact :": "Trade-off:", "Désactivé :": "Switched off:",
+  "Les comptes à préparer": "Accounts to prepare",
+  "Prénom": "First name", "Âge": "Age", "Retirer": "Remove", "＋ Ajouter quelqu'un": "＋ Add someone",
+  "🧑 Adulte": "🧑 Adult", "🧑‍🎓 Ado": "🧑‍🎓 Teen", "🧒 Enfant": "🧒 Child",
+  "🎧 Grand ado (-16 ans)": "🎧 Older teen (16+)", "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Teen (12+)", "🧒 Enfant (-10 ans)": "🧒 Child (10+)", "🧸 Tout-petit (tous publics)": "🧸 Little one (all audiences)", "Avatar": "Avatar",
+  "Qui voit les sous-titres": "Who sees subtitles", "Aucun compte pour l'instant : en ajouter un ci-dessus.": "No account yet: add one above.", "Cochez au moins un compte : celui de la personne sourde ou malentendante.": "Tick at least one account: the deaf or hard-of-hearing person's.",
+  "Films à succès ajoutés tout seuls": "Hit movies added on their own",
+  "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Picked among the movies currently showing, from viewers' ratings and number of reviews on TMDb (The Movie Database, themoviedb.org), once out on video.",
+  "Films à succès": "Hit movies",
+  "réglages actuels gardés": "current settings kept",
+  "Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port</b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.": "Launch prices: renewal costs more.<br><b>Port forwarding</b> lets others share with the server: torrents go much faster.<br>Other providers (Surfshark, ExpressVPN…) and exit countries are chosen after installation, on the Settings page; comparison: captain's manual, 4.12.",
+  "🔑 Capitaine": "🔑 Captain",
+  "Mot de passe « admin »": "« admin » password",
+  "inventé par le navire, affiché à la fin sur l'écran du serveur": "made up by the ship, shown at the end on the server's screen",
+  "Vérifiez, puis lancez l'installation : environ 15 à 20 minutes, sans rien toucher.": "Check, then start the installation: about 15 to 20 minutes, hands off.",
+  "Le navire se construit…": "The ship is being built…",
+  "L'installation tourne sur le serveur (15 à 20 minutes). Vous pouvez suivre chaque étape dans son terminal.<br>Cette page vous prévient dès que l'accueil répond.": "The installation runs on the server (15 to 20 minutes). You can follow every step in its terminal.<br>This page lets you know as soon as the home page answers.",
+  "Depuis %s min.": "For %s min.",
+  "Le navire est à flot !": "The ship is afloat!",
+  "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine</b> et le résumé.": "The home page answers. The installation finishes its last settings and tests (a few more minutes, see the terminal), then shows the <b>captain's password</b> and the summary there.",
+  "Ouvrir l'accueil": "Open the home page",
+  "J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Got it: keep the router's address and never show this warning again (here or on the Settings page).",
+  " (conseillée)": " (recommended)",
+  "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Next: set up the home's devices so they find the services by name (router or DNS, « captain's manual », chapter 2), and give the family its manual, online from the home page."
+};
+const t = s => (en() && UI_EN[s]) || s;
+const ICONE_CLE = {CATALOGUE_LIBRE: "copyleft", TELECHARGEMENTS: "copyright"};   // œuvres libres / protégées
+const couper = l => l.split(en() ? /:\s/ : " : ");   // « Nom : détail » (anglais : « Name: detail »)
+const ETAPES = [
+  {id: "bienvenue"},
+  {id: "cap", icone: "🧭", titre: "Le cap : quelle langue, et d'où vient la cargaison ?",
+   sous: "D'abord la langue de l'équipage. Puis d'où viennent les œuvres : les œuvres libres sont cochées d'office, les torrents sont en option.",
+   cles: ["LANGUE", "CATALOGUE_LIBRE", "TELECHARGEMENTS"]},
+  {id: "vpn", icone: "🔒", titre: "Le VPN des téléchargements", si: () => vals.TELECHARGEMENTS === "true",
+   sous: "Les téléchargements sortent uniquement par ce VPN, jamais par la connexion de la maison. Il faut un abonnement chez l'un de ces fournisseurs.",
+   cles: ["VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD"]},
+  {id: "equipage", icone: "🏠", titre: "L'équipage",
+   sous: "Les comptes de la famille, la météo de l'accueil et les alertes. Tout est facultatif et modifiable plus tard.",
+   intro: () => en() ? `<div class="encadre info" style="margin:0 0 6px"><b>The family apps:</b>
+     <ul class="liste"><li>🎬 <b>Jellyfin</b>: watch movies and shows;</li>
+     <li>🎵 <b>Navidrome</b>: listen to music${vals.TELECHARGEMENTS === "true" ? ";</li>\n     <li>🙋 <b>Seerr</b>: ask for a missing movie or show, it arrives on its own.</li>" : ".</li>"}</ul>
+     Two ways in, to keep together or separately:</div>` : `<div class="encadre info" style="margin:0 0 6px"><b>Les applis de la famille :</b>
+     <ul class="liste"><li>🎬 <b>Jellyfin</b> : regarder les films et les séries ;</li>
+     <li>🎵 <b>Navidrome</b> : écouter la musique${vals.TELECHARGEMENTS === "true" ? " ;</li>\n     <li>🙋 <b>Seerr</b> : demander un film ou une série qui manque, il arrive tout seul.</li>" : ".</li>"}</ul>
+     Deux façons d'y entrer, à garder ensemble ou séparément :</div>`,
+   cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_MOT_DE_PASSE", "PLEX", "AIRSONIC"]},
+  {id: "cargaison", icone: "🎬", titre: "La cargaison",
+   sous: "Ce qui arrive tout seul dans les cales, et l'accès depuis l'extérieur.",
+   cles: ["LIGHT_MODE", "DEMO_MODE", "AUTO_DOWNLOAD", "@FILMS", "LIDARR_ARTISTS", "BINDERY_AUTEURS", "PONT_LIVRES", "PONT_MUSIQUE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]},
+  // Adresse du serveur : proposée seulement si la box la prête (DHCP) ou si ArrMada l'a déjà fixée ; jamais sur une
+  // adresse réglée à la main, ni chez un hébergeur (ArrMageddOn)
+  {id: "adresse", icone: "📍", titre: "L'adresse du navire", si: () => !!(S && S.reseau && S.reseau.permis && S.reseau.ip && S.reseau.mode !== "fixe"),
+   sous: "Comment les appareils de la maison retrouvent le serveur. Modifiable plus tard : page Réglages, rubrique Réseau.",
+   intro: () => avertAdresse(), cles: ["ADRESSAGE_IP", "IP_FIXE", "@AVERT_IP"]},
+  {id: "recap", icone: "⚓", titre: "Prêt à lever l'ancre ?"},
+  {id: "fin"}
+];
+const ETAPES_EN = {
+  cap: {titre: "The course: which language, and where does the cargo come from?",
+    sous: "First the crew's language. Then where the works come from: free works are ticked by default, torrents are optional."},
+  vpn: {titre: "The downloads VPN",
+    sous: "Downloads only go out through this VPN, never through the home connection. You need a subscription with one of these providers."},
+  equipage: {titre: "The crew", sous: "The family accounts, the home-page weather and the alerts. Everything is optional and can be changed later."},
+  cargaison: {titre: "The cargo", sous: "What arrives in the hold on its own, and access from outside."},
+  adresse: {titre: "The ship's address", sous: "How the home's devices find the server. Can be changed later: Settings page, Network section."},
+  recap: {titre: "Ready to weigh anchor?"}
+};
+const et = (e, f) => (en() && (ETAPES_EN[e.id] || {})[f]) || e[f];
+// Les 4 fournisseurs proposés (prix de lancement relevés en novembre 2026, engagement de 2 à 3 ans)
+const VPN_INFO = [
+  {id: "private internet access", nom: "Private Internet Access (PIA)", conseil: true, det: [
+    ["💶", "≈ 2 €/mois, le moins cher"], ["🔁", "redirection de port automatique"], ["📱", "appareils illimités"],
+    ["🕵️", "aucun journal (vérifié par audit), société américaine"]],
+   en: ["≈ €2/month, the cheapest", "automatic port forwarding", "unlimited devices", "no logs (checked by audit), US company"]},
+  {id: "protonvpn", nom: "Proton VPN (offre Plus)", nomEn: "Proton VPN (Plus plan)", conseil: true, det: [
+    ["💶", "≈ 3,5 €/mois"], ["🔁", "redirection de port automatique"], ["📱", "10 appareils"],
+    ["🕵️", "le plus protecteur : suisse, aucun journal (audité), applis open source"]],
+   en: ["≈ €3.50/month", "automatic port forwarding", "10 devices", "the most protective: Swiss, no logs (audited), open-source apps"]},
+  {id: "privatevpn", nom: "PrivateVPN", det: [
+    ["💶", "≈ 2 €/mois"], ["🔁", "redirection de port automatique"], ["📱", "10 appareils"],
+    ["🕵️", "petite société suédoise, aucun journal annoncé (non audité)"]],
+   en: ["≈ €2/month", "automatic port forwarding", "10 devices", "small Swedish company, no logs claimed (not audited)"]},
+  {id: "nordvpn", nom: "NordVPN", det: [
+    ["💶", "≈ 3,5 €/mois"], ["❌", "pas de redirection de port : torrents plus lents"], ["📱", "10 appareils"],
+    ["🕵️", "aucun journal (audité), basé au Panama"]],
+   en: ["≈ €3.50/month", "no port forwarding: slower torrents", "10 devices", "no logs (audited), based in Panama"]}
+];
+// Les deux façons d'entrer : profil partagé (JELLYFIN_PROFILES) et comptes personnels (FAMILLE_MEMBRES)
+const COMPTES = {
+  "@FAMILLE": {icone: "👨‍👩‍👧‍👦", nom: "Profil partagé « famille », sans mot de passe",
+    interet: "un clic sur « famille » et c'est parti, sans mot de passe à retenir. Idéal pour la télé du salon, et pour demander un film dans Seerr.",
+    impact: "tout le monde partage la même « reprise de lecture », les mêmes favoris et le même historique ; et ce profil voit tout le catalogue (pas de contrôle parental).",
+    sans: "seuls les comptes personnels et le capitaine peuvent regarder des films."},
+  "@PERSO": {icone: "🙋", nom: "Un compte pour chaque personne",
+    interet: "chacun retrouve sa reprise de lecture et ses favoris dans Jellyfin, sa musique et ses playlists dans Navidrome. Un contrôle parental adapté pour les ados et les enfants.",
+    impact: "dans Jellyfin, les comptes sont préparés mais éteints : les parents allument chacun quand ils veulent, en lui donnant un mot de passe et son contrôle parental (manuel du capitaine, 4.8). Dans Navidrome, ils marchent tout de suite (identifiant et mot de passe : le nom en minuscules).",
+    sans: "la musique (Navidrome) n'a que le compte du capitaine."}
+};
+const COMPTES_EN = {
+  "@FAMILLE": {nom: "Shared « famille » (family) profile, no password",
+    interet: "one click on « famille » and off you go, no password to remember. Ideal for the living-room TV, and for asking for a movie in Seerr.",
+    impact: "everyone shares the same « continue watching », the same favourites and the same history; and this profile sees the whole catalogue (no parental control).",
+    sans: "only the personal accounts and the captain can watch movies."},
+  "@PERSO": {nom: "One account per person",
+    interet: "everyone finds their own « continue watching » and favourites in Jellyfin, their music and playlists in Navidrome. Parental control suited to teens and children.",
+    impact: "in Jellyfin, the accounts are prepared but switched off: parents switch each one on when they want, giving it a password and its parental control (captain's manual, 4.8). In Navidrome they work right away (user name and password: the name in lower case).",
+    sans: "music (Navidrome) only has the captain's account."}
+};
+const compte = k => Object.assign({}, COMPTES[k], en() ? COMPTES_EN[k] : {});
+// Textes propres à l'assistant (sinon : ceux de la page Réglages)
+const AIDE_VPN = {
+  SOURDS_MALENTENDANTS: "Pour un membre de la famille sourd ou malentendant : un sous-titre français est cherché tout seul pour chaque film et épisode, de préférence « SDH » (les dialogues, mais aussi les bruits, la musique et qui parle), et il s'affiche d'office dans Jellyfin, même en VF. Ajoute une appli de plus (Bazarr, ~200 Mo de mémoire).",
+  SOURDS_PROFILS_JELLYFIN: "Les comptes qui voient toujours les sous-titres. Les autres ne les ont pas d'office (bouton CC). Se change ensuite compte par compte : page Réglages, 👥 Gérer l'équipage.",
+  OPENSUBTITLES_USER: "Facultatif : un compte gratuit sur opensubtitles.com (pas .org) donne beaucoup plus de sous-titres SDH français (20 par jour). Sans compte, d'autres sources gratuites sont utilisées.",
+  FAMILLE_MEMBRES: "Un prénom par personne (il sert d'identifiant : sans accent ni espace) et son âge, pour conseiller le bon contrôle parental. Tout se change ensuite dans la fenêtre 👥 Équipage.",
+  ALERTES_NTFY: "Un nom secret, tiré au sort pour vous : les alertes du serveur (panne, disque presque plein…) arrivent sur les téléphones abonnés à ce nom, avec l'appli gratuite ntfy. Vide = pas d'alerte.",
+  VPN_PROVIDER: "Le compte se prend sur le site du fournisseur : il suffit d'avoir l'identifiant et le mot de passe pour l'étape suivante.",
+  VPN_USER: "Souvent autre chose que l'e-mail du compte. PIA : p1234567 ; Proton : identifiant « OpenVPN / IKEv2 » sur account.proton.me ; NordVPN, Surfshark : identifiants « service credentials » de l'espace client.",
+  VPN_PASSWORD: "Le mot de passe qui va avec cet identifiant. Il reste sur le serveur, lisible par l'administrateur seul."
+};
+const AIDE_VPN_EN = {
+  SOURDS_MALENTENDANTS: "For a deaf or hard-of-hearing family member: a subtitle in the crew's language (French or English, see the first step) is fetched on its own for every movie and episode, preferably « SDH » (the dialogue, but also sounds, music and who is speaking), and it shows by default in Jellyfin, even with French audio. Adds one more app (Bazarr, ~200 MB of memory).",
+  SOURDS_PROFILS_JELLYFIN: "The accounts that always see subtitles. The others don't get them by default (CC button). Can be changed later account by account: settings page, 👥 Manage the crew.",
+  OPENSUBTITLES_USER: "Optional: a free account on opensubtitles.com (not .org) gives many more SDH subtitles (20 a day). Without an account, other free sources are used.",
+  FAMILLE_MEMBRES: "One first name per person (it is the user name: no accents or spaces) and their age, to suggest the right parental control. Everything can be changed later in the 👥 Crew window.",
+  ALERTES_NTFY: "A secret name, drawn at random for you: the server's alerts (failure, disk almost full…) reach the phones subscribed to this name, with the free ntfy app. Empty = no alerts.",
+  VPN_PROVIDER: "The account is bought on the provider's website: you just need the user name and password for the next step.",
+  VPN_USER: "Often something other than the account e-mail. PIA: p1234567; Proton: « OpenVPN / IKEv2 » user name on account.proton.me; NordVPN, Surfshark: « service credentials » in the customer area.",
+  VPN_PASSWORD: "The password that goes with this user name. It stays on the server, readable by the administrator only."
+};
+const aideAssistant = k => (en() ? AIDE_VPN_EN : AIDE_VPN)[k];
+// Plex et Airsonic-Advanced : le face-à-face en deux colonnes, puis trois cartes, plutôt qu'un pavé de texte
+const DUELS = {
+  PLEX: {a: ["🎬 Jellyfin", [["✅", "Libre et gratuit, sans compte en ligne"], ["📺", "Applis soignées et gratuites : télé, téléphone, tablette"], ["✅", "Profils, contrôle parental et TV en direct déjà réglés"]]],
+    b: ["🟧 Plex", [["🔑", "Compte plex.tv obligatoire"], ["💶", "Accélération et lecture hors de la maison payantes (Plex Pass)"], ["👀", "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles"]]],
+    choix: {non: ["Jellyfin seul", "⭐ conseillé"], complement: ["Les deux", "Plex en plus"], remplace: ["Plex en vedette", "sur l'accueil, Jellyfin en coulisses"]},
+    note: "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
+  AIRSONIC: {a: ["🎵 Navidrome", [["✅", "Léger et moderne"], ["✅", "Paroles, découvertes et radios déjà réglées"]]],
+    b: ["📻 Airsonic-Advanced", [["🎙️", "Podcasts, interface classique"], ["🐘", "Plus gourmand (~400 Mo de mémoire)"], ["🐢", "Évolue lentement"]]],
+    choix: {non: ["Navidrome seul", "⭐ conseillé"], complement: ["Les deux", "Airsonic en plus"], remplace: ["Airsonic en vedette", "sur l'accueil, Navidrome en coulisses"]}}
+};
+function qrNtfy(el, v) {   // QR code d'abonnement sous le sujet ntfy, refait quand le sujet change
+  const l = lienNtfy(v); if (el.dataset.l === l && el.dataset.lg === LANGUE) return;
+  el.dataset.l = l; el.dataset.lg = LANGUE; el.hidden = !l;
+  el.innerHTML = l ? `<div class="qr-img">${QR(l)}</div><div><b>${esc(t("📱 Abonner un téléphone"))}</b>` +
+    `<small>${esc(t("Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule."))}</small>` +
+    `<small>${esc(t("iPhone : dans l'appli ntfy, toucher « + » et coller le nom"))} <code class="copie-ntfy" role="button" tabindex="0" title="${esc(t("Cliquer pour copier"))}">${esc(sujetNtfy(v))}</code> <span class="indice">${esc(t("👆 clic = copié"))}</span></small></div>` : "";
+  const b = el.querySelector(".copie-ntfy"); if (b) boutonCopie(b, sujetNtfy(v), t("✓ copié"));
+}
+let S = null, pos = 0, vals = {}, DEFAUT = {};
+// Films à succès : préréglages des 3 réglages de Radarr (films populaires du moment sur TMDb, filtrés par votes et note)
+const FILMS = [
+  {id: "non", nom: "Aucun film automatique", det: "Seuls les films demandés dans Seerr arrivent.", v: {BLOCKBUSTERS_ENABLED: "false"},
+   en: ["No automatic movies", "Only the movies requested in Seerr arrive."]},
+  {id: "gros", nom: "Les très gros succès", det: "Peu de films, que des incontournables.",
+   v: {BLOCKBUSTERS_ENABLED: "true", BLOCKBUSTERS_MIN_VOTES: "10000", BLOCKBUSTERS_MIN_RATING: "7.5"},
+   en: ["The very big hits", "Few movies, only must-sees."]},
+  {id: "succes", nom: "Les succès (conseillé)", det: "Les films populaires et bien notés.",
+   v: {BLOCKBUSTERS_ENABLED: "true", BLOCKBUSTERS_MIN_VOTES: "3000", BLOCKBUSTERS_MIN_RATING: "6.5"},
+   en: ["The hits (recommended)", "Popular, well-rated movies."]},
+  {id: "large", nom: "Large, nanars compris", det: "Tout ce qui marche en ce moment, même mal noté. Beaucoup de films (disque d'1 To minimum) ; les nanars que personne n'a regardés repartent seuls après 3 semaines.",
+   v: {BLOCKBUSTERS_ENABLED: "true", BLOCKBUSTERS_MIN_VOTES: "1000", BLOCKBUSTERS_MIN_RATING: "5"},
+   en: ["Wide, turkeys included", "Everything that works right now, even badly rated. Lots of movies (1 TB disk minimum); the turkeys nobody watched leave on their own after 3 weeks."]}
+];
+const FILMS_PERSO = {id: "perso", nom: "Garder mes réglages actuels", det: "Réglés à la main sur la page Réglages.", v: {},
+  en: ["Keep my current settings", "Set by hand on the Settings page."]};
+const nomFilm = p => en() ? p.en[0] : p.nom, detFilm = p => en() ? p.en[1] : p.det;
+function filmsActuel() {
+  const f = FILMS.find(p => Object.entries(p.v).every(([k, x]) => k === "BLOCKBUSTERS_MIN_RATING" ? parseFloat(vals[k]) === parseFloat(x) : vals[k] === x));
+  return f ? f.id : (vals.BLOCKBUSTERS_ENABLED === "false" ? "non" : "perso");
+}
+const opt = k => S.opts[k];
+// Étape « L'adresse du navire » : pourquoi une adresse fixe, et celle qui est conseillée
+function avertAdresse() {
+  const r = S.reseau || {}, ip = esc(r.ip || "?"), c = esc((r.conseillee || "").split("/")[0]);
+  if (r.mode === "arrmada") return `<div class="encadre info">${en() ? `✓ Fixed address already set by ArrMada: <b>${esc(r.arrmada.ip)}</b>.` : `✓ Adresse fixe déjà posée par ArrMada : <b>${esc(r.arrmada.ip)}</b>.`}</div>`;
+  return en() ? `<div class="encadre att"><b>📍 The router lends the server its address: it may change</b>
+    <ul class="liste"><li>Today the router lends the server the address <b>${ip}</b> (DHCP). After a power cut or a new router, it may give it another one.</li>
+    <li>But the ship is also the home's <b>directory (DNS)</b>: with another address, the services' addresses, the directory set in the router and the TV apps can no longer find it.</li>
+    <li><b>Recommended: a fixed address, right now</b>, before setting up the router and the devices. Suggested: <b>${c}</b> (same network as the router, at the top of the range, where routers almost never hand out addresses; free right now). You can type another one.</li>
+    <li>Other way: keep DHCP and <b>reserve the address in the router</b> (« static lease », captain's manual, 3.5).</li></ul></div>`
+  : `<div class="encadre att"><b>📍 La box prête son adresse au serveur : elle peut changer</b>
+    <ul class="liste"><li>Aujourd'hui, la box prête au serveur l'adresse <b>${ip}</b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.</li>
+    <li>Or le navire sert aussi d'<b>annuaire (DNS)</b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.</li>
+    <li><b>Conseillé : une adresse fixe, dès maintenant</b>, avant de régler la box et les appareils. Proposée : <b>${c}</b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.</li>
+    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box</b> (« bail statique », manuel du capitaine, 3.5).</li></ul></div>`;
+}
+const etapeOk = e => !e.si || e.si();   // étape sautée si sa condition est fausse (VPN : seulement avec les téléchargements)
+
+// Schéma des réglages dans la langue choisie : libellés, aides et choix anglais de la page Réglages (S.en)
+function traduireSchema() {
+  const tr = en() && S.en ? S.en.options || {} : {};
+  S.opts = {};
+  S.schema.forEach(g => g.options.forEach(o0 => {
+    const o = Object.assign({}, o0), to = tr[o.cle] || {};
+    for (const f of ["label", "aide", "unite", "si_vide"]) if (to[f] && o[f]) o[f] = to[f];
+    if (o.choix && to.choix) o.choix = o.choix.map(([v, l]) => [v, to.choix[v] || l]);
+    S.opts[o.cle] = o;
+  }));
+}
+function textesFixes() {
+  document.documentElement.lang = LANGUE;
+  document.title = t("ArrMada — premier lancement");
+  document.querySelectorAll("[data-t]").forEach(e => { e.dataset.fr = e.dataset.fr || e.textContent.trim(); e.textContent = t(e.dataset.fr); });
+  if (S) $("#navire").textContent = t("Navire ") + S.nom;
+  $("#pied").innerHTML = t("Cette page s'arrête d'elle-même à la fin de l'assistant. Tout se modifie ensuite sur la page <b>Réglages</b>.");
+}
+function choisirLangue(l) {
+  LANGUE = l;
+  document.cookie = `arrmada_lang=${l}; path=/; max-age=31536000; SameSite=Lax`;
+  textesFixes();
+  if (!S) return;
+  traduireSchema();
+  if (ETAPES[pos].id !== "fin") afficher();
+}
+{ const l = $("#langue");
+  l.innerHTML = LANGUES.map(([c, n]) => `<option value="${c}"${c === LANGUE ? " selected" : ""}>${n}</option>`).join("");
+  l.addEventListener("change", () => choisirLangue(l.value)); }
+textesFixes();
+
+function visible(k) {
+  if (k === "@FILMS") return vals.AUTO_DOWNLOAD === "true" && vals.TELECHARGEMENTS === "true";
+  if (k === "@FAMILLE" || k === "@PERSO") return true;
+  if (k === "@AVERT_IP") return vals.ADRESSAGE_IP !== "fixe" && (S.reseau || {}).mode === "dhcp";
+  if (k === "FAMILLE_MEMBRES") return vals["@PERSO"] === "true";
+  const si = opt(k).si; if (!si) return true;
+  return si.some(alt => Object.entries(alt).every(([c, att]) => att === "*" ? (vals[c] || "") !== "" : att.includes(vals[c] || "")));
+}
+function valide(k) {
+  if (k.startsWith("@")) return "";
+  if (k === "SOURDS_PROFILS_JELLYFIN" && vals.SOURDS_MALENTENDANTS === "true" && !(vals[k] || "").trim())
+    return t("Cochez au moins un compte : celui de la personne sourde ou malentendante.");
+  const o = opt(k), v = vals[k] ?? "";
+  if (S.requis.includes(k) && visible(k) && !v && !(S.valeurs[k] || {}).deja) return t("Obligatoire.");
+  if ((o.type === "texte" || o.type === "secret") && v && !new RegExp(o.motif).test(v)) return t("Forme non permise") + (o.exemple ? t(" (exemple : ") + o.exemple + ")" : "") + ".";
+  return "";
+}
+
+// « Qui voit les sous-titres » : une case par compte (profils partagés et comptes préparés), au moins une cochée
+function comptesSousTitres() {
+  const n = (vals["@FAMILLE"] === "true" || vals.JELLYFIN_PROFILES ? (vals.JELLYFIN_PROFILES || "") : "").split(/\s+/)
+    .concat(vals["@PERSO"] === "true" ? (vals.FAMILLE_MEMBRES || "").split(/\s+/).map(x => x.split(":")[0]) : []);
+  return [...new Set(n.filter(Boolean))];
+}
+function casesSousTitres() {
+  const choisis = (vals.SOURDS_PROFILS_JELLYFIN || "").split(/\s+/).filter(Boolean), l = comptesSousTitres();
+  if (!l.length) return `<div class="aide">${t("Aucun compte pour l'instant : en ajouter un ci-dessus.")}</div>`;
+  return l.map(n => `<label class="accord"><input type="checkbox" data-st="${esc(n)}" ${choisis.includes(n) ? "checked" : ""}> ${esc(n)}</label>`).join("");
+}
+function champ(k) {
+  if (k === "FAMILLE_MEMBRES") {   // éditeur : un prénom + un âge par ligne (la valeur reste « Nom:type Nom:type »)
+    return `<div class="opt" id="o-${k}"><span class="lab">${t("Les comptes à préparer")}</span><div id="membres-ed"></div>` +
+      `<input type="hidden" id="f-${k}" value="${esc(vals[k] || "")}"><div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" id="e-${k}"></div></div>`;
+  }
+  if (k === "SOURDS_PROFILS_JELLYFIN") {
+    return `<div class="opt" id="o-${k}"><span class="lab">${t("Qui voit les sous-titres")} *</span><div id="st-cases">${casesSousTitres()}</div>` +
+      `<div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" id="e-${k}"></div></div>`;
+  }
+  if (k === "@AVERT_IP") {   // acquittement définitif de l'avertissement (gardé dans AVERT_IP_VU)
+    return `<div class="opt" id="o-@AVERT_IP"><label class="accord"><input type="checkbox" id="f-@AVERT_IP" data-k="AVERT_IP_VU" ${vals.AVERT_IP_VU === "true" ? "checked" : ""}>` +
+      ` ${t("J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).")}</label></div>`;
+  }
+  if (k === "@FAMILLE" || k === "@PERSO") {
+    const c = compte(k);
+    return `<div class="opt" id="o-${k}"><div class="ligne"><label class="lab" for="f-${k}">${c.icone} ${esc(c.nom)}</label>` +
+      `<label class="sw"><input type="checkbox" id="f-${k}" data-k="${k}" ${vals[k] === "true" ? "checked" : ""}><span></span></label></div>` +
+      `<div class="aide pour">✅ <b>${t("L'intérêt :")}</b> ${c.interet}</div><div class="aide pour">⚠️ <b>${t("L'impact :")}</b> ${c.impact}</div>` +
+      `<div class="aide pour">⛔ <b>${t("Désactivé :")}</b> ${c.sans}</div><div class="err" id="e-${k}"></div></div>`;
+  }
+  if (k === "HOMER_LOGO") {   // choix du logo, avec aperçu sur le bleu du bandeau de l'accueil
+    const img = {anime: "logo-anime.webp", fixe: "logo.svg", "anime-svg": "logo-anime.svg"};
+    return `<div class="opt" id="o-${k}"><span class="lab">${esc(opt(k).label)}</span><div class="choix logos" role="radiogroup">` +
+      opt(k).choix.map(([c, l]) => { const [nom, ...det] = couper(l);
+        return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === (vals[k] || "anime") ? "checked" : ""}>` +
+          `<span class="apercu"><img src="/logos/${img[c]}" alt=""></span><span><b>${esc(nom)}</b><small>${esc(det.join(en() ? ": " : " : "))}</small></span></label>`; }).join("") +
+      `</div><div class="aide">${esc(opt(k).aide || "")}</div><div class="err" id="e-${k}"></div></div>`;
+  }
+  if (k === "@FILMS") {
+    const cur = filmsActuel(), l = FILMS.slice();
+    if (cur === "perso") l.push(FILMS_PERSO);
+    return `<div class="opt" id="o-@FILMS"><span class="lab">${t("Films à succès ajoutés tout seuls")}</span><div class="choix" role="radiogroup">` +
+      l.map(p => `<label><input type="radio" name="f-films" data-films="${p.id}" ${p.id === cur ? "checked" : ""}><span><b>${esc(nomFilm(p))}</b><small>${esc(detFilm(p))}</small></span></label>`).join("") +
+      `</div><div class="aide">${t("Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.")}</div></div>`;
+  }
+  const o = opt(k), v = vals[k] ?? "", aide = DUELS[k] ? "" : aideAssistant(k) || o.aide || "", deja = (S.valeurs[k] || {}).deja;
+  const lab = esc(o.label) + (S.requis.includes(k) ? " *" : "");
+  let h;
+  if (o.type === "bool") {
+    h = `<div class="ligne"><label class="lab" for="f-${k}">${k === "SOURDS_MALENTENDANTS" ? "🦻 " + lab : (ICONE_CLE[k] ? icone(ICONE_CLE[k]) : "") + lab}</label><label class="sw"><input type="checkbox" id="f-${k}" data-k="${k}" ${v === "true" ? "checked" : ""}><span></span></label></div>`;
+  } else if (o.type === "choix" && k === "LANGUE") {
+    h = `<span class="lab">${lab}</span><div class="choix langues" role="radiogroup">` + o.choix.map(([c, l]) => { const [nom, ...det] = couper(l);
+      return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === v ? "checked" : ""}><span><b>${drapeau(c)}${esc(nom)}</b>${det.length ? `<small>${esc(det.join(en() ? ": " : " : "))}</small>` : ""}</span></label>`; }).join("") + `</div>`;
+  } else if (o.type === "choix" && k === "VPN_PROVIDER") {
+    // 4 fournisseurs seulement (les autres : page Réglages) ; celui déjà choisi reste proposé s'il n'en fait pas partie
+    const l = VPN_INFO.filter(x => o.choix.some(c => c[0] === x.id));
+    if (v && !l.some(x => x.id === v)) { const c = o.choix.find(c => c[0] === v); if (c) { const [nom, ...det] = couper(c[1]); l.push({id: v, nom: nom.replace("⭐ ", ""), det: [["", det.join(en() ? ": " : " : ")]]}); } }
+    h = `<span class="lab">${lab}</span><div class="choix vpn" role="radiogroup">` + l.map(x =>
+      `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(x.id)}" ${x.id === v ? "checked" : ""}><span>` +
+      `<b>${esc(en() && x.nomEn || x.nom)}</b>${x.conseil ? ` <em class="badge">${t("⭐ conseillé")}</em>` : ""}` +
+      `<span class="carac">${x.det.map(([i, d], n) => `<small>${i ? i + " " : ""}${esc(en() && x.en ? x.en[n] : d)}</small>`).join("")}</span></span></label>`).join("") + `</div>`;
+  } else if (o.type === "choix" && DUELS[k]) {
+    const D = DUELS[k], col = ([nom, l], cls) => `<div class="duel-c ${cls}"><b>${esc(nom)}</b><ul>${l.map(([i, x]) => `<li><span>${i}</span><span>${esc(t(x))}</span></li>`).join("")}</ul></div>`;
+    h = `<span class="lab">${lab}</span><div class="duel">${col(D.a, "a")}${col(D.b, "b")}</div><div class="choix duo" role="radiogroup">` +
+      o.choix.map(([c]) => { const [n, sous] = D.choix[c] || [c, ""];
+        return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === (v || "non") ? "checked" : ""}><span><b>${esc(t(n))}</b>${sous ? `<small>${esc(t(sous))}</small>` : ""}</span></label>`; }).join("") +
+      `</div>` + (D.note ? `<div class="aide" id="n-${k}"${v === "non" || !v ? " hidden" : ""}>${esc(t(D.note))}</div>` : "");
+  } else if (o.type === "choix") {
+    h = `<label class="lab" for="f-${k}">${lab}</label><select id="f-${k}" data-k="${k}">` +
+      o.choix.map(([c, l]) => `<option value="${esc(c)}" ${c === v ? "selected" : ""}>${esc(l)}</option>`).join("") + `</select>`;
+  } else {
+    const ty = o.type === "secret" ? "password" : "text";
+    const ph = o.type === "secret" && deja ? t("déjà renseigné (laisser vide pour le garder)") : (o.exemple ? t("ex. ") + o.exemple : "");
+    h = `<label class="lab" for="f-${k}">${k === "FAMILLE_MEMBRES" ? t("Les comptes à préparer") : k === "SOURDS_PROFILS_JELLYFIN" ? t("Qui voit les sous-titres") : lab}</label><input type="${ty}" id="f-${k}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false">`;
+  }
+  const qr = k === "ALERTES_NTFY" ? `<div class="qr-ntfy" id="qr-${k}" hidden></div>` : "";
+  const vide = o.si_vide ? `<div class="aide avert" id="v-${k}"${String(v).trim() ? " hidden" : ""}>${esc(o.si_vide)}</div>` : "";   // ex. pas d'e-mail du capitaine
+  return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}${vide}${qr}<div class="err" id="e-${k}"></div></div>`;
+}
+
+// Comptes à préparer : lignes prénom + âge ; un prénom sans accent ni espace (il sert d'identifiant)
+const TYPES_MEMBRE = [["adulte", "🧑 Adulte"], ["grand_ado", "🎧 Grand ado (-16 ans)"], ["ado", "🧑‍🎓 Ado (-12 ans)"], ["enfant", "🧒 Enfant (-10 ans)"], ["petit", "🧸 Tout-petit (tous publics)"]];
+function membresListe() { return (vals.FAMILLE_MEMBRES || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty, av] = x.split(":"); return {n, ty: ty || "adulte", av: av || ""}; }); }
+const membreVal = m => `${m.n}:${m.ty}${m.av ? ":" + m.av : ""}`;   // « Nom:type:dessin » (dessin facultatif)
+let galerieP = null;
+const galerie = () => galerieP || (galerieP = new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "/avatars/galerie.js"; sc.onload = ok; sc.onerror = () => { galerieP = null; ko(); }; document.head.append(sc); }));
+function membresEcrire(l) { vals.FAMILLE_MEMBRES = l.filter(m => m.n).map(membreVal).join(" "); const f = $("#f-FAMILLE_MEMBRES"); if (f) f.value = vals.FAMILLE_MEMBRES; rafraichir(); }
+function nomMembre(x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32); }
+function dessinerMembres() {
+  const ed = $("#membres-ed"); if (!ed) return;
+  const l = membresListe();
+  ed.innerHTML = l.map((m, i) => `<div class="membre"><button type="button" class="m-av" data-i="${i}" title="${esc(t("Avatar"))}" aria-label="${esc(t("Avatar"))} ${esc(m.n)}">${m.av ? `<img src="/avatars/${esc(m.av)}.svg" alt="">` : "🎲"}</button><input type="text" class="m-nom" data-i="${i}" value="${esc(m.n)}" aria-label="${esc(t("Prénom"))}" autocomplete="off" spellcheck="false">` +
+    `<select class="m-type" data-i="${i}" aria-label="${esc(t("Âge"))}">${TYPES_MEMBRE.map(([c, lib]) => `<option value="${c}" ${c === m.ty ? "selected" : ""}>${esc(t(lib))}</option>`).join("")}</select>` +
+    `<button type="button" class="m-x" data-i="${i}" title="${esc(t("Retirer"))}" aria-label="${esc(t("Retirer"))}">×</button></div>`).join("") +
+    (l.length < 12 ? `<button type="button" class="btn m-plus">${t("＋ Ajouter quelqu'un")}</button>` : "");
+  ed.querySelectorAll(".m-nom").forEach(i => i.addEventListener("input", () => {
+    const p = i.selectionStart, v = nomMembre(i.value); if (v !== i.value) { const q = Math.max(0, p - (i.value.length - v.length)); i.value = v; i.setSelectionRange(q, q); }
+    const l = membresListe(); l[+i.dataset.i].n = v || ""; vals.FAMILLE_MEMBRES = l.map(membreVal).join(" ");
+    const f = $("#f-FAMILLE_MEMBRES"); if (f) f.value = vals.FAMILLE_MEMBRES; rafraichir(); }));
+  ed.querySelectorAll(".m-nom").forEach(i => i.addEventListener("change", () => { membresEcrire(membresListe()); if (!i.value) dessinerMembres(); }));
+  ed.querySelectorAll(".m-type").forEach(s => s.addEventListener("change", () => { const l = membresListe(); l[+s.dataset.i].ty = s.value; membresEcrire(l); }));
+  ed.querySelectorAll(".m-x").forEach(b => b.onclick = () => { const l = membresListe(); l.splice(+b.dataset.i, 1); membresEcrire(l); dessinerMembres(); });
+  // Avatar : un dessin de la galerie (la photo se choisit plus tard : page Réglages ou Le Pont) ; 🎲 = tiré au sort
+  ed.querySelectorAll(".m-av").forEach(b => b.onclick = async () => {
+    try { await galerie(); } catch (e) { return; }
+    const l = membresListe(), m = l[+b.dataset.i];
+    const sans = ["Navidrome"].concat(vals.PLEX && vals.PLEX !== "non" ? ["Plex"] : []).join(", ");
+    const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: en() ? "en" : "fr", nom: m.n, actuel: m.av, photo: false,
+      note: (en() ? `Dice = a drawing picked at random. A photo can be added later (Settings page or The Deck). ${sans}: no avatar, the app does not allow it.`
+                  : `Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). ${sans} : pas d'avatar, l'appli ne le permet pas.`)});
+    if (r) { m.av = r.id; membresEcrire(l); dessinerMembres(); } });
+  const plus = ed.querySelector(".m-plus");
+  if (plus) plus.onclick = () => { const l = membresListe(); let n = l.length + 1; while (l.some(m => m.n === `Profil${n}`)) n++;
+    l.push({n: `Profil${n}`, ty: "adulte"}); membresEcrire(l); dessinerMembres(); const ins = ed.querySelectorAll(".m-nom"); ins[ins.length - 1].select(); };
+}
+
+// Étape « Le cap » : le pavillon suit les choix. Œuvres libres seules = drapeau de la langue choisie (dessiné : les
+// drapeaux en emoji ne s'affichent pas sous Windows) ; téléchargements par torrents (pair-à-pair) = le Jolly Roger animé.
+function pavillonCap() {
+  if (vals.TELECHARGEMENTS === "true") return `<img class="drapeau-cap" src="/logos/logo-anime.webp" alt="Jolly Roger">`;
+  const d = DRAPEAUX[vals.LANGUE || "fr"];
+  if (vals.CATALOGUE_LIBRE === "true" && d) return `<svg class="drapeau-cap" viewBox="0 0 60 40" role="img" aria-label="${esc(vals.LANGUE || "fr")}">${d}</svg>`;
+  return "🧭";
+}
+
+// Easter egg : cocher les téléchargements (donc le VPN) lance la musique de l'abordage dans la langue de l'équipage, en
+// fond, avec un réglage du volume par-dessus la page. La piste est téléchargée d'avance par le serveur (yt-dlp, comme
+// MeTube) : lue d'ici, sans YouTube ni publicité. Pas encore arrivée : on réessaie un moment, puis on se tait.
+let musiqueVol = 0.4;
+function musiqueVPN(on) {
+  let m = document.getElementById("musique");
+  if (!on) { if (m) { m.querySelector("audio").pause(); m.remove(); } return; }
+  if (m) return;
+  const lang = ["fr", "en", "de", "es", "it", "pt-BR"].includes(vals.LANGUE) ? vals.LANGUE : (en() ? "en" : "fr");
+  m = document.createElement("div"); m.id = "musique"; m.setAttribute("role", "region"); m.setAttribute("aria-label", t("Musique de l'abordage"));
+  const apropos = t("« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).");
+  m.innerHTML = `<button type="button" id="mus-info" title="${apropos}" aria-label="${t("À propos de cette chanson")}" aria-expanded="false" aria-controls="mus-bulle">🏴‍☠️🎵</button>
+    <div id="mus-bulle" role="note" hidden>${apropos}</div>
+    <button type="button" id="mus-son" title="${t("Couper le son")}" aria-label="${t("Couper le son")}">🔊</button>
+    <input type="range" id="mus-vol" min="0" max="100" value="${Math.round(musiqueVol * 100)}" aria-label="${t("Volume")}">
+    <button type="button" id="mus-fin" title="${t("Arrêter la musique")}" aria-label="${t("Arrêter la musique")}">✕</button>
+    <audio loop preload="auto"></audio>`;
+  m.hidden = true;   // montré quand la musique joue vraiment
+  document.body.appendChild(m);
+  const a = m.querySelector("audio"), vol = m.querySelector("#mus-vol"), son = m.querySelector("#mus-son");
+  a.volume = musiqueVol;
+  a.addEventListener("playing", () => { m.hidden = false; });
+  let essais = 0;
+  const charger = () => {
+    if (!document.body.contains(m)) return;
+    fetch(`/abordage/${encodeURIComponent(lang)}`, {method: "HEAD"}).then(r => {
+      if (r.ok) { a.src = `/abordage/${encodeURIComponent(lang)}`; a.play().catch(() => { m.hidden = false; son.textContent = "▶️"; a.muted = false; }); }
+      else if (++essais < 40) setTimeout(charger, 3000);
+      else m.remove();
+    }).catch(() => m.remove());
+  };
+  charger();
+  vol.addEventListener("input", () => { musiqueVol = vol.value / 100; a.volume = musiqueVol; if (a.muted && musiqueVol > 0) { a.muted = false; son.textContent = "🔊"; } });
+  son.onclick = () => {
+    if (a.paused) { a.play().catch(() => {}); son.textContent = "🔊"; return; }
+    a.muted = !a.muted; son.textContent = a.muted ? "🔇" : "🔊";
+  };
+  m.querySelector("#mus-fin").onclick = () => { a.pause(); m.remove(); };
+  // l'infobulle : survol (title) sur ordinateur, appui sur le pavillon sur téléphone
+  const info = m.querySelector("#mus-info"), bulle = m.querySelector("#mus-bulle");
+  info.onclick = () => { bulle.hidden = !bulle.hidden; info.setAttribute("aria-expanded", String(!bulle.hidden)); };
+}
+
+// Étape « Le cap » : les deux sources comparées, puis, si les torrents sont cochés, l'avertissement (abonnement VPN non
+// fourni, responsabilité de l'utilisateur seul) avec une case à cocher obligatoire pour continuer.
+function capEncadres() {
+  const F = !en(), ok = `<label class="accord"><input type="checkbox" id="f-accord-vpn"${vals["@ACCORD_VPN"] ? " checked" : ""}>`;
+  const cmp = F ? `<div class="encadre info"><b>🧭 Les deux sources, en bref</b>
+    <ul class="liste"><li>🕊️ <b>Œuvres libres</b> (conseillé) : films du domaine public, musique sous Creative Commons, grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.</li>
+    <li>🏴‍☠️ <b>Téléchargements par torrents</b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni</b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).</li></ul>
+    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.</div>`
+  : `<div class="encadre info"><b>🧭 The two sources, in short</b>
+    <ul class="liste"><li>🕊️ <b>Free works</b> (recommended): public-domain movies, Creative Commons music, great literary classics. 100 % legal and free, no account, no VPN.</li>
+    <li>🏴‍☠️ <b>Torrent downloads</b>: what the family asks for or follows (recent movies, shows, discographies, books). Requires a <b>paid VPN subscription, not provided</b> by ArrMada: get one yourself from a provider (a few euros a month).</li></ul>
+    Either way, your own files (disks, NAS) are sorted and played the same way.</div>`;
+  const att = F ? `<div class="encadre att" id="avert-vpn"${vals.TELECHARGEMENTS === "true" ? "" : " hidden"}><b>⚠️ Vous activez les téléchargements par torrents.</b>
+    <ul class="liste"><li>Il vous faut <b>votre propre abonnement VPN</b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.</li>
+    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Arcom) et dans la plupart des pays.</li>
+    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.</li></ul>
+    ${ok} J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.</label><div class="err" id="e-accord-vpn"></div></div>`
+  : `<div class="encadre att" id="avert-vpn"${vals.TELECHARGEMENTS === "true" ? "" : " hidden"}><b>⚠️ You are turning on torrent downloads.</b>
+    <ul class="liste"><li>You need <b>your own VPN subscription</b> (next step): ArrMada does not provide one, and starts no torrent without it.</li>
+    <li>A VPN hides your address; it does not make legal what is not. Downloading or sharing a copyrighted work without its rights holders' consent is illegal in France and in most countries.</li>
+    <li>ArrMada is a tool to organise and play media: it contains, hosts and offers no work and no link to any work, and adds nothing to what an ordinary torrent client and a commercial VPN already allow. Its authors do not see, choose or control what you download: that choice, and its consequences, are entirely yours.</li></ul>
+    ${ok} I have my own VPN subscription, and I alone am responsible for what I download.</label><div class="err" id="e-accord-vpn"></div></div>`;
+  return cmp + att;
+}
+
+function rafraichir() {
+  navSuivreLangue();   // nom tiré au sort : le même navire dans la langue choisie
+  const e = ETAPES[pos];
+  const av = document.getElementById("avert-vpn"); if (av) av.hidden = vals.TELECHARGEMENTS !== "true";
+  const pav = document.getElementById("pav-cap"); if (pav) pav.innerHTML = pavillonCap();
+  (e.cles || []).forEach(k => { const d = document.getElementById("o-" + k); if (d) d.hidden = !visible(k);
+    const w = document.getElementById("v-" + k); if (w) w.hidden = !!String(vals[k] ?? "").trim();
+    const n = document.getElementById("n-" + k); if (n) n.hidden = (vals[k] || "non") === "non";
+    const q = document.getElementById("qr-" + k); if (q) qrNtfy(q, vals[k]); });
+  const st = document.getElementById("st-cases");
+  if (st) {
+    const l = comptesSousTitres();   // un compte retiré de la liste n'est plus choisi
+    vals.SOURDS_PROFILS_JELLYFIN = (vals.SOURDS_PROFILS_JELLYFIN || "").split(/\s+/).filter(n => l.includes(n)).join(" ");
+    st.innerHTML = casesSousTitres();
+    st.querySelectorAll("[data-st]").forEach(i => i.addEventListener("change", () => {
+      vals.SOURDS_PROFILS_JELLYFIN = [...st.querySelectorAll("[data-st]:checked")].map(x => x.dataset.st).join(" ");
+      document.getElementById("e-SOURDS_PROFILS_JELLYFIN").textContent = "";
+    }));
+  }
+}
+
+function barre() {
+  const n = ETAPES.length - 1;
+  $("#pas").innerHTML = ETAPES.slice(0, n).map((_, i) => `<i class="${i <= pos ? "fait" : ""}"></i>`).join("");
+}
+
+function nav(prec, suiv, libSuiv = t("Continuer")) {
+  return `<div class="nav">${prec ? `<button class="btn" id="prec">${t("← Retour")}</button>` : "<span></span>"}<button class="btn p" id="suiv">${libSuiv}</button></div>`;
+}
+
+// Nom du navire (page d'accueil) : un navire de la flotte, numéro facultatif (blackpearl02), ou tout autre nom.
+// Tiré au sort par le script et pas retouché : il suit la langue choisie (Atlantis en français, Arcadia ailleurs).
+let NAV_AUTO = false;
+const RE_NAV = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/, NAV_GENERIQUES = ["localhost", "debian", "arrmada", "ubuntu"];
+const NAVS = () => ((S.navires || {})[vals.LANGUE === "fr" ? "fr" : "autres"]) || [];
+function navInfo(n) {   // [nom affiché, à qui il appartient, thème de l'icône]
+  const m = /^(.*?)-?(\d*)$/.exec(n || ""), tous = [...NAVS(), ...((S.navires || {}).fr || []), ...((S.navires || {}).autres || [])];
+  const x = m && tous.find(x => x[0] === m[1]);
+  return x ? [x[1] + (m[2] ? " " + m[2] : ""), x[2], x[3] || ""] : [(n || "").charAt(0).toUpperCase() + (n || "").slice(1), "", ""];
+}
+function navSuivreLangue() {
+  if (!NAV_AUTO) return;
+  const n = vals["@NAVIRE"], i = Math.max(((S.navires || {}).fr || []).findIndex(x => x[0] === n), ((S.navires || {}).autres || []).findIndex(x => x[0] === n));
+  if (i >= 0 && NAVS()[i]) vals["@NAVIRE"] = NAVS()[i][0];
+}
+function navErreur(n) {
+  if (!RE_NAV.test(n)) return en() ? "Lowercase letters, digits and dashes only (63 at most), no dash at either end." : "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.";
+  return NAV_GENERIQUES.includes(n) ? (en() ? "Too generic: pick a ship, or another name." : "Trop générique : choisissez un navire, ou un autre nom.") : "";
+}
+function navMaj() {
+  const n = vals["@NAVIRE"], [nom, ref, theme] = navInfo(n), a = $("#nav-aide"), e = $("#e-\\@NAVIRE");
+  S.nom = nom; textesFixes();
+  if (a) a.innerHTML = `${icone(theme)}<b>${esc(nom)}</b>${ref ? " (" + esc(ref) + ")" : ""} · ${en() ? "address" : "adresse"} <code>http://${esc(n)}.local</code><br>` +
+    (en() ? "Number optional (blackpearl02, for a second ship); or any other name." : "Numéro facultatif (blackpearl02, pour un deuxième navire) ; ou tout autre nom.");
+  if (e) e.textContent = "";
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === n.replace(/-?\d*$/, "")));
+}
+function navireBloc() {
+  return `<div class="opt"><span class="lab">${en() ? "⚓ The ship's name" : "⚓ Le nom du navire"}${infoNom(en())}</span>
+    <div class="nav-l"><input type="text" id="f-@NAVIRE" value="${esc(vals["@NAVIRE"])}" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${en() ? "Ship's name" : "Nom du navire"}">
+    <button type="button" class="btn" id="nav-de" title="${en() ? "Another ship, at random" : "Un autre navire, au hasard"}">🎲</button></div>
+    <div class="nav-puces">${NAVS().map(x => `<button type="button" class="nav-p" data-nav="${esc(x[0])}" title="${esc(x[2])}">${icone(x[3])}${esc(x[1])}</button>`).join("")}</div>
+    <div class="aide" id="nav-aide"></div><div class="err" id="e-@NAVIRE"></div></div>`;
+}
+function navireBrancher() {
+  const i = $("#f-\\@NAVIRE"); if (!i) return;
+  i.addEventListener("input", () => { vals["@NAVIRE"] = i.value.trim().toLowerCase(); NAV_AUTO = false; navMaj(); });
+  $("#nav-de").onclick = () => {
+    const l = NAVS().filter(x => x[0] !== vals["@NAVIRE"]); if (!l.length) return;
+    vals["@NAVIRE"] = l[Math.floor(Math.random() * l.length)][0]; NAV_AUTO = true; i.value = vals["@NAVIRE"]; navMaj();
+  };
+  document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { vals["@NAVIRE"] = b.dataset.nav; NAV_AUTO = false; i.value = b.dataset.nav; navMaj(); });
+  navMaj();
+}
+
+function bienvenue() {
+  const accord = `<label class="accord"><input type="checkbox" id="f-accord"${vals["@ACCORD"] ? " checked" : ""}>`;
+  if (en()) return `<h2>Welcome aboard, captain!</h2>
+      <p class="sous">This server will become <b>${esc(S.nom)}</b>: movies, shows, music, books and ad-free YouTube for the whole house, sorted and updated on their own.</p>
+      <p>A few short steps, about two minutes. Keep at hand:</p>
+      <ul class="liste"><li>your <b>VPN credentials</b>, only if you want torrent downloads;</li>
+      <li>the family's first names, if you want one account per person (optional).</li></ul>
+      <div class="encadre info">🔑 The <b>captain's password</b> (user « admin », to run the whole ship) is made up by the ship: strong and easy to remember, for example <code>Zebre2B@nane!Ca$que#Cerf</code>. It shows at the end of the installation, on the server's screen: write it down somewhere safe.</div>
+      <div class="encadre att">⚖️ <b>Before weighing anchor.</b> ArrMada provides no movies, no music and no books: it sorts and plays what you ask it for. Downloading or sharing a copyrighted work without its rights holders' consent is illegal in France (and in most countries), VPN or not. You alone decide what comes aboard, and you are responsible for it.
+      ${accord} I understand: I only use ArrMada for content I have the right to download and copy.</label><div class="err" id="e-accord"></div></div>`;
+  return `<h2>Bienvenue à bord, capitaine !</h2>
+      <p class="sous">Ce serveur deviendra <b>${esc(S.nom)}</b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.</p>
+      <p>Quelques petites étapes, deux minutes environ. Gardez sous la main :</p>
+      <ul class="liste"><li>les <b>identifiants de votre VPN</b>, seulement si vous voulez des téléchargements par torrents ;</li>
+      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif).</li></ul>
+      <div class="encadre info">🔑 Le <b>mot de passe du capitaine</b> (identifiant « admin », pour administrer tout le navire) est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf</code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur : notez-le en lieu sûr.</div>
+      <div class="encadre att">⚖️ <b>Avant de lever l'ancre.</b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.
+      ${accord} J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.</label><div class="err" id="e-accord"></div></div>`;
+}
+
+// Reprise d'un navire existant (facultatif) : sauvegarde sur un disque USB branché, ou fichier exporté de la page Réglages
+let REPRIS = "";
+function reprise() {
+  const d = S.depots || [], F = !en();
+  let h = `<details class="encadre info"${REPRIS ? " open" : ""}><summary><b>${F ? "♻️ Déjà un navire ? Reprendre ses réglages (facultatif)" : "♻️ Already have a ship? Take over its settings (optional)"}</b></summary>
+    <p class="aide">${F ? "Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine." : "To reinstall this same server, or set up a new one based on another. A NAS extra folder and the copy away from home are never taken over: they belong to one machine."}</p>`;
+  d.forEach((x, i) => {
+    h += `<div class="opt"><b>💾 ${F ? "Sauvegarde trouvée" : "Backup found"} (${esc(x.disque)}) : ${esc(x.machine)}, ${esc(x.date)}</b>
+      <div class="nav" style="justify-content:flex-start;gap:8px;margin-top:6px"><button class="btn" data-rep="${i}" data-mode="reglages">${F ? "Reprendre les réglages" : "Take over the settings"}</button>` +
+      (S.neuf ? `<button class="btn" data-rep="${i}" data-mode="complet">${F ? "Tout remettre (même serveur)" : "Restore everything (same server)"}</button>` : "") + `</div>
+      <div class="aide">${F ? "« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde" : "« Take over the settings »: new ship, settings prefilled in the next steps. « Restore everything »: accounts, watch history, app settings, books: the server becomes the one in the backup"}${x.machine !== S.machine ? (F ? ` (⚠️ elle vient de « ${esc(x.machine)} » : à réserver à ce serveur réinstallé)` : ` (⚠️ it comes from « ${esc(x.machine)} »: only for that server, reinstalled)`) : ""}.</div></div>`;
+  });
+  h += `<div class="opt"><label class="lab" for="f-import">${F ? "Ou un fichier de réglages (bouton « Exporter les réglages » de la page Réglages de l'autre navire)" : "Or a settings file (« Export the settings » button on the other ship's Settings page)"}</label>
+    <input type="file" id="f-import" accept=".conf,.txt,text/plain"></div><div class="err" id="e-reprise"></div><div class="aide" id="ok-reprise">${esc(REPRIS)}</div></details>`;
+  return h;
+}
+function repris(j) {
+  S.valeurs = j.valeurs || S.valeurs;
+  S.cles.forEach(k => { const x = S.valeurs[k] || {}; if (!x.deja || (S.opts[k] || {}).type !== "secret") vals[k] = x.v ?? vals[k]; });
+  vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
+  vals["@PERSO"] = String((vals.FAMILLE_MEMBRES || "").trim() !== "");
+  REPRIS = (en() ? `✅ ${j.pris} setting(s) taken over: check them in the next steps.` : `✅ ${j.pris} réglage(s) repris : vérifiez-les aux étapes suivantes.`)
+    + (j.ecartes && j.ecartes.length ? (en() ? " Set aside (not allowed here): " : " Écartés (non permis ici) : ") + j.ecartes.join(", ") : "");
+  afficher();
+}
+async function reprendre(i, mode) {
+  const F = !en(), err = $("#e-reprise");
+  if (mode === "complet" && !confirm(F ? "Remettre tout le navire de cette sauvegarde (comptes, historique, réglages des applis, livres) ? L'installation démarre ensuite avec eux." : "Restore the whole ship from this backup (accounts, history, app settings, books)? The installation then starts with them.")) return;
+  document.querySelectorAll("[data-rep]").forEach(b => b.disabled = true);
+  err.textContent = ""; $("#ok-reprise").textContent = mode === "complet" ? (F ? "⏳ Restauration en cours (quelques minutes)…" : "⏳ Restoring (a few minutes)…") : "⏳";
+  const r = await post("/api/reprendre", {depot: i, mode}).catch(() => ({code: 0, j: {}}));
+  if (r.code !== 200) { err.textContent = t(r.j.erreur || "Serveur injoignable."); document.querySelectorAll("[data-rep]").forEach(b => b.disabled = false); $("#ok-reprise").textContent = ""; return; }
+  if (mode === "complet") { pos = ETAPES.findIndex(e => e.id === "fin"); afficher(); return; }
+  repris(r.j);
+}
+
+function afficher() {
+  const e = ETAPES[pos], c = $("#carte");
+  barre();
+  if (e.id === "bienvenue") {
+    c.innerHTML = bienvenue() + navireBloc() + reprise() + nav(false, true, t("C'est parti →"));
+    navireBrancher();
+    $("#f-accord").addEventListener("change", ev => { vals["@ACCORD"] = ev.target.checked; $("#e-accord").textContent = ""; });
+    c.querySelectorAll("[data-rep]").forEach(b => b.onclick = () => reprendre(+b.dataset.rep, b.dataset.mode));
+    $("#f-import").addEventListener("change", async ev => {
+      const fi = ev.target.files[0]; if (!fi) return;
+      const r = await post("/api/importer", {texte: await fi.text()}).catch(() => ({code: 0, j: {}}));
+      if (r.code !== 200) { $("#e-reprise").textContent = t(r.j.erreur || "Serveur injoignable."); return; }
+      repris(r.j);
+    });
+  } else if (e.cles) {
+    c.innerHTML = `<h2>${e.id === "cap" ? `<span id="pav-cap">${pavillonCap()}</span>` : e.icone} ${et(e, "titre")}</h2><p class="sous">${et(e, "sous")}</p>${typeof e.intro === "function" ? e.intro() : e.intro || ""}${e.cles.map(champ).join("")}
+      ${e.id === "cap" ? capEncadres() : ""}
+      ${e.id === "vpn" ? `<div class="encadre info">${t("Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port</b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.")}</div>` : ""}
+      ${nav(true, true)}`;
+    c.querySelectorAll("#f-\\@FAMILLE, #f-\\@PERSO").forEach(i => i.addEventListener("change", () => {
+      if (i.id === "f-@FAMILLE") vals.JELLYFIN_PROFILES = i.checked ? (vals.JELLYFIN_PROFILES || DEFAUT.JELLYFIN_PROFILES || "famille") : "";
+      if (i.id === "f-@PERSO") vals.FAMILLE_MEMBRES = i.checked ? (DEFAUT.FAMILLE_MEMBRES || "Profil1:adulte Profil2:adulte Profil3:ado Profil4:enfant") : "";
+      const f = $("#f-FAMILLE_MEMBRES"); if (f && i.id === "f-@PERSO") { f.value = vals.FAMILLE_MEMBRES; dessinerMembres(); }
+      document.getElementById("e-@FAMILLE").textContent = "";
+    }));
+    const av = $("#f-accord-vpn"); if (av) av.addEventListener("change", ev => { vals["@ACCORD_VPN"] = ev.target.checked; $("#e-accord-vpn").textContent = ""; });
+    c.querySelectorAll("[data-films]").forEach(r => r.onchange = () => {
+      const p = FILMS.find(x => x.id === r.dataset.films); if (p) Object.assign(vals, p.v);
+    });
+    c.querySelectorAll("[data-k]").forEach(i => {
+      const maj = () => { vals[i.dataset.k] = i.type === "checkbox" ? String(i.checked) : i.value; rafraichir();
+        if (i.dataset.k === "TELECHARGEMENTS") musiqueVPN(i.checked); };
+      i.addEventListener(i.type === "text" || i.type === "password" ? "input" : "change", maj);
+    });
+    dessinerMembres(); rafraichir();
+  } else if (e.id === "recap") {
+    const ligne = (l, v) => `<tr><td>${esc(l)}</td><td>${v}</td></tr>`;
+    let h = `<tr class="grp"><td colspan="2">${t("🔑 Capitaine")}</td></tr>` + ligne(t("Mot de passe « admin »"), t("inventé par le navire, affiché à la fin sur l'écran du serveur"));
+    { const [nom, ref, theme] = navInfo(vals["@NAVIRE"]); h += ligne(en() ? "⚓ Ship" : "⚓ Navire", `${icone(theme)}${esc(nom)}${ref ? " (" + esc(ref) + ")" : ""} · <code>http://${esc(vals["@NAVIRE"])}.local</code>`); }
+    ETAPES.filter(x => x.cles && etapeOk(x)).forEach(x => {
+      h += `<tr class="grp"><td colspan="2">${x.icone} ${esc(et(x, "titre"))}</td></tr>`;
+      x.cles.filter(visible).forEach(k => {
+        if (k === "@FAMILLE" || k === "@PERSO") { h += ligne(compte(k).nom, t(vals[k] === "true" ? "oui" : "non")); return; }
+        if (k === "@AVERT_IP") return;
+        if (k === "IP_FIXE" && !vals.IP_FIXE) { h += ligne(opt(k).label, esc(((S.reseau || {}).conseillee || "").split("/")[0]) + t(" (conseillée)")); return; }
+        if (k === "@FILMS") {
+          const f = FILMS.find(p => p.id === filmsActuel());
+          h += ligne(t("Films à succès"), f ? esc(nomFilm(f).replace(/ \((conseillé|recommended)\)/, "")) : t("réglages actuels gardés")); return;
+        }
+        const o = opt(k), v = vals[k] ?? "";
+        let aff = v === "" ? `<i>${t("vide")}</i>` : esc(v);
+        if (o.type === "secret") aff = v ? "••••••••" : ((S.valeurs[k] || {}).deja ? t("inchangé") : `<i>${t("vide")}</i>`);
+        if (o.type === "bool") aff = t(v === "true" ? "oui" : "non");
+        if (o.type === "choix") {   // vide = le choix par défaut (automatique, conseillé, ou « non »)
+          const c = o.choix.find(c => c[0] === v) || (v === "" && (o.choix.find(c => c[0] === "auto") || o.choix.find(c => /conseillé|recommended|⭐/.test(c[1])) || o.choix.find(c => c[0] === "non")));
+          aff = esc(couper((c || [v, v])[1])[0].replace(/^⭐ /, "").replace(/ \((conseillé|recommended)\)$/, ""));
+        }
+        if (k === "FAMILLE_MEMBRES" && v) aff = esc(v.trim().split(/ +/).map(x => { const [n, ty] = x.split(":"); return ty ? `${n} (${ty})` : n; }).join(", "));
+        h += ligne(o.label, aff);
+      });
+    });
+    c.innerHTML = `<h2>${e.icone} ${et(e, "titre")}</h2><p class="sous">${t("Vérifiez, puis lancez l'installation : environ 15 à 20 minutes, sans rien toucher.")}</p>
+      <table class="recap">${h}</table><div class="encadre ko" id="e-fin" hidden></div>${nav(true, true, t("⚓ Lever l'ancre"))}`;
+  } else if (e.id === "fin") {
+    $("#pas").innerHTML = "";
+    c.innerHTML = `<div class="centre" id="fin"><div class="roue"></div><h2>${t("Le navire se construit…")}</h2>
+      <p class="sous">${t("L'installation tourne sur le serveur (15 à 20 minutes). Vous pouvez suivre chaque étape dans son terminal.<br>Cette page vous prévient dès que l'accueil répond.")}</p>
+      <p id="duree" class="sous"></p></div>`;
+    attendre();
+    return;
+  }
+  const p = $("#prec"), s = $("#suiv");
+  if (p) p.onclick = () => { do pos--; while (!etapeOk(ETAPES[pos])); afficher(); };
+  if (s) s.onclick = suivant;
+  const premier = c.querySelector("input:not([type=radio]):not([hidden]),select"); if (premier && pos > 0) premier.focus({preventScroll: true});
+}
+
+async function post(url, corps) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corps)});
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  return {code: r.status, j};
+}
+
+async function suivant() {
+  const e = ETAPES[pos], s = $("#suiv");
+  if (e.id === "bienvenue" && navErreur(vals["@NAVIRE"])) { $("#e-\\@NAVIRE").textContent = navErreur(vals["@NAVIRE"]); $("#f-\\@NAVIRE").focus(); return; }
+  if (e.id === "bienvenue" && !vals["@ACCORD"]) { $("#e-accord").textContent = t("Cochez la case pour continuer."); return; }
+  if (e.id === "cap" && vals.TELECHARGEMENTS === "true" && !vals["@ACCORD_VPN"]) { $("#e-accord-vpn").textContent = t("Cochez la case pour continuer."); return; }
+  if (e.cles) {
+    let bon = true;
+    if (e.id === "equipage" && vals["@FAMILLE"] !== "true" && vals["@PERSO"] !== "true") {
+      document.getElementById("e-@FAMILLE").textContent = t("Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.");
+      return;
+    }
+    e.cles.filter(k => !k.startsWith("@") && visible(k)).forEach(k => { const m = valide(k); $("#e-" + k).textContent = m; const i = $("#f-" + k); if (i && i.classList) i.classList.toggle("bad", !!m); if (m) bon = false; });
+    if (!bon) return;
+  }
+  if (e.id === "recap") {
+    s.disabled = true; s.textContent = t("Envoi…");
+    const envoi = {};
+    S.cles.forEach(k => { if (visible(k) || k === "FAMILLE_MEMBRES" || k === "JELLYFIN_PROFILES") envoi[k] = (vals[k] ?? "").trim(); });
+    const r = await post("/api/terminer", {valeurs: envoi, navire: vals["@NAVIRE"]}).catch(() => ({code: 0, j: {}}));
+    if (r.code !== 200) {
+      const err = r.j.erreurs ? Object.entries(r.j.erreurs).map(([k, m]) => ((opt(k) || {}).label || k) + (en() ? ": " : " : ") + t(m)).join(en() ? "; " : " ; ") : t(r.j.erreur || "Serveur injoignable.");
+      const b = $("#e-fin"); b.hidden = false; b.textContent = t("Refusé — ") + err;
+      s.disabled = false; s.textContent = t("⚓ Lever l'ancre"); return;
+    }
+  }
+  do pos++; while (!etapeOk(ETAPES[pos])); afficher(); scrollTo(0, 0);
+}
+
+// Après l'assistant : le serveur web temporaire s'arrête ; on attend que l'accueil du navire réponde (même adresse,
+// port 80). Sur un autre port, l'accueil est interrogé sans pouvoir lire la réponse (mode no-cors) : sa présence suffit.
+function attendre() {
+  // Navire renommé et page ouverte par son ancien nom en .local : l'accueil répondra sous le nouveau nom
+  const renomme = location.hostname.endsWith(".local") && location.hostname !== vals["@NAVIRE"] + ".local";
+  const t0 = Date.now(), meme = !renomme && (location.port === "" || location.port === "80"),
+        cible = location.protocol + "//" + (renomme ? vals["@NAVIRE"] + ".local" : location.hostname) + "/";
+  setInterval(() => { const m = Math.floor((Date.now() - t0) / 60000); $("#duree").textContent = m ? t("Depuis %s min.").replace("%s", m) : ""; }, 15000);
+  const essai = async () => {
+    try {
+      const r = await fetch(cible + "?t=" + Date.now(), meme ? {cache: "no-store"} : {mode: "no-cors", cache: "no-store"});
+      if (meme && (r.headers.get("X-ArrMada-Assistant") || !r.ok)) throw 0;
+      $("#fin").innerHTML = `<div class="gros">🏴‍☠️</div><h2>${t("Le navire est à flot !")}</h2>
+        <p class="sous">${t("L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine</b> et le résumé.")}</p>
+        <p><a class="btn p" href="${esc(cible)}">${t("Ouvrir l'accueil")}</a></p>
+        <div class="encadre info" style="text-align:left">${t("Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.")}</div>`;
+    } catch (_) { setTimeout(essai, 15000); }
+  };
+  setTimeout(essai, 60000);
+}
+
+(async () => {
+  try {
+    const r = await fetch("/api/schema", {cache: "no-store"}); S = await r.json();
+    try { const s = await (await fetch("/api/sauvegardes", {cache: "no-store"})).json(); S.depots = s.depots || []; S.neuf = s.neuf; } catch (_) { S.depots = []; }
+  } catch (_) { $("#carte").innerHTML = `<p>${t("Serveur injoignable : l'assistant est peut-être déjà terminé.")}</p>`; return; }
+  traduireSchema();
+  S.cles.forEach(k => vals[k] = (S.valeurs[k] || {}).v ?? "");
+  // Langue des préréglages jamais choisie : celle du navigateur (anglais -> préréglages anglais)
+  if ((S.valeurs.LANGUE || {}).defaut) {   // jamais choisie : celle du navigateur, si ArrMada la connaît
+    const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+    vals.LANGUE = nav.startsWith("pt-br") || nav === "pt" ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || (en() ? "en" : "fr"));
+  }
+  // Adresse fixe : l'adresse conseillée d'office (modifiable)
+  if (!vals.IP_FIXE && S.reseau && S.reseau.conseillee) vals.IP_FIXE = S.reseau.conseillee.split("/")[0];
+  // Comptes : valeurs du script gardées pour le retour en arrière d'un interrupteur
+  DEFAUT = {JELLYFIN_PROFILES: vals.JELLYFIN_PROFILES, FAMILLE_MEMBRES: vals.FAMILLE_MEMBRES};
+  vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
+  vals["@PERSO"] = String((vals.FAMILLE_MEMBRES || "").trim() !== "");
+  vals["@NAVIRE"] = S.machine; NAV_AUTO = !!(S.navires || {}).tire; navSuivreLangue(); S.nom = navInfo(vals["@NAVIRE"])[0];
+  // Alertes : un nom de sujet ntfy secret tiré au sort (c'est la seule clé : il doit être difficile à deviner)
+  if (!vals.ALERTES_NTFY && S.cles.includes("ALERTES_NTFY")) {
+    const a = "abcdefghijkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(12));
+    vals.ALERTES_NTFY = "arrmada-" + Array.from(r, x => a[x % a.length]).join("");
+  }
+  textesFixes();
+  afficher();
+})();
+</script>
+</body>
+</html>

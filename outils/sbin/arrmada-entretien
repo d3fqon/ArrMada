@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# arrmada-entretien — gestes à la demande de la page Réglages (généré par @SCRIPT_NAME@, lancé en root par arrmada-entretien.path)
+{
+set -uo pipefail
+DIR="@BASE_DIR@/reglages" B="@BASE_DIR@" U="@USER@"
+# etat ACTION ETAT "message" ["message in English"] : la page affiche celui de sa langue
+etat() { jq -n --arg a "$1" --arg e "$2" --arg m "$3" --arg en "${4:-$3}" '{action:$a, etat:$e, message:$m, message_en:$en, maj:(now|floor)}' > "$DIR/entretien.json.tmp" \
+  && chmod 644 "$DIR/entretien.json.tmp" && mv -f "$DIR/entretien.json.tmp" "$DIR/entretien.json"; }
+uenv() { runuser -u "$U" -- env -C / "HOME=/home/$U" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")" "$@"; }
+shopt -s nullglob
+actions=()
+for f in "$DIR"/entretien/*.req; do
+  a=$(head -c 40 "$f" | head -n 1 | tr -cd 'a-zA-Z0-9 -'); rm -f "$f"
+  [[ "$a" =~ ^reparer\ ([A-Z0-9-]{2,30})$ ]] && a="reparer:${BASH_REMATCH[1]}"   # bouton « Réparer » du bilan
+  case "$a" in sauvegarde|vpn|menage-apercu|menage|export|arrivages-analyse|arrivages-importer|reprise-tester|reprise-lancer|reparer:*) [[ " ${actions[*]} " == *" $a "* ]] || actions+=("$a") ;; esac
+done
+find "$DIR/export" -type f -mmin +10 -delete 2>/dev/null   # export non téléchargé : effacé au bout de 10 minutes
+for a in "${actions[@]}"; do
+  case "$a" in
+    reparer:*)
+      # Le code seul vient de la page ; la réparation est relue par arrmada-doctor-doctor dans son propre bilan
+      c="${a#reparer:}"; etat reparer en_cours "Réparation en cours (jusqu'à quelques minutes)…" "Repairing (up to a few minutes)…"
+      m=$(/usr/local/sbin/arrmada-doctor-doctor reparer "$c" 2>&1 | grep -v '^\s*$' | tail -n 1 | cut -c1-300); rc=${PIPESTATUS[0]}
+      if (( rc == 0 )); then etat reparer ok "${m:-Réparé.}" "Repaired.${m:+ ($m)}"; else etat reparer echec "${m:-Réparation impossible.}" "Repair failed.${m:+ ($m)}"; fi ;;
+    sauvegarde)
+      etat "$a" en_cours "Sauvegarde en cours (une à deux minutes)…" "Backing up (one or two minutes)…"
+      avant=$(jq -r '.date // 0' /var/lib/arrmada/sauvegarde.json 2>/dev/null)
+      systemctl start arrmada-sauvegarde.service >/dev/null 2>&1
+      m=$(jq -r '"\(.etat) : \(.message)"' /var/lib/arrmada/sauvegarde.json 2>/dev/null)
+      if [[ "$(jq -r '.date // 0' /var/lib/arrmada/sauvegarde.json 2>/dev/null)" == "${avant:-0}" ]]; then
+        etat "$a" ok "Sauvegarde remise à plus tard : une installation ou une mise à jour tourne (nouvel essai dans une heure)." "Backup postponed: an installation or an update is running (new try in an hour)."
+      elif [[ "$m" == ok* ]]; then etat "$a" ok "Sauvegarde faite (${m#ok : })." "Backup done (${m#ok : })."
+      else etat "$a" echec "Sauvegarde ratée : ${m:-pas de résultat}. Nouvel essai la nuit prochaine, ou réessayer ici." "Backup failed: ${m:-no result}. New try next night, or try again here."; fi ;;
+    vpn)
+      etat "$a" en_cours "Changement de serveur VPN (une minute environ)…" "Switching VPN server (about a minute)…"
+      s=$(uenv "$B/scripts/vpn-debit.sh" changer 2>&1 | grep -v '^\s*$' | tail -n 1 | sed 's/^\[vpn-debit\] //' | cut -c1-200)
+      for _ in $(seq 18); do uenv podman healthcheck run gluetun >/dev/null 2>&1 && break; sleep 5; done   # jusqu'à 90 s
+      sleep 10; port=$(uenv podman exec gluetun cat /tmp/gluetun/forwarded_port 2>/dev/null | tr -cd 0-9)
+      if uenv podman healthcheck run gluetun >/dev/null 2>&1; then etat "$a" ok "VPN reconnecté${port:+, port ${port} redirigé}. ${s}" "VPN reconnected${port:+, port ${port} forwarded}. ${s}"
+      else etat "$a" echec "VPN pas encore revenu${s:+ ($s)}. Réessayer dans quelques minutes." "VPN not back yet${s:+ ($s)}. Try again in a few minutes."; fi ;;
+    export)
+      # Réglages de la page (dont les mots de passe, en clair) pour l'assistant d'un autre navire
+      install -d -o "$U" -g "$U" -m 750 "$DIR/export"
+      { echo "# Réglages ArrMada exportés de $(hostname) le $(date '+%d/%m/%Y à %H:%M'). CONTIENT LES MOTS DE PASSE EN CLAIR."
+        echo "# À donner à l'assistant d'installation d'un nouveau navire (« Déjà un navire ? »), puis à effacer."
+        grep -v '^#' /etc/arrmada/reglages-en-vigueur.conf 2>/dev/null || grep -v '^#' "@CONF@" 2>/dev/null; } > "$DIR/export/arrmada-reglages.conf"
+      chown "$U:$U" "$DIR/export/arrmada-reglages.conf"; chmod 640 "$DIR/export/arrmada-reglages.conf"
+      etat "$a" ok "Réglages exportés : bouton « Télécharger » (valable 10 minutes)." "Settings exported: « Download » button (valid 10 minutes)." ;;
+    arrivages-analyse)
+      etat "$a" en_cours "Analyse du dossier « Arrivages » (une seconde par titre environ)…" "Looking through the « Arrivages » folder (about a second per title)…"
+      if r=$(/usr/local/sbin/arrmada-arrivages analyse 2>/dev/null); then
+        nf=$(jq -r '.films' <<<"$r") ns=$(jq -r '.series' <<<"$r") nd=$(jq -r '.douteux' <<<"$r")
+        if (( nf + ns == 0 )); then etat "$a" ok "Rien dans « Arrivages » pour l'instant : y copier des films (dossier Films) ou des séries (dossier Series), puis relancer l'analyse." "Nothing in « Arrivages » yet: copy movies (Films folder) or shows (Series folder) into it, then run the analysis again."
+        else etat "$a" ok "Analyse faite : ${nf} film(s), ${ns} série(s)$( ((nd)) && echo ", ${nd} à vérifier"). Choisir puis « Faire entrer »." "Analysis done: ${nf} movie(s), ${ns} show(s)$( ((nd)) && echo ", ${nd} to check"). Choose, then « Bring in »."; fi
+      else etat "$a" echec "Analyse impossible : Radarr ou Sonarr ne répondent pas. Réessayer dans quelques minutes." "Analysis failed: Radarr or Sonarr is not answering. Try again in a few minutes."; fi ;;
+    arrivages-importer)
+      etat "$a" en_cours "Entrée dans la bibliothèque en cours (de quelques secondes à une heure selon la taille)…" "Bringing into the library (a few seconds to an hour, depending on size)…"
+      if r=$(/usr/local/sbin/arrmada-arrivages importer 2>/dev/null); then
+        no=$(jq -r '.ok' <<<"$r") nr=$(jq -r '.rates' <<<"$r")
+        if (( nr )); then etat "$a" "$( ((no)) && echo ok || echo echec)" "${no} titre(s) entré(s) dans la bibliothèque ; ${nr} resté(s) dans « Arrivages » (voir la liste)." "${no} title(s) brought into the library; ${nr} left in « Arrivages » (see the list)."
+        else etat "$a" ok "${no} titre(s) entré(s) dans la bibliothèque : rangés et renommés, visibles dans Jellyfin d'ici quelques minutes." "${no} title(s) brought into the library: sorted and renamed, in Jellyfin within a few minutes."; fi
+      else etat "$a" echec "L'entrée s'est arrêtée : Radarr ou Sonarr ne répondent pas. Rien n'est perdu, les fichiers restent dans « Arrivages »." "The import stopped: Radarr or Sonarr is not answering. Nothing is lost, the files stay in « Arrivages »."; fi ;;
+    reprise-tester|reprise-lancer)
+      if [[ "$a" == reprise-tester ]]; then etat "$a" en_cours "Essai des anciennes applis…" "Trying the old apps…"
+      else etat "$a" en_cours "Reprise en cours (une à vingt minutes selon la taille de la collection)…" "Taking over (one to twenty minutes, depending on the size of the collection)…"; fi
+      if r=$(/usr/local/sbin/arrmada-reprise "$([[ "$a" == reprise-tester ]] && echo tester || echo reprendre)" 2>/dev/null); then
+        ok=$(jq -r '.ok' <<<"$r") ko=$(jq -r '.ko' <<<"$r") aj=$(jq -r '.ajoutes' <<<"$r") vu=$(jq -r '.vus' <<<"$r")
+        if [[ "$a" == reprise-tester ]]; then
+          etat "$a" "$( ((ok)) && echo ok || echo echec)" "Essai : ${ok} appli(s) répondent$( ((ko)) && echo ", ${ko} non (voir le détail)")." "Test: ${ok} app(s) answer$( ((ko)) && echo ", ${ko} do not (see the details)")."
+        else
+          etat "$a" "$( ((ok)) && echo ok || echo echec)" "Reprise faite : ${aj} titre(s) ajouté(s), ${vu} « vu » reposé(s)$( ((ko)) && echo " ; ${ko} appli(s) injoignable(s)")." "Takeover done: ${aj} title(s) added, ${vu} « watched » restored$( ((ko)) && echo "; ${ko} app(s) unreachable")."
+        fi
+        [[ "$a" == reprise-lancer ]] && /usr/local/sbin/arrmada-arrivages analyse >/dev/null 2>&1   # (les films repris changent les « déjà là »)
+      else etat "$a" echec "La reprise s'est arrêtée sur une erreur. Rien n'a été touché sur l'ancienne machine ; réessayer." "The takeover stopped on an error. Nothing was touched on the old machine; try again."; fi ;;
+    menage-apercu|menage)
+      [[ "$a" == menage ]] && v=FORCER=1 || v=APERCU=1
+      if [[ "$a" == menage ]]; then etat "$a" en_cours "Ménage en cours…" "Clean-up running…"
+      else etat "$a" en_cours "Aperçu du ménage en cours (une à deux minutes)…" "Clean-up preview running (one or two minutes)…"; fi
+      if uenv env "$v" "$B/scripts/cleanup-by-space.sh" >/dev/null 2>&1; then
+        n=$(jq -r '.films | length' "$DIR/menage.json" 2>/dev/null) go=$(jq -r '(.total / 1e9) | round' "$DIR/menage.json" 2>/dev/null); n=${n:-0} go=${go:-0}
+        r="${n} titre$( ((n > 1)) && echo s), ${go} Go" ren="${n} title$( ((n > 1)) && echo s), ${go} GB"
+        if [[ "$n" == 0 && "$a" == menage ]]; then etat "$a" ok "Ménage fait : rien à enlever, le disque a assez de place." "Clean-up done: nothing to remove, the disk has enough room."
+        elif [[ "$n" == 0 ]]; then etat "$a" ok "Aperçu prêt : rien ne partirait, le disque a assez de place." "Preview ready: nothing would go, the disk has enough room."
+        elif [[ "$a" == menage ]]; then etat "$a" ok "Ménage fait : ${r} libérés." "Clean-up done: ${ren} freed."
+        else etat "$a" ok "Aperçu prêt : ${r} gagnés si on lance le ménage." "Preview ready: ${ren} gained if the clean-up runs."; fi
+      else etat "$a" echec "Ménage interrompu avant la fin. Rien de grave : le relancer dans un moment." "Clean-up stopped before the end. Nothing serious: run it again in a moment."; fi ;;
+  esac
+done
+exit 0
+}

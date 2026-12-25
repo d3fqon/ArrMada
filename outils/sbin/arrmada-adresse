@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+# arrmada-adresse — adresse IP du serveur : état, adresse fixe conseillée, passage en adresse fixe ou retour au DHCP
+# (généré par @SCRIPT_NAME@ ; réglages ADRESSAGE_IP, IP_FIXE, IP_PASSERELLE, IP_DNS de la page Réglages).
+#   arrmada-adresse etat                              JSON : carte, adresse, passerelle, DNS, gestionnaire, conseil
+#   arrmada-adresse fixe ADRESSE/PREFIXE [PASSERELLE [DNS…]]
+#   arrmada-adresse dhcp                              revient à l'adresse donnée par la box (prochain démarrage)
+# Sans coupure : la nouvelle adresse fixe est ajoutée tout de suite à la carte, l'ancienne (bail DHCP) reste active
+# jusqu'au prochain redémarrage ; une session SSH ou la page Réglages ouvertes sur l'ancienne adresse ne tombent pas.
+# Gestionnaires pris en charge : NetworkManager, netplan (Ubuntu, images « cloud »), ifupdown (/etc/network/interfaces,
+# Debian), systemd-networkd. Ce qu'ArrMada a changé est noté dans MARQUE, avec de quoi revenir en arrière.
+import ipaddress, json, os, re, shutil, subprocess, sys, time
+
+MARQUE = "/etc/arrmada/adresse-fixe.json"
+RESOLV_FIXE = "/etc/arrmada/resolv.conf.fixe"
+NETPLAN = "/etc/netplan/90-arrmada.yaml"
+DEBUT, FIN = "# >>> ArrMada : adresse fixe", "# <<< ArrMada"
+
+
+def run(*cmd, timeout=30):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return subprocess.CompletedProcess(cmd, 127, "", str(e))
+
+
+def ipj(*args):
+    r = run("ip", "-j", *args)
+    try: return json.loads(r.stdout or "[]")
+    except ValueError: return []
+
+
+def lire_json(f, defaut=None):
+    try: return json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError): return defaut
+
+
+def actif(service):
+    return run("systemctl", "is-active", "--quiet", service).returncode == 0
+
+
+def route():
+    for r in ipj("-4", "route", "show", "default"):
+        if r.get("gateway") and r.get("dev"): return r
+    return {}
+
+
+def dns_actuels():
+    l = []
+    try:
+        for x in open("/etc/resolv.conf", encoding="utf-8"):
+            m = re.match(r"\s*nameserver\s+(\S+)", x)
+            if m and not m[1].startswith("127."): l.append(m[1])
+    except OSError: pass
+    if not l:   # systemd-resolved : les serveurs réels sont derrière 127.0.0.53
+        r = run("resolvectl", "dns")
+        l = [a for a in re.findall(r"[0-9a-fA-F:.]{3,}", r.stdout) if ":" in a or a.count(".") == 3]
+        l = [a for a in l if not a.startswith("127.")]
+    return [a for a in dict.fromkeys(l)][:3]
+
+
+def gestionnaire(dev):
+    if shutil.which("nmcli") and actif("NetworkManager"):
+        c = run("nmcli", "-g", "GENERAL.CONNECTION", "device", "show", dev).stdout.strip()
+        if c: return "networkmanager", c
+    if shutil.which("netplan") and any(f.endswith((".yaml", ".yml")) for f in os.listdir("/etc/netplan") if os.path.isdir("/etc/netplan")):
+        return "netplan", ""
+    f = stanza_ifupdown(dev)
+    if f: return "ifupdown", f
+    if actif("systemd-networkd"): return "networkd", ""
+    return "inconnu", ""
+
+
+def fichiers_ifupdown():
+    l = ["/etc/network/interfaces"]
+    if os.path.isdir("/etc/network/interfaces.d"):
+        l += sorted(os.path.join("/etc/network/interfaces.d", f) for f in os.listdir("/etc/network/interfaces.d"))
+    return [f for f in l if os.path.isfile(f)]
+
+
+def stanza_ifupdown(dev):
+    for f in fichiers_ifupdown():
+        t = open(f, encoding="utf-8").read()
+        if DEBUT in t or re.search(rf"^\s*iface\s+{re.escape(dev)}\s+inet\s+(dhcp|static)\b", t, re.M): return f
+    return ""
+
+
+def libre(a, dev):
+    """Personne ne répond à cette adresse (ping, puis table ARP : un appareil qui ignore le ping répond quand même à l'ARP)."""
+    run("ping", "-c", "1", "-W", "1", "-I", dev, a, timeout=5)
+    for n in ipj("neigh", "show", a, "dev", dev):
+        if n.get("lladdr") and "FAILED" not in n.get("state", []) and "INCOMPLETE" not in n.get("state", []): return False
+    return True
+
+
+def conseil(ip, prefixe, gw, dev):
+    """Adresse fixe conseillée : même réseau que le bail de la box, mais en haut de la plage (…240 et en dessous), là où
+    les box ne distribuent presque jamais d'adresses (Freebox, Livebox, Bbox, SFR, Fritz!Box, TP-Link…), et libre."""
+    net = ipaddress.ip_interface(f"{ip}/{prefixe}").network
+    if net.num_addresses < 16: return f"{ip}/{prefixe}"
+    haut = int(net.broadcast_address)
+    pris = {ip, gw}
+    essais = 0
+    for n in range(haut - 15, max(int(net.network_address) + 1, haut - 80), -1):
+        a = str(ipaddress.ip_address(n))
+        if a in pris: continue
+        essais += 1
+        if libre(a, dev): return f"{a}/{prefixe}"
+        if essais >= 10: break
+    return f"{ip}/{prefixe}"
+
+
+def etat(avec_conseil=True):
+    r = route()
+    dev, gw = r.get("dev", ""), r.get("gateway", "")
+    adr = [a for x in ipj("-4", "addr", "show", "dev", dev) for a in x.get("addr_info", []) if a.get("scope") == "global"] if dev else []
+    prim = next((a for a in adr if a.get("local") == r.get("prefsrc")), adr[0] if adr else {})
+    marque = lire_json(MARQUE)
+    g, _ = gestionnaire(dev) if dev else ("inconnu", "")
+    try: mac = open(f"/sys/class/net/{dev}/address").read().strip() if dev else ""
+    except OSError: mac = ""
+    e = {"interface": dev, "mac": mac, "ip": prim.get("local", ""), "prefixe": prim.get("prefixlen", 24), "passerelle": gw,
+         "dns": dns_actuels(), "dynamique": bool(prim.get("dynamic")), "adresses": [f"{a['local']}/{a['prefixlen']}" for a in adr],
+         "gestionnaire": g, "arrmada": marque, "maj": int(time.time())}
+    # Mode actuel : « arrmada » (adresse fixe posée par ArrMada), « fixe » (réglée à la main), « dhcp » (donnée par la box)
+    e["mode"] = "arrmada" if marque else ("dhcp" if e["dynamique"] else "fixe")
+    if marque:
+        e["conseillee"] = f"{marque['ip']}/{marque['prefixe']}"
+        e["active"] = marque["ip"] in [x.split("/")[0] for x in e["adresses"]]
+    elif avec_conseil and e["ip"] and gw:
+        e["conseillee"] = conseil(e["ip"], e["prefixe"], gw, dev)
+    return e
+
+
+def ecrire(f, texte, mode=0o644):
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    tmp = f + ".arrmada-tmp"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode), "w", encoding="utf-8") as h: h.write(texte)
+    os.replace(tmp, f)
+
+
+# ── Gestionnaires : poser (fixe) et retirer (dhcp). Chacun rend un dict « avant » pour le retour en arrière.
+def ifupdown_poser(dev, cidr, gw, dns, f):
+    t = open(f, encoding="utf-8").read()
+    bloc = (f"{DEBUT} (arrmada-adresse ; « arrmada-adresse dhcp » pour revenir à la box)\n"
+            f"iface {dev} inet static\n    address {cidr}\n    gateway {gw}\n")
+    if dns: bloc += f"    dns-nameservers {' '.join(dns)}\n"
+    # Sans le paquet resolvconf, dns-nameservers est ignoré : /etc/resolv.conf est alors réécrit à la montée de la carte
+    if not os.path.islink("/etc/resolv.conf"):
+        bloc += f"    post-up [ -x /sbin/resolvconf ] || cp {RESOLV_FIXE} /etc/resolv.conf\n"
+    if DEBUT in t:
+        m = re.search(rf"^{re.escape(DEBUT)}.*?^{re.escape(FIN)} \(avant : (.*?)\)$", t, re.M | re.S)
+        if not m: raise RuntimeError(f"bloc ArrMada abîmé dans {f}")
+        avant = m[1]; t = t[:m.start()] + bloc + f"{FIN} (avant : {avant})" + t[m.end():]
+    else:
+        m = re.search(rf"^[ \t]*iface\s+{re.escape(dev)}\s+inet\s+dhcp[^\n]*$", t, re.M)
+        if not m: raise RuntimeError(f"{dev} n'est pas en DHCP dans {f} : adresse déjà réglée à la main, rien changé")
+        avant = m[0].strip(); t = t[:m.start()] + bloc + f"{FIN} (avant : {avant})" + t[m.end():]
+    if dns and not os.path.islink("/etc/resolv.conf"):
+        dom = re.findall(r"^\s*(?:search|domain)\s.*$", open("/etc/resolv.conf", encoding="utf-8").read(), re.M)
+        ecrire(RESOLV_FIXE, "# Écrit par arrmada-adresse (adresse fixe) : DNS de la box.\n" + "".join(x.strip() + "\n" for x in dom[:1])
+               + "".join(f"nameserver {d}\n" for d in dns))
+    sauver(f)
+    ecrire(f, t)
+    return {"fichier": f}
+
+
+def ifupdown_retirer(av):
+    f = av["fichier"]; t = open(f, encoding="utf-8").read()
+    m = re.search(rf"^{re.escape(DEBUT)}.*?^{re.escape(FIN)} \(avant : (.*?)\)$", t, re.M | re.S)
+    if m:
+        sauver(f); ecrire(f, t[:m.start()] + m[1] + t[m.end():])
+    try: os.remove(RESOLV_FIXE)
+    except OSError: pass
+
+
+def nm_poser(dev, cidr, gw, dns, con):
+    champs = ["ipv4.method", "ipv4.addresses", "ipv4.gateway", "ipv4.dns", "ipv4.ignore-auto-dns"]
+    m = lire_json(MARQUE) or {}
+    avant = (m.get("avant") or {}).get("nm") or dict(zip(champs, run("nmcli", "-g", ",".join(champs), "connection", "show", con).stdout.splitlines()))
+    r = run("nmcli", "connection", "modify", con, "ipv4.method", "manual", "ipv4.addresses", cidr, "ipv4.gateway", gw,
+            "ipv4.dns", ",".join(dns), "ipv4.ignore-auto-dns", "yes" if dns else "no")
+    if r.returncode: raise RuntimeError("nmcli : " + (r.stderr.strip() or "refus"))
+    return {"connexion": con, "nm": avant}
+
+
+def nm_retirer(av):
+    a = av.get("nm") or {}
+    meth = a.get("ipv4.method") or "auto"
+    args = ["ipv4.method", meth, "ipv4.addresses", a.get("ipv4.addresses", "") if meth == "manual" else "",
+            "ipv4.gateway", a.get("ipv4.gateway", "") if meth == "manual" else "",
+            "ipv4.dns", (a.get("ipv4.dns") or "").replace(" ", ""), "ipv4.ignore-auto-dns", a.get("ipv4.ignore-auto-dns") or "no"]
+    r = run("nmcli", "connection", "modify", av["connexion"], *args)
+    if r.returncode: raise RuntimeError("nmcli : " + (r.stderr.strip() or "refus"))
+
+
+def netplan_id(dev, mac):
+    """Identifiant de la carte dans netplan : son nom, ou l'entrée qui la désigne par set-name ou par adresse MAC."""
+    r = run("netplan", "get", "ethernets")
+    ids = re.findall(r"^([A-Za-z0-9_.:-]+):\s*$", r.stdout, re.M)
+    if dev in ids: return dev
+    for i in ids:
+        if run("netplan", "get", f"ethernets.{i}.set-name").stdout.strip() == dev: return i
+        if mac and run("netplan", "get", f"ethernets.{i}.match.macaddress").stdout.strip().strip('"').lower() == mac.lower(): return i
+    return dev
+
+
+def netplan_poser(dev, cidr, gw, dns, mac):
+    i = netplan_id(dev, mac)
+    y = (f"# Écrit par arrmada-adresse : adresse fixe d'ArrMada (prioritaire sur les autres fichiers). Retour à la box :\n"
+         f"# « arrmada-adresse dhcp », ou page Réglages > Réseau.\nnetwork:\n  version: 2\n  ethernets:\n    {json.dumps(i)}:\n"
+         f"      dhcp4: false\n      addresses: [{json.dumps(cidr)}]\n      routes:\n        - to: default\n          via: {json.dumps(gw)}\n")
+    if dns: y += f"      nameservers:\n        addresses: [{', '.join(json.dumps(d) for d in dns)}]\n"
+    if os.path.exists(NETPLAN): sauver(NETPLAN)
+    ecrire(NETPLAN, y, 0o600)
+    r = run("netplan", "generate", timeout=60)   # vérifie la configuration entière, sans rien appliquer
+    if r.returncode:
+        os.remove(NETPLAN); run("netplan", "generate", timeout=60)
+        raise RuntimeError("netplan refuse la configuration : " + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
+    return {"fichier": NETPLAN}
+
+
+def netplan_retirer(av):
+    try: os.remove(NETPLAN)
+    except OSError: pass
+    run("netplan", "generate", timeout=60)
+
+
+def networkd_poser(dev, cidr, gw, dns):
+    f = f"/etc/systemd/network/05-arrmada-{dev}.network"
+    t = (f"# Écrit par arrmada-adresse : adresse fixe d'ArrMada (« arrmada-adresse dhcp » pour revenir à la box).\n"
+         f"[Match]\nName={dev}\n\n[Network]\nAddress={cidr}\nGateway={gw}\n" + "".join(f"DNS={d}\n" for d in dns))
+    os.makedirs("/etc/systemd/network", exist_ok=True)
+    ecrire(f, t)
+    return {"fichier": f}
+
+
+def networkd_retirer(av):
+    try: os.remove(av["fichier"])
+    except OSError: pass
+
+
+def sauver(f):
+    d = "/etc/arrmada/reseau-avant"
+    os.makedirs(d, exist_ok=True)
+    b = os.path.join(d, f.strip("/").replace("/", "_"))
+    if not os.path.exists(b): shutil.copy2(f, b)   # la toute première version, avant ArrMada
+
+
+def retirer(m):
+    av = m.get("avant") or {}
+    {"ifupdown": ifupdown_retirer, "networkmanager": nm_retirer, "netplan": netplan_retirer, "networkd": networkd_retirer}[m["gestionnaire"]](av)
+
+
+def fixe(cidr, gw=None, dns=None):
+    try:
+        itf = ipaddress.ip_interface(cidr)
+    except ValueError:
+        return {"ok": False, "message": f"adresse non valable : {cidr}"}
+    e = etat(avec_conseil=False)
+    dev = e["interface"]
+    if not dev: return {"ok": False, "message": "pas de route vers Internet : carte réseau introuvable"}
+    if "/" not in cidr: itf = ipaddress.ip_interface(f"{cidr}/{e['prefixe']}")
+    ip, cidr = str(itf.ip), itf.with_prefixlen
+    gw = gw or (e["arrmada"] or {}).get("passerelle") or e["passerelle"]
+    dns = dns or (e["arrmada"] or {}).get("dns") or e["dns"] or [gw]
+    dns = [d for d in dns if ":" not in d][:3] or [gw]   # IPv6 : laissé à l'autoconfiguration (SLAAC), comme avant
+    try:
+        if ipaddress.ip_address(gw) not in itf.network: return {"ok": False, "message": f"la passerelle {gw} n'est pas dans le réseau {itf.network}"}
+    except ValueError:
+        return {"ok": False, "message": f"passerelle non valable : {gw}"}
+    if ip in (gw, str(itf.network.network_address), str(itf.network.broadcast_address)):
+        return {"ok": False, "message": f"{ip} ne peut pas être l'adresse du serveur dans {itf.network}"}
+    m = e["arrmada"]
+    if m and (m["ip"], m["prefixe"], m["passerelle"], m["dns"]) == (ip, itf.network.prefixlen, gw, dns) and ip in [a.split("/")[0] for a in e["adresses"]]:
+        return {"ok": True, "change": False, "ip": ip, "message": f"adresse fixe {cidr} déjà en place"}
+    deja = ip in [a.split("/")[0] for a in e["adresses"]]
+    if not deja and not libre(ip, dev):
+        return {"ok": False, "message": f"{ip} est déjà prise par un autre appareil du réseau : en choisir une autre"}
+    g, ref = gestionnaire(dev)
+    if m and m["gestionnaire"] != g: g = m["gestionnaire"]   # garder celui de la première fois
+    if g == "inconnu": return {"ok": False, "message": "gestionnaire du réseau non reconnu : régler l'adresse fixe à la main (ou réserver l'adresse dans la box)"}
+    try:
+        if g == "ifupdown": av = ifupdown_poser(dev, cidr, gw, dns, (m or {}).get("avant", {}).get("fichier") or ref)
+        elif g == "networkmanager": av = nm_poser(dev, cidr, gw, dns, (m or {}).get("avant", {}).get("connexion") or ref)
+        elif g == "netplan": av = netplan_poser(dev, cidr, gw, dns, e["mac"])
+        else: av = networkd_poser(dev, cidr, gw, dns)
+    except (OSError, RuntimeError) as x:
+        return {"ok": False, "message": str(x)}
+    # Tout de suite, sans couper l'adresse actuelle : la nouvelle s'ajoute à la carte, puis on vérifie qu'elle joint la box
+    ajoutee = False
+    if not deja:
+        r = run("ip", "addr", "add", cidr, "dev", dev, "noprefixroute")
+        ajoutee = r.returncode == 0
+        ok = ajoutee and any(run("ping", "-c", "1", "-W", "2", "-I", ip, gw, timeout=6).returncode == 0 for _ in range(5))
+        if not ok:
+            if ajoutee: run("ip", "addr", "del", cidr, "dev", dev)
+            try: retirer({"gestionnaire": g, "avant": av})
+            except Exception: pass
+            if m:   # remettre l'ancienne adresse fixe d'ArrMada
+                try: fixe_reposer(m)
+                except Exception: pass
+            return {"ok": False, "message": f"{ip} ne joint pas la box ({gw}) : rien changé"}
+    # Adresse fixe précédente d'ArrMada retirée de la carte, sauf si c'est celle par laquelle le serveur sort (après un
+    # redémarrage) : elle reste alors jusqu'au prochain
+    if m and m["ip"] != ip and m["ip"] != e["ip"] and m["ip"] in [a.split("/")[0] for a in e["adresses"]]:
+        run("ip", "addr", "del", f"{m['ip']}/{m['prefixe']}", "dev", dev)
+    ecrire(MARQUE, json.dumps({"ip": ip, "prefixe": itf.network.prefixlen, "passerelle": gw, "dns": dns, "interface": dev, "mac": e["mac"],
+                               "gestionnaire": g, "avant": av, "ancienne": e["ip"], "date": int(time.time())}, ensure_ascii=False, indent=1) + "\n")
+    return {"ok": True, "change": True, "ip": ip, "ancienne": e["ip"],
+            "message": f"adresse fixe {cidr} (passerelle {gw}, DNS {' '.join(dns)}) : active tout de suite"
+                       + (f" ; {e['ip']} reste active jusqu'au prochain redémarrage" if e["ip"] and e["ip"] != ip else "")}
+
+
+def fixe_reposer(m):
+    dev, cidr = m["interface"], f"{m['ip']}/{m['prefixe']}"
+    {"ifupdown": lambda: ifupdown_poser(dev, cidr, m["passerelle"], m["dns"], m["avant"]["fichier"]),
+     "networkmanager": lambda: nm_poser(dev, cidr, m["passerelle"], m["dns"], m["avant"]["connexion"]),
+     "netplan": lambda: netplan_poser(dev, cidr, m["passerelle"], m["dns"], m.get("mac", "")),
+     "networkd": lambda: networkd_poser(dev, cidr, m["passerelle"], m["dns"])}[m["gestionnaire"]]()
+
+
+def dhcp():
+    m = lire_json(MARQUE)
+    if not m: return {"ok": True, "change": False, "message": "rien à faire : ArrMada n'a pas posé d'adresse fixe"}
+    try:
+        retirer(m)
+    except (OSError, RuntimeError, KeyError) as x:
+        return {"ok": False, "message": f"retour au DHCP impossible : {x}"}
+    os.remove(MARQUE)
+    return {"ok": True, "change": True, "message": f"retour à l'adresse donnée par la box au prochain redémarrage ({m['ip']} reste active d'ici là)"}
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["etat"]: res = etat()
+    elif a[:1] == ["fixe"] and len(a) >= 2 and os.geteuid() == 0: res = fixe(a[1], a[2] if len(a) > 2 and a[2] else None, a[3:] or None)
+    elif a[:1] == ["dhcp"] and os.geteuid() == 0: res = dhcp()
+    else:
+        print(__doc__ or "usage : arrmada-adresse etat | fixe ADRESSE/PREFIXE [PASSERELLE [DNS…]] | dhcp (en root)", file=sys.stderr); sys.exit(2)
+    print(json.dumps(res, ensure_ascii=False))
+    sys.exit(0 if res.get("ok", True) else 1)

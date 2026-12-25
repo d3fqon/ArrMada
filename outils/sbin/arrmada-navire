@@ -1,0 +1,251 @@
+#!/usr/bin/env bash
+# arrmada-navire — mise à jour d'ArrMada lui-même (généré par @SCRIPT_NAME@). En root.
+#   arrmada-navire [etat]          version installée, dernière version publiée, dernière mise à jour
+#   arrmada-navire verifier        demande à GitHub la dernière version publiée (fait tout seul chaque jour)
+#   arrmada-navire mettre-a-jour   installe la dernière version : sauvegarde, téléchargement vérifié (SHA-256), relance
+#                                  du script ; s'il échoue, retour tout seul à la version d'avant (10 à 30 min en tout)
+#   arrmada-navire retour          revient à la version d'avant la dernière mise à jour (fichiers et réglages)
+#   arrmada-navire installer X.Y.Z installe une version publiée précise (plus ancienne ou plus récente), même procédure
+#   arrmada-navire versions        les versions publiées qu'on peut installer, avec le début de leurs notes
+#   arrmada-navire auto            (minuterie de nuit) vérifie, puis installe la dernière version si elle est sortie
+#                                  depuis assez longtemps (ARRMADA_MAJ_AUTO) ; jamais le dimanche, ni pendant une pause
+#                                  (bouton « Suspendre » : reglages/navire-pause.json), ni deux fois une version ratée
+#   arrmada-navire journal         les 40 dernières lignes du journal
+# Tout le corps est entre accolades : bash le lit en entier avant de l'exécuter (le script le réécrit en tournant).
+{
+set -uo pipefail
+SCRIPT="@SCRIPT@" DEPOT="@DEPOT@" B="@BASE_DIR@" U="@USER@" AUTO="@AUTO@"   # AUTO : jours d'attente avant d'installer seul (ARRMADA_MAJ_AUTO), ou « non »
+DIR=$(dirname -- "$SCRIPT") NOM=$(basename -- "$SCRIPT")
+V=/var/lib/arrmada/navire ETAT=/var/lib/arrmada/navire/etat.json LOG=/var/log/arrmada-navire.log VERROU=/run/arrmada-deploy.pid
+API="${DEPOT/https:\/\/github.com\//https://api.github.com/repos/}"
+umask 022; mkdir -p "$V"
+
+version_de() { sed -n 's/^ARRMADA_VERSION="\([0-9][0-9.]*\)".*/\1/p' "$1" 2>/dev/null | head -n1; }
+plus_recente() { [[ -n "$1" && "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" == "$1" ]]; }   # $1 > $2 ?
+dev() { [[ -e "$DIR/.git" || "$(basename -- "$DIR")" != ArrMada ]]; }   # pas une version publiée (git, ou dossier à part)
+# État pour la page Réglages (carte Santé du navire) et le bilan : filtre jq appliqué à l'état précédent
+etat() {
+  local f=$1; shift
+  jq "$@" "$f | . + {maj: (now | floor)}" <<<"$(cat "$ETAT" 2>/dev/null || echo '{}')" > "$ETAT.tmp" && mv -f "$ETAT.tmp" "$ETAT"
+  install -m 644 -o "$U" -g "$U" "$ETAT" "$B/reglages/navire.json" 2>/dev/null || true
+}
+dire() { echo "$*"; logger -t arrmada-navire -- "$*" 2>/dev/null || true; }
+script_en_cours() { local p; p=$(cat "$VERROU" 2>/dev/null) && [[ -n "$p" ]] && grep -qaF "$NOM" "/proc/${p}/cmdline" 2>/dev/null; }
+etape() { sed 's/\x1b\[[0-9;]*m//g' "$LOG" 2>/dev/null | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-160; }
+# Version sans Quadlet (1.17 et avant) remise ou installée : elle ne connaît que podman-compose. Les services Quadlet
+# sont retirés avant de la lancer (applis arrêtées, données intactes) : sinon deux lanceurs se disputeraient les mêmes
+# applis, et au démarrage suivant l'un échouerait. Elle remet elle-même ses applis en route avec podman-compose.
+quadlet_retirer() {
+  local h="/home/$U" q
+  local -a r=(runuser -u "$U" -- env -C / "HOME=$h" "XDG_RUNTIME_DIR=/run/user/$(id -u "$U")")
+  q="$h/.config/containers/systemd/arrmada"
+  [[ -f "$h/.config/systemd/user/arrmada-stack.target" ]] || return 0
+  grep -q 'machinerie/quadlet.py' "$SCRIPT" 2>/dev/null && return 0
+  echo "Version sans Quadlet : services Quadlet retirés, elle relance les applis avec podman-compose." >> "$LOG"
+  "${r[@]}" systemctl --user stop arrmada-stack.target >/dev/null 2>&1
+  "${r[@]}" systemctl --user disable arrmada-stack.target >/dev/null 2>&1
+  rm -f "$h/.config/systemd/user/arrmada-stack.target" "$h/.config/systemd/user/arrmada-reprise.service" "$h/.config/systemd/user/arrmada-relance@.service"
+  [[ -d "$q" ]] && find "$q" -maxdepth 1 -type f \( -name '*.container' -o -name '*.network' \) -delete
+  rmdir "$q" 2>/dev/null
+  "${r[@]}" systemctl --user daemon-reload >/dev/null 2>&1
+  return 0
+}
+
+lancer_script() {   # $1 = message affiché pendant que le script tourne
+  quadlet_retirer
+  env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG="${LANG:-C.UTF-8}" \
+    bash "$SCRIPT" >> "$LOG" 2>&1 < /dev/null &
+  local pid=$!
+  while kill -0 "$pid" 2>/dev/null; do etat '. + {etat: "en_cours", message: ($m + " " + $e)}' --arg m "$1" --arg e "$(etape)"; sleep 5; done
+  wait "$pid"
+}
+
+verifier() {
+  local inst j tag url prec=""
+  inst=$(version_de "$SCRIPT")
+  [[ -f "$V/precedente/$NOM" ]] && prec=$(version_de "$V/precedente/$NOM")
+  [[ "$prec" == "$inst" ]] && prec=""
+  etat '. + {installee: $i, precedente: $p, dev: $d, auto: $a}' --arg i "${inst:-?}" --arg p "$prec" --argjson d "$(dev && echo true || echo false)" --arg a "$AUTO"
+  [[ "$DEPOT" == https://github.com/*/* ]] || { etat '. + {erreur: "dépôt inconnu (ARRMADA_DEPOT)"}'; return 1; }
+  j=$(curl -fsSL -m 30 -H 'Accept: application/vnd.github+json' "$API/releases/latest" 2>/dev/null) \
+    || { etat '. + {erreur: "GitHub injoignable", verifie: (now | floor)}'; return 1; }
+  tag=$(jq -r '.tag_name // empty' <<<"$j"); tag=${tag#v}; url=$(jq -r '.html_url // empty' <<<"$j")
+  [[ "$tag" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { etat '. + {erreur: "réponse de GitHub illisible"}'; return 1; }
+  etat '. + {derniere: $t, url: $u, verifie: (now | floor), disponible: $n} | del(.erreur)' --arg t "$tag" --arg u "$url" \
+    --argjson n "$(plus_recente "$tag" "${inst:-0}" && echo true || echo false)"
+  # Toutes les versions publiées installables (liste déroulante de la page Réglages) : ni pré-version ni brouillon, avec
+  # l'archive vérifiable, à partir de la 1.2.1 (première avec ce bouton, pour pouvoir en revenir) ; nom et début des notes
+  j=$(curl -fsSL -m 30 -H 'Accept: application/vnd.github+json' "$API/releases?per_page=50" 2>/dev/null) || return 0
+  j=$(jq -c --argjson min "[1,2,1]" '
+    def puces($drapeau): ((.body // "") | gsub("\r"; "") | split("\n#") | map(select(split("\n")[0] | contains($drapeau))) | .[0] // "")
+      | split("\n") | map(select(startswith("- ")) | .[2:] | gsub("\\*\\*|\\*|`"; "") | if length > 170 then .[:167] + "…" else . end) | .[:4];
+    [.[] | select((.draft | not) and (.prerelease | not)) | (.tag_name | ltrimstr("v")) as $v
+      | select(($v | test("^[0-9]+(\\.[0-9]+){1,3}$")) and ($v | split(".") | map(tonumber)) >= $min)
+      | select(any(.assets[]?; .name == "ArrMada.tar.gz.sha256"))
+      | [(.name // "") | scan("«\\s*([^»]*?)\\s*»") | .[0]] as $n
+      | {v: $v, fr: ($n[0] // ""), en: ($n[1] // $n[0] // ""), date: (.published_at // "" | .[:10]), url: (.html_url // ""),
+         notes_fr: puces("🇫🇷"), notes_en: puces("🇬🇧")}]
+    | sort_by(.v | split(".") | map(tonumber)) | reverse | .[:30]' <<<"$j" 2>/dev/null) || return 0
+  [[ "$j" == \[* ]] && etat '. + {versions: $l}' --argjson l "$j"
+  return 0
+}
+
+# Remet la version d'avant (fichiers du dossier, puis /etc/arrmada) depuis la copie faite avant la mise à jour
+remettre() {
+  [[ -f "$V/precedente/$NOM" ]] || return 1
+  rm -rf "${DIR:?}.ratee"; mv "$DIR" "${DIR}.ratee" || return 1
+  # copie interrompue (disque plein) : la copie partielle est retirée et la version ratée remise, jamais un mélange
+  cp -a "$V/precedente" "$DIR" || { rm -rf "${DIR:?}"; mv "${DIR}.ratee" "$DIR"; return 1; }
+  chmod --reference="${DIR}.ratee" "$DIR" 2>/dev/null || chmod 755 "$DIR"   # la copie est en 700 (réservée à root) : droits d'origine remis
+  rm -f "$DIR/.etc-arrmada.tar.gz"; rm -rf "${DIR}.ratee"
+  [[ -s "$V/precedente/.etc-arrmada.tar.gz" ]] && tar xzf "$V/precedente/.etc-arrmada.tar.gz" -C /
+  return 0
+}
+
+mettre_a_jour() {
+  local inst cible N rc rc2 avant
+  dev && { echo "Copie de développement ou dossier à part (${DIR}) : mise à jour par git pull, ou par la ligne d'installation du README."; exit 2; }
+  exec 8>/run/arrmada-navire.lock; flock -n 8 || { echo "Une mise à jour d'ArrMada tourne déjà (arrmada-navire journal)."; exit 0; }
+  : > "$LOG"; chmod 600 "$LOG"
+  while script_en_cours; do etat '. + {etat: "attente", message: "Une installation tourne déjà : mise à jour juste après elle."}'; sleep 10; done
+  verifier || { etat '. + {etat: "echec", message: ("Vérification impossible : " + (.erreur // "?"))}'; exit 1; }
+  inst=$(jq -r .installee "$ETAT"); cible=$(jq -r .derniere "$ETAT")
+  if [[ -n "${CIBLE:-}" ]]; then   # version précise (liste déroulante, ou arrmada-navire installer X.Y.Z)
+    jq -e --arg c "$CIBLE" 'any(.versions[]?; .v == $c)' "$ETAT" >/dev/null \
+      || { etat '. + {etat: "echec", message: $m, fin: (now | floor)}' --arg m "Version ${CIBLE} inconnue ou pas installable (arrmada-navire versions) : rien n'a changé."; echo "Version ${CIBLE} inconnue ou pas installable (arrmada-navire versions)."; exit 1; }
+    [[ "$CIBLE" == "$inst" ]] && { echo "ArrMada ${inst} est déjà installé."; exit 0; }
+    cible=$CIBLE
+  else
+    [[ "$(jq -r .disponible "$ETAT")" == true || "${FORCER:-}" == 1 ]] || { echo "ArrMada ${inst} est déjà la dernière version."; exit 0; }
+  fi
+  echec() { etat '. + {etat: "echec", message: $m, fin: (now | floor)}' --arg m "$1"; dire "Mise à jour vers ${cible} : $1"; exit 1; }
+  etat '. + {etat: "en_cours", message: "Téléchargement et vérification…", debut: (now | floor), vers: $c, de: $i}' --arg c "$cible" --arg i "$inst"
+  T=$(mktemp -d /var/tmp/arrmada-navire.XXXXXX); trap 'rm -rf "$T"' EXIT
+  curl -fsSL -m 900 -o "$T/ArrMada.tar.gz" "$DEPOT/releases/download/v${cible}/ArrMada.tar.gz" \
+    && curl -fsSL -m 60 -o "$T/ArrMada.tar.gz.sha256" "$DEPOT/releases/download/v${cible}/ArrMada.tar.gz.sha256" \
+    || echec "téléchargement impossible (GitHub injoignable ?) : rien n'a changé."
+  ( cd "$T" && sha256sum -c --status ArrMada.tar.gz.sha256 2>/dev/null ) \
+    || echec "empreinte SHA-256 fausse (fichier abîmé ou modifié en route) : rien n'a été installé."
+  mkdir "$T/x" && tar xzf "$T/ArrMada.tar.gz" -C "$T/x" --no-same-owner || echec "archive illisible : rien n'a changé."
+  N="$T/x/ArrMada"
+  bash -n "$N/Projet_ArrMada_deploy-stack.sh" 2>/dev/null || echec "archive incomplète : rien n'a changé."
+  [[ "$(version_de "$N/Projet_ArrMada_deploy-stack.sh")" == "$cible" ]] || echec "l'archive ne contient pas la version ${cible} : rien n'a changé."
+  # Copie de la version en place (dossier + /etc/arrmada) : de quoi revenir en arrière sans rien télécharger
+  etat '. + {message: "Copie de la version en place…"}'
+  rm -rf "$V/precedente.tmp" && cp -a "$DIR" "$V/precedente.tmp" && tar czf "$V/precedente.tmp/.etc-arrmada.tar.gz" -C / etc/arrmada \
+    || echec "copie de la version en place impossible (place sur le disque ?) : rien n'a changé."
+  # l'ancienne copie n'est effacée qu'une fois la nouvelle en place : jamais sans version de secours
+  rm -rf "$V/precedente.old"; { [[ ! -e "$V/precedente" ]] || mv "$V/precedente" "$V/precedente.old"; } && mv "$V/precedente.tmp" "$V/precedente" \
+    || { [[ -e "$V/precedente" ]] || mv "$V/precedente.old" "$V/precedente" 2>/dev/null; echec "copie de la version en place impossible à ranger : rien n'a changé."; }
+  rm -rf "$V/precedente.old"
+  chmod 700 "$V/precedente"
+  # Sauvegarde complète (réglages et bases des applis), si elle est en service
+  if systemctl is-enabled -q arrmada-sauvegarde.timer 2>/dev/null; then
+    etat '. + {message: "Sauvegarde avant mise à jour (quelques minutes, applis figées)…"}'
+    avant=$(jq -r '.date // 0' /var/lib/arrmada/sauvegarde.json 2>/dev/null)
+    /usr/local/sbin/arrmada-sauvegarde >> "$LOG" 2>&1
+    [[ "$(jq -r '.date // 0' /var/lib/arrmada/sauvegarde.json 2>/dev/null)" != "${avant:-0}" && "$(jq -r .etat /var/lib/arrmada/sauvegarde.json 2>/dev/null)" == ok ]] \
+      || echec "sauvegarde ratée ou remise à plus tard : mise à jour annulée, rien n'a changé (arrmada-sauvegarde etat)."
+  fi
+  # Nouvelle version en place (les fichiers en plus dans le dossier sont gardés, comme avec la ligne d'installation)
+  cp -a "$N/." "$DIR/" || { remettre; echec "copie des nouveaux fichiers impossible : version ${inst} remise."; }
+  [[ "$NOM" == Projet_ArrMada_deploy-stack.sh ]] || cp -f "$N/Projet_ArrMada_deploy-stack.sh" "$SCRIPT"
+  chmod 755 "$SCRIPT"
+  dire "Mise à jour d'ArrMada : ${inst} → ${cible}."
+  lancer_script "Installation de la version ${cible} (10 à 15 min ; applis coupées quelques minutes si besoin) :"; rc=$?
+  if (( rc == 0 )); then
+    etat '. + {etat: "ok", message: $m, fin: (now | floor)}' --arg m "Version ${cible} installée (avant : ${inst}). Retour possible : bouton « Revenir », ou arrmada-navire retour."
+    verifier >/dev/null 2>&1; dire "ArrMada ${cible} installé."; exit 0
+  fi
+  # Échec : version d'avant remise et relancée
+  dire "La version ${cible} a échoué (code ${rc}) : retour à la version ${inst}."
+  remettre || echec "la version ${cible} a échoué (code ${rc}) et la copie de la ${inst} manque : ${LOG}"
+  rm -rf "$V/precedente"   # c'est elle qui est en place
+  echo "===== Retour à la version ${inst} =====" >> "$LOG"
+  lancer_script "La version ${cible} a échoué : retour à la version ${inst} :"; rc2=$?
+  etat '. + {etat: "retour", message: $m, fin: (now | floor)}' --arg m "La version ${cible} a échoué (code ${rc}) : la version ${inst} a été remise toute seule$( (( rc2 == 0 )) && echo ", et tout tourne" || echo ", mais son script échoue aussi (code ${rc2})"). Détails : ${LOG} ; réglages et bases des applis d'avant la mise à jour : arrmada-sauvegarde liste."
+  verifier >/dev/null 2>&1; exit 1
+}
+
+retour() {
+  local prec inst rc
+  [[ -f "$V/precedente/$NOM" ]] || { echo "Aucune version précédente gardée (elle l'est à chaque mise à jour par arrmada-navire)."; exit 1; }
+  prec=$(version_de "$V/precedente/$NOM"); inst=$(version_de "$SCRIPT")
+  if [[ -t 0 && "${1:-}" != --oui ]]; then
+    read -r -p "Revenir de la version ${inst} à la ${prec} (fichiers et réglages d'avant la mise à jour), puis relancer le script ? (oui/non) " r
+    [[ "$r" == oui ]] || { echo "Rien n'a changé."; exit 0; }
+  fi
+  exec 8>/run/arrmada-navire.lock; flock -n 8 || { echo "Une mise à jour d'ArrMada tourne déjà."; exit 0; }
+  : > "$LOG"; chmod 600 "$LOG"
+  while script_en_cours; do sleep 10; done
+  etat '. + {etat: "en_cours", message: "Retour à la version précédente…", debut: (now | floor), vers: $p, de: $i}' --arg p "$prec" --arg i "$inst"
+  # Retour demandé à la main, parfois des jours après : les choix faits depuis (page Réglages, NAS, liseuses, copie hors
+  # de la maison et sa clé) sont gardés ; seuls les fichiers du script et ses repères reviennent à la version d'avant.
+  G=$(mktemp -d /run/arrmada-navire-garde.XXXXXX)
+  for f in reglages.conf liseuses.json nas.conf stockage.conf oubli.conf sauvegarde-distante sauvegarde-distante-cle theme-connexion nas_ssh_ed25519 nas_ssh_ed25519.pub; do
+    [[ -e "/etc/arrmada/$f" ]] && cp -a "/etc/arrmada/$f" "$G/"
+  done
+  remettre || { rm -rf "${G:?}"; etat '. + {etat: "echec", message: "Retour impossible : copie de la version précédente illisible."}'; exit 1; }
+  cp -a "$G/." /etc/arrmada/; rm -rf "${G:?}"
+  rm -rf "$V/precedente"   # une seule marche en arrière : la version remise devient la version en place
+  lancer_script "Retour à la version ${prec} :"; rc=$?
+  etat '. + {etat: (if $rc == 0 then "ok" else "echec" end), message: $m, fin: (now | floor)}' --argjson rc "$rc" \
+    --arg m "$( (( rc == 0 )) && echo "Retour à la version ${prec} fait." || echo "Version ${prec} remise, mais son script échoue (code ${rc}) : ${LOG}")"
+  dire "Retour à la version ${prec} (code ${rc})."; verifier >/dev/null 2>&1; exit "$rc"
+}
+
+case "${1:-etat}" in
+  etat)
+    [[ -s "$ETAT" ]] || verifier >/dev/null 2>&1
+    jq -r '"ArrMada installé : " + (.installee // "?") + (if .dev then " (copie de développement : mise à jour par git)" else "" end),
+      "Dernière version publiée : " + (.derniere // "inconnue") + (if .disponible then "  ← NOUVELLE : arrmada-navire mettre-a-jour" else "" end)
+        + (if .erreur then " (" + .erreur + ")" else "" end),
+      (if .url then "Notes de version : " + .url else empty end),
+      (if (.precedente // "") != "" then "Version précédente gardée : " + .precedente + " (arrmada-navire retour)" else empty end),
+      (if .etat then "Dernière opération : " + .etat + " — " + (.message // "") else empty end)' "$ETAT" ;;
+  verifier) verifier && jq -r '"Installé : \(.installee) ; dernière version : \(.derniere)\(if .disponible then " (nouvelle !)" else "" end)"' "$ETAT" ;;
+  mettre-a-jour|maj) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }; mettre_a_jour ;;
+  retour) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }; retour "${2:-}" ;;
+  demandes)   # boutons de la page Réglages (arrmada-navire.path) : une demande à la fois, revérifiée ici
+    shopt -s nullglob; a=""
+    for f in "$B"/reglages/navire/*.req; do a=$(head -n1 "$f" | head -c 40 | tr -cd 'a-z0-9. -'); rm -f "$f"; done
+    case "$a" in
+      "installer "*) v=${a#installer }; [[ "$v" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] && CIBLE=$v mettre_a_jour ;;
+      mettre-a-jour) mettre_a_jour ;;
+      retour) retour --oui ;;
+      verifier) verifier >/dev/null 2>&1 || true ;;   # navire.json mis à jour par etat(), même en cas d'erreur (GitHub injoignable)
+    esac ;;
+  installer) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }
+    [[ "${2:-}" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { echo "Usage : arrmada-navire installer X.Y.Z (liste : arrmada-navire versions)"; exit 2; }
+    if [[ -t 0 && "${3:-}" != --oui ]]; then
+      read -r -p "Installer ArrMada ${2} à la place de la $(version_de "$SCRIPT") (sauvegarde d'abord, retour tout seul en cas d'échec) ? (oui/non) " r
+      [[ "$r" == oui ]] || { echo "Rien n'a changé."; exit 0; }
+    fi
+    CIBLE=$2 mettre_a_jour ;;
+  versions) verifier >/dev/null 2>&1
+    jq -r --arg i "$(version_de "$SCRIPT")" '.versions[]? | "\(.v)\(if .v == $i then " (installée)" else "" end)  \(.date)  « \(.fr) »\n" + (.notes_fr | map("    - " + .) | join("\n"))' "$ETAT" ;;
+  auto) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }
+    verifier >/dev/null 2>&1 || exit 0
+    [[ "$AUTO" =~ ^[0-9]+$ ]] || exit 0
+    dev && exit 0
+    [[ "$(jq -r '.disponible // false' "$ETAT")" == true ]] || exit 0
+    h=$(date +%-H); (( h >= 2 && h < 7 )) || exit 0   # la nuit seulement (minuterie rattrapée au démarrage : on attend la nuit)
+    [[ "$(date +%u)" == 7 ]] && exit 0   # dimanche : les applis se mettent à jour à 4 h, pas les deux la même nuit
+    # pause demandée depuis la page (« ⏸️ Suspendre ») : fichier écrit par la page, relu ici comme un simple nombre
+    p=$(jq -r '.jusqu // empty | numbers | floor' "$B/reglages/navire-pause.json" 2>/dev/null)
+    [[ "$p" =~ ^[0-9]{1,11}$ ]] && (( p > $(date +%s) )) && { echo "Installation automatique en pause jusqu'au $(date -d "@$p" '+%d/%m/%Y')."; exit 0; }
+    d=$(jq -r '.derniere' "$ETAT")
+    # une version déjà essayée et ratée (ou rendue) n'est pas réessayée toute seule : on attend la suivante
+    [[ "$(jq -r '.auto_essai // ""' "$ETAT")" == "$d" ]] && exit 0
+    sortie=$(jq -r --arg d "$d" '[.versions[]? | select(.v == $d) | .date][0] // ""' "$ETAT")
+    [[ "$sortie" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || exit 0
+    age=$(( ( $(date +%s) - $(date -d "$sortie" +%s) ) / 86400 ))
+    (( age >= AUTO )) || { echo "ArrMada ${d} est sortie il y a ${age} jour(s) : installation toute seule à ${AUTO} jours."; exit 0; }
+    dire "Installation automatique d'ArrMada ${d} (sortie il y a ${age} jours, ARRMADA_MAJ_AUTO=${AUTO})."
+    etat '. + {auto_essai: $d}' --arg d "$d"
+    mettre_a_jour ;;
+  journal) tail -n 40 "$LOG" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' || echo "Journal vide." ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+exit 0
+}

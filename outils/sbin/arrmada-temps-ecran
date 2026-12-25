@@ -1,0 +1,121 @@
+#!/usr/bin/python3 -I
+# arrmada-temps-ecran — temps d'écran des membres de l'équipage (films et séries, Jellyfin) ; généré par @SCRIPT_NAME@.
+# Règles : /var/lib/arrmada/temps-regles.json (écrites par arrmada-equipage, réglage « ⏱️ Temps d'écran » de la fenêtre
+# Équipage). Toutes les 20 s, le temps de lecture (hors pause) de chaque membre réglé est ajouté au compteur du jour
+# (de 4 h à 4 h, /var/lib/arrmada/temps-ecran.json). Temps écoulé :
+#   « finir » : le film ou l'épisode en cours va jusqu'au bout ; un autre qui démarre est arrêté ; puis la lecture est
+#               fermée (Jellyfin : EnableMediaPlayback) jusqu'au lendemain 4 h ;
+#   « couper » : arrêt tout de suite, message à l'écran, lecture fermée jusqu'au lendemain.
+# « ➕ 30 min » (fenêtre Équipage) ajoute du temps pour la journée ; une règle retirée rouvre la lecture aussitôt.
+import json, os, time, urllib.request
+JF = "http://127.0.0.1:8096"; ENVF = "@ENVF@"
+REGLES = "/var/lib/arrmada/temps-regles.json"; ETAT = "/var/lib/arrmada/temps-ecran.json"
+TOUR = 20
+
+
+def cle_api():
+    for l in open(ENVF, encoding="utf-8"):
+        if l.startswith("JELLYFIN_API_KEY="): return l.split("=", 1)[1].strip()
+    return ""
+
+
+def jf(methode, chemin, corps=None):
+    req = urllib.request.Request(JF + chemin, method=methode, data=None if corps is None else json.dumps(corps).encode(),
+                                 headers={"Authorization": f'MediaBrowser Token="{cle_api()}"', "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        b = r.read()
+    return json.loads(b) if b else None
+
+
+def lire(f, defaut):
+    try: return json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError): return defaut
+
+
+def ecrire(d):
+    with open(ETAT + ".tmp", "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False)
+    os.replace(ETAT + ".tmp", ETAT)
+
+
+def lecture(uid, ouverte):
+    p = jf("GET", f"/Users/{uid}")["Policy"]
+    if p.get("EnableMediaPlayback", True) != ouverte:
+        p["EnableMediaPlayback"] = ouverte; jf("POST", f"/Users/{uid}/Policy", p)
+
+
+def message(sid, texte):
+    try: jf("POST", f"/Sessions/{sid}/Message", {"Header": "⏱️ Temps d'écran", "Text": texte, "TimeoutMs": 15000})
+    except Exception: pass
+
+
+def journee():
+    return time.strftime("%Y-%m-%d", time.localtime(time.time() - 4 * 3600))
+
+
+def tour(dernier):
+    regles = lire(REGLES, {})
+    e = lire(ETAT, {})
+    if e.get("jour") != journee():   # nouvelle journée : tout le monde retrouve la lecture
+        for uid in e.get("fermes", {}).values():
+            try: lecture(uid, True)
+            except Exception: pass
+        e = {"jour": journee()}
+    vu, bonus, fermes, dernier_film = e.setdefault("vu", {}), e.setdefault("bonus", {}), e.setdefault("fermes", {}), e.setdefault("dernier_film", {})
+    for cle in list(fermes):   # règle retirée, ou temps rallongé : rouvert
+        r = regles.get(cle)
+        if not r or vu.get(cle, 0) < (r["minutes"] + bonus.get(cle, 0)) * 60:
+            try: lecture(fermes[cle], True)
+            except Exception: pass
+            fermes.pop(cle); dernier_film.pop(cle, None)
+    if not regles:
+        ecrire(e); return
+    ecoule = min(60, max(0, time.time() - dernier))
+    en_lecture = {}
+    for s in jf("GET", "/Sessions?ActiveWithinSeconds=120") or []:
+        cle = (s.get("UserName") or "").lower()
+        if cle in regles and s.get("NowPlayingItem"):
+            en_lecture.setdefault(cle, []).append(s)
+    for cle, ss in en_lecture.items():
+        if any(not (s.get("PlayState") or {}).get("IsPaused") for s in ss):
+            vu[cle] = vu.get(cle, 0) + ecoule
+    for cle, r in regles.items():
+        if vu.get(cle, 0) < (r["minutes"] + bonus.get(cle, 0)) * 60:
+            continue
+        ss = en_lecture.get(cle, [])
+        if r["fin"] == "couper" or cle in fermes:
+            for s in ss:
+                try: jf("POST", f"/Sessions/{s['Id']}/Playing/Stop")
+                except Exception: pass
+                message(s["Id"], "C'est fini pour aujourd'hui : le temps d'écran est écoulé. À demain !")
+        else:   # « finir » : le titre en cours au moment où le temps s'écoule va jusqu'au bout, pas le suivant
+            for s in ss:
+                item = s["NowPlayingItem"].get("Id")
+                if cle not in dernier_film:
+                    dernier_film[cle] = item
+                    message(s["Id"], "Temps d'écran écoulé : celui-ci est le dernier pour aujourd'hui.")
+                elif item != dernier_film[cle]:
+                    try: jf("POST", f"/Sessions/{s['Id']}/Playing/Stop")
+                    except Exception: pass
+                    message(s["Id"], "C'est fini pour aujourd'hui : le temps d'écran est écoulé. À demain !")
+            if ss and any(s["NowPlayingItem"].get("Id") == dernier_film.get(cle) for s in ss):
+                continue   # le dernier titre se finit
+        if cle not in fermes:
+            try:
+                lecture(r["id"], False); fermes[cle] = r["id"]
+                os.system(f'logger -t arrmada-temps-ecran "{cle} : temps d\'écran écoulé ({r["minutes"]} min), lecture fermée jusqu\'à demain 4 h"')
+            except Exception: pass
+    ecrire(e)
+
+
+def main():
+    os.makedirs("/var/lib/arrmada", exist_ok=True)
+    dernier = time.time()
+    while True:
+        try: tour(dernier)
+        except Exception: pass   # Jellyfin redémarre, réseau : nouvel essai au tour suivant
+        dernier = time.time()
+        time.sleep(TOUR)
+
+
+if __name__ == "__main__":
+    main()

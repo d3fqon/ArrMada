@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+# arrmada-arrivages — « Faire entrer sa collection » (généré par __SCRIPT__, lancé en root par arrmada-entretien).
+# Films et séries déposés dans le dossier réseau « Arrivages » (Films/, Series/) :
+#   analyse  : chaque titre est reconnu par Radarr ou Sonarr, avec les autres fiches possibles (titres douteux signalés)
+#   importer : pour chaque titre retenu sur la page Réglages, la fiche est ajoutée (étiquette « classique » : protégée du
+#              ménage, aucune recherche lancée), puis Radarr ou Sonarr déplacent et renomment les fichiers dans la soute.
+# Ce qui n'est pas retenu, ou que Radarr/Sonarr refusent, reste dans « Arrivages », intact.
+import hashlib, json, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
+
+ENV, MEDIA, PROFIL, REGL = "__ENV__", "__MEDIA__", "__PROFIL__", "__REGL__"
+ARR = os.path.join(MEDIA, "arrivages")
+VIDEO = (".mkv", ".mp4", ".avi", ".m4v", ".ts", ".m2ts", ".mov", ".wmv", ".mpg", ".mpeg", ".webm")
+SORTIE, CHOIX = os.path.join(REGL, "arrivages.json"), os.path.join(REGL, "arrivages-choix.json")
+APPLIS = {"films": ("RADARR_API_KEY", "http://127.0.0.1:7878/api/v3", "Films", "/data/films"),
+          "series": ("SONARR_API_KEY", "http://127.0.0.1:8989/api/v3", "Series", "/data/series")}
+
+
+def cle_env(nom):
+    try:
+        for ligne in open(ENV, encoding="utf-8"):
+            k, _, v = ligne.strip().partition("=")
+            if k == nom:
+                return v.strip().strip('"')
+    except OSError:
+        pass
+    return ""
+
+
+def api(genre, chemin, methode="GET", corps=None, delai=60):
+    k, base = cle_env(APPLIS[genre][0]), APPLIS[genre][1]
+    req = urllib.request.Request(base + chemin, method=methode, headers={"X-Api-Key": k, "Content-Type": "application/json"},
+                                 data=json.dumps(corps).encode() if corps is not None else None)
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=delai) as r:
+        b = r.read()
+        return json.loads(b) if b else None
+
+
+def ecrire(chemin, d):
+    tmp = chemin + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, chemin)
+
+
+def videos(chemin):
+    if os.path.isfile(chemin):
+        return [chemin] if chemin.lower().endswith(VIDEO) else []
+    out = []
+    for d, _, fs in os.walk(chemin):
+        out += [os.path.join(d, f) for f in fs if f.lower().endswith(VIDEO) and "sample" not in f.lower() and not f.startswith("._")]
+    return out
+
+
+def norm(s):
+    s = re.sub(r"[^\w]+", " ", (s or "").lower()).strip()
+    return re.sub(r"^(the|le|la|les|l) ", "", s)
+
+
+def image(x):
+    for i in x.get("images") or []:
+        if i.get("coverType") == "poster":
+            u = i.get("remoteUrl") or ""
+            m = re.match(r"^https://image\.tmdb\.org/t/p/[a-z0-9]+(/[A-Za-z0-9_-]+\.jpg)$", u)
+            if m:
+                return "https://image.tmdb.org/t/p/w154" + m.group(1)
+            if u.startswith("https://artworks.thetvdb.com/"):
+                return u
+    return ""
+
+
+def titre_brut(nom):
+    """Nom lisible tiré du nom de fichier, au cas où Radarr/Sonarr ne le comprennent pas."""
+    s = re.sub(r"\.(mkv|mp4|avi|m4v|ts|m2ts|mov|wmv|mpe?g|webm)$", "", nom, flags=re.I)
+    s = re.sub(r"[._]+", " ", s)
+    return re.split(r"\b(?:S\d\d|MULTI|TRUEFRENCH|FRENCH|VFF|VF2?|VOSTFR|2160p|1080p|720p|480p|4K|WEB|BluRay|BDRip|DVDRip|HDLight|x26[45]|HEVC)\b", s, flags=re.I)[0].strip(" -([")
+
+
+def analyser_un(genre, rel):
+    chemin = os.path.join(ARR, APPLIS[genre][2], rel)
+    vs = videos(chemin)
+    if not vs:
+        return None
+    taille = sum(os.path.getsize(v) for v in vs)
+    nom = rel if os.path.isdir(chemin) else os.path.basename(rel)
+    titre, annee = "", None
+    try:
+        p = api(genre, "/parse?title=" + urllib.parse.quote(nom if genre == "films" else (nom if os.path.isdir(chemin) else os.path.basename(vs[0]))))
+        if genre == "films":
+            pi = p.get("parsedMovieInfo") or {}
+            titre, annee = (pi.get("movieTitles") or [pi.get("movieTitle") or ""])[0], pi.get("year") or None
+        else:
+            pi = p.get("parsedEpisodeInfo") or {}
+            titre = pi.get("seriesTitle") or ""
+            annee = (pi.get("seriesTitleInfo") or {}).get("year") or None
+    except (urllib.error.URLError, OSError, ValueError, AttributeError):
+        pass
+    if not titre:
+        m = re.match(r"^(.*?)[\s(\[]+((?:19|20)\d\d)\b", titre_brut(nom))
+        titre, annee = (m.group(1), int(m.group(2))) if m else (titre_brut(nom), None)
+    terme = f"{titre} {annee}" if annee and genre == "films" else titre
+    try:
+        res = api(genre, ("/movie/lookup?term=" if genre == "films" else "/series/lookup?term=") + urllib.parse.quote(terme)) or []
+    except (urllib.error.URLError, OSError, ValueError):
+        res = []
+    ident = "tmdbId" if genre == "films" else "tvdbId"
+    cands = [{"id": x[ident], "titre": x.get("title", ""), "annee": x.get("year") or "", "image": image(x),
+              "resume": (x.get("overview") or "")[:200] + ("…" if len(x.get("overview") or "") > 200 else ""),
+              "deja": bool(x.get("id")) and bool(x.get("hasFile") or x.get("movieFile") or (x.get("statistics") or {}).get("episodeFileCount"))} for x in res if x.get(ident)][:6]
+    choix = 0 if cands else -1
+    douteux = not cands or (annee and cands[0]["annee"] and abs(int(cands[0]["annee"]) - int(annee)) > 1) \
+        or norm(cands[0]["titre"]) != norm(titre) and norm(titre) not in norm(cands[0]["titre"]) \
+        or (genre == "films" and not annee)
+    if genre == "films" and cands and cands[0]["deja"]:
+        choix = -1   # film déjà dans la bibliothèque : laissé de côté par défaut (on ne remplace pas une copie sans le dire) ;
+        #              une série déjà là reçoit simplement les épisodes qui lui manquent
+    return {"cle": hashlib.sha1((genre + "/" + rel).encode()).hexdigest()[:12], "chemin": rel, "nom": nom, "taille": taille,
+            "fichiers": len(vs), "titre_lu": titre, "annee_lue": annee or "", "candidats": cands, "choix": choix, "douteux": bool(douteux)}
+
+
+def analyser(resultat=None):
+    d = {"maj": int(time.time()), "films": [], "series": [], "dossier": True, "resultat": resultat}
+    for genre in APPLIS:
+        racine = os.path.join(ARR, APPLIS[genre][2])
+        if not os.path.isdir(racine):
+            d["dossier"] = False
+            continue
+        if not cle_env(APPLIS[genre][0]):
+            continue
+        for e in sorted(os.listdir(racine), key=str.lower):
+            if e.startswith(".") or e.startswith("._"):
+                continue
+            x = analyser_un(genre, e)
+            if x:
+                d[genre].append(x)
+    ecrire(SORTIE, d)
+    return d
+
+
+def tag_classique(genre):
+    for t in api(genre, "/tag") or []:
+        if t.get("label") == "classique":
+            return t["id"]
+    return api(genre, "/tag", "POST", {"label": "classique"})["id"]
+
+
+def profil(genre):
+    ps = api(genre, "/qualityprofile") or []
+    return next((p["id"] for p in ps if p.get("name") == PROFIL), None) or next((p["id"] for p in ps if "ArrMada" in p.get("name", "")), None) or ps[0]["id"]
+
+
+def attendre(genre, cid, limite=3 * 3600):
+    fin = time.time() + limite
+    while time.time() < fin:
+        c = api(genre, f"/command/{cid}")
+        if c.get("status") in ("completed", "failed", "aborted", "cancelled"):
+            return c.get("status") == "completed"
+        time.sleep(5)
+    return False
+
+
+def fiche(genre, ident, tag, prof):
+    """La fiche dans Radarr/Sonarr : celle qui existe déjà, sinon ajoutée sans aucune recherche (rien ne se télécharge)."""
+    if genre == "films":
+        ex = api(genre, f"/movie?tmdbId={ident}") or []
+        if ex:
+            return ex[0]
+        x = api(genre, f"/movie/lookup/tmdb?tmdbId={ident}")
+        x.update(qualityProfileId=prof, rootFolderPath=APPLIS[genre][3], monitored=True, tags=[tag], minimumAvailability="released",
+                 addOptions={"searchForMovie": False})
+        return api(genre, "/movie", "POST", x)
+    ex = [s for s in api(genre, "/series") or [] if s.get("tvdbId") == ident]
+    if ex:
+        return ex[0]
+    x = (api(genre, f"/series/lookup?term=tvdb:{ident}") or [None])[0]
+    if not x:
+        raise LookupError("fiche introuvable")
+    x.update(qualityProfileId=prof, rootFolderPath=APPLIS[genre][3], monitored=True, seasonFolder=True, tags=[tag],
+             addOptions={"monitor": "none", "searchForMissingEpisodes": False, "searchForCutoffUnmetEpisodes": False})
+    return api(genre, "/series", "POST", x)
+
+
+def importer():
+    try:
+        choix = json.load(open(CHOIX, encoding="utf-8"))
+        os.remove(CHOIX)
+    except (OSError, ValueError):
+        choix = {}
+    try:
+        avant = json.load(open(SORTIE, encoding="utf-8"))
+    except (OSError, ValueError):
+        avant = {}
+    ok, rates = [], []
+    for genre in APPLIS:
+        voulus = {k: v for k, v in (choix.get(genre) or {}).items() if isinstance(v, int)}
+        if not voulus:
+            continue
+        tag, prof = tag_classique(genre), profil(genre)
+        racine = os.path.join(ARR, APPLIS[genre][2])
+        for x in avant.get(genre) or []:
+            if x["cle"] not in voulus:
+                continue
+            nom = x["nom"]
+            try:
+                hote = os.path.join(racine, x["chemin"])
+                if not os.path.exists(hote):
+                    raise LookupError("plus dans Arrivages")
+                if os.path.isfile(hote):   # fichier seul : rangé dans un dossier à son nom (Radarr importe un dossier)
+                    d = os.path.join(racine, os.path.splitext(x["chemin"])[0])
+                    os.makedirs(d, exist_ok=True)
+                    st = os.stat(hote)
+                    os.chown(d, st.st_uid, st.st_gid)
+                    shutil.move(hote, os.path.join(d, os.path.basename(hote)))
+                    hote = d
+                f = fiche(genre, voulus[x["cle"]], tag, prof)
+                dossier = "/data/arrivages/" + APPLIS[genre][2] + "/" + os.path.relpath(hote, racine)
+                # Avec movieId/seriesId, Radarr et Sonarr fouillent le dossier de la fiche et ignorent « folder » : on liste sans,
+                # puis la fiche choisie est imposée (épisodes retrouvés par saison et numéro dans la série choisie).
+                q = f"/manualimport?folder={urllib.parse.quote(dossier)}&filterExistingFiles=false"
+                items = api(genre, q, delai=300) or []
+                fichiers = []
+                if genre == "series":
+                    for _ in range(40):   # série tout juste ajoutée : Sonarr charge ses épisodes en arrière-plan
+                        num = {(e["seasonNumber"], e["episodeNumber"]): e["id"] for e in api(genre, f"/episode?seriesId={f['id']}") or []}
+                        if num:
+                            break
+                        time.sleep(3)
+                for it in items:
+                    if genre == "films":
+                        fichiers.append({"path": it["path"], "movieId": f["id"], "quality": it.get("quality"), "languages": it.get("languages") or [],
+                                         "releaseGroup": it.get("releaseGroup") or "", "indexerFlags": 0})
+                    else:
+                        if it.get("episodes"):
+                            sn = [(e["seasonNumber"], e["episodeNumber"]) for e in it["episodes"]]
+                        else:   # série pas reconnue d'elle-même : saison et épisode lus dans le nom
+                            pe = (api(genre, "/parse?path=" + urllib.parse.quote(it["path"])) or {}).get("parsedEpisodeInfo") or {}
+                            sn = [(pe.get("seasonNumber"), n) for n in pe.get("episodeNumbers") or []]
+                        eps = [num[k] for k in sn if k in num]
+                        if eps:
+                            fichiers.append({"path": it["path"], "seriesId": f["id"], "episodeIds": eps, "quality": it.get("quality"),
+                                             "languages": it.get("languages") or [], "releaseGroup": it.get("releaseGroup") or "", "indexerFlags": 0})
+                if genre == "films" and len(fichiers) > 1:   # plusieurs vidéos : la plus grosse est le film (le reste : bonus, extraits)
+                    fichiers = [max(fichiers, key=lambda v: os.path.getsize(v["path"].replace("/data/", MEDIA + "/", 1)) if os.path.exists(v["path"].replace("/data/", MEDIA + "/", 1)) else 0)]
+                if not fichiers:
+                    raise LookupError("aucun épisode reconnu" if genre == "series" else "fichier refusé")
+                c = api(genre, "/command", "POST", {"name": "ManualImport", "importMode": "move", "files": fichiers})
+                if not attendre(genre, c["id"]):
+                    raise LookupError("import interrompu")
+                restes = [v for v in fichiers if os.path.exists(v["path"].replace("/data/", MEDIA + "/", 1))]
+                if len(restes) == len(fichiers):   # commande finie mais rien de déplacé : Radarr/Sonarr ont refusé
+                    raise LookupError("refusé par " + ("Radarr" if genre == "films" else "Sonarr") + " (une copie aussi bonne est peut-être déjà là)")
+                # Restes (affiches, .nfo, petits fichiers) : effacés seulement s'il ne reste plus aucune vidéo, et peu de chose
+                if os.path.isdir(hote) and not videos(hote) and sum(os.path.getsize(os.path.join(d, n)) for d, _, ns in os.walk(hote) for n in ns) < 50e6:
+                    shutil.rmtree(hote, ignore_errors=True)
+                ok.append(f.get("title") or nom)
+            except (urllib.error.URLError, OSError, ValueError, KeyError, LookupError, TypeError) as e:
+                rates.append({"nom": nom, "raison": str(getattr(e, "reason", "") or e)[:120]})
+    analyser({"ok": ok, "rates": rates, "maj": int(time.time())})
+    return ok, rates
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "importer":
+        ok, rates = importer()
+        print(json.dumps({"ok": len(ok), "rates": len(rates)}))
+    else:
+        d = analyser()
+        print(json.dumps({"films": len(d["films"]), "series": len(d["series"]), "douteux": sum(x["douteux"] for g in ("films", "series") for x in d[g])}))
