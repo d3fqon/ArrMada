@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ArrMada — self-hosted family media server in one script (Jellyfin, Sonarr, Radarr, Plex)</title>
 <meta name="description" content="ArrMada turns an old PC or a VM into a self-hosted family media server: Jellyfin or Plex, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent behind a VPN, Seerr, Navidrome, single sign-on and ad blocking. One script, a browser wizard, free and open source (GPL-3.0).">
-<meta name="keywords" content="self-hosted media server, home media server, Jellyfin, Plex, arr stack, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent VPN, Seerr, Navidrome, homelab, Proxmox, TrueNAS, Unraid, Debian, Ubuntu, Podman, serveur multimédia auto-hébergé">
+<meta name="keywords" content="self-hosted media server, home media server, Fedora, AlmaLinux, Rocky Linux, Jellyfin, Plex, arr stack, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent VPN, Seerr, Navidrome, homelab, Proxmox, TrueNAS, Unraid, Debian, Ubuntu, Podman, serveur multimédia auto-hébergé">
 <meta name="author" content="d3fqon">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://d3fqon.github.io/ArrMada/">
@@ -35,7 +35,7 @@
   "description": "Self-hosted family media server in one script: Jellyfin or Plex, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent behind a VPN, Seerr, Navidrome, Authentik single sign-on and Pi-hole ad blocking, with a browser wizard and a settings page.",
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Home media server",
-  "operatingSystem": "Debian 13, Ubuntu 24.04",
+  "operatingSystem": "Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10",
   "url": "https://d3fqon.github.io/ArrMada/",
   "downloadUrl": "https://github.com/d3fqon/ArrMada/releases/latest",
   "codeRepository": "https://github.com/d3fqon/ArrMada",
@@ -60,7 +60,7 @@
     {"@type": "Question", "name": "Is ArrMada a seedbox?",
      "acceptedAnswer": {"@type": "Answer", "text": "It shares the downloading and seeding part with a seedbox, but runs at home, keeps the files on your own disks and adds the whole media centre on top: streaming, music, books, accounts, requests and automatic updates. Pairing it with a rented seedbox brings nothing, except when the home connection is slow."}},
     {"@type": "Question", "name": "What hardware and systems does it run on?",
-     "acceptedAnswer": {"@type": "Answer", "text": "A 64-bit PC with 4 GB of RAM (8 recommended) and a 120 GB SSD, on Debian 13 or Ubuntu 24.04. Ready-made images exist for a USB stick, Proxmox VE, TrueNAS SCALE, Unraid, VMware ESXi and VirtualBox."}},
+     "acceptedAnswer": {"@type": "Answer", "text": "A 64-bit PC with 4 GB of RAM (8 recommended) and a 120 GB SSD, on Debian 13, Ubuntu 24.04, Fedora 45 or AlmaLinux 10 (SELinux on). Ready-made images exist for a USB stick, Proxmox VE, TrueNAS SCALE, Unraid, VMware ESXi and VirtualBox."}},
     {"@type": "Question", "name": "How is it different from Docker Compose templates like YAMS or other arr-stack presets?",
      "acceptedAnswer": {"@type": "Answer", "text": "ArrMada does not stop at starting containers: it wires the apps together, creates the family accounts, sets languages, profiles and libraries, watches the services, backs up, and updates itself in one click with automatic rollback. Everything runs in rootless Podman."}}
   ]
@@ -142,6 +142,8 @@ footer{padding:32px 0 48px;color:var(--mut);font-size:.9em;text-align:center;bor
   </div>
   <p>On <strong>Debian 13 or Ubuntu 24.04</strong>, one line:</p>
   <pre>sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq &amp;&amp; apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt &amp;&amp; bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'</pre>
+  <p>On <strong>Fedora, AlmaLinux, Rocky Linux or RHEL</strong> (SELinux can stay on):</p>
+  <pre>sudo bash -c 'curl -fsSL https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt &amp;&amp; bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'</pre>
   <p>On a <strong>Proxmox VE</strong> host, one command creates the VM, Helper-Scripts style:</p>
   <pre>bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/proxmox/arrmada-vm.sh)"</pre>
   <p>Hardware: 64-bit PC, 4 GB RAM (8 recommended), 120 GB SSD. Full guide in the <a href="https://github.com/d3fqon/ArrMada/blob/main/ArrMada_Manuel_Capitaine-en.md">captain's manual</a>.</p>

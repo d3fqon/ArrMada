@@ -247,7 +247,7 @@ It **checks before acting** and only does the difference; a few settings are onl
 ### 3.1 Requirements
 
 - A PC with 4 GB of memory (8 recommended), connected to the Internet **by cable** preferably.
-- Tested on **Debian 13** and **Ubuntu 24.04 LTS** (their derivatives should do, without guarantee), with a user account (it will run the services) and a final machine name, for example `blackpearl`: every address derives from it. Left as `debian` (or `localhost`), the script draws a ship of the fleet at random (4.9).
+- Tested on **Debian 13**, **Ubuntu 24.04 LTS**, **Fedora 45** and **AlmaLinux 10** (their derivatives should do, without guarantee; Fedora/RHEL family: `docs/compatibilite-rhel.md`), with a user account (it will run the services) and a final machine name, for example `blackpearl`: every address derives from it. Left as `debian` (or `localhost`), the script draws a ship of the fleet at random (4.9).
 - **A Freebox, ideally.** ArrMada was designed and tested behind a Freebox, whose settings go much further than other routers'. Elsewhere, live TV, network-wide ad blocking and the services' addresses are not guaranteed (3.6); an off-the-shelf router behind an overly locked-down box gets around its limits, except for TV.
 - Optional: a **VPN** subscription (PIA recommended, 4.12), without which the ship runs in free mode only; a **Tailscale** account (3.7).
 
@@ -293,6 +293,12 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 
 ```bash
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+**Fedora**, **AlmaLinux**, Rocky Linux, RHEL (your own password asked; SELinux can stay on):
+
+```bash
+sudo bash -c 'curl -fsSL https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
 Afterwards, the Settings page's **⬆️ Update now** button does better: backup first, rollback on failure (5.2). Manual install: unpack `ArrMada.tar.gz` from the [releases page](https://github.com/d3fqon/ArrMada/releases/latest) and run `bash Projet_ArrMada_deploy-stack.sh` as root from that folder, which must stay in place (the Settings page reruns the script from there).

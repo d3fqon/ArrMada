@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><img src="https://img.shields.io/github/v/release/d3fqon/ArrMada?label=version&color=2f62cf" alt="version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/d3fqon/ArrMada?color=blue" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
+  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu%20%7C%20Fedora%20%7C%20Alma-%E2%9C%93-A81D33?logo=linux&logoColor=white" alt="Debian | Ubuntu | Fedora | AlmaLinux">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/languages-6-success" alt="6 languages">
   <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
@@ -129,7 +129,7 @@ The **Jolly Roger** is the pirates' flag, and the name of Captain Hook's ship. I
 | | |
 |---|---|
 | 💻 Hardware | A PC with 4 GB of memory (8 recommended) and a 120 GB SSD for the system, connected to the Internet. For the media, 1 TB or more is comfortable; a small disk works too (Mini tier, from about 120 GB). Tested on a 2017 PC; an older one should do too. 64-bit ARM (Raspberry Pi 5…): untested. Its only limit, converting movies for devices that can't play them directly, is optional |
-| 🐧 System | Tested on **Debian 13** and **Ubuntu 24.04 LTS**. Should also work on their derivatives (Linux Mint, Pop!_OS…), without guarantee. Other major distributions are in the works |
+| 🐧 System | Tested on **Debian 13**, **Ubuntu 24.04 LTS**, **Fedora 45** and **AlmaLinux 10** (SELinux on). Should also work on their derivatives (Linux Mint, Pop!_OS, Rocky Linux, RHEL…), without guarantee |
 | 🏴‍☠️ VPN | Only for downloads. Without a VPN, the ship sails in **copyright-free mode**: legal works only, nothing to set up |
 
 Chapter 3 of the [captain's manual](ArrMada_Manuel_Capitaine-en.md) helps you choose the hardware.
@@ -175,6 +175,12 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 
 ```bash
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+**Fedora**, **AlmaLinux**, **Rocky Linux**, **RHEL** (asks for your own password; SELinux can stay on, [details](docs/compatibilite-rhel.md)):
+
+```bash
+sudo bash -c 'curl -fsSL https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
 It downloads the latest version (script and manuals) into `/opt/ArrMada` and starts the installation.

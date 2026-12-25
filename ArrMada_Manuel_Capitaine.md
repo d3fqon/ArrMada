@@ -243,7 +243,7 @@ Il **vérifie avant d'agir** et ne fait que la différence ; quelques réglages 
 ### 3.1 Prérequis
 
 - Un PC avec 4 Go de mémoire (8 conseillés), relié à Internet **par un câble** de préférence.
-- Testé sur **Debian 13** et **Ubuntu 24.04 LTS** (leurs dérivées devraient convenir, sans garantie), avec un compte utilisateur (il fera tourner les services) et un nom de machine définitif, par exemple `blackpearl` : toutes les adresses en dérivent. Laissé à `debian` (ou `localhost`), le script tire au sort un navire de la flotte (4.9).
+- Testé sur **Debian 13**, **Ubuntu 24.04 LTS**, **Fedora 45** et **AlmaLinux 10** (leurs dérivées devraient convenir, sans garantie ; famille Fedora/RHEL : `docs/compatibilite-rhel.md`), avec un compte utilisateur (il fera tourner les services) et un nom de machine définitif, par exemple `blackpearl` : toutes les adresses en dérivent. Laissé à `debian` (ou `localhost`), le script tire au sort un navire de la flotte (4.9).
 - **Une Freebox, idéalement.** ArrMada a été pensé et testé derrière une Freebox, aux réglages bien plus avancés que les autres box. Ailleurs, la TV en direct, le blocage de la pub sur tout le réseau et les adresses des services ne sont pas garantis (3.6) ; un routeur du commerce derrière une box trop bridée contourne ses limites, sauf pour la TV.
 - Facultatif : un abonnement **VPN** (PIA conseillé, 4.12), sans quoi le navire tourne en mode libre seulement ; un compte **Tailscale** (3.7).
 
@@ -289,6 +289,12 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 
 ```bash
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+**Fedora**, **AlmaLinux**, Rocky Linux, RHEL (votre propre mot de passe demandé ; SELinux peut rester actif) :
+
+```bash
+sudo bash -c 'curl -fsSL https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
 Ensuite, le bouton **⬆️ Mettre à jour maintenant** de la page Réglages fait mieux : sauvegarde d'abord, retour arrière en cas d'échec (5.2). Installation à la main : décompresser `ArrMada.tar.gz` de la [page des versions](https://github.com/d3fqon/ArrMada/releases/latest) et lancer `bash Projet_ArrMada_deploy-stack.sh` en root depuis ce dossier, qui doit rester à demeure (la page Réglages relance le script de là).

@@ -26,7 +26,7 @@
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><img src="https://img.shields.io/github/v/release/d3fqon/ArrMada?label=version&color=2f62cf" alt="version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/d3fqon/ArrMada?color=blue" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
+  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu%20%7C%20Fedora%20%7C%20Alma-%E2%9C%93-A81D33?logo=linux&logoColor=white" alt="Debian | Ubuntu | Fedora | AlmaLinux">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/langues-6-success" alt="6 langues">
   <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
@@ -128,7 +128,7 @@ Le **Jolly Roger** est le pavillon des pirates, et le nom du navire du capitaine
 | | |
 |---|---|
 | 💻 Matériel | Un PC avec 4 Go de mémoire (8 conseillés) et un SSD de 120 Go pour le système, relié à Internet. Pour les médias, 1 To ou plus est confortable ; un petit disque convient aussi (palier Mini, dès 120 Go environ). Testé sur un PC de 2017 ; un modèle plus ancien devrait aussi faire l'affaire. ARM 64 bits (Raspberry Pi 5…) : non testé. Sa seule limite, convertir les films pour les appareils qui ne savent pas les lire directement, est facultative |
-| 🐧 Système | Testé sur **Debian 13** et **Ubuntu 24.04 LTS**. Devrait aussi fonctionner sur leurs dérivées (Linux Mint, Pop!_OS…), sans garantie. Les autres grandes distributions sont en chantier |
+| 🐧 Système | Testé sur **Debian 13**, **Ubuntu 24.04 LTS**, **Fedora 45** et **AlmaLinux 10** (SELinux actif). Devrait aussi fonctionner sur leurs dérivées (Linux Mint, Pop!_OS, Rocky Linux, RHEL…), sans garantie |
 | 🏴‍☠️ VPN | Seulement pour les téléchargements. Sans VPN, le navire tourne en **mode libre de droits** : œuvres légales uniquement, rien à régler |
 
 Le chapitre 3 du [manuel du capitaine](ArrMada_Manuel_Capitaine.md) aide à choisir le matériel.
@@ -165,6 +165,12 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 
 ```bash
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+**Fedora**, **AlmaLinux**, **Rocky Linux**, **RHEL** (votre propre mot de passe ; SELinux peut rester actif, [détails](docs/compatibilite-rhel.md)) :
+
+```bash
+sudo bash -c 'curl -fsSL https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
 Elle télécharge la dernière version (le script et les manuels) dans `/opt/ArrMada` et lance l'installation.
