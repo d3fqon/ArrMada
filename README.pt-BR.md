@@ -23,7 +23,7 @@
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><img src="https://img.shields.io/github/v/release/d3fqon/ArrMada?label=version&color=2f62cf" alt="version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/d3fqon/ArrMada?color=blue" alt="GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu-%E2%9C%93-A81D33?logo=debian&logoColor=white" alt="Debian | Ubuntu">
+  <img src="https://img.shields.io/badge/Debian%20%7C%20Ubuntu%20%7C%20Fedora%20%7C%20Alma-%E2%9C%93-A81D33?logo=linux&logoColor=white" alt="Debian | Ubuntu | Fedora | AlmaLinux">
   <img src="https://img.shields.io/badge/Podman-rootless-892CA0?logo=podman&logoColor=white" alt="Podman rootless">
   <img src="https://img.shields.io/badge/idiomas-6-success" alt="6 idiomas">
   <a href="https://github.com/d3fqon/ArrMada"><img src="https://img.shields.io/github/stars/d3fqon/ArrMada?style=social" alt="stars"></a>
@@ -93,7 +93,7 @@ O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **
 ## 🧭 O que é preciso
 
 - 💻 Um PC com 4 GB de memória (8 recomendados), ligado à Internet. Testado num PC de 2017.
-- 🐧 Testado no **Debian 13** e no **Ubuntu 24.04 LTS**; deve funcionar também nos derivados, sem garantia. As outras grandes distribuições estão a caminho.
+- 🐧 Testado no **Debian 13**, no **Ubuntu 24.04 LTS**, no **Fedora 45** e no **AlmaLinux 10** (SELinux ativo); deve funcionar também nos derivados (Rocky Linux, RHEL…), sem garantia.
 - 🏴‍☠️ Uma VPN só para os downloads. Sem VPN, o navio navega no modo livre de direitos.
 
 ## 🚀 Instalação
@@ -112,6 +112,12 @@ su - -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -
 
 ```bash
 sudo bash -c 'command -v wget >/dev/null || { apt-get update -qq && apt-get install -y -qq wget; }; wget -qO- https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
+```
+
+**Fedora**, **AlmaLinux**, **Rocky Linux**, **RHEL** (pede a sua própria senha; o SELinux pode continuar ativo):
+
+```bash
+sudo bash -c 'curl -fsSL https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada.tar.gz | tar xz -C /opt && bash /opt/ArrMada/Projet_ArrMada_deploy-stack.sh'
 ```
 
 O script mostra então o endereço de um **assistente** para abrir em qualquer computador da casa: primeiro escolha o idioma, depois as fontes, a VPN e as contas da família. Depois de 20 a 40 minutos, a página inicial fica em `http://<nome-da-máquina>.local`.

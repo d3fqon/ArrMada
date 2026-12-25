@@ -1684,11 +1684,10 @@ warn() { echo -e "\e[1;33m[$(date '+%H:%M:%S')] [ArrMada][WARN]\e[0m $*"; }
 die()  { echo -e "\e[1;31m[$(date '+%H:%M:%S')] [ArrMada][ERREUR]\e[0m $*" >&2; exit 1; }
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Famille du système : debian (Debian, Ubuntu… : la cible, testée) ou rhel (Fedora, RHEL, Rocky, Alma : PRÉPARATOIRE,
-# non testé de bout en bout). Toutes les installations passent par ces fonctions : sous Debian, elles lancent
+# Famille du système : debian (Debian 13, Ubuntu 24.04 : testés) ou rhel (Fedora 45, AlmaLinux 10 : testés ; RHEL et
+# Rocky, mêmes paquets qu'Alma). Toutes les installations passent par ces fonctions : sous Debian, elles lancent
 # exactement les mêmes commandes qu'avant (apt-get, dpkg) ; sous rhel, dnf et rpm, avec les noms de paquets traduits.
-# Ce qui reste propre à Debian (mises à jour automatiques, motd, zram, pare-feu face à firewalld, SELinux) : voir
-# docs/compatibilite-rhel.md.
+# Les différences (SELinux, firewalld, dnf-automatic, zram-generator, motd, EPEL) : docs/compatibilite-rhel.md.
 # ---------------------------------------------------------------------------------------------------------------------
 OS_FAMILLE=debian
 if [[ -r /etc/os-release ]] && ! command -v apt-get >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
@@ -1731,7 +1730,17 @@ paquet_rhel_ailleurs() {
     *) return 1 ;;
   esac
 }
-paquets_index() { if [[ "$OS_FAMILLE" == rhel ]]; then dnf makecache -q; else apt-get update -qq; fi; }
+paquets_index() { if [[ "$OS_FAMILLE" == rhel ]]; then depots_rhel; dnf makecache -q; else apt-get update -qq; fi; }
+# RHEL, Alma, Rocky : EPEL (podman-compose, arp-scan, qrencode…) et CRB (dont EPEL dépend). Rien à faire sous Fedora.
+depots_rhel() {
+  local id ver; id=$(. /etc/os-release; echo "${ID:-}"); ver=$(. /etc/os-release; echo "${VERSION_ID%%.*}")
+  [[ "$id" == fedora ]] && return 0
+  rpm -q epel-release >/dev/null 2>&1 || dnf install -y -q epel-release >/dev/null 2>&1 \
+    || dnf install -y -q "https://dl.fedoraproject.org/pub/epel/epel-release-latest-${ver}.noarch.rpm" >/dev/null 2>&1 \
+    || { warn "EPEL non installé : certains paquets manqueront."; return 0; }
+  if command -v crb >/dev/null 2>&1; then crb enable >/dev/null 2>&1 || true
+  else dnf config-manager --set-enabled crb >/dev/null 2>&1 || true; fi
+}
 paquet_present() { if [[ "$OS_FAMILLE" == rhel ]]; then local n; n=$(paquets_rhel "$1"); [[ -z "$n" ]] || rpm -q "$n" >/dev/null 2>&1; else dpkg -s "$1" >/dev/null 2>&1; fi; }
 # Noms de services qui diffèrent (Debian -> Fedora/RHEL)
 service_nom() { [[ "$OS_FAMILLE" == rhel ]] && case "$1" in ssh) echo sshd; return ;; smbd) echo smb; return ;; nmbd) echo nmb; return ;; wsdd2) echo wsdd; return ;; esac; echo "$1"; }
@@ -1873,7 +1882,7 @@ if [[ -n "${HOTE_TZ_UTC:-}" ]] && timedatectl set-timezone "$HOTE_TZ" 2>/dev/nul
   log "Fuseau horaire de la machine : ${HOTE_TZ} (elle était en UTC)."
 fi
 if [[ "$OS_FAMILLE" == rhel ]]; then
-  warn "Fedora/RHEL : prise en charge PRÉPARATOIRE, non testée de bout en bout (ArrMada vise Debian 13). Ce qui manque : docs/compatibilite-rhel.md."
+  log "Famille Red Hat : testé sur Fedora 45 et AlmaLinux 10 (SELinux actif). Détails : docs/compatibilite-rhel.md."
 fi
 # Une seule exécution à la fois (y compris celle lancée par la page web « Réglages », qui attend la fin de celle-ci)
 if _p=$(cat /run/arrmada-deploy.pid 2>/dev/null) && [[ -n "$_p" && "$_p" != "$$" ]] && grep -qaF "$SCRIPT_NAME" "/proc/${_p}/cmdline" 2>/dev/null; then
@@ -4143,7 +4152,7 @@ paquets_index
 paquets_installer podman podman-compose netavark aardvark-dns avahi-daemon uidmap slirp4netns \
   procps iproute2 dnsutils \
   fuse-overlayfs openssl jq curl sqlite3 dbus-user-session librsvg2-bin nftables arp-scan zram-tools unattended-upgrades smartmontools shellcheck \
-  qrencode python3 iputils-ping >/dev/null
+  qrencode python3 iputils-ping wget >/dev/null
 ecrire_arrmada_appli
 # Adresse du serveur (page Réglages, rubrique Réseau) : fixe, ou celle que prête la box. Avant le reste : Pi-hole,
 # Tailscale et les adresses *.${SSO_DOMAIN} prennent l'adresse retenue ici. Sans coupure (voir arrmada-adresse).
@@ -8839,7 +8848,7 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
   if ! command -v tailscale >/dev/null; then
     # Dépôt propre à la distribution : pkgs.tailscale.com/stable/debian/… ou …/ubuntu/… (le nom de version
     # d'Ubuntu, « noble », n'existe pas dans le dépôt Debian : l'installation échouait sous Ubuntu).
-    _codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+    _codename=$(. /etc/os-release && echo "${VERSION_CODENAME:-}")
     _distrib=$(. /etc/os-release && echo "$ID"); [[ "$_distrib" == ubuntu ]] || _distrib=debian
     if [[ "$OS_FAMILLE" == rhel ]]; then   # dépôt .repo de Tailscale : fedora, ou rhel/<version majeure>
       _ts_repo=fedora; [[ "$(. /etc/os-release && echo "$ID")" == fedora ]] || _ts_repo="rhel/$(. /etc/os-release && echo "${VERSION_ID%%.*}")"
