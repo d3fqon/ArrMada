@@ -1702,8 +1702,34 @@ declare -A PAQUET_RHEL=([dnsutils]=bind-utils [iputils-ping]=iputils [librsvg2-b
 paquets_rhel() { local p; for p in "$@"; do if [[ -v "PAQUET_RHEL[$p]" ]]; then [[ -n "${PAQUET_RHEL[$p]}" ]] && echo "${PAQUET_RHEL[$p]}"; else echo "$p"; fi; done; }
 # paquets_installer NOM… (noms Debian) : même code de retour qu'apt-get ; la sortie est celle de l'outil
 paquets_installer() {
-  if [[ "$OS_FAMILLE" == rhel ]]; then local l; mapfile -t l < <(paquets_rhel "$@"); (( ${#l[@]} )) || return 0; dnf install -y -q "${l[@]}"
+  if [[ "$OS_FAMILLE" == rhel ]]; then
+    # Un paquet absent des dépôts ne doit pas faire échouer tout le lot : on installe ce qui existe, on va chercher le
+    # reste ailleurs (paquet_rhel_ailleurs), et le code de retour signale ce qui manque encore.
+    local l n rc=0; mapfile -t l < <(paquets_rhel "$@"); (( ${#l[@]} )) || return 0
+    if dnf --version 2>/dev/null | grep -qi dnf5; then dnf install -y -q --skip-unavailable "${l[@]}"
+    else dnf install -y -q --setopt=strict=0 "${l[@]}"; fi
+    for n in "${l[@]}"; do
+      rpm -q --whatprovides "$n" >/dev/null 2>&1 || paquet_rhel_ailleurs "$n" || { echo "Paquet introuvable : $n" >&2; rc=1; }
+    done
+    return "$rc"
   else apt-get install -y -qq "$@"; fi
+}
+# Paquets hors des dépôts Fedora/RHEL : mergerfs (RPM publié par le projet, pour la version du système ou la plus
+# proche en dessous)
+paquet_rhel_ailleurs() {
+  case $1 in
+    mergerfs)
+      local j u id ver arch; id=$(. /etc/os-release; echo "${ID:-}"); ver=$(. /etc/os-release; echo "${VERSION_ID%%.*}"); arch=$(uname -m)
+      j=$(curl -fsSL -m 30 https://api.github.com/repos/trapexit/mergerfs/releases/latest) || return 1
+      if [[ "$id" == fedora ]]; then
+        u=$(jq -r --arg a "$arch" --argjson n "${ver:-0}" '[.assets[] | select(.name | test("\\.fc[0-9]+\\." + $a + "\\.rpm$"))
+          | {u: .browser_download_url, k: (.name | capture("\\.fc(?<k>[0-9]+)\\.").k | tonumber)} | select(.k <= $n)] | max_by(.k) | .u // empty' <<<"$j")
+      else
+        u=$(jq -r --arg a "$arch" --arg n "$ver" '[.assets[] | select(.name | test("\\.el" + $n + "\\." + $a + "\\.rpm$"))][0].browser_download_url // empty' <<<"$j")
+      fi
+      [[ -n "$u" ]] && dnf install -y -q "$u" ;;
+    *) return 1 ;;
+  esac
 }
 paquets_index() { if [[ "$OS_FAMILLE" == rhel ]]; then dnf makecache -q; else apt-get update -qq; fi; }
 paquet_present() { if [[ "$OS_FAMILLE" == rhel ]]; then local n; n=$(paquets_rhel "$1"); [[ -z "$n" ]] || rpm -q "$n" >/dev/null 2>&1; else dpkg -s "$1" >/dev/null 2>&1; fi; }
@@ -1848,10 +1874,6 @@ if [[ -n "${HOTE_TZ_UTC:-}" ]] && timedatectl set-timezone "$HOTE_TZ" 2>/dev/nul
 fi
 if [[ "$OS_FAMILLE" == rhel ]]; then
   warn "Fedora/RHEL : prise en charge PRÉPARATOIRE, non testée de bout en bout (ArrMada vise Debian 13). Ce qui manque : docs/compatibilite-rhel.md."
-  # Les dossiers montés dans les conteneurs n'ont pas encore d'étiquette SELinux (:Z) : en mode Enforcing, les applis
-  # ne pourraient rien lire ni écrire. On s'arrête avant d'avoir touché à quoi que ce soit.
-  [[ "$(getenforce 2>/dev/null)" != Enforcing ]] \
-    || die "SELinux est en mode Enforcing : pas encore pris en charge (docs/compatibilite-rhel.md). Rien n'a été modifié."
 fi
 # Une seule exécution à la fois (y compris celle lancée par la page web « Réglages », qui attend la fin de celle-ci)
 if _p=$(cat /run/arrmada-deploy.pid 2>/dev/null) && [[ -n "$_p" && "$_p" != "$$" ]] && grep -qaF "$SCRIPT_NAME" "/proc/${_p}/cmdline" 2>/dev/null; then
@@ -4153,10 +4175,22 @@ fi
 # Correctifs de sécurité Debian installés chaque matin (config Debian par défaut : dépôt security uniquement). Le
 # redémarrage qu'exige un correctif du noyau est fait la nuit suivante par arrmada-redemarrage-nuit (REDEMARRAGE_AUTO).
 # Les images des conteneurs, elles, sont mises à jour le dimanche.
+if [[ "$OS_FAMILLE" == rhel ]]; then
+  # Fedora/RHEL : dnf-automatic, correctifs de sécurité seulement, appliqués (même rôle qu'unattended-upgrades)
+  mkdir -p /etc/dnf
+  [[ -f /etc/dnf/automatic.conf ]] && backup_once /etc/dnf/automatic.conf
+  printf '%s\n' '# ArrMada : correctifs de sécurité installés chaque jour (le redémarrage éventuel : la nuit, REDEMARRAGE_AUTO)' \
+    '[commands]' 'upgrade_type = security' 'download_updates = yes' 'apply_updates = yes' 'reboot = never' \
+    '[emitters]' 'emit_via = stdio' > /etc/dnf/automatic.conf
+  for _t in dnf5-automatic.timer dnf-automatic.timer; do
+    systemctl list-unit-files "$_t" 2>/dev/null | grep -q "^$_t" && { systemctl enable --now "$_t" >/dev/null 2>&1 || true; break; }
+  done
+else
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
+fi
 # Tailscale (chemin d'accès à distance) mis à jour avec les correctifs : son dépôt n'est pas dans la liste de Debian,
 # il restait sinon à la version de l'installation. Liste ajoutée à celle de Debian (apt fusionne les listes).
 if [[ -f /etc/apt/sources.list.d/tailscale.list || -f /etc/apt/sources.list.d/tailscale.sources ]]; then
@@ -4622,6 +4656,18 @@ else
     rm -f /etc/sysctl.d/90-arrmada-passerelle-nas.conf; sysctl -q -w net.ipv4.ip_forward=0 >/dev/null || true
   fi
 fi
+if [[ "$OS_FAMILLE" == rhel ]]; then
+  # Fedora/RHEL : firewalld poserait ses propres règles par-dessus (conflit) ; le pare-feu d'ArrMada le remplace. Et
+  # leur service nftables lit /etc/sysconfig/nftables.conf, pas /etc/nftables.conf : on l'y renvoie.
+  if systemctl is-enabled -q firewalld 2>/dev/null || systemctl is-active -q firewalld 2>/dev/null; then
+    systemctl disable --now firewalld >/dev/null 2>&1 || true
+    log "firewalld arrêté : le pare-feu d'ArrMada (nftables) le remplace."
+  fi
+  if [[ "$(cat /etc/sysconfig/nftables.conf 2>/dev/null)" != *'include "/etc/nftables.conf"'* ]]; then
+    [[ -f /etc/sysconfig/nftables.conf ]] && backup_once /etc/sysconfig/nftables.conf
+    printf '%s\n' '# ArrMada : les règles du pare-feu sont dans /etc/nftables.conf' 'include "/etc/nftables.conf"' > /etc/sysconfig/nftables.conf
+  fi
+fi
 appareils appliquer --force >/dev/null || die "Règles nftables invalides (/etc/nftables.conf)."
 appareils scan || warn "Tri des appareils du LAN en échec (voir : appareils)."
 systemctl daemon-reload; systemctl enable nftables >/dev/null 2>&1; systemctl enable --now appareils-scan.timer appareils-web.path >/dev/null 2>&1
@@ -4633,6 +4679,16 @@ step "Swap compressé en RAM (zram) : ~2 à 3 fois plus de mémoire utile avant 
 # ça reste en mémoire au lieu d'écrire sur un disque dur lent. Le swap disque existant reste en dernier recours.
 # Relancé SEULEMENT si le réglage change ou si zram ne tourne pas : un redémarrage vide d'abord zram0 (souvent 1 à
 # 2 Go de pages), ce qui fait ramer toute la machine, voire échoue quand la mémoire est déjà pleine.
+if [[ "$OS_FAMILLE" == rhel ]]; then
+  # Fedora/RHEL : zram-generator (déjà actif d'office sous Fedora) ; mêmes choix qu'avec zram-tools
+  _zram_conf=$'# ArrMada\n[zram0]\nzram-size = ram / 2\ncompression-algorithm = zstd\nswap-priority = 100'
+  if [[ "$(cat /etc/systemd/zram-generator.conf 2>/dev/null)" != "$_zram_conf" ]] || ! swapon --show=NAME --noheadings 2>/dev/null | grep -q zram; then
+    [[ -f /etc/systemd/zram-generator.conf ]] && backup_once /etc/systemd/zram-generator.conf
+    printf '%s\n' "$_zram_conf" > /etc/systemd/zram-generator.conf
+    systemctl daemon-reload
+    systemctl restart systemd-zram-setup@zram0.service 2>/dev/null || warn "zram indisponible sur ce noyau — swap disque seul (pas bloquant)."
+  fi
+else
 backup_once /etc/default/zramswap
 _zram_conf=$'ALGO=zstd\nPERCENT=50\nPRIORITY=100'
 systemctl enable zramswap >/dev/null 2>&1 || true
@@ -4641,6 +4697,7 @@ if [[ "$(cat /etc/default/zramswap 2>/dev/null)" != "$_zram_conf" ]] || ! swapon
   systemctl restart zramswap 2>/dev/null || warn "zram indisponible sur ce noyau — swap disque seul (pas bloquant)."
 else
   systemctl reset-failed zramswap 2>/dev/null || true   # un vieil échec (zram plein au redémarrage) ne doit pas rester affiché au bilan
+fi
 fi
 
 step "Journal du disque (ext4) : écrit toutes les 60 s au lieu de 5 s..."
@@ -4765,6 +4822,12 @@ log_size_max = 5242880
 # (ci-dessus), un utilisateur rootless ne peut pas relire le journal, et "podman events" resterait vide.
 events_logger = "file"
 EOF
+# SELinux (Fedora, RHEL…) : sans étiquette, les applis ne pourraient rien lire ni écrire dans les dossiers montés
+# (bibliothèque, NAS, disques réunis : on ne peut pas tous les ré-étiqueter). Les conteneurs tournent donc sans
+# étiquette SELinux, comme sous Debian ; ils restent isolés par Podman rootless (espaces de noms, capacités).
+if command -v selinuxenabled >/dev/null 2>&1 && selinuxenabled; then
+  sed -i '/^\[containers\]$/a label = false' /etc/containers/containers.conf
+fi
 PODMAN_CONF_CHANGED=0
 [[ "$_cc_before" == "$(cat /etc/containers/containers.conf)" ]] || PODMAN_CONF_CHANGED=1
 
@@ -10848,6 +10911,11 @@ EOF
   elif id arrmada-famille >/dev/null 2>&1; then smbpasswd -x arrmada-famille >/dev/null 2>&1 || true; fi
   systemctl disable --now "$(service_nom nmbd)" >/dev/null 2>&1 || true   # NetBIOS inutile (adresse .local par Avahi, wsdd2 pour Windows)
   systemctl enable "$(service_nom smbd)" >/dev/null 2>&1 || true
+  # SELinux (Fedora, RHEL…) : Samba n'écrit que dans les dossiers étiquetés pour lui ; ceux-ci sont aussi ceux des
+  # applis (et parfois un NAS ou des disques réunis, qu'on ne peut pas étiqueter) → partage autorisé partout.
+  if command -v selinuxenabled >/dev/null 2>&1 && selinuxenabled && [[ "$(getsebool samba_export_all_rw 2>/dev/null)" != *" on" ]]; then
+    setsebool -P samba_export_all_rw on 2>/dev/null || warn "SELinux : samba_export_all_rw non activé, les dossiers réseau resteront en lecture seule."
+  fi
   if (( _smb_change )) || ! systemctl is-active --quiet "$(service_nom smbd)"; then
     systemctl restart "$(service_nom smbd)" || warn "Dossier réseau Livres : Samba ne démarre pas → journalctl -u smbd"
   fi
@@ -10966,8 +11034,9 @@ EOF
 
 step "Accueil du terminal : adresses du serveur (écran de connexion, message après connexion), commande ll, invite..."
 # 1. Écran de connexion de la console (avant le login). \4 = adresse IPv4 actuelle, insérée par agetty à l'affichage.
+_os_nom=$(. /etc/os-release 2>/dev/null; echo "${NAME:-Linux}") || _os_nom=Linux
 cat > /etc/issue <<ISSUE
-${DISPLAY_NAME}  ·  Debian \r  ·  \d \t
+${DISPLAY_NAME}  ·  ${_os_nom} \r  ·  \d \t
 
   Page d'accueil : http://${NODE_NAME}.local   ou   http://\4
   Autres services : http://<service>.${SSO_DOMAIN}  (l'appareil doit utiliser \4 comme DNS)
@@ -10976,6 +11045,7 @@ ${DISPLAY_NAME}  ·  Debian \r  ·  \d \t
 ISSUE
 # 2. Message après connexion (console et SSH, via pam_motd) : recalculé à chaque connexion, il vérifie aussi que
 #    l'adresse IP n'a pas changé depuis le déploiement (Pi-hole et les adresses *.${SSO_DOMAIN} en dépendent).
+mkdir -p /etc/update-motd.d
 cat > /etc/update-motd.d/20-arrmada <<'MOTD'
 #!/bin/bash
 # Généré par __SCRIPT__ : adresses pour joindre le serveur, état, conseil de réservation d'IP.
@@ -11060,6 +11130,12 @@ MOTD
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|; s|__DISPLAY__|${DISPLAY_NAME}|; s|__NODE__|${NODE_NAME}|g; s|__DOM__|${SSO_DOMAIN}|g; s|__SCHEMA__|${SCHEMA}|g; s|__USER__|${TARGET_USER}|; s|__SCRIPTPATH__|${SCRIPT_DIR}/${SCRIPT_NAME}|; s|__REBOOT__|$( [[ "$REDEMARRAGE_AUTO" == true ]] && echo "$REDEMARRAGE_HEURE" )|" /etc/update-motd.d/20-arrmada
 if [[ "$TAILSCALE_ENABLED" == true ]]; then sed -i 's|^__TAILSCALE__||' /etc/update-motd.d/20-arrmada; else sed -i '/^__TAILSCALE__/d' /etc/update-motd.d/20-arrmada; fi
 chmod 755 /etc/update-motd.d/20-arrmada
+# Fedora/RHEL : pas de pam_motd qui lance /etc/update-motd.d ; le message s'affiche à l'ouverture d'un terminal
+if [[ "$OS_FAMILLE" == rhel ]]; then
+  printf '%s\n' '# ArrMada : message d'"'"'accueil (adresses, état) à chaque connexion' \
+    'case $- in *i*) [ -x /etc/update-motd.d/20-arrmada ] && [ -z "${ARRMADA_MOTD_VU:-}" ] && ARRMADA_MOTD_VU=1 && export ARRMADA_MOTD_VU && /etc/update-motd.d/20-arrmada ;; esac' \
+    > /etc/profile.d/zz-arrmada-motd.sh
+fi
 # ip-reservee : à taper une fois l'adresse réservée dans la box (le serveur ne peut pas le vérifier lui-même : une
 # réservation reste un bail DHCP vu d'ici). Mémorise l'adresse ; le message d'accueil affiche alors ✓, ou ✗ si elle change.
 mkdir -p /etc/arrmada
@@ -15938,9 +16014,11 @@ cat > /usr/local/sbin/arrmada-redemarrage-nuit <<'REBOOTNUIT'
 # un correctif de sécurité ne doit pas attendre indéfiniment). État : /var/lib/arrmada/redemarrage.json
 set -uo pipefail
 U="@USER@" ENVF="@ENV@" ETAT=/var/lib/arrmada/redemarrage.json
-# Fedora/RHEL (préparatoire) : pas de /run/reboot-required ; « needs-restarting -r » (dnf-utils) répond 1 s'il faut redémarrer
-if [[ ! -f /run/reboot-required ]] && ! command -v apt-get >/dev/null && command -v needs-restarting >/dev/null; then
-  needs-restarting -r >/dev/null 2>&1 || echo "noyau ou bibliothèques système" > /run/reboot-required
+# Fedora/RHEL : pas de /run/reboot-required ; « needs-restarting -r » répond 1 s'il faut redémarrer (commande à part
+# avec dnf-utils, sous-commande de dnf5 sous Fedora ≥ 41). Code 1 seulement : une autre erreur ne vaut pas un redémarrage.
+if [[ ! -f /run/reboot-required ]] && ! command -v apt-get >/dev/null && command -v dnf >/dev/null; then
+  if command -v needs-restarting >/dev/null; then needs-restarting -r >/dev/null 2>&1; else dnf -q -y needs-restarting -r >/dev/null 2>&1; fi
+  [[ $? -eq 1 ]] && echo "noyau ou bibliothèques système" > /run/reboot-required
 fi
 [[ -f /run/reboot-required ]] || exit 0
 mkdir -p /var/lib/arrmada
@@ -24805,7 +24883,8 @@ calibreweb_provision
 [[ "$LIGHT" == true ]] || invidious_provision   # version légère : pas d'Invidious
 [[ "$DL" != true ]] || { check_gluetun_once && bindery_provision; } || PW_ROTATE_FAIL=$(( ${#ADMIN_PW_OLDS[@]} ? 1 : PW_ROTATE_FAIL ))   # sauté : mot de passe à poser à la relance
 # Disque à plateaux sous les applis : leurs bases (SQLite, PostgreSQL) écrivent sans arrêt ; un SSD les rend bien plus vives
-_dev=$(findmnt -no SOURCE --target "$BASE_DIR" 2>/dev/null); _pk=$(lsblk -no PKNAME "$_dev" 2>/dev/null | head -n1)
+# (sous Btrfs, Fedora : « /dev/sda3[/root] », le sous-volume entre crochets est retiré)
+_dev=$(findmnt -no SOURCE --target "$BASE_DIR" 2>/dev/null | sed 's/\[.*//') || _dev=""; _pk=$(lsblk -no PKNAME "$_dev" 2>/dev/null | head -n1) || _pk=""
 [[ "$(lsblk -dno ROTA "/dev/${_pk:-${_dev#/dev/}}" 2>/dev/null | tr -d ' ')" != 1 ]] \
   || log "Conseil : ${BASE_DIR} est sur un disque à plateaux ; le système et ${BASE_DIR} sur un SSD (même petit) rendent les applis bien plus vives, les films peuvent rester sur le gros disque (manuel du capitaine, 3.1)."
 # Journal d'erreurs d'Uptime Kuma : il ne tourne jamais tout seul (409 Mo vus après une rafale de « write EPIPE ») ;
