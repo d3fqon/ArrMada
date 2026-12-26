@@ -23,6 +23,7 @@ par = os.path.join(ICI, "..", "..", "demo", "parodies.json")   # faux blockbuste
 parodies = json.dumps(json.load(open(par, encoding="utf-8")), ensure_ascii=False) if os.path.exists(par) else "null"
 scripts = f"<script>window.PONT_DEMO = true; window.PONT_DEMO_PARODIES = {parodies}; window.PONT_DEMO_CATALOG = {catalogue};</script>\n<script>\n{lire(ICI, 'demo.js')}\n</script>\n<script>\n{lire(WEB, 'pont.js')}\n</script>"
 html = html.replace('<script src="/pont.js"></script>', scripts)
+html = html.replace("</body>", '<script src="../../demo/visite.js"></script>\n</body>', 1)   # visite « Premiers pas » de la démo
 sortie = os.path.join(ICI, "pont-demo.html")
 open(sortie, "w", encoding="utf-8").write(html)
 print(sortie, len(html) // 1024, "Ko")
