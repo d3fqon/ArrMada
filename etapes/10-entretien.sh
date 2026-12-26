@@ -512,6 +512,14 @@ minuteries_dl torrents-menage.timer
 # quand les torrents gratuits atteignent leur place (FREELEECH_GO) ou que le disque approche du seuil du ménage.
 step "Partage et ratio des trackers privés (${PARTAGE_PRIVE_JOURS} jours minimum, puis $( (( PARTAGE_PRIVE_JOURS_MAX == 0 )) && echo "sans fin tant que le fichier est dans la bibliothèque" || echo "ratio ${PARTAGE_PRIVE_RATIO} ou ${PARTAGE_PRIVE_JOURS_MAX} jours")$( (( PARTAGE_ARCHIVE_GO > 0 )) && echo ", réserve d'archive ${PARTAGE_ARCHIVE_GO} Go") ; politique « ${PARTAGE_PROFIL} »$([[ "$PARTAGE_PROFIL" == auto ]] && echo " → ${PARTAGE_PALIER}"), disques ${PARTAGE_DISQUES_GO} Go)..."
 cat "${SCRIPT_DIR}/outils/scripts/partage-ratio.sh" > "${BASE_DIR}/scripts/partage-ratio.sh"
+# Clé API de C411 pour la lecture du compte (point 0 de partage-ratio) : fichier à part, lisible du seul compte des
+# applis (jamais dans les arguments d'une commande) ; retirée avec le réglage.
+if [[ -n "$C411_API_KEY" ]]; then
+  mkdir -p "${BASE_DIR}/debit"; ( umask 077; printf '%s' "$C411_API_KEY" > "${BASE_DIR}/debit/c411.cle.tmp" ) && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/debit/c411.cle.tmp" \
+    && mv -f "${BASE_DIR}/debit/c411.cle.tmp" "${BASE_DIR}/debit/c411.cle"
+else
+  rm -f "${BASE_DIR}/debit/c411.cle"
+fi
 _fl=false; [[ "$FREELEECH_ACTIF" == true ]] && _fl=true
 # Trackers au partage sans fin en bibliothèque (regex de morceaux d'adresse) et partage minimum de chaque tracker renseigné
 _zen_re=""

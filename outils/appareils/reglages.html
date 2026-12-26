@@ -2105,6 +2105,26 @@ async function ratioCompte(nom, v) {
     rendrePartage(); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
 }
+// Compte C411 lu par son API (partage-ratio, point 0) : Zen, téléchargement permis ou bloqué, clé sans le bon droit
+function c411Compte(a, r) {
+  const out = [], nb = x => Number(x).toLocaleString(LOCALE), cle = L("Sur c411.org, page Intégrations API : créer une clé en cochant « Torznab/RSS » et « Profil (lecture) », puis la mettre dans le réglage « C411 : clé API » (rubrique Téléchargements) et « Appliquer ».",
+    "On c411.org, API Integrations page: create a key ticking « Torznab/RSS » and « Profil (lecture) », then put it in the « C411: API key » setting (Downloads section) and « Apply ».");
+  if (a.etat === "sans_profil") out.push(el("div", {class: "avert"}, el("b", {}, L("🔑 Votre clé C411 n'a pas le droit « Profil (lecture) » : le vrai ratio du compte et ses Zen ne peuvent pas être lus.", "🔑 Your C411 key lacks the « Profil (lecture) » right: the account's real ratio and its Zen cannot be read.")), " ", cle));
+  if (a.etat === "cle_invalide") out.push(el("div", {class: "avert"}, el("b", {}, L("🔑 C411 refuse la clé API (supprimée sur le site, ou mal recopiée).", "🔑 C411 rejects the API key (deleted on the site, or mistyped).")), " ", cle));
+  if (!a.maj) return out;
+  const motif = a.dl_motif === "insufficient_balance" ? L(" (solde insuffisant)", " (insufficient balance)") : "";
+  if (a.dl_permis === false) out.push(el("div", {class: "avert"}, el("b", {}, L(`⛔ C411 bloque le téléchargement${motif}.`, `⛔ C411 blocks downloading${motif}.`)), " ",
+    L("Ses téléchargements sont en pause et ses recherches automatiques coupées ; le partage continue et rétablit le compte. Sur le site, les Zen s'échangent aussi contre du crédit (1 Zen = 1 Go).",
+      "Its downloads are paused and its automatic searches stopped; seeding goes on and restores the account. On the site, Zen can also be exchanged for credit (1 Zen = 1 GB).")));
+  const z = a.zen || {}, morceaux = [];
+  if (a.ratio != null) morceaux.push(L(`ratio du compte ${r(a.ratio.toFixed(2))} (${go(a.envoye)} envoyés, ${go(a.recu)} reçus, crédit compris)`, `account ratio ${r(a.ratio.toFixed(2))} (${go(a.envoye)} sent, ${go(a.recu)} received, credit included)`));
+  if (z.solde != null) morceaux.push(L(`${nb(z.solde)} Zen à dépenser`, `${nb(z.solde)} Zen to spend`) + (z.gagne != null ? L(` (${nb(z.gagne)} gagnés en tout)`, ` (${nb(z.gagne)} earned in all)`) : ""));
+  morceaux.push(a.dl_permis === false ? L("téléchargement bloqué", "downloading blocked") : L("téléchargement permis", "downloading allowed"));
+  if (a.freeleech) morceaux.push(L("téléchargements gratuits en cours sur le site", "free downloads running on the site"));
+  const vieux = a.etat !== "ok" && a.essai ? L(` ; C411 ne répond pas depuis ${quand(a.essai)}`, `; C411 not answering since ${quand(a.essai)}`) : "";
+  out.push(el("div", {class: "det"}, el("b", {}, L("🇫🇷 Compte C411 : ", "🇫🇷 C411 account: ")), morceaux.join(" · ") + L(` (lu ${quand(a.maj)}`, ` (read ${quand(a.maj)}`) + vieux + ")."));
+  return out;
+}
 function rendrePartage() {
   const grp = document.querySelector('details.grp[data-groupe="Partage et ratio"]');
   if (!grp || !data) return;
@@ -2172,22 +2192,28 @@ function rendrePartage() {
     const jmin = Number(v.jours) || 0, j = n => L(`${n} j`, `${n} d`), pt = e.par_tracker || {};
     const rat = x => { const s = pt[x.nom]; return s && s.recu > 0 ? s.envoye / s.recu : null; };
     // Ratio réel du compte (lu sur le site, saisi ici, valable 30 jours) : il compte le crédit de départ, les bonus et les Zen
-    const rc = data.ratio_compte || {}, compte = x => { const c = rc[x.nom]; return c && Date.now() / 1000 - c.date < 30 * 86400 ? c : null; };
-    const saisie = x => ratioSaisie === x.nom ? el("span", {class: "rc-saisie"},
+    // C411 : lu par son API toutes les 15 min (clé avec le droit « Profil ») ; il remplace la saisie (lecture de moins de 6 h)
+    const rc = data.ratio_compte || {}, api = data.c411 || {}, compte = x => {
+      if (x.nom === "C411" && api.ratio != null && api.maj && Date.now() / 1000 - api.maj < 6 * 3600) return {ratio: api.ratio, date: api.maj, api: true};
+      const c = rc[x.nom]; return c && Date.now() / 1000 - c.date < 30 * 86400 ? c : null; };
+    const saisie = x => compte(x) && compte(x).api ? null : ratioSaisie === x.nom ? el("span", {class: "rc-saisie"},
         el("input", {type: "number", min: 0, max: 1000, step: 0.01, class: "tr-perso", "aria-label": L(`Ratio du compte ${x.nom}`, `${x.nom} account ratio`),
           value: compte(x) ? compte(x).ratio : "", onkeydown: ev => { if (ev.key === "Enter") ev.target.nextSibling.click(); }}),
         el("button", {class: "btn petit p", type: "button", onclick: ev => ratioCompte(x.nom, ev.target.previousSibling.value)}, L("Enregistrer", "Save")),
         el("button", {class: "btn petit", type: "button", onclick: () => { ratioSaisie = ""; document.activeElement.blur(); rendrePartage(); }}, L("Annuler", "Cancel")))
       : el("button", {class: "btn petit", type: "button", onclick: () => { ratioSaisie = x.nom; rendrePartage(); setTimeout(() => { const i = document.querySelector(".rc-saisie input"); if (i) i.focus(); }, 0); }},
           compte(x) ? L("✏️ Modifier", "✏️ Change") : L("✏️ Indiquer le ratio du compte", "✏️ Enter the account ratio"));
-    const effacer = x => compte(x) ? el("button", {class: "btn petit", type: "button", title: L("Revenir au ratio calculé sur les torrents du navire", "Back to the ratio computed from the ship's torrents"),
+    const effacer = x => compte(x) && !compte(x).api ? el("button", {class: "btn petit", type: "button", title: L("Revenir au ratio calculé sur les torrents du navire", "Back to the ratio computed from the ship's torrents"),
       onclick: () => ratioCompte(x.nom, null)}, L("↺ Effacer", "↺ Clear")) : null;
     const enAvert = new Set();
     for (const x of trs) {   // ratio sous le minimum du site : prévenir (ratio du compte s'il a été indiqué, sinon celui des torrents)
       const q = rat(x), c = compte(x), min = Number(x.ratio_min);
       if (!x.ratio_min || ratioSaisie === x.nom && !c && !(q !== null && q < min)) continue;
       if (c ? c.ratio < min : q !== null && q < min) enAvert.add(x.nom);
-      if (c) { if (c.ratio < min) kids.push(el("div", {class: "avert"}, el("b", {}, L(`⚠️ ${x.nom} : ratio du compte ${r(c.ratio)} (indiqué ${quand(c.date)}), sous le minimum du site (${r(x.ratio_min)}).`,
+      if (c) { if (c.ratio < min) kids.push(el("div", {class: "avert"}, el("b", {}, c.api
+          ? L(`⚠️ ${x.nom} : ratio du compte ${r(c.ratio)} (lu sur le site ${quand(c.date)}), sous le minimum du site (${r(x.ratio_min)}).`,
+            `⚠️ ${x.nom}: account ratio ${r(c.ratio)} (read from the site ${quand(c.date)}), below the site's minimum (${r(x.ratio_min)}).`)
+          : L(`⚠️ ${x.nom} : ratio du compte ${r(c.ratio)} (indiqué ${quand(c.date)}), sous le minimum du site (${r(x.ratio_min)}).`,
           `⚠️ ${x.nom}: account ratio ${r(c.ratio)} (entered ${quand(c.date)}), below the site's minimum (${r(x.ratio_min)}).`)), " ", saisie(x), " ", effacer(x))); }
       else if (q !== null && q < min)
         kids.push(el("div", {class: "avert"}, el("b", {}, L(`⚠️ ${x.nom} : ratio de vos torrents ${r(q.toFixed(2))}, sous le minimum du site (${r(x.ratio_min)}).`,
@@ -2200,9 +2226,11 @@ function rendrePartage() {
       if (!x.ratio_min || enAvert.has(x.nom)) continue;
       const c = compte(x);
       kids.push(el("div", {class: "det rc-ligne"}, el("b", {}, L(`${x.nom} : ratio du compte `, `${x.nom}: account ratio `)),
-        c ? L(`${r(c.ratio)} (indiqué ${quand(c.date)}, gardé 30 jours) `, `${r(c.ratio)} (entered ${quand(c.date)}, kept 30 days) `)
+        c && c.api ? L(`${r(c.ratio)} (lu sur le site ${quand(c.date)}) `, `${r(c.ratio)} (read from the site ${quand(c.date)}) `)
+        : c ? L(`${r(c.ratio)} (indiqué ${quand(c.date)}, gardé 30 jours) `, `${r(c.ratio)} (entered ${quand(c.date)}, kept 30 days) `)
           : L("pas indiqué (seul celui des torrents du navire est connu) ", "not entered (only the ship's torrents' ratio is known) "), saisie(x), " ", effacer(x)));
     }
+    if (api.etat && trs.some(x => x.nom === "C411")) kids.push(...c411Compte(api, r));
     kids.push(el("div", {class: "det"}, el("b", {}, L("Règles de vos trackers", "Your trackers' rules")),
       L(" (relevées le 20/12/2026 ; à vérifier sur chaque site, qui peut les changer)", " (noted on 20/12/2026; to be checked on each site, which may change them)")));
     kids.push(el("div", {class: "tw"}, el("table", {},

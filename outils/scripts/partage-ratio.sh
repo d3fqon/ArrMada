@@ -14,6 +14,53 @@ QB="http://${ip}:8080/api/v2"
 qb() { podman unshare --rootless-netns curl -sf -m 30 "$@"; }
 list=$(qb "${QB}/torrents/info") || { log "qBittorrent injoignable : passage reporté."; exit 0; }
 min=$(( MIN_J * 86400 )) maxm=$(( MAX_J * 1440 ))
+# 0. Compte C411 lu par son API (GET /api/user/profile ; clé avec le droit « Profil (lecture) », écrite par le script dans
+#    CLE_C411 en 600) : vrai ratio (crédit compris), Zen, téléchargement permis ou bloqué -> PROFIL_C411 pour la page
+#    Réglages. Par le réseau du VPN (conteneur qbittorrent) : des box bloquent c411.org ; adresse de secours c411.tw si
+#    la principale ne répond pas. La clé passe par l'entrée standard (jamais dans la liste des processus).
+#    Téléchargement bloqué par le site : ligne « api.c411.org » dans REFUS, comme un refus lu à l'annonce (points 5 à 7).
+CLE_C411="__BASE__/debit/c411.cle" PROFIL_C411="__BASE__/reglages/c411-profil.json"
+c411_profil() {
+  [[ -s "$CLE_C411" ]] || { rm -f "$PROFIL_C411"; sed -i '/^api\.c411\.org	/d' "$REFUS" 2>/dev/null; return 0; }
+  local u rep code="000" etat
+  for u in https://c411.org https://c411.tw; do
+    rep=$(printf 'header = "Authorization: Bearer %s"\n' "$(<"$CLE_C411")" \
+      | podman exec -i qbittorrent curl -s -m 20 -K - -w '\n%{http_code}' "${u}/api/user/profile" 2>/dev/null) || true
+    code=${rep##*$'\n'}; rep=${rep%$'\n'*}
+    [[ "$code" =~ ^[1-5][0-9][0-9]$ ]] && break   # le site a répondu (même par une erreur) : pas d'adresse de secours
+    code="000"
+  done
+  case "$code" in
+    200) etat=ok ;; 401) etat=cle_invalide ;; 403) etat=sans_profil ;; 429) return 0 ;; 000) etat=injoignable ;; *) etat=erreur ;;
+  esac
+  if [[ "$etat" == ok ]] && jq -e '.transfer.uploaded.total != null' <<<"$rep" >/dev/null 2>&1; then
+    jq -c '{etat: "ok", maj: (now | floor), essai: (now | floor), envoye: .transfer.uploaded.total, recu: .transfer.downloaded.total,
+        credit_envoye: (.transfer.uploaded.credit // 0), credit_recu: (.transfer.downloaded.credit // 0),
+        ratio: (if (.transfer.downloaded.total // 0) > 0 then ((.transfer.uploaded.total / .transfer.downloaded.total) * 100 | floor) / 100 else null end),
+        zen: {solde: (.zen.balance // null), gagne: (.zen.totalEarned // null), depense: (.zen.totalSpent // null)},
+        dl_permis: (.download.allowed != false), dl_motif: (.download.blockedReason // ""),
+        freeleech: ((.freeleech.active // false) == true), freeleech_sources: (.freeleech.sources // []),
+        niveau: (.level.level // null), classe: (.class.slug // null)}' <<<"$rep" > "${PROFIL_C411}.tmp" 2>/dev/null \
+      && chmod 644 "${PROFIL_C411}.tmp" && mv -f "${PROFIL_C411}.tmp" "$PROFIL_C411" || return 0
+  else
+    [[ "$etat" == ok ]] && etat=erreur
+    { jq -c --arg e "$etat" '. + {etat: $e, essai: (now | floor)}' "$PROFIL_C411" 2>/dev/null || jq -nc --arg e "$etat" '{etat: $e, essai: (now | floor)}'; } \
+      > "${PROFIL_C411}.tmp" && chmod 644 "${PROFIL_C411}.tmp" && mv -f "${PROFIL_C411}.tmp" "$PROFIL_C411"
+    return 0
+  fi
+  local avant; avant=$(grep -c '^api\.c411\.org	' "$REFUS" 2>/dev/null)
+  if jq -e '.dl_permis == false' "$PROFIL_C411" >/dev/null; then
+    if [[ "${avant:-0}" == 0 ]]; then
+      local m; m=$(jq -r '.dl_motif' "$PROFIL_C411")
+      [[ "$m" == insufficient_balance ]] && m="solde insuffisant" || m="${m:-raison non précisée}"
+      printf 'api.c411.org\t%s\t%s (compte C411)\n' "$(date +%s)" "$m" >> "$REFUS"
+      log "C411 bloque le téléchargement (${m}, lu par l'API) : téléchargements C411 en pause, le partage continue."
+    fi
+  elif [[ "${avant:-0}" != 0 ]]; then
+    sed -i '/^api\.c411\.org	/d' "$REFUS"; log "C411 accepte de nouveau le téléchargement (lu par l'API)."
+  fi
+}
+touch "$REFUS"; c411_profil
 # Partage minimum (.mn, secondes) et ratio visé (.rv) de chaque torrent : ceux de son tracker (réglés à la main, ou
 # communs ; jamais sous la règle du site), sinon MIN_J et RATIO ; .trk = nom de son tracker (trackers-regles.json :
 # nom, morceaux d'adresse, secondes, ratio ; écrit par le script depuis TRACKERS_REGLES et TRACKERS_PERSO)
@@ -189,7 +236,7 @@ done < <(jq -r '.[] | select(.private == true and .progress < 1 and (.state == "
 # 6. Pendant un refus (marge épuisée...), les téléchargements de ce tracker sont mis en pause (étiquette tracker-bloque) :
 #    ils libèrent la file au lieu d'attendre pour rien. Repris quand plus aucun tracker ne refuse (contrôle ci-dessus,
 #    qui teste aussi les torrents en pause).
-bloques=$(cut -f1 "$REFUS" | paste -sd'|')
+bloques=$(cut -f1 "$REFUS" | while IFS= read -r x; do [[ -n "$x" ]] && tronc "$x"; done | sort -u | paste -sd'|')   # api.c411.org : c411
 h=$(jq -r --arg b "$bloques" '($b | split("|") | map(select(. != ""))) as $hs | [.[] | select(.private == true and .progress < 1
       and (.state | test("^(stopped|paused)") | not) and (((.tracker // "") + " " + (.magnet_uri // "")) as $t | any($hs[]; . as $x | $t | contains($x))))
       | .hash] | join("|")' <<<"$list")
@@ -240,6 +287,18 @@ if [[ -n "$K" ]] && idx=$(papi indexer); then
     fi
     printf '%s\t%s\t%s\t%s\t%s\n' "$id" "$tr" "$ap" "$coupe" "$libre"
   done < "$GARDE_ETAT" > "${GARDE_ETAT}.tmp" && mv -f "${GARDE_ETAT}.tmp" "$GARDE_ETAT"
+fi
+# 8. Adresse de secours de C411 (tk.c411.tw, même passkey) ajoutée aux torrents qui ne connaissent que c411.org :
+#    même niveau que l'adresse principale, donc interrogée seulement si celle-ci ne répond plus (procédure du site).
+#    Seulement les torrents qui annoncent avec une passkey de c411.org ; 200 au plus par passage (une requête chacun).
+if md=$(qb "${QB}/sync/maindata"); then
+  n=0
+  while IFS=$'\t' read -r h pk; do
+    qb -o /dev/null --data-urlencode "hash=${h}" --data-urlencode "urls=https://tk.c411.tw/announce/${pk}" "${QB}/torrents/addTrackers" && n=$(( n + 1 ))
+  done < <(jq -r '(.trackers // {}) | to_entries | (map(select(.key | test("^https?://tk\\.c411\\.tw/"))) | map(.value[]) | unique) as $ok
+      | map(select(.key | test("^https?://(www\\.)?c411\\.org/announce/[0-9a-f]{32}")) | {pk: (.key | capture("/announce/(?<p>[0-9a-f]{32})").p), h: .value[]})
+      | map(select(.h as $x | $ok | index($x) | not)) | unique_by(.h) | .[:200][] | "\(.h)\t\(.pk)"' <<<"$md" 2>/dev/null)
+  (( n > 0 )) && log "${n} torrent(s) C411 : adresse de secours tk.c411.tw ajoutée (utilisée seulement si c411.org ne répond plus)."
 fi
 # Téléchargements bloqués encore vides : rendus (le plus récent gardé comme témoin du blocage)
 if [[ -n "$troncs" ]]; then

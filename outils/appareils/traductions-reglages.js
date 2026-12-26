@@ -702,7 +702,24 @@ const TR = {
 "{0} à {1} ans": "{0} bis {1} Jahre",
 "{0} ans et plus": "ab {0} Jahren",
 "Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "Die passende Stufe wird von selbst gewählt und ändert sich von selbst an Geburtstagen ({0} Jahre; {1}). Leer: die Stufe unten wählen.",
-"{0} ans": "{0} Jahre"
+"{0} ans": "{0} Jahre",
+"Sur c411.org, page Intégrations API : créer une clé en cochant « Torznab/RSS » et « Profil (lecture) », puis la mettre dans le réglage « C411 : clé API » (rubrique Téléchargements) et « Appliquer ».": "Auf c411.org, Seite API-Integrationen: einen Schlüssel mit den Häkchen „Torznab/RSS“ und „Profil (lecture)“ erstellen, dann in die Einstellung „C411: API-Schlüssel“ (Bereich Downloads) eintragen und „Anwenden“.",
+"🔑 Votre clé C411 n'a pas le droit « Profil (lecture) » : le vrai ratio du compte et ses Zen ne peuvent pas être lus.": "🔑 Ihrem C411-Schlüssel fehlt das Recht „Profil (lecture)“: die echte Konto-Ratio und seine Zen können nicht gelesen werden.",
+"🔑 C411 refuse la clé API (supprimée sur le site, ou mal recopiée).": "🔑 C411 lehnt den API-Schlüssel ab (auf der Seite gelöscht oder falsch abgeschrieben).",
+" (solde insuffisant)": " (Guthaben unzureichend)",
+"⛔ C411 bloque le téléchargement{0}.": "⛔ C411 sperrt das Herunterladen{0}.",
+"Ses téléchargements sont en pause et ses recherches automatiques coupées ; le partage continue et rétablit le compte. Sur le site, les Zen s'échangent aussi contre du crédit (1 Zen = 1 Go).": "Seine Downloads sind pausiert und seine automatischen Suchen abgeschaltet; das Teilen geht weiter und bringt das Konto wieder ins Lot. Auf der Seite lassen sich Zen auch gegen Guthaben tauschen (1 Zen = 1 GB).",
+"{0} Zen à dépenser": "{0} Zen zum Ausgeben",
+" ({0} gagnés en tout)": " ({0} insgesamt verdient)",
+"téléchargement bloqué": "Herunterladen gesperrt",
+"téléchargement permis": "Herunterladen erlaubt",
+"téléchargements gratuits en cours sur le site": "kostenlose Downloads gerade auf der Seite",
+" ; C411 ne répond pas depuis {0}": "; C411 antwortet nicht seit {0}",
+"🇫🇷 Compte C411 : ": "🇫🇷 C411-Konto: ",
+"⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: Konto-Ratio {1} (von der Seite gelesen {2}), unter dem Minimum der Seite ({3}).",
+"{0} (lu sur le site {1}) ": "{0} (von der Seite gelesen {1}) ",
+" (lu {0}": " (gelesen {0}",
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "Konto-Ratio {0} ({1} gesendet, {2} empfangen, Guthaben eingerechnet)"
 },
 "msg": [
 "alle $1 laufen",
@@ -1434,7 +1451,7 @@ const TR = {
 },
 "C411_API_KEY": {
 "label": "🇫🇷 C411: API-Schlüssel",
-"aide": "C411-Konto erforderlich (nur auf Einladung); Schlüssel auf c411.org erstellt, Seite API-Integrationen."
+"aide": "C411-Konto erforderlich (nur auf Einladung); Schlüssel auf c411.org erstellt, Seite API-Integrationen, mit den Häkchen „Torznab/RSS“ und „Profil (lecture)“: das zweite Recht zeigt die echte Konto-Ratio und seine Zen und pausiert C411, wenn es das Herunterladen sperrt."
 },
 "TRACKER_TOS": {
 "label": "🇫🇷 The Old School: API-Schlüssel",
@@ -2614,7 +2631,24 @@ const TR = {
 "{0} à {1} ans": "de {0} a {1} años",
 "{0} ans et plus": "{0} años o más",
 "Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "El nivel adecuado se elige solo y cambia solo en los cumpleaños ({0} años; {1}). Vacío: elegir el nivel abajo.",
-"{0} ans": "{0} años"
+"{0} ans": "{0} años",
+"Sur c411.org, page Intégrations API : créer une clé en cochant « Torznab/RSS » et « Profil (lecture) », puis la mettre dans le réglage « C411 : clé API » (rubrique Téléchargements) et « Appliquer ».": "En c411.org, página Integraciones API: crear una clave marcando «Torznab/RSS» y «Profil (lecture)», luego ponerla en el ajuste «C411: clave API» (sección Descargas) y «Aplicar».",
+"🔑 Votre clé C411 n'a pas le droit « Profil (lecture) » : le vrai ratio du compte et ses Zen ne peuvent pas être lus.": "🔑 Su clave de C411 no tiene el permiso «Profil (lecture)»: no se pueden leer el ratio real de la cuenta ni sus Zen.",
+"🔑 C411 refuse la clé API (supprimée sur le site, ou mal recopiée).": "🔑 C411 rechaza la clave API (borrada en el sitio, o mal copiada).",
+" (solde insuffisant)": " (saldo insuficiente)",
+"⛔ C411 bloque le téléchargement{0}.": "⛔ C411 bloquea la descarga{0}.",
+"Ses téléchargements sont en pause et ses recherches automatiques coupées ; le partage continue et rétablit le compte. Sur le site, les Zen s'échangent aussi contre du crédit (1 Zen = 1 Go).": "Sus descargas están en pausa y sus búsquedas automáticas cortadas; la compartición sigue y restablece la cuenta. En el sitio, los Zen también se cambian por crédito (1 Zen = 1 GB).",
+"{0} Zen à dépenser": "{0} Zen para gastar",
+" ({0} gagnés en tout)": " ({0} ganados en total)",
+"téléchargement bloqué": "descarga bloqueada",
+"téléchargement permis": "descarga permitida",
+"téléchargements gratuits en cours sur le site": "descargas gratuitas en curso en el sitio",
+" ; C411 ne répond pas depuis {0}": "; C411 no responde desde {0}",
+"🇫🇷 Compte C411 : ": "🇫🇷 Cuenta de C411: ",
+"⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio de la cuenta {1} (leído en el sitio {2}), por debajo del mínimo del sitio ({3}).",
+"{0} (lu sur le site {1}) ": "{0} (leído en el sitio {1}) ",
+" (lu {0}": " (leído {0}",
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio de la cuenta {0} ({1} enviados, {2} recibidos, crédito incluido)"
 },
 "msg": [
 "las $1 funcionan",
@@ -3346,7 +3380,7 @@ const TR = {
 },
 "C411_API_KEY": {
 "label": "🇫🇷 C411: clave API",
-"aide": "Cuenta de C411 obligatoria (solo con invitación); clave creada en c411.org, página Integraciones API."
+"aide": "Cuenta de C411 obligatoria (solo con invitación); clave creada en c411.org, página Integraciones API, marcando «Torznab/RSS» y «Profil (lecture)»: el segundo permiso muestra el ratio real de la cuenta y sus Zen, y pone C411 en pausa cuando bloquea la descarga."
 },
 "TRACKER_TOS": {
 "label": "🇫🇷 The Old School: clave API",
@@ -4526,7 +4560,24 @@ const TR = {
 "{0} à {1} ans": "da {0} a {1} anni",
 "{0} ans et plus": "{0} anni e più",
 "Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "Il livello giusto si sceglie da solo e cambia da solo ai compleanni ({0} anni; {1}). Vuoto: scegliere il livello qui sotto.",
-"{0} ans": "{0} anni"
+"{0} ans": "{0} anni",
+"Sur c411.org, page Intégrations API : créer une clé en cochant « Torznab/RSS » et « Profil (lecture) », puis la mettre dans le réglage « C411 : clé API » (rubrique Téléchargements) et « Appliquer ».": "Su c411.org, pagina Integrazioni API: creare una chiave spuntando «Torznab/RSS» e «Profil (lecture)», poi metterla nell'impostazione «C411: chiave API» (sezione Download) e «Applica».",
+"🔑 Votre clé C411 n'a pas le droit « Profil (lecture) » : le vrai ratio du compte et ses Zen ne peuvent pas être lus.": "🔑 La sua chiave C411 non ha il permesso «Profil (lecture)»: il vero ratio dell'account e i suoi Zen non si possono leggere.",
+"🔑 C411 refuse la clé API (supprimée sur le site, ou mal recopiée).": "🔑 C411 rifiuta la chiave API (eliminata sul sito, o copiata male).",
+" (solde insuffisant)": " (saldo insufficiente)",
+"⛔ C411 bloque le téléchargement{0}.": "⛔ C411 blocca il download{0}.",
+"Ses téléchargements sont en pause et ses recherches automatiques coupées ; le partage continue et rétablit le compte. Sur le site, les Zen s'échangent aussi contre du crédit (1 Zen = 1 Go).": "I suoi download sono in pausa e le sue ricerche automatiche sospese; la condivisione continua e rimette in sesto l'account. Sul sito, gli Zen si scambiano anche con credito (1 Zen = 1 GB).",
+"{0} Zen à dépenser": "{0} Zen da spendere",
+" ({0} gagnés en tout)": " ({0} guadagnati in tutto)",
+"téléchargement bloqué": "download bloccato",
+"téléchargement permis": "download permesso",
+"téléchargements gratuits en cours sur le site": "download gratuiti in corso sul sito",
+" ; C411 ne répond pas depuis {0}": "; C411 non risponde da {0}",
+"🇫🇷 Compte C411 : ": "🇫🇷 Account C411: ",
+"⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio dell'account {1} (letto sul sito {2}), sotto il minimo del sito ({3}).",
+"{0} (lu sur le site {1}) ": "{0} (letto sul sito {1}) ",
+" (lu {0}": " (letto {0}",
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio dell'account {0} ({1} inviati, {2} ricevuti, credito incluso)"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -5258,7 +5309,7 @@ const TR = {
 },
 "C411_API_KEY": {
 "label": "🇫🇷 C411: chiave API",
-"aide": "Account C411 obbligatorio (solo su invito); chiave creata su c411.org, pagina Integrazioni API."
+"aide": "Account C411 obbligatorio (solo su invito); chiave creata su c411.org, pagina Integrazioni API, spuntando «Torznab/RSS» e «Profil (lecture)»: il secondo permesso mostra il vero ratio dell'account e i suoi Zen, e mette C411 in pausa quando blocca il download."
 },
 "TRACKER_TOS": {
 "label": "🇫🇷 The Old School: chiave API",
@@ -6438,7 +6489,24 @@ const TR = {
 "{0} à {1} ans": "de {0} a {1} anos",
 "{0} ans et plus": "{0} anos ou mais",
 "Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "O nível certo é escolhido sozinho e muda sozinho nos aniversários ({0} anos; {1}). Vazio: escolher o nível abaixo.",
-"{0} ans": "{0} anos"
+"{0} ans": "{0} anos",
+"Sur c411.org, page Intégrations API : créer une clé en cochant « Torznab/RSS » et « Profil (lecture) », puis la mettre dans le réglage « C411 : clé API » (rubrique Téléchargements) et « Appliquer ».": "Em c411.org, página Integrações de API: criar uma chave marcando «Torznab/RSS» e «Profil (lecture)», depois colocá-la no ajuste «C411: chave de API» (seção Downloads) e «Aplicar».",
+"🔑 Votre clé C411 n'a pas le droit « Profil (lecture) » : le vrai ratio du compte et ses Zen ne peuvent pas être lus.": "🔑 Sua chave do C411 não tem o direito «Profil (lecture)»: o ratio real da conta e seus Zen não podem ser lidos.",
+"🔑 C411 refuse la clé API (supprimée sur le site, ou mal recopiée).": "🔑 O C411 recusa a chave de API (apagada no site, ou copiada errado).",
+" (solde insuffisant)": " (saldo insuficiente)",
+"⛔ C411 bloque le téléchargement{0}.": "⛔ O C411 bloqueia o download{0}.",
+"Ses téléchargements sont en pause et ses recherches automatiques coupées ; le partage continue et rétablit le compte. Sur le site, les Zen s'échangent aussi contre du crédit (1 Zen = 1 Go).": "Os downloads dele estão em pausa e as buscas automáticas cortadas; o compartilhamento continua e recupera a conta. No site, os Zen também são trocados por crédito (1 Zen = 1 GB).",
+"{0} Zen à dépenser": "{0} Zen para gastar",
+" ({0} gagnés en tout)": " ({0} ganhos no total)",
+"téléchargement bloqué": "download bloqueado",
+"téléchargement permis": "download permitido",
+"téléchargements gratuits en cours sur le site": "downloads gratuitos em andamento no site",
+" ; C411 ne répond pas depuis {0}": "; o C411 não responde desde {0}",
+"🇫🇷 Compte C411 : ": "🇫🇷 Conta do C411: ",
+"⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio da conta {1} (lido no site {2}), abaixo do mínimo do site ({3}).",
+"{0} (lu sur le site {1}) ": "{0} (lido no site {1}) ",
+" (lu {0}": " (lido {0}",
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio da conta {0} ({1} enviados, {2} recebidos, crédito incluído)"
 },
 "msg": [
 "todos os $1 rodando",
@@ -7170,7 +7238,7 @@ const TR = {
 },
 "C411_API_KEY": {
 "label": "🇫🇷 C411: chave de API",
-"aide": "Conta C411 obrigatória (só por convite); chave criada em c411.org, página Integrações de API."
+"aide": "Conta C411 obrigatória (só por convite); chave criada em c411.org, página Integrações de API, marcando «Torznab/RSS» e «Profil (lecture)»: o segundo direito mostra o ratio real da conta e seus Zen, e pausa o C411 quando ele bloqueia o download."
 },
 "TRACKER_TOS": {
 "label": "🇫🇷 The Old School: chave de API",
