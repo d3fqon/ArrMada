@@ -417,8 +417,9 @@ details.grp{border-left:4px solid hsl(var(--h,215) 65% 58%)}
 details.grp[open]>summary{background:linear-gradient(90deg,hsl(var(--h,215) 85% 96%),var(--card) 70%)}
 details.grp>summary h2{display:flex;align-items:center;gap:10px}
 .g-ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:18px;flex:none;background:hsl(var(--h,215) 85% 93%);box-shadow:inset 0 0 0 1px hsl(var(--h,215) 60% 85%)}
-.fam td:first-child{font-size:17px;font-weight:600;white-space:nowrap}
-@media (max-width:600px){.fam td:first-child{font-size:15.5px;white-space:normal}}
+.partage-act table.grat-fam,.partage-act table.grat-garde{width:100%}
+.grat-fam td{font-size:15px;padding-top:5px;padding-bottom:5px}.grat-fam td:first-child{font-size:17px;font-weight:600}
+.partage-act .grat-garde td{white-space:normal}
 details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transform .15s}
 .opt.modif{box-shadow:inset 3px 0 0 var(--acc)}
 .mode .seg button[aria-pressed=true]{background:linear-gradient(135deg,#2563eb,#7c3aed)}
@@ -10537,7 +10538,7 @@ function gratuits(v, garde) {
       g.libre_n ? L(`${g.libre_n} peuvent partir (${go(g.libre_octets)})`, `${g.libre_n} can go (${go(g.libre_octets)})`) : L("aucun ne peut partir : partage minimum en cours", "none can go: minimum seeding under way"), " ",
       bouton("tout", g.libre_n, g.libre_octets, L("🧹 Tout nettoyer", "🧹 Clean up everything"))));
     const fs = Object.entries(g.familles || {}).sort((a, b) => b[1].octets - a[1].octets);
-    if (fs.length) kids.push(el("div", {class: "tw"}, el("table", {class: "fam"},
+    if (fs.length) kids.push(el("div", {class: "tw"}, el("table", {class: "grat-fam"},
       el("tr", {}, ...[L("Catégorie", "Category"), L("Torrents", "Torrents"), L("Place prise", "Space used"), L("Peut partir", "Can go"), ""].map(y => el("th", {}, y))),
       ...fs.map(([f, y]) => el("tr", {}, el("td", {}, FAM[f] || f), el("td", {}, String(y.n)), el("td", {}, go(y.octets)), el("td", {}, y.libre_n ? `${y.libre_n} (${go(y.libre_octets)})` : "–"),
         el("td", {}, bouton(f, y.libre_n, y.libre_octets, L("🧹 Nettoyer", "🧹 Clean up"))))))));
@@ -10553,7 +10554,7 @@ function gratuits(v, garde) {
     ["365", L("Au moins 1 an", "At least 1 year"), place(Math.max(min, 365)), L("retirés après leur partage", "removed after seeding")],
     ["place", L("Jusqu'à la place pleine", "Until the space is full"), place(Infinity), L("les plus inactifs cèdent la place aux nouveaux", "the least active make way for new ones")],
     ["toujours", L("Toujours (nettoyage à la main)", "Always (manual clean-up)"), place(Infinity), L("place pleine : plus aucun ajout", "space full: nothing new is added")]];
-  kids.push(el("details", {class: "cmp-pol", repli: "gratuits-garde"}, el("summary", {}, L("📦 Place à prévoir selon la durée de garde", "📦 Space needed by how long they are kept")), el("div", {class: "tw"}, el("table", {},
+  kids.push(el("details", {class: "cmp-pol", repli: "gratuits-garde"}, el("summary", {}, L("📦 Place à prévoir selon la durée de garde", "📦 Space needed by how long they are kept")), el("div", {class: "tw"}, el("table", {class: "grat-garde"},
     el("tr", {}, ...[L("Durée de garde", "Kept for"), L("Place (estimation)", "Space (estimate)"), L("Ensuite", "Then")].map(y => el("th", {}, y))),
     ...lignes.map(([k, ...c]) => el("tr", {class: k === garde ? "ici" : ""}, ...c.map(y => el("td", {}, y))))))));
   return kids;
