@@ -185,6 +185,26 @@ prowlarr_flaresolverr() {
   echo "$tag"
 }
 
+prowlarr_identifiants() {
+  # $1 = nom du site dans Prowlarr : sa clé API (C411) ou son identifiant et son mot de passe (RuTracker) remis aux
+  # valeurs des Réglages s'ils diffèrent. Les secrets passent par un fichier temporaire (600), jamais par les arguments.
+  local P="http://127.0.0.1:9696/api/v1" id ij nv t
+  ij=$(curl -sf -m 30 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" | jq -c --arg n "$1" '[.[] | select(.name == $n)][0] // empty') || return 0
+  [[ -n "$ij" ]] || return 0
+  id=$(jq -r '.id' <<<"$ij")
+  nv=$(jq -c --arg k "$C411_API_KEY" --arg u "$RUTRACKER_USER" --arg p "$RUTRACKER_PASSWORD" '.fields |= map(
+        if .name == "apikey" and $k != "" then .value = $k elif .name == "username" and $u != "" then .value = $u
+        elif .name == "password" and $p != "" then .value = $p else . end)' <<<"$ij") || return 0
+  [[ "$(jq -cS '.fields' <<<"$nv")" == "$(jq -cS '.fields' <<<"$ij")" ]] && return 0
+  t=$(mktemp) && chmod 600 "$t" && printf '%s' "$nv" > "$t" || return 0
+  if curl -sf -m 150 -X PUT -H "X-Api-Key: ${PROWLARR_API_KEY}" -H "Content-Type: application/json" --data-binary "@${t}" "${P}/indexer/${id}?forceSave=true" >/dev/null; then
+    log "Prowlarr : ${1} mis à jour avec la clé ou les identifiants des Réglages."
+  else
+    warn "Prowlarr : ${1} non mis à jour avec la nouvelle clé ou les nouveaux identifiants (Prowlarr > Indexers, à corriger à la main)."
+  fi
+  rm -f "$t"
+}
+
 prowlarr_sites_voulus() {
   # $1 = catalogue (schema), $2 = id de l'étiquette flaresolverr, $3 = profil d'application. Ajoute les sites de
   # PROWLARR_SITES_VOULUS et les trackers à compte (C411, RuTracker) qui manquent. Un site qui échoue au test d'ajout
@@ -197,7 +217,11 @@ prowlarr_sites_voulus() {
   [[ -n "$RUTRACKER_USER" && -n "$RUTRACKER_PASSWORD" ]] && voulus+=$'\nRuTracker.org'
   while IFS= read -r name; do
     [[ -n "$name" ]] || continue
-    grep -qxF -- "$name" <<<"$existing" && continue
+    if grep -qxF -- "$name" <<<"$existing"; then
+      # Déjà là : clé ou identifiants changés dans les Réglages (nouvelle clé C411 avec d'autres droits…) recopiés
+      [[ "$name" == C411 || "$name" == RuTracker.org ]] && prowlarr_identifiants "$name"
+      continue
+    fi
     ij=$(jq -c --arg n "$name" --argjson ap "$ap" --arg t "$tag" --arg k "$C411_API_KEY" --arg u "$RUTRACKER_USER" --arg p "$RUTRACKER_PASSWORD" '
           .[] | select(.name == $n) | .enable = true | .appProfileId = $ap
           | .tags = (if $t == "" then [] else [($t | tonumber)] end)
