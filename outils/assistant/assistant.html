@@ -28,7 +28,8 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .opt .lab{font-weight:600;display:block;margin-bottom:6px}
 .opt .aide{color:var(--mut);font-size:13px;margin-top:5px}
 .opt .aide.pour{margin-top:4px}
-.membre{display:flex;gap:8px;align-items:center;margin:0 0 8px}.m-av{flex:none;width:38px;height:38px;border-radius:50%;border:1px dashed #94a3b8;background:none;padding:0;cursor:pointer;font-size:18px;overflow:hidden}.m-av img{width:100%;height:100%;display:block}.membre .m-nom{flex:1;min-width:0}.membre select{flex:none;width:auto}
+.membre{display:grid;grid-template-columns:38px minmax(6em,1fr) minmax(0,15em) auto;gap:8px;align-items:center;margin:0 0 8px}.m-av{flex:none;width:38px;height:38px;border-radius:50%;border:1px dashed #94a3b8;background:none;padding:0;cursor:pointer;font-size:18px;overflow:hidden}.m-av img{width:100%;height:100%;display:block}.membre .m-nom,.membre select{min-width:0;width:100%}
+@media (max-width:560px){.membre{grid-template-columns:38px minmax(0,1fr) auto;grid-template-areas:"av nom x" ". type type"}.membre .m-av{grid-area:av}.membre .m-nom{grid-area:nom}.membre select{grid-area:type}.membre .m-x{grid-area:x}}
 .m-x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 6px;line-height:1}.m-x:hover{color:#c0392b}.m-plus{margin-top:2px}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
 .duel-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -353,7 +354,7 @@ const AIDE_VPN = {
   SOURDS_MALENTENDANTS: "Pour un membre de la famille sourd ou malentendant : un sous-titre français est cherché tout seul pour chaque film et épisode, de préférence « SDH » (les dialogues, mais aussi les bruits, la musique et qui parle), et il s'affiche d'office dans Jellyfin, même en VF. Ajoute une appli de plus (Bazarr, ~200 Mo de mémoire).",
   SOURDS_PROFILS_JELLYFIN: "Les comptes qui voient toujours les sous-titres. Les autres ne les ont pas d'office (bouton CC). Se change ensuite compte par compte : page Réglages, 👥 Gérer l'équipage.",
   OPENSUBTITLES_USER: "Facultatif : un compte gratuit sur opensubtitles.com (pas .org) donne beaucoup plus de sous-titres SDH français (20 par jour). Sans compte, d'autres sources gratuites sont utilisées.",
-  FAMILLE_MEMBRES: "Un prénom par personne (il sert d'identifiant : sans accent ni espace) et son âge, pour conseiller le bon contrôle parental. Tout se change ensuite dans la fenêtre 👥 Équipage.",
+  FAMILLE_MEMBRES: "Un prénom par personne (il sert d'identifiant : sans accent ni espace) et son âge, pour conseiller le bon contrôle parental. Tout se change ensuite dans la page Réglages, bouton 👥 Gérer l'équipage.",
   ALERTES_NTFY: "Un nom secret, tiré au sort pour vous : les alertes du serveur (panne, disque presque plein…) arrivent sur les téléphones abonnés à ce nom, avec l'appli gratuite ntfy. Vide = pas d'alerte.",
   VPN_PROVIDER: "Le compte se prend sur le site du fournisseur : il suffit d'avoir l'identifiant et le mot de passe pour l'étape suivante.",
   VPN_USER: "Souvent autre chose que l'e-mail du compte. PIA : p1234567 ; Proton : identifiant « OpenVPN / IKEv2 » sur account.proton.me ; NordVPN, Surfshark : identifiants « service credentials » de l'espace client.",
@@ -363,7 +364,7 @@ const AIDE_VPN_EN = {
   SOURDS_MALENTENDANTS: "For a deaf or hard-of-hearing family member: a subtitle in the crew's language (French or English, see the first step) is fetched on its own for every movie and episode, preferably « SDH » (the dialogue, but also sounds, music and who is speaking), and it shows by default in Jellyfin, even with French audio. Adds one more app (Bazarr, ~200 MB of memory).",
   SOURDS_PROFILS_JELLYFIN: "The accounts that always see subtitles. The others don't get them by default (CC button). Can be changed later account by account: settings page, 👥 Manage the crew.",
   OPENSUBTITLES_USER: "Optional: a free account on opensubtitles.com (not .org) gives many more SDH subtitles (20 a day). Without an account, other free sources are used.",
-  FAMILLE_MEMBRES: "One first name per person (it is the user name: no accents or spaces) and their age, to suggest the right parental control. Everything can be changed later in the 👥 Crew window.",
+  FAMILLE_MEMBRES: "One first name per person (it is the user name: no accents or spaces) and their age, to suggest the right parental control. Everything can be changed later in the Settings page, 👥 Manage the crew button.",
   ALERTES_NTFY: "A secret name, drawn at random for you: the server's alerts (failure, disk almost full…) reach the phones subscribed to this name, with the free ntfy app. Empty = no alerts.",
   VPN_PROVIDER: "The account is bought on the provider's website: you just need the user name and password for the next step.",
   VPN_USER: "Often something other than the account e-mail. PIA: p1234567; Proton: « OpenVPN / IKEv2 » user name on account.proton.me; NordVPN, Surfshark: « service credentials » in the customer area.",
@@ -372,12 +373,12 @@ const AIDE_VPN_EN = {
 const aideAssistant = k => fr() ? AIDE_VPN[k] : (TRL().aide || {})[k] || AIDE_VPN_EN[k];
 // Plex et Airsonic-Advanced : le face-à-face en deux colonnes, puis trois cartes, plutôt qu'un pavé de texte
 const DUELS = {
-  PLEX: {a: ["🎬 Jellyfin", [["✅", "Libre et gratuit, sans compte en ligne"], ["📺", "Applis soignées et gratuites : télé, téléphone, tablette"], ["✅", "Profils, contrôle parental et TV en direct déjà réglés"]]],
-    b: ["🟧 Plex", [["🔑", "Compte plex.tv obligatoire"], ["💶", "Accélération et lecture hors de la maison payantes (Plex Pass)"], ["👀", "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles"]]],
+  PLEX: {a: ["Jellyfin", [["✅", "Libre et gratuit, sans compte en ligne"], ["📺", "Applis soignées et gratuites : télé, téléphone, tablette"], ["✅", "Profils, contrôle parental et TV en direct déjà réglés"]]],
+    b: ["Plex", [["🔑", "Compte plex.tv obligatoire"], ["💶", "Accélération et lecture hors de la maison payantes (Plex Pass)"], ["👀", "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles"]]],
     choix: {non: ["Jellyfin seul", "⭐ conseillé"], complement: ["Les deux", "Plex en plus"], remplace: ["Plex en vedette", "sur l'accueil, Jellyfin en coulisses"]},
     note: "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
-  AIRSONIC: {a: ["🎵 Navidrome", [["✅", "Léger et moderne"], ["✅", "Paroles, découvertes et radios déjà réglées"]]],
-    b: ["📻 Airsonic-Advanced", [["🎙️", "Podcasts, interface classique"], ["🐘", "Plus gourmand (~400 Mo de mémoire)"], ["🐢", "Évolue lentement"]]],
+  AIRSONIC: {a: ["Navidrome", [["✅", "Léger et moderne"], ["✅", "Paroles, découvertes et radios déjà réglées"]]],
+    b: ["Airsonic-Advanced", [["🎙️", "Podcasts, interface classique"], ["🐘", "Plus gourmand (~400 Mo de mémoire)"], ["🐢", "Évolue lentement"]]],
     choix: {non: ["Navidrome seul", "⭐ conseillé"], complement: ["Les deux", "Airsonic en plus"], remplace: ["Airsonic en vedette", "sur l'accueil, Navidrome en coulisses"]}}
 };
 function qrNtfy(el, v) {   // QR code d'abonnement sous le sujet ntfy, refait quand le sujet change
@@ -547,10 +548,10 @@ function champ(k) {
       `<b>${esc(fr() ? x.nom : ((TRL().vpn || {})[x.id] || {}).nom || x.nomEn || x.nom)}</b>${x.conseil ? ` <em class="badge">${t("⭐ conseillé")}</em>` : ""}` +
       `<span class="carac">${x.det.map(([i, d], n) => `<small>${i ? i + " " : ""}${esc(fr() ? d : (((TRL().vpn || {})[x.id] || {}).det || [])[n] || (x.en ? x.en[n] : d))}</small>`).join("")}</span></span></label>`).join("") + `</div>`;
   } else if (o.type === "choix" && DUELS[k]) {
-    const D = DUELS[k], col = ([nom, l], cls) => `<div class="duel-c ${cls}"><b>${esc(nom)}</b><ul>${l.map(([i, x]) => `<li><span>${i}</span><span>${esc(t(x))}</span></li>`).join("")}</ul></div>`;
+    const D = DUELS[k], col = ([nom, l], cls) => `<div class="duel-c ${cls}"><b>${icone(nom.split("-")[0].toLowerCase(), "logo")}${esc(nom)}</b><ul>${l.map(([i, x]) => `<li><span>${i}</span><span>${esc(t(x))}</span></li>`).join("")}</ul></div>`;
     h = `<span class="lab">${lab}</span><div class="duel">${col(D.a, "a")}${col(D.b, "b")}</div><div class="choix duo" role="radiogroup">` +
       o.choix.map(([c]) => { const [n, sous] = D.choix[c] || [c, ""];
-        return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === (v || "non") ? "checked" : ""}><span><b>${esc(t(n))}</b>${sous ? `<small>${esc(t(sous))}</small>` : ""}</span></label>`; }).join("") +
+        return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === (v || "non") ? "checked" : ""}><span><b>${logosChoix(k, c)}${esc(t(n))}</b>${sous ? `<small>${esc(t(sous))}</small>` : ""}</span></label>`; }).join("") +
       `</div>` + (D.note ? `<div class="aide" id="n-${k}"${v === "non" || !v ? " hidden" : ""}>${esc(t(D.note))}</div>` : "");
   } else if (o.type === "choix") {
     h = `<label class="lab" for="f-${k}">${lab}</label><select id="f-${k}" data-k="${k}">` +

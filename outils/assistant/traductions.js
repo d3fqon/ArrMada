@@ -187,7 +187,7 @@ const TR = {
   },
   "aide": {
    "ALERTES_NTFY": "Ein geheimer, für Sie ausgeloster Name: Die Warnungen des Servers (Ausfall, Festplatte fast voll…) erreichen die Handys, die diesen Namen abonniert haben, mit der kostenlosen App ntfy. Leer = keine Warnungen.",
-   "FAMILLE_MEMBRES": "Ein Vorname pro Person (er ist der Benutzername: ohne Akzente und Leerzeichen) und ihr Alter, um den passenden Jugendschutz vorzuschlagen. Alles lässt sich später im Fenster 👥 Besatzung ändern.",
+   "FAMILLE_MEMBRES": "Ein Vorname pro Person (er ist der Benutzername: ohne Akzente und Leerzeichen) und ihr Alter, um den passenden Jugendschutz vorzuschlagen. Alles lässt sich später auf der Seite Einstellungen ändern, Knopf 👥 Besatzung verwalten.",
    "OPENSUBTITLES_USER": "Freiwillig: Ein kostenloses Konto auf opensubtitles.com (nicht .org) liefert viel mehr SDH-Untertitel (20 pro Tag). Ohne Konto werden andere kostenlose Quellen genutzt.",
    "SOURDS_MALENTENDANTS": "Für ein gehörloses oder schwerhöriges Familienmitglied: Für jeden Film und jede Folge wird von selbst ein Untertitel in der Sprache der Besatzung gesucht (siehe erster Schritt), am liebsten „SDH“ (die Dialoge, aber auch Geräusche, Musik und wer spricht), und er wird in Jellyfin standardmäßig angezeigt, auch bei Ton in derselben Sprache. Fügt eine App hinzu (Bazarr, ~200 MB Arbeitsspeicher).",
    "SOURDS_PROFILS_JELLYFIN": "Die Konten, die immer Untertitel sehen. Die anderen bekommen sie nicht von vornherein (Taste CC). Später Konto für Konto änderbar: Seite Einstellungen, 👥 Besatzung verwalten.",
@@ -617,7 +617,7 @@ const TR = {
   },
   "aide": {
    "ALERTES_NTFY": "Un nombre secreto, sorteado para usted: los avisos del servidor (avería, disco casi lleno…) llegan a los móviles suscritos a este nombre, con la app gratuita ntfy. Vacío = sin avisos.",
-   "FAMILLE_MEMBRES": "Un nombre por persona (es su usuario: sin acentos ni espacios) y su edad, para proponer el control parental adecuado. Todo se puede cambiar después en la ventana 👥 Tripulación.",
+   "FAMILLE_MEMBRES": "Un nombre por persona (es su usuario: sin acentos ni espacios) y su edad, para proponer el control parental adecuado. Todo se puede cambiar después en la página Ajustes, botón 👥 Gestionar la tripulación.",
    "OPENSUBTITLES_USER": "Opcional: una cuenta gratuita en opensubtitles.com (no .org) da muchos más subtítulos SDH (20 al día). Sin cuenta, se usan otras fuentes gratuitas.",
    "SOURDS_MALENTENDANTS": "Para un miembro de la familia sordo o con problemas de audición: para cada película y cada episodio se busca solo un subtítulo en el idioma de la tripulación (ver primer paso), preferiblemente «SDH» (los diálogos, pero también los ruidos, la música y quién habla), y Jellyfin lo muestra por defecto, incluso con audio en el mismo idioma. Añade una app (Bazarr, ~200 MB de memoria).",
    "SOURDS_PROFILS_JELLYFIN": "Las cuentas que siempre ven los subtítulos. Las demás no los tienen de entrada (tecla CC). Se puede cambiar después cuenta por cuenta: página Ajustes, 👥 Gestionar la tripulación.",
@@ -1047,7 +1047,7 @@ const TR = {
   },
   "aide": {
    "ALERTES_NTFY": "Un nome segreto, estratto per lei: gli avvisi del server (guasto, disco quasi pieno…) arrivano ai telefoni iscritti a questo nome, con l'app gratuita ntfy. Vuoto = nessun avviso.",
-   "FAMILLE_MEMBRES": "Un nome per persona (è il suo nome utente: senza accenti né spazi) e la sua età, per proporre il parental control adatto. Tutto si cambia dopo nella finestra 👥 Equipaggio.",
+   "FAMILLE_MEMBRES": "Un nome per persona (è il suo nome utente: senza accenti né spazi) e la sua età, per proporre il parental control adatto. Tutto si cambia dopo nella pagina Impostazioni, pulsante 👥 Gestire l'equipaggio.",
    "OPENSUBTITLES_USER": "Facoltativo: un account gratuito su opensubtitles.com (non .org) dà molti più sottotitoli SDH (20 al giorno). Senza account si usano altre fonti gratuite.",
    "SOURDS_MALENTENDANTS": "Per un membro della famiglia sordo o con problemi di udito: per ogni film e ogni episodio viene cercato da solo un sottotitolo nella lingua dell'equipaggio (vedi primo passo), di preferenza «SDH» (i dialoghi, ma anche i rumori, la musica e chi parla), e Jellyfin lo mostra di default, anche con l'audio nella stessa lingua. Aggiunge un'app (Bazarr, ~200 MB di memoria).",
    "SOURDS_PROFILS_JELLYFIN": "Gli account che vedono sempre i sottotitoli. Gli altri non li hanno di partenza (tasto CC). Modificabile dopo account per account: pagina Impostazioni, 👥 Gestire l'equipaggio.",
@@ -1477,7 +1477,7 @@ const TR = {
   },
   "aide": {
    "ALERTES_NTFY": "Um nome secreto, sorteado para você: os avisos do servidor (pane, disco quase cheio…) chegam aos celulares inscritos neste nome, com o app gratuito ntfy. Vazio = sem avisos.",
-   "FAMILLE_MEMBRES": "Um nome por pessoa (é o usuário dela: sem acentos nem espaços) e a idade, para sugerir o controle dos pais adequado. Tudo pode ser mudado depois na janela 👥 Tripulação.",
+   "FAMILLE_MEMBRES": "Um nome por pessoa (é o usuário dela: sem acentos nem espaços) e a idade, para sugerir o controle dos pais adequado. Tudo pode ser mudado depois na página Configurações, botão 👥 Gerenciar a tripulação.",
    "OPENSUBTITLES_USER": "Opcional: uma conta gratuita em opensubtitles.com (não .org) dá muito mais legendas SDH (20 por dia). Sem conta, outras fontes gratuitas são usadas.",
    "SOURDS_MALENTENDANTS": "Para um membro da família surdo ou com deficiência auditiva: para cada filme e cada episódio uma legenda no idioma da tripulação é procurada sozinha (veja a primeira etapa), de preferência “SDH” (os diálogos, mas também os ruídos, a música e quem fala), e o Jellyfin a mostra por padrão, mesmo com áudio no mesmo idioma. Adiciona um app (Bazarr, ~200 MB de memória).",
    "SOURDS_PROFILS_JELLYFIN": "As contas que sempre veem as legendas. As outras não as têm de início (tecla CC). Dá para mudar depois, conta por conta: página Configurações, 👥 Gerenciar a tripulação.",

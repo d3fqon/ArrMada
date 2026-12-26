@@ -134,7 +134,8 @@ select{max-width:100%}
 .seg-choix b{font-weight:600}
 .aide.pliee{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .aide-plus[hidden]{display:none}
-.membres-ed{max-width:520px}.membres-ed .membre{display:flex;gap:8px;align-items:center;margin:0 0 6px}.membres-ed input{flex:1;min-width:0;width:auto}
+.membres-ed{max-width:520px}.membres-ed .membre{display:grid;grid-template-columns:36px minmax(6em,1fr) minmax(0,15em) auto;gap:8px;align-items:center;margin:0 0 6px}.membres-ed input,.membres-ed select{min-width:0;width:100%}
+@media (max-width:560px){.membres-ed .membre{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"av nom x" ". type type"}.membres-ed .m-av{grid-area:av}.membres-ed input{grid-area:nom}.membres-ed select{grid-area:type}.membres-ed .m-x{grid-area:x}}
 .membres-ed .m-av{flex:none;width:36px;height:36px;border-radius:50%;border:1px dashed var(--line);background:none;padding:0;cursor:pointer;font-size:17px;overflow:hidden}.membres-ed .m-av img{width:100%;height:100%;display:block}
 .membres-ed .m-x{border:0;background:none;color:var(--mut);font-size:19px;cursor:pointer;padding:0 6px}.membres-ed .m-x:hover{color:var(--ko)}
 .puces-liste{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
@@ -637,6 +638,7 @@ function controle(o, cur) {
     i.checked = v === "true";
     return el("label", {class: "sw"}, i, el("span"));
   }
+  const iconesListe = h => { const t = document.createElement("template"); t.innerHTML = h; return t.content.childNodes; };   // plusieurs logos (Plex : Jellyfin + Plex)
   if (o.type === "choix" && o.choix.length <= 7 && o.cle !== "THEME_CONNEXION") {
     // Peu de choix : des cartes qu'on voit d'un coup d'œil (nom en gras, précision dessous), plutôt qu'un menu replié
     const court = o.choix.every(([, l]) => l.length <= 14 && !l.includes(" : "));
@@ -647,7 +649,7 @@ function controle(o, cur) {
       const conseil = RE_CONSEIL.test(lib); RE_CONSEIL.lastIndex = 0;
       const [nom, det] = couperChoix(lib.replace(RE_CONSEIL, "").trim());
       const r = el("input", {type: "radio", name: "c-" + o.cle, value: val, onchange: () => change(val)}); r.checked = val === v;
-      g.append(el("label", {}, r, el("span", {}, el("b", {}, o.cle === "LANGUE" ? iconeNoeud(drapeau(val)) : "", nom, conseil && !court ? el("em", {class: "conseil"}, L("conseillé", "recommended")) : null),
+      g.append(el("label", {}, r, el("span", {}, el("b", {}, o.cle === "LANGUE" ? iconeNoeud(drapeau(val)) : "", ...[...iconesListe(logosChoix(o.cle, val))], nom, conseil && !court ? el("em", {class: "conseil"}, L("conseillé", "recommended")) : null),
         det && !court ? el("small", {}, det) : null)));
     }
     return g;
