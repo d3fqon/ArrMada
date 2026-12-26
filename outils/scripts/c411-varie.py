@@ -56,9 +56,28 @@ def famille(cats):
     return "autre"
 
 
+EXTENSIONS = {"musique": "mp3 flac m4a ogg opus wav ape", "audio": "m4b", "livres": "epub pdf cbz cbr mobi azw3", "autre": "stl 3mf obj",
+              "jeux": "nsp xci pkg nsz rvz wbfs cia 3ds nds gba nes sfc iso", "applications": "exe msi apk dmg ipa deb appimage"}
+
+
+def deviner(t):
+    """D'après le plus gros fichier et le nom, quand le site ne le retrouve pas."""
+    fichiers = json.loads(lire(QB + "/torrents/files?hash=" + t["hash"]))
+    gros = max(fichiers, key=lambda f: f["size"], default={"name": ""})["name"].lower()
+    ext = gros.rsplit(".", 1)[-1]
+    if re.search(r"(?:^|[^a-z])xxx(?:[^a-z]|$)", (t["name"] + " " + gros).lower()):
+        return "adulte"
+    for f, liste in EXTENSIONS.items():
+        if ext in liste.split():
+            return f
+    if ext in ("mkv", "mp4", "avi", "ts", "m4v", "wmv"):
+        return "series" if re.search(r"s\d\d(?:e\d\d)?(?:[^a-z0-9]|$)", (t["name"] + " " + gros).lower()) else "films"
+    return "autre"
+
+
 def etiqueter():
-    """Torrents gratuits sans étiquette de famille : pris par autobrr, qui ne dit pas la catégorie. Retrouvés par leur nom
-    sur les trackers privés ; introuvables : « autre » (à changer à la main dans qBittorrent si besoin)."""
+    """Torrents gratuits sans étiquette de famille : pris par autobrr, qui ne dit pas la catégorie. Retrouvés sur les
+    trackers privés (même nom ou même taille à l'octet), sinon devinés ; étiquette à changer dans qBittorrent si besoin."""
     sans = [t for t in json.loads(lire(QB + "/torrents/info?category=freeleech")) if "gratuit-" not in t["tags"]]
     if not sans:
         return
@@ -69,9 +88,10 @@ def etiqueter():
         if not num:
             q = urllib.parse.urlencode([("query", " ".join(re.findall(r"\w+", t["name"])[:12])), ("type", "search")] + [("indexerIds", i) for i in sites])
             res = json.loads(prowlarr("/api/v1/search?" + q))
-            num = next(([c["id"] for c in x.get("categories", [])] for x in res if cle_nom(x.get("title", "")) == cle_nom(t["name"])), [])
+            num = next(([c["id"] for c in x.get("categories", [])] for x in res
+                        if x.get("size") == t["size"] or cle_nom(x.get("title", "")) == cle_nom(t["name"])), [])
             time.sleep(1)
-        f = famille(num)
+        f = famille(num) if num else deviner(t)
         lire(QB + "/torrents/addTags", data=urllib.parse.urlencode({"hashes": t["hash"], "tags": "gratuit-" + f}).encode())
         log(f"étiquette « gratuit-{f} » : {t['name'][:80]}")
 
