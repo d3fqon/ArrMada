@@ -542,7 +542,8 @@ function vue() {
   $("header h1").textContent = T[v];
   document.title = T[v].replace(/^\S+ /, "");
   $("#vues").replaceChildren(...Object.keys(T).map(k => {
-    const a = document.createElement("a"); a.href = k === "reglages" ? "#reglages" : "#" + k; a.textContent = T[k]; a.dataset.v = k;
+    const a = document.createElement("a"); a.href = k === "reglages" ? "#reglages" : "#" + k; a.dataset.v = k;
+    const [ico, ...nom] = T[k].split(" "), i = document.createElement("span"); i.className = "v-ico"; i.setAttribute("aria-hidden", "true"); i.textContent = ico; a.append(i, nom.join(" "));
     if (k === v) a.className = "on"; return a; }));
 }
 // Teinte de chaque rubrique (pastille de l'icône, liseré, en-tête ouvert) : une couleur par famille de réglages
