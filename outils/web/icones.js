@@ -18,9 +18,14 @@ const DRAPEAUX = {
 function icone(n, cls) { const x = ICONES[n]; return x ? x.replace("<svg ", `<svg class="ico${cls ? " " + cls : ""}" aria-hidden="true" `) : ""; }
 function drapeau(l, cls) { const d = DRAPEAUX[l]; return d ? `<svg class="drap${cls ? " " + cls : ""}" viewBox="0 0 60 40" aria-hidden="true">${d}</svg>` : ""; }
 const INFO_NOM = {fr: "Le nom affiché garde majuscules et espaces (« Black Pearl »). Dans l'adresse, il s'écrit tout attaché, en minuscules (blackpearl.local).",
-  en: "The displayed name keeps capitals and spaces (\"Black Pearl\"). In the address, it is written as one word, in lowercase (blackpearl.local)."};
-function infoNom(enAnglais) {   // ⓘ à côté du nom du navire
-  const t = INFO_NOM[enAnglais ? "en" : "fr"].replace(/"/g, "&quot;");
+  en: "The displayed name keeps capitals and spaces (\"Black Pearl\"). In the address, it is written as one word, in lowercase (blackpearl.local).",
+  de: "Der angezeigte Name behält Großbuchstaben und Leerzeichen (\"Black Pearl\"). In der Adresse wird er zusammen und klein geschrieben (blackpearl.local).",
+  es: "El nombre que se muestra conserva mayúsculas y espacios (\"Black Pearl\"). En la dirección se escribe todo junto y en minúsculas (blackpearl.local).",
+  it: "Il nome mostrato mantiene maiuscole e spazi (\"Black Pearl\"). Nell'indirizzo si scrive tutto attaccato, in minuscolo (blackpearl.local).",
+  "pt-BR": "O nome exibido mantém maiúsculas e espaços (\"Black Pearl\"). No endereço, ele é escrito todo junto, em minúsculas (blackpearl.local)."};
+function infoNom(langue) {   // ⓘ à côté du nom du navire ; langue : code (fr, en, de…) ou, ancien usage, vrai = anglais
+  const lg = langue === true ? "en" : !langue ? "fr" : langue;
+  const t = (INFO_NOM[lg] || INFO_NOM.en).replace(/"/g, "&quot;");
   return `<button type="button" class="info-nom" title="${t}" aria-label="${t}" onclick="const n=this.parentNode.querySelector('.info-texte');if(n)n.hidden=!n.hidden">i</button><span class="info-texte" hidden>${t}</span>`;
 }
 function iconeNoeud(html) { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild || document.createTextNode(""); }

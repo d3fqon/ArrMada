@@ -201,6 +201,8 @@ assistant_premier_lancement() {
   cat "${SCRIPT_DIR}/outils/assistant/assistant.html" > "${dir}/assistant.html"
   inserer_qr_js "${dir}/assistant.html"
   inserer_icones_js "${dir}/assistant.html"
+  # textes allemands, espagnols, italiens et portugais de l'assistant
+  sed -i -e '/^\/\*@ASSISTANT_TR@\*\/$/{r '"${SCRIPT_DIR}/outils/assistant/traductions.js" -e 'd}' "${dir}/assistant.html"
   # Valeurs proposées : celles du script (ou déjà enregistrées) ; un secret n'est jamais renvoyé, seulement « déjà là »
   for k in LANGUE VPN_PROVIDER VPN_USER VPN_PASSWORD JELLYFIN_PROFILES FAMILLE_MEMBRES SOURDS_MALENTENDANTS SOURDS_PROFILS_JELLYFIN \
            OPENSUBTITLES_USER OPENSUBTITLES_PASSWORD WEATHER_CITY HOMER_LOGO ALERTES_NTFY CAPITAINE_EMAIL SMTP_SERVEUR \

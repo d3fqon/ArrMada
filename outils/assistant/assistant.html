@@ -132,18 +132,62 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 // Langue : liste en haut à droite. Par défaut celle du navigateur ; le choix est gardé dans un cookie (le même que
 // l'accueil et la page Réglages). Changer de langue ne perd rien : la page se redessine avec les réponses déjà données.
-const LANGUES = [["fr", "Français"], ["en", "English"]];
+// Six langues : le français (textes de ce fichier), l'anglais (tables *_EN ci-dessous), et l'allemand, l'espagnol,
+// l'italien et le portugais du Brésil (outils/assistant/traductions.js, posé à la place du repère ci-dessous) ; un texte
+// qui y manque s'affiche en anglais.
+/*@ASSISTANT_TR@*/
+const LANGUES = [["fr", "Français"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"], ["pt-BR", "Português (Brasil)"]];
 let LANGUE = (() => {
-  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
+  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([A-Za-z-]+)/);
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
-  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  return nav.startsWith("pt") ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || "en");
 })();
-const en = () => LANGUE === "en";
+const fr = () => LANGUE === "fr";
+const TRL = () => (typeof TR === "object" && TR[LANGUE]) || {};   // traductions de la langue choisie (de, es, it, pt-BR)
 // Langue des préréglages jamais choisie : elle suit la langue de la page (celle du navigateur au départ, puis celle que
 // la personne choisit en haut de la page), jusqu'à ce qu'elle la choisisse elle-même dans la liste.
 let LANGUE_SUIT_PAGE = false;
 // Textes fixes de l'assistant en anglais (clé : le texte français)
 const UI_EN = {
+  "J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.": "I have my own VPN subscription, and I alone am responsible for what I download.",
+  "J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.": "I understand: I only use ArrMada for content I have the right to download and copy.",
+  "Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). {sans} : pas d'avatar, l'appli ne le permet pas.": "Dice = a drawing picked at random. A photo can be added later (Settings page or The Deck). {sans}: no avatar, the app does not allow it.",
+  "Les applis de la famille :": "The family apps:",
+  "🎬 <b>Jellyfin</b> : regarder les films et les séries": "🎬 <b>Jellyfin</b>: watch movies and shows",
+  "🎵 <b>Navidrome</b> : écouter la musique": "🎵 <b>Navidrome</b>: listen to music",
+  "🙋 <b>Seerr</b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr</b>: ask for a missing movie or show, it arrives on its own.",
+  "Deux façons d'y entrer, à garder ensemble ou séparément :": "Two ways in, to keep together or separately:",
+  "✓ Adresse fixe déjà posée par ArrMada : <b>{ip}</b>.": "✓ Fixed address already set by ArrMada: <b>{ip}</b>.",
+  "♻️ Déjà un navire ? Reprendre ses réglages (facultatif)": "♻️ Already have a ship? Take over its settings (optional)",
+  "Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine.": "To reinstall this same server, or set up a new one based on another. A NAS extra folder and the copy away from home are never taken over: they belong to one machine.",
+  "Sauvegarde trouvée": "Backup found",
+  "Reprendre les réglages": "Take over the settings",
+  "Tout remettre (même serveur)": "Restore everything (same server)",
+  "« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde": "« Take over the settings »: new ship, settings prefilled in the next steps. « Restore everything »: accounts, watch history, app settings, books: the server becomes the one in the backup",
+  " (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)": " (⚠️ it comes from « {machine} »: only for that server, reinstalled)",
+  "Ou un fichier de réglages (bouton « Exporter les réglages » de la page Réglages de l'autre navire)": "Or a settings file (« Export the settings » button on the other ship's Settings page)",
+  "✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.": "✅ {n} setting(s) taken over: check them in the next steps.",
+  " Écartés (non permis ici) : ": " Set aside (not allowed here): ",
+  "Remettre tout le navire de cette sauvegarde (comptes, historique, réglages des applis, livres) ? L'installation démarre ensuite avec eux.": "Restore the whole ship from this backup (accounts, history, app settings, books)? The installation then starts with them.",
+  "⏳ Restauration en cours (quelques minutes)…": "⏳ Restoring (a few minutes)…",
+  "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.": "Lowercase letters, digits and dashes only (63 at most), no dash at either end.",
+  "Trop générique : choisissez un navire, ou un autre nom.": "Too generic: pick a ship, or another name.",
+  "adresse": "address",
+  "Numéro facultatif (blackpearl02, pour un deuxième navire) ; ou tout autre nom.": "Number optional (blackpearl02, for a second ship); or any other name.",
+  "⚓ Le nom du navire": "⚓ The ship's name",
+  "Nom du navire": "Ship's name",
+  "Un autre navire, au hasard": "Another ship, at random",
+  "⚓ Navire": "⚓ Ship",
+  "introuvable": "not found",
+  "aucun réglage reconnu dans ce fichier": "no setting recognised in this file",
+  "sauvegarde inconnue": "unknown backup",
+  "réglages introuvables dans cette sauvegarde": "no settings found in this backup",
+  "aucun réglage reconnu": "no setting recognised",
+  "restauration interrompue": "restore interrupted",
+  "mode inconnu": "unknown mode",
+  "nom de navire non valable": "ship name not valid",
+  "renommage impossible": "renaming failed",
   "Libre et gratuit, sans compte en ligne": "Free software, no online account",
   "Profils, contrôle parental et TV en direct déjà réglés": "Profiles, parental control and live TV already set up",
   "Compte plex.tv obligatoire": "plex.tv account required",
@@ -222,9 +266,10 @@ const UI_EN = {
   " (conseillée)": " (recommended)",
   "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Next: set up the home's devices so they find the services by name (router or DNS, « captain's manual », chapter 2), and give the family its manual, online from the home page."
 };
-const t = s => (en() && UI_EN[s]) || s;
+const t = s => fr() ? s : (TRL().ui || {})[s] || UI_EN[s] || s;
+const deuxPoints = () => fr() ? " : " : ": ";
 const ICONE_CLE = {CATALOGUE_LIBRE: "copyleft", TELECHARGEMENTS: "copyright"};   // œuvres libres / protégées
-const couper = l => l.split(en() ? /:\s/ : " : ");   // « Nom : détail » (anglais : « Name: detail »)
+const couper = l => l.split(fr() ? " : " : /:\s/);   // « Nom : détail » (autres langues : « Name: detail »)
 const ETAPES = [
   {id: "bienvenue"},
   {id: "cap", icone: "🧭", titre: "Le cap : quelle langue, et d'où vient la cargaison ?",
@@ -235,13 +280,10 @@ const ETAPES = [
    cles: ["VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD"]},
   {id: "equipage", icone: "🏠", titre: "L'équipage",
    sous: "Les comptes de la famille, la météo de l'accueil et les alertes. Tout est facultatif et modifiable plus tard.",
-   intro: () => en() ? `<div class="encadre info" style="margin:0 0 6px"><b>The family apps:</b>
-     <ul class="liste"><li>🎬 <b>Jellyfin</b>: watch movies and shows;</li>
-     <li>🎵 <b>Navidrome</b>: listen to music${vals.TELECHARGEMENTS === "true" ? ";</li>\n     <li>🙋 <b>Seerr</b>: ask for a missing movie or show, it arrives on its own.</li>" : ".</li>"}</ul>
-     Two ways in, to keep together or separately:</div>` : `<div class="encadre info" style="margin:0 0 6px"><b>Les applis de la famille :</b>
-     <ul class="liste"><li>🎬 <b>Jellyfin</b> : regarder les films et les séries ;</li>
-     <li>🎵 <b>Navidrome</b> : écouter la musique${vals.TELECHARGEMENTS === "true" ? " ;</li>\n     <li>🙋 <b>Seerr</b> : demander un film ou une série qui manque, il arrive tout seul.</li>" : ".</li>"}</ul>
-     Deux façons d'y entrer, à garder ensemble ou séparément :</div>`,
+   intro: () => `<div class="encadre info" style="margin:0 0 6px"><b>${t("Les applis de la famille :")}</b>
+     <ul class="liste"><li>${t("🎬 <b>Jellyfin</b> : regarder les films et les séries")}${fr() ? " ;" : ";"}</li>
+     <li>${t("🎵 <b>Navidrome</b> : écouter la musique")}${vals.TELECHARGEMENTS === "true" ? (fr() ? " ;" : ";") : "."}</li>${vals.TELECHARGEMENTS === "true" ? `\n     <li>${t("🙋 <b>Seerr</b> : demander un film ou une série qui manque, il arrive tout seul.")}</li>` : ""}</ul>
+     ${t("Deux façons d'y entrer, à garder ensemble ou séparément :")}</div>`,
    cles: ["@FAMILLE", "@PERSO", "FAMILLE_MEMBRES", "SOURDS_MALENTENDANTS", "SOURDS_PROFILS_JELLYFIN", "OPENSUBTITLES_USER", "OPENSUBTITLES_PASSWORD", "WEATHER_CITY", "HOMER_LOGO", "ALERTES_NTFY", "CAPITAINE_EMAIL", "SMTP_MOT_DE_PASSE", "PLEX", "AIRSONIC"]},
   {id: "cargaison", icone: "🎬", titre: "La cargaison",
    sous: "Ce qui arrive tout seul dans les cales, et l'accès depuis l'extérieur.",
@@ -264,7 +306,7 @@ const ETAPES_EN = {
   adresse: {titre: "The ship's address", sous: "How the home's devices find the server. Can be changed later: Settings page, Network section."},
   recap: {titre: "Ready to weigh anchor?"}
 };
-const et = (e, f) => (en() && (ETAPES_EN[e.id] || {})[f]) || e[f];
+const et = (e, f) => fr() ? e[f] : ((TRL().etapes || {})[e.id] || {})[f] || (ETAPES_EN[e.id] || {})[f] || e[f];
 // Les 4 fournisseurs proposés (prix de lancement relevés en novembre 2026, engagement de 2 à 3 ans)
 const VPN_INFO = [
   {id: "private internet access", nom: "Private Internet Access (PIA)", conseil: true, det: [
@@ -305,7 +347,7 @@ const COMPTES_EN = {
     impact: "in Jellyfin, the accounts are prepared but switched off: parents switch each one on when they want, giving it a password and its parental control (captain's manual, 4.8). In Navidrome they work right away (user name and password: the name in lower case).",
     sans: "music (Navidrome) only has the captain's account."}
 };
-const compte = k => Object.assign({}, COMPTES[k], en() ? COMPTES_EN[k] : {});
+const compte = k => Object.assign({}, COMPTES[k], fr() ? {} : COMPTES_EN[k], fr() ? {} : (TRL().comptes || {})[k] || {});
 // Textes propres à l'assistant (sinon : ceux de la page Réglages)
 const AIDE_VPN = {
   SOURDS_MALENTENDANTS: "Pour un membre de la famille sourd ou malentendant : un sous-titre français est cherché tout seul pour chaque film et épisode, de préférence « SDH » (les dialogues, mais aussi les bruits, la musique et qui parle), et il s'affiche d'office dans Jellyfin, même en VF. Ajoute une appli de plus (Bazarr, ~200 Mo de mémoire).",
@@ -327,7 +369,7 @@ const AIDE_VPN_EN = {
   VPN_USER: "Often something other than the account e-mail. PIA: p1234567; Proton: « OpenVPN / IKEv2 » user name on account.proton.me; NordVPN, Surfshark: « service credentials » in the customer area.",
   VPN_PASSWORD: "The password that goes with this user name. It stays on the server, readable by the administrator only."
 };
-const aideAssistant = k => (en() ? AIDE_VPN_EN : AIDE_VPN)[k];
+const aideAssistant = k => fr() ? AIDE_VPN[k] : (TRL().aide || {})[k] || AIDE_VPN_EN[k];
 // Plex et Airsonic-Advanced : le face-à-face en deux colonnes, puis trois cartes, plutôt qu'un pavé de texte
 const DUELS = {
   PLEX: {a: ["🎬 Jellyfin", [["✅", "Libre et gratuit, sans compte en ligne"], ["📺", "Applis soignées et gratuites : télé, téléphone, tablette"], ["✅", "Profils, contrôle parental et TV en direct déjà réglés"]]],
@@ -363,7 +405,8 @@ const FILMS = [
 ];
 const FILMS_PERSO = {id: "perso", nom: "Garder mes réglages actuels", det: "Réglés à la main sur la page Réglages.", v: {},
   en: ["Keep my current settings", "Set by hand on the Settings page."]};
-const nomFilm = p => en() ? p.en[0] : p.nom, detFilm = p => en() ? p.en[1] : p.det;
+const filmTr = p => (TRL().films || {})[p.id] || p.en;
+const nomFilm = p => fr() ? p.nom : filmTr(p)[0], detFilm = p => fr() ? p.det : filmTr(p)[1];
 function filmsActuel() {
   const f = FILMS.find(p => Object.entries(p.v).every(([k, x]) => k === "BLOCKBUSTERS_MIN_RATING" ? parseFloat(vals[k]) === parseFloat(x) : vals[k] === x));
   return f ? f.id : (vals.BLOCKBUSTERS_ENABLED === "false" ? "non" : "perso");
@@ -372,28 +415,31 @@ const opt = k => S.opts[k];
 // Étape « L'adresse du navire » : pourquoi une adresse fixe, et celle qui est conseillée
 function avertAdresse() {
   const r = S.reseau || {}, ip = esc(r.ip || "?"), c = esc((r.conseillee || "").split("/")[0]);
-  if (r.mode === "arrmada") return `<div class="encadre info">${en() ? `✓ Fixed address already set by ArrMada: <b>${esc(r.arrmada.ip)}</b>.` : `✓ Adresse fixe déjà posée par ArrMada : <b>${esc(r.arrmada.ip)}</b>.`}</div>`;
-  return en() ? `<div class="encadre att"><b>📍 The router lends the server its address: it may change</b>
-    <ul class="liste"><li>Today the router lends the server the address <b>${ip}</b> (DHCP). After a power cut or a new router, it may give it another one.</li>
-    <li>But the ship is also the home's <b>directory (DNS)</b>: with another address, the services' addresses, the directory set in the router and the TV apps can no longer find it.</li>
-    <li><b>Recommended: a fixed address, right now</b>, before setting up the router and the devices. Suggested: <b>${c}</b> (same network as the router, at the top of the range, where routers almost never hand out addresses; free right now). You can type another one.</li>
-    <li>Other way: keep DHCP and <b>reserve the address in the router</b> (« static lease », captain's manual, 3.5).</li></ul></div>`
-  : `<div class="encadre att"><b>📍 La box prête son adresse au serveur : elle peut changer</b>
-    <ul class="liste"><li>Aujourd'hui, la box prête au serveur l'adresse <b>${ip}</b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.</li>
-    <li>Or le navire sert aussi d'<b>annuaire (DNS)</b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.</li>
-    <li><b>Conseillé : une adresse fixe, dès maintenant</b>, avant de régler la box et les appareils. Proposée : <b>${c}</b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.</li>
-    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box</b> (« bail statique », manuel du capitaine, 3.5).</li></ul></div>`;
+  if (r.mode === "arrmada") return `<div class="encadre info">${t("✓ Adresse fixe déjà posée par ArrMada : <b>{ip}</b>.").replace("{ip}", esc(r.arrmada.ip))}</div>`;
+  return `<div class="encadre att">${t(ADRESSE_FR).replace("{ip}", ip).replace("{c}", c)}</div>`;
 }
+// Texte de l'avertissement (traduit par t() : clé = le texte français ; {ip} et {c} remplacés à l'affichage)
+const ADRESSE_FR = `<b>📍 La box prête son adresse au serveur : elle peut changer</b>
+    <ul class="liste"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}</b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.</li>
+    <li>Or le navire sert aussi d'<b>annuaire (DNS)</b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.</li>
+    <li><b>Conseillé : une adresse fixe, dès maintenant</b>, avant de régler la box et les appareils. Proposée : <b>{c}</b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.</li>
+    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box</b> (« bail statique », manuel du capitaine, 3.5).</li></ul>`;
+UI_EN[ADRESSE_FR] = `<b>📍 The router lends the server its address: it may change</b>
+    <ul class="liste"><li>Today the router lends the server the address <b>{ip}</b> (DHCP). After a power cut or a new router, it may give it another one.</li>
+    <li>But the ship is also the home's <b>directory (DNS)</b>: with another address, the services' addresses, the directory set in the router and the TV apps can no longer find it.</li>
+    <li><b>Recommended: a fixed address, right now</b>, before setting up the router and the devices. Suggested: <b>{c}</b> (same network as the router, at the top of the range, where routers almost never hand out addresses; free right now). You can type another one.</li>
+    <li>Other way: keep DHCP and <b>reserve the address in the router</b> (« static lease », captain's manual, 3.5).</li></ul>`;
 const etapeOk = e => !e.si || e.si();   // étape sautée si sa condition est fausse (VPN : seulement avec les téléchargements)
 
 // Schéma des réglages dans la langue choisie : libellés, aides et choix anglais de la page Réglages (S.en)
 function traduireSchema() {
-  const tr = en() && S.en ? S.en.options || {} : {};
+  const tr = !fr() && S.en ? S.en.options || {} : {}, tl = fr() ? {} : TRL().schema || {};
   S.opts = {};
   S.schema.forEach(g => g.options.forEach(o0 => {
-    const o = Object.assign({}, o0), to = tr[o.cle] || {};
+    const o = Object.assign({}, o0), to = Object.assign({}, tr[o.cle] || {}, tl[o.cle] || {});
     for (const f of ["label", "aide", "unite", "si_vide"]) if (to[f] && o[f]) o[f] = to[f];
-    if (o.choix && to.choix) o.choix = o.choix.map(([v, l]) => [v, to.choix[v] || l]);
+    const ch = Object.assign({}, (tr[o.cle] || {}).choix || {}, (tl[o.cle] || {}).choix || {});
+    if (o.choix) o.choix = o.choix.map(([v, l]) => [v, ch[v] || l]);
     S.opts[o.cle] = o;
   }));
 }
@@ -472,7 +518,7 @@ function champ(k) {
     return `<div class="opt" id="o-${k}"><span class="lab">${esc(opt(k).label)}</span><div class="choix logos" role="radiogroup">` +
       opt(k).choix.map(([c, l]) => { const [nom, ...det] = couper(l);
         return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === (vals[k] || "anime") ? "checked" : ""}>` +
-          `<span class="apercu"><img src="/logos/${img[c]}" alt=""></span><span><b>${esc(nom)}</b><small>${esc(det.join(en() ? ": " : " : "))}</small></span></label>`; }).join("") +
+          `<span class="apercu"><img src="/logos/${img[c]}" alt=""></span><span><b>${esc(nom)}</b><small>${esc(det.join(deuxPoints()))}</small></span></label>`; }).join("") +
       `</div><div class="aide">${esc(opt(k).aide || "")}</div><div class="err" id="e-${k}"></div></div>`;
   }
   if (k === "@FILMS") {
@@ -489,15 +535,15 @@ function champ(k) {
     h = `<div class="ligne"><label class="lab" for="f-${k}">${k === "SOURDS_MALENTENDANTS" ? "🦻 " + lab : (ICONE_CLE[k] ? icone(ICONE_CLE[k]) : "") + lab}</label><label class="sw"><input type="checkbox" id="f-${k}" data-k="${k}" ${v === "true" ? "checked" : ""}><span></span></label></div>`;
   } else if (o.type === "choix" && k === "LANGUE") {
     h = `<span class="lab">${lab}</span><div class="choix langues" role="radiogroup">` + o.choix.map(([c, l]) => { const [nom, ...det] = couper(l);
-      return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === v ? "checked" : ""}><span><b>${drapeau(c)}${esc(nom)}</b>${det.length ? `<small>${esc(det.join(en() ? ": " : " : "))}</small>` : ""}</span></label>`; }).join("") + `</div>`;
+      return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === v ? "checked" : ""}><span><b>${drapeau(c)}${esc(nom)}</b>${det.length ? `<small>${esc(det.join(deuxPoints()))}</small>` : ""}</span></label>`; }).join("") + `</div>`;
   } else if (o.type === "choix" && k === "VPN_PROVIDER") {
     // 4 fournisseurs seulement (les autres : page Réglages) ; celui déjà choisi reste proposé s'il n'en fait pas partie
     const l = VPN_INFO.filter(x => o.choix.some(c => c[0] === x.id));
-    if (v && !l.some(x => x.id === v)) { const c = o.choix.find(c => c[0] === v); if (c) { const [nom, ...det] = couper(c[1]); l.push({id: v, nom: nom.replace("⭐ ", ""), det: [["", det.join(en() ? ": " : " : ")]]}); } }
+    if (v && !l.some(x => x.id === v)) { const c = o.choix.find(c => c[0] === v); if (c) { const [nom, ...det] = couper(c[1]); l.push({id: v, nom: nom.replace("⭐ ", ""), det: [["", det.join(deuxPoints())]]}); } }
     h = `<span class="lab">${lab}</span><div class="choix vpn" role="radiogroup">` + l.map(x =>
       `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(x.id)}" ${x.id === v ? "checked" : ""}><span>` +
-      `<b>${esc(en() && x.nomEn || x.nom)}</b>${x.conseil ? ` <em class="badge">${t("⭐ conseillé")}</em>` : ""}` +
-      `<span class="carac">${x.det.map(([i, d], n) => `<small>${i ? i + " " : ""}${esc(en() && x.en ? x.en[n] : d)}</small>`).join("")}</span></span></label>`).join("") + `</div>`;
+      `<b>${esc(fr() ? x.nom : ((TRL().vpn || {})[x.id] || {}).nom || x.nomEn || x.nom)}</b>${x.conseil ? ` <em class="badge">${t("⭐ conseillé")}</em>` : ""}` +
+      `<span class="carac">${x.det.map(([i, d], n) => `<small>${i ? i + " " : ""}${esc(fr() ? d : (((TRL().vpn || {})[x.id] || {}).det || [])[n] || (x.en ? x.en[n] : d))}</small>`).join("")}</span></span></label>`).join("") + `</div>`;
   } else if (o.type === "choix" && DUELS[k]) {
     const D = DUELS[k], col = ([nom, l], cls) => `<div class="duel-c ${cls}"><b>${esc(nom)}</b><ul>${l.map(([i, x]) => `<li><span>${i}</span><span>${esc(t(x))}</span></li>`).join("")}</ul></div>`;
     h = `<span class="lab">${lab}</span><div class="duel">${col(D.a, "a")}${col(D.b, "b")}</div><div class="choix duo" role="radiogroup">` +
@@ -544,9 +590,8 @@ function dessinerMembres() {
     try { await galerie(); } catch (e) { return; }
     const l = membresListe(), m = l[+b.dataset.i];
     const sans = ["Navidrome"].concat(vals.PLEX && vals.PLEX !== "non" ? ["Plex"] : []).join(", ");
-    const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: en() ? "en" : "fr", nom: m.n, actuel: m.av, photo: false,
-      note: (en() ? `Dice = a drawing picked at random. A photo can be added later (Settings page or The Deck). ${sans}: no avatar, the app does not allow it.`
-                  : `Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). ${sans} : pas d'avatar, l'appli ne le permet pas.`)});
+    const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: LANGUE, nom: m.n, actuel: m.av, photo: false,
+      note: t("Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). {sans} : pas d'avatar, l'appli ne le permet pas.").replace("{sans}", sans)});
     if (r) { m.av = r.id; membresEcrire(l); dessinerMembres(); } });
   const plus = ed.querySelector(".m-plus");
   if (plus) plus.onclick = () => { const l = membresListe(); let n = l.length + 1; while (l.some(m => m.n === `Profil${n}`)) n++;
@@ -570,7 +615,7 @@ function musiqueVPN(on) {
   let m = document.getElementById("musique");
   if (!on) { if (m) { m.querySelector("audio").pause(); m.remove(); } return; }
   if (m) return;
-  const lang = ["fr", "en", "de", "es", "it", "pt-BR"].includes(vals.LANGUE) ? vals.LANGUE : (en() ? "en" : "fr");
+  const lang = ["fr", "en", "de", "es", "it", "pt-BR"].includes(vals.LANGUE) ? vals.LANGUE : LANGUE;
   m = document.createElement("div"); m.id = "musique"; m.setAttribute("role", "region"); m.setAttribute("aria-label", t("Musique de l'abordage"));
   const apropos = t("« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).");
   m.innerHTML = `<button type="button" id="mus-info" title="${apropos}" aria-label="${t("À propos de cette chanson")}" aria-expanded="false" aria-controls="mus-bulle">🏴‍☠️🎵</button>
@@ -607,27 +652,27 @@ function musiqueVPN(on) {
 
 // Étape « Le cap » : les deux sources comparées, puis, si les torrents sont cochés, l'avertissement (abonnement VPN non
 // fourni, responsabilité de l'utilisateur seul) avec une case à cocher obligatoire pour continuer.
-function capEncadres() {
-  const F = !en(), ok = `<label class="accord"><input type="checkbox" id="f-accord-vpn"${vals["@ACCORD_VPN"] ? " checked" : ""}>`;
-  const cmp = F ? `<div class="encadre info"><b>🧭 Les deux sources, en bref</b>
+const CAP_SOURCES_FR = `<b>🧭 Les deux sources, en bref</b>
     <ul class="liste"><li>🕊️ <b>Œuvres libres</b> (conseillé) : films du domaine public, musique sous Creative Commons, grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.</li>
     <li>🏴‍☠️ <b>Téléchargements par torrents</b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni</b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).</li></ul>
-    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.</div>`
-  : `<div class="encadre info"><b>🧭 The two sources, in short</b>
+    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.`;
+UI_EN[CAP_SOURCES_FR] = `<b>🧭 The two sources, in short</b>
     <ul class="liste"><li>🕊️ <b>Free works</b> (recommended): public-domain movies, Creative Commons music, great literary classics. 100 % legal and free, no account, no VPN.</li>
     <li>🏴‍☠️ <b>Torrent downloads</b>: what the family asks for or follows (recent movies, shows, discographies, books). Requires a <b>paid VPN subscription, not provided</b> by ArrMada: get one yourself from a provider (a few euros a month).</li></ul>
-    Either way, your own files (disks, NAS) are sorted and played the same way.</div>`;
-  const att = F ? `<div class="encadre att" id="avert-vpn"${vals.TELECHARGEMENTS === "true" ? "" : " hidden"}><b>⚠️ Vous activez les téléchargements par torrents.</b>
+    Either way, your own files (disks, NAS) are sorted and played the same way.`;
+const CAP_AVERT_FR = `<b>⚠️ Vous activez les téléchargements par torrents.</b>
     <ul class="liste"><li>Il vous faut <b>votre propre abonnement VPN</b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.</li>
     <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Arcom) et dans la plupart des pays.</li>
-    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.</li></ul>
-    ${ok} J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.</label><div class="err" id="e-accord-vpn"></div></div>`
-  : `<div class="encadre att" id="avert-vpn"${vals.TELECHARGEMENTS === "true" ? "" : " hidden"}><b>⚠️ You are turning on torrent downloads.</b>
+    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.</li></ul>`;
+UI_EN[CAP_AVERT_FR] = `<b>⚠️ You are turning on torrent downloads.</b>
     <ul class="liste"><li>You need <b>your own VPN subscription</b> (next step): ArrMada does not provide one, and starts no torrent without it.</li>
     <li>A VPN hides your address; it does not make legal what is not. Downloading or sharing a copyrighted work without its rights holders' consent is illegal in France and in most countries.</li>
-    <li>ArrMada is a tool to organise and play media: it contains, hosts and offers no work and no link to any work, and adds nothing to what an ordinary torrent client and a commercial VPN already allow. Its authors do not see, choose or control what you download: that choice, and its consequences, are entirely yours.</li></ul>
-    ${ok} I have my own VPN subscription, and I alone am responsible for what I download.</label><div class="err" id="e-accord-vpn"></div></div>`;
-  return cmp + att;
+    <li>ArrMada is a tool to organise and play media: it contains, hosts and offers no work and no link to any work, and adds nothing to what an ordinary torrent client and a commercial VPN already allow. Its authors do not see, choose or control what you download: that choice, and its consequences, are entirely yours.</li></ul>`;
+function capEncadres() {
+  const ok = `<label class="accord"><input type="checkbox" id="f-accord-vpn"${vals["@ACCORD_VPN"] ? " checked" : ""}>`;
+  return `<div class="encadre info">${t(CAP_SOURCES_FR)}</div>` +
+    `<div class="encadre att" id="avert-vpn"${vals.TELECHARGEMENTS === "true" ? "" : " hidden"}>${t(CAP_AVERT_FR)}
+    ${ok} ${t("J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.")}</label><div class="err" id="e-accord-vpn"></div></div>`;
 }
 
 function rafraichir() {
@@ -676,21 +721,21 @@ function navSuivreLangue() {
   if (i >= 0 && NAVS()[i]) vals["@NAVIRE"] = NAVS()[i][0];
 }
 function navErreur(n) {
-  if (!RE_NAV.test(n)) return en() ? "Lowercase letters, digits and dashes only (63 at most), no dash at either end." : "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.";
-  return NAV_GENERIQUES.includes(n) ? (en() ? "Too generic: pick a ship, or another name." : "Trop générique : choisissez un navire, ou un autre nom.") : "";
+  if (!RE_NAV.test(n)) return t("Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.");
+  return NAV_GENERIQUES.includes(n) ? t("Trop générique : choisissez un navire, ou un autre nom.") : "";
 }
 function navMaj() {
   const n = vals["@NAVIRE"], [nom, ref, theme] = navInfo(n), a = $("#nav-aide"), e = $("#e-\\@NAVIRE");
   S.nom = nom; textesFixes();
-  if (a) a.innerHTML = `${icone(theme)}<b>${esc(nom)}</b>${ref ? " (" + esc(ref) + ")" : ""} · ${en() ? "address" : "adresse"} <code>http://${esc(n)}.local</code><br>` +
-    (en() ? "Number optional (blackpearl02, for a second ship); or any other name." : "Numéro facultatif (blackpearl02, pour un deuxième navire) ; ou tout autre nom.");
+  if (a) a.innerHTML = `${icone(theme)}<b>${esc(nom)}</b>${ref ? " (" + esc(ref) + ")" : ""} · ${t("adresse")} <code>http://${esc(n)}.local</code><br>` +
+    t("Numéro facultatif (blackpearl02, pour un deuxième navire) ; ou tout autre nom.");
   if (e) e.textContent = "";
   document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === n.replace(/-?\d*$/, "")));
 }
 function navireBloc() {
-  return `<div class="opt"><span class="lab">${en() ? "⚓ The ship's name" : "⚓ Le nom du navire"}${infoNom(en())}</span>
-    <div class="nav-l"><input type="text" id="f-@NAVIRE" value="${esc(vals["@NAVIRE"])}" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${en() ? "Ship's name" : "Nom du navire"}">
-    <button type="button" class="btn" id="nav-de" title="${en() ? "Another ship, at random" : "Un autre navire, au hasard"}">🎲</button></div>
+  return `<div class="opt"><span class="lab">${t("⚓ Le nom du navire")}${infoNom(LANGUE)}</span>
+    <div class="nav-l"><input type="text" id="f-@NAVIRE" value="${esc(vals["@NAVIRE"])}" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${t("Nom du navire")}">
+    <button type="button" class="btn" id="nav-de" title="${t("Un autre navire, au hasard")}">🎲</button></div>
     <div class="nav-puces">${NAVS().map(x => `<button type="button" class="nav-p" data-nav="${esc(x[0])}" title="${esc(x[2])}">${icone(x[3])}${esc(x[1])}</button>`).join("")}</div>
     <div class="aide" id="nav-aide"></div><div class="err" id="e-@NAVIRE"></div></div>`;
 }
@@ -705,39 +750,39 @@ function navireBrancher() {
   navMaj();
 }
 
-function bienvenue() {
-  const accord = `<label class="accord"><input type="checkbox" id="f-accord"${vals["@ACCORD"] ? " checked" : ""}>`;
-  if (en()) return `<h2>Welcome aboard, captain!</h2>
-      <p class="sous">This server will become <b>${esc(S.nom)}</b>: movies, shows, music, books and ad-free YouTube for the whole house, sorted and updated on their own.</p>
-      <p>A few short steps, about two minutes. Keep at hand:</p>
-      <ul class="liste"><li>your <b>VPN credentials</b>, only if you want torrent downloads;</li>
-      <li>the family's first names, if you want one account per person (optional).</li></ul>
-      <div class="encadre info">🔑 The <b>captain's password</b> (user « admin », to run the whole ship) is made up by the ship: strong and easy to remember, for example <code>Zebre2B@nane!Ca$que#Cerf</code>. It shows at the end of the installation, on the server's screen: write it down somewhere safe.</div>
-      <div class="encadre att">⚖️ <b>Before weighing anchor.</b> ArrMada provides no movies, no music and no books: it sorts and plays what you ask it for. Downloading or sharing a copyrighted work without its rights holders' consent is illegal in France (and in most countries), VPN or not. You alone decide what comes aboard, and you are responsible for it.
-      ${accord} I understand: I only use ArrMada for content I have the right to download and copy.</label><div class="err" id="e-accord"></div></div>`;
-  return `<h2>Bienvenue à bord, capitaine !</h2>
-      <p class="sous">Ce serveur deviendra <b>${esc(S.nom)}</b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.</p>
+const BIENVENUE_FR = `<h2>Bienvenue à bord, capitaine !</h2>
+      <p class="sous">Ce serveur deviendra <b>{nom}</b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.</p>
       <p>Quelques petites étapes, deux minutes environ. Gardez sous la main :</p>
       <ul class="liste"><li>les <b>identifiants de votre VPN</b>, seulement si vous voulez des téléchargements par torrents ;</li>
       <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif).</li></ul>
       <div class="encadre info">🔑 Le <b>mot de passe du capitaine</b> (identifiant « admin », pour administrer tout le navire) est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf</code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur : notez-le en lieu sûr.</div>
-      <div class="encadre att">⚖️ <b>Avant de lever l'ancre.</b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.
-      ${accord} J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.</label><div class="err" id="e-accord"></div></div>`;
+      <div class="encadre att">⚖️ <b>Avant de lever l'ancre.</b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.`;
+UI_EN[BIENVENUE_FR] = `<h2>Welcome aboard, captain!</h2>
+      <p class="sous">This server will become <b>{nom}</b>: movies, shows, music, books and ad-free YouTube for the whole house, sorted and updated on their own.</p>
+      <p>A few short steps, about two minutes. Keep at hand:</p>
+      <ul class="liste"><li>your <b>VPN credentials</b>, only if you want torrent downloads;</li>
+      <li>the family's first names, if you want one account per person (optional).</li></ul>
+      <div class="encadre info">🔑 The <b>captain's password</b> (user « admin », to run the whole ship) is made up by the ship: strong and easy to remember, for example <code>Zebre2B@nane!Ca$que#Cerf</code>. It shows at the end of the installation, on the server's screen: write it down somewhere safe.</div>
+      <div class="encadre att">⚖️ <b>Before weighing anchor.</b> ArrMada provides no movies, no music and no books: it sorts and plays what you ask it for. Downloading or sharing a copyrighted work without its rights holders' consent is illegal in France (and in most countries), VPN or not. You alone decide what comes aboard, and you are responsible for it.`;
+function bienvenue() {
+  const accord = `<label class="accord"><input type="checkbox" id="f-accord"${vals["@ACCORD"] ? " checked" : ""}>`;
+  return t(BIENVENUE_FR).replace("{nom}", esc(S.nom)) + `
+      ${accord} ${t("J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.")}</label><div class="err" id="e-accord"></div></div>`;
 }
 
 // Reprise d'un navire existant (facultatif) : sauvegarde sur un disque USB branché, ou fichier exporté de la page Réglages
 let REPRIS = "";
 function reprise() {
-  const d = S.depots || [], F = !en();
-  let h = `<details class="encadre info"${REPRIS ? " open" : ""}><summary><b>${F ? "♻️ Déjà un navire ? Reprendre ses réglages (facultatif)" : "♻️ Already have a ship? Take over its settings (optional)"}</b></summary>
-    <p class="aide">${F ? "Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine." : "To reinstall this same server, or set up a new one based on another. A NAS extra folder and the copy away from home are never taken over: they belong to one machine."}</p>`;
+  const d = S.depots || [];
+  let h = `<details class="encadre info"${REPRIS ? " open" : ""}><summary><b>${t("♻️ Déjà un navire ? Reprendre ses réglages (facultatif)")}</b></summary>
+    <p class="aide">${t("Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine.")}</p>`;
   d.forEach((x, i) => {
-    h += `<div class="opt"><b>💾 ${F ? "Sauvegarde trouvée" : "Backup found"} (${esc(x.disque)}) : ${esc(x.machine)}, ${esc(x.date)}</b>
-      <div class="nav" style="justify-content:flex-start;gap:8px;margin-top:6px"><button class="btn" data-rep="${i}" data-mode="reglages">${F ? "Reprendre les réglages" : "Take over the settings"}</button>` +
-      (S.neuf ? `<button class="btn" data-rep="${i}" data-mode="complet">${F ? "Tout remettre (même serveur)" : "Restore everything (same server)"}</button>` : "") + `</div>
-      <div class="aide">${F ? "« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde" : "« Take over the settings »: new ship, settings prefilled in the next steps. « Restore everything »: accounts, watch history, app settings, books: the server becomes the one in the backup"}${x.machine !== S.machine ? (F ? ` (⚠️ elle vient de « ${esc(x.machine)} » : à réserver à ce serveur réinstallé)` : ` (⚠️ it comes from « ${esc(x.machine)} »: only for that server, reinstalled)`) : ""}.</div></div>`;
+    h += `<div class="opt"><b>💾 ${t("Sauvegarde trouvée")} (${esc(x.disque)})${deuxPoints()}${esc(x.machine)}, ${esc(x.date)}</b>
+      <div class="nav" style="justify-content:flex-start;gap:8px;margin-top:6px"><button class="btn" data-rep="${i}" data-mode="reglages">${t("Reprendre les réglages")}</button>` +
+      (S.neuf ? `<button class="btn" data-rep="${i}" data-mode="complet">${t("Tout remettre (même serveur)")}</button>` : "") + `</div>
+      <div class="aide">${t("« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde")}${x.machine !== S.machine ? t(" (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)").replace("{machine}", esc(x.machine)) : ""}.</div></div>`;
   });
-  h += `<div class="opt"><label class="lab" for="f-import">${F ? "Ou un fichier de réglages (bouton « Exporter les réglages » de la page Réglages de l'autre navire)" : "Or a settings file (« Export the settings » button on the other ship's Settings page)"}</label>
+  h += `<div class="opt"><label class="lab" for="f-import">${t("Ou un fichier de réglages (bouton « Exporter les réglages » de la page Réglages de l'autre navire)")}</label>
     <input type="file" id="f-import" accept=".conf,.txt,text/plain"></div><div class="err" id="e-reprise"></div><div class="aide" id="ok-reprise">${esc(REPRIS)}</div></details>`;
   return h;
 }
@@ -746,15 +791,15 @@ function repris(j) {
   S.cles.forEach(k => { const x = S.valeurs[k] || {}; if (!x.deja || (S.opts[k] || {}).type !== "secret") vals[k] = x.v ?? vals[k]; });
   vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
   vals["@PERSO"] = String((vals.FAMILLE_MEMBRES || "").trim() !== "");
-  REPRIS = (en() ? `✅ ${j.pris} setting(s) taken over: check them in the next steps.` : `✅ ${j.pris} réglage(s) repris : vérifiez-les aux étapes suivantes.`)
-    + (j.ecartes && j.ecartes.length ? (en() ? " Set aside (not allowed here): " : " Écartés (non permis ici) : ") + j.ecartes.join(", ") : "");
+  REPRIS = t("✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.").replace("{n}", j.pris)
+    + (j.ecartes && j.ecartes.length ? t(" Écartés (non permis ici) : ") + j.ecartes.join(", ") : "");
   afficher();
 }
 async function reprendre(i, mode) {
-  const F = !en(), err = $("#e-reprise");
-  if (mode === "complet" && !confirm(F ? "Remettre tout le navire de cette sauvegarde (comptes, historique, réglages des applis, livres) ? L'installation démarre ensuite avec eux." : "Restore the whole ship from this backup (accounts, history, app settings, books)? The installation then starts with them.")) return;
+  const err = $("#e-reprise");
+  if (mode === "complet" && !confirm(t("Remettre tout le navire de cette sauvegarde (comptes, historique, réglages des applis, livres) ? L'installation démarre ensuite avec eux."))) return;
   document.querySelectorAll("[data-rep]").forEach(b => b.disabled = true);
-  err.textContent = ""; $("#ok-reprise").textContent = mode === "complet" ? (F ? "⏳ Restauration en cours (quelques minutes)…" : "⏳ Restoring (a few minutes)…") : "⏳";
+  err.textContent = ""; $("#ok-reprise").textContent = mode === "complet" ? t("⏳ Restauration en cours (quelques minutes)…") : "⏳";
   const r = await post("/api/reprendre", {depot: i, mode}).catch(() => ({code: 0, j: {}}));
   if (r.code !== 200) { err.textContent = t(r.j.erreur || "Serveur injoignable."); document.querySelectorAll("[data-rep]").forEach(b => b.disabled = false); $("#ok-reprise").textContent = ""; return; }
   if (mode === "complet") { pos = ETAPES.findIndex(e => e.id === "fin"); afficher(); return; }
@@ -801,7 +846,7 @@ function afficher() {
   } else if (e.id === "recap") {
     const ligne = (l, v) => `<tr><td>${esc(l)}</td><td>${v}</td></tr>`;
     let h = `<tr class="grp"><td colspan="2">${t("🔑 Capitaine")}</td></tr>` + ligne(t("Mot de passe « admin »"), t("inventé par le navire, affiché à la fin sur l'écran du serveur"));
-    { const [nom, ref, theme] = navInfo(vals["@NAVIRE"]); h += ligne(en() ? "⚓ Ship" : "⚓ Navire", `${icone(theme)}${esc(nom)}${ref ? " (" + esc(ref) + ")" : ""} · <code>http://${esc(vals["@NAVIRE"])}.local</code>`); }
+    { const [nom, ref, theme] = navInfo(vals["@NAVIRE"]); h += ligne(t("⚓ Navire"), `${icone(theme)}${esc(nom)}${ref ? " (" + esc(ref) + ")" : ""} · <code>http://${esc(vals["@NAVIRE"])}.local</code>`); }
     ETAPES.filter(x => x.cles && etapeOk(x)).forEach(x => {
       h += `<tr class="grp"><td colspan="2">${x.icone} ${esc(et(x, "titre"))}</td></tr>`;
       x.cles.filter(visible).forEach(k => {
@@ -810,15 +855,15 @@ function afficher() {
         if (k === "IP_FIXE" && !vals.IP_FIXE) { h += ligne(opt(k).label, esc(((S.reseau || {}).conseillee || "").split("/")[0]) + t(" (conseillée)")); return; }
         if (k === "@FILMS") {
           const f = FILMS.find(p => p.id === filmsActuel());
-          h += ligne(t("Films à succès"), f ? esc(nomFilm(f).replace(/ \((conseillé|recommended)\)/, "")) : t("réglages actuels gardés")); return;
+          h += ligne(t("Films à succès"), f ? esc(nomFilm(f).replace(/ \((conseillé|recommended|empfohlen|recomendado|consigliato)\)/, "")) : t("réglages actuels gardés")); return;
         }
         const o = opt(k), v = vals[k] ?? "";
         let aff = v === "" ? `<i>${t("vide")}</i>` : esc(v);
         if (o.type === "secret") aff = v ? "••••••••" : ((S.valeurs[k] || {}).deja ? t("inchangé") : `<i>${t("vide")}</i>`);
         if (o.type === "bool") aff = t(v === "true" ? "oui" : "non");
         if (o.type === "choix") {   // vide = le choix par défaut (automatique, conseillé, ou « non »)
-          const c = o.choix.find(c => c[0] === v) || (v === "" && (o.choix.find(c => c[0] === "auto") || o.choix.find(c => /conseillé|recommended|⭐/.test(c[1])) || o.choix.find(c => c[0] === "non")));
-          aff = esc(couper((c || [v, v])[1])[0].replace(/^⭐ /, "").replace(/ \((conseillé|recommended)\)$/, ""));
+          const c = o.choix.find(c => c[0] === v) || (v === "" && (o.choix.find(c => c[0] === "auto") || o.choix.find(c => /conseillé|recommended|empfohlen|recomendado|consigliato|⭐/.test(c[1])) || o.choix.find(c => c[0] === "non")));
+          aff = esc(couper((c || [v, v])[1])[0].replace(/^⭐ /, "").replace(/ \((conseillé|recommended|empfohlen|recomendado|consigliato)\)$/, ""));
         }
         if (k === "FAMILLE_MEMBRES" && v) aff = esc(v.trim().split(/ +/).map(x => { const [n, ty] = x.split(":"); return ty ? `${n} (${ty})` : n; }).join(", "));
         h += ligne(o.label, aff);
@@ -866,7 +911,7 @@ async function suivant() {
     S.cles.forEach(k => { if (visible(k) || k === "FAMILLE_MEMBRES" || k === "JELLYFIN_PROFILES") envoi[k] = (vals[k] ?? "").trim(); });
     const r = await post("/api/terminer", {valeurs: envoi, navire: vals["@NAVIRE"]}).catch(() => ({code: 0, j: {}}));
     if (r.code !== 200) {
-      const err = r.j.erreurs ? Object.entries(r.j.erreurs).map(([k, m]) => ((opt(k) || {}).label || k) + (en() ? ": " : " : ") + t(m)).join(en() ? "; " : " ; ") : t(r.j.erreur || "Serveur injoignable.");
+      const err = r.j.erreurs ? Object.entries(r.j.erreurs).map(([k, m]) => ((opt(k) || {}).label || k) + deuxPoints() + t(m)).join(fr() ? " ; " : "; ") : t(r.j.erreur || "Serveur injoignable.");
       const b = $("#e-fin"); b.hidden = false; b.textContent = t("Refusé — ") + err;
       s.disabled = false; s.textContent = t("⚓ Lever l'ancre"); return;
     }
@@ -902,11 +947,8 @@ function attendre() {
   } catch (_) { $("#carte").innerHTML = `<p>${t("Serveur injoignable : l'assistant est peut-être déjà terminé.")}</p>`; return; }
   traduireSchema();
   S.cles.forEach(k => vals[k] = (S.valeurs[k] || {}).v ?? "");
-  // Langue des préréglages jamais choisie : celle du navigateur (anglais -> préréglages anglais)
   if ((S.valeurs.LANGUE || {}).defaut) {   // jamais choisie : celle du navigateur, si ArrMada la connaît
-    const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
-    const choisie = /(?:^|;\s*)arrmada_lang=/.test(document.cookie);   // langue de la page déjà choisie à la main : elle prime
-    vals.LANGUE = choisie ? LANGUE : nav.startsWith("pt-br") || nav === "pt" ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || (en() ? "en" : "fr"));
+    vals.LANGUE = LANGUE;   // la langue de la page : choisie à la main (cookie), sinon celle du navigateur
     LANGUE_SUIT_PAGE = true;
   }
   // Adresse fixe : l'adresse conseillée d'office (modifiable)
