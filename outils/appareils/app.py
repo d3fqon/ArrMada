@@ -225,6 +225,7 @@ class H(BaseHTTPRequestHandler):
                 d["nas"] = lire(os.path.join(REGL, "nas.json"), {})
                 d["reseau"] = lire(os.path.join(REGL, "reseau.json"), {})
                 d["partage"] = lire(os.path.join(REGL, "partage.json"), {})
+                d["gratuits"] = lire(os.path.join(REGL, "gratuits.json"), {})   # torrents gratuits : place prise (partage-ratio)
                 d["partage_etat"] = lire(os.path.join(REGL, "partage-etat.json"), {})
                 d["politique"] = lire(os.path.join(REGL, "politique.json"), {})
                 d["export"] = os.path.exists(os.path.join(REGL, "export", "arrmada-reglages.conf"))
@@ -412,6 +413,13 @@ class H(BaseHTTPRequestHandler):
         elif d.get("action") in ("sauvegarde", "vpn", "menage-apercu", "menage", "export", "arrivages-analyse"):
             # Gestes à la demande (arrmada-entretien.path, root) : sauvegarder, changer de serveur VPN, ménage
             dossier, ligne = "entretien", d["action"] + "\n"
+        elif d.get("action") == "gratuits-nettoyer":
+            # Torrents gratuits : tous, ou une seule famille (étiquette « gratuit-… » de qBittorrent, liste fermée)
+            f = d.get("famille", "tout")
+            if f not in ("tout", "films", "series", "musique", "audio", "livres", "presse", "jeux", "applications", "formation",
+                         "spectacles", "sport", "emissions", "adulte", "autre"):
+                return self.send(400, {"erreur": "catégorie inconnue"})
+            dossier, ligne = "entretien", f"gratuits-nettoyer {f}\n"
         elif "reparer" in d:
             # Bouton « Réparer » d'une ligne du bilan : seul le code part ; arrmada-doctor-doctor (root) relit la réparation
             c = d.get("reparer")

@@ -294,6 +294,31 @@ paquets_installer podman podman-compose netavark aardvark-dns avahi-daemon uidma
   procps iproute2 dnsutils \
   fuse-overlayfs openssl jq curl sqlite3 dbus-user-session librsvg2-bin nftables arp-scan zram-tools unattended-upgrades smartmontools shellcheck \
   qrencode python3 iputils-ping wget >/dev/null
+# Machine virtuelle : outils invités de l'hyperviseur, installés tout seuls (l'hôte voit l'adresse, arrête la VM
+# proprement et fige le disque pendant ses sauvegardes). Un échec n'arrête rien.
+_virt=$(systemd-detect-virt --vm 2>/dev/null) || _virt=""
+_dnf=false; command -v apt-get >/dev/null 2>&1 || _dnf=true
+case "$_virt" in
+  kvm|qemu)  _invite=qemu-guest-agent _invite_svc=qemu-guest-agent ;;
+  vmware)    _invite=open-vm-tools _invite_svc=$( [[ "$_dnf" == true ]] && echo vmtoolsd || echo open-vm-tools ) ;;
+  oracle)    _invite=virtualbox-guest-utils _invite_svc=$( [[ "$_dnf" == true ]] && echo vboxservice || echo virtualbox-guest-utils ) ;;
+  microsoft) _invite=hyperv-daemons _invite_svc="" ;;   # services lancés par udev, selon ce que l'hôte propose
+  *)         _invite="" _invite_svc="" ;;
+esac
+if [[ -n "$_invite" ]]; then
+  if ! paquet_present "$_invite"; then
+    paquets_installer "$_invite" >/dev/null 2>&1 || true
+    if paquet_present "$_invite"; then log "Machine virtuelle (${_virt}) : outils invités installés (${_invite})."
+    else log "Machine virtuelle (${_virt}) : ${_invite} absent des dépôts de ce système, sans gravité (tout marche sans)."; _invite_svc=""; fi
+  fi
+  if [[ "$_invite" == qemu-guest-agent && ! -e /dev/virtio-ports/org.qemu.guest_agent.0 ]]; then
+    # Le canal vient de l'hôte : sans lui, l'agent ne peut pas démarrer
+    log "Machine virtuelle : agent QEMU prêt, mais pas activé sur l'hôte (Proxmox : VM > Options > QEMU Guest Agent, puis arrêter et rallumer la VM)."
+  elif [[ -n "$_invite_svc" ]]; then
+    systemctl enable "$_invite_svc" >/dev/null 2>&1 || true   # l'agent QEMU est lancé par udev : pas d'« enable » possible, sans gravité
+    systemctl is-active -q "$_invite_svc" || systemctl start "$_invite_svc" >/dev/null 2>&1 || warn "Machine virtuelle : ${_invite_svc} ne démarre pas (sans gravité pour ArrMada)."
+  fi
+fi
 ecrire_arrmada_appli
 # Adresse du serveur (page Réglages, rubrique Réseau) : fixe, ou celle que prête la box. Avant le reste : Pi-hole,
 # Tailscale et les adresses *.${SSO_DOMAIN} prennent l'adresse retenue ici. Sans coupure (voir arrmada-adresse).

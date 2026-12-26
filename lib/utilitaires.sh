@@ -32,7 +32,8 @@ fi
 declare -A PAQUET_RHEL=([dnsutils]=bind-utils [iputils-ping]=iputils [librsvg2-bin]=librsvg2-tools [zram-tools]=zram-generator
   [unattended-upgrades]=dnf-automatic [sqlite3]=sqlite [avahi-utils]=avahi-tools [avahi-daemon]=avahi [nfs-common]=nfs-utils
   [dbus-user-session]="" [uidmap]=shadow-utils [iproute2]=iproute [procps]=procps-ng [shellcheck]=ShellCheck
-  [smbclient]=samba-client [wsdd2]=wsdd [sshfs]=fuse-sshfs [ffmpeg]=ffmpeg-free [apprise]=python3-apprise)
+  [smbclient]=samba-client [wsdd2]=wsdd [sshfs]=fuse-sshfs [ffmpeg]=ffmpeg-free [apprise]=python3-apprise
+  [virtualbox-guest-utils]=virtualbox-guest-additions)
 paquets_rhel() { local p; for p in "$@"; do if [[ -v "PAQUET_RHEL[$p]" ]]; then [[ -n "${PAQUET_RHEL[$p]}" ]] && echo "${PAQUET_RHEL[$p]}"; else echo "$p"; fi; done; }
 # paquets_installer NOM… (noms Debian) : même code de retour qu'apt-get ; la sortie est celle de l'outil
 paquets_installer() {

@@ -16,7 +16,8 @@ for f in "$DIR"/entretien/*.req; do
   [[ -f "$f" && ! -L "$f" ]] || { rm -f -- "$f"; continue; }   # fichier ordinaire seulement : ni lien (lecture ailleurs par root), ni tube (blocage)
   a=$(head -c 40 "$f" | head -n 1 | tr -cd 'a-zA-Z0-9 -'); rm -f "$f"
   [[ "$a" =~ ^reparer\ ([A-Z0-9-]{2,30})$ ]] && a="reparer:${BASH_REMATCH[1]}"   # bouton « Réparer » du bilan
-  case "$a" in sauvegarde|vpn|menage-apercu|menage|export|arrivages-analyse|arrivages-importer|reprise-tester|reprise-lancer|reparer:*) [[ " ${actions[*]} " == *" $a "* ]] || actions+=("$a") ;; esac
+  [[ "$a" =~ ^gratuits-nettoyer\ ([a-z]{3,20})$ ]] && a="gratuits:${BASH_REMATCH[1]}"   # torrents gratuits : une famille, ou tout
+  case "$a" in sauvegarde|vpn|menage-apercu|menage|export|arrivages-analyse|arrivages-importer|reprise-tester|reprise-lancer|gratuits:*|reparer:*) [[ " ${actions[*]} " == *" $a "* ]] || actions+=("$a") ;; esac
 done
 find "$DIR/export" -type f -mmin +10 -delete 2>/dev/null   # export non téléchargé : effacé au bout de 10 minutes
 for a in "${actions[@]}"; do
@@ -81,6 +82,19 @@ for a in "${actions[@]}"; do
         fi
         [[ "$a" == reprise-lancer ]] && /usr/local/sbin/arrmada-arrivages analyse >/dev/null 2>&1   # (les films repris changent les « déjà là »)
       else etat "$a" echec "La reprise s'est arrêtée sur une erreur. Rien n'a été touché sur l'ancienne machine ; réessayer." "The takeover stopped on an error. Nothing was touched on the old machine; try again."; fi ;;
+    gratuits:*)
+      fam="${a#gratuits:}" a=gratuits-nettoyer
+      # Marque lue par partage-ratio (point 3 bis), qui retire et note le résultat ; un passage déjà en route a pu la manquer
+      etat "$a" en_cours "Nettoyage des torrents gratuits en cours…" "Cleaning up the free torrents…"
+      printf '%s\n' "$fam" | uenv tee "$B/debit/gratuits-nettoyer" >/dev/null
+      for _ in 1 2; do uenv systemctl --user start partage-ratio.service >/dev/null 2>&1; [[ -e "$B/debit/gratuits-nettoyer" ]] || break; done
+      if [[ -e "$B/debit/gratuits-nettoyer" ]]; then rm -f "$B/debit/gratuits-nettoyer"
+        etat "$a" echec "Nettoyage impossible : qBittorrent ne répond pas. Réessayer dans quelques minutes." "Clean-up failed: qBittorrent is not answering. Try again in a few minutes."
+      else
+        n=$(jq -r '.nettoye.n // 0' "$DIR/gratuits.json" 2>/dev/null) go=$(jq -r '((.nettoye.octets // 0) / 1e9) | round' "$DIR/gratuits.json" 2>/dev/null)
+        if [[ "${n:-0}" == 0 ]]; then etat "$a" ok "Rien à nettoyer : le partage minimum des torrents gratuits n'est pas encore fait." "Nothing to clean up: the free torrents have not finished their minimum seeding yet."
+        else etat "$a" ok "Torrents gratuits nettoyés : ${n}, ${go:-0} Go libérés." "Free torrents cleaned up: ${n}, ${go:-0} GB freed."; fi
+      fi ;;
     menage-apercu|menage)
       [[ "$a" == menage ]] && v=FORCER=1 || v=APERCU=1
       if [[ "$a" == menage ]]; then etat "$a" en_cours "Ménage en cours…" "Clean-up running…"

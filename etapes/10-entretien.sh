@@ -543,6 +543,7 @@ sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${ME
   s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H} ZEN=${_zen_on}|;
   s#^ZEN_RE=\"__ZENRE__\"#ZEN_RE=\"${_zen_re}\"#;
   s|^ARCH_GO=__ARCH__ PRIO=\"__PRIO__\"$|ARCH_GO=${PARTAGE_ARCHIVE_GO} PRIO=\"${PARTAGE_PRIORITAIRES}\"|;
+  s|^FL_GARDE=__FLGARDE__|FL_GARDE=${FREELEECH_GARDE}|;
   s|^VARIE=__VARIE__ FL_JOUR=__FLJOUR__ FL_TAILLE=__FLTAILLE__ ADULTE=__ADULTE__|VARIE=${C411_GRATUITS_VARIES} FL_JOUR=${FREELEECH_PAR_JOUR} FL_TAILLE=${FREELEECH_TAILLE_MAX} ADULTE=$([[ "$CONTENU_ADULTE" == partout ]] && echo false || echo true)|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"

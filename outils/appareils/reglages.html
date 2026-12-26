@@ -293,6 +293,7 @@ details.versions .ver-notes li{margin:3px 0}
 .partage-act tr.ici td{font-weight:bold}
 .partage-act td.ko{color:var(--ko);font-weight:bold}
 .partage-act input.tr-perso{width:76px;padding:4px 6px}.rc-saisie{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.btn.lien{border-color:transparent;background:none;padding:2px 4px}.partage-act select.tr-perso{padding:4px 6px}
+.partage-act .fete{margin:6px 0;padding:8px 10px;border-radius:8px;border:1px solid var(--acc);font-size:13.5px}
 .partage-act .avert{margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn)}
 .partage-act .tw{overflow-x:auto}
 .gestes-ip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -368,15 +369,18 @@ header{padding-bottom:10px;border-bottom:3px solid hsl(var(--vh) 75% 55% / .35)}
 .vues a[data-v=reglages]{--th:220}.vues a[data-v=sante]{--th:150}.vues a[data-v=disques]{--th:268}.vues a[data-v=ratio]{--th:25}
 .vues a:not(.on){border-color:hsl(var(--th) 60% 80%)}
 .vues a.on{background:linear-gradient(135deg,hsl(var(--th) 75% 50%),hsl(calc(var(--th) + 25) 70% 45%));border-color:transparent;box-shadow:0 2px 8px hsl(var(--th) 70% 45% / .35)}
-/* Les quatre vues : grands boutons sur toute la largeur (4 colonnes, 2 × 2 au téléphone), texte centré, fond teinté */
+/* Les quatre vues : grands boutons sur toute la largeur (4 colonnes, 2 × 2 au téléphone), grande icône au-dessus du texte, fond teinté */
 .vues{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 20px}
-.vues a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:12px 10px;font-size:16px;font-weight:600;line-height:1.25;border-width:2px;border-radius:14px}
+.vues a{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:8px;min-height:128px;padding:16px 10px;font-size:20px;font-weight:700;line-height:1.2;border-width:2px;border-radius:18px}
+.v-ico{font-size:46px;line-height:1}
 .vues a:not(.on){background:hsl(var(--th) 70% 50% / .1);border-color:hsl(var(--th) 60% 55% / .5)}
-@media (max-width:700px){.vues{grid-template-columns:1fr 1fr;gap:8px}.vues a{font-size:15px;min-height:52px}}
+@media (max-width:700px){.vues{grid-template-columns:1fr 1fr;gap:8px}.vues a{font-size:17.5px;min-height:112px;padding:14px 8px}.v-ico{font-size:40px}}
 details.grp{border-left:4px solid hsl(var(--h,215) 65% 58%)}
 details.grp[open]>summary{background:linear-gradient(90deg,hsl(var(--h,215) 85% 96%),var(--card) 70%)}
 details.grp>summary h2{display:flex;align-items:center;gap:10px}
 .g-ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:18px;flex:none;background:hsl(var(--h,215) 85% 93%);box-shadow:inset 0 0 0 1px hsl(var(--h,215) 60% 85%)}
+.fam td:first-child{font-size:17px;font-weight:600;white-space:nowrap}
+@media (max-width:600px){.fam td:first-child{font-size:15.5px;white-space:normal}}
 details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transform .15s}
 .opt.modif{box-shadow:inset 3px 0 0 var(--acc)}
 .mode .seg button[aria-pressed=true]{background:linear-gradient(135deg,#2563eb,#7c3aed)}
@@ -1820,9 +1824,9 @@ async function telechargerExport() {
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
   relancer(500);
 }
-async function geste(action, question) {
+async function geste(action, question, plus) {
   if (question && !confirm(question)) return;
-  try { await entretien({action}); gesteDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); rendreMenage(); rendreArrivages(); }
+  try { await entretien({action, ...plus}); gesteDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); rendreMenage(); rendreArrivages(); rendrePartage(); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
   relancer(3000);
 }
@@ -1839,7 +1843,7 @@ function rendreGestes() {
   const x = data.entretien || {}, occ = gesteEnCours(), dl = valeur("TELECHARGEMENTS") !== "false";
   const btn = (txt, action, question) => el("button", {class: "btn", disabled: occ, onclick: () => geste(action, question)}, txt);
   const out = [el("h2", {}, L("🧰 Gestes à la demande", "🧰 On-demand actions"))];
-  if (x.message && !(x.action || "").startsWith("menage") && x.action !== "reparer") out.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x)
+  if (x.message && !/^(menage|gratuits)/.test(x.action || "") && x.action !== "reparer") out.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x)
     + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
   else if (gesteDemande) out.push(el("div", {class: "resume"}, "⏳ " + L("Demande envoyée…", "Request sent…")));
   const carte = (titre, det, bouton) => el("div", {class: "geste"}, el("b", {}, titre), el("div", {class: "det"}, det), bouton);
@@ -2121,6 +2125,18 @@ function c411Compte(a, r) {
   if (a.dl_permis === false) out.push(el("div", {class: "avert"}, el("b", {}, L(`⛔ C411 bloque le téléchargement${motif}.`, `⛔ C411 blocks downloading${motif}.`)), " ",
     L("Ses téléchargements sont en pause et ses recherches automatiques coupées ; le partage continue et rétablit le compte. Sur le site, les Zen s'échangent aussi contre du crédit (1 Zen = 1 Go).",
       "Its downloads are paused and its automatic searches stopped; seeding goes on and restores the account. On the site, Zen can also be exchanged for credit (1 Zen = 1 GB).")));
+  // Freeleech de tout le site (lu par l'API) : annoncé, avec le bouton du mode « catégories variées »
+  const libre = k => k in modifs ? modifs[k] : (data.valeurs[k] || {}).v;
+  if (a.freeleech && a.etat === "ok" && libre("FREELEECH") !== "false") {
+    const actif = libre("C411_GRATUITS_VARIES") === "true", attente = "C411_GRATUITS_VARIES" in modifs;
+    out.push(el("div", {class: "fete"}, el("b", {}, L("🎉 Tout C411 est gratuit en ce moment.", "🎉 The whole of C411 is free right now.")), " ",
+      actif ? L("Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.", "« Varied categories » mode on: the day's torrents come from the categories you don't watch.")
+        : L("Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.", "Nothing counts as received, all uploading counts: the right time to take games, applications, press or sport too, and vary the account."), " ",
+      el("button", {class: "btn petit" + (actif ? "" : " p"), type: "button", onclick: () => {
+        const v = actif ? "false" : "true"; if (v === ((data.valeurs.C411_GRATUITS_VARIES || {}).v || "false")) delete modifs.C411_GRATUITS_VARIES; else modifs.C411_GRATUITS_VARIES = v;
+        document.activeElement.blur(); rendre(false); }}, actif ? L("Désactiver", "Turn off") : L("Activer", "Turn on")),
+      attente ? L(" Puis « Appliquer » en bas de la page.", " Then « Apply » at the bottom of the page.") : ""));
+  }
   const z = a.zen || {}, morceaux = [];
   if (a.ratio != null) morceaux.push(L(`ratio du compte ${r(a.ratio.toFixed(2))} (${go(a.envoye)} envoyés, ${go(a.recu)} reçus, crédit compris)`, `account ratio ${r(a.ratio.toFixed(2))} (${go(a.envoye)} sent, ${go(a.recu)} received, credit included)`));
   if (z.solde != null) morceaux.push(L(`${nb(z.solde)} Zen à dépenser`, `${nb(z.solde)} Zen to spend`) + (z.gagne != null ? L(` (${nb(z.gagne)} gagnés en tout)`, ` (${nb(z.gagne)} earned in all)`) : ""));
@@ -2131,6 +2147,43 @@ function c411Compte(a, r) {
   out.push(el("div", {class: "det"}, el("b", {}, L("🇫🇷 Compte C411 : ", "🇫🇷 C411 account: ")), morceaux.join(" · ") + (a.etat === "cle_invalide" || a.etat === "sans_profil" ? L(` (dernière lecture réussie ${quand(a.maj)}`, ` (last successful read ${quand(a.maj)}`)
     : L(` (lu ${quand(a.maj)}`, ` (read ${quand(a.maj)}`)) + vieux + ")."));
   return out;
+}
+// Torrents gratuits : place prise, nettoyage à la main, et place à prévoir selon la durée de garde (FREELEECH_GARDE)
+function gratuits(v, garde) {
+  const g = data.gratuits || {}, x = data.entretien || {}, max = v.fl_go * 1e9, kids = [];
+  const FAM = {films: L("🎬 Films", "🎬 Films"), series: L("📺 Séries", "📺 Series"), musique: L("🎵 Musique", "🎵 Music"), audio: L("🎧 Livres audio et podcasts", "🎧 Audiobooks and podcasts"),
+    livres: L("📚 Livres et BD", "📚 Books and comics"), presse: L("📰 Presse", "📰 Press"), jeux: L("🎮 Jeux vidéo", "🎮 Video games"), applications: L("💿 Applications", "💿 Applications"),
+    formation: L("🎓 Formation", "🎓 Training"), spectacles: L("🎤 Clips, concerts et spectacles", "🎤 Music videos, concerts and shows"), sport: L("⚽ Sport", "⚽ Sport"),
+    emissions: L("📡 Émissions TV", "📡 TV shows"), adulte: L("🔞 Adulte", "🔞 Adult"), autre: L("📦 Autre", "📦 Other")};
+  const bouton = (f, n, o, txt) => el("button", {class: "btn petit", type: "button", disabled: !n || gesteEnCours(), onclick: () => geste("gratuits-nettoyer",
+    f === "tout" ? L(`Supprimer maintenant ${n} torrents gratuits et leurs fichiers (${go(o)}) ? Leur partage minimum est fait.`, `Delete ${n} free torrents and their files now (${go(o)})? Their minimum seeding is done.`)
+      : L(`Catégorie « ${FAM[f] || f} » : supprimer maintenant ${n} torrents gratuits et leurs fichiers (${go(o)}) ? Leur partage minimum est fait.`, `« ${FAM[f] || f} » category: delete ${n} free torrents and their files now (${go(o)})? Their minimum seeding is done.`),
+    {famille: f})}, txt);
+  if (g.maj) {
+    kids.push(el("div", {class: "det"}, el("b", {}, L(`🎁 Torrents gratuits gardés : ${g.n}, ${go(g.octets)} pris sur ${go(max)}`, `🎁 Free torrents kept: ${g.n}, ${go(g.octets)} used of ${go(max)}`)), " · ",
+      g.libre_n ? L(`${g.libre_n} peuvent partir (${go(g.libre_octets)})`, `${g.libre_n} can go (${go(g.libre_octets)})`) : L("aucun ne peut partir : partage minimum en cours", "none can go: minimum seeding under way"), " ",
+      bouton("tout", g.libre_n, g.libre_octets, L("🧹 Tout nettoyer", "🧹 Clean up everything"))));
+    const fs = Object.entries(g.familles || {}).sort((a, b) => b[1].octets - a[1].octets);
+    if (fs.length) kids.push(el("div", {class: "tw"}, el("table", {class: "fam"},
+      el("tr", {}, ...[L("Catégorie", "Category"), L("Torrents", "Torrents"), L("Place prise", "Space used"), L("Peut partir", "Can go"), ""].map(y => el("th", {}, y))),
+      ...fs.map(([f, y]) => el("tr", {}, el("td", {}, FAM[f] || f), el("td", {}, String(y.n)), el("td", {}, go(y.octets)), el("td", {}, y.libre_n ? `${y.libre_n} (${go(y.libre_octets)})` : "–"),
+        el("td", {}, bouton(f, y.libre_n, y.libre_octets, L("🧹 Nettoyer", "🧹 Clean up"))))))));
+  }
+  if (x.message && x.action === "gratuits-nettoyer") kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x) + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
+  // Estimation : nombre par jour × taille moyenne de ceux déjà pris (sinon un tiers de la taille permise), dans la limite de leur place
+  const parJour = v.fl_jour * (g.n >= 5 ? g.octets / g.n : v.fl_taille * 1e9 / 3), plein = Math.max(1, Math.round(max / parJour));
+  const place = j => j >= plein ? L(`≈ ${go(max)}, place pleine en ${plein} jours`, `≈ ${go(max)}, space full in ${plein} days`) : `≈ ${go(parJour * j)}`;
+  const min = Number(v.jours) || 30, lignes = [
+    ["auto", L("Règle commune du palier", "The tier's common rule"), place(Number(v.jours_max) || min), L("retirés après leur partage", "removed after seeding")],
+    ["90", L("Au moins 3 mois", "At least 3 months"), place(Math.max(min, 90)), L("retirés après leur partage", "removed after seeding")],
+    ["180", L("Au moins 6 mois", "At least 6 months"), place(Math.max(min, 180)), L("retirés après leur partage", "removed after seeding")],
+    ["365", L("Au moins 1 an", "At least 1 year"), place(Math.max(min, 365)), L("retirés après leur partage", "removed after seeding")],
+    ["place", L("Jusqu'à la place pleine", "Until the space is full"), place(Infinity), L("les plus inactifs cèdent la place aux nouveaux", "the least active make way for new ones")],
+    ["toujours", L("Toujours (nettoyage à la main)", "Always (manual clean-up)"), place(Infinity), L("place pleine : plus aucun ajout", "space full: nothing new is added")]];
+  kids.push(el("details", {class: "cmp-pol", repli: "gratuits-garde"}, el("summary", {}, L("📦 Place à prévoir selon la durée de garde", "📦 Space needed by how long they are kept")), el("div", {class: "tw"}, el("table", {},
+    el("tr", {}, ...[L("Durée de garde", "Kept for"), L("Place (estimation)", "Space (estimate)"), L("Ensuite", "Then")].map(y => el("th", {}, y))),
+    ...lignes.map(([k, ...c]) => el("tr", {class: k === garde ? "ici" : ""}, ...c.map(y => el("td", {}, y))))))));
+  return kids;
 }
 function rendrePartage() {
   const grp = document.querySelector('details.grp[data-groupe="Partage et ratio"]');
@@ -2179,6 +2232,7 @@ function rendrePartage() {
       + (a.cede ? L(" — réduite : disque proche du seuil du ménage", " — shrunk: disk near the clean-up threshold") : "") + "."));
   }
 
+  if (val("FREELEECH") !== "false") kids.push(...gratuits(v, val("FREELEECH_GARDE") || "auto"));
   // Règles de chaque tracker renseigné : partage minimum appliqué (le plus long du réglage et de la règle du site)
   const trs = p.trackers || [];
   // Réglages par tracker (TRACKERS_PERSO « Nom=jours/ratio/sans fin », virgules) : lus, et réécrits par le tableau en mode Expert

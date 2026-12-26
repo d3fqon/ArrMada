@@ -7,6 +7,7 @@ MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEU
 GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__
 ZEN_RE="__ZENRE__"   # trackers au partage sans fin en bibliothèque (Zen de C411, points de bonus) : morceaux d'adresse
 ARCH_GO=__ARCH__ PRIO="__PRIO__"
+FL_GARDE=__FLGARDE__   # torrents gratuits : auto (règle commune), 90 | 180 | 365 (jours), place (jusqu'à la place pleine), toujours
 VARIE=__VARIE__ FL_JOUR=__FLJOUR__ FL_TAILLE=__FLTAILLE__ ADULTE=__ADULTE__   # C411, une catégorie après l'autre (point 4 bis)
 REFUS="__BASE__/debit/trackers-refus.txt" GARDE_ETAT="__BASE__/debit/ratio-garde.txt"
 ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null)
@@ -88,6 +89,15 @@ if (( MAX_J == 0 )) || [[ "$ZEN" == true ]]; then
   while IFS=$'\t' read -r h p; do lie "$p" && sf+="${h}|"; done \
     < <(jq -r --argjson m "$min" --argjson tous "$tous" --arg zre "${ZEN_RE:-^$}" '.[] | select(.private == true and .progress == 1 and .seeding_time >= .mn and .category != "freeleech"
          and ($tous or (((.tracker // "") + " " + (.magnet_uri // "")) | test($zre; "i")))) | "\(.hash)\t\(.content_path)"' <<<"$list")
+fi
+# Torrents gratuits gardés plus longtemps que la règle commune (FREELEECH_GARDE) : en partage sans limite jusqu'à leur
+# durée (jours), ou sans fin (place, toujours) ; jamais retirés par le point 3 tant qu'ils sont dans gf.
+gf="|"
+if [[ "$FL_GARDE" != auto ]]; then
+  lim=0; [[ "$FL_GARDE" =~ ^[0-9]+$ ]] && lim=$(( FL_GARDE * 86400 ))
+  while IFS= read -r h; do gf+="${h}|"; done \
+    < <(jq -r --argjson l "$lim" '.[] | select(.category == "freeleech" and .private == true and .progress == 1 and ($l == 0 or .seeding_time < $l)) | .hash' <<<"$list")
+  sf+="${gf#|}"
 fi
 # Réserve d'archive (ARCH_GO, réglage PARTAGE_ARCHIVE_GO) : copies privées sorties de la bibliothèque (film remplacé
 # ou supprimé : seul le torrent garde le fichier), partage minimum fait. Elles restent en partage sans limite tant
@@ -183,17 +193,56 @@ jq -r --arg dl "__DL__" --arg sa "$sa" '.[] | select(.category != "freeleech") |
 # 3. Partage croisé et torrents gratuits : retirés avec leurs fichiers une fois arrêtés (partage fait) ; torrent gratuit
 #    resté incomplet 2 jours (plus personne pour l'envoyer) : retiré aussi.
 vieux=$(( $(date +%s) - 2 * 86400 ))
-h=$(jq -r --argjson m "$min" --argjson v "$vieux" "[.[] | select((.category == \"cross-seed\" or .category == \"freeleech\") and ((${fini} and .seeding_time >= .mn) or (.category == \"freeleech\" and .progress < 1 and .added_on < \$v))) | .hash] | join(\"|\")" <<<"$list")
+h=$(jq -r --argjson v "$vieux" --arg gf "$gf" "[.[] | select((.hash as \$x | \$gf | contains(\"|\" + \$x + \"|\") | not) and (.category == \"cross-seed\" or .category == \"freeleech\") and ((${fini} and .seeding_time >= .mn) or (.category == \"freeleech\" and .progress < 1 and .added_on < \$v))) | .hash] | join(\"|\")" <<<"$list")
 if [[ -n "$h" ]]; then
   jq -r --arg h "|$h|" '.[] | select(.hash as $x | $h | contains("|" + $x + "|")) | "retiré (\(.category)) : \(.name), ratio \(.ratio * 100 | floor / 100)"' <<<"$list" | while IFS= read -r l; do log "$l"; done
   qb -o /dev/null --data "hashes=${h}&deleteFiles=true" "${QB}/torrents/delete" || log "retrait refusé par qBittorrent."
 fi
+# Étiquette de famille (gratuit-jeux, gratuit-films…) des torrents gratuits qui n'en ont pas : lue ci-dessous et par la page Réglages
+if jq -e 'any(.[]; .category == "freeleech" and (.tags | contains("gratuit-") | not))' <<<"$list" >/dev/null; then
+  podman unshare --rootless-netns python3 -I "__BASE__/scripts/c411-varie.py" "$ip" classer || true
+  t=$(qb "${QB}/torrents/info?category=freeleech" | jq -c 'map({key: .hash, value: .tags}) | from_entries') \
+    && [[ -n "$t" ]] && list=$(jq -c --argjson t "$t" 'map(.tags = ($t[.hash] // .tags))' <<<"$list")
+fi
+# 3 bis. Torrents gratuits retirés avec leurs fichiers, partage minimum fait seulement (jamais avant : règle des trackers) :
+#    bouton « Nettoyer » de la page Réglages (NET, une famille ou « tout ») ; garde « place » : quand leur place est pleine à
+#    95 % ou que le disque approche du seuil du ménage, ceux qui n'échangent plus rien depuis le plus longtemps, jusqu'à
+#    rendre un dixième de leur place.
+NET="__BASE__/debit/gratuits-nettoyer" net_n=0 net_o=0 net=false choix='[]'
+pct=$(df --output=pcent __DL__ 2>/dev/null | tail -1 | tr -dc '0-9' || true)
+libres='[.[] | select(.category == "freeleech" and .progress == 1 and .seeding_time >= .mn)]'
+if [[ -e "$NET" ]]; then
+  net=true; fam=$(head -c 20 "$NET" | tr -cd 'a-z')
+  choix=$(jq -c --arg f "${fam:-tout}" "$libres"' | map(select($f == "tout" or any(.tags | split(",")[]; gsub(" "; "") == "gratuit-" + $f)))' <<<"$list")
+elif [[ "$FL_GARDE" == place ]]; then
+  choix=$(jq -c --argjson b "$(( FL_GO * 1073741824 ))" --argjson plein "$( [[ -n "$pct" ]] && (( pct >= SEUIL - 7 )) && echo true || echo false )" "
+    ([.[] | select(.category == \"freeleech\") | .size] | add // 0) as \$pris
+    | (if \$pris >= \$b * 0.95 then \$pris - \$b * 0.85 elif \$plein then \$pris * 0.1 else 0 end) as \$rendre
+    | ${libres} | sort_by(.last_activity) | reduce .[] as \$t ({o: 0, l: []}; if .o < \$rendre then {o: (.o + \$t.size), l: (.l + [\$t])} else . end) | .l" <<<"$list")
+fi
+h=$(jq -r 'map(.hash) | join("|")' <<<"${choix:-[]}")
+if [[ -n "$h" ]]; then
+  if qb -o /dev/null --data "hashes=${h}&deleteFiles=true" "${QB}/torrents/delete"; then
+    read -r net_n net_o < <(jq -r '"\(length) \(map(.size) | add // 0)"' <<<"$choix")
+    list=$(jq -c --arg h "|$h|" 'map(select(.hash as $x | $h | contains("|" + $x + "|") | not))' <<<"$list")
+    log "${net_n} torrent(s) gratuit(s) retiré(s), $(( net_o / 1000000000 )) Go rendus ($( [[ $net == true ]] && echo "demandé depuis la page Réglages" || echo "place pleine" ))."
+  else log "torrents gratuits : retrait refusé par qBittorrent."; net=false; fi
+fi
+[[ "$net" == true ]] && rm -f "$NET"
+# État pour la page Réglages : place prise, part qui peut partir (partage minimum fait), dernier nettoyage
+GRAT="__BASE__/reglages/gratuits.json"
+[[ "$net" == true ]] || (( net_n > 0 )) && dern=$(jq -nc --argjson n "$net_n" --argjson o "$net_o" '{n: $n, octets: $o, quand: (now | floor)}') || dern=$(jq -c '.nettoye // null' "$GRAT" 2>/dev/null)
+jq -c --argjson d "${dern:-null}" --argjson b "$FL_GO" --arg g "$FL_GARDE" "{maj: (now | floor), garde: \$g, budget_go: \$b, nettoye: \$d}
+  + ([.[] | select(.category == \"freeleech\")] | {n: length, octets: (map(.size) | add // 0)}) + (${libres} | {libre_n: length, libre_octets: (map(.size) | add // 0)})
+  + {familles: ([.[] | select(.category == \"freeleech\") | . + {f: ((.tags | capture(\"gratuit-(?<f>[a-z]+)\").f) // \"autre\"), l: (.progress == 1 and .seeding_time >= .mn)}]
+     | group_by(.f) | map({key: .[0].f, value: {n: length, octets: (map(.size) | add), libre_n: (map(select(.l)) | length), libre_octets: (map(select(.l) | .size) | add // 0)}}) | from_entries)}" <<<"$list" \
+  > "${GRAT}.tmp" 2>/dev/null && chmod 644 "${GRAT}.tmp" && mv -f "${GRAT}.tmp" "$GRAT"
 # 4. autobrr : en pause si les torrents gratuits ont atteint leur place ou si le disque approche du seuil du ménage
 if [[ "$FL" == true ]]; then
   go=$(jq '[.[] | select(.category == "freeleech") | .size] | add // 0 | . / 1073741824 | floor' <<<"$list")
   pct=$(df --output=pcent __DL__ 2>/dev/null | tail -1 | tr -dc '0-9' || true); pct=${pct:-100}   # mesure ratée : rien n'est relancé
   voulu=null
-  if (( go >= FL_GO || pct >= SEUIL - 5 )); then voulu=false; elif (( go * 10 < FL_GO * 8 && pct < SEUIL - 10 )); then voulu=true; fi
+  if (( go >= FL_GO || pct >= SEUIL - 5 )); then voulu=false; elif (( go * 100 < FL_GO * $( [[ $FL_GARDE == place ]] && echo 96 || echo 80 ) && pct < SEUIL - $( [[ $FL_GARDE == place ]] && echo 6 || echo 10 ) )); then voulu=true; fi
   if [[ "$voulu" != null ]]; then
     A="http://127.0.0.1:7474/api" J=$(mktemp)
     pw=$(awk -F= '$1=="AUTHENTIK_BOOTSTRAP_PASSWORD"{print substr($0, index($0, "=") + 1)}' "__ENV__")

@@ -1047,6 +1047,10 @@ Redacted|flacsfor.me,redacted|3||oui|non
 #     bibliothèque, retirés après leur partage. Au plus FREELEECH_PAR_JOUR par jour, FREELEECH_TAILLE_MAX Go chacun,
 #     FREELEECH_GO Go en tout ; mis en pause aussi quand le disque approche du seuil du ménage. auto = s'il y a au
 #     moins un tracker privé.
+#   FREELEECH_GARDE : combien de temps garder les torrents gratuits. auto (défaut) = règle commune (partage minimum, puis
+#     ratio visé ou durée du palier) ; 90 | 180 | 365 = au moins ce nombre de jours ; place = tant que FREELEECH_GO n'est
+#     pas plein, puis ceux qui n'échangent plus rien cèdent la place ; toujours = jamais retirés tout seuls (place pleine :
+#     plus d'ajout ; nettoyage, tout ou par catégorie, sur la page Réglages). Jamais retirés avant leur partage minimum.
 #   C411_GRATUITS_VARIES : true = quand tout C411 est gratuit (freeleech du site, lu avec C411_API_KEY), les torrents du
 #     jour sont pris dans les catégories que la bibliothèque ne prend pas (jeux, applications, sport, presse...), une de
 #     chaque avant d'en reprendre une ; false (défaut) = les premiers sortis, toutes catégories.
@@ -1120,6 +1124,7 @@ FREELEECH="${FREELEECH:-auto}"
 FREELEECH_GO="${FREELEECH_GO:-$_pf}"
 FREELEECH_PAR_JOUR="${FREELEECH_PAR_JOUR:-$_pn}"
 FREELEECH_TAILLE_MAX="${FREELEECH_TAILLE_MAX:-$_pt}"
+FREELEECH_GARDE="${FREELEECH_GARDE:-auto}"; [[ "$FREELEECH_GARDE" =~ ^(auto|90|180|365|place|toujours)$ ]] || FREELEECH_GARDE=auto
 C411_GRATUITS_VARIES="${C411_GRATUITS_VARIES:-false}"; [[ "$C411_GRATUITS_VARIES" == true ]] || C411_GRATUITS_VARIES=false
 CONTENU_ADULTE="${CONTENU_ADULTE:-bibliotheque}"; [[ "$CONTENU_ADULTE" == partout ]] || CONTENU_ADULTE=bibliotheque
 for _k in $REGLAGES_CLES; do [[ -v "REGLAGES_VALEUR[$_k]" ]] || REGLAGES_VALEUR[$_k]=${!_k-}; done   # page Réglages : le reste

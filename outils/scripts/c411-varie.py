@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # Généré par __SCRIPT__ : torrents gratuits de C411, une catégorie après l'autre (C411_GRATUITS_VARIES), lancé par
 # partage-ratio.sh toutes les 15 min pendant un freeleech de tout le site, dans le réseau des conteneurs.
+#   c411-varie.py ADRESSE_IP classer : pose l'étiquette de famille (« gratuit-jeux »…) des torrents gratuits qui n'en ont pas
 #   c411-varie.py ADRESSE_IP PAR_JOUR TAILLE_MAX_GO PLACE_RESTANTE_GO ADULTE(true|false) [essai]
 # Seulement les catégories que la bibliothèque ne prend pas d'elle-même (ni films, ni séries, ni musique, ni livres).
 # Places du jour = PAR_JOUR moins les torrents gratuits déjà ajoutés depuis minuit ; elles vont aux catégories les moins
 # servies jusqu'ici, une chacune avant d'en reprendre une. Dans une catégorie : le torrent le plus demandé et le plus
 # populaire ; rien si personne n'en veut (INTERET_MIN), la place va à la catégorie suivante.
-import json, os, sys, time, urllib.request, uuid
+import json, os, re, sys, time, urllib.parse, urllib.request, uuid
 import xml.etree.ElementTree as ET
 
 ETAT = "__BASE__/debit/c411-varie.json"
@@ -15,8 +16,19 @@ HABITUELLES = {102000, 102010, 102030, 102060, 102070, 103000, 103010, 105000, 1
 INTERET_MIN = 20
 PAR_PASSAGE = 4   # le reste des places aux passages suivants
 
-ip, par_jour, taille_max, place = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]) * 10**9, int(sys.argv[4]) * 2**30
-adulte, essai = sys.argv[5] == "true", sys.argv[6:] == ["essai"]
+# Famille d'une catégorie (C411 : 10xxxx ; sinon Torznab), la première qui convient ; mêmes noms dans app.py et reglages.html
+FAMILLES = (("adulte", 106000, 107000), ("adulte", 6000, 7000), ("jeux", 101000, 102000), ("jeux", 104050, 104051),
+            ("formation", 104040, 104041), ("applications", 104000, 105000), ("spectacles", 102050, 102051),
+            ("spectacles", 102080, 102100), ("films", 102000, 103000), ("audio", 103030, 103051), ("musique", 103000, 104000),
+            ("sport", 105060, 105061), ("emissions", 105080, 105081), ("series", 105000, 106000), ("presse", 107010, 107011),
+            ("livres", 107000, 108000), ("autre", 108000, 109000), ("jeux", 1000, 2000), ("jeux", 4050, 4051),
+            ("applications", 4000, 5000), ("films", 2000, 3000), ("audio", 3030, 3031), ("musique", 3000, 4000),
+            ("sport", 5060, 5061), ("series", 5000, 6000), ("presse", 7010, 7011), ("livres", 7000, 8000))
+
+ip, classer = sys.argv[1], sys.argv[2] == "classer"
+if not classer:
+    par_jour, taille_max, place = int(sys.argv[2]), int(sys.argv[3]) * 10**9, int(sys.argv[4]) * 2**30
+    adulte, essai = sys.argv[5] == "true", sys.argv[6:] == ["essai"]
 QB, PROWLARR, NOM = f"http://{ip}:8080/api/v2", f"http://{ip}:9696", "gluetun:9696"   # Prowlarr n'accepte que son nom, pas l'adresse IP
 with open(ENV, encoding="utf-8") as f:
     cle = next((l.split("=", 1)[1].strip() for l in f if l.startswith("PROWLARR_API_KEY=")), "")
@@ -33,6 +45,35 @@ def lire(url, **k):
 
 def prowlarr(chemin):
     return lire(PROWLARR + chemin, headers={"X-Api-Key": cle, "Host": NOM})
+
+
+def famille(cats):
+    # Catégories du site (10xxxx) d'abord : plus précises que les Torznab, données avec elles
+    for c in sorted(cats, key=lambda c: -c):
+        for nom, a, b in FAMILLES:
+            if a <= c < b:
+                return nom
+    return "autre"
+
+
+def etiqueter():
+    """Torrents gratuits sans étiquette de famille : pris par autobrr, qui ne dit pas la catégorie. Retrouvés par leur nom
+    sur les trackers privés ; introuvables : « autre » (à changer à la main dans qBittorrent si besoin)."""
+    sans = [t for t in json.loads(lire(QB + "/torrents/info?category=freeleech")) if "gratuit-" not in t["tags"]]
+    if not sans:
+        return
+    sites = [i["id"] for i in json.loads(prowlarr("/api/v1/indexer")) if i.get("enable") and i.get("privacy") != "public"]
+    cle_nom = lambda n: re.sub(r"[^a-z0-9]", "", re.sub(r"\.(mkv|mp4|avi|iso|zip|rar|pdf|epub)$", "", n.lower()))
+    for t in sans[:10]:
+        num = [int(x) for x in t["tags"].replace(" ", "").split(",") if x.isdigit()]
+        if not num:
+            q = urllib.parse.urlencode([("query", " ".join(re.findall(r"\w+", t["name"])[:12])), ("type", "search")] + [("indexerIds", i) for i in sites])
+            res = json.loads(prowlarr("/api/v1/search?" + q))
+            num = next(([c["id"] for c in x.get("categories", [])] for x in res if cle_nom(x.get("title", "")) == cle_nom(t["name"])), [])
+            time.sleep(1)
+        f = famille(num)
+        lire(QB + "/torrents/addTags", data=urllib.parse.urlencode({"hashes": t["hash"], "tags": "gratuit-" + f}).encode())
+        log(f"étiquette « gratuit-{f} » : {t['name'][:80]}")
 
 
 def interet(attendent, sources, prises):
@@ -69,7 +110,7 @@ def ajouter(lien, cat):
         raise ValueError("le site n'a pas donné de fichier torrent")
     b = uuid.uuid4().hex
     corps = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{n}"\r\n\r\n{v}\r\n'.encode() for n, v in (
-        ("category", "freeleech"), ("savepath", "/data/downloads/freeleech"), ("tags", f"c411-varie,{cat}")))
+        ("category", "freeleech"), ("savepath", "/data/downloads/freeleech"), ("tags", f"c411-varie,{cat},gratuit-{famille([cat])}")))
     corps += f'--{b}\r\nContent-Disposition: form-data; name="torrents"; filename="t.torrent"\r\nContent-Type: application/x-bittorrent\r\n\r\n'.encode()
     corps += torrent + f"\r\n--{b}--\r\n".encode()
     rep = lire(QB + "/torrents/add", data=corps, headers={"Content-Type": f"multipart/form-data; boundary={b}"}).decode(errors="replace")
@@ -134,6 +175,6 @@ def main():
 
 
 try:
-    main()
+    etiqueter() if classer else main()
 except (OSError, ValueError, KeyError) as e:   # jamais l'adresse (elle porte la clé)
     log(f"passage reporté ({type(e).__name__}).")
