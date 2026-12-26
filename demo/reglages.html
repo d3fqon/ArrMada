@@ -1473,7 +1473,12 @@ const TR = {
 "Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.": "Modus „abwechselnde Kategorien“ aktiv: Die Torrents des Tages kommen aus den Kategorien, die Sie nicht ansehen.",
 "Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.": "Nichts zählt als empfangen, alles Gesendete zählt: der richtige Moment, auch Spiele, Anwendungen, Presse oder Sport zu nehmen und das Konto vielseitiger zu machen.",
 "Désactiver": "Ausschalten",
-" Puis « Appliquer » en bas de la page.": " Dann „Anwenden“ unten auf der Seite."
+" Puis « Appliquer » en bas de la page.": " Dann „Anwenden“ unten auf der Seite.",
+"Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.": "Auswählen, welche in die Bibliothek (Jellyfin) kommen. Kein zusätzlicher Platz, und das Teilen geht weiter.",
+"📥 Vers Jellyfin": "📥 Nach Jellyfin",
+"— Ne pas le prendre —": "— Nicht nehmen —",
+"Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Fertiger kostenloser Torrent: Er kommt ohne zusätzlichen Platz hinein und wird weiter geteilt.",
+"🎁 gratuit": "🎁 kostenlos"
 },
 "msg": [
 "alle $1 laufen",
@@ -3465,7 +3470,12 @@ const TR = {
 "Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.": "Modo «categorías variadas» activado: los torrents del día vienen de las categorías que usted no ve.",
 "Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.": "Nada cuenta como recibido y todo lo enviado cuenta: el buen momento para tomar también juegos, aplicaciones, prensa o deporte, y variar la cuenta.",
 "Désactiver": "Desactivar",
-" Puis « Appliquer » en bas de la page.": " Luego «Aplicar» al final de la página."
+" Puis « Appliquer » en bas de la page.": " Luego «Aplicar» al final de la página.",
+"Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.": "Elegir cuáles entran en la biblioteca (Jellyfin). Sin ocupar más espacio, y se siguen compartiendo.",
+"📥 Vers Jellyfin": "📥 A Jellyfin",
+"— Ne pas le prendre —": "— No tomarlo —",
+"Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito terminado: entra sin ocupar más espacio y se sigue compartiendo.",
+"🎁 gratuit": "🎁 gratis"
 },
 "msg": [
 "las $1 funcionan",
@@ -5457,7 +5467,12 @@ const TR = {
 "Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.": "Modalità «categorie varie» attiva: i torrent del giorno vengono dalle categorie che non guardate.",
 "Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.": "Nulla conta come ricevuto e tutto l'invio conta: il momento giusto per prendere anche giochi, applicazioni, stampa o sport, e variare l'account.",
 "Désactiver": "Disattiva",
-" Puis « Appliquer » en bas de la page.": " Poi «Applica» in fondo alla pagina."
+" Puis « Appliquer » en bas de la page.": " Poi «Applica» in fondo alla pagina.",
+"Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.": "Scegliere quali entrano nella libreria (Jellyfin). Nessuno spazio in più, e la condivisione continua.",
+"📥 Vers Jellyfin": "📥 In Jellyfin",
+"— Ne pas le prendre —": "— Non prenderlo —",
+"Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito completato: entra senza occupare altro spazio e resta in condivisione.",
+"🎁 gratuit": "🎁 gratuito"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -7449,7 +7464,12 @@ const TR = {
 "Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.": "Modo “categorias variadas” ativado: os torrents do dia vêm das categorias que você não assiste.",
 "Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.": "Nada conta como recebido e todo o envio conta: a hora certa de pegar também jogos, aplicativos, imprensa ou esporte, e variar a conta.",
 "Désactiver": "Desativar",
-" Puis « Appliquer » en bas de la page.": " Depois “Aplicar” no fim da página."
+" Puis « Appliquer » en bas de la page.": " Depois “Aplicar” no fim da página.",
+"Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.": "Escolher quais entram na biblioteca (Jellyfin). Sem ocupar mais espaço, e o compartilhamento continua.",
+"📥 Vers Jellyfin": "📥 Para o Jellyfin",
+"— Ne pas le prendre —": "— Não pegar —",
+"Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito concluído: entra sem ocupar mais espaço e continua compartilhado.",
+"🎁 gratuit": "🎁 gratuito"
 },
 "msg": [
 "todos os $1 rodando",
@@ -10541,7 +10561,10 @@ function gratuits(v, garde) {
     if (fs.length) kids.push(el("div", {class: "tw"}, el("table", {class: "grat-fam"},
       el("tr", {}, ...[L("Catégorie", "Category"), L("Torrents", "Torrents"), L("Place prise", "Space used"), L("Peut partir", "Can go"), ""].map(y => el("th", {}, y))),
       ...fs.map(([f, y]) => el("tr", {}, el("td", {}, FAM[f] || f), el("td", {}, String(y.n)), el("td", {}, go(y.octets)), el("td", {}, y.libre_n ? `${y.libre_n} (${go(y.libre_octets)})` : "–"),
-        el("td", {}, bouton(f, y.libre_n, y.libre_octets, L("🧹 Nettoyer", "🧹 Clean up"))))))));
+        el("td", {}, bouton(f, y.libre_n, y.libre_octets, L("🧹 Nettoyer", "🧹 Clean up")),
+          ["films", "series", "spectacles", "emissions"].includes(f) ? el("button", {class: "btn petit", type: "button", disabled: gesteEnCours(),
+            title: L("Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.", "Choose which ones join the library (Jellyfin). No extra space, and seeding goes on."),
+            onclick: () => { aOuvrir = "Films et séries"; geste("arrivages-analyse"); location.hash = "#reglages"; }}, L("📥 Vers Jellyfin", "📥 To Jellyfin")) : null))))));
   }
   if (x.message && x.action === "gratuits-nettoyer") kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x) + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
   // Estimation : nombre par jour × taille moyenne de ceux déjà pris (sinon un tiers de la taille permise), dans la limite de leur place
@@ -10808,11 +10831,12 @@ function rendreArrivages() {
       const sel = el("select", {"aria-label": t.nom, onchange: e => { ARR_CHOIX[t.cle] = e.target.value === "" ? null : +e.target.value; rendreArrivages(); }},
         ...t.candidats.map(c => el("option", {value: c.id, selected: ARR_CHOIX[t.cle] === c.id ? "" : null},
           `${c.titre}${c.annee ? ` (${c.annee})` : ""}${c.deja ? L(" — déjà dans la bibliothèque", " — already in the library") : ""}`)),
-        el("option", {value: "", selected: ARR_CHOIX[t.cle] == null ? "" : null}, L("— Le laisser dans « Arrivages » —", "— Leave it in « Arrivages » —")));
+        el("option", {value: "", selected: ARR_CHOIX[t.cle] == null ? "" : null}, t.gratuit ? L("— Ne pas le prendre —", "— Don't take it —") : L("— Le laisser dans « Arrivages » —", "— Leave it in « Arrivages » —")));
       const c = t.candidats.find(c => c.id === ARR_CHOIX[t.cle]);
       return el("div", {class: "arr-ligne"},
         el("div", {class: "arr-nom", title: t.nom}, `${g === "films" ? "🎬" : "📺"} ${nomPropre(t.nom)}`,
           el("small", {}, ` · ${go(t.taille)}${g === "series" ? L(` · ${t.fichiers} épisode(s)`, ` · ${t.fichiers} episode(s)`) : ""}`),
+          t.gratuit ? el("span", {class: "puce", title: L("Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.", "Finished free torrent: it joins without taking extra space, and keeps seeding.")}, L("🎁 gratuit", "🎁 free")) : null,
           t.douteux ? el("span", {class: "puce warn", title: L("Le nom du fichier ne suffit pas pour être sûr : vérifiez que c'est le bon titre.", "The file name is not enough to be sure: check it is the right title.")}, L("à vérifier", "to check")) : null),
         t.candidats.length ? sel : el("div", {class: "det"}, L("Pas reconnu : renommer le fichier « Titre (année) », puis relancer l'analyse.", "Not recognised: rename the file « Title (year) », then analyse again.")),
         c && c.resume ? el("div", {class: "det arr-resume"}, c.resume) : null);

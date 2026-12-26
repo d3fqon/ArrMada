@@ -2169,7 +2169,10 @@ function gratuits(v, garde) {
     if (fs.length) kids.push(el("div", {class: "tw"}, el("table", {class: "grat-fam"},
       el("tr", {}, ...[L("Catégorie", "Category"), L("Torrents", "Torrents"), L("Place prise", "Space used"), L("Peut partir", "Can go"), ""].map(y => el("th", {}, y))),
       ...fs.map(([f, y]) => el("tr", {}, el("td", {}, FAM[f] || f), el("td", {}, String(y.n)), el("td", {}, go(y.octets)), el("td", {}, y.libre_n ? `${y.libre_n} (${go(y.libre_octets)})` : "–"),
-        el("td", {}, bouton(f, y.libre_n, y.libre_octets, L("🧹 Nettoyer", "🧹 Clean up"))))))));
+        el("td", {}, bouton(f, y.libre_n, y.libre_octets, L("🧹 Nettoyer", "🧹 Clean up")),
+          ["films", "series", "spectacles", "emissions"].includes(f) ? el("button", {class: "btn petit", type: "button", disabled: gesteEnCours(),
+            title: L("Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.", "Choose which ones join the library (Jellyfin). No extra space, and seeding goes on."),
+            onclick: () => { aOuvrir = "Films et séries"; geste("arrivages-analyse"); location.hash = "#reglages"; }}, L("📥 Vers Jellyfin", "📥 To Jellyfin")) : null))))));
   }
   if (x.message && x.action === "gratuits-nettoyer") kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x) + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
   // Estimation : nombre par jour × taille moyenne de ceux déjà pris (sinon un tiers de la taille permise), dans la limite de leur place
@@ -2436,11 +2439,12 @@ function rendreArrivages() {
       const sel = el("select", {"aria-label": t.nom, onchange: e => { ARR_CHOIX[t.cle] = e.target.value === "" ? null : +e.target.value; rendreArrivages(); }},
         ...t.candidats.map(c => el("option", {value: c.id, selected: ARR_CHOIX[t.cle] === c.id ? "" : null},
           `${c.titre}${c.annee ? ` (${c.annee})` : ""}${c.deja ? L(" — déjà dans la bibliothèque", " — already in the library") : ""}`)),
-        el("option", {value: "", selected: ARR_CHOIX[t.cle] == null ? "" : null}, L("— Le laisser dans « Arrivages » —", "— Leave it in « Arrivages » —")));
+        el("option", {value: "", selected: ARR_CHOIX[t.cle] == null ? "" : null}, t.gratuit ? L("— Ne pas le prendre —", "— Don't take it —") : L("— Le laisser dans « Arrivages » —", "— Leave it in « Arrivages » —")));
       const c = t.candidats.find(c => c.id === ARR_CHOIX[t.cle]);
       return el("div", {class: "arr-ligne"},
         el("div", {class: "arr-nom", title: t.nom}, `${g === "films" ? "🎬" : "📺"} ${nomPropre(t.nom)}`,
           el("small", {}, ` · ${go(t.taille)}${g === "series" ? L(` · ${t.fichiers} épisode(s)`, ` · ${t.fichiers} episode(s)`) : ""}`),
+          t.gratuit ? el("span", {class: "puce", title: L("Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.", "Finished free torrent: it joins without taking extra space, and keeps seeding.")}, L("🎁 gratuit", "🎁 free")) : null,
           t.douteux ? el("span", {class: "puce warn", title: L("Le nom du fichier ne suffit pas pour être sûr : vérifiez que c'est le bon titre.", "The file name is not enough to be sure: check it is the right title.")}, L("à vérifier", "to check")) : null),
         t.candidats.length ? sel : el("div", {class: "det"}, L("Pas reconnu : renommer le fichier « Titre (année) », puis relancer l'analyse.", "Not recognised: rename the file « Title (year) », then analyse again.")),
         c && c.resume ? el("div", {class: "det arr-resume"}, c.resume) : null);

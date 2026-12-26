@@ -762,7 +762,12 @@ const TR = {
 "Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.": "Modus „abwechselnde Kategorien“ aktiv: Die Torrents des Tages kommen aus den Kategorien, die Sie nicht ansehen.",
 "Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.": "Nichts zählt als empfangen, alles Gesendete zählt: der richtige Moment, auch Spiele, Anwendungen, Presse oder Sport zu nehmen und das Konto vielseitiger zu machen.",
 "Désactiver": "Ausschalten",
-" Puis « Appliquer » en bas de la page.": " Dann „Anwenden“ unten auf der Seite."
+" Puis « Appliquer » en bas de la page.": " Dann „Anwenden“ unten auf der Seite.",
+"Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.": "Auswählen, welche in die Bibliothek (Jellyfin) kommen. Kein zusätzlicher Platz, und das Teilen geht weiter.",
+"📥 Vers Jellyfin": "📥 Nach Jellyfin",
+"— Ne pas le prendre —": "— Nicht nehmen —",
+"Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Fertiger kostenloser Torrent: Er kommt ohne zusätzlichen Platz hinein und wird weiter geteilt.",
+"🎁 gratuit": "🎁 kostenlos"
 },
 "msg": [
 "alle $1 laufen",
@@ -2754,7 +2759,12 @@ const TR = {
 "Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.": "Modo «categorías variadas» activado: los torrents del día vienen de las categorías que usted no ve.",
 "Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.": "Nada cuenta como recibido y todo lo enviado cuenta: el buen momento para tomar también juegos, aplicaciones, prensa o deporte, y variar la cuenta.",
 "Désactiver": "Desactivar",
-" Puis « Appliquer » en bas de la page.": " Luego «Aplicar» al final de la página."
+" Puis « Appliquer » en bas de la page.": " Luego «Aplicar» al final de la página.",
+"Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.": "Elegir cuáles entran en la biblioteca (Jellyfin). Sin ocupar más espacio, y se siguen compartiendo.",
+"📥 Vers Jellyfin": "📥 A Jellyfin",
+"— Ne pas le prendre —": "— No tomarlo —",
+"Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito terminado: entra sin ocupar más espacio y se sigue compartiendo.",
+"🎁 gratuit": "🎁 gratis"
 },
 "msg": [
 "las $1 funcionan",
@@ -4746,7 +4756,12 @@ const TR = {
 "Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.": "Modalità «categorie varie» attiva: i torrent del giorno vengono dalle categorie che non guardate.",
 "Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.": "Nulla conta come ricevuto e tutto l'invio conta: il momento giusto per prendere anche giochi, applicazioni, stampa o sport, e variare l'account.",
 "Désactiver": "Disattiva",
-" Puis « Appliquer » en bas de la page.": " Poi «Applica» in fondo alla pagina."
+" Puis « Appliquer » en bas de la page.": " Poi «Applica» in fondo alla pagina.",
+"Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.": "Scegliere quali entrano nella libreria (Jellyfin). Nessuno spazio in più, e la condivisione continua.",
+"📥 Vers Jellyfin": "📥 In Jellyfin",
+"— Ne pas le prendre —": "— Non prenderlo —",
+"Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito completato: entra senza occupare altro spazio e resta in condivisione.",
+"🎁 gratuit": "🎁 gratuito"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -6738,7 +6753,12 @@ const TR = {
 "Mode « catégories variées » activé : les torrents du jour viennent des catégories que vous ne regardez pas.": "Modo “categorias variadas” ativado: os torrents do dia vêm das categorias que você não assiste.",
 "Rien n'est compté comme reçu, tout l'envoi compte : le bon moment pour prendre aussi jeux, applications, presse ou sport, et varier le compte.": "Nada conta como recebido e todo o envio conta: a hora certa de pegar também jogos, aplicativos, imprensa ou esporte, e variar a conta.",
 "Désactiver": "Desativar",
-" Puis « Appliquer » en bas de la page.": " Depois “Aplicar” no fim da página."
+" Puis « Appliquer » en bas de la page.": " Depois “Aplicar” no fim da página.",
+"Choisir ceux qui entrent dans la bibliothèque (Jellyfin). Aucune place en plus, et le partage continue.": "Escolher quais entram na biblioteca (Jellyfin). Sem ocupar mais espaço, e o compartilhamento continua.",
+"📥 Vers Jellyfin": "📥 Para o Jellyfin",
+"— Ne pas le prendre —": "— Não pegar —",
+"Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito concluído: entra sem ocupar mais espaço e continua compartilhado.",
+"🎁 gratuit": "🎁 gratuito"
 },
 "msg": [
 "todos os $1 rodando",

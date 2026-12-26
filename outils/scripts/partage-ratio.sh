@@ -237,6 +237,11 @@ jq -c --argjson d "${dern:-null}" --argjson b "$FL_GO" --arg g "$FL_GARDE" "{maj
   + {familles: ([.[] | select(.category == \"freeleech\") | . + {f: ((.tags | capture(\"gratuit-(?<f>[a-z]+)\").f) // \"autre\"), l: (.progress == 1 and .seeding_time >= .mn)}]
      | group_by(.f) | map({key: .[0].f, value: {n: length, octets: (map(.size) | add), libre_n: (map(select(.l)) | length), libre_octets: (map(select(.l) | .size) | add // 0)}}) | from_entries)}" <<<"$list" \
   > "${GRAT}.tmp" 2>/dev/null && chmod 644 "${GRAT}.tmp" && mv -f "${GRAT}.tmp" "$GRAT"
+# Films et séries gratuits terminés, à proposer dans « Faire entrer sa collection » (arrmada-arrivages ; jamais la famille adulte)
+jq -c --arg dl "__DL__" '[.[] | select(.category == "freeleech" and .progress == 1)
+    | ((.tags | capture("gratuit-(?<f>[a-z]+)").f) // "") as $f | ({films: "films", spectacles: "films", series: "series", emissions: "series"}[$f]) as $g | select($g)
+    | {genre: $g, chemin: ($dl + (.content_path | ltrimstr("/data/downloads")))}]' <<<"$list" > "__BASE__/reglages/gratuits-videos.json.tmp" 2>/dev/null \
+  && mv -f "__BASE__/reglages/gratuits-videos.json.tmp" "__BASE__/reglages/gratuits-videos.json"
 # 4. autobrr : en pause si les torrents gratuits ont atteint leur place ou si le disque approche du seuil du ménage
 if [[ "$FL" == true ]]; then
   go=$(jq '[.[] | select(.category == "freeleech") | .size] | add // 0 | . / 1073741824 | floor' <<<"$list")

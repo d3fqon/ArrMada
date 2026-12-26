@@ -4,12 +4,15 @@
 #   analyse  : chaque titre est reconnu par Radarr ou Sonarr, avec les autres fiches possibles (titres douteux signalés)
 #   importer : pour chaque titre retenu sur la page Réglages, la fiche est ajoutée (étiquette « classique » : protégée du
 #              ménage, aucune recherche lancée), puis Radarr ou Sonarr déplacent et renomment les fichiers dans la soute.
+# Films et séries des torrents gratuits terminés (liste écrite par partage-ratio.sh) : proposés aussi, jamais retenus
+# d'office. Ils entrent par un lien physique : aucune place en plus, le torrent garde son fichier et reste en partage.
 # Ce qui n'est pas retenu, ou que Radarr/Sonarr refusent, reste dans « Arrivages », intact.
 import hashlib, json, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 
 ENV, MEDIA, PROFIL, REGL = "__ENV__", "__MEDIA__", "__PROFIL__", "__REGL__"
 ARR = os.path.join(MEDIA, "arrivages")
 VIDEO = (".mkv", ".mp4", ".avi", ".m4v", ".ts", ".m2ts", ".mov", ".wmv", ".mpg", ".mpeg", ".webm")
+GRATUITS, LISTE_GRATUITS = os.path.join(MEDIA, "downloads", "freeleech"), os.path.join(REGL, "gratuits-videos.json")
 SORTIE, CHOIX = os.path.join(REGL, "arrivages.json"), os.path.join(REGL, "arrivages-choix.json")
 APPLIS = {"films": ("RADARR_API_KEY", "http://127.0.0.1:7878/api/v3", "Films", "/data/films"),
           "series": ("SONARR_API_KEY", "http://127.0.0.1:8989/api/v3", "Series", "/data/series")}
@@ -76,8 +79,14 @@ def titre_brut(nom):
     return re.split(r"\b(?:S\d\d|MULTI|TRUEFRENCH|FRENCH|VFF|VF2?|VOSTFR|2160p|1080p|720p|480p|4K|WEB|BluRay|BDRip|DVDRip|HDLight|x26[45]|HEVC)\b", s, flags=re.I)[0].strip(" -([")
 
 
-def analyser_un(genre, rel):
-    chemin = os.path.join(ARR, APPLIS[genre][2], rel)
+def gratuit(chemin):
+    """Chemin d'un torrent gratuit, vérifié (la liste vient d'un fichier que le compte des applis peut écrire)."""
+    c = os.path.realpath(str(chemin))
+    return c if c.startswith(os.path.realpath(GRATUITS) + os.sep) and os.path.exists(c) else None
+
+
+def analyser_un(genre, rel, source=None):
+    chemin = source or os.path.join(ARR, APPLIS[genre][2], rel)
     vs = videos(chemin)
     if not vs:
         return None
@@ -114,7 +123,9 @@ def analyser_un(genre, rel):
     if genre == "films" and cands and cands[0]["deja"]:
         choix = -1   # film déjà dans la bibliothèque : laissé de côté par défaut (on ne remplace pas une copie sans le dire) ;
         #              une série déjà là reçoit simplement les épisodes qui lui manquent
-    return {"cle": hashlib.sha1((genre + "/" + rel).encode()).hexdigest()[:12], "chemin": rel, "nom": nom, "taille": taille,
+    if source:
+        choix = -1   # torrent gratuit : c'est le capitaine qui choisit
+    return {"cle": hashlib.sha1((genre + "/" + (source or rel)).encode()).hexdigest()[:12], "gratuit": bool(source), "chemin": source or rel, "nom": nom, "taille": taille,
             "fichiers": len(vs), "titre_lu": titre, "annee_lue": annee or "", "candidats": cands, "choix": choix, "douteux": bool(douteux)}
 
 
@@ -132,6 +143,20 @@ def analyser(resultat=None):
                 continue
             x = analyser_un(genre, e)
             if x:
+                d[genre].append(x)
+    try:
+        liste = json.load(open(LISTE_GRATUITS, encoding="utf-8"))
+    except (OSError, ValueError):
+        liste = []
+    # Fichiers de la bibliothèque à plusieurs liens (le seul nombre de liens ne dit rien : cross-seed en fait aussi)
+    entres = {s.st_ino for g in ("films", "series") for v in videos(os.path.join(MEDIA, g)) for s in [os.lstat(v)] if s.st_nlink > 1} if liste else set()
+    for t in liste:
+        genre, c = t.get("genre"), gratuit(t.get("chemin", ""))
+        if genre in APPLIS and c and cle_env(APPLIS[genre][0]):
+            if any(os.stat(v).st_ino in entres for v in videos(c)):
+                continue   # déjà entré : la bibliothèque a son lien
+            x = analyser_un(genre, os.path.basename(c), c)
+            if x and x["candidats"]:   # rien trouvé (clip, émission inconnue) : pas proposé
                 d[genre].append(x)
     ecrire(SORTIE, d)
     return d
@@ -200,9 +225,25 @@ def importer():
         for x in avant.get(genre) or []:
             if x["cle"] not in voulus:
                 continue
-            nom = x["nom"]
+            nom, liens = x["nom"], None
             try:
-                hote = os.path.join(racine, x["chemin"])
+                if x.get("gratuit"):
+                    # Dossier de passage dans « Arrivages », fait de liens physiques : Radarr ou Sonarr déplacent les liens,
+                    # les fichiers du torrent ne bougent pas
+                    src = gratuit(x["chemin"])
+                    vs = [v for v in videos(src) if not os.path.islink(v)] if src else []
+                    if not vs:
+                        raise LookupError("torrent gratuit déjà retiré")
+                    hote = os.path.join(racine, os.path.splitext(os.path.basename(src))[0] if os.path.isfile(src) else os.path.basename(src))
+                    os.mkdir(hote)   # existe déjà : refus (jamais mêlé à un dossier déposé à la main)
+                    liens = hote
+                    st = os.stat(racine)
+                    os.chown(hote, st.st_uid, st.st_gid)
+                    os.chmod(hote, 0o775)
+                    for v in vs:
+                        os.link(v, os.path.join(hote, os.path.basename(v)))
+                else:
+                    hote = os.path.join(racine, x["chemin"])
                 if not os.path.exists(hote):
                     raise LookupError("plus dans Arrivages")
                 if os.path.isfile(hote):   # fichier seul : rangé dans un dossier à son nom (Radarr importe un dossier)
@@ -255,6 +296,9 @@ def importer():
                 ok.append(f.get("title") or nom)
             except (urllib.error.URLError, OSError, ValueError, KeyError, LookupError, TypeError) as e:
                 rates.append({"nom": nom, "raison": str(getattr(e, "reason", "") or e)[:120]})
+            finally:
+                if liens and os.path.isdir(liens):   # liens non pris : retirés (le torrent garde les fichiers)
+                    shutil.rmtree(liens, ignore_errors=True)
     analyser({"ok": ok, "rates": rates, "maj": int(time.time())})
     return ok, rates
 
