@@ -97,7 +97,7 @@ genres_langue() {   # <fichier> [films : seules les valeurs « "Clé":"Valeur" �
   local i ligne fr cible
   local -a T=(
     # fr | en | de | es | it | pt-BR
-    "Jeunesse|Children's|Kinder & Jugend|Infantil y juvenil|Ragazzi|Infantojuvenil"
+    "Jeunesse|Kids & teens|Kinder & Jugend|Infantil y juvenil|Ragazzi|Infantojuvenil"
     "BD et mangas|Comics & manga|Comics & Manga|Cómics y manga|Fumetti e manga|Quadrinhos e mangá"
     "Science-fiction|Science fiction|Science-Fiction|Ciencia ficción|Fantascienza|Ficção científica"
     "Fantasy|Fantasy|Fantasy|Fantasía|Fantasy|Fantasia"
