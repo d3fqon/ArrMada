@@ -1139,9 +1139,14 @@ const BILAN_EN = {
 const BIL = LANGUE === "fr" ? {} : Object.assign({}, BILAN_EN, LANGUE === "en" ? {} : TRP.bilan || {});
 const BILG = Object.keys(BIL).filter(k => /\{\d+\}/.test(k)).map(k => [reGab(k), k])
   .sort((a, b) => b[1].replace(/\{\d+\}/g, "").length - a[1].replace(/\{\d+\}/g, "").length);
+const BILC = new Map();   // textes déjà traduits : le bilan revient à chaque lecture, les ~70 gabarits ne sont testés qu'une fois
 function trBilan(x, prof = 0) {   // null : pas de gabarit pour ce texte
   if (LANGUE === "fr" || !x) return null;
   if (Object.prototype.hasOwnProperty.call(BIL, x)) return BIL[x];
+  if (prof === 0) { if (BILC.has(x)) return BILC.get(x); if (BILC.size > 500) BILC.clear(); const r = trBilanG(x, 0); BILC.set(x, r); return r; }
+  return trBilanG(x, prof);
+}
+function trBilanG(x, prof) {
   if (prof > 3) return null;
   for (const [re, k] of BILG) {
     const m = re.exec(x);
@@ -1679,7 +1684,7 @@ async function pauseNavire(duree) {
   try { await entretien({action: "navire-pause", duree}); pauseOuverte = false;
     data.navire_pause = duree === -1 ? {} : {jusqu: Math.floor(Date.now() / 1000) + duree}; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 2000);
+  relancer(2000);
 }
 // Liste déroulante de toutes les versions publiées (navire.json, versions) : titre, date, début des notes, installer
 const cmpVersion = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
@@ -1715,7 +1720,7 @@ async function navireInstaller(x, n) {
         `Install ArrMada ${x.v} instead of ${n.installee}?\n\nA backup is made first, the download is checked, then the script runs (10 to 30 min). If it fails, ${n.installee} comes back on its own.`))) return;
   try { await entretien({action: "navire-installer", version: x.v}); navireDemande = Date.now() / 1000; navireAction = "navire-installer"; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 async function navire(action, n) {
   if (action !== "navire-verifier" && !confirm(action === "navire-maj"
@@ -1725,7 +1730,7 @@ async function navire(action, n) {
         `Go back to version ${n.precedente} (files and settings from before the last update), then run the script again?`))) return;
   try { await entretien({action}); navireDemande = Date.now() / 1000; navireAction = action; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 // Dernière mise à jour des applis : « Installées : appli v1 → v2 ; … » en tableau (Appli, Avant, Après) ; sinon le texte
 function tableauMaj(d, auto) {
@@ -1760,14 +1765,15 @@ async function telechargerExport() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([await r.text()], {type: "text/plain"}));
     a.download = "arrmada-reglages.conf"; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);   // le fichier (secrets compris) ne reste pas en mémoire de la page
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 500);
+  relancer(500);
 }
 async function geste(action, question) {
   if (question && !confirm(question)) return;
   try { await entretien({action}); gesteDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); rendreMenage(); rendreArrivages(); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 async function reparer(l) {
   const q = (l.reparation || "").startsWith("relancer:") ? L(`Relancer ${l.reparation.slice(9).replaceAll(",", ", ")} ?`, `Restart ${l.reparation.slice(9).replaceAll(",", ", ")}?`)
@@ -1776,7 +1782,7 @@ async function reparer(l) {
   if (q && !confirm(q)) return;
   try { await entretien({reparer: l.code}); gesteDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 function rendreGestes() {
   const x = data.entretien || {}, occ = gesteEnCours(), dl = valeur("TELECHARGEMENTS") !== "false";
@@ -1997,7 +2003,7 @@ function rendreReseau() {
           body: JSON.stringify({changer: {AVERT_IP_VU: "true"}, retirer: []})});
         if (!q.ok) throw new Error("HTTP " + q.status);
         data.valeurs.AVERT_IP_VU = {v: "true", source: "page"}; delete modifs.AVERT_IP_VU;
-        rendre(true); setTimeout(charger, 3000);
+        rendre(true); relancer(3000);
       } catch (err) { vu.disabled = false; alert(t("Non envoyé : ") + err.message); }
     }}, L("J'ai compris, ne plus afficher", "Got it, don't show again"));
     kids.push(el("div", {class: "avert"},
@@ -2351,7 +2357,7 @@ function rendreReprise() {
     if (question && !confirm(question)) return;
     try { await entretien({action, apps: REP.apps, chercher: REP.chercher}); gesteDemande = Date.now() / 1000; rendreReprise(); }
     catch (err) { alert(t("Non envoyé : ") + err.message); }
-    setTimeout(charger, 3000);
+    relancer(3000);
   };
   const coche = el("input", {type: "checkbox", checked: REP.chercher ? "" : null, onchange: e => { REP.chercher = e.target.checked; }});
   box.replaceChildren(el("div", {class: "dsq"}, el("div", {},
@@ -2380,7 +2386,7 @@ async function importerArrivages(n) {
   for (const g of ["films", "series"]) for (const t of (data.arrivages || {})[g] || []) choix[g][t.cle] = ARR_CHOIX[t.cle] ?? null;
   try { await entretien({action: "arrivages-importer", choix}); gesteDemande = Date.now() / 1000; rendreArrivages(); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 async function entretien(corps) {
   const r = await fetch("api/entretien", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify(corps)});
@@ -2395,12 +2401,12 @@ const dureesIgnorer = () => [[1800, L("30 minutes", "30 minutes")], [86400, L("1
 async function ignorer(code, duree) {
   try { await entretien({action: "ignorer", code, duree}); ignorerOuvert = ""; bilanDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 async function refaireBilan() {
   try { await entretien({bilan: true}); bilanDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 async function accepterMaj(nom, f) {
   const raisons = (f.raisons || []).join(LANGUE === "fr" ? " ; " : "; ");
@@ -2408,7 +2414,7 @@ async function accepterMaj(nom, f) {
     `Install ${f.conteneurs} ${f.vers} and go back to the latest version automatically?\n\nIn degraded mode because: ${raisons}.\n\nThe apps restart for 1 to 2 minutes. If ${nom} does not come back, it returns to version ${f.de} on its own.`))) return;
   try { await entretien({accepter: nom}); majDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 
 async function ejecter(id) {
@@ -2421,14 +2427,20 @@ async function ejecter(id) {
     data.stockage = {...data.stockage, message: L(`Éjection de « ${id} » en cours…`, `Ejecting « ${id} »…`), maj: Date.now() / 1000};
     rendreDisques(data.stockage);
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 2000);
+  relancer(2000);
 }
 
+// Une seule chaîne de lecture : une demande pendant une lecture en cours est rejouée juste après (jamais deux en parallèle)
+let enVol = false, rejouer = false;
+function relancer(ms) { clearTimeout(timer); timer = setTimeout(charger, ms); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) relancer(0); });   // retour sur l'onglet : à jour tout de suite
 async function charger() {
   clearTimeout(timer);
+  if (enVol) { rejouer = true; return; }
+  enVol = true;
   let occupe = false;
   try {
-    const r = await fetch("api/reglages", {cache: "no-store"});
+    const r = await fetch("api/reglages", {cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined});
     if (!r.ok) throw new Error(r.status === 403 ? t("Réservé aux administrateurs.") : "HTTP " + r.status);
     const premier = !data, d = await r.json(), avant = data && data.maj;
     traduireSchema(d);
@@ -2442,7 +2454,8 @@ async function charger() {
     rendreAlim(d.alimentation);
   } catch (err) {
     // Serveur injoignable (redémarrage) ≠ erreur de la page elle-même : celle-ci est dite, pas déguisée en redémarrage
-    const reseau = err instanceof TypeError && /fetch|network|réseau/i.test(err.message) || /^HTTP 5/.test(err.message);
+    const reseau = err instanceof TypeError && /fetch|network|réseau/i.test(err.message) || /^HTTP 5/.test(err.message)
+      || ["TimeoutError", "AbortError"].includes(err.name);   // pas de réponse en 30 s : traité comme un serveur occupé
     if (!reseau) console.error(err);
     if (!data) $("#groupes").replaceChildren(el("div", {class: "vide"}, t("Page indisponible : ") + err.message));
     else if (reseau) { const box = $("#etat"); box.hidden = false; box.className = "etat attente";
@@ -2450,8 +2463,11 @@ async function charger() {
     else { const box = $("#etat"); box.hidden = false; box.className = "etat echec";
       box.replaceChildren(el("b", {}, t("⚠️ Erreur d'affichage de la page")), el("div", {}, err.message + t(" — recharger la page ; si elle revient, la signaler (ArrMada, GitHub)."))); }
   }
+  enVol = false;
   if (data && nasEnCours()) occupe = true;
-  timer = setTimeout(charger, occupe ? 3000 : 30000);
+  if (rejouer) { rejouer = false; relancer(500); return; }
+  // Onglet caché : une lecture toutes les 5 min au plus (le retour sur l'onglet relit tout de suite)
+  relancer(document.hidden ? 300000 : occupe ? 3000 : 30000);
 }
 
 function rendreAlim(a) {
@@ -2469,7 +2485,7 @@ async function alimentation(action) {
     if (!r.ok) throw new Error(tr(j.erreur) || "HTTP " + r.status);
     rendreAlim({message: action === "eteindre" ? t("🔌 Demande d'extinction envoyée…") : t("🔄 Demande de redémarrage envoyée…"), maj: Date.now() / 1000});
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
-  setTimeout(charger, 3000);
+  relancer(3000);
 }
 $("#eteindre").onclick = () => alimentation("eteindre");
 $("#redemarrer").onclick = () => alimentation("redemarrer");
@@ -2493,7 +2509,7 @@ $("#appliquer").onclick = async () => {
     data.etat = {etat: "attente", message: t("Demande envoyée : vérification puis relance du script…"), maj: Date.now() / 1000};
     rendre(false); rendreEtat();
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
-  envoi = false; rendre(false); setTimeout(charger, 2000);
+  envoi = false; rendre(false); relancer(2000);
 };
 for (const [v, nom] of LANGUES) $("#langue").add(new Option(nom, v, false, v === LANGUE));
 $("#langue").addEventListener("change", e => { choisirLangue(e.target.value); e.target.value = LANGUE; });
@@ -2517,7 +2533,7 @@ async function nasDemande(corps) {
 async function nasChercher() {
   try { await nasDemande({action: "chercher"}); nasAttente = {t: Date.now(), action: "chercher"}; rendreNas(); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
-  clearTimeout(timer); timer = setTimeout(charger, 2000);
+  relancer(2000);
 }
 async function nasTester(cle) {
   const cible = valeur(cle), o = data.schema.flatMap(g => g.options).find(x => x.cle === cle);
@@ -2530,7 +2546,7 @@ async function nasTester(cle) {
     const j = await nasDemande({action: "tester", cible, appoint, utilisateur: valeur(ucle), mot_de_passe: mcle in modifs ? modifs[mcle] : null});
     nasAttente = {t: Date.now(), action: "tester", cle, id: j.id}; rendreNas();
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
-  clearTimeout(timer); timer = setTimeout(charger, 2000);
+  relancer(2000);
 }
 function rendreNas() {
   const box = $("#nas-outils");

@@ -5,10 +5,10 @@
 2. docker-compose.yml : chaque ${VAR} est dans .env.generated, a une valeur par défaut, ou est remplacée par un sed
    (sinon podman-compose la laisse vide sans rien dire).
 3. Les manuels annoncent la version du script.
-4. Les liens relatifs des README mènent à un fichier du dépôt."""
-import json, re, sys
-
-import glob, os
+4. Les liens relatifs des README mènent à un fichier du dépôt.
+5. Chaque message simple du bilan du serveur a son gabarit de traduction (BILAN_EN).
+Les pages web (traductions, démo, syntaxe JavaScript) : verif_pages.py."""
+import glob, json, os, re, sys, urllib.parse
 _principal = sys.argv[1] if len(sys.argv) > 1 else "Projet_ArrMada_deploy-stack.sh"
 _dossier = os.path.dirname(os.path.abspath(_principal))
 # Le script et ses étapes (lib/, etapes/), lus comme un seul texte ; le schéma des réglages est dans outils/reglages/.
@@ -46,7 +46,6 @@ for v in sorted(set(re.findall(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", compose)) - da
     erreurs.append(f"compose : ${{{v}}} ni dans .env.generated, ni remplacée par sed (vide au démarrage)")
 
 # 3. Manuels : la version annoncée (pied de page du PDF) suit ARRMADA_VERSION.
-import glob, os, urllib.parse
 version = re.search(r'^ARRMADA_VERSION="([^"]+)"', src, re.M).group(1)
 racine = os.path.dirname(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "Projet_ArrMada_deploy-stack.sh"))
 for m in sorted(glob.glob(os.path.join(racine, "ArrMada_Manuel_*.md"))):

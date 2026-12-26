@@ -33,8 +33,8 @@ cat > "${USER_SYSTEMD_DIR}/stack-status.timer" <<'EOF'
 Description=Rafraîchit le statut des services affiché dans Homer
 [Timer]
 OnBootSec=1min
-OnUnitActiveSec=1min
-AccuracySec=10s
+OnUnitActiveSec=2min
+AccuracySec=20s
 [Install]
 WantedBy=timers.target
 EOF

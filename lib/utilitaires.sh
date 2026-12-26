@@ -10,6 +10,13 @@ log()  { echo -e "\e[1;32m[$(date '+%H:%M:%S')] [ArrMada]\e[0m $*"; }
 warn() { echo -e "\e[1;33m[$(date '+%H:%M:%S')] [ArrMada][WARN]\e[0m $*"; }
 (( ${#REGLAGES_IGNORES[@]} )) && warn "Réglages illisibles dans ${REGLAGES_CONF}, valeur par défaut gardée (attendu true ou false) : ${REGLAGES_IGNORES[*]}"
 die()  { echo -e "\e[1;31m[$(date '+%H:%M:%S')] [ArrMada][ERREUR]\e[0m $*" >&2; exit 1; }
+# Écrit l'entrée standard dans FICHIER (droits 644 par défaut) par un temporaire unique puis un renommage : jamais de
+# fichier à moitié écrit, et root ne suit jamais un lien posé dans un dossier qui appartient à l'utilisateur.
+ecrire_fichier() {   # ecrire_fichier FICHIER [DROITS]
+  local t; t=$(mktemp "${1}.XXXXXX") || return 1
+  if cat > "$t" && chmod "${2:-644}" "$t" && mv -f "$t" "$1"; then return 0; fi
+  rm -f "$t"; return 1
+}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Famille du système : debian (Debian 13, Ubuntu 24.04 : testés) ou rhel (Fedora 45, AlmaLinux 10 : testés ; RHEL et

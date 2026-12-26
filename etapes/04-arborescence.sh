@@ -23,7 +23,7 @@ if [[ "$PONT_ACTIF" == true ]]; then
     pt-BR) _pn="O Convés" _pd="A interface unificada do ArrMada" ;; *) _pn="The Deck" _pd="ArrMada's unified interface" ;;
   esac
   jq -c --arg n "$_pn" --arg d "$_pd" '.name = $n | .short_name = $n | .description = $d' "${BASE_DIR}/pont/app/web/manifest.webmanifest" \
-    > "${BASE_DIR}/pont/app/web/manifest.tmp" && mv -f "${BASE_DIR}/pont/app/web/manifest.tmp" "${BASE_DIR}/pont/app/web/manifest.webmanifest"
+    | ecrire_fichier "${BASE_DIR}/pont/app/web/manifest.webmanifest"
   chmod -R u=rwX,go=rX "${BASE_DIR}/pont/app"
   chown -R "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/pont"
 fi
@@ -87,8 +87,7 @@ _trackers_json=$(while IFS='|' read -r _n _ _j _r _c _b; do
       '{disques_go:$go, conseille:$c, profil:$pr, palier:$pal, prioritaires:$prio, zen:($zen == "true"), trackers:$trackers, valeurs:$v, maj:(now|floor),
         paliers:(split("\n") | map(select(length > 0) | split(" ") | {key:.[0], value:{jours:(.[1]|tonumber), ratio:.[2], jours_max:(.[3]|tonumber),
           archive_go:(.[4]|tonumber), fl_go:(.[5]|tonumber), fl_jour:(.[6]|tonumber), fl_taille:(.[7]|tonumber)}}) | from_entries)}' \
-  > "${BASE_DIR}/reglages/partage.json.tmp" && chmod 644 "${BASE_DIR}/reglages/partage.json.tmp" \
-  && mv -f "${BASE_DIR}/reglages/partage.json.tmp" "${BASE_DIR}/reglages/partage.json" || warn "Page Réglages : politique de partage non exportée."
+  | ecrire_fichier "${BASE_DIR}/reglages/partage.json" || warn "Page Réglages : politique de partage non exportée."
 # Rubrique Quotas : politique de stockage (taille des disques, palier conseillé, valeurs de chaque palier, intensités du ménage)
 { for _pal in mini econome normal genereux archive; do
     read -r _a _b _c _d _e _f _g <<<"$(stockage_palier "$_pal")"
@@ -102,11 +101,9 @@ _trackers_json=$(while IFS='|' read -r _n _ _j _r _c _b; do
           paliers:($l | map(select(.[0] == "p") | {key:.[1], value:{seuil:(.[2]|tonumber), cible:(.[3]|tonumber), qualite:.[4], bb_votes:(.[5]|tonumber),
             bb_note:.[6], bb_imdb:(.[7] == "true"), intensite:.[8], quotas:{films:(.[9]|tonumber), series:(.[10]|tonumber), musique:(.[11]|tonumber), livres:(.[12]|tonumber)}}}) | from_entries),
           intensites:($l | map(select(.[0] == "i") | {key:.[1], value:{jamais_vu:(.[2]|tonumber), note:.[3], age_nanar:(.[4]|tonumber), max:(.[5]|tonumber), age_min:(.[6]|tonumber)}}) | from_entries)}' \
-  > "${BASE_DIR}/reglages/politique.json.tmp" && chmod 644 "${BASE_DIR}/reglages/politique.json.tmp" \
-  && mv -f "${BASE_DIR}/reglages/politique.json.tmp" "${BASE_DIR}/reglages/politique.json" || warn "Page Réglages : politique de stockage non exportée."
+  | ecrire_fichier "${BASE_DIR}/reglages/politique.json" || warn "Page Réglages : politique de stockage non exportée."
 # Rubrique Réseau : adresse actuelle, adresse fixe conseillée (lue par la page, rafraîchie à chaque passage)
-etat_adresse_json > "${BASE_DIR}/reglages/reseau.json.tmp" && chmod 644 "${BASE_DIR}/reglages/reseau.json.tmp" \
-  && mv -f "${BASE_DIR}/reglages/reseau.json.tmp" "${BASE_DIR}/reglages/reseau.json"
+etat_adresse_json | ecrire_fichier "${BASE_DIR}/reglages/reseau.json"
 # Réglages en vigueur, secrets compris (root seul) : ceux de la page ET ceux écrits dans le script. Servent à l'export
 # (« Exporter les réglages ») et à la reprise depuis une sauvegarde : un nouveau navire repart des mêmes valeurs.
 ( umask 077; { echo "# Réglages en vigueur au dernier passage du script ($(date '+%F %H:%M')), secrets compris. Root seul."
@@ -170,7 +167,7 @@ cat > /usr/local/sbin/arrmada-alimentation <<'ALIM_EOF'
 {
 set -uo pipefail
 DIR="@BASE_DIR@/reglages" VERROU=/run/arrmada-deploy.pid
-etat() { jq -n --arg m "$1" '{message:$m, maj:(now|floor)}' > "$DIR/alimentation.json.tmp" && chmod 644 "$DIR/alimentation.json.tmp" && mv -f "$DIR/alimentation.json.tmp" "$DIR/alimentation.json"; }
+etat() { local t; t=$(mktemp "$DIR/.alimentation.XXXXXX") || return 1; jq -n --arg m "$1" '{message:$m, maj:(now|floor)}' > "$t" && chmod 644 "$t" && mv -f "$t" "$DIR/alimentation.json" || rm -f "$t"; }
 shopt -s nullglob
 action=""
 for f in "$DIR"/alimentation/*.req; do a=$(head -c 20 "$f" | tr -cd 'a-z'); rm -f "$f"; [[ "$a" == eteindre || "$a" == redemarrer ]] && action=$a; done
@@ -542,7 +539,7 @@ ANCIEN_NOM=$(awk -F= '$1=="NODE_NAME"{print $2; exit}' "$ENV_FILE" 2>/dev/null) 
 [[ -n "$ANCIEN_NOM" ]] && log "Changement de pavillon : ${ANCIEN_NOM} devient ${NODE_NAME} (adresses *.${SSO_DOMAIN}, ${NODE_NAME}.local) : tout est mis à jour."
 # Écrit à côté puis mis en place d'un coup (mv) : disque plein ou coupure = l'ancien fichier reste entier, jamais un
 # fichier tronqué ni lisible par tous (créé en 600 avant d'y écrire les mots de passe).
-( umask 077; : > "${ENV_FILE}.tmp" )
+rm -f "${ENV_FILE}.tmp"; ( umask 077; set -C; : > "${ENV_FILE}.tmp" ) || die "Fichier des secrets : ${ENV_FILE}.tmp impossible à créer."   # set -C : jamais à travers un lien posé là
 # Identifiants VPN entre guillemets dans le .env : sans eux, podman-compose prenait « espace + # » pour un commentaire
 # (mot de passe coupé) et retirait les espaces au bord. \ et " échappés.
 _vpn_user_q=${VPN_USER//\\/\\\\}; _vpn_user_q=${_vpn_user_q//\"/\\\"}

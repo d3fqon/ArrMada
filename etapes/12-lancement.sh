@@ -41,7 +41,10 @@ free_orphaned_port() {
   return 0
 }
 log "Vérification des ports (nettoyage des process orphelins d'un éventuel arrêt forcé précédent)..."
-for p in 53 80 443 8096 32400 9000 9100 9696 8787 8989 7878 8686; do free_orphaned_port "$p"; done   # ports publiés sur l'hôte par le compose
+# Ports publiés sur l'hôte : lus dans le compose (une liste écrite à la main en oubliait), sinon les principaux
+_ports=$(grep -oE '^\s*- "?((\$\{[A-Z_]+\}|[0-9.]+):)?[0-9]+:[0-9]+(/(tcp|udp))?' "${BASE_DIR}/docker-compose.yml" 2>/dev/null \
+  | sed -E 's/^\s*- "?//; s#/(tcp|udp)$##; s/:[0-9]+$//; s/.*://' | sort -un)
+for p in ${_ports:-53 80 443 8096 32400 9000 9100 9696 8787 8989 7878 8686}; do free_orphaned_port "$p"; done
 
 step "Pré-téléchargement des images (pour que le 'up -d' qui suit soit quasi instantané et ne grignote pas la fenêtre de 5 min du bootstrap Portainer)..."
 # Place libre où Podman range les images (dossier de TARGET_USER) : une première installation en télécharge ~15 Go.

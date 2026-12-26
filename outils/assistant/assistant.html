@@ -931,16 +931,18 @@ function attendre() {
   const renomme = location.hostname.endsWith(".local") && location.hostname !== vals["@NAVIRE"] + ".local";
   const t0 = Date.now(), meme = !renomme && (location.port === "" || location.port === "80"),
         cible = location.protocol + "//" + (renomme ? vals["@NAVIRE"] + ".local" : location.hostname) + "/";
-  setInterval(() => { const m = Math.floor((Date.now() - t0) / 60000); $("#duree").textContent = m ? t("Depuis %s min.").replace("%s", m) : ""; }, 15000);
+  const minuteur = setInterval(() => { const m = Math.floor((Date.now() - t0) / 60000); $("#duree").textContent = m ? t("Depuis %s min.").replace("%s", m) : ""; }, 15000);
   const essai = async () => {
     try {
-      const r = await fetch(cible + "?t=" + Date.now(), meme ? {cache: "no-store"} : {mode: "no-cors", cache: "no-store"});
+      const o = {cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined};   // accueil qui ne répond pas : essai abandonné, pas empilé
+      const r = await fetch(cible + "?t=" + Date.now(), meme ? o : {...o, mode: "no-cors"});
       if (meme && (r.headers.get("X-ArrMada-Assistant") || !r.ok)) throw 0;
+      clearInterval(minuteur);
       $("#fin").innerHTML = `<div class="gros">🏴‍☠️</div><h2>${t("Le navire est à flot !")}</h2>
         <p class="sous">${t("L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine</b> et le résumé.")}</p>
         <p><a class="btn p" href="${esc(cible)}">${t("Ouvrir l'accueil")}</a></p>
         <div class="encadre info" style="text-align:left">${t("Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.")}</div>`;
-    } catch (_) { setTimeout(essai, 15000); }
+    } catch (_) { if (Date.now() - t0 < 4 * 3600000) setTimeout(essai, 15000); }   // au-delà de 4 h : le terminal dit ce qui se passe
   };
   setTimeout(essai, 60000);
 }

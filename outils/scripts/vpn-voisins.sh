@@ -30,6 +30,11 @@ relancer_recherches() {
 # Pendant un déploiement, le script recrée lui-même les conteneurs : ne pas s'en mêler. Pendant un changement de
 # serveur par vpn-debit.sh non plus (il rebranche lui-même, sans relancer les recherches).
 p=$(cat /run/arrmada-deploy.pid 2>/dev/null) && [[ -n "$p" && -d "/proc/$p" ]] && exit 0
+# Mise à jour des applis (stack-maj) ou sauvegarde en cours : elles arrêtent, figent et relancent les conteneurs elles-mêmes.
+# Verrou tenu par l'autre tâche = verrou partagé refusé ici (simple test, rien n'est bloqué).
+tenu() { [[ -r "$1" ]] && ! ( exec 7<"$1" && flock -s -n 7 ); }
+tenu "$(dirname "$(readlink -f "$0")")/maj/verrou" && exit 0
+tenu /run/arrmada-sauvegarde.lock && exit 0
 if [[ "${1:-}" != sans-recherche ]]; then
   p=$(cat "${XDG_RUNTIME_DIR:-/tmp}/vpn-debit.pid" 2>/dev/null) && [[ -n "$p" && -d "/proc/$p" ]] && exit 0
 fi
