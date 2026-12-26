@@ -32,8 +32,12 @@ free_orphaned_port() {
   local published
   published=$(user_podman ps --format '{{.Ports}}' 2>/dev/null) \
     || { warn "Port ${port} : impossible d'interroger podman pour ${TARGET_USER} — rootlessport (PID ${pid}) laissé en place par prudence."; return 0; }
-  if grep -q ":${port}->" <<<"$published"; then
-    return 0   # légitime : un conteneur en cours d'exécution publie ce port
+  # Légitime : un conteneur en marche publie ce port, seul (« 0.0.0.0:8120->8120/tcp ») ou dans une plage de ports
+  # consécutifs (« 0.0.0.0:8102-8117->8102-8117/tcp », ports de secours de Traefik : chercher « :8102-> » ne le voyait
+  # pas, et le relais de Traefik, qui sert tous ses ports, était tué pendant une mise à jour)
+  if awk -v p="$port" '{ while (match($0, /:[0-9]+(-[0-9]+)?->/)) { s = substr($0, RSTART + 1, RLENGTH - 3); $0 = substr($0, RSTART + RLENGTH)
+         n = split(s, r, "-"); if (p + 0 >= r[1] + 0 && p + 0 <= r[n] + 0) f = 1 } } END { exit !f }' <<<"$published"; then
+    return 0
   fi
   warn "Port ${port} occupé par un rootlessport orphelin (PID ${pid}) — libéré."
   kill -9 "$pid" 2>/dev/null || true
