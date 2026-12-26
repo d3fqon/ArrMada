@@ -1018,13 +1018,142 @@ function nomSujet(x) {
   if (NOM_SUJET[x]) return L(...NOM_SUJET[x]);
   return tr(x, SUJET_EN[x] || x);   // messages : en français (bilan)
 }
+// Messages et remèdes du bilan (arrmada-doctor-doctor, écrits en français) : gabarits FR -> EN ; autres langues dans
+// TR[LANGUE].bilan. {0}, {1}… = parties variables, à leur tour traduites si elles suivent un gabarit (date, destination…).
+// Un message changé dans le bilan sans être repris ici reste en français (ou passe par MSG_EN ci-dessous).
+const BILAN_EN = {
+  "ne répond pas (pas de réponse en 60 s) : état des applis et du VPN inconnu": "not responding (no answer within 60 s): state of the apps and the VPN unknown",
+  "en erreur (code {0}) : état des applis et du VPN inconnu": "failing (code {0}): state of the apps and the VPN unknown",
+  "su - {0} -c 'podman ps' ; si rien ne vient : arrmada-appli restart tout, ou redémarrer le serveur": "su - {0} -c 'podman ps' ; if nothing comes: arrmada-appli restart tout, or restart the server",
+  "{0} sur {1} à l'arrêt ou malade(s) : {2}": "{0} of {1} stopped or unhealthy: {2}",
+  "voir pourquoi : su - {0} -c 'podman logs --tail 40 {1}' ; relancer tout : arrmada-appli restart tout": "see why: su - {0} -c 'podman logs --tail 40 {1}' ; restart everything: arrmada-appli restart tout",
+  "en cours de démarrage : {0}": "starting: {0}",
+  "attendre 2 minutes puis relancer le bilan": "wait 2 minutes, then run the check-up again",
+  "les {0} tournent": "all {0} running",
+  "en échec : {0}": "failing: {0}",
+  "lire l'erreur : journalctl -u {0} -n 30 ; elles réessaient seules à leur prochain passage": "read the error: journalctl -u {0} -n 30 ; they retry on their own at their next run",
+  "lire l'erreur : su - {0} -c 'journalctl --user -u {1} -n 30' ; elles réessaient seules à leur prochain passage": "read the error: su - {0} -c 'journalctl --user -u {1} -n 30' ; they retry on their own at their next run",
+  "aucune en échec": "none failing",
+  "coupé : les téléchargements et les recherches sont arrêtés (c'est voulu, pour ne pas exposer la maison)": "down: downloads and searches are stopped (on purpose, so as not to expose the home)",
+  "su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN": "su - {0} -c 'podman logs --tail 30 gluetun' (credentials, subscription, server) ; Settings > VPN",
+  "actif, mais qBittorrent n'atteint pas Internet": "active, but qBittorrent cannot reach the Internet",
+  "su - {0} -c 'systemctl --user start vpn-voisins'": "su - {0} -c 'systemctl --user start vpn-voisins'",
+  "FUITE : qBittorrent sort avec l'adresse de la maison ({0})": "LEAK: qBittorrent goes out with the home address ({0})",
+  "arrêter qBittorrent tout de suite : arrmada-appli stop qbittorrent, puis relancer le script": "stop qBittorrent right now: arrmada-appli stop qbittorrent, then run the script again",
+  "actif (adresse {0}), mais pas de port redirigé : partage des torrents ralenti": "active (address {0}), but no forwarded port: torrent sharing slowed down",
+  "réparé tout seul en 30 min au plus (vpn-debit) ; sinon : su - {0} -c '{1}/scripts/vpn-debit.sh changer'": "fixed on its own within 30 min (vpn-debit) ; otherwise: su - {0} -c '{1}/scripts/vpn-debit.sh changer'",
+  "actif, adresse vue d'Internet {0} (maison : {1}), port redirigé {2}": "active, address seen from the Internet {0} (home: {1}), forwarded port {2}",
+  "actif, adresse vue d'Internet {0} (maison : {1})": "active, address seen from the Internet {0} (home: {1})",
+  "actif, adresse vue d'Internet {0}, port redirigé {1}": "active, address seen from the Internet {0}, forwarded port {1}",
+  "actif, adresse vue d'Internet {0}": "active, address seen from the Internet {0}",
+  "refuse les téléchargements : « {0} » (le partage continue, et c'est lui qui rétablit le compte)": "refuses downloads: « {0} » (sharing goes on, and that is what restores the account)",
+  "voir le détail sur le site du tracker ; Réglages > Partage et ratio : garder le partage minimum, le partage croisé et les torrents gratuits": "see the details on the tracker's site ; Settings > Sharing and ratio: keep minimum seeding, cross-seeding and free torrents",
+  "ne répond pas à son adresse locale": "not responding at its local address",
+  "su - {0} -c 'podman logs --tail 30 {1}'": "su - {0} -c 'podman logs --tail 30 {1}'",
+  "signale : {0}": "reports: {0}",
+  "page {0} > System > Status (lien « wiki » à côté de chaque message)": "{0} page > System > Status (« wiki » link next to each message)",
+  "aucune erreur": "no errors",
+  "a changé ({0} → {1}) : les adresses *.{2} ne marchent plus": "has changed ({0} → {1}): the *.{2} addresses no longer work",
+  "réserver {0} dans la box pour ce serveur et redémarrer, ou relancer le script": "reserve {0} in the router for this server and restart, or run the script again",
+  "ne répond pas : les appareils de la maison n'ouvrent plus rien": "not responding: the home's devices can no longer open anything",
+  "ne répond pas pour les noms d'Internet : les appareils de la maison n'ouvrent plus rien": "not responding for Internet names: the home's devices can no longer open anything",
+  "répond ({0} → {1})": "responding ({0} → {1})",
+  "répond": "responding",
+  "ne répond pas (code {0})": "not responding (code {0})",
+  "su - {0} -c 'podman logs --tail 30 traefik'": "su - {0} -c 'podman logs --tail 30 traefik'",
+  "{0} % utilisés, {1} libres : les applis vont s'arrêter": "{0} % used, {1} free: the apps are about to stop",
+  "{0} % utilisés, {1} libres": "{0} % used, {1} free",
+  "Réglages > Ménage du disque, ou Plus de place": "Settings > Disk clean-up, or More space",
+  "sauvegarder tout de suite (doc 5.3), puis changer le disque": "back up right now (manual 5.3), then replace the disk",
+  "sauvegarder (doc 5.3) et prévoir un disque de rechange": "back up (manual 5.3) and plan a spare disk",
+  "bonne (SMART)": "good (SMART)",
+  "{0} : en bonne santé": "{0}: healthy",
+  "{0} : {1}à surveiller (sauvegarde conseillée)": "{0}: {1}to keep an eye on (backup advised)",
+  "aucun disque lu": "no disk read",
+  "dossier refusé : il contient autre chose que des médias d'ArrMada": "folder refused: it holds something other than ArrMada's media",
+  "Réglages > Plus de place : indiquer un dossier vide, dédié": "Settings > More space: give an empty, dedicated folder",
+  "{0} : les films et séries qui y sont ont disparu des applis": "{0}: the movies and shows stored there have vanished from the apps",
+  "vérifier que le NAS est allumé ; arrmada-stockage etat": "check that the NAS is on ; arrmada-stockage etat",
+  "vérifier que le NAS est allumé ; arrmada-nas etat": "check that the NAS is on ; arrmada-nas etat",
+  "{0} reste en {1}, la {2} attend votre accord ({3})": "{0} stays on {1}, {2} awaits your approval ({3})",
+  "lire ses notes de version, puis : page Réglages (Santé du navire) > Installer, ou arrmada-maj accepter {0}": "read its release notes, then: Settings page (Ship's health) > Install, or arrmada-maj accepter {0}",
+  "dernière version automatique, pour toutes": "latest version automatically, for all",
+  "arrmada-maj etat ; sauvegardes des réglages dans {0}/scripts/maj/sauvegardes": "arrmada-maj etat ; settings backups in {0}/scripts/maj/sauvegardes",
+  "{0} à {1} h {2} : {3}": "{0} at {1}:{2}: {3}",
+  "aucune depuis {0} jours": "none for {0} days",
+  "su - {0} -c 'systemctl --user status stack-update.timer'": "su - {0} -c 'systemctl --user status stack-update.timer'",
+  "Rien de nouveau.": "Nothing new.",
+  "Rien d'installé. En mode dégradé (nouvelle version en attente de ton accord) : {0}.": "Nothing installed. In degraded mode (new version awaiting your approval): {0}.",
+  "Installées : {0}. En mode dégradé (nouvelle version en attente de ton accord) : {1}.": "Installed: {0}. In degraded mode (new version awaiting your approval): {1}.",
+  "Installées : {0}": "Installed: {0}",
+  "Installation : {0}": "Installing: {0}",
+  "Recherche des nouvelles versions…": "Looking for new versions…",
+  "Mise à jour ratée et retour en arrière insuffisant : {0} ne redémarre(nt) pas. Sauvegarde des réglages : {1}. Lancer arrmada-doctor-doctor (root).": "Update failed and rollback not enough: {0} do(es) not restart. Settings backup: {1}. Run arrmada-doctor-doctor (root).",
+  "Revenu(s) à la version d'avant, en mode dégradé (ne redémarraient pas avec la nouvelle) : {0}. Le reste est à jour.": "Back to the previous version, in degraded mode (would not restart with the new one): {0}. The rest is up to date.",
+  "arrmada-navire journal": "arrmada-navire journal",
+  "{0} (copie de développement)": "{0} (development copy)",
+  "{0} ; la {1} est sortie": "{0} ; {1} is out",
+  "page Réglages (Santé du navire) > ⬆️ Mettre à jour ; sinon elle s'installe toute seule la nuit, {0} jours après sa sortie, ou arrmada-navire mettre-a-jour": "Settings page (Ship's health) > ⬆️ Update ; otherwise it installs itself at night, {0} days after its release, or arrmada-navire mettre-a-jour",
+  "page Réglages (Santé du navire) > ⬆️ Mettre à jour, ou arrmada-navire mettre-a-jour": "Settings page (Ship's health) > ⬆️ Update, or arrmada-navire mettre-a-jour",
+  "{0}, la dernière": "{0}, the latest",
+  "la première est prévue dans les minutes ou la nuit qui viennent": "the first one is planned within minutes or tonight",
+  "désactivée (Réglages > Entretien)": "turned off (Settings > Maintenance)",
+  "désactivée (Réglages > Entretien) ; la dernière date du {0}": "turned off (Settings > Maintenance) ; the last one dates from {0}",
+  "en échec ({0}), dernière réussie il y a {1} jour(s)": "failing ({0}), last success {1} day(s) ago",
+  "arrmada-sauvegarde (en root) pour voir l'erreur": "arrmada-sauvegarde (as root) to see the error",
+  "ratée cette nuit : {0}": "failed last night: {0}",
+  "nouvel essai la nuit prochaine ; arrmada-sauvegarde (en root) pour voir l'erreur": "new try next night ; arrmada-sauvegarde (as root) to see the error",
+  "la dernière date de {0} jour(s)": "the last one is {0} day(s) old",
+  "serveur éteint la nuit ? arrmada-sauvegarde (en root)": "server off at night? arrmada-sauvegarde (as root)",
+  "{0}, sur {1} ({2})": "{0}, on {1} ({2})",
+  "disque du serveur": "server disk",
+  "disque USB {0}": "USB disk {0}",
+  "NAS d'appoint": "extra NAS",
+  "clé SSH autorisée sur le serveur distant ? arrmada-sauvegarde cle-ssh": "SSH key allowed on the remote server? arrmada-sauvegarde cle-ssh",
+  "à jour le {0}": "up to date on {0}",
+  "restic absent : relancer le script d'installation": "restic missing: run the install script again",
+  "dépôt impossible à créer sur {0} ({1})": "repository cannot be created on {0} ({1})",
+  "contrôle mensuel : dépôt abîmé ({0}) → restic -r {1} check": "monthly check: damaged repository ({0}) → restic -r {1} check",
+  "un correctif attend un redémarrage ({0})": "a fix awaits a restart ({0})",
+  "Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Mises à jour)": "Settings > Server > Restart (3 minutes of downtime), or tick the night restart (Settings > Updates)",
+  "redémarrage pour un correctif reporté {0} nuits de suite ({1})": "restart for a fix postponed {0} nights in a row ({1})",
+  "Réglages > Serveur > Redémarrer, au moment qui arrange": "Settings > Server > Restart, whenever suits",
+  "redémarrage pour un correctif reporté la nuit dernière ({0}) : nouvel essai à {1}": "restart for a fix postponed last night ({0}): new try at {1}",
+  "correctif installé ({0}) : redémarrage automatique à {1} cette nuit": "fix installed ({0}): automatic restart at {1} tonight",
+  "à jour, dernier redémarrage automatique le {0}": "up to date, last automatic restart on {0}",
+  "à jour": "up to date",
+  "à l'heure (synchronisée)": "on time (synchronised)",
+  "pas synchronisée : connexions (SSO) et planning des tâches peuvent dérailler": "not synchronised: sign-ins (SSO) and task scheduling may go wrong",
+  "{0} % utilisée": "{0} % used",
+  "arrêter un service peu utilisé, ou ajouter de la RAM": "stop a rarely used service, or add RAM",
+  "Réglages > Modes : version légère, ou ajouter de la RAM": "Settings > Modes: light version, or add RAM",
+  "aucune : personne ne sera prévenu d'une panne": "none: nobody will be told about a failure",
+  "Réglages > Alertes (ntfy sur le téléphone, ou e-mail, Telegram, Discord…)": "Settings > Alerts (ntfy on the phone, or e-mail, Telegram, Discord…)",
+  "configurées": "set up",
+  "aucune": "none",
+  "aucune ; avertissement ignoré jusqu'au {0} à {1}": "none ; warning ignored until {0} at {1}",
+  "aucune ; avertissement ignoré pour toujours": "none ; warning ignored for good",
+  "{0} à {1} h {2}": "{0} at {1}:{2}"};
+const BIL = LANGUE === "fr" ? {} : Object.assign({}, BILAN_EN, LANGUE === "en" ? {} : TRP.bilan || {});
+const BILG = Object.keys(BIL).filter(k => /\{\d+\}/.test(k)).map(k => [reGab(k), k])
+  .sort((a, b) => b[1].replace(/\{\d+\}/g, "").length - a[1].replace(/\{\d+\}/g, "").length);
+function trBilan(x, prof = 0) {   // null : pas de gabarit pour ce texte
+  if (LANGUE === "fr" || !x) return null;
+  if (Object.prototype.hasOwnProperty.call(BIL, x)) return BIL[x];
+  if (prof > 3) return null;
+  for (const [re, k] of BILG) {
+    const m = re.exec(x);
+    if (m) return BIL[k].replace(/\{(\d+)\}/g, (_, i) => { const c = m[+i + 1]; return trBilan(c, prof + 1) ?? c; });
+  }
+  return null;
+}
 // Messages du bilan (écrits en français) : les plus courants traduits pour la page anglaise
 const MSG_EN = [[/^les (\d+) tournent/, "all $1 running"], [/aucune erreur/g, "no errors"], [/aucune en échec/g, "none failing"],
   [/^actif/, "active"], [/^répond/, "responding"], [/^bonne/, "good"], [/à l'heure/g, "on time"], [/synchronisée/g, "synchronised"],
   [/(\d+) % utilisée?s?/g, "$1 % used"], [/(\S+) libres/g, "$1 free"], [/^à jour/, "up to date"], [/dernier redémarrage automatique le/g, "last automatic restart on"],
   [/avertissement ignoré jusqu'au/g, "warning ignored until"], [/^aucune\b/, "none"], [/ à (\d\d) h (\d\d)/g, " at $1:$2"], [/ à (\d\d:\d\d)/g, " at $1"]];
 // autres langues : TR[LANGUE].msg, mêmes rangs que MSG_EN (à défaut, l'anglais)
-const msgB = m => { let x = String(m || ""); if (LANGUE !== "fr") MSG_EN.forEach(([a, b], i) => { x = x.replace(a, (LANGUE !== "en" && (TRP.msg || [])[i]) || b); }); return x; };
+const msgB = m => { let x = String(m || ""); const b = trBilan(x); if (b !== null) return b; if (LANGUE !== "fr") MSG_EN.forEach(([a, b], i) => { x = x.replace(a, (LANGUE !== "en" && (TRP.msg || [])[i]) || b); }); return x; };
 // Quatre grandes familles, lisibles sans rien connaître : chacune prend la pire couleur de ses points
 const FAMILLES = [
   {k: "applis", ico: "📺", nom: ["Les applis", "The apps"], sujets: ["Applis", "Tâches de fond", "Sonarr", "Radarr", "Lidarr", "Prowlarr", "Podman", "Page d'accueil"], cle: "Applis"},
@@ -1044,7 +1173,7 @@ function rendreFamilles(lignes) {
     const kids = [el("div", {class: "f-tete"}, el("span", {class: "f-ico", "aria-hidden": "true"}, f.ico), el("b", {}, L(...f.nom))),
       el("div", {class: "f-etat"}, niv === "ok" ? "✅ " + (f.k === "internet" && resume ? "VPN " : "") + (resume || etat) : etat)];
     if (pc) { const j = el("div", {class: "jauge"}, el("i")); j.firstChild.style.width = pc[1] + "%"; if (+pc[1] >= 90) j.firstChild.className = "plein"; kids.push(j); }
-    return el("div", {class: "fam " + niv, title: ls.map(l => `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)} : ${msgB(l.message)}`).join("\n")}, ...kids);
+    return el("div", {class: "fam " + niv, title: ls.map(l => `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}${L(" : ", ": ")}${msgB(l.message)}`).join("\n")}, ...kids);
   }));
 }
 const court = m => { const x = String(m || "").split(/ \(| : |, adresse| — /)[0]; return x.length > 46 ? x.slice(0, 44) + "…" : x; };
@@ -1054,7 +1183,7 @@ function tuile(l) {
   const kids = [el("div", {class: "t-tete"}, el("span", {class: "t-ico"}, ico), el("b", {}, nom), el("i", {class: "pt " + l.niveau})),
     el("div", {class: "t-val"}, court(msgB(l.message)))];
   if (pc) { const j = el("div", {class: "jauge"}, el("i")); j.firstChild.style.width = pc[1] + "%"; if (+pc[1] >= 90) j.firstChild.className = "plein"; kids.push(j); }
-  return el("div", {class: "tuile " + l.niveau, title: `${nomSujet(l.sujet)} : ${msgB(l.message)}`}, ...kids);
+  return el("div", {class: "tuile " + l.niveau, title: `${nomSujet(l.sujet)}${L(" : ", ": ")}${msgB(l.message)}`}, ...kids);
 }
 // ───── Fenêtre « Équipage » : comptes de la famille (connexion Authentik, films Jellyfin, musique Navidrome) ─────
 // Un assistant pas à pas dans une fenêtre au-dessus de la page : qui, âge, mot de passe, récapitulatif. La demande
@@ -1403,7 +1532,7 @@ function rendreSante(b, m) {
         + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
     for (const l of b.lignes.filter(l => l.niveau !== "ok")) {
       kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {title: l.code || ""}, `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}`),
-        el("div", {class: "det"}, l.message), l.remede ? el("div", {class: "det"}, "→ " + l.remede) : null),
+        el("div", {class: "det"}, msgB(l.message)), l.remede ? el("div", {class: "det"}, "→ " + msgB(l.remede)) : null),
         el("div", {class: "boutons"}, rubriqueDe(l) ? el("button", {class: "btn", title: L("Ouvrir la rubrique des réglages concernée", "Open the related settings section"),
           onclick: () => allerRubrique(rubriqueDe(l))}, L("⚙️ Régler", "⚙️ Settings")) : null,
         l.reparation ? el("button", {class: "btn", disabled: occ, title: L("Réparation automatique : ", "Automatic repair: ") + l.reparation,

@@ -66,5 +66,36 @@ for r in sorted(glob.glob(os.path.join(racine, "README*.md"))):
         if chemin and not os.path.exists(os.path.join(racine, chemin)):
             erreurs.append(f"{os.path.basename(r)} : lien relatif cassé « {c} »")
 
+# 5. Bilan du serveur : chaque message ou remède simple d'arrmada-doctor-doctor a son gabarit dans BILAN_EN (page
+# Réglages), sinon il s'affiche en français dans toutes les langues. Variantes ($(…), ${x:+…}) : écrites à la main.
+def gabarit(x):   # ${…}, $(…) imbriqués et $var -> {0}, {1}…
+    out, i, n = "", 0, 0
+    while i < len(x):
+        if x.startswith(("${", "$("), i):
+            o = x[i + 1]; c = "}" if o == "{" else ")"; d, j = 0, i + 1
+            while j < len(x):
+                d += (x[j] == o) - (x[j] == c)
+                if d == 0: break
+                j += 1
+            out += "{%d}" % n; n += 1; i = j + 1
+        elif x[i] == "$" and re.match(r"[A-Za-z_]", x[i + 1:i + 2]):
+            v = re.match(r"\$[A-Za-z_]\w*", x[i:]).group(0); out += "{%d}" % n; n += 1; i += len(v)
+        else:
+            out += x[i]; i += 1
+    return out
+page = open(os.path.join(racine, "outils/appareils/reglages.html"), encoding="utf-8").read()
+bilan = json.loads(re.search(r"^const BILAN_EN = (\{.*?\});$", page, re.S | re.M).group(1))
+doc = open(os.path.join(racine, "outils/sbin/arrmada-doctor-doctor"), encoding="utf-8").read().replace("\\\n", " ")
+# commandes identiques dans toutes les langues, ou textes couverts par un gabarit plus large
+SANS_GABARIT = {"timedatectl set-ntp true", "arrmada-appli restart pihole", "répond (accueil.{0} → {1})"}
+ARG = r'"(?:[^"\\$]|\\.|\$\((?:[^()]|\([^()]*\))*\)|\$)*"'
+for m in re.finditer(rf"\b(?:ok|att|ko) {ARG}\s+({ARG})(?:\s+({ARG}))?", doc):
+    for g in m.groups():
+        if not g or "$(" in g or ":+" in g:
+            continue
+        t = gabarit(g[1:-1])
+        if t not in bilan and t not in SANS_GABARIT and not re.fullmatch(r"(\{\d+\})*", t):
+            erreurs.append(f"arrmada-doctor-doctor : « {t} » sans gabarit dans BILAN_EN (outils/appareils/reglages.html)")
+
 print("\n".join(erreurs) or "cohérence : OK")
 sys.exit(1 if erreurs else 0)
