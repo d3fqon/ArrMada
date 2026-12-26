@@ -9,20 +9,22 @@ disques() { lsblk -dnpo NAME,TYPE 2>/dev/null | awk '$2 == "disk" && $1 !~ /zram
 if [[ "${1-}" == test ]]; then
   type=short; (( 10#$(date +%d) <= 7 )) && type=long
   while read -r d; do
-    j=$(smartctl -j -c -i "$d" 2>/dev/null) || true
+    j=$(timeout 60 smartctl -j -c -i "$d" 2>/dev/null) || true
     [[ -n "$(jq -r '.smart_support.enabled // .nvme_controller_capabilities.self_test // empty' <<<"$j" 2>/dev/null)" ]] || continue
     # Un test déjà en cours (ATA : état 15 ; NVMe : opération en cours) n'est pas interrompu
     en_cours=$(jq '((.ata_smart_data.self_test.status.value // 0) / 16 | floor) == 15 or ((.nvme_self_test_log.current_self_test_operation.value // 0) != 0)' <<<"$j" 2>/dev/null)
     [[ "$en_cours" == true ]] && { echo "${d#/dev/} : test déjà en cours"; continue; }
-    smartctl -t "$type" "$d" >/dev/null 2>&1 && echo "${d#/dev/} : test ${type} lancé" || echo "${d#/dev/} : test refusé par le disque"
+    timeout 120 smartctl -t "$type" "$d" >/dev/null 2>&1 && echo "${d#/dev/} : test ${type} lancé" || echo "${d#/dev/} : test refusé par le disque"
   done < <(disques)
   exit 0
 fi
 rang() { case "$1" in panne) echo 3 ;; attention) echo 2 ;; ok) echo 1 ;; *) echo 0 ;; esac; }
 pire=inconnu; resume=(); aggrave=(); suivi=()
 while read -r d; do
-  j=$(smartctl -j -H -A -i -l selftest "$d" 2>/dev/null) || true
+  # Un disque qui ne répond plus ne bloque pas la lecture des autres : 60 s chacun, puis il est noté à part
+  j=$(timeout 60 smartctl -j -H -A -i -l selftest "$d" 2>/dev/null); rc=$?
   nom="${d#/dev/} ($(jq -r '.model_name // .scsi_model_name // "modèle inconnu"' <<<"$j" 2>/dev/null))"
+  (( rc == 124 )) && { resume+=("${d#/dev/} : ne répond pas (plus de 60 s)"); [[ "$pire" == inconnu || "$pire" == ok ]] && pire=attention; continue; }
   ok=$(jq -r '.smart_status.passed // empty' <<<"$j" 2>/dev/null)
   if [[ -z "$ok" ]]; then resume+=("${nom} : SMART non lisible"); continue; fi
   serie=$(jq -r '.serial_number // "?"' <<<"$j" | tr -cd 'A-Za-z0-9._-'); serie=${serie:-${d#/dev/}}
@@ -51,7 +53,7 @@ while read -r d; do
   resume+=("$m"); (( $(rang "$e") > $(rang "$pire") )) && pire=$e
 done < <(disques)
 txt=$(printf '%s ; ' "${resume[@]}"); txt=${txt% ; }; txt=${txt:-aucun disque lu}
-printf '%s|%s\n' "$pire" "$txt" > "${OUT}.tmp" && chmod 644 "${OUT}.tmp" && mv -f "${OUT}.tmp" "$OUT"
+t=$(mktemp "${OUT}.XXXXXX") && printf '%s|%s\n' "$pire" "$txt" > "$t" && chmod 644 "$t" && mv -f "$t" "$OUT" || rm -f "${t:-}"   # dossier du compte : pas de .tmp fixe
 mkdir -p "${ETAT%/*}"; avant=$(cat "$ETAT" 2>/dev/null || echo ok); echo "$pire" > "$ETAT"
 # Le suivi garde aussi les disques absents ce jour (disque USB débranché) : rien n'est oublié à leur retour
 (( ${#suivi[@]} )) && { printf '%s\n' "${suivi[@]}"; grep -v -F -f <(printf '%s \n' "${suivi[@]%% *}") "$SUIVI" 2>/dev/null || true; } > "${SUIVI}.tmp" && mv -f "${SUIVI}.tmp" "$SUIVI"

@@ -72,8 +72,9 @@ for t in films series musique livres; do
     "[Mount]" "What=${s}" "Where=${p}" "Type=${typ}" "Options=${opt}" "TimeoutSec=30" "" "[Install]" "WantedBy=remote-fs.target")
   if [[ "$(cat "$f" 2>/dev/null)" != "$neuf" ]]; then
     if monte "$p"; then systemctl stop "$u" >/dev/null 2>&1 || umount -l "$p"; fi
-    printf '%s\n' "$neuf" > "$f"; recharger=1
+    ( umask 077; printf '%s\n' "$neuf" > "$f" ); recharger=1
   fi
+  chmod 600 "$f"   # l'empreinte des identifiants : lisible par root seul (systemd lit les unités en root)
 done
 (( recharger )) && systemctl daemon-reload
 

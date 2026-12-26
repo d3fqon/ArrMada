@@ -208,7 +208,7 @@ case "${1:-etat}" in
   retour) [[ $EUID -eq 0 ]] || { echo "En root."; exit 1; }; retour "${2:-}" ;;
   demandes)   # boutons de la page Réglages (arrmada-navire.path) : une demande à la fois, revérifiée ici
     shopt -s nullglob; a=""
-    for f in "$B"/reglages/navire/*.req; do a=$(head -n1 "$f" | head -c 40 | tr -cd 'a-z0-9. -'); rm -f "$f"; done
+    for f in "$B"/reglages/navire/*.req; do [[ -f "$f" && ! -L "$f" ]] || { rm -f -- "$f"; continue; }; a=$(head -n1 "$f" | head -c 40 | tr -cd 'a-z0-9. -'); rm -f "$f"; done
     case "$a" in
       "installer "*) v=${a#installer }; [[ "$v" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] && CIBLE=$v mettre_a_jour ;;
       mettre-a-jour) mettre_a_jour ;;

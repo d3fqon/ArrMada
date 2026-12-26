@@ -244,7 +244,7 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$
     case "$_fs" in ext2|ext3|ext4|xfs|btrfs|exfat|vfat|ntfs|ntfs3) ;; *) continue ;; esac
     if [[ -z "$_mp" ]]; then
       _n=$((_n + 1)); _mp="/run/arrmada-import/d${_n}"; mkdir -p "$_mp"
-      mount -o ro "$_dev" "$_mp" 2>/dev/null || { rmdir "$_mp"; continue; }
+      mount -o ro,nosuid,nodev,noexec "$_dev" "$_mp" 2>/dev/null || { rmdir "$_mp"; continue; }
     fi
     if [[ -f "${_mp}/.arrmada-sauvegarde/config" ]]; then
       depots=$(jq -c --arg c "${_mp}/.arrmada-sauvegarde" --arg d "disque USB ${_dev##*/}" '. + [{chemin: $c, disque: $d}]' <<<"$depots")

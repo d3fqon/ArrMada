@@ -274,6 +274,7 @@ __JELLYFIN_TMPFS__
     image: docker.io/plexinc/pms-docker:latest
     container_name: plex
     restart: unless-stopped
+    mem_limit: __JELLYFIN_MEM__   # comme Jellyfin : 3 Go + le transcodage en mémoire vive (voir « Mémoire » plus haut)
     labels:
       traefik.enable: "true"
       traefik.http.routers.plex.rule: Host(`plex.${SSO_DOMAIN}`)
@@ -1127,7 +1128,7 @@ if (( TRANSCODE_RAM_MO > 0 )); then
 else
   sed -i '/^__JELLYFIN_TMPFS__$/d' "${BASE_DIR}/docker-compose.yml"
 fi
-sed -i "s|__JELLYFIN_MEM__|$(( 3072 + TRANSCODE_RAM_MO ))m|" "${BASE_DIR}/docker-compose.yml"
+sed -i "s|__JELLYFIN_MEM__|$(( 3072 + TRANSCODE_RAM_MO ))m|g" "${BASE_DIR}/docker-compose.yml"
 if [[ -d /dev/dri ]]; then
   sed -i '/^__JELLYFIN_DRI__$/c\    devices:\n      - /dev/dri:/dev/dri\n    group_add:\n      - keep-groups' "${BASE_DIR}/docker-compose.yml"
   sed -i '/^__PLEX_DRI__$/c\    devices:\n      - /dev/dri:/dev/dri\n    group_add:\n      - keep-groups' "${BASE_DIR}/docker-compose.yml"

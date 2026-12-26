@@ -26,6 +26,7 @@ p=$(cat /run/arrmada-deploy.pid 2>/dev/null)
 { [[ -n "$p" ]] && grep -qaF "@SCRIPT_NAME@" "/proc/${p}/cmdline" 2>/dev/null; } && report "installation en cours"
 systemctl is-active -q arrmada-reglages.service && report "installation en cours"
 systemctl is-active -q arrmada-stockage-migration.service && report "médias en route vers le NAS"
+systemctl is-active -q arrmada-navire.service arrmada-navire-verifier.service && report "mise à jour d'ArrMada en cours"
 systemctl is-active -q arrmada-sauvegarde.service && report "sauvegarde en cours (copie hors de la maison)"
 uenv systemctl --user is-active -q stack-update.service stack-maj-demande.service && report "mise à jour des applis en cours"
 # (unattended-upgrade-shutdown, lui, tourne en permanence : seuls apt, dpkg et unattended-upgrade au travail comptent)

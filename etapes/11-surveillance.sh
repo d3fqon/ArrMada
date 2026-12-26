@@ -124,6 +124,9 @@ Description=ArrMada : santé SMART des disques
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/disque-sante
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle
 EOF
 cat > /etc/systemd/system/disque-sante.timer <<'EOF'
 [Unit]

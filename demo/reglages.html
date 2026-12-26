@@ -464,7 +464,7 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 </head>
 <body>
 <div class="wrap">
-  <header><h1 data-t>⚙️ Réglages du navire</h1><select id="langue" aria-label="Langue / Language" title="Langue / Language"></select><a class="back" href="index.html" data-t>← Accueil</a></header>
+  <header><h1 data-t>⚙️ Réglages du navire</h1><select id="langue" aria-label="Langue / Language" title="Langue / Language"></select><a class="back" href="http://__NODE__.local/" data-t>← Accueil</a></header>
   <nav class="vues" id="vues"></nav>
   <p class="intro" data-t>Changer ce qu'on veut, puis « Appliquer » : le navire se met à jour tout seul en quelques minutes. Dans le doute, ne rien toucher : tout marche déjà.</p>
   <div class="mode"><div class="seg" role="group" aria-label="Mode des réglages">
@@ -487,168 +487,9 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 </div></div>
 <script>
 "use strict";
-// QR code (octets, correction M, versions 1 à 10) rendu en SVG : sans bibliothèque ni téléchargement.
-const QR = (() => {
-  const BLOCS = [null, [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0], [16, 4, 27, 0, 0],
-    [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44]];   // correction par bloc, blocs × octets
-  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
-  const EXP = new Array(512), LOG = new Array(256);
-  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
-  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
-  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
-  function rs(data, n) {   // octets de correction Reed-Solomon
-    let g = [1];
-    for (let i = 0; i < n; i++) { const h = new Array(g.length + 1).fill(0); g.forEach((c, j) => { h[j] ^= c; h[j + 1] ^= mul(c, EXP[i]); }); g = h; }
-    const r = new Array(n).fill(0);
-    for (const d of data) { const f = d ^ r.shift(); r.push(0); for (let j = 0; j < n; j++) r[j] ^= mul(g[j + 1], f); }
-    return r;
-  }
-  const MASQUES = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
-    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
-    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
-  function matrice(texte) {
-    const oct = Array.from(new TextEncoder().encode(texte));
-    let v = 1;
-    for (; v <= 10; v++) { const b = BLOCS[v]; if (12 + (v < 10 ? 8 : 16) + oct.length * 8 <= (b[1] * b[2] + b[3] * b[4]) * 8 + 8) break; }
-    if (v > 10) return null;
-    const [ec, n1, d1, n2, d2] = BLOCS[v], cap = n1 * d1 + n2 * d2, bits = [];
-    const pousser = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
-    pousser(4, 4); pousser(oct.length, v < 10 ? 8 : 16); oct.forEach(o => pousser(o, 8));
-    if (bits.length > cap * 8) return null;
-    pousser(0, Math.min(4, cap * 8 - bits.length));
-    while (bits.length % 8) bits.push(0);
-    const don = [];
-    for (let i = 0; i < bits.length; i += 8) don.push(parseInt(bits.slice(i, i + 8).join(""), 2));
-    for (let p = 0; don.length < cap; p ^= 1) don.push(p ? 0x11 : 0xEC);
-    const blocs = [], corr = [];
-    for (let b = 0, k = 0; b < n1 + n2; b++) { const n = b < n1 ? d1 : d2; blocs.push(don.slice(k, k + n)); k += n; corr.push(rs(blocs[b], ec)); }
-    const flux = [];
-    for (let i = 0; i < Math.max(d1, d2); i++) blocs.forEach(bl => { if (i < bl.length) flux.push(bl[i]); });
-    for (let i = 0; i < ec; i++) corr.forEach(c => flux.push(c[i]));
-    const N = 17 + 4 * v, M = Array.from({length: N}, () => new Array(N).fill(0)), F = Array.from({length: N}, () => new Array(N).fill(false));
-    const fixe = (x, y, val) => { M[y][x] = val ? 1 : 0; F[y][x] = true; };
-    for (let i = 0; i < N; i++) { fixe(6, i, i % 2 === 0); fixe(i, 6, i % 2 === 0); }
-    for (const [cx, cy] of [[3, 3], [N - 4, 3], [3, N - 4]])
-      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-        const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
-        if (x >= 0 && x < N && y >= 0 && y < N) fixe(x, y, d !== 2 && d !== 4);
-      }
-    const al = ALIGN[v], na = al.length;
-    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
-      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) fixe(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
-    }
-    const format = m => {
-      const d = m;   // correction M : 00
-      let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
-      const b = ((d << 10) | r) ^ 0x5412, bit = i => (b >>> i) & 1;
-      for (let i = 0; i <= 5; i++) fixe(8, i, bit(i));
-      fixe(8, 7, bit(6)); fixe(8, 8, bit(7)); fixe(7, 8, bit(8));
-      for (let i = 9; i < 15; i++) fixe(14 - i, 8, bit(i));
-      for (let i = 0; i < 8; i++) fixe(N - 1 - i, 8, bit(i));
-      for (let i = 8; i < 15; i++) fixe(8, N - 15 + i, bit(i));
-      fixe(8, N - 8, 1);
-    };
-    format(0);
-    if (v >= 7) {
-      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
-      const b = (v << 12) | r;
-      for (let i = 0; i < 18; i++) { const bit = (b >>> i) & 1, a = N - 11 + i % 3, c = Math.floor(i / 3); fixe(a, c, bit); fixe(c, a, bit); }
-    }
-    for (let i = 0, d = N - 1; d >= 1; d -= 2) {
-      if (d === 6) d = 5;
-      for (let k = 0; k < N; k++) for (let j = 0; j < 2; j++) {
-        const x = d - j, y = ((d + 1) & 2) === 0 ? N - 1 - k : k;
-        if (!F[y][x] && i < flux.length * 8) { M[y][x] = (flux[i >>> 3] >>> (7 - (i & 7))) & 1; i++; }
-      }
-    }
-    // Masque : le moins pénalisé (longues séries, carrés 2×2, déséquilibre clair/foncé)
-    let meilleur = null, score = Infinity;
-    for (let m = 0; m < 8; m++) {
-      const T = M.map((l, y) => l.map((c, x) => F[y][x] ? c : c ^ (MASQUES[m](x, y) ? 1 : 0)));
-      let p = 0, noirs = 0;
-      for (let y = 0; y < N; y++) for (let s = 0; s < 2; s++) {
-        let run = 1;
-        for (let x = 1; x <= N; x++) {
-          const a = s ? T[x - 1]?.[y] : T[y][x - 1], b = x < N ? (s ? T[x][y] : T[y][x]) : -1;
-          if (a === b) run++; else { if (run >= 5) p += run - 2; run = 1; }
-        }
-      }
-      for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) { const c = T[y][x]; if (c === T[y][x + 1] && c === T[y + 1][x] && c === T[y + 1][x + 1]) p += 3; }
-      T.forEach(l => l.forEach(c => { noirs += c; }));
-      p += Math.floor(Math.abs(noirs * 20 - N * N * 10) / (N * N)) * 10;
-      if (p < score) { score = p; meilleur = [m, T]; }
-    }
-    const [m, T] = meilleur;
-    T.forEach((l, y) => l.forEach((c, x) => { M[y][x] = c; }));
-    format(m);
-    return M;
-  }
-  return texte => {   // SVG (marge de 4 modules), ou "" si le texte est trop long
-    const M = matrice(texte); if (!M) return "";
-    const N = M.length; let d = "";
-    M.forEach((l, y) => l.forEach((c, x) => { if (c) d += `M${x + 4},${y + 4}h1v1h-1z`; }));
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N + 8} ${N + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
-  };
-})();
-// Lien d'abonnement de l'appli ntfy (Android) : « sujet » ou « https://serveur/sujet »
-const lienNtfy = v => { v = String(v || "").trim().replace(/\/+$/, ""); if (!v) return "";
-  const m = v.match(/^(https?):\/\/([^/]+)\/(.+)$/); return m ? `ntfy://${m[2]}/${m[3]}${m[1] === "http" ? "?secure=false" : ""}` : `ntfy://ntfy.sh/${v}`; };
-const sujetNtfy = v => String(v || "").trim().replace(/\/+$/, "").replace(/^https?:\/\/[^/]+\//, "");   // ce que l'appli demande
-// Copie dans le presse-papiers, aussi en http sur le réseau local (pas d'API presse-papiers) et sur iPhone : même
-// méthode que le bandeau de l'accueil classique. Dernier recours : le texte s'affiche, prêt à copier à la main.
-function copierTexte(v, fait) {
-  const secours = () => {
-    const t = document.createElement("textarea"), c = x => { x.clipboardData.setData("text/plain", v); x.preventDefault(); }; let ok = false;
-    t.value = v; t.setAttribute("readonly", "");
-    t.style.cssText = "position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:0;outline:0;background:transparent;color:transparent;font-size:16px";
-    document.body.appendChild(t); t.focus({preventScroll: true}); t.select(); t.setSelectionRange(0, v.length);
-    document.addEventListener("copy", c); try { ok = document.execCommand("copy"); } catch (_) {} document.removeEventListener("copy", c); t.remove();
-    ok ? fait() : window.prompt("📋", v);
-  };
-  const n = window.isSecureContext ? navigator.clipboard : null; n ? n.writeText(v).then(fait, secours) : secours();
-}
-function boutonCopie(b, v, copie) {   // comme le bandeau de l'accueil classique : « ✓ copié » en vert une seconde et demie
-  b.dataset.ok = copie; b.onclick = () => copierTexte(v, () => { b.classList.add("copie"); setTimeout(() => b.classList.remove("copie"), 1500); });
-  b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } };
-}
-const ICONES = {
-"pirate": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 3v19\" stroke=\"#7a5c33\" stroke-width=\"1.8\"/><rect x=\"4\" y=\"4\" width=\"17\" height=\"12\" rx=\"1.2\" fill=\"#1b2430\"/><circle cx=\"12.5\" cy=\"8.6\" r=\"2.7\" fill=\"#fff\"/><rect x=\"11\" y=\"10.4\" width=\"3\" height=\"1.8\" rx=\".4\" fill=\"#fff\"/><circle cx=\"11.5\" cy=\"8.5\" r=\".7\" fill=\"#1b2430\"/><circle cx=\"13.5\" cy=\"8.5\" r=\".7\" fill=\"#1b2430\"/><path d=\"M8 12.2l9-3.6M8 8.6l9 3.6\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></svg>",
-"peterpan": "<svg viewBox=\"0 0 24 24\"><path d=\"M2.5 18.5Q7 6 13 4.5Q17.5 9 21.5 18.5Z\" fill=\"#3f8f3a\" stroke=\"#22521f\" stroke-width=\"1\"/><path d=\"M2 18.5h20\" stroke=\"#22521f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M14 11Q18 3 22.5 2.5Q20 7.5 15 12.5Z\" fill=\"#c0392b\" stroke=\"#7d2219\" stroke-width=\".7\"/><path d=\"M14.5 12Q18.5 6.5 21.5 3.5\" stroke=\"#7d2219\" stroke-width=\".6\" fill=\"none\"/></svg>",
-"starwars": "<svg viewBox=\"0 0 24 24\"><rect width=\"24\" height=\"24\" rx=\"4\" fill=\"#111827\"/><circle cx=\"4\" cy=\"5\" r=\".7\" fill=\"#fff\"/><circle cx=\"19\" cy=\"4\" r=\".6\" fill=\"#fff\"/><circle cx=\"6\" cy=\"20\" r=\".6\" fill=\"#fff\"/><circle cx=\"20\" cy=\"20\" r=\".5\" fill=\"#fff\"/><path d=\"M2.5 14L21 8.5V19.5Z\" fill=\"#9aa3ae\" stroke=\"#d1d5db\" stroke-width=\".6\"/><path d=\"M13 11.3l6.5-1.9v3\" fill=\"#6b7280\"/><rect x=\"16.5\" y=\"7\" width=\"3\" height=\"2\" fill=\"#d1d5db\"/><path d=\"M21 19.5L2.5 14\" stroke=\"#6b7280\" stroke-width=\".5\"/></svg>",
-"albator": "<svg viewBox=\"0 0 24 24\"><rect width=\"24\" height=\"24\" rx=\"4\" fill=\"#14213d\"/><circle cx=\"20\" cy=\"4.5\" r=\".8\" fill=\"#ffd166\"/><circle cx=\"4\" cy=\"20\" r=\".6\" fill=\"#fff\"/><circle cx=\"3.5\" cy=\"4\" r=\".5\" fill=\"#fff\"/><path d=\"M5 18.5L19 6.5M5 6.5l14 12\" stroke=\"#e5e7eb\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"11\" r=\"5\" fill=\"#f3f4f6\"/><rect x=\"9.5\" y=\"14\" width=\"5\" height=\"3\" rx=\".8\" fill=\"#f3f4f6\"/><circle cx=\"10.2\" cy=\"10.8\" r=\"1.3\" fill=\"#14213d\"/><circle cx=\"13.8\" cy=\"10.8\" r=\"1.3\" fill=\"#14213d\"/><path d=\"M11 15.2v1.6M13 15.2v1.6\" stroke=\"#14213d\" stroke-width=\".7\"/></svg>",
-"reel": "<svg viewBox=\"0 0 24 24\"><path d=\"M2 21q2.5-1.5 5 0t5 0 5 0 5 0\" stroke=\"#3d6fa8\" stroke-width=\"1.3\" fill=\"none\"/><path d=\"M2.5 16.5H21.5L19 19.8H5Z\" fill=\"#7a4a24\" stroke=\"#4a2c14\" stroke-width=\".7\"/><path d=\"M7 16.5V3M12 16.5V2M17 16.5V4\" stroke=\"#4a2c14\" stroke-width=\"1\"/><path d=\"M4.5 5h5v3.5h-5zM4.8 9.5h4.4v3.5H4.8zM9.5 3.8h5v3.7h-5zM9.8 8.5h4.4v3.8H9.8zM14.5 5.8h5v3.3h-5zM14.8 10h4.4v3.3h-4.4z\" fill=\"#fbf6ec\" stroke=\"#9aa3ae\" stroke-width=\".5\"/></svg>",
-"copyleft": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M9.5 8A4.6 4.6 0 1 1 9.5 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>",
-"copyright": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M14.5 8A4.6 4.6 0 1 0 14.5 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>"
-};
-const DRAPEAUX = {
-  fr: '<rect width="20" height="40" fill="#002654"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce1126"/>',
-  it: '<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce2b37"/>',
-  de: '<rect width="60" height="14" fill="#000"/><rect y="13.3" width="60" height="14" fill="#dd0000"/><rect y="26.6" width="60" height="13.4" fill="#ffce00"/>',
-  es: '<rect width="60" height="40" fill="#aa151b"/><rect y="10" width="60" height="20" fill="#f1bf00"/>',
-  "pt-BR": '<rect width="60" height="40" fill="#009c3b"/><path d="M30 4 56 20 30 36 4 20z" fill="#ffdf00"/><circle cx="30" cy="20" r="9" fill="#002776"/>',
-  en: '<rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/>'
-};
-function icone(n, cls) { const x = ICONES[n]; return x ? x.replace("<svg ", `<svg class="ico${cls ? " " + cls : ""}" aria-hidden="true" `) : ""; }
-function drapeau(l, cls) { const d = DRAPEAUX[l]; return d ? `<svg class="drap${cls ? " " + cls : ""}" viewBox="0 0 60 40" aria-hidden="true">${d}</svg>` : ""; }
-const INFO_NOM = {fr: "Le nom affiché garde majuscules et espaces (« Black Pearl »). Dans l'adresse, il s'écrit tout attaché, en minuscules (blackpearl.local).",
-  en: "The displayed name keeps capitals and spaces (\"Black Pearl\"). In the address, it is written as one word, in lowercase (blackpearl.local).",
-  de: "Der angezeigte Name behält Großbuchstaben und Leerzeichen (\"Black Pearl\"). In der Adresse wird er zusammen und klein geschrieben (blackpearl.local).",
-  es: "El nombre que se muestra conserva mayúsculas y espacios (\"Black Pearl\"). En la dirección se escribe todo junto y en minúsculas (blackpearl.local).",
-  it: "Il nome mostrato mantiene maiuscole e spazi (\"Black Pearl\"). Nell'indirizzo si scrive tutto attaccato, in minuscolo (blackpearl.local).",
-  "pt-BR": "O nome exibido mantém maiúsculas e espaços (\"Black Pearl\"). No endereço, ele é escrito todo junto, em minúsculas (blackpearl.local)."};
-function infoNom(langue) {   // ⓘ à côté du nom du navire ; langue : code (fr, en, de…) ou, ancien usage, vrai = anglais
-  const lg = langue === true ? "en" : !langue ? "fr" : langue;
-  const t = (INFO_NOM[lg] || INFO_NOM.en).replace(/"/g, "&quot;");
-  return `<button type="button" class="info-nom" title="${t}" aria-label="${t}" onclick="const n=this.parentNode.querySelector('.info-texte');if(n)n.hidden=!n.hidden">i</button><span class="info-texte" hidden>${t}</span>`;
-}
-function iconeNoeud(html) { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild || document.createTextNode(""); }
-document.head.insertAdjacentHTML("beforeend", "<style>.ico{width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:.35em;flex:none}" +
-  ".drap{width:1.65em;height:1.1em;vertical-align:-.18em;margin-right:.45em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}" +
-  ".flotte{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.flotte button{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:.92em;cursor:pointer}" +
-  ".info-nom{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;margin-left:.4em;padding:0;border:1.5px solid #2f62cf;border-radius:50%;background:transparent;color:#2f62cf;font:italic 700 .8em/1 Georgia,serif;cursor:help;vertical-align:.1em}.info-texte{display:block;font-size:.88em;font-weight:400;opacity:.85;margin:4px 0}.info-texte[hidden]{display:none}" +
-  ".flotte button.on{border-color:#2f62cf;box-shadow:0 0 0 1px #2f62cf;font-weight:600}.navire-ctl input{width:100%;max-width:340px}.navire-info{margin-top:4px;line-height:1.55}</style>");
-const FLOTTE = {"fr": [["jollyroger", "Jolly Roger", "Peter Pan : le navire du capitaine Crochet", "peterpan"], ["blackpearl", "Black Pearl", "Pirates des Caraïbes : Jack Sparrow", "pirate"], ["hollandaisvolant", "Hollandais volant", "Pirates des Caraïbes : Davy Jones", "pirate"], ["queenannesrevenge", "Queen Anne's Revenge", "le vrai navire de Barbe Noire (1717), repris dans Pirates des Caraïbes", "pirate"], ["executor", "Executor", "Star Wars : Dark Vador, Super Destroyer stellaire", "starwars"], ["devastator", "Devastator", "Star Wars : Dark Vador, Destroyer stellaire", "starwars"], ["atlantis", "Atlantis", "Albator", "albator"], ["belem", "Belem", "trois-mâts français de 1896, il navigue toujours", "reel"], ["hermione", "Hermione", "la frégate de La Fayette, réplique qui navigue", "reel"]], "autres": [["jollyroger", "Jolly Roger", "Peter Pan: Captain Hook's ship", "peterpan"], ["blackpearl", "Black Pearl", "Pirates of the Caribbean: Jack Sparrow", "pirate"], ["flyingdutchman", "Flying Dutchman", "Pirates of the Caribbean: Davy Jones", "pirate"], ["queenannesrevenge", "Queen Anne's Revenge", "Blackbeard's real ship (1717), also in Pirates of the Caribbean", "pirate"], ["executor", "Executor", "Star Wars: Darth Vader, Super Star Destroyer", "starwars"], ["devastator", "Devastator", "Star Wars: Darth Vader, Star Destroyer", "starwars"], ["arcadia", "Arcadia", "Captain Harlock", "albator"], ["belem", "Belem", "French three-master from 1896, still sailing", "reel"], ["hermione", "Hermione", "Lafayette's frigate, a sailing replica", "reel"]], "machine": "blackpearl"};
+/*@QR_JS@*/
+/*@ICONES_JS@*/
+/*@FLOTTE_JS@*/
 const $ = s => document.querySelector(s);
 // Langue : celle choisie sur l'accueil ou ici (cookie arrmada_lang, partagé par les pages du domaine), sinon celle du
 // navigateur. Textes de la page : dictionnaire UI ci-dessous ; réglages : traductions « en » de reglages.json.
@@ -2574,7 +2415,9 @@ const TR = {
 "aucune": "keine",
 "aucune ; avertissement ignoré jusqu'au {0} à {1}": "keine ; Warnung ignoriert bis {0} um {1}",
 "aucune ; avertissement ignoré pour toujours": "keine ; Warnung für immer ignoriert",
-"{0} à {1} h {2}": "{0} um {1}:{2}"
+"{0} à {1} h {2}": "{0} um {1}:{2}",
+"{0} : ne répond pas (plus de 60 s)": "{0}: antwortet nicht (über 60 s)",
+"{0} : SMART non lisible": "{0}: SMART nicht lesbar"
 }
 },
 "es": {
@@ -4483,7 +4326,9 @@ const TR = {
 "aucune": "ninguno",
 "aucune ; avertissement ignoré jusqu'au {0} à {1}": "ninguno ; aviso ignorado hasta el {0} a las {1}",
 "aucune ; avertissement ignoré pour toujours": "ninguno ; aviso ignorado para siempre",
-"{0} à {1} h {2}": "{0} a las {1}:{2}"
+"{0} à {1} h {2}": "{0} a las {1}:{2}",
+"{0} : ne répond pas (plus de 60 s)": "{0}: no responde (más de 60 s)",
+"{0} : SMART non lisible": "{0}: SMART ilegible"
 }
 },
 "it": {
@@ -6392,7 +6237,9 @@ const TR = {
 "aucune": "nessuno",
 "aucune ; avertissement ignoré jusqu'au {0} à {1}": "nessuno ; avviso ignorato fino al {0} alle {1}",
 "aucune ; avertissement ignoré pour toujours": "nessuno ; avviso ignorato per sempre",
-"{0} à {1} h {2}": "{0} alle {1}:{2}"
+"{0} à {1} h {2}": "{0} alle {1}:{2}",
+"{0} : ne répond pas (plus de 60 s)": "{0}: non risponde (oltre 60 s)",
+"{0} : SMART non lisible": "{0}: SMART non leggibile"
 }
 },
 "pt-BR": {
@@ -8301,7 +8148,9 @@ const TR = {
 "aucune": "nenhum",
 "aucune ; avertissement ignoré jusqu'au {0} à {1}": "nenhum ; aviso ignorado até {0} às {1}",
 "aucune ; avertissement ignoré pour toujours": "nenhum ; aviso ignorado para sempre",
-"{0} à {1} h {2}": "{0} às {1}:{2}"
+"{0} à {1} h {2}": "{0} às {1}:{2}",
+"{0} : ne répond pas (plus de 60 s)": "{0}: não responde (mais de 60 s)",
+"{0} : SMART non lisible": "{0}: SMART ilegível"
 }
 },
 "en": {
@@ -9078,6 +8927,8 @@ const BILAN_EN = {
   "bonne (SMART)": "good (SMART)",
   "{0} : en bonne santé": "{0}: healthy",
   "{0} : {1}à surveiller (sauvegarde conseillée)": "{0}: {1}to keep an eye on (backup advised)",
+  "{0} : ne répond pas (plus de 60 s)": "{0}: not responding (over 60 s)",
+  "{0} : SMART non lisible": "{0}: SMART unreadable",
   "aucun disque lu": "no disk read",
   "dossier refusé : il contient autre chose que des médias d'ArrMada": "folder refused: it holds something other than ArrMada's media",
   "Réglages > Plus de place : indiquer un dossier vide, dédié": "Settings > More space: give an empty, dedicated folder",
@@ -9154,6 +9005,8 @@ function trBilan(x, prof = 0) {   // null : pas de gabarit pour ce texte
     const m = re.exec(x);
     if (m) return BIL[k].replace(/\{(\d+)\}/g, (_, i) => { const c = m[+i + 1]; return trBilan(c, prof + 1) ?? c; });
   }
+  // Plusieurs constats joints par " ; " (un par disque…) : chacun traduit à part
+  if (x.includes(" ; ")) { const p = x.split(" ; ").map(c => trBilan(c, prof + 1)); if (p.some(c => c != null)) return p.map((c, i) => c ?? x.split(" ; ")[i]).join(" ; "); }
   return null;
 }
 // Messages du bilan (écrits en français) : les plus courants traduits pour la page anglaise

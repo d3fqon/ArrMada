@@ -16,8 +16,9 @@ free_orphaned_port() {
   # Tout autre process qui occupe le port est seulement signalé, jamais tué.
   local port="$1" pid="" comm=""
   # 127.0.0.53/54 : écouteur local de systemd-resolved (Debian cloud, Ubuntu), sans conflit : Pi-hole publie le 53 sur l'IP du serveur.
-  pid=$(ss -tlnp 2>/dev/null | awk -v p=":${port}\$" '
-    $4 ~ p && $4 !~ /^127\.0\.0\.5[34](%[a-z0-9]+)?:/ {
+  # TCP ET UDP (le 53 de Pi-hole est surtout en UDP) ; avec -u, la 1re colonne est le protocole : adresse locale = $5.
+  pid=$(ss -Htulnp 2>/dev/null | awk -v p=":${port}\$" '
+    $5 ~ p && $5 !~ /^127\.0\.0\.5[34](%[a-z0-9]+)?:/ {
       if (match($0, /pid=[0-9]+/)) print substr($0, RSTART+4, RLENGTH-4)
     }' | head -1) || pid=""
   [[ -z "$pid" ]] && return 0

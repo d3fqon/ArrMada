@@ -230,8 +230,9 @@ if [[ -n "$VPN_CUSTOM_OVPN" ]]; then
   # (hôte port proto) dans une copie, pour que Gluetun la lise sans ambiguïté. L'original n'est pas modifié.
   _ov_port=$(awk '$1=="port"{print $2; exit}' "$BASE_DIR/gluetun/custom.ovpn")
   _ov_proto=$(awk '$1=="proto"{print $2; exit}' "$BASE_DIR/gluetun/custom.ovpn")
-  sed -E "s/^remote[[:space:]]+([^[:space:]]+)[[:space:]]*\r?$/remote \1 ${_ov_port:-1194} ${_ov_proto:-udp}/" \
-    "$BASE_DIR/gluetun/custom.ovpn" > "$BASE_DIR/gluetun/active.ovpn"
+  _ov_port=${_ov_port//[^0-9]/}; _ov_proto=${_ov_proto//[^a-z0-9-]/}   # repris tels quels dans sed : chiffres / lettres seulement
+  ( umask 077; sed -E "s/^remote[[:space:]]+([^[:space:]]+)[[:space:]]*\r?$/remote \1 ${_ov_port:-1194} ${_ov_proto:-udp}/" \
+    "$BASE_DIR/gluetun/custom.ovpn" > "$BASE_DIR/gluetun/active.ovpn" )   # clés en clair : jamais lisible par tous, même un instant
   chmod 600 "$BASE_DIR/gluetun/active.ovpn"
   VPN_PROVIDER="custom"
   [[ "$_vpn_needs_login" == 0 ]] && { VPN_USER=""; VPN_PASSWORD=""; }
@@ -474,6 +475,8 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
     if [[ "$TAILSCALE_AUTHKEY" == tskey-client-* ]]; then
       _ts_cle="${TAILSCALE_AUTHKEY%%\?*}?ephemeral=false&preauthorized=true"; _ts_tags=(--advertise-tags="$TS_TAG")
     fi
+    # La clé passe par un fichier 600 (file:), pas par la ligne de commande, lisible de tous (ps) le temps de l'enrôlement
+    _ts_f=$(mktemp); printf '%s' "$_ts_cle" > "$_ts_f"
     if [[ "$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty')" == "Running" ]]; then
       if (( ${#_ts_tags[@]} )) && ! tailscale status --json 2>/dev/null | jq -e --arg t "$TS_TAG" '(.Self.Tags // []) | index($t)' >/dev/null; then
         # Clé permanente fournie, serveur encore rattaché au compte (expire au bout de 180 jours) : on le passe sous
@@ -482,7 +485,7 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
         if [[ "${_ts_ssh%% *}" =~ ^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\. || "${_ts_ssh%% *}" == fd7a:115c:a1e0:* ]]; then
           warn "Tailscale : passage sur la clé permanente remis à plus tard (script lancé via Tailscale, la connexion serait coupée) — relancer depuis la maison ou la page Réglages."
           tailscale set "${_ts_opts[@]}" || warn "Tailscale : options (passerelle, routes) non appliquées — voir tailscale status, puis relancer."
-        elif tailscale up --force-reauth --auth-key="$_ts_cle" "${_ts_tags[@]}" "${_ts_opts[@]}" --timeout=60s; then
+        elif tailscale up --force-reauth --auth-key="file:${_ts_f}" "${_ts_tags[@]}" "${_ts_opts[@]}" --timeout=60s; then
           log "Tailscale : serveur passé sur la clé permanente (${TS_TAG}) : plus d'expiration à surveiller."
         else
           warn "Tailscale : clé permanente refusée (étiquette ${TS_TAG} absente de la clé, ou clé révoquée ?) — voir doc 3.7, puis relancer."
@@ -491,7 +494,7 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
         tailscale set "${_ts_opts[@]}" || warn "Tailscale : réglages non réappliqués."
       fi
     elif [[ -n "$TAILSCALE_AUTHKEY" ]]; then
-      tailscale up --auth-key="$_ts_cle" "${_ts_tags[@]}" "${_ts_opts[@]}" --timeout=60s \
+      tailscale up --auth-key="file:${_ts_f}" "${_ts_tags[@]}" "${_ts_opts[@]}" --timeout=60s \
         || warn "Tailscale : clé refusée (expirée, déjà utilisée, ou étiquette ${TS_TAG} manquante ?) — voir doc 3.7, corriger la clé (page Réglages) et relancer."
     elif [[ -t 1 ]]; then
       log "Tailscale : ouvre le lien ci-dessous et connecte-toi à ton compte (5 min max, sinon relance le script) :"
@@ -500,6 +503,7 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
       # Sans terminal (page Réglages, installation sans surveillance) : personne pour ouvrir le lien, on n'attend pas 5 min.
       log "Tailscale : pas encore relié à un compte — clé dans Réglages (rubrique « Accès à distance »), ou en SSH : sudo tailscale up --ssh"
     fi
+    rm -f "$_ts_f"
     tailscale set --auto-update >/dev/null 2>&1 || true   # mises à jour de Tailscale lui-même (hors correctifs Debian)
     TS_STATE=$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty') || TS_STATE=""
     TS_TAGUE=false
