@@ -5,7 +5,7 @@ description: "Filme, Serien, Musik, Bücher: die Anleitung für die ganze Famili
 version: 26. Dezember 2026 (v1.21.1)
 contexte: Ein PC als selbstständiges Medienzentrum
 script: Projet_ArrMada_deploy-stack.sh
-systeme: Debian 13 (Trixie) · Podman rootless
+systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · Podman rootless
 ---
 
 # Willkommen an Bord
@@ -77,7 +77,7 @@ Normalerweise braucht ein Bastler Wochen, um so einen Server aufzubauen: jede Ap
 - **Ein ruhigeres Zuhause**: Werbung auf allen Geräten blockiert, und Downloads, die durch einen unauffälligen Tunnel (VPN) gehen.
 - **Ein Schiff, das sich selbst pflegt**: Updates, die vor der Installation geprüft werden, Aufräumen der Festplatte, jeden Morgen ein Gesundheitscheck, Alarm an den Kapitän, wenn etwas nicht stimmt.
 
-> **Ein Wort von Bord.** Hinter jeder Karte der Startseite stecken Stunden voller Versuche und Pannen: ein Skript mit mehr als 16 000 Zeilen, über 130 Optionen, rund dreißig Tests bei jeder Installation. Wenn Sie nichts zu tun haben, ist das die Arbeit des Kapitäns. Ein Dankeschön oder ein Glas Rum freut ihn immer.
+> **Ein Wort von Bord.** Hinter jeder Karte der Startseite stecken Stunden voller Versuche und Pannen: ein Skript mit zehntausenden Zeilen, über 130 Optionen, rund dreißig Tests bei jeder Installation. Wenn Sie nichts zu tun haben, ist das die Arbeit des Kapitäns. Ein Dankeschön oder ein Glas Rum freut ihn immer.
 
 **Das Schiff im Querschnitt.** Ein Schiff ist wie ein Eisberg: Man sieht nur die Spitze. Auf **Deck** die Familie: Startseite, Filme, Musik, Bücher. Im **Laderaum** arbeitet eine kleine Truppe Tag und Nacht, ohne je Pause oder Rum zu verlangen.
 
@@ -171,7 +171,7 @@ Jellyfin und Invidious brauchen diese Anmeldung zu Hause nicht. Navidrome, Calib
 
 **Die Schätze der Gemeinfreiheit.** Die Bibliothek **Freie Filme** füllt sich von selbst, ein paar Filme pro Nacht: die großen gemeinfreien Klassiker (Chaplin, Keaton, *Metropolis*, *Panzerkreuzer Potemkin*…) und Kurzfilme, die bekanntesten zuerst. Ebenso kommt freie Musik in Navidrome an (Ordner „Libre“) und Klassiker der Weltliteratur (auf Englisch) in die Bibliothek. Alles legal, zum Ansehen und Teilen ohne Hintergedanken. Der Kapitän kann es auch dabei belassen: Ohne Downloads lebt das Schiff von diesen Schätzen und Ihren eigenen Dateien, ohne Seerr und ohne VPN.
 
-**Ein eigenes Konto.** Das Profil „Familie“ mischt alles: Das „Weiterschauen“ der Eltern steht neben dem Zeichentrickfilm der Kleinsten. Der Server bereitet deshalb vier persönliche Konten vor (**Profil1** bis **Profil4**), jedes mit eigener „Weiterschauen“-Liste, eigenen Favoriten und dem, was schon gesehen wurde. Sie bleiben verborgen, bis die Eltern sie freischalten: Das klären sie mit dem Kapitän. Das Profil „Familie“ ist immer da, ohne Passwort. Der Kapitän legt ein Konto in zwei Minuten an oder schaltet es frei (Seite Einstellungen, Fenster 👥 Crew): ein Benutzername und ein Passwort, dieselben für die Anmeldung, Filme und Musik.
+**Ein eigenes Konto.** Das Profil „Familie“ mischt alles: Das „Weiterschauen“ der Eltern steht neben dem Zeichentrickfilm der Kleinsten. Der Server bereitet deshalb vier persönliche Konten vor (**Profil1** bis **Profil4**), jedes mit eigener „Weiterschauen“-Liste, eigenen Favoriten und dem, was schon gesehen wurde. Sie bleiben verborgen, bis die Eltern sie freischalten: Das klären sie mit dem Kapitän. Das Profil „Familie“ ist immer da, ohne Passwort. Der Kapitän legt ein Konto in zwei Minuten an oder schaltet es frei (Seite Einstellungen, Knopf **👥 Besatzung verwalten**): ein Benutzername und ein Passwort, dieselben für die Anmeldung, Filme und Musik. Für ein Kind wählt er auch eine **Altersstufe** (🧸 Kleinkind: nur „ohne Altersgrenze“; 🧒 Kind: bis „ab 10“; 🧑‍🎓 Jugendlich: „ab 12“; 🎧 Ältere Jugendliche: „ab 16“; 🧑 Erwachsen: alles); mit dem Geburtsjahr steigt die Stufe mit dem Alter von selbst. Er kann auch eine tägliche **Bildschirmzeit** festlegen, von 30 Minuten bis 4 Stunden.
 
 **Auf Deutsch, bitte.** Gibt es einen Film in mehreren Sprachen, startet Jellyfin von selbst die **deutsche Fassung**: Niemand muss John Wick mehr anflehen, die Sprache Goethes zu sprechen. Für eine andere Sprache, nur für diesen Film: auf seiner Seite das Menü **Audio**, vor dem Abspielen (oder das Symbol ⚙️ während der Wiedergabe). Um **ein für alle Mal** auf Originalton umzustellen: Profilsymbol → *Einstellungen* → *Wiedergabe* → *Bevorzugte Audiosprache*. Ein Film ohne deutsche Fassung bleibt in seiner Originalsprache.
 
@@ -304,7 +304,7 @@ Tabelle: Häufige Probleme und Lösungen (Nutzer)
 | `xxx.jollyrogerNN.home` nicht gefunden | Das Gerät ist nicht im normalen Modus (Kapitel 1): über die Startseite gehen, `http://jollyrogerNN.local`. |
 | Orange Lampe | Startet gerade: 2–3 Minuten warten. |
 | Der gewünschte Film ist immer noch nicht da | Geduld, Schiffsjunge: einige Stunden für einen gängigen Film, länger für eine Rarität. Ein Film ohne deutsche Fassung oder noch im Kino wartet brav auf sein Erscheinen (Kapitel 5). |
-| Ein Film hat den falschen Titel oder das falsche Poster, oder das Video stimmt nicht (falscher Film, kein Ton, ruckelndes Bild) | Im Deck den Film (oder die Folge) öffnen, dann **Stimmt etwas mit diesem Titel nicht?**: unter den Vorschlägen die richtigen Angaben wählen oder **Andere Version suchen** (sie kommt von selbst, wie eine Anfrage). Der Kapitän wird nicht gebraucht. |
+| Ein Film hat den falschen Titel oder das falsche Poster, oder das Video stimmt nicht (falscher Film, kein Ton, ruckelndes Bild) | Im Deck den Film (oder die Folge) öffnen, dann **Stimmt etwas mit diesem Titel nicht?**: unter den Vorschlägen die richtigen Angaben wählen oder **Andere Version suchen** (sie kommt von selbst, wie eine Anfrage). Der Kapitän wird nicht gebraucht. Ein anderes Problem: **Etwas anderes** schickt ihm eine kurze Nachricht aufs Handy. |
 | Rote Lampe | Dem Kapitän Bescheid geben. |
 | „VPN coupé“ (VPN getrennt) in der Leiste | Die Downloads pausieren (kein Risiko); sie laufen von selbst weiter. |
 | Plötzlich funktioniert keine Adresse `xxx.jollyrogerNN.home` mehr | Die Adresse des Servers hat sich vielleicht geändert (Router war aus): dem Kapitän Bescheid geben. |
@@ -316,7 +316,7 @@ Tabelle: Häufige Probleme und Lösungen (Nutzer)
 | Filme oder Musik sind plötzlich verschwunden | Sie liegen wohl auf einer zusätzlichen USB-Festplatte, die ausgeworfen oder abgezogen wurde: Nichts ist verloren, sie kommen zurück, sobald die Festplatte wieder angeschlossen ist. Sonst dem Kapitän Bescheid geben. |
 | Ein alter Film, den niemand mehr angeschaut hat, ist verschwunden | Wenn die Festplatte voll wird, schafft der Server Platz und löscht die am wenigsten angeschauten Filme. Einfach erneut anfragen (Kapitel 5): Er kommt von selbst zurück. |
 | Passwort vergessen | Den Kapitän fragen: Er vergibt mit einem Klick ein neues. |
-| „Bildschirmzeit abgelaufen“, nichts lässt sich mehr abspielen | Die von den Eltern eingestellte Film- und Serienzeit für heute ist um: Morgen früh geht alles wieder. Ein besonderer Abend? Die Eltern können 30 Minuten dazugeben. |
+| „Bildschirmzeit abgelaufen“, nichts lässt sich mehr abspielen | Die von den Eltern eingestellte Film- und Serienzeit für heute ist um: Morgen früh geht alles wieder. Ein besonderer Abend? Der Kapitän kann 30 Minuten dazugeben (Seite Einstellungen, **👥 Besatzung verwalten**). Musik und Bücher zählen nicht mit. |
 | Nichts antwortet mehr, nicht einmal die Startseite, und das seit Langem | Der Server ist vielleicht aus (Schaltfläche „Shut down“ oder Stromausfall): Ein **kurzer** Druck auf den Einschaltknopf des PCs startet ihn wieder, alles kommt nach etwa 3 Minuten von selbst zurück. |
 
 ## 12. Das Projekt unterstützen

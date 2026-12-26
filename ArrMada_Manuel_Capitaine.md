@@ -5,12 +5,12 @@ description: L'installation, les coulisses et l'entretien du navire
 version: 26 décembre 2026 (v1.21.1)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
-systeme: Debian 13 (Trixie) · Podman rootless
+systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · Podman rootless
 ---
 
 # Introduction
 
-ArrMada est un serveur multimédia familial : films, séries, musique, livres et YouTube sans pub, avec un seul compte, sur une machine Debian 13 et un seul script d'installation (`Projet_ArrMada_deploy-stack.sh`).
+ArrMada est un serveur multimédia familial : films, séries, musique, livres et YouTube sans pub, avec un seul compte, sur une machine Debian, Ubuntu, Fedora ou AlmaLinux et un seul script d'installation (`Projet_ArrMada_deploy-stack.sh`).
 
 > ⚓ **Un manuel qui parle marin.** Le serveur est un **navire** (chaque machine, un *Jolly Roger* de la flotte), l'administrateur son **capitaine**, la famille l'**équipage**, le disque la **cale**, le VPN un **pavillon**, les pannes des **avaries**. Le terme exact est toujours donné à côté, et le glossaire (annexe C) explique le reste.
 
@@ -578,7 +578,7 @@ Tableau : Ce que change LANGUE
 | Sites de recherche | publics français et anglais, trackers privés français | publics anglais et de la langue, trackers privés de la langue | publics anglais |
 | Comptes, météo | « famille », `Profil1`…, Paris | `Familie`, `familia`… | « family », météo à choisir |
 
-Les sites des autres langues s'ajoutent à part : *Sites publics dans les autres langues aussi* et, en mode Expert, *Trackers privés des autres langues aussi* (4.13). Le **pays** (régions de Seerr, chaînes de TV) se déduit du fuseau horaire : Belgique, Suisse, Québec, Autriche, Mexique, Portugal… Les pages d'ArrMada suivent la langue du navigateur (français, sinon anglais) ; le journal du script reste en français. **À choisir à l'installation** : changer plus tard vaut pour ce qui arrive ensuite ; ce qui est déjà là garde sa langue.
+Les sites des autres langues s'ajoutent à part : *Sites publics dans les autres langues aussi* et, en mode Expert, *Trackers privés des autres langues aussi* (4.13). Le **pays** (régions de Seerr, chaînes de TV) se déduit du fuseau horaire : Belgique, Suisse, Québec, Autriche, Mexique, Portugal… Le Pont, l'assistant et les pages Réglages et Appareils parlent six langues (français, anglais, allemand, espagnol, italien, portugais du Brésil) : celle du navigateur au départ, puis celle choisie en haut de la page ; l'accueil classique suit le navigateur (français, sinon anglais) ; le journal du script reste en français. **À choisir à l'installation** : changer plus tard vaut pour ce qui arrive ensuite ; ce qui est déjà là garde sa langue.
 
 #### La TV en direct par Internet : la vigie sans Freebox
 
@@ -933,10 +933,10 @@ arrmada-stockage    # état des disques (4.11)
 
 Tout est automatique :
 
-- **Debian** : correctifs de sécurité installés chaque matin, Tailscale compris. Ceux du noyau demandent un redémarrage : le serveur **redémarre seul la nuit suivante, à 3 h 15**, et seulement dans ce cas (trois minutes de coupure). Il repousse d'une nuit si une installation, une mise à jour, une sauvegarde ou un déplacement vers le NAS est en cours, ou si quelqu'un regarde un film (un film en pause dans un onglet oublié ne compte pas), sept nuits au plus. Heure réglable, ou redémarrage à la main : page Réglages, rubrique 🔄 Mises à jour. Pas d'alerte pendant ce redémarrage.
+- **Debian** : correctifs de sécurité installés chaque matin, Tailscale compris. Ceux du noyau demandent un redémarrage : le serveur **redémarre seul la nuit suivante, à 3 h 15**, et seulement dans ce cas (trois minutes de coupure). Il repousse d'une nuit si une installation, une mise à jour (d'ArrMada ou des applis), une sauvegarde ou un déplacement vers le NAS est en cours, ou si quelqu'un regarde un film (un film en pause dans un onglet oublié ne compte pas), sept nuits au plus. Heure réglable, ou redémarrage à la main : page Réglages, rubrique 🔄 Mises à jour. Pas d'alerte pendant ce redémarrage.
 - **Les services** : en mode **dernière version automatique**, mis à jour chaque **dimanche vers 4 h** après un passage à la douane (ci-dessous) ; une sauvegarde encore en cours est attendue jusqu'à sa fin. Une coupure de courant en plein téléchargement ne laisse rien à moitié : au redémarrage, chaque appli reprend sa version d'avant.
 - **Les sites de recherche** : liste revue chaque **lundi** matin (4.13).
-- **ArrMada lui-même** (le script et les manuels) : nouvelle version cherchée chaque jour, installée **sur votre demande** (ci-dessous, « Changer de navire sans quitter le port »).
+- **ArrMada lui-même** (le script et les manuels) : nouvelle version cherchée chaque nuit, installée **toute seule une semaine après sa sortie** (délai réglable), ou tout de suite sur votre demande (ci-dessous, « Changer de navire sans quitter le port »).
 - **Le script** : à relancer après une modification de la CONFIG, ou dès que quelque chose cloche.
 
 #### La douane du dimanche
@@ -987,10 +987,10 @@ Tableau : La commande arrmada-navire (root)
 | Commande | Effet |
 |---|---|
 | `arrmada-navire` | Version installée, dernière version publiée, dernière opération |
-| `arrmada-navire verifier` | Demande tout de suite à GitHub la dernière version (fait seul chaque matin) |
+| `arrmada-navire verifier` | Demande tout de suite à GitHub la dernière version (fait seul chaque nuit) |
 | `arrmada-navire mettre-a-jour` | Installe la dernière version, avec sauvegarde et retour automatique en cas d'échec |
 | `arrmada-navire retour` | Revient à la version d'avant la dernière mise à jour |
-| `arrmada-navire journal` | Les 40 dernières lignes du journal (`/var/log/arrmada-navire.log`) |
+| `arrmada-navire journal` | Les 40 dernières lignes du journal (`/var/log/arrmada-navire.log`, rangé chaque mois, six mois gardés, comme `arrmada-password.log`) |
 
 - **La ligne d'installation du README** marche toujours pour mettre à jour, mais sans ce filet : ni sauvegarde avant, ni retour automatique.
 - **Une copie de développement** (dossier git) n'est jamais mise à jour par `arrmada-navire` : `git pull`, puis relancer le script.
@@ -998,7 +998,7 @@ Tableau : La commande arrmada-navire (root)
 
 ### 5.3 Sauvegarde
 
-**Tout seul, chaque nuit à 2 h 30** (`arrmada-sauvegarde`, Réglages > Entretien ; bouton *Sauvegarder maintenant* sur la carte Santé du navire). Une copie (restic) de tout ce qui ne se retélécharge pas : comptes, historique de visionnage, réglages et bases des applis (`/srv/containers` sans journaux ni caches), `/etc/arrmada`, `/var/lib/arrmada`, la bibliothèque de livres, le script et les manuels. Les films et la musique n'y sont pas.
+**Tout seul, chaque nuit à 2 h 30** (`arrmada-sauvegarde`, Réglages > Entretien ; bouton *Sauvegarder maintenant* sur la carte Santé du navire ; si une sauvegarde tourne déjà, le bouton le dit au lieu d'en lancer une seconde). Une copie (restic) de tout ce qui ne se retélécharge pas : comptes, historique de visionnage, réglages et bases des applis (`/srv/containers` sans journaux ni caches), `/etc/arrmada`, `/var/lib/arrmada`, la bibliothèque de livres, le script et les manuels. Les films et la musique n'y sont pas.
 
 - **Où ?** Sur le premier disque USB d'appoint branché, sinon sur le NAS d'appoint, sinon sur le disque du serveur. Ce dernier cas protège des erreurs et des mises à jour ratées, pas d'une panne du disque : le bilan le signale. Disque USB ou NAS choisi mais absent une nuit : la sauvegarde se fait quand même sur le disque du serveur, et la carte Santé du navire le dit. Le dépôt s'appelle `.arrmada-sauvegarde` (dossier caché à la racine du disque USB ou du dossier du NAS), ou `/var/backups/arrmada/depot`.
 - **Combien de temps ?** 7 jours, 4 semaines et 6 mois. ~2 Go la première fois, puis quelques Mo par nuit.
@@ -1100,9 +1100,9 @@ arrmada-password help             # l'aide (l'outil parle anglais, comme les com
 
 ### 5.5 Surveillance
 
-- **Le bandeau de l'accueil**, mis à jour chaque minute : VPN, disque, processeur, mémoire, et un voyant par service.
+- **Le bandeau de l'accueil**, mis à jour toutes les deux minutes : VPN, disque, processeur, mémoire, et un voyant par service.
 - **Uptime Kuma** vérifie chaque service toutes les deux minutes (assez pour alerter, deux fois moins d'écritures sur le disque).
-- **La santé du disque** est vérifiée chaque matin : le bandeau affiche **Disque à surveiller** ou **Disque en panne** si besoin. C'est souvent la pièce qui lâche en premier sur un vieux PC. Chaque dimanche à 3 h 30, chaque disque se teste aussi lui-même : un test court, et le premier dimanche du mois un test long qui relit toute la surface (quelques heures, sans couper le service). Un disque qui s'aggrave (plus de secteurs défectueux qu'hier, test raté) déclenche une nouvelle alerte, même s'il était déjà « à surveiller ».
+- **La santé du disque** est vérifiée chaque matin : le bandeau affiche **Disque à surveiller** ou **Disque en panne** si besoin (un disque qui ne répond pas en 60 s est signalé « ne répond pas », sans bloquer la vérification des autres). C'est souvent la pièce qui lâche en premier sur un vieux PC. Chaque dimanche à 3 h 30, chaque disque se teste aussi lui-même : un test court, et le premier dimanche du mois un test long qui relit toute la surface (quelques heures, sans couper le service). Un disque qui s'aggrave (plus de secteurs défectueux qu'hier, test raté) déclenche une nouvelle alerte, même s'il était déjà « à surveiller ».
 
 **Recevoir les alertes sur son téléphone** (gratuit, sans compte) :
 
@@ -1260,7 +1260,7 @@ Tableau : Ce que le serveur contacte sur Internet
 | YouTube | Invidious et MeTube | version légère |
 | Wikidata, Wikimedia Commons, Internet Archive, Gutenberg | œuvres libres de droit, la nuit | décocher les œuvres libres (Réglages, Modes) |
 | plex.tv | comptes, applis et métadonnées de Plex, s'il est choisi | `PLEX=non` |
-| api.github.com, github.com | nouvelle version d'ArrMada ? (chaque matin ; rien n'est installé sans votre accord) | aucun réglage |
+| api.github.com, github.com | nouvelle version d'ArrMada ? (chaque nuit ; installée toute seule après le délai d'`ARRMADA_MAJ_AUTO`) | aucun réglage |
 | huggingface.co | modèle de Whisper, une seule fois, s'il est installé | `WHISPER=false` |
 | ntfy, Apprise, Open-Meteo, Tailscale, sous-titres ; ipinfo.io, ipify | seulement s'ils sont réglés ; vérification d'adresse pendant un test ou un bilan | la rubrique correspondante de la page Réglages |
 
@@ -1300,7 +1300,7 @@ Tableau : Tâches programmées installées par le script
 | Tâche | Quand | Ce qu'elle fait |
 |---|---|---|
 | `arrmada-stack.target` | au démarrage | Démarre tous les services, un service systemd par appli (`podman-compose-stack` sur Debian 12) |
-| `stack-status` | chaque minute | Bandeau de l'accueil |
+| `stack-status` | toutes les 2 minutes | Bandeau de l'accueil |
 | `appareils-scan` (root) | chaque minute | Tri des nouveaux appareils (4.2) |
 | `vpn-voisins` | chaque minute | Rebranche qBittorrent, Prowlarr, FlareSolverr et Bindery sur le VPN s'il a redémarré sans eux, relance ceux (Gluetun compris) arrêtés sans raison, puis relance les recherches (6) |
 | `arrmada-plex` (root) | toutes les 10 min, si Plex est choisi | Finit de régler Plex une fois le serveur relié à un compte plex.tv : accès sans compte refermé, bibliothèques créées (4.7) |
@@ -1324,7 +1324,7 @@ Tableau : Tâches programmées installées par le script
 | `disque-test` (root) | dimanche, 3 h 30 | Test court des disques ; test long le premier dimanche du mois (5.5) |
 | `stack-update` | dimanche, 4 h | Mise à jour des services, vérifiée, avec retour en arrière (5.2) |
 | `arrmada-sauvegarde` (root) | chaque nuit, 2 h 30 | Sauvegarde de la configuration (5.3) |
-| `arrmada-navire-verifier` (root) | chaque matin, entre 6 h 40 et 7 h 40 | Nouvelle version d'ArrMada ? Rien n'est installé sans votre accord (5.2) |
+| `arrmada-navire-verifier` (root) | chaque nuit, entre 3 h 30 et 4 h | Nouvelle version d'ArrMada ? Installée toute seule après le délai d'`ARRMADA_MAJ_AUTO` (une semaine par défaut ; jamais le dimanche, ni pendant une pause) (5.2) |
 | `arrmada-theme-saison` (root) | chaque jour à 0 h 05 et 12 h 05 | Thème de saison de la page de connexion : neige, citrouilles, poisson d'avril, puis le thème choisi (`THEME_SAISONS`) |
 | `arrmada-redemarrage-nuit` (root) | chaque nuit, 3 h 15 | Redémarre le serveur, seulement si un correctif du système l'exige (5.2) |
 | `arrmada-bilan` (root) | chaque jour, 7 h, et au démarrage | Bilan de santé pour la carte Santé du navire (5.5) |
@@ -1470,7 +1470,7 @@ Tableau : ArrMada et HolyArrs en bref
 
 | | ArrMada | HolyArrs |
 |---|---|---|
-| Installation | Un script sur un PC dédié (Debian 13), tout se règle seul | Un conteneur (Docker, Unraid, Synology…), puis un assistant |
+| Installation | Un script sur un PC dédié (Debian, Ubuntu, Fedora ou AlmaLinux), tout se règle seul | Un conteneur (Docker, Unraid, Synology…), puis un assistant |
 | Ressources | Une trentaine de conteneurs, 8 Go de RAM conseillés (version légère en dessous) | Environ 100 Mo de RAM annoncés |
 | En plus des *Arr | VPN sans fuite, bloqueur de pub, pare-feu, connexion unique, Jellyfin, Navidrome, livres, YouTube, disques d'appoint, ménage, accueil et page Réglages pour la famille | À fournir soi-même ; musique en chantier |
 | Entretien | Mises à jour vérifiées et retour arrière automatique, bilan de santé quotidien, tests à chaque lancement | Commande `doctor`, retour arrière en une commande |

@@ -5,12 +5,12 @@ description: Installing, running and maintaining the ship
 version: 26 December 2026 (v1.21.1)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
-systeme: Debian 13 (Trixie) · rootless Podman
+systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · rootless Podman
 ---
 
 # Introduction
 
-ArrMada is a family media server: movies, shows, music, books and ad-free YouTube, with a single account, on a Debian 13 machine and with a single install script (`Projet_ArrMada_deploy-stack.sh`).
+ArrMada is a family media server: movies, shows, music, books and ad-free YouTube, with a single account, on a Debian, Ubuntu, Fedora or AlmaLinux machine and with a single install script (`Projet_ArrMada_deploy-stack.sh`).
 
 > 🦜 **A word from the parrot about this translation.** The author is not bilingual, though dreaming of chatting in every language of the seven seas. Only the French manuals come from the author's own quill: this English one is mostly a machine translation, partly proofread by the author, who, once again, is not fluent enough to vouch for every word. If a sentence sounds like a parrot repeating what it overheard in port, now you know why: corrections are most welcome on the project's repository.
 
@@ -582,7 +582,7 @@ Table: What LANGUE changes
 | Search sites | French and English public sites, French private trackers | English and the language's public sites, the language's private trackers | English public sites |
 | Accounts, weather | « famille », `Profil1`…, Paris | `Familie`, `familia`… | « family », weather to choose |
 
-Sites in other languages are added separately: *Public sites in the other languages too* and, in Expert mode, *Private trackers in the other languages too* (4.13). The **country** (Seerr regions, TV channels) is deduced from the time zone: Belgium, Switzerland, Quebec, Austria, Mexico, Portugal… ArrMada's pages follow the browser's language (French, otherwise English); the script's log stays in French. **Choose at install time**: changing later applies to what arrives afterwards; what is already there keeps its language.
+Sites in other languages are added separately: *Public sites in the other languages too* and, in Expert mode, *Private trackers in the other languages too* (4.13). The **country** (Seerr regions, TV channels) is deduced from the time zone: Belgium, Switzerland, Quebec, Austria, Mexico, Portugal… The Deck, the wizard and the Settings and Devices pages speak six languages (French, English, German, Spanish, Italian, Brazilian Portuguese): the browser's at first, then the one picked at the top of the page; the classic home page follows the browser (French, otherwise English); the script's log stays in French. **Choose at install time**: changing later applies to what arrives afterwards; what is already there keeps its language.
 
 #### Live TV over the Internet: the lookout without a Freebox
 
@@ -937,10 +937,10 @@ At each login to the server, a **welcome message** sums everything up: addresses
 
 Everything is automatic:
 
-- **Debian**: security fixes installed every morning, Tailscale included. Kernel ones need a restart: the server **restarts on its own the following night, at 3:15 am**, and only in that case (three minutes of downtime). It postpones by a night if an installation, an update, a backup or a move to the NAS is running, or if someone is watching a movie (a movie paused in a forgotten tab does not count), seven nights at most. Time settable, or restart by hand: Settings page, 🔄 Updates section. No alert during this restart.
+- **Debian**: security fixes installed every morning, Tailscale included. Kernel ones need a restart: the server **restarts on its own the following night, at 3:15 am**, and only in that case (three minutes of downtime). It postpones by a night if an installation, an update (of ArrMada or of the apps), a backup or a move to the NAS is running, or if someone is watching a movie (a movie paused in a forgotten tab does not count), seven nights at most. Time settable, or restart by hand: Settings page, 🔄 Updates section. No alert during this restart.
 - **The services**: in **latest version automatically** mode, updated every **Sunday around 4 am** after going through customs (below); a backup still running is waited for until it ends. A power cut in the middle of the downloads leaves nothing half-done: on restart, each app goes back to its previous version.
 - **The search sites**: list reviewed every **Monday** morning (4.13).
-- **ArrMada itself** (the script and the manuals): a new version is looked for every day, installed **when you ask** (below, « Changing ships without leaving port »).
+- **ArrMada itself** (the script and the manuals): a new version is looked for every night, installed **on its own a week after its release** (adjustable delay), or right away when you ask (below, « Changing ships without leaving port »).
 - **The script**: run it again after changing the CONFIG, or as soon as something goes wrong.
 
 #### Sunday customs
@@ -991,10 +991,10 @@ Table: The arrmada-navire command (root)
 | Command | Effect |
 |---|---|
 | `arrmada-navire` | Installed version, latest published version, last operation |
-| `arrmada-navire verifier` | Asks GitHub for the latest version right now (done on its own every morning) |
+| `arrmada-navire verifier` | Asks GitHub for the latest version right now (done on its own every night) |
 | `arrmada-navire mettre-a-jour` | Installs the latest version, with a backup and automatic rollback on failure |
 | `arrmada-navire retour` | Goes back to the version from before the last update |
-| `arrmada-navire journal` | The last 40 lines of the log (`/var/log/arrmada-navire.log`) |
+| `arrmada-navire journal` | The last 40 lines of the log (`/var/log/arrmada-navire.log`, rotated monthly, six months kept, like `arrmada-password.log`) |
 
 - **The installation line of the README** still works to update, but without this safety net: no backup first, no automatic rollback.
 - **A development copy** (git folder) is never updated by `arrmada-navire`: `git pull`, then run the script again.
@@ -1002,7 +1002,7 @@ Table: The arrmada-navire command (root)
 
 ### 5.3 Backup
 
-**On its own, every night at 2:30 am** (`arrmada-sauvegarde`, Settings > Maintenance; *Back up now* button on the Ship's health card). A copy (restic) of everything that cannot be downloaded again: accounts, watch history, app settings and databases (`/srv/containers` without logs or caches), `/etc/arrmada`, `/var/lib/arrmada`, the book library, the script and the manuals. Movies and music are not in it.
+**On its own, every night at 2:30 am** (`arrmada-sauvegarde`, Settings > Maintenance; *Back up now* button on the Ship's health card; if a backup is already running, the button says so instead of starting a second one). A copy (restic) of everything that cannot be downloaded again: accounts, watch history, app settings and databases (`/srv/containers` without logs or caches), `/etc/arrmada`, `/var/lib/arrmada`, the book library, the script and the manuals. Movies and music are not in it.
 
 - **Where?** On the first extra USB disk plugged in, else on the extra NAS, else on the server's disk. That last case protects from mistakes and failed updates, not from a disk failure: the health check says so. USB disk or NAS chosen but missing one night: the backup still runs, on the server's disk, and the Ship health card says so. The repository is called `.arrmada-sauvegarde` (hidden folder at the root of the USB disk or the NAS folder), or `/var/backups/arrmada/depot`.
 - **For how long?** 7 days, 4 weeks and 6 months. ~2 GB the first time, then a few MB per night.
@@ -1104,9 +1104,9 @@ arrmada-password help             # the help
 
 ### 5.5 Monitoring
 
-- **The home page's status bar**, updated every minute: VPN, disk, processor, memory, and a light per service.
+- **The home page's status bar**, updated every two minutes: VPN, disk, processor, memory, and a light per service.
 - **Uptime Kuma** checks each service every two minutes (enough to alert, half the disk writes).
-- **The disk's health** is checked every morning: the status bar shows **Disque à surveiller** (disk to watch) or **Disque en panne** (disk failing) if needed. It is often the first part to give up on an old PC. Every Sunday at 3:30 am, each disk also tests itself: a short test, and on the first Sunday of the month a long test that reads the whole surface (a few hours, without stopping the service). A disk getting worse (more bad sectors than yesterday, failed test) triggers a new alert, even if it was already « à surveiller » (to watch).
+- **The disk's health** is checked every morning: the status bar shows **Disque à surveiller** (disk to watch) or **Disque en panne** (disk failing) if needed (a disk that does not answer within 60 s is reported « not responding », without holding up the check of the others). It is often the first part to give up on an old PC. Every Sunday at 3:30 am, each disk also tests itself: a short test, and on the first Sunday of the month a long test that reads the whole surface (a few hours, without stopping the service). A disk getting worse (more bad sectors than yesterday, failed test) triggers a new alert, even if it was already « à surveiller » (to watch).
 
 **Receiving alerts on your phone** (free, no account):
 
@@ -1264,7 +1264,7 @@ Table: What the server contacts on the Internet
 | YouTube | Invidious and MeTube | light version |
 | Wikidata, Wikimedia Commons, Internet Archive, Gutenberg | copyright-free works, at night | untick free works (Settings, Modes) |
 | plex.tv | Plex accounts, apps and metadata, if chosen | `PLEX=non` |
-| api.github.com, github.com | new version of ArrMada? (every morning; nothing is installed without your go-ahead) | no setting |
+| api.github.com, github.com | new version of ArrMada? (every night; installed on its own after the `ARRMADA_MAJ_AUTO` delay) | no setting |
 | huggingface.co | Whisper's model, only once, if it is installed | `WHISPER=false` |
 | ntfy, Apprise, Open-Meteo, Tailscale, subtitles; ipinfo.io, ipify | only if they are set; address check during a test or a health check | the matching section of the Settings page |
 
@@ -1304,7 +1304,7 @@ Table: Scheduled tasks installed by the script
 | Task | When | What it does |
 |---|---|---|
 | `arrmada-stack.target` | at start-up | Starts every service, one systemd service per app (`podman-compose-stack` on Debian 12) |
-| `stack-status` | every minute | Home page status bar |
+| `stack-status` | every 2 minutes | Home page status bar |
 | `appareils-scan` (root) | every minute | Sorting new devices (4.2) |
 | `vpn-voisins` | every minute | Plugs qBittorrent, Prowlarr, FlareSolverr and Bindery back onto the VPN if it restarted without them, restarts those (Gluetun included) stopped for no reason, then restarts the searches (6) |
 | `arrmada-plex` (root) | every 10 min, if Plex is chosen | Finishes setting up Plex once the server is linked to a plex.tv account: account-free access closed, libraries created (4.7) |
@@ -1328,7 +1328,7 @@ Table: Scheduled tasks installed by the script
 | `disque-test` (root) | Sunday, 3:30 am | Short disk test; long test on the first Sunday of the month (5.5) |
 | `stack-update` | Sunday, 4 am | Service updates, checked, with rollback (5.2) |
 | `arrmada-sauvegarde` (root) | every night, 2:30 am | Backup of the configuration (5.3) |
-| `arrmada-navire-verifier` (root) | every morning, between 6:40 and 7:40 am | New version of ArrMada? Nothing is installed without your go-ahead (5.2) |
+| `arrmada-navire-verifier` (root) | every night, between 3:30 and 4 am | New version of ArrMada? Installed on its own after the `ARRMADA_MAJ_AUTO` delay (a week by default; never on Sunday, nor during a pause) (5.2) |
 | `arrmada-theme-saison` (root) | every day at 0:05 and 12:05 | Seasonal theme of the login page: snow, pumpkins, April fool's fish, then the chosen theme (`THEME_SAISONS`) |
 | `arrmada-redemarrage-nuit` (root) | every night, 3:15 am | Restarts the server, only if a system fix requires it (5.2) |
 | `arrmada-bilan` (root) | every day, 7 am, and at start-up | Health check for the Ship's health card (5.5) |
@@ -1474,7 +1474,7 @@ Table: ArrMada and HolyArrs in short
 
 | | ArrMada | HolyArrs |
 |---|---|---|
-| Installation | A script on a dedicated PC (Debian 13), everything sets itself up | A container (Docker, Unraid, Synology…), then a wizard |
+| Installation | A script on a dedicated PC (Debian, Ubuntu, Fedora or AlmaLinux), everything sets itself up | A container (Docker, Unraid, Synology…), then a wizard |
 | Resources | Some thirty containers, 8 GB of RAM recommended (light version below that) | About 100 MB of RAM announced |
 | On top of the *Arr | Leak-free VPN, ad blocker, firewall, single sign-on, Jellyfin, Navidrome, books, YouTube, extra disks, clean-up, home page and Settings page for the family | Yours to provide; music in progress |
 | Maintenance | Checked updates and automatic rollback, daily health check, tests at each run | `doctor` command, rollback in one command |

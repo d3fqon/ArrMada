@@ -5,7 +5,7 @@ description: "Films, séries, musique, livres : le mode d'emploi de toute la fam
 version: 26 décembre 2026 (v1.21.1)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
-systeme: Debian 13 (Trixie) · Podman rootless
+systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · Podman rootless
 ---
 
 # Bienvenue à bord
@@ -73,7 +73,7 @@ D'ordinaire, monter un tel serveur prend des semaines à un passionné : install
 - **Une maison plus tranquille** : la pub bloquée sur tous les appareils, et des téléchargements qui passent par un tunnel discret (VPN).
 - **Un navire qui s'entretient seul** : mises à jour vérifiées avant d'être installées, ménage du disque, bilan de santé chaque matin, alerte au capitaine si quelque chose cloche.
 
-> **Un mot du bord.** Derrière chaque carte de l'accueil, il y a des heures d'essais et de pannes : un script de plus de 16 000 lignes, plus de 130 options, une trentaine de tests à chaque installation. Si vous n'avez rien à faire, c'est tout le travail du capitaine. Un merci, ou un verre de rhum, lui fera toujours plaisir.
+> **Un mot du bord.** Derrière chaque carte de l'accueil, il y a des heures d'essais et de pannes : un script de plusieurs dizaines de milliers de lignes, plus de 130 options, une trentaine de tests à chaque installation. Si vous n'avez rien à faire, c'est tout le travail du capitaine. Un merci, ou un verre de rhum, lui fera toujours plaisir.
 
 **Le navire en coupe.** Un navire, c'est comme un iceberg : on n'en voit que le dessus. Sur **le pont**, la famille : l'accueil, les films, la musique, les livres. Dans **la cale**, une petite troupe travaille jour et nuit sans jamais réclamer de pause ni de rhum.
 
@@ -167,7 +167,7 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 
 **Les trésors du domaine public.** La bibliothèque **Films libres** s'enrichit seule, quelques films par nuit : les grands classiques libres de droit (Chaplin, Keaton, *Metropolis*, *Le Cuirassé Potemkine*…) et des courts métrages, les plus connus d'abord. De la musique libre arrive de même dans Navidrome (dossier « Libre »), et des classiques de la littérature française dans la bibliothèque. Tout est légal, à regarder et partager sans arrière-pensée. Le capitaine peut aussi s'en tenir là : sans téléchargements, le navire vit de ces trésors et de vos propres fichiers, sans Seerr ni VPN.
 
-**Son propre compte.** Le profil « famille » mélange tout : le « Reprendre » d'un parent côtoie le dessin animé du petit dernier. Le serveur prépare donc quatre comptes personnels (**Profil1** à **Profil4**), chacun avec sa liste « Reprendre », ses favoris et ce qu'il a déjà vu. Ils restent cachés tant que les parents ne les ont pas activés : c'est à eux de voir avec le capitaine. Le profil « famille », lui, est toujours là, sans mot de passe. Le capitaine crée ou active un compte en deux minutes (page Réglages, fenêtre 👥 Équipage) : un identifiant et un mot de passe, les mêmes pour la connexion, les films et la musique.
+**Son propre compte.** Le profil « famille » mélange tout : le « Reprendre » d'un parent côtoie le dessin animé du petit dernier. Le serveur prépare donc quatre comptes personnels (**Profil1** à **Profil4**), chacun avec sa liste « Reprendre », ses favoris et ce qu'il a déjà vu. Ils restent cachés tant que les parents ne les ont pas activés : c'est à eux de voir avec le capitaine. Le profil « famille », lui, est toujours là, sans mot de passe. Le capitaine crée ou active un compte en deux minutes (page Réglages, bouton **👥 Gérer l'équipage**) : un identifiant et un mot de passe, les mêmes pour la connexion, les films et la musique. Pour un enfant, il choisit aussi un **palier d'âge** (🧸 Tout-petit : « tous publics » seulement ; 🧒 Enfant : jusqu'à « -10 ans » ; 🧑‍🎓 Ado : « -12 ans » ; 🎧 Grand ado : « -16 ans » ; 🧑 Adulte : tout) ; avec l'année de naissance, le palier monte tout seul avec l'âge. Il peut aussi fixer un **temps d'écran** par jour, de 30 minutes à 4 heures.
 
 **En français, s'il vous plaît.** Quand un film existe en plusieurs langues, Jellyfin lance d'office la **version française** : plus besoin de supplier John Wick de parler la langue de Molière. Pour une autre langue, juste pour ce film : sur sa fiche, menu **Audio**, avant de lancer la lecture (ou l'icône ⚙️ pendant la lecture). Pour passer en VO **une fois pour toutes** : icône de profil → *Paramètres* → *Lecture* → *Langue audio préférée*. Un film sans VF reste, lui, dans sa langue d'origine.
 
@@ -300,7 +300,7 @@ Tableau : Problèmes courants et solutions (utilisateurs)
 | `xxx.jollyrogerNN.home` introuvable | L'appareil n'est pas en mode normal (chapitre 1) : passer par l'accueil, `http://jollyrogerNN.local`. |
 | Voyant orange | Démarrage en cours : attendre 2-3 minutes. |
 | Le film demandé n'est toujours pas là | Patience, moussaillon : quelques heures pour un film courant, plus pour une rareté. Un film sans VF ou encore au cinéma attend sagement sa sortie (chapitre 5). |
-| Un film a le mauvais titre ou la mauvaise affiche, ou la vidéo ne va pas (mauvais film, pas de son, image qui saute) | Dans Le Pont, ouvrir le film (ou l'épisode), puis **Un souci avec ce titre ?** : choisir la bonne fiche parmi celles proposées, ou **Chercher une autre version** (elle arrive toute seule, comme une demande). Pas besoin du capitaine. |
+| Un film a le mauvais titre ou la mauvaise affiche, ou la vidéo ne va pas (mauvais film, pas de son, image qui saute) | Dans Le Pont, ouvrir le film (ou l'épisode), puis **Un souci avec ce titre ?** : choisir la bonne fiche parmi celles proposées, ou **Chercher une autre version** (elle arrive toute seule, comme une demande). Pas besoin du capitaine. Un autre souci : **Autre chose** lui envoie un message court, sur son téléphone. |
 | Voyant rouge | Prévenir le capitaine. |
 | « VPN coupé » dans le bandeau | Les téléchargements sont en pause (aucun risque) ; ils reprennent seuls. |
 | Plus aucune adresse `xxx.jollyrogerNN.home` ne marche, d'un coup | L'adresse du serveur a peut-être changé (coupure de la box) : prévenir le capitaine. |
@@ -312,7 +312,7 @@ Tableau : Problèmes courants et solutions (utilisateurs)
 | Des films ou de la musique ont disparu d'un coup | Ils sont sans doute sur un disque USB d'appoint qui a été éjecté ou débranché : rien n'est perdu, ils reviennent quand le disque est rebranché. Sinon, prévenir le capitaine. |
 | Un film ancien, que personne ne regardait plus, a disparu | Quand le disque se remplit, le serveur fait de la place en effaçant les films les moins regardés. Le redemander (chapitre 5) : il revient tout seul. |
 | Mot de passe oublié | Demander au capitaine : il en donne un nouveau en un clic (fenêtre Équipage de sa page Réglages). |
-| « Temps d'écran écoulé », plus de lecture possible | Le temps de films et séries du jour, réglé par les parents, est fini : tout revient demain matin. Une soirée spéciale ? Les parents peuvent ajouter 30 minutes. |
+| « Temps d'écran écoulé », plus de lecture possible | Le temps de films et séries du jour, réglé par les parents, est fini : tout revient demain matin. Une soirée spéciale ? Le capitaine peut ajouter 30 minutes (page Réglages, **👥 Gérer l'équipage**). La musique et les livres ne sont pas comptés. |
 | Plus rien ne répond, même l'accueil, depuis longtemps | Le serveur est peut-être éteint (bouton « Éteindre » ou coupure de courant) : un appui **bref** sur le bouton marche du PC le rallume, tout revient seul en 3 minutes environ. |
 
 ## 12. Soutenir le projet
