@@ -77,7 +77,7 @@ Normalerweise braucht ein Bastler Wochen, um so einen Server aufzubauen: jede Ap
 - **Ein ruhigeres Zuhause**: Werbung auf allen Geräten blockiert, und Downloads, die durch einen unauffälligen Tunnel (VPN) gehen.
 - **Ein Schiff, das sich selbst pflegt**: Updates, die vor der Installation geprüft werden, Aufräumen der Festplatte, jeden Morgen ein Gesundheitscheck, Alarm an den Kapitän, wenn etwas nicht stimmt.
 
-> **Ein Wort von Bord.** Hinter jeder Karte der Startseite stecken Stunden voller Versuche und Pannen: ein Skript mit zehntausenden Zeilen, über 130 Optionen, rund dreißig Tests bei jeder Installation. Wenn Sie nichts zu tun haben, ist das die Arbeit des Kapitäns. Ein Dankeschön oder ein Glas Rum freut ihn immer.
+> **Ein Wort von Bord.** Hinter jeder Karte der Startseite stecken Stunden voller Versuche und Pannen: ein Installationsskript, das so groß wurde, dass es aufgeteilt werden musste, so wie man einen Laderaum ordnet, in einen kurzen Dirigenten, der neunzehn Schritte der Reihe nach liest (Einstellungen, System, Festplatten, Apps, Konten, Tests…) und rund fünfzig Werkzeuge an Bord, die sich täglich um das Schiff kümmern; über 130 Optionen, rund dreißig Tests bei jeder Installation. Wenn Sie nichts zu tun haben, ist das die Arbeit des Kapitäns. Ein Dankeschön oder ein Glas Rum freut ihn immer.
 
 **Das Schiff im Querschnitt.** Ein Schiff ist wie ein Eisberg: Man sieht nur die Spitze. Auf **Deck** die Familie: Startseite, Filme, Musik, Bücher. Im **Laderaum** arbeitet eine kleine Truppe Tag und Nacht, ohne je Pause oder Rum zu verlangen.
 
