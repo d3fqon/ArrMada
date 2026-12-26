@@ -318,6 +318,23 @@ PathExistsGlob=${BASE_DIR}/reglages/navire/*.req
 [Install]
 WantedBy=paths.target
 EOF
+# Journaux tenus en ajout (une installation complète à chaque mise à jour d'ArrMada) : rotation chaque mois, 6 gardés.
+# copytruncate : les outils écrivent par « >> » sans rouvrir le fichier ; les droits restent ceux d'origine (root seul).
+if [[ -d /etc/logrotate.d ]]; then
+  cat > /etc/logrotate.d/arrmada <<'EOF'
+/var/log/arrmada-navire.log /var/log/arrmada-password.log {
+    monthly
+    rotate 6
+    maxsize 20M
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}
+EOF
+  chmod 644 /etc/logrotate.d/arrmada
+fi
 cat > /etc/systemd/system/arrmada-navire.service <<EOF
 [Unit]
 Description=${DISPLAY_NAME} : mise à jour d'ArrMada demandée depuis la page Réglages

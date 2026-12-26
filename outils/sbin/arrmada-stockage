@@ -644,11 +644,12 @@ etat_json() {
     l+=("$(jq -nc --arg t "$t" --arg s "$v" --arg e "$e" '{id:("lecture-"+$t), type:"nas-lecture", nom:$s, bibliotheque:$t, etat:$e, ejectable:false}')")
   done < <(cat /etc/arrmada/nas.conf 2>/dev/null)
   read -r taille libre < <(pool_ok && mesure "$MEDIA" || echo "0 0")
+  local t; t=$(mktemp "$ETAT_WEB.XXXXXX") || return 0   # dossier du compte : jamais un .tmp fixe (lien symbolique)
   printf '%s\n' "${l[@]}" | jq -s --argjson pool "$(pool_ok && echo true || echo false)" --arg pr "${C[priorite]}" --arg m "${C[marge]}" \
     --arg t "$taille" --arg f "$libre" --arg msg "$(find "$RUN/message" -mmin -10 -exec cat {} \; 2>/dev/null)" --argjson usb "$([[ "${C[usb]}" == true ]] && echo true || echo false)" \
     --arg mig "$(cat "$RUN/migration" 2>/dev/null)" --arg pl "${C[place]:-0}" \
     '{maj:(now|floor), pool:$pool, usb:$usb, priorite:$pr, marge:($m|tonumber), place:(($pl|tonumber?) // 0), migration:$mig, taille:($t|tonumber), libre:($f|tonumber), message:$msg, disques:.}' \
-    > "$ETAT_WEB.tmp" 2>/dev/null && chmod 644 "$ETAT_WEB.tmp" && mv -f "$ETAT_WEB.tmp" "$ETAT_WEB"
+    > "$t" 2>/dev/null && chmod 644 "$t" && mv -f "$t" "$ETAT_WEB" || rm -f "$t"
 }
 
 etat_texte() {
@@ -748,7 +749,8 @@ migrer() {
     fi
     while IFS= read -r -d '' f; do
       r=${f#"$src/"}
-      [[ "$(stat -c %s "$f" 2>/dev/null)" == "$(timeout 30 stat -c %s "$dst/$r" 2>/dev/null)" ]] && rm -f -- "$f" && n=$((n+1))
+      # même taille ET même date (rsync -t la recopie) : un fichier réécrit pendant la copie n'est pas effacé
+      [[ "$(stat -c '%s %Y' "$f" 2>/dev/null)" == "$(timeout 30 stat -c '%s %Y' "$dst/$r" 2>/dev/null)" ]] && rm -f -- "$f" && n=$((n+1))
     done < <(find "$src" -path "$src/NAS" -prune -o \( -type f -o -type l \) -print0 2>/dev/null)
     find "$src" -mindepth 1 -depth -type d -empty ! -path "$src/NAS" -delete 2>/dev/null
     rmdir "$src" 2>/dev/null

@@ -1912,7 +1912,9 @@ const TR = {
 "aucune": "keine",
 "aucune ; avertissement ignoré jusqu'au {0} à {1}": "keine ; Warnung ignoriert bis {0} um {1}",
 "aucune ; avertissement ignoré pour toujours": "keine ; Warnung für immer ignoriert",
-"{0} à {1} h {2}": "{0} um {1}:{2}"
+"{0} à {1} h {2}": "{0} um {1}:{2}",
+"{0} : ne répond pas (plus de 60 s)": "{0}: antwortet nicht (über 60 s)",
+"{0} : SMART non lisible": "{0}: SMART nicht lesbar"
 }
 },
 "es": {
@@ -3821,7 +3823,9 @@ const TR = {
 "aucune": "ninguno",
 "aucune ; avertissement ignoré jusqu'au {0} à {1}": "ninguno ; aviso ignorado hasta el {0} a las {1}",
 "aucune ; avertissement ignoré pour toujours": "ninguno ; aviso ignorado para siempre",
-"{0} à {1} h {2}": "{0} a las {1}:{2}"
+"{0} à {1} h {2}": "{0} a las {1}:{2}",
+"{0} : ne répond pas (plus de 60 s)": "{0}: no responde (más de 60 s)",
+"{0} : SMART non lisible": "{0}: SMART ilegible"
 }
 },
 "it": {
@@ -5730,7 +5734,9 @@ const TR = {
 "aucune": "nessuno",
 "aucune ; avertissement ignoré jusqu'au {0} à {1}": "nessuno ; avviso ignorato fino al {0} alle {1}",
 "aucune ; avertissement ignoré pour toujours": "nessuno ; avviso ignorato per sempre",
-"{0} à {1} h {2}": "{0} alle {1}:{2}"
+"{0} à {1} h {2}": "{0} alle {1}:{2}",
+"{0} : ne répond pas (plus de 60 s)": "{0}: non risponde (oltre 60 s)",
+"{0} : SMART non lisible": "{0}: SMART non leggibile"
 }
 },
 "pt-BR": {
@@ -7639,7 +7645,9 @@ const TR = {
 "aucune": "nenhum",
 "aucune ; avertissement ignoré jusqu'au {0} à {1}": "nenhum ; aviso ignorado até {0} às {1}",
 "aucune ; avertissement ignoré pour toujours": "nenhum ; aviso ignorado para sempre",
-"{0} à {1} h {2}": "{0} às {1}:{2}"
+"{0} à {1} h {2}": "{0} às {1}:{2}",
+"{0} : ne répond pas (plus de 60 s)": "{0}: não responde (mais de 60 s)",
+"{0} : SMART non lisible": "{0}: SMART ilegível"
 }
 },
 "en": {

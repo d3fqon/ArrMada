@@ -1069,6 +1069,8 @@ const BILAN_EN = {
   "bonne (SMART)": "good (SMART)",
   "{0} : en bonne santé": "{0}: healthy",
   "{0} : {1}à surveiller (sauvegarde conseillée)": "{0}: {1}to keep an eye on (backup advised)",
+  "{0} : ne répond pas (plus de 60 s)": "{0}: not responding (over 60 s)",
+  "{0} : SMART non lisible": "{0}: SMART unreadable",
   "aucun disque lu": "no disk read",
   "dossier refusé : il contient autre chose que des médias d'ArrMada": "folder refused: it holds something other than ArrMada's media",
   "Réglages > Plus de place : indiquer un dossier vide, dédié": "Settings > More space: give an empty, dedicated folder",
@@ -1145,6 +1147,8 @@ function trBilan(x, prof = 0) {   // null : pas de gabarit pour ce texte
     const m = re.exec(x);
     if (m) return BIL[k].replace(/\{(\d+)\}/g, (_, i) => { const c = m[+i + 1]; return trBilan(c, prof + 1) ?? c; });
   }
+  // Plusieurs constats joints par " ; " (un par disque…) : chacun traduit à part
+  if (x.includes(" ; ")) { const p = x.split(" ; ").map(c => trBilan(c, prof + 1)); if (p.some(c => c != null)) return p.map((c, i) => c ?? x.split(" ; ")[i]).join(" ; "); }
   return null;
 }
 // Messages du bilan (écrits en français) : les plus courants traduits pour la page anglaise

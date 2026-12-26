@@ -130,7 +130,8 @@ EOF
     # Autres appareils du LAN (objets connectés...) : DNS Pi-hole et mDNS seulement, pour ne pas leur couper Internet.
     ip saddr ${LAN_SUBNET} meta l4proto { tcp, udp } th dport 53 accept
     ip6 saddr { fe80::/10, fd00::/8 } meta l4proto { tcp, udp } th dport 53 accept
-    udp dport 5353 accept
+    ip saddr ${LAN_SUBNET} udp dport 5353 accept
+    ip6 saddr fe80::/10 udp dport 5353 accept
 EOF
     else
       cat <<EOF
@@ -252,6 +253,7 @@ traiter() {  # demandes déposées par l'interface web (qui n'a aucun droit : to
   local f action mac nom cur d o n tmp msg="" nb=0
   shopt -s nullglob
   for f in "$WEB"/demandes/*.req; do
+    [[ -f "$f" && ! -L "$f" ]] || { rm -f -- "$f"; continue; }   # fichier ordinaire seulement : ni lien (lecture ailleurs par root), ni tube (blocage)
     IFS='|' read -r action mac nom < "$f" || true; rm -f -- "$f"
     mac=${mac,,}; nom=$(tr -d '|"\\`$<>{}\r' <<<"${nom:-}" | cut -c1-40)
     [[ $mac =~ ^([0-9a-f]{2}:){5}[0-9a-f]{2}$ ]] || continue

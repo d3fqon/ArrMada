@@ -128,6 +128,7 @@ def oubli_jeton(lang, jeton):
 
 class H(BaseHTTPRequestHandler):
     server_version = "appareils"
+    timeout = 30   # une connexion muette ne garde pas son fil d'exécution indéfiniment
 
     def log_message(self, *a):
         pass
@@ -145,7 +146,8 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def admin(self):
-        if not secrets.compare_digest(self.headers.get("X-Appareils-Token", ""), TOKEN):
+        # en octets : un en-tête non ASCII ferait lever compare_digest sur des str (connexion coupée sans réponse)
+        if not secrets.compare_digest(self.headers.get("X-Appareils-Token", "").encode("utf-8", "replace"), TOKEN.encode()):
             return False
         return ADMIN_GROUP in self.headers.get("X-authentik-groups", "").split("|")
 
@@ -243,6 +245,8 @@ class H(BaseHTTPRequestHandler):
             if self.headers.get("X-Requested-With") != "oubli" or not self.headers.get("Content-Type", "").startswith("application/json"):
                 return self.send(403, {"erreur": "refusé"})
             os.makedirs(OUBLI, exist_ok=True)
+            if any(n.endswith(".req") for n in os.listdir(OUBLI)):   # une demande attend déjà : l'hôte les traite d'un bloc
+                return self.send(202, {"ok": True})
             tmp = os.path.join(OUBLI, secrets.token_hex(8))
             with open(tmp + ".tmp", "w", encoding="utf-8") as f:
                 f.write("lien\n")

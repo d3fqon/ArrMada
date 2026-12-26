@@ -25,7 +25,7 @@ arr_disable_analytics_and_rootfolder() {
 
   # Désactive l'envoi de données d'usage anonymes
   local host_cfg
-  host_cfg=$(curl -sf -H "X-Api-Key: ${key}" "${base}/config/host") || { warn "${name}: lecture config/host impossible."; return 0; }
+  host_cfg=$(curl -sf -m 60 -H "X-Api-Key: ${key}" "${base}/config/host") || { warn "${name}: lecture config/host impossible."; return 0; }
   local host_id; host_id=$(jq -r '.id // 1' <<<"$host_cfg" 2>/dev/null) || host_id=1
   # Les versions récentes (Sonarr 4.0.20+, Radarr 6.4+, Prowlarr) refusent TOUTE modification de config/host (HTTP 400
   # "Allowed Hosts is required") tant que l'authentification n'est pas "Enabled" et que allowedHosts est vide.
@@ -57,14 +57,14 @@ arr_disable_analytics_and_rootfolder() {
 
   # Ajoute le RootFolder si absent
   local existing
-  existing=$(curl -sf -H "X-Api-Key: ${key}" "${base}/rootfolder" 2>/dev/null | jq -r '.[].path' 2>/dev/null) || existing=""
+  existing=$(curl -sf -m 60 -H "X-Api-Key: ${key}" "${base}/rootfolder" 2>/dev/null | jq -r '.[].path' 2>/dev/null) || existing=""
   if [[ -n "$rootpath" ]] && ! grep -qx "$rootpath" <<<"$existing"; then
     local rf_body="{\"path\":\"${rootpath}\"}"
     if [[ "$apiver" == "v1" ]]; then
       # Lidarr/Readarr exigent un nom + des profils par défaut dans le dossier racine
       local qp mp
-      qp=$(curl -sf -H "X-Api-Key: ${key}" "${base}/qualityprofile" | jq -r '.[0].id // 1' 2>/dev/null) || qp=1
-      mp=$(curl -sf -H "X-Api-Key: ${key}" "${base}/metadataprofile" | jq -r '.[0].id // 1' 2>/dev/null) || mp=1
+      qp=$(curl -sf -m 60 -H "X-Api-Key: ${key}" "${base}/qualityprofile" | jq -r '.[0].id // 1' 2>/dev/null) || qp=1
+      mp=$(curl -sf -m 60 -H "X-Api-Key: ${key}" "${base}/metadataprofile" | jq -r '.[0].id // 1' 2>/dev/null) || mp=1
       rf_body=$(jq -nc --arg n "$(basename "$rootpath")" --arg p "$rootpath" --argjson qp "$qp" --argjson mp "$mp" \
         '{name:$n, path:$p, defaultQualityProfileId:$qp, defaultMetadataProfileId:$mp, defaultMonitorOption:"all", defaultNewItemMonitorOption:"all", defaultTags:[]}')
     fi
@@ -268,10 +268,10 @@ prowlarr_add_public_indexers() {
   # les sites qui répondent sont gardés.
   wait_for_port 9696 "Prowlarr" || return 0
   local P="http://127.0.0.1:9696/api/v1" schema ap existing_idx
-  schema=$(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer/schema") \
+  schema=$(curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer/schema") \
     || { warn "Prowlarr: catalogue d'indexeurs inaccessible."; return 0; }
   # Sans profil d'application (appProfileId > 0), Prowlarr refuse TOUT ajout (HTTP 400)
-  ap=$(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/appprofile" | jq -r '.[0].id // 1' 2>/dev/null) || ap=1
+  ap=$(curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/appprofile" | jq -r '.[0].id // 1' 2>/dev/null) || ap=1
   # Sites dont Prowlarr n'a plus la définition (retirés de son catalogue) : inutilisables, en erreur au bilan, retirés
   local _defs _id _dn _nom
   _defs=$(jq -r '.[].definitionName // empty' <<<"$schema" | sort -u)
@@ -280,16 +280,16 @@ prowlarr_add_public_indexers() {
     grep -qxF -- "$_dn" <<<"$_defs" && continue
     curl -sf -m 30 -X DELETE -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer/${_id}" >/dev/null \
       && log "Prowlarr : « ${_nom} » retiré (le site n'est plus dans le catalogue de Prowlarr)."
-  done < <(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -r '.[]? | "\(.id)\t\(.definitionName // "")\t\(.name)"' 2>/dev/null)
+  done < <(curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -r '.[]? | "\(.id)\t\(.definitionName // "")\t\(.name)"' 2>/dev/null)
   # Sites publics d'une langue plus retenue (interrupteur « Sites publics dans les autres langues aussi » coupé) : retirés
   while IFS=$'\t' read -r _id _nom; do
     [[ -n "$_id" ]] || continue
     tr ',' '\n' <<<"${_proteges:-}" | grep -qxF -- "$_nom" && continue
     curl -sf -m 30 -X DELETE -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer/${_id}" >/dev/null \
       && log "Prowlarr : « ${_nom} » retiré (langue plus retenue)."
-  done < <(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null \
+  done < <(curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null \
     | jq -r --arg l "^(${SITES_LANGUES})" '.[]? | select(.privacy == "public" and ((.language // "") | test($l) | not)) | "\(.id)\t\(.name)"' 2>/dev/null)
-  existing_idx=$(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -r '.[]?.name' 2>/dev/null) || existing_idx=""
+  existing_idx=$(curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -r '.[]?.name' 2>/dev/null) || existing_idx=""
   local tag; tag=$(prowlarr_flaresolverr) || tag=""
   [[ "$tag" =~ ^[0-9]+$ ]] || tag=""
 
@@ -314,10 +314,10 @@ prowlarr_add_public_indexers() {
   prowlarr_trackers_prives "$schema" "$ap"
 
   # Pousse immédiatement la liste vers les apps liées au lieu d'attendre le sync périodique
-  curl -sf -X POST -H "X-Api-Key: ${PROWLARR_API_KEY}" -H "Content-Type: application/json" \
+  curl -sf -m 60 -X POST -H "X-Api-Key: ${PROWLARR_API_KEY}" -H "Content-Type: application/json" \
     -d '{"name":"ApplicationIndexerSync"}' "${P}/command" >/dev/null \
     || warn "Prowlarr: échec du déclenchement du sync vers les apps."
-  curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -c -f "${BASE_DIR}/scripts/prowlarr-sites.jq" > "${BASE_DIR}/reglages/sites.json.tmp" 2>/dev/null \
+  curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -c -f "${BASE_DIR}/scripts/prowlarr-sites.jq" > "${BASE_DIR}/reglages/sites.json.tmp" 2>/dev/null \
     && chmod 644 "${BASE_DIR}/reglages/sites.json.tmp" && mv -f "${BASE_DIR}/reglages/sites.json.tmp" "${BASE_DIR}/reglages/sites.json" || true
   return 0
 }
@@ -326,7 +326,7 @@ get_first_id() {
   # $1=port $2=apikey $3=endpoint(qualityprofile|metadataprofile) $4=apiver
   # Ne fait JAMAIS échouer le script appelant : retombe sur l'id 1 si l'appli
   # ne répond pas encore (évite un arrêt total du script sous set -e).
-  curl -sf -H "X-Api-Key: $2" "http://127.0.0.1:$1/api/${4:-v3}/$3" 2>/dev/null | jq '.[0].id // 1' 2>/dev/null || echo 1
+  curl -sf -m 60 -H "X-Api-Key: $2" "http://127.0.0.1:$1/api/${4:-v3}/$3" 2>/dev/null | jq '.[0].id // 1' 2>/dev/null || echo 1
 }
 
 radarr_list_upsert() {
@@ -441,12 +441,12 @@ lidarr_add_artist() {
   local name="$1"
   wait_for_port 8686 "Lidarr" || return 0
   local lookup artist qp mp
-  lookup=$(curl -sf -H "X-Api-Key: ${LIDARR_API_KEY}" -G --data-urlencode "term=${name}" \
+  lookup=$(curl -sf -m 60 -H "X-Api-Key: ${LIDARR_API_KEY}" -G --data-urlencode "term=${name}" \
     "http://127.0.0.1:8686/api/v1/artist/lookup") || { warn "Lidarr: recherche '${name}' impossible."; return 0; }
   artist=$(jq -c '.[0]' <<<"$lookup")
   [[ "$artist" == "null" || -z "$artist" ]] && { warn "Lidarr: artiste '${name}' introuvable."; return 0; }
   # Déjà suivi (relance du script) : rien à faire, au lieu d'un HTTP 400 "This artist has already been added".
-  if curl -sf -H "X-Api-Key: ${LIDARR_API_KEY}" "http://127.0.0.1:8686/api/v1/artist" 2>/dev/null \
+  if curl -sf -m 60 -H "X-Api-Key: ${LIDARR_API_KEY}" "http://127.0.0.1:8686/api/v1/artist" 2>/dev/null \
       | jq -e --arg id "$(jq -r '.foreignArtistId // ""' <<<"$artist")" 'any(.[]?; .foreignArtistId == $id)' >/dev/null 2>&1; then
     log "Lidarr : ${name} déjà suivi."
     return 0
@@ -1127,8 +1127,8 @@ bindery_provision() {
     curl -sf -m 30 -X PUT -H "$H" -H "$CT" -d "$(jq -c '.includeParentCategories=true' <<<"$ix")" "${B}/indexer/$(jq -r .id <<<"$ix")" >/dev/null || true
   done < <(curl -sf -m 10 -H "$H" "${B}/indexer" | jq -c '.[]? | select(.includeParentCategories != true)')
   # Ancienne install : Readarr encore déclaré dans Prowlarr (il pointe vers le port désormais occupé par Bindery)
-  id=$(curl -sf -H "X-Api-Key: ${PROWLARR_API_KEY}" "http://127.0.0.1:9696/api/v1/applications" | jq -r '.[] | select(.implementation=="Readarr") | .id' 2>/dev/null | head -1) || id=""
-  [[ -n "$id" ]] && curl -sf -X DELETE -H "X-Api-Key: ${PROWLARR_API_KEY}" "http://127.0.0.1:9696/api/v1/applications/${id}" >/dev/null || true
+  id=$(curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "http://127.0.0.1:9696/api/v1/applications" | jq -r '.[] | select(.implementation=="Readarr") | .id' 2>/dev/null | head -1) || id=""
+  [[ -n "$id" ]] && curl -sf -m 60 -X DELETE -H "X-Api-Key: ${PROWLARR_API_KEY}" "http://127.0.0.1:9696/api/v1/applications/${id}" >/dev/null || true
   (( ok == 1 )) && log "Bindery : admin, qBittorrent, indexeurs Prowlarr, livres FR/EN, dépôt dans la bibliothèque CWA configurés." \
     || warn "Bindery : configuration incomplète (voir ci-dessus) — relancer le script est sans risque."
   bindery_auteurs
@@ -1422,7 +1422,7 @@ arr_connect_jellyfin() {
   [[ -n "${JELLYFIN_API_KEY:-}" ]] || return 0
   wait_for_port "$port" "$name" || return 0
   api_has_name "${base}/notification" "$key" "Jellyfin" && return 0
-  sch=$(curl -sf -H "X-Api-Key: ${key}" "${base}/notification/schema" | jq -c '.[] | select(.implementation=="MediaBrowser")' 2>/dev/null) || sch=""
+  sch=$(curl -sf -m 60 -H "X-Api-Key: ${key}" "${base}/notification/schema" | jq -c '.[] | select(.implementation=="MediaBrowser")' 2>/dev/null) || sch=""
   [[ -n "$sch" ]] || { warn "${name}: connexion Jellyfin non disponible dans cette version."; return 0; }
   api_call POST "${base}/notification?forceSave=true" "$key" "$(jq -c --arg k "$JELLYFIN_API_KEY" '
       .name = "Jellyfin"
@@ -1443,7 +1443,7 @@ arr_set_french_ui() {
   local port="$1" key="$2" name="$3" apiver="${4:-v3}" base ui
   base="http://127.0.0.1:${port}/api/${apiver}"
   wait_for_port "$port" "$name" || return 0
-  ui=$(curl -sf -H "X-Api-Key: ${key}" "${base}/config/ui") || return 0
+  ui=$(curl -sf -m 60 -H "X-Api-Key: ${key}" "${base}/config/ui") || return 0
   # Sonarr/Radarr/Lidarr : langue = id numérique (1 anglais, 2 français) ; Prowlarr : code texte ("en", "fr")
   case $(jq -r '.uiLanguage // 1' <<<"$ui") in 1|en) ;; *) return 0 ;; esac
   [[ "$LANGUE" == en ]] && return 0   # LANGUE=en : interface d'usine (anglais), dates comprises
@@ -1827,15 +1827,15 @@ radarr_tag_classics() {
   local keywords=("Matrix" "Jurassic Park" "Terminator")
 
   local tag_id
-  tag_id=$(curl -sf -H "X-Api-Key: ${RADARR_API_KEY}" "http://127.0.0.1:7878/api/v3/tag" 2>/dev/null \
+  tag_id=$(curl -sf -m 60 -H "X-Api-Key: ${RADARR_API_KEY}" "http://127.0.0.1:7878/api/v3/tag" 2>/dev/null \
     | jq -r '.[] | select(.label=="classique") | .id' 2>/dev/null) || tag_id=""
   if [[ -z "$tag_id" ]]; then
-    tag_id=$(curl -sf -X POST -H "X-Api-Key: ${RADARR_API_KEY}" -H "Content-Type: application/json" \
+    tag_id=$(curl -sf -m 60 -X POST -H "X-Api-Key: ${RADARR_API_KEY}" -H "Content-Type: application/json" \
       -d '{"label":"classique"}' "http://127.0.0.1:7878/api/v3/tag" 2>/dev/null | jq -r '.id' 2>/dev/null) || tag_id=""
   fi
   [[ -z "$tag_id" || "$tag_id" == "null" ]] && { warn "Radarr: impossible de créer le tag 'classique' — à faire à la main."; return 0; }
 
-  local movies; movies=$(curl -sf -H "X-Api-Key: ${RADARR_API_KEY}" "http://127.0.0.1:7878/api/v3/movie") || return 0
+  local movies; movies=$(curl -sf -m 60 -H "X-Api-Key: ${RADARR_API_KEY}" "http://127.0.0.1:7878/api/v3/movie") || return 0
   local kw
   for kw in "${keywords[@]}"; do
     jq -c --arg kw "$kw" '.[] | select(.title | test($kw; "i"))' <<<"$movies" | while IFS= read -r m; do
@@ -1845,7 +1845,7 @@ radarr_tag_classics() {
       mtags=$(jq -c '.tags' <<<"$m")
       if ! jq -e --argjson t "$tag_id" 'index($t)' <<<"$mtags" >/dev/null 2>&1; then
         jq --argjson t "$tag_id" '.tags += [$t]' <<<"$m" | \
-          curl -sf -X PUT -H "X-Api-Key: ${RADARR_API_KEY}" -H "Content-Type: application/json" \
+          curl -sf -m 60 -X PUT -H "X-Api-Key: ${RADARR_API_KEY}" -H "Content-Type: application/json" \
             -d @- "http://127.0.0.1:7878/api/v3/movie/${mid}" >/dev/null \
           && log "Radarr : '${mtitle}' tagué 'classique' (protégé du ménage)." \
           || warn "Radarr: échec tag sur '${mtitle}'."

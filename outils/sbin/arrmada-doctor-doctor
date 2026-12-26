@@ -316,9 +316,10 @@ np=0 na=0; for l in "${LIGNES[@]}"; do case "${l%%|*}" in panne) np=$((np+1)) ;;
 if (( np )); then res="❌ ${np} panne(s)$( ((na)) && echo ", ${na} point(s) à surveiller" )"
 elif (( na )); then res="⚠️ ${na} point(s) à surveiller"; else res="✅ Tout va bien"; fi
 if $PAGE; then
+  t=$(mktemp "$BASE/reglages/.bilan.XXXXXX") || exit 1   # dossier du compte : jamais un .tmp fixe (lien symbolique)
   printf '%s\n' "${LIGNES[@]}" | jq -R -s --arg r "$res" --arg rb "$RB" '{maj:(now|floor), resume:$r, redemarrage:$rb, lignes:(split("\n") | map(select(length > 0) | split("|")
-    | {niveau:.[0], code:.[1], reparation:.[2], sujet:.[3], message:.[4], remede:(.[5:] | join("|"))}))}' > "$BASE/reglages/bilan.json.tmp" \
-    && chmod 644 "$BASE/reglages/bilan.json.tmp" && mv -f "$BASE/reglages/bilan.json.tmp" "$BASE/reglages/bilan.json"
+    | {niveau:.[0], code:.[1], reparation:.[2], sujet:.[3], message:.[4], remede:(.[5:] | join("|"))}))}' > "$t" \
+    && chmod 644 "$t" && mv -f "$t" "$BASE/reglages/bilan.json" || rm -f "$t"
   exit 0
 fi
 B=$'\e[1m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' D=$'\e[2m' N=$'\e[0m'; [[ -t 1 ]] || B="" G="" Y="" R="" D="" N=""

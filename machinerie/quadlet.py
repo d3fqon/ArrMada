@@ -170,6 +170,8 @@ def unite(nom, s, racine, reseaux, reprise, passagers=(), journaux=None, sain=Fa
         args.append("--entrypoint=" + (json.dumps(e) if isinstance(e, list) else e))
     if "mem_limit" in s:
         args.append(f"--memory={s.pop('mem_limit')}")
+    if "cpus" in s:
+        args.append(f"--cpus={s.pop('cpus')}")   # Whisper : plafond de cœurs (sans lui, l'appli refusait Quadlet)
     if "cpu_shares" in s:
         args.append(f"--cpu-shares={int(s.pop('cpu_shares'))}")
     if "user" in s:
@@ -279,8 +281,10 @@ def ecrire(compose, envf, dossier, reprise, sain=False):
                 continue
         except OSError:
             pass
-        with open(chemin + ".tmp", "w", encoding="utf-8") as o:   # mots de passe en clair : 600, comme le compose
-            os.chmod(chemin + ".tmp", 0o600)
+        if os.path.lexists(chemin + ".tmp"):
+            os.remove(chemin + ".tmp")
+        # mots de passe en clair : créé d'emblée en 600 (O_EXCL : jamais à travers un lien posé d'avance), comme le compose
+        with os.fdopen(os.open(chemin + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as o:
             o.write(contenu)
         os.replace(chemin + ".tmp", chemin)
     print("\n".join(partis))

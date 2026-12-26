@@ -14,14 +14,15 @@ LOG=/var/log/arrmada-reglages.log VERROU=/run/arrmada-deploy.pid
 mkdir -p "$DIR/demandes"
 
 etat() {   # $1 = attente|en_cours|ok|echec|refus, $2 = message, $3 = le même en anglais ; + étape et avertissements lus dans le journal
-  local etape="" avert="[]"
+  local etape="" avert="[]" t
+  t=$(mktemp "$DIR/.etat.XXXXXX") || return 1   # dossier du compte : nom tiré au sort, jamais un .tmp fixe (lien symbolique)
   if [[ -s "$LOG" && "$1" != refus ]]; then
     etape=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -oE '\[[0-9]+/[0-9]+ ~[0-9]+%\].*' | tail -n1 | cut -c1-200)
     avert=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -F '][WARN]' | sed 's/.*\]\[WARN\] *//' | cut -c1-240 | tail -n 12 | jq -R . | jq -sc .)
   fi
   jq -n --arg e "$1" --arg m "$2" --arg en "${3:-$2}" --arg et "$etape" --argjson av "${avert:-[]}" --argjson d "${DEBUT:-0}" \
-    '{etat:$e, message:$m, message_en:$en, etape:$et, avertissements:$av, debut:$d, maj:(now|floor)}' > "$DIR/etat.json.tmp" \
-    && chmod 644 "$DIR/etat.json.tmp" && mv -f "$DIR/etat.json.tmp" "$DIR/etat.json"
+    '{etat:$e, message:$m, message_en:$en, etape:$et, avertissements:$av, debut:$d, maj:(now|floor)}' > "$t" \
+    && chmod 644 "$t" && mv -f "$t" "$DIR/etat.json" || rm -f "$t"
 }
 
 # 1. Demandes : chacune validée et fusionnée dans CONF (la plus récente gagne). Un fichier invalide est jeté entier.
@@ -117,8 +118,9 @@ fi
 cles=$(jq -r '.cles | join(", ")' <<<"$res")
 if [[ "$(jq -r '.sans_relance // false' <<<"$res")" == true && "$tests" != true ]]; then
   # Valeur reportée dans reglages.json (lu par la page) ; la page Réglages et l'assistant la prennent aussitôt
+  t=$(mktemp "$DIR/.reglages.XXXXXX") || exit 1   # dossier du compte : jamais un .tmp fixe (lien symbolique)
   jq --argjson v "$(jq -c '.valeurs' <<<"$res")" '.valeurs += ($v | with_entries(.value = (if .value == null then {v: "", source: "script", defini: false} else {v: .value, source: "page", defini: false} end))) | .maj = (now | floor)' \
-    "$DIR/reglages.json" > "$DIR/reglages.json.tmp" && chmod 644 "$DIR/reglages.json.tmp" && mv -f "$DIR/reglages.json.tmp" "$DIR/reglages.json"
+    "$DIR/reglages.json" > "$t" && chmod 644 "$t" && mv -f "$t" "$DIR/reglages.json" || rm -f "$t"
   etat ok "Enregistré : ${cles} (appliqué tout de suite)." "Saved: ${cles} (applied right away)."
   logger -t arrmada-reglages "page web : ${cles} modifié(s), sans relance"
   exit 0
