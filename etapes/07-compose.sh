@@ -135,9 +135,9 @@ services:
       traefik.http.middlewares.vpn-erreur.errors.status: "502-504"
       traefik.http.middlewares.vpn-erreur.errors.service: homer
       traefik.http.middlewares.vpn-erreur.errors.query: /assets/indisponible.html
-      # Accueil en anglais : mêmes adresses, fichiers -en servis quand le cookie arrmada_lang=en, ou, sans choix fait,
+      # Accueil en anglais : mêmes adresses, fichiers -en servis quand le cookie arrmada_lang vaut en (ou de, es, it, pt-BR : pas d'accueil dans ces langues), ou, sans choix fait,
       # quand le navigateur ne préfère pas le français (en-tête Accept-Language : de, es… ont l'anglais). Les deux versions ne sont jamais gardées en cache.
-      traefik.http.routers.homer-en.rule: (PathRegexp(`^/assets/(config|admin|aide)\.yml$$`) || Path(`/assets/status.json`) || Path(`/assets/soutien.html`) || Path(`/assets/langue.txt`)) && (HeaderRegexp(`Cookie`, `arrmada_lang=en`) || (!HeaderRegexp(`Accept-Language`, `^fr`) && !HeaderRegexp(`Cookie`, `arrmada_lang=fr`)))
+      traefik.http.routers.homer-en.rule: (PathRegexp(`^/assets/(config|admin|aide)\.yml$$`) || Path(`/assets/status.json`) || Path(`/assets/soutien.html`) || Path(`/assets/langue.txt`)) && (HeaderRegexp(`Cookie`, `arrmada_lang=(en|de|es|it|pt)`) || (!HeaderRegexp(`Accept-Language`, `^fr`) && !HeaderRegexp(`Cookie`, `arrmada_lang=fr`)))
       traefik.http.routers.homer-en.priority: "4"
       traefik.http.routers.homer-en.entrypoints: web
       traefik.http.routers.homer-en.service: homer

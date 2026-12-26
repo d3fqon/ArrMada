@@ -107,8 +107,8 @@ footer{margin-top:40px;color:var(--mut);font-size:14px}footer a{color:#a9c1ff}
 (() => {
   try { sessionStorage.removeItem("arrmada_visite"); } catch (e) {}   // retour à l'accueil : fin de la visite « Premiers pas »
   const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
-  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
-  let l = m ? m[1] : /^fr/i.test(nav) ? "fr" : "en";
+  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([A-Za-z-]+)/);   // de, es, it, pt-BR : cette page n'existe qu'en fr/en
+  let l = m ? (m[1] === "fr" ? "fr" : "en") : /^fr/i.test(nav) ? "fr" : "en";
   const sel = document.getElementById("langue");
   const appliquer = () => {
     document.documentElement.lang = l; sel.value = l;

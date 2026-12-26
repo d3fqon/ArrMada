@@ -92,13 +92,19 @@ const LANGUE = (() => {
 // Textes allemands, espagnols, italiens et portugais (et messages du serveur) : TR[LANGUE], clé = le texte français.
 // Une clé avec {0}, {1}… reconnaît un texte construit (gabarit) ; un texte absent s'affiche en anglais.
 const TRP = (typeof TR === "object" && TR[LANGUE]) || {}, TRU = TRP.ui || {};
-const TRG = Object.keys(TRU).filter(k => /\{\d+\}/.test(k)).map(k =>
-  [new RegExp("^" + k.split(/\{\d+\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("([\\s\\S]*?)") + "$"), k])
+// Gabarits ({0}, {1}… = parties variables) : le texte français doit suivre le gabarit, et le texte anglais donné à côté
+// son gabarit anglais (TR.gabarits) ; sinon un gabarit court (« ✏️ {0} ») attraperait n'importe quel texte non traduit.
+const GAB = (typeof TR === "object" && TR.gabarits) || {};
+const reGab = k => new RegExp("^" + k.split(/\{\d+\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("([\\s\\S]*?)") + "$");
+const TRG = Object.keys(TRU).filter(k => /\{\d+\}/.test(k)).map(k => [reGab(k), k, GAB[k] != null ? reGab(GAB[k]) : null])
   .sort((a, b) => b[1].replace(/\{\d+\}/g, "").length - a[1].replace(/\{\d+\}/g, "").length);   // le gabarit le plus précis d'abord
 function tr(f, e) {
   if (LANGUE === "fr" || typeof f !== "string") return f ?? e;
   if (Object.prototype.hasOwnProperty.call(TRU, f)) return TRU[f];
-  for (const [re, k] of TRG) { const m = re.exec(f); if (m) return TRU[k].replace(/\{(\d+)\}/g, (_, i) => m[+i + 1]); }
+  for (const [re, k, reEn] of TRG) {
+    const m = re.exec(f);
+    if (m && (e == null || !reEn || reEn.test(e))) return TRU[k].replace(/\{(\d+)\}/g, (_, i) => m[+i + 1]);
+  }
   return e ?? f;
 }
 const L = (fr, en) => tr(fr, en), T = L;   // T : là où une liste locale s'appelle L

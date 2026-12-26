@@ -52,7 +52,7 @@ footer{position:relative;text-align:center;opacity:.6;font-size:14px;padding:0 0
 </main>
 <footer id="pied"></footer>
 <script>
-const FR = /arrmada_lang=fr/.test(document.cookie) || (!/arrmada_lang=en/.test(document.cookie) && /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || ""));
+const FR = /arrmada_lang=fr/.test(document.cookie) || (!/arrmada_lang=(en|de|es|it|pt)/.test(document.cookie) && /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || ""));
 const T = (fr, en) => FR ? fr : en;
 const PONT = "../pont/demo/pont-demo.html";
 document.documentElement.lang = FR ? "fr" : "en";

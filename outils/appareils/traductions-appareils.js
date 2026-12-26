@@ -2,6 +2,7 @@
 // relue au mieux). Posé dans index.html à la place du repère /*@PAGES_TR@*/ (script et démo).
 // ui : clé = le texte français de la page ({0}, {1}… = parties variables) ; un texte absent s'affiche en anglais.
 // en : seulement les messages d'erreur renvoyés (en français) par app.py.
+// gabarits : pour chaque clé à parties variables, son texte anglais (la page vérifie que les deux correspondent).
 const TR = {
 "de": {
 "ui": {
@@ -386,5 +387,21 @@ const TR = {
 "valeur non permise": "value not allowed",
 "version non installable": "version cannot be installed"
 }
+},
+"gabarits": {
+"d'après son nom ({0})": "from its name ({0})",
+"d'après sa marque ({0})": "from its brand ({0})",
+"vu il y a {0} min": "seen {0} min ago",
+"vu il y a {0} h": "seen {0} h ago",
+"vu il y a {0} j": "seen {0} d ago",
+"{0} demande(s) refusée(s) : réessayer.": "{0} request(s) refused: try again.",
+"adresse ou clé de {0} non valable": "address or key of {0} not valid",
+"🆕 {0} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur chacun.": "🆕 {0} unknown devices: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on each one.",
+" · effacés seuls au bout de {0} jours": " · removed on their own after {0} days",
+"💤 Absents depuis plus d'une semaine ({0})": "💤 Away for over a week ({0})",
+"{0} : autorisé.": "{0}: allowed.",
+"{0} : bloqué.": "{0}: blocked.",
+"Renommé en « {0} ».": "Renamed to « {0} ».",
+"{0} : retour au tri automatique.": "{0}: back to automatic sorting."
 }
 };
