@@ -309,6 +309,9 @@ let LANGUE = (() => {
   return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
 })();
 const en = () => LANGUE === "en";
+// Langue des préréglages jamais choisie : elle suit la langue de la page (celle du navigateur au départ, puis celle que
+// la personne choisit en haut de la page), jusqu'à ce qu'elle la choisisse elle-même dans la liste.
+let LANGUE_SUIT_PAGE = false;
 // Textes fixes de l'assistant en anglais (clé : le texte français)
 const UI_EN = {
   "Libre et gratuit, sans compte en ligne": "Free software, no online account",
@@ -576,6 +579,7 @@ function choisirLangue(l) {
   document.cookie = `arrmada_lang=${l}; path=/; max-age=31536000; SameSite=Lax`;
   textesFixes();
   if (!S) return;
+  if (LANGUE_SUIT_PAGE) vals.LANGUE = l;
   traduireSchema();
   if (ETAPES[pos].id !== "fin") afficher();
 }
@@ -957,7 +961,9 @@ function afficher() {
       const p = FILMS.find(x => x.id === r.dataset.films); if (p) Object.assign(vals, p.v);
     });
     c.querySelectorAll("[data-k]").forEach(i => {
-      const maj = () => { vals[i.dataset.k] = i.type === "checkbox" ? String(i.checked) : i.value; rafraichir();
+      const maj = () => { vals[i.dataset.k] = i.type === "checkbox" ? String(i.checked) : i.value;
+        if (i.dataset.k === "LANGUE") LANGUE_SUIT_PAGE = false;   // choisie à la main : ne suit plus la langue de la page
+        rafraichir();
         if (i.dataset.k === "TELECHARGEMENTS") musiqueVPN(i.checked); };
       i.addEventListener(i.type === "text" || i.type === "password" ? "input" : "change", maj);
     });
@@ -1069,7 +1075,9 @@ function attendre() {
   // Langue des préréglages jamais choisie : celle du navigateur (anglais -> préréglages anglais)
   if ((S.valeurs.LANGUE || {}).defaut) {   // jamais choisie : celle du navigateur, si ArrMada la connaît
     const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
-    vals.LANGUE = nav.startsWith("pt-br") || nav === "pt" ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || (en() ? "en" : "fr"));
+    const choisie = /(?:^|;\s*)arrmada_lang=/.test(document.cookie);   // langue de la page déjà choisie à la main : elle prime
+    vals.LANGUE = choisie ? LANGUE : nav.startsWith("pt-br") || nav === "pt" ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || (en() ? "en" : "fr"));
+    LANGUE_SUIT_PAGE = true;
   }
   // Adresse fixe : l'adresse conseillée d'office (modifiable)
   if (!vals.IP_FIXE && S.reseau && S.reseau.conseillee) vals.IP_FIXE = S.reseau.conseillee.split("/")[0];
