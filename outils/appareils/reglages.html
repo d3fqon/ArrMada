@@ -2192,9 +2192,10 @@ function rendrePartage() {
     const jmin = Number(v.jours) || 0, j = n => L(`${n} j`, `${n} d`), pt = e.par_tracker || {};
     const rat = x => { const s = pt[x.nom]; return s && s.recu > 0 ? s.envoye / s.recu : null; };
     // Ratio réel du compte (lu sur le site, saisi ici, valable 30 jours) : il compte le crédit de départ, les bonus et les Zen
-    // C411 : lu par son API toutes les 15 min (clé avec le droit « Profil ») ; il remplace la saisie (lecture de moins de 6 h)
+    // C411 : lu par son API toutes les 15 min (clé avec le droit « Profil ») ; dès une première lecture, il remplace la
+    // saisie à la main (même ancienne : sa date est affichée, avec « C411 ne répond pas » dans la ligne du compte)
     const rc = data.ratio_compte || {}, api = data.c411 || {}, compte = x => {
-      if (x.nom === "C411" && api.ratio != null && api.maj && Date.now() / 1000 - api.maj < 6 * 3600) return {ratio: api.ratio, date: api.maj, api: true};
+      if (x.nom === "C411" && api.ratio != null && api.maj) return {ratio: api.ratio, date: api.maj, api: true};
       const c = rc[x.nom]; return c && Date.now() / 1000 - c.date < 30 * 86400 ? c : null; };
     const saisie = x => compte(x) && compte(x).api ? null : ratioSaisie === x.nom ? el("span", {class: "rc-saisie"},
         el("input", {type: "number", min: 0, max: 1000, step: 0.01, class: "tr-perso", "aria-label": L(`Ratio du compte ${x.nom}`, `${x.nom} account ratio`),
@@ -2225,6 +2226,7 @@ function rendrePartage() {
     for (const x of trs) {   // sans avertissement : le ratio du compte indiqué, ou le bouton pour l'indiquer
       if (!x.ratio_min || enAvert.has(x.nom)) continue;
       const c = compte(x);
+      if (c && c.api) continue;   // C411 lu par l'API : déjà dans la ligne « Compte C411 »
       kids.push(el("div", {class: "det rc-ligne"}, el("b", {}, L(`${x.nom} : ratio du compte `, `${x.nom}: account ratio `)),
         c && c.api ? L(`${r(c.ratio)} (lu sur le site ${quand(c.date)}) `, `${r(c.ratio)} (read from the site ${quand(c.date)}) `)
         : c ? L(`${r(c.ratio)} (indiqué ${quand(c.date)}, gardé 30 jours) `, `${r(c.ratio)} (entered ${quand(c.date)}, kept 30 days) `)

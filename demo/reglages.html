@@ -1405,7 +1405,7 @@ const TR = {
 "Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "Die passende Stufe wird von selbst gewählt und ändert sich von selbst an Geburtstagen ({0} Jahre; {1}). Leer: die Stufe unten wählen.",
 "{0} ans": "{0} Jahre",
 "Sur c411.org, page Intégrations API : créer une clé en cochant « Torznab/RSS » et « Profil (lecture) », puis la mettre dans le réglage « C411 : clé API » (rubrique Téléchargements) et « Appliquer ».": "Auf c411.org, Seite API-Integrationen: einen Schlüssel mit den Häkchen „Torznab/RSS“ und „Profil (lecture)“ erstellen, dann in die Einstellung „C411: API-Schlüssel“ (Bereich Downloads) eintragen und „Anwenden“.",
-"🔑 Votre clé C411 n'a pas le droit « Profil (lecture) » : le vrai ratio du compte et ses Zen ne peuvent pas être lus.": "🔑 Ihrem C411-Schlüssel fehlt das Recht „Profil (lecture)“: das echte Verhältnis des Kontos und seine Zen können nicht gelesen werden.",
+"🔑 Votre clé C411 n'a pas le droit « Profil (lecture) » : le vrai ratio du compte et ses Zen ne peuvent pas être lus.": "🔑 Ihrem C411-Schlüssel fehlt das Recht „Profil (lecture)“: die echte Konto-Ratio und seine Zen können nicht gelesen werden.",
 "🔑 C411 refuse la clé API (supprimée sur le site, ou mal recopiée).": "🔑 C411 lehnt den API-Schlüssel ab (auf der Seite gelöscht oder falsch abgeschrieben).",
 " (solde insuffisant)": " (Guthaben unzureichend)",
 "⛔ C411 bloque le téléchargement{0}.": "⛔ C411 sperrt das Herunterladen{0}.",
@@ -1417,10 +1417,10 @@ const TR = {
 "téléchargements gratuits en cours sur le site": "kostenlose Downloads gerade auf der Seite",
 " ; C411 ne répond pas depuis {0}": "; C411 antwortet nicht seit {0}",
 "🇫🇷 Compte C411 : ": "🇫🇷 C411-Konto: ",
-"⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: Verhältnis des Kontos {1} (von der Seite gelesen {2}), unter dem Minimum der Seite ({3}).",
+"⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: Konto-Ratio {1} (von der Seite gelesen {2}), unter dem Minimum der Seite ({3}).",
 "{0} (lu sur le site {1}) ": "{0} (von der Seite gelesen {1}) ",
 " (lu {0}": " (gelesen {0}",
-"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "Verhältnis des Kontos {0} ({1} gesendet, {2} empfangen, Guthaben eingerechnet)"
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "Konto-Ratio {0} ({1} gesendet, {2} empfangen, Guthaben eingerechnet)"
 },
 "msg": [
 "alle $1 laufen",
@@ -2152,7 +2152,7 @@ const TR = {
 },
 "C411_API_KEY": {
 "label": "🇫🇷 C411: API-Schlüssel",
-"aide": "C411-Konto erforderlich (nur auf Einladung); Schlüssel auf c411.org erstellt, Seite API-Integrationen, mit den Häkchen „Torznab/RSS“ und „Profil (lecture)“: das zweite Recht zeigt das echte Verhältnis des Kontos und seine Zen und pausiert C411, wenn es das Herunterladen sperrt."
+"aide": "C411-Konto erforderlich (nur auf Einladung); Schlüssel auf c411.org erstellt, Seite API-Integrationen, mit den Häkchen „Torznab/RSS“ und „Profil (lecture)“: das zweite Recht zeigt die echte Konto-Ratio und seine Zen und pausiert C411, wenn es das Herunterladen sperrt."
 },
 "TRACKER_TOS": {
 "label": "🇫🇷 The Old School: API-Schlüssel",
@@ -10312,9 +10312,10 @@ function rendrePartage() {
     const jmin = Number(v.jours) || 0, j = n => L(`${n} j`, `${n} d`), pt = e.par_tracker || {};
     const rat = x => { const s = pt[x.nom]; return s && s.recu > 0 ? s.envoye / s.recu : null; };
     // Ratio réel du compte (lu sur le site, saisi ici, valable 30 jours) : il compte le crédit de départ, les bonus et les Zen
-    // C411 : lu par son API toutes les 15 min (clé avec le droit « Profil ») ; il remplace la saisie (lecture de moins de 6 h)
+    // C411 : lu par son API toutes les 15 min (clé avec le droit « Profil ») ; dès une première lecture, il remplace la
+    // saisie à la main (même ancienne : sa date est affichée, avec « C411 ne répond pas » dans la ligne du compte)
     const rc = data.ratio_compte || {}, api = data.c411 || {}, compte = x => {
-      if (x.nom === "C411" && api.ratio != null && api.maj && Date.now() / 1000 - api.maj < 6 * 3600) return {ratio: api.ratio, date: api.maj, api: true};
+      if (x.nom === "C411" && api.ratio != null && api.maj) return {ratio: api.ratio, date: api.maj, api: true};
       const c = rc[x.nom]; return c && Date.now() / 1000 - c.date < 30 * 86400 ? c : null; };
     const saisie = x => compte(x) && compte(x).api ? null : ratioSaisie === x.nom ? el("span", {class: "rc-saisie"},
         el("input", {type: "number", min: 0, max: 1000, step: 0.01, class: "tr-perso", "aria-label": L(`Ratio du compte ${x.nom}`, `${x.nom} account ratio`),
@@ -10345,6 +10346,7 @@ function rendrePartage() {
     for (const x of trs) {   // sans avertissement : le ratio du compte indiqué, ou le bouton pour l'indiquer
       if (!x.ratio_min || enAvert.has(x.nom)) continue;
       const c = compte(x);
+      if (c && c.api) continue;   // C411 lu par l'API : déjà dans la ligne « Compte C411 »
       kids.push(el("div", {class: "det rc-ligne"}, el("b", {}, L(`${x.nom} : ratio du compte `, `${x.nom}: account ratio `)),
         c && c.api ? L(`${r(c.ratio)} (lu sur le site ${quand(c.date)}) `, `${r(c.ratio)} (read from the site ${quand(c.date)}) `)
         : c ? L(`${r(c.ratio)} (indiqué ${quand(c.date)}, gardé 30 jours) `, `${r(c.ratio)} (entered ${quand(c.date)}, kept 30 days) `)

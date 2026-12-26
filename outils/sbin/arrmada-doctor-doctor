@@ -178,6 +178,8 @@ if [[ "$DL" == true && -s "$BASE/debit/trackers-refus.txt" ]]; then
   while IFS=$'\t' read -r hote quand motif; do
     [[ -n "$hote" && "$quand" =~ ^[0-9]+$ ]] && (( $(date +%s) - quand < 86400 )) || continue
     [[ -n "${deja[$motif]:-}" ]] && continue; deja[$motif]=1   # un même tracker a souvent deux adresses d'annonce
+    # C411 bloqué selon son API (api.c411.org) : son refus lu à l'annonce dit la même chose, une seule alerte
+    [[ "$hote" != api.c411.org && "$hote" == *c411* ]] && grep -q '^api\.c411\.org	' "$BASE/debit/trackers-refus.txt" && continue
     hote=${hote#api.}   # api.c411.org : blocage lu par l'API du compte (partage-ratio, point 0)
     att "Tracker ${hote}" "refuse les téléchargements : « ${motif} » (le partage continue, et c'est lui qui rétablit le compte)" \
       "voir le détail sur le site du tracker ; Réglages > Partage et ratio : garder le partage minimum, le partage croisé et les torrents gratuits" TRACKER-BLOQUE
