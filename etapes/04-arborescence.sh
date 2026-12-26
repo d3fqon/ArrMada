@@ -30,6 +30,7 @@ fi
 # Interface web du pare-feu des appareils (service appareils-web, voir la commande « appareils » en section 1).
 cat "${SCRIPT_DIR}/outils/appareils/app.py" > "${BASE_DIR}/appareils/app/app.py"
 cat "${SCRIPT_DIR}/outils/appareils/index.html" > "${BASE_DIR}/appareils/app/index.html"
+sed -i -e '/^\/\*@PAGES_TR@\*\/$/{r '"${SCRIPT_DIR}/outils/appareils/traductions-appareils.js" -e 'd}' "${BASE_DIR}/appareils/app/index.html"   # textes de, es, it, pt-BR
 sed -i "s|http://__NODE__.local/|http://${NODE_NAME}.local/|" "${BASE_DIR}/appareils/app/index.html"
 
 # Page « Réglages » (http://reglages.${SSO_DOMAIN}) : servie par le même conteneur, sans plus de droits. Elle lit
@@ -37,6 +38,7 @@ sed -i "s|http://__NODE__.local/|http://${NODE_NAME}.local/|" "${BASE_DIR}/appar
 # demandes dans reglages/demandes/ ; arrmada-reglages (root) les revérifie contre sa propre copie du schéma
 # (/etc/arrmada, hors de portée du conteneur), écrit /etc/arrmada/reglages.conf puis relance ce script.
 cat "${SCRIPT_DIR}/outils/appareils/reglages.html" > "${BASE_DIR}/appareils/app/reglages.html"
+sed -i -e '/^\/\*@PAGES_TR@\*\/$/{r '"${SCRIPT_DIR}/outils/appareils/traductions-reglages.js" -e 'd}' "${BASE_DIR}/appareils/app/reglages.html"   # textes de, es, it, pt-BR
 inserer_qr_js "${BASE_DIR}/appareils/app/reglages.html"
 inserer_icones_js "${BASE_DIR}/appareils/app/reglages.html"
 # Noms de la flotte (réglage « Nom du navire ») et nom actuel de la machine

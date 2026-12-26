@@ -56,6 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 def page(src, sortie, donnees_js):
     h = lire(APP, src)
+    tr = os.path.join(ICI, "..", "outils", "appareils", "traductions-" + ("appareils" if src == "index.html" else "reglages") + ".js")
+    h = h.replace("/*@PAGES_TR@*/", lire(tr).rstrip("\n"))   # appli déployée avant ces traductions : repère encore là
     h = h.replace(f"http://{NOM}.local/", "index.html").replace(NOM, "blackpearl")
     h = h.replace('"/avatars/', '"../avatars/').replace("`/avatars/", "`../avatars/")
     h = h.replace("`/avatar-membre/${encodeURIComponent(String(ident).toLowerCase())}?v=${encodeURIComponent(tag)}`", "`../avatars/${encodeURIComponent(tag)}.svg`")
