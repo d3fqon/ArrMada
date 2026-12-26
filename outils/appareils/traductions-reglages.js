@@ -719,7 +719,8 @@ const TR = {
 "⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: Konto-Ratio {1} (von der Seite gelesen {2}), unter dem Minimum der Seite ({3}).",
 "{0} (lu sur le site {1}) ": "{0} (von der Seite gelesen {1}) ",
 " (lu {0}": " (gelesen {0}",
-"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "Konto-Ratio {0} ({1} gesendet, {2} empfangen, Guthaben eingerechnet)"
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "Konto-Ratio {0} ({1} gesendet, {2} empfangen, Guthaben eingerechnet)",
+" (dernière lecture réussie {0}": " (letzte erfolgreiche Abfrage {0}"
 },
 "msg": [
 "alle $1 laufen",
@@ -2648,7 +2649,8 @@ const TR = {
 "⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio de la cuenta {1} (leído en el sitio {2}), por debajo del mínimo del sitio ({3}).",
 "{0} (lu sur le site {1}) ": "{0} (leído en el sitio {1}) ",
 " (lu {0}": " (leído {0}",
-"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio de la cuenta {0} ({1} enviados, {2} recibidos, crédito incluido)"
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio de la cuenta {0} ({1} enviados, {2} recibidos, crédito incluido)",
+" (dernière lecture réussie {0}": " (última lectura correcta {0}"
 },
 "msg": [
 "las $1 funcionan",
@@ -4577,7 +4579,8 @@ const TR = {
 "⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio dell'account {1} (letto sul sito {2}), sotto il minimo del sito ({3}).",
 "{0} (lu sur le site {1}) ": "{0} (letto sul sito {1}) ",
 " (lu {0}": " (letto {0}",
-"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio dell'account {0} ({1} inviati, {2} ricevuti, credito incluso)"
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio dell'account {0} ({1} inviati, {2} ricevuti, credito incluso)",
+" (dernière lecture réussie {0}": " (ultima lettura riuscita {0}"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -6506,7 +6509,8 @@ const TR = {
 "⚠️ {0} : ratio du compte {1} (lu sur le site {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio da conta {1} (lido no site {2}), abaixo do mínimo do site ({3}).",
 "{0} (lu sur le site {1}) ": "{0} (lido no site {1}) ",
 " (lu {0}": " (lido {0}",
-"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio da conta {0} ({1} enviados, {2} recebidos, crédito incluído)"
+"ratio du compte {0} ({1} envoyés, {2} reçus, crédit compris)": "ratio da conta {0} ({1} enviados, {2} recebidos, crédito incluído)",
+" (dernière lecture réussie {0}": " (última leitura bem-sucedida {0}"
 },
 "msg": [
 "todos os $1 rodando",

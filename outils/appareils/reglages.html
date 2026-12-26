@@ -2126,8 +2126,10 @@ function c411Compte(a, r) {
   if (z.solde != null) morceaux.push(L(`${nb(z.solde)} Zen à dépenser`, `${nb(z.solde)} Zen to spend`) + (z.gagne != null ? L(` (${nb(z.gagne)} gagnés en tout)`, ` (${nb(z.gagne)} earned in all)`) : ""));
   morceaux.push(a.dl_permis === false ? L("téléchargement bloqué", "downloading blocked") : L("téléchargement permis", "downloading allowed"));
   if (a.freeleech) morceaux.push(L("téléchargements gratuits en cours sur le site", "free downloads running on the site"));
-  const vieux = a.etat !== "ok" && a.essai ? L(` ; C411 ne répond pas depuis ${quand(a.essai)}`, `; C411 not answering since ${quand(a.essai)}`) : "";
-  out.push(el("div", {class: "det"}, el("b", {}, L("🇫🇷 Compte C411 : ", "🇫🇷 C411 account: ")), morceaux.join(" · ") + L(` (lu ${quand(a.maj)}`, ` (read ${quand(a.maj)}`) + vieux + ")."));
+  // Lecture ancienne : site injoignable (« ne répond pas »), ou clé refusée (déjà dit plus haut : dernière lecture réussie)
+  const vieux = (a.etat === "injoignable" || a.etat === "erreur") && a.essai ? L(` ; C411 ne répond pas depuis ${quand(a.essai)}`, `; C411 not answering since ${quand(a.essai)}`) : "";
+  out.push(el("div", {class: "det"}, el("b", {}, L("🇫🇷 Compte C411 : ", "🇫🇷 C411 account: ")), morceaux.join(" · ") + (a.etat === "cle_invalide" || a.etat === "sans_profil" ? L(` (dernière lecture réussie ${quand(a.maj)}`, ` (last successful read ${quand(a.maj)}`)
+    : L(` (lu ${quand(a.maj)}`, ` (read ${quand(a.maj)}`)) + vieux + ")."));
   return out;
 }
 function rendrePartage() {
