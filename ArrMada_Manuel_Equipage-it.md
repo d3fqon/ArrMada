@@ -306,7 +306,7 @@ Tabella: Problemi frequenti e soluzioni (utenti)
 | Il film chiesto non è ancora arrivato | Pazienza, mozzo: qualche ora per un film comune, di più per una rarità. Un film senza versione italiana o ancora al cinema aspetta tranquillo la sua uscita (capitolo 5). |
 | Un film ha il titolo o la locandina sbagliati, o il video non va (film sbagliato, niente audio, immagine che scatta) | Nel Ponte, apri il film (o l'episodio), poi **Qualcosa non va con questo titolo?**: scegli la scheda giusta tra quelle proposte, oppure **Cerca un'altra versione** (arriva da sola, come una richiesta). Non serve il capitano. Un altro problema: **Altro** gli manda un breve messaggio sul telefono. |
 | Spia rossa | Avvisa il capitano. |
-| «VPN coupé» (VPN interrotta) nella barra | I download sono in pausa (nessun rischio); ripartono da soli. |
+| «Download fermi (VPN interrotta)» nella barra | I download sono in pausa (nessun rischio); ripartono da soli. |
 | All'improvviso nessun indirizzo `xxx.jollyrogerNN.home` funziona più | Forse l'indirizzo del server è cambiato (router spento): avvisa il capitano. |
 | Un dispositivo non ha più accesso | Forse è stato classificato come «oggetto connesso»: il capitano lo autorizza in **Appareils** (dispositivi). |
 | È lento | Avvisa il capitano **mentre** è lento: così potrà trovarne la causa. |

@@ -306,7 +306,7 @@ Tabela: Problemas frequentes e soluções (usuários)
 | O filme pedido ainda não chegou | Paciência, grumete: algumas horas para um filme comum, mais para uma raridade. Um filme sem versão em português ou ainda nos cinemas espera tranquilo o lançamento (capítulo 5). |
 | Um filme está com o título ou o pôster errado, ou o vídeo tem problema (filme errado, sem som, imagem travando) | No Convés, abra o filme (ou o episódio) e depois **Algum problema com este título?**: escolha a ficha certa entre as sugeridas, ou **Procurar outra versão** (ela chega sozinha, como um pedido). Não precisa do capitão. Outro problema: **Outra coisa** manda para ele uma mensagem curta no celular. |
 | Luz vermelha | Avise o capitão. |
-| «VPN coupé» (VPN cortada) na barra | Os downloads estão em pausa (sem risco); voltam sozinhos. |
+| «Downloads parados (VPN caída)» na barra | Os downloads estão em pausa (sem risco); voltam sozinhos. |
 | De repente nenhum endereço `xxx.jollyrogerNN.home` funciona | Talvez o endereço do servidor tenha mudado (roteador desligado): avise o capitão. |
 | Um aparelho perdeu o acesso | Talvez tenha sido classificado como «objeto conectado»: o capitão o autoriza em **Appareils** (aparelhos). |
 | Está lento | Avise o capitão **enquanto** está lento: assim ele consegue achar a causa. |

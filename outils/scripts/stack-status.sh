@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Écrit homer/status.json, lu par le bandeau "État des services" de Homer.
+# Écrit homer/status.json, lu par le bandeau « État des applications » de Homer.
 # Lancé chaque minute par stack-status.timer (systemd --user). Aucun nom de service en dur :
 # la liste attendue est lue dans le docker-compose.yml, et les cartes dans homer-cards.txt
 # (généré avec la page Homer).

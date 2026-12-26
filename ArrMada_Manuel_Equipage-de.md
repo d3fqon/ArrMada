@@ -306,7 +306,7 @@ Tabelle: Häufige Probleme und Lösungen (Nutzer)
 | Der gewünschte Film ist immer noch nicht da | Geduld, Schiffsjunge: einige Stunden für einen gängigen Film, länger für eine Rarität. Ein Film ohne deutsche Fassung oder noch im Kino wartet brav auf sein Erscheinen (Kapitel 5). |
 | Ein Film hat den falschen Titel oder das falsche Poster, oder das Video stimmt nicht (falscher Film, kein Ton, ruckelndes Bild) | Im Deck den Film (oder die Folge) öffnen, dann **Stimmt etwas mit diesem Titel nicht?**: unter den Vorschlägen die richtigen Angaben wählen oder **Andere Version suchen** (sie kommt von selbst, wie eine Anfrage). Der Kapitän wird nicht gebraucht. Ein anderes Problem: **Etwas anderes** schickt ihm eine kurze Nachricht aufs Handy. |
 | Rote Lampe | Dem Kapitän Bescheid geben. |
-| „VPN coupé“ (VPN getrennt) in der Leiste | Die Downloads pausieren (kein Risiko); sie laufen von selbst weiter. |
+| „Downloads angehalten (VPN getrennt)“ in der Leiste | Die Downloads pausieren (kein Risiko); sie laufen von selbst weiter. |
 | Plötzlich funktioniert keine Adresse `xxx.jollyrogerNN.home` mehr | Die Adresse des Servers hat sich vielleicht geändert (Router war aus): dem Kapitän Bescheid geben. |
 | Ein Gerät hat keinen Zugang mehr | Es wurde vielleicht als „vernetztes Gerät“ eingestuft: Der Kapitän erlaubt es unter **Appareils** (Geräte). |
 | Es ist langsam | Dem Kapitän **während** der Langsamkeit Bescheid geben: Dann kann er die Ursache finden. |

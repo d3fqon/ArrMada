@@ -302,7 +302,7 @@ Tableau : Problèmes courants et solutions (utilisateurs)
 | Le film demandé n'est toujours pas là | Patience, moussaillon : quelques heures pour un film courant, plus pour une rareté. Un film sans VF ou encore au cinéma attend sagement sa sortie (chapitre 5). |
 | Un film a le mauvais titre ou la mauvaise affiche, ou la vidéo ne va pas (mauvais film, pas de son, image qui saute) | Dans Le Pont, ouvrir le film (ou l'épisode), puis **Un souci avec ce titre ?** : choisir la bonne fiche parmi celles proposées, ou **Chercher une autre version** (elle arrive toute seule, comme une demande). Pas besoin du capitaine. Un autre souci : **Autre chose** lui envoie un message court, sur son téléphone. |
 | Voyant rouge | Prévenir le capitaine. |
-| « VPN coupé » dans le bandeau | Les téléchargements sont en pause (aucun risque) ; ils reprennent seuls. |
+| « Téléchargements à l'arrêt (VPN coupé) » dans le bandeau | Les téléchargements sont en pause (aucun risque) ; ils reprennent seuls. |
 | Plus aucune adresse `xxx.jollyrogerNN.home` ne marche, d'un coup | L'adresse du serveur a peut-être changé (coupure de la box) : prévenir le capitaine. |
 | Un appareil n'a plus accès | Il a pu être classé « objet connecté » : le capitaine l'autorise dans **Appareils**. |
 | C'est lent | Prévenir le capitaine **au moment** de la lenteur : il pourra en trouver la cause. |

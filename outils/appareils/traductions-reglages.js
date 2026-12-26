@@ -49,12 +49,12 @@ const TR = {
 "dans toutes les rubriques": "in allen Bereichen",
 "{0} réglés tout seuls": "{0} von selbst eingestellt",
 "{0} réglé tout seul": "{0} von selbst eingestellt",
-"{0} à la main": "{0} von Hand",
+"{0} réglé{1} par vous": "{0} von Ihnen eingestellt",
 "↺ Valeurs par défaut de cette rubrique ({0})": "↺ Standard für diesen Bereich ({0})",
 "↺ Tout remettre par défaut ({0} réglage(s), toutes les rubriques)": "↺ Alles auf Standard zurücksetzen ({0} Einstellung(en), alle Bereiche)",
-"Au moins un profil : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).": "Mindestens ein Profil: das der gehörlosen oder schwerhörigen Person (oder, für ein Familienmitglied, das Kästchen 🦻 in 👥 Besatzung verwalten).",
-"✨ Le navire règle seul {0} détails. 🛠️ Expert pour y toucher.": "✨ Das Schiff stellt {0} Details selbst ein. 🛠️ Experte, um sie zu ändern.",
-" · {0} changé{1} à la main : ": " · {0} von Hand geändert: ",
+"Au moins un compte : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).": "Mindestens ein Konto: das der gehörlosen oder schwerhörigen Person (oder, für ein Familienmitglied, das Kästchen 🦻 in 👥 Besatzung verwalten).",
+"✨ Le navire règle seul {0} réglages avancés. 🛠️ Expert pour les voir et les changer.": "✨ Das Schiff stellt {0} erweiterte Einstellungen selbst ein. 🛠️ Experte, um sie zu sehen und zu ändern.",
+" · {0} changé{1} par vous : ": " · {0} von Ihnen geändert: ",
 "↺ tout remettre en automatique": "↺ alles wieder auf automatisch",
 "🎬 Films": "🎬 Filme",
 "📺 Séries": "📺 Serien",
@@ -134,12 +134,12 @@ const TR = {
 "Identifiant de connexion": "Benutzername",
 "Ce qu'on tape pour se connecter : en minuscules, sans accent. Le même pour la connexion, les films et la musique.": "Was man zum Anmelden eintippt: Kleinbuchstaben, ohne Akzente. Gleich für Anmeldung, Filme und Musik.",
 "Changer l'identifiant renomme aussi ses comptes de films et de musique : son historique suit.": "Wer den Benutzernamen ändert, benennt auch die Film- und Musikkonten um: Der Verlauf geht mit.",
-"Le visage du profil, dans Jellyfin (la télé aussi) et dans Le Pont : un dessin de la galerie (animaux, fantastique, sports, gourmandises…) ou une photo.": "Das Gesicht des Profils, in Jellyfin (auch am Fernseher) und in der Brücke: eine Zeichnung aus der Galerie (Tiere, Fantasy, Sport, Naschereien…) oder ein Foto.",
+"Le visage du profil, dans Jellyfin (la télé aussi) et dans Le Pont : un dessin de la galerie (animaux, fantastique, sports, gourmandises…) ou une photo.": "Das Gesicht des Profils, in Jellyfin (auch am Fernseher) und im Deck: eine Zeichnung aus der Galerie (Tiere, Fantasy, Sport, Naschereien…) oder ein Foto.",
 "Galerie introuvable : relancer le script.": "Galerie nicht gefunden: das Skript erneut starten.",
 "🖼️ Changer…": "🖼️ Ändern…",
 "🖼️ Choisir…": "🖼️ Auswählen…",
 "Annuler ce choix": "Diese Wahl rückgängig machen",
-"Chacun peut aussi le changer lui-même : Le Pont, Mes préférences.": "Jeder kann es auch selbst ändern: Die Brücke, Meine Einstellungen.",
+"Chacun peut aussi le changer lui-même : Le Pont, Mes préférences.": "Jeder kann es auch selbst ändern: Das Deck, Meine Einstellungen.",
 "Sans choix : un dessin tiré au sort, à changer quand on veut.": "Keine Wahl: eine zufällig gewählte Zeichnung, jederzeit änderbar.",
 "Année de naissance (facultatif)": "Geburtsjahr (freiwillig)",
 "ex. 2016": "z. B. 2016",
@@ -303,7 +303,7 @@ const TR = {
 "Lancer les tests": "Tests starten",
 "Relancer le script avec les tests complets (~15 min) ? Les services ne redémarrent que si quelque chose a changé.": "Das Skript mit den vollständigen Tests erneut starten (~15 Min.)? Dienste starten nur neu, wenn sich etwas geändert hat.",
 "♻️ Réglages de ce navire": "♻️ Die Einstellungen dieses Schiffs",
-"Pour monter un autre serveur pareil (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.": "Um einen gleichen Server aufzusetzen (Assistent, „Schon ein Schiff?“). ⚠️ Passwörter im Klartext: nach Gebrauch löschen.",
+"Pour installer un autre serveur identique (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.": "Um einen gleichen Server aufzusetzen (Assistent, „Schon ein Schiff?“). ⚠️ Passwörter im Klartext: nach Gebrauch löschen.",
 "⬇️ Télécharger": "⬇️ Herunterladen",
 "Exporter les réglages": "Einstellungen exportieren",
 "Économe": "Sparsam",
@@ -329,7 +329,7 @@ const TR = {
 " (disques de {0})": " (Festplatten von {0})",
 " par prudence": " zur Sicherheit",
 "ménage quand le disque passe {0} % ({1})": "Aufräumen, wenn die Festplatte {0} % überschreitet ({1})",
-" (après enregistrement)": " (nach dem Speichern)",
+" (après « Appliquer »)": " (nach „Anwenden“)",
 "Répartition du disque : {0} % en quotas": "Aufteilung der Festplatte: {0} % in Kontingenten",
 " %": "%",
 " · total {0} % ; le reste : marge des téléchargements et du ménage": " · insgesamt {0} %; der Rest: Platz für Downloads und Aufräumen",
@@ -350,7 +350,7 @@ const TR = {
 "Ferme": "Streng",
 "🧹 Intensité : {0}": "🧹 Stärke: {0}",
 " (automatique, politique {0})": " (automatisch, Strategie {0})",
-" — films jamais vus partis au bout de {0} jours, nanars (sous {1}/10) au bout de {2} jours ; {3} suppressions au plus par passage, jamais un film arrivé depuis moins de {4} jours. Un réglage avancé changé à la main l'emporte.": " — ungeschaute Filme gehen nach {0} Tagen, Flops (unter {1}/10) nach {2} Tagen; höchstens {3} Löschungen pro Durchgang, nie ein Film, der vor weniger als {4} Tagen kam. Eine von Hand geänderte erweiterte Einstellung hat Vorrang.",
+" — films jamais regardés supprimés au bout de {0} jours, films mal notés (sous {1}/10) supprimés au bout de {2} jours ; {3} suppressions au plus par passage, jamais un film arrivé depuis moins de {4} jours. Un réglage avancé changé à la main l'emporte.": " — nie angesehene Filme werden nach {0} Tagen gelöscht, schlecht bewertete (unter {1}/10) nach {2} Tagen; höchstens {3} Löschungen pro Durchgang, nie ein Film, der vor weniger als {4} Tagen kam. Eine von Hand geänderte erweiterte Einstellung hat Vorrang.",
 "Mesure au prochain passage du ménage (toutes les 2 heures).": "Gemessen beim nächsten Aufräumdurchgang (alle 2 Stunden).",
 "inconnu": "unbekannt",
 "au-delà de son quota": "über seinem Kontingent",
@@ -413,7 +413,7 @@ const TR = {
 "↺ Effacer": "↺ Löschen",
 "⚠️ {0} : ratio du compte {1} (indiqué {2}), sous le minimum du site ({3}).": "⚠️ {0}: Konto-Ratio {1} (eingetragen {2}), unter dem Minimum der Seite ({3}).",
 "⚠️ {0} : ratio de vos torrents {1}, sous le minimum du site ({2}).": "⚠️ {0}: Ratio Ihrer Torrents {1}, unter dem Minimum der Seite ({2}).",
-"C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.": "Das ist nur die Ratio der Torrents des Schiffs: Das Konto kann zusätzliches Guthaben haben (Bonus, Zen, Startguthaben). Die Ratio auf der Seite ablesen und hier eintragen: Sie ersetzt diese Berechnung 30 Tage lang. Um wieder hochzukommen: teilen lassen (Strategie Großzügig oder Archiv, Archivreserve), kostenlose Torrents und Cross-Seeding.",
+"C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen gagnés sur C411, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.": "Das ist nur die Ratio der Torrents des Schiffs: Das Konto kann zusätzliches Guthaben haben (Bonus, auf C411 verdiente Zen, Startguthaben). Die Ratio auf der Seite ablesen und hier eintragen: Sie ersetzt diese Berechnung 30 Tage lang. Um wieder hochzukommen: teilen lassen (Strategie Großzügig oder Archiv, Archivreserve), kostenlose Torrents und Cross-Seeding.",
 "{0} : ratio du compte ": "{0}: Konto-Ratio ",
 "{0} (indiqué {1}, gardé 30 jours) ": "{0} (eingetragen {1}, 30 Tage behalten) ",
 "pas indiqué (seul celui des torrents du navire est connu) ": "nicht eingetragen (nur die Ratio der Torrents des Schiffs ist bekannt) ",
@@ -439,7 +439,7 @@ const TR = {
 "partage croisé interdit : pas fait": "Cross-Seeding verboten: nicht gemacht",
 "Zen": "Zen",
 "points de bonus": "Bonuspunkte",
-"Chaque tracker se règle à part (vide = valeur commune ; jamais moins que la règle du site), puis « Appliquer ». ↺ remet un tracker aux valeurs communes.": "Jeder Tracker wird einzeln eingestellt (leer = gemeinsamer Wert; nie unter der Regel der Seite), dann „Anwenden“. ↺ setzt einen Tracker auf die gemeinsamen Werte zurück.",
+"Chaque tracker se règle à part (vide = réglage général ; jamais en dessous de la règle du site), puis « Appliquer ». ↺ remet un tracker au réglage général.": "Jeder Tracker wird einzeln eingestellt (leer = allgemeine Einstellung; nie unter der Regel der Seite), dann „Anwenden“. ↺ setzt einen Tracker auf die allgemeine Einstellung zurück.",
 "Pour régler un tracker à part (partage, ratio visé, partage sans fin, comme pour les Zen de C411) : ": "Um einen Tracker einzeln einzustellen (Seeding, Ziel-Ratio, endloses Seeding, wie für Zen bei C411): ",
 "✏️ Régler chaque tracker": "✏️ Jeden Tracker einstellen",
 "Minimum": "Minimum",
@@ -515,7 +515,7 @@ const TR = {
 "Clé API de l'ancien {0} ({1})": "API-Schlüssel des alten {0} ({1})",
 "Remplir l'adresse et la clé d'au moins une appli.": "Adresse und Schlüssel von mindestens einer App eintragen.",
 "🧳 Reprendre une installation existante": "🧳 Eine bestehende Installation übernehmen",
-"Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (survoler le champ pour savoir où la trouver) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.": "Radarr, Sonarr, Lidarr oder Jellyfin liefen schon auf einer anderen Maschine? Ihre Adresse und ihren API-Schlüssel angeben (mit der Maus über das Feld fahren, um zu sehen, wo man ihn findet): Das Schiff übernimmt die verfolgten Filme, Serien und Künstler, ordnet die Jellyfin-Konten nach Namen zu und markiert als „geschaut“, was jeder geschaut hatte. Auf der alten Maschine wird nichts gelöscht oder geändert. Die Dateien selbst kommen über den Ordner „Arrivages“, gleich darüber.",
+"Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (l'endroit où la trouver est indiqué sous chaque ligne) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.": "Radarr, Sonarr, Lidarr oder Jellyfin liefen schon auf einer anderen Maschine? Ihre Adresse und ihren API-Schlüssel angeben (wo man ihn findet, steht unter jeder Zeile): Das Schiff übernimmt die verfolgten Filme, Serien und Künstler, ordnet die Jellyfin-Konten nach Namen zu und markiert als „geschaut“, was jeder geschaut hatte. Auf der alten Maschine wird nichts gelöscht oder geändert. Die Dateien selbst kommen über den Ordner „Arrivages“, gleich darüber.",
 "Aller chercher tout de suite les titres suivis qui manquent (ils se téléchargent : attention à la place sur le disque)": "Die fehlenden verfolgten Titel sofort holen (sie werden heruntergeladen: auf den Festplattenplatz achten)",
 "🔌 Tester": "🔌 Testen",
 "Reprendre maintenant les listes et ce qui a été vu ? Rien n'est changé sur l'ancienne machine.": "Die Listen und das Geschaute jetzt übernehmen? Auf der alten Maschine wird nichts geändert.",
@@ -535,8 +535,8 @@ const TR = {
 "Éjecter le disque « {0} » ? Ses films et sa musique disparaissent des applis jusqu'à ce qu'il soit rebranché (rien n'est effacé).": "Die Festplatte „{0}“ auswerfen? Ihre Filme und Musik verschwinden aus den Apps, bis sie wieder angeschlossen ist (nichts wird gelöscht).",
 "Éjection de « {0} » en cours…": "„{0}“ wird ausgeworfen…",
 "Adresse du serveur : la nouvelle répond dès la fin du script, l'actuelle jusqu'au prochain redémarrage. Si l'annuaire (DNS) de la box ou d'appareils est réglé sur l'adresse actuelle, le changer ensuite.": "Adresse des Servers: Die neue antwortet, sobald das Skript fertig ist, die aktuelle bis zum nächsten Neustart. Ist das Adressbuch (DNS) des Routers oder der Geräte auf die aktuelle Adresse eingestellt, es danach ändern.",
-"Appliquer {0} modifications ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).": "{0} Änderungen anwenden? Das Installationsskript läuft erneut (ein paar Minuten; Dienste starten nur neu, wenn die Änderung sie betrifft).",
-"Appliquer 1 modification ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).": "1 Änderung anwenden? Das Installationsskript läuft erneut (ein paar Minuten; Dienste starten nur neu, wenn die Änderung sie betrifft).",
+"Appliquer {0} modifications ? Le navire va se mettre à jour (quelques minutes ; les services ne redémarrent que si le changement les touche).": "{0} Änderungen anwenden? Das Schiff aktualisiert sich (ein paar Minuten; Dienste starten nur neu, wenn die Änderung sie betrifft).",
+"Appliquer 1 modification ? Le navire va se mettre à jour (quelques minutes ; les services ne redémarrent que si le changement les touche).": "1 Änderung anwenden? Das Schiff aktualisiert sich (ein paar Minuten; Dienste starten nur neu, wenn die Änderung sie betrifft).",
 "Remplir d'abord le chemin du dossier.": "Zuerst den Ordnerpfad eintragen.",
 "Chemin à corriger d'abord.": "Zuerst den Pfad korrigieren.",
 "⏳ Recherche en cours…": "⏳ Suche läuft…",
@@ -569,7 +569,7 @@ const TR = {
 "Entre": "Zwischen",
 "et": "und",
 "Format attendu : début-fin en heures, ex. 18-24.": "Erwartetes Format: Beginn-Ende in Stunden, z. B. 18-24.",
-"Installation en cours…": "Installation läuft…",
+"Mise à jour en cours…": "Aktualisierung läuft…",
 "Installer la": "Installieren",
 "La page se reconnecte toute seule.": "Die Seite verbindet sich von selbst wieder.",
 "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "Die Prüfung läuft jeden Morgen erneut. Updates kommen sonntags um 4 Uhr. Auf der Kommandozeile: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.",
@@ -614,7 +614,7 @@ const TR = {
 "réglage avancé personnalisé": "angepasste erweiterte Einstellung",
 "réglages avancés personnalisés": "angepasste erweiterte Einstellungen",
 "tout remettre en automatique": "alles wieder auf automatisch",
-"« Appliquer » enregistre, puis le navire se met à jour (quelques minutes).": "„Anwenden“ speichert, dann aktualisiert sich das Schiff (ein paar Minuten).",
+"« Appliquer » lance la mise à jour du navire (quelques minutes).": "„Anwenden“ startet die Aktualisierung des Schiffs (ein paar Minuten).",
 "Étape": "Schritt",
 "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Den Server ausschalten? Filme, Musik, Bücher und Verwaltungsseiten sind dann für das ganze Haus weg.\n\nZum Wiedereinschalten: den Einschaltknopf des PCs drücken.",
 "à corriger": "zu korrigieren",
@@ -701,7 +701,9 @@ const TR = {
 "une mise à jour d'ArrMada est en cours": "ein ArrMada-Update läuft",
 "une recherche ou un essai est déjà en cours": "eine Suche oder ein Test läuft schon",
 "valeur non permise": "Wert nicht erlaubt",
-"version non installable": "Version nicht installierbar"
+"version non installable": "Version nicht installierbar",
+"Clé API : ": "API-Schlüssel: ",
+"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Die grauen Stellen sind Befehle, die auf dem Server eingegeben werden, für den Kapitän (Handbuch des Kapitäns, 6); der Knopf „🔧 Reparieren“ erledigt das, wenn vorhanden, von selbst."
 },
 "msg": [
 "alle $1 laufen",
@@ -784,7 +786,7 @@ const TR = {
 "Trackers privés": {
 "groupe": "Private Tracker",
 "resume": "Konten bei privaten Trackern: mehr Quellen, bessere Qualität",
-"note": "Nichts ist Pflicht: ein Konto bei einem Tracker? Seinen Schlüssel in sein Feld einfügen, er wird von selbst hinzugefügt. Schlüssel werden nie wieder angezeigt. ⚠️ Nie eine Einladung kaufen oder tauschen: überall verboten (die ganze Kette wird gesperrt) und oft Betrug. Jeder Torrent bleibt mindestens 14 Tage im Seeding, länger, wenn die Seite es verlangt, ohne zusätzlichen Platz: Details unter Teilen und Ratio."
+"note": "Ein privater Tracker ist eine Torrent-Seite nur auf Einladung, bei der man ein Konto hat. Nichts ist Pflicht: ein Konto bei einem Tracker? Seinen Schlüssel in sein Feld einfügen, er wird von selbst hinzugefügt. Schlüssel werden nie wieder angezeigt. ⚠️ Nie eine Einladung kaufen oder tauschen: überall verboten (die ganze Kette wird gesperrt) und oft Betrug. Jeder Torrent bleibt mindestens 14 Tage im Seeding, länger, wenn die Seite es verlangt, ohne zusätzlichen Platz: Details unter Teilen und Ratio."
 },
 "Partage et ratio": {
 "groupe": "Teilen und Ratio",
@@ -822,7 +824,7 @@ const TR = {
 "aide": "Standardmäßig hat die Musik ihre eigene App (Navidrome)."
 },
 "LANGUE": {
-"label": "Sprache der Voreinstellungen",
+"label": "Sprache von Filmen, Serien und Apps",
 "aide": "Die Sprache von Filmen, Serien, Untertiteln und Apps sowie der Startauswahl (Radios, Sender, Bücher). Eine Änderung gilt ab jetzt: Was schon da ist, bleibt, wie es ist.",
 "choix": {
 "fr": "Français: französische Fassung, französischsprachige Radios, Autoren und Sender",
@@ -853,24 +855,24 @@ const TR = {
 },
 "INTERFACE": {
 "label": "Oberfläche der Familie",
-"aide": "Die Brücke: Filme, Serien, Musik, Wünsche und Downloads an einem Ort, über den Apps. Klassisch: eine Karte pro App, man muss wissen, welche man öffnet. Jeder kann zwischen beiden wechseln. Nicht in der leichten Version.",
+"aide": "Das Deck: Filme, Serien, Musik, Wünsche und Downloads an einem Ort, über den Apps. Klassisch: eine Karte pro App, man muss wissen, welche man öffnet. Jeder kann zwischen beiden wechseln. Nicht in der leichten Version.",
 "choix": {
-"unifie": "Vereint: Die Brücke, alles an einem Ort, statt der Startseite Homer (empfohlen)",
-"classique": "Klassisch: die Startseite Homer, eine Karte pro Anwendung (Die Brücke bleibt separat verfügbar)",
-"sans": "Keine Brücke (nichts installiert)"
+"unifie": "Vereint: Das Deck, alles an einem Ort, statt der Startseite Homer (empfohlen)",
+"classique": "Klassisch: die Startseite Homer, eine Karte pro Anwendung (Das Deck bleibt separat verfügbar)",
+"sans": "Kein Deck (nichts installiert)"
 }
 },
 "INVITE": {
-"label": "Gastkonto ohne Passwort (Die Brücke)",
+"label": "Gastkonto ohne Passwort (Das Deck)",
 "aide": "Eine Schaltfläche „Als Gast eintreten“ auf der Anmeldeseite: ansehen, anhören und lesen, was schon da ist, ohne etwas zu wünschen oder zu ändern, und nichts wird gespeichert. Für Freunde zu Besuch, nur im Haus."
 },
 "PONT_LIVRES": {
-"label": "Bücher in der Brücke",
-"aide": "Der Reiter Bücher der Brücke: im Browser lesen, an den E-Reader senden, ein Buch wünschen. Ausgeschaltet zeigt die Brücke nur Filme, Serien und Musik; die Bücher bleiben in Calibre-Web."
+"label": "Bücher im Deck",
+"aide": "Das Deck ist die Seite, auf der die Familie schaut, hört und liest. Der Reiter Bücher des Decks: im Browser lesen, an den E-Reader senden, ein Buch wünschen. Ausgeschaltet zeigt das Deck nur Filme, Serien und Musik; die Bücher bleiben in Calibre-Web."
 },
 "PONT_MUSIQUE": {
-"label": "Musik in der Brücke",
-"aide": "Der Reiter Musik der Brücke: Alben, Künstler, Radios und die Karten von Navidrome und Lidarr. Ausgeschaltet zeigt die Brücke keine Musik mehr; sie bleibt in Navidrome."
+"label": "Musik im Deck",
+"aide": "Der Reiter Musik des Decks: Alben, Künstler, Radios und die Karten von Navidrome und Lidarr. Ausgeschaltet zeigt das Deck keine Musik mehr; sie bleibt in Navidrome."
 },
 "THEME_CONNEXION": {
 "label": "Anmeldeseite: Thema",
@@ -895,8 +897,8 @@ const TR = {
 "aide": "Schnee an Weihnachten, Kürbisse an Halloween, ein Fisch am 1. April, dann zurück zum gewählten Thema. Von selbst, über Nacht."
 },
 "PONT_TORRENT_KIND": {
-"label": "Von der Brücke gelesener Torrent-Client",
-"aide": "ArrMada installiert nur qBittorrent: ➕ VPN, Port, Aufräumen, Seeding und *Arr für Sie eingerichtet. Transmission oder Deluge: ➕ leichter; ➖ selbst zu installieren und anzubinden (VPN, Radarr, Sonarr…), Die Brücke zeigt nur ihre Downloads. Dann auch seine Adresse unten angeben.",
+"label": "Vom Deck gelesener Torrent-Client",
+"aide": "ArrMada installiert nur qBittorrent: ➕ VPN, Port, Aufräumen, Seeding und *Arr für Sie eingerichtet. Transmission oder Deluge: ➕ leichter; ➖ selbst zu installieren und anzubinden (VPN, Radarr, Sonarr…), Das Deck zeigt nur ihre Downloads. Dann auch seine Adresse unten angeben.",
 "choix": {
 "qbittorrent": "qBittorrent: von ArrMada installiert und eingerichtet (empfohlen)",
 "transmission": "Transmission: sehr leicht, separat installiert",
@@ -959,7 +961,7 @@ const TR = {
 "aide": "Bücher wiegen sehr wenig (tausend passen in 1 bis 3 GB): nie gelöscht, ihr Kontingent ist nur ein Richtwert."
 },
 "STOCKAGE_PROFIL": {
-"label": "Speicherstrategie",
+"label": "Speicher nach Festplattengröße",
 "choix": {
 "auto": "Automatisch: nach Festplattengröße (empfohlen)",
 "mini": "Mini: unter 450 GB (alter Laptop, kleine SSD)",
@@ -1104,7 +1106,7 @@ const TR = {
 },
 "LIDARR_ARTISTS": {
 "label": "Verfolgte Künstler",
-"aide": "Ihre ganze Diskografie kommt."
+"aide": "Ein Name pro Künstler, getrennt durch „|“ (senkrechter Strich). Ihre ganze Diskografie kommt."
 },
 "MUSIQUE_QUALITE_SUIVIS": {
 "label": "Qualität für verfolgte Künstler",
@@ -1140,7 +1142,7 @@ const TR = {
 },
 "BINDERY_AUTEURS": {
 "label": "Verfolgte Autoren",
-"aide": "Ihre Bücher kommen von selbst, und die nächsten, sobald sie erscheinen. Ein in Bindery entfernter Autor wird nicht wieder hinzugefügt."
+"aide": "Ein Name pro Autor, getrennt durch „|“ (senkrechter Strich). Ihre Bücher kommen von selbst, und die nächsten, sobald sie erscheinen. Ein in Bindery entfernter Autor wird nicht wieder hinzugefügt."
 },
 "SOURDS_MALENTENDANTS": {
 "label": "Modus für Gehörlose und Schwerhörige",
@@ -1148,7 +1150,7 @@ const TR = {
 },
 "SOURDS_PROFILS_JELLYFIN": {
 "label": "Jellyfin-Profile mit dauerhaften Untertiteln",
-"aide": "Namen durch Leerzeichen getrennt. Leer = alle Profile. Ein Familienmitglied stellt man besser einzeln ein: 👥 Besatzung verwalten (Bereich Familie), Kästchen „Untertitel immer angezeigt“; diese Einstellung hat Vorrang."
+"aide": "Namen durch Leerzeichen getrennt (mindestens einer). Ein Familienmitglied stellt man besser einzeln ein: 👥 Besatzung verwalten (Bereich Familie), Kästchen „Untertitel immer angezeigt“; diese Einstellung hat Vorrang."
 },
 "OPENSUBTITLES_USER": {
 "label": "OpenSubtitles-Konto (freiwillig)",
@@ -1182,7 +1184,7 @@ const TR = {
 "CAPITAINE_EMAIL": {
 "label": "E-Mail des Kapitäns (freiwillig)",
 "aide": "Für den Link „Passwort vergessen?“ und um Bücher an E-Reader zu senden. Das Schiff schreibt über dieses Postfach: Die meisten Anbieter funktionieren (Gmail, Yahoo, iCloud, GMX…), außer Outlook und Proton.",
-"si_vide": "⚠️ Ohne E-Mail: „Passwort vergessen?“ nur über die Handys, und kein Senden von Büchern an E-Reader (Kindle, PocketBook) aus der Brücke."
+"si_vide": "⚠️ Ohne E-Mail: „Passwort vergessen?“ nur über die Handys, und kein Senden von Büchern an E-Reader (Kindle, PocketBook) aus dem Deck."
 },
 "SMTP_SERVEUR": {
 "label": "Server für ausgehende Mails (SMTP)",
@@ -1391,11 +1393,11 @@ const TR = {
 }
 },
 "VPN_USER": {
-"label": "VPN-Benutzername (OpenVPN)",
+"label": "VPN-Benutzername",
 "aide": "Oft etwas anderes als die E-Mail des Kontos. PIA: p1234567; Proton: Benutzername „OpenVPN / IKEv2“; NordVPN, Surfshark: „Service-Zugangsdaten“ im Kundenbereich."
 },
 "VPN_PASSWORD": {
-"label": "VPN-Passwort (OpenVPN)"
+"label": "VPN-Passwort"
 },
 "VPN_REGIONS": {
 "label": "PIA-Regionen",
@@ -1543,7 +1545,7 @@ const TR = {
 "label": "RuTracker: Passwort"
 },
 "PARTAGE_PROFIL": {
-"label": "Seeding-Strategie",
+"label": "Seeding nach Festplattengröße",
 "choix": {
 "auto": "Automatisch: nach Festplattengröße (empfohlen)",
 "mini": "Mini: unter 450 GB (alter Laptop, kleine SSD)",
@@ -1586,7 +1588,7 @@ const TR = {
 "aide": "Name des Trackers (oder ein Teil seiner Adresse): c411, blutopia… Ihre Kopien gehen in der Archivreserve den anderen vor. Standard c411, dessen Zen jeden geteilten Torrent belohnen."
 },
 "C411_ZEN": {
-"label": "C411: dauerhaftes Seeding für die Zen",
+"label": "C411: dauerhaftes Seeding, um Zen (Guthaben) zu verdienen",
 "choix": {
 "auto": "Automatisch: wenn C411 ausgefüllt ist (empfohlen)",
 "true": "Immer",
@@ -1753,8 +1755,8 @@ const TR = {
 "aide": "Gewünschte Filme, Serien, Musik und Bücher kommen per Torrent, immer über ein kostenpflichtiges VPN (ein Dienst, der die Adresse des Hauses verbirgt). Nicht angekreuzt: nur Ihre eigenen Dateien, das NAS und freie Werke (Download-Apps entfernt, ihre Daten bleiben). ⚖️ Ein geschütztes Werk ohne Zustimmung der Rechteinhaber herunterzuladen, ist verboten: Sie allein sind für Ihre Wünsche verantwortlich."
 },
 "LIGHT_MODE": {
-"label": "Version des Schiffs: vollständig oder leicht",
-"aide": "Vollständig: ein Passwort für alles, die Brücke, YouTube ohne Werbung und Überwachung der Apps. Leicht: für einen alten PC (~1,3 GB weniger Arbeitsspeicher), aber ein Passwort pro App, keine Brücke und kein YouTube ohne Werbung.",
+"label": "Version des Servers: vollständig oder leicht",
+"aide": "Vollständig: ein Passwort für alles, das Deck, YouTube ohne Werbung und Überwachung der Apps. Leicht: für einen alten PC (~1,3 GB weniger Arbeitsspeicher), aber ein Passwort pro App, keine Brücke und kein YouTube ohne Werbung.",
 "choix": {
 "auto": "Automatisch: leicht unter 5,5 GB Arbeitsspeicher, sonst vollständig (empfohlen)",
 "false": "Vollständig (8 GB empfohlen)",
@@ -1762,7 +1764,7 @@ const TR = {
 }
 },
 "CATALOGUE_LIBRE": {
-"label": "Urheberrechtsfreie Werke, jede Nacht",
+"label": "Urheberrechtsfreie Werke, nach und nach hinzugefügt",
 "aide": "Gemeinfreie Filme (Katalog WikiFlix), Musik unter Creative Commons und Klassiker der Literatur, nach und nach hinzugefügt, die bekanntesten zuerst. 100 % legal, ohne Konto, ohne VPN."
 },
 "CATALOGUE_LIBRE_GO": {
@@ -1793,8 +1795,8 @@ const TR = {
 "ORCHESTRATION": {
 "label": "Wie die Apps gestartet werden",
 "choix": {
-"quadlet": "Ein systemd-Dienst pro App (Quadlet, empfohlen)",
-"compose": "Alle zusammen über podman-compose (die alte Art)"
+"quadlet": "Jede App startet und repariert sich selbst (Quadlet, empfohlen)",
+"compose": "Alle zusammen, auf die alte Art (podman-compose, für Docker-Kenner)"
 },
 "aide": "Quadlet ➕ systemd startet die Apps der Reihe nach, startet eine abgestürzte von selbst neu, repariert das VPN und seine Passagiere in etwa zwanzig Sekunden selbst und führt ein Protokoll pro App; in diese Richtung geht Podman. ➖ Neuer in ArrMada; ein von Hand getipptes „podman stop“ wird sofort rückgängig gemacht (arrmada-appli verwenden). podman-compose ➕ von jeder ArrMada-Version erprobt, Befehle vertraut für Docker-Nutzer. ➖ Wenig gepflegtes Projekt; eine abgestürzte App oder ein neu gestartetes VPN wartet auf die Absicherung (etwa eine Minute). Ein Wechsel stoppt und startet alle Apps neu (~5 Min.), nichts geht verloren. Ohne Quadlet (Debian 12): auf jeden Fall podman-compose."
 }
@@ -1814,7 +1816,7 @@ const TR = {
 "lire l'erreur : su - {0} -c 'journalctl --user -u {1} -n 30' ; elles réessaient seules à leur prochain passage": "Fehler lesen: su - {0} -c 'journalctl --user -u {1} -n 30' ; sie versuchen es beim nächsten Durchlauf von selbst erneut",
 "aucune en échec": "keine fehlgeschlagen",
 "coupé : les téléchargements et les recherches sont arrêtés (c'est voulu, pour ne pas exposer la maison)": "getrennt: Downloads und Suchen sind gestoppt (gewollt, um das Zuhause nicht preiszugeben)",
-"su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN": "su - {0} -c 'podman logs --tail 30 gluetun' (Zugangsdaten, Abo, Server) ; Einstellungen > VPN für Downloads",
+"su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN des téléchargements": "su - {0} -c 'podman logs --tail 30 gluetun' (Zugangsdaten, Abo, Server) ; Einstellungen > VPN für Downloads",
 "actif, mais qBittorrent n'atteint pas Internet": "aktiv, aber qBittorrent erreicht das Internet nicht",
 "su - {0} -c 'systemctl --user start vpn-voisins'": "su - {0} -c 'systemctl --user start vpn-voisins'",
 "FUITE : qBittorrent sort avec l'adresse de la maison ({0})": "LECK: qBittorrent geht mit der Adresse des Zuhauses hinaus ({0})",
@@ -1894,7 +1896,7 @@ const TR = {
 "dépôt impossible à créer sur {0} ({1})": "Repository kann auf {0} nicht angelegt werden ({1})",
 "contrôle mensuel : dépôt abîmé ({0}) → restic -r {1} check": "monatliche Prüfung: Repository beschädigt ({0}) → restic -r {1} check",
 "un correctif attend un redémarrage ({0})": "ein Fix wartet auf einen Neustart ({0})",
-"Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Mises à jour)": "Einstellungen > Server > Neu starten (3 Minuten Unterbrechung), oder den nächtlichen Neustart ankreuzen (Einstellungen > Wartung)",
+"Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Entretien)": "Einstellungen > Server > Neu starten (3 Minuten Unterbrechung), oder den nächtlichen Neustart ankreuzen (Einstellungen > Wartung)",
 "redémarrage pour un correctif reporté {0} nuits de suite ({1})": "Neustart für einen Fix {0} Nächte in Folge verschoben ({1})",
 "Réglages > Serveur > Redémarrer, au moment qui arrange": "Einstellungen > Server > Neu starten, wann es passt",
 "redémarrage pour un correctif reporté la nuit dernière ({0}) : nouvel essai à {1}": "Neustart für einen Fix letzte Nacht verschoben ({0}): neuer Versuch um {1}",
@@ -1960,12 +1962,12 @@ const TR = {
 "dans toutes les rubriques": "en todas las secciones",
 "{0} réglés tout seuls": "{0} configurados solos",
 "{0} réglé tout seul": "{0} configurado solo",
-"{0} à la main": "{0} a mano",
+"{0} réglé{1} par vous": "{0} ajustado(s) por usted",
 "↺ Valeurs par défaut de cette rubrique ({0})": "↺ Valores por defecto de esta sección ({0})",
 "↺ Tout remettre par défaut ({0} réglage(s), toutes les rubriques)": "↺ Restablecerlo todo ({0} ajuste(s), todas las secciones)",
-"Au moins un profil : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).": "Al menos un perfil: el de la persona sorda o con problemas de audición (o, para un miembro de la familia, la casilla 🦻 en 👥 Gestionar la tripulación).",
-"✨ Le navire règle seul {0} détails. 🛠️ Expert pour y toucher.": "✨ El barco configura solo {0} detalles. 🛠️ Experto para cambiarlos.",
-" · {0} changé{1} à la main : ": " · {0} cambiado(s) a mano: ",
+"Au moins un compte : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).": "Al menos una cuenta: el de la persona sorda o con problemas de audición (o, para un miembro de la familia, la casilla 🦻 en 👥 Gestionar la tripulación).",
+"✨ Le navire règle seul {0} réglages avancés. 🛠️ Expert pour les voir et les changer.": "✨ El barco ajusta solo {0} ajustes avanzados. 🛠️ Experto para verlos y cambiarlos.",
+" · {0} changé{1} par vous : ": " · {0} cambiado(s) por usted: ",
 "↺ tout remettre en automatique": "↺ volver a ponerlo todo en automático",
 "🎬 Films": "🎬 Películas",
 "📺 Séries": "📺 Series",
@@ -2045,12 +2047,12 @@ const TR = {
 "Identifiant de connexion": "Usuario",
 "Ce qu'on tape pour se connecter : en minuscules, sans accent. Le même pour la connexion, les films et la musique.": "Lo que se escribe para iniciar sesión: minúsculas, sin acentos. El mismo para el inicio de sesión, las películas y la música.",
 "Changer l'identifiant renomme aussi ses comptes de films et de musique : son historique suit.": "Cambiar el usuario también cambia el nombre de las cuentas de películas y música: el historial se mantiene.",
-"Le visage du profil, dans Jellyfin (la télé aussi) et dans Le Pont : un dessin de la galerie (animaux, fantastique, sports, gourmandises…) ou une photo.": "La cara del perfil, en Jellyfin (también en la tele) y en El Puente: un dibujo de la galería (animales, fantasía, deportes, golosinas…) o una foto.",
+"Le visage du profil, dans Jellyfin (la télé aussi) et dans Le Pont : un dessin de la galerie (animaux, fantastique, sports, gourmandises…) ou une photo.": "La cara del perfil, en Jellyfin (también en la tele) y en La Cubierta: un dibujo de la galería (animales, fantasía, deportes, golosinas…) o una foto.",
 "Galerie introuvable : relancer le script.": "Galería no encontrada: vuelva a ejecutar el script.",
 "🖼️ Changer…": "🖼️ Cambiar…",
 "🖼️ Choisir…": "🖼️ Elegir…",
 "Annuler ce choix": "Deshacer esta elección",
-"Chacun peut aussi le changer lui-même : Le Pont, Mes préférences.": "Cada uno puede cambiarlo también: El Puente, Mis preferencias.",
+"Chacun peut aussi le changer lui-même : Le Pont, Mes préférences.": "Cada uno puede cambiarlo también: La Cubierta, Mis preferencias.",
 "Sans choix : un dessin tiré au sort, à changer quand on veut.": "Sin elección: un dibujo elegido al azar, se puede cambiar cuando se quiera.",
 "Année de naissance (facultatif)": "Año de nacimiento (opcional)",
 "ex. 2016": "p. ej. 2016",
@@ -2214,7 +2216,7 @@ const TR = {
 "Lancer les tests": "Ejecutar las pruebas",
 "Relancer le script avec les tests complets (~15 min) ? Les services ne redémarrent que si quelque chose a changé.": "¿Volver a ejecutar el script con las pruebas completas (~15 min)? Los servicios solo se reinician si algo ha cambiado.",
 "♻️ Réglages de ce navire": "♻️ Los ajustes de este barco",
-"Pour monter un autre serveur pareil (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.": "Para montar un servidor idéntico (asistente, «¿Ya tiene un barco?»). ⚠️ Contraseñas en claro: borrar después de usarlo.",
+"Pour installer un autre serveur identique (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.": "Para montar un servidor idéntico (asistente, «¿Ya tiene un barco?»). ⚠️ Contraseñas en claro: borrar después de usarlo.",
 "⬇️ Télécharger": "⬇️ Descargar",
 "Exporter les réglages": "Exportar los ajustes",
 "Économe": "Ahorrador",
@@ -2240,7 +2242,7 @@ const TR = {
 " (disques de {0})": " (discos de {0})",
 " par prudence": " por seguridad",
 "ménage quand le disque passe {0} % ({1})": "limpieza cuando el disco supera el {0} % ({1})",
-" (après enregistrement)": " (una vez guardado)",
+" (après « Appliquer »)": " (tras «Aplicar»)",
 "Répartition du disque : {0} % en quotas": "Reparto del disco: {0} % en cuotas",
 " %": "%",
 " · total {0} % ; le reste : marge des téléchargements et du ménage": " · total {0} %; el resto: espacio para descargas y limpieza",
@@ -2261,7 +2263,7 @@ const TR = {
 "Ferme": "Firme",
 "🧹 Intensité : {0}": "🧹 Intensidad: {0}",
 " (automatique, politique {0})": " (automática, política {0})",
-" — films jamais vus partis au bout de {0} jours, nanars (sous {1}/10) au bout de {2} jours ; {3} suppressions au plus par passage, jamais un film arrivé depuis moins de {4} jours. Un réglage avancé changé à la main l'emporte.": " — las películas no vistas se van a los {0} días, los fracasos (menos de {1}/10) a los {2} días; {3} borrados como máximo por pasada, nunca una película llegada hace menos de {4} días. Un ajuste avanzado cambiado a mano manda.",
+" — films jamais regardés supprimés au bout de {0} jours, films mal notés (sous {1}/10) supprimés au bout de {2} jours ; {3} suppressions au plus par passage, jamais un film arrivé depuis moins de {4} jours. Un réglage avancé changé à la main l'emporte.": " — las películas nunca vistas se borran a los {0} días, las mal valoradas (menos de {1}/10) a los {2} días; {3} borrados como máximo por pasada, nunca una película llegada hace menos de {4} días. Un ajuste avanzado cambiado a mano manda.",
 "Mesure au prochain passage du ménage (toutes les 2 heures).": "Se mide en la próxima pasada de limpieza (cada 2 horas).",
 "inconnu": "desconocido",
 "au-delà de son quota": "por encima de su cuota",
@@ -2324,7 +2326,7 @@ const TR = {
 "↺ Effacer": "↺ Borrar",
 "⚠️ {0} : ratio du compte {1} (indiqué {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio de la cuenta {1} (indicado {2}), por debajo del mínimo del sitio ({3}).",
 "⚠️ {0} : ratio de vos torrents {1}, sous le minimum du site ({2}).": "⚠️ {0}: ratio de sus torrents {1}, por debajo del mínimo del sitio ({2}).",
-"C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.": "Es solo el ratio de los torrents del barco: la cuenta puede tener crédito extra (bonus, Zen, crédito inicial). Lea su ratio en el sitio e indíquelo aquí: sustituye este cálculo durante 30 días. Para subirlo: dejar compartir (política Generoso o Archivo, reserva de archivo), torrents gratuitos y siembra cruzada.",
+"C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen gagnés sur C411, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.": "Es solo el ratio de los torrents del barco: la cuenta puede tener crédito extra (bonus, Zen ganados en C411, crédito inicial). Lea su ratio en el sitio e indíquelo aquí: sustituye este cálculo durante 30 días. Para subirlo: dejar compartir (política Generoso o Archivo, reserva de archivo), torrents gratuitos y siembra cruzada.",
 "{0} : ratio du compte ": "{0}: ratio de la cuenta ",
 "{0} (indiqué {1}, gardé 30 jours) ": "{0} (indicado {1}, se guarda 30 días) ",
 "pas indiqué (seul celui des torrents du navire est connu) ": "sin indicar (solo se conoce el de los torrents del barco) ",
@@ -2350,7 +2352,7 @@ const TR = {
 "partage croisé interdit : pas fait": "siembra cruzada prohibida: no se hace",
 "Zen": "Zen",
 "points de bonus": "puntos de bonus",
-"Chaque tracker se règle à part (vide = valeur commune ; jamais moins que la règle du site), puis « Appliquer ». ↺ remet un tracker aux valeurs communes.": "Cada tracker se ajusta por separado (vacío = valor común; nunca por debajo de la regla del sitio), luego «Aplicar». ↺ devuelve un tracker a los valores comunes.",
+"Chaque tracker se règle à part (vide = réglage général ; jamais en dessous de la règle du site), puis « Appliquer ». ↺ remet un tracker au réglage général.": "Cada tracker se ajusta por separado (vacío = ajuste general; nunca por debajo de la regla del sitio), luego «Aplicar». ↺ devuelve un tracker al ajuste general.",
 "Pour régler un tracker à part (partage, ratio visé, partage sans fin, comme pour les Zen de C411) : ": "Para ajustar un tracker por separado (siembra, ratio objetivo, siembra sin fin, como para el Zen de C411): ",
 "✏️ Régler chaque tracker": "✏️ Ajustar cada tracker",
 "Minimum": "Mínimo",
@@ -2426,7 +2428,7 @@ const TR = {
 "Clé API de l'ancien {0} ({1})": "Clave API del antiguo {0} ({1})",
 "Remplir l'adresse et la clé d'au moins une appli.": "Rellene la dirección y la clave de al menos una app.",
 "🧳 Reprendre une installation existante": "🧳 Recuperar una instalación existente",
-"Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (survoler le champ pour savoir où la trouver) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.": "¿Radarr, Sonarr, Lidarr o Jellyfin ya funcionaban en otra máquina? Indique su dirección y su clave API (pase el ratón por el campo para ver dónde encontrarla): el barco recupera las películas, series y artistas seguidos, empareja las cuentas de Jellyfin por nombre y marca como «visto» lo que cada uno había visto. No se borra ni se cambia nada en la máquina antigua. Los archivos en sí llegan por la carpeta «Arrivages», justo encima.",
+"Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (l'endroit où la trouver est indiqué sous chaque ligne) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.": "¿Radarr, Sonarr, Lidarr o Jellyfin ya funcionaban en otra máquina? Indique su dirección y su clave API (dónde encontrarla se indica bajo cada línea): el barco recupera las películas, series y artistas seguidos, empareja las cuentas de Jellyfin por nombre y marca como «visto» lo que cada uno había visto. No se borra ni se cambia nada en la máquina antigua. Los archivos en sí llegan por la carpeta «Arrivages», justo encima.",
 "Aller chercher tout de suite les titres suivis qui manquent (ils se téléchargent : attention à la place sur le disque)": "Traer enseguida los títulos seguidos que faltan (se descargan: cuidado con el espacio en disco)",
 "🔌 Tester": "🔌 Probar",
 "Reprendre maintenant les listes et ce qui a été vu ? Rien n'est changé sur l'ancienne machine.": "¿Recuperar ahora las listas y lo visto? No se cambia nada en la máquina antigua.",
@@ -2446,8 +2448,8 @@ const TR = {
 "Éjecter le disque « {0} » ? Ses films et sa musique disparaissent des applis jusqu'à ce qu'il soit rebranché (rien n'est effacé).": "¿Expulsar el disco «{0}»? Sus películas y su música desaparecen de las apps hasta que se vuelva a conectar (no se borra nada).",
 "Éjection de « {0} » en cours…": "Expulsando «{0}»…",
 "Adresse du serveur : la nouvelle répond dès la fin du script, l'actuelle jusqu'au prochain redémarrage. Si l'annuaire (DNS) de la box ou d'appareils est réglé sur l'adresse actuelle, le changer ensuite.": "Dirección del servidor: la nueva responde en cuanto termina el script, la actual hasta el próximo reinicio. Si la guía (DNS) del router o de los aparatos apunta a la dirección actual, cámbiela después.",
-"Appliquer {0} modifications ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).": "¿Aplicar {0} cambios? El script de instalación se volverá a ejecutar (unos minutos; los servicios solo se reinician si el cambio les afecta).",
-"Appliquer 1 modification ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).": "¿Aplicar 1 cambio? El script de instalación se volverá a ejecutar (unos minutos; los servicios solo se reinician si el cambio les afecta).",
+"Appliquer {0} modifications ? Le navire va se mettre à jour (quelques minutes ; les services ne redémarrent que si le changement les touche).": "¿Aplicar {0} cambios? El barco se actualizará (unos minutos; los servicios solo se reinician si el cambio les afecta).",
+"Appliquer 1 modification ? Le navire va se mettre à jour (quelques minutes ; les services ne redémarrent que si le changement les touche).": "¿Aplicar 1 cambio? El barco se actualizará (unos minutos; los servicios solo se reinician si el cambio les afecta).",
 "Remplir d'abord le chemin du dossier.": "Primero rellene la ruta de la carpeta.",
 "Chemin à corriger d'abord.": "Primero corrija la ruta.",
 "⏳ Recherche en cours…": "⏳ Buscando…",
@@ -2480,7 +2482,7 @@ const TR = {
 "Entre": "Entre",
 "et": "y",
 "Format attendu : début-fin en heures, ex. 18-24.": "Formato esperado: inicio-fin en horas, p. ej. 18-24.",
-"Installation en cours…": "Instalación en curso…",
+"Mise à jour en cours…": "Actualización en curso…",
 "Installer la": "Instalar la",
 "La page se reconnecte toute seule.": "La página se reconecta sola.",
 "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "La revisión se vuelve a hacer cada mañana. Las actualizaciones llegan el domingo a las 4 h. En línea de comandos: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.",
@@ -2525,7 +2527,7 @@ const TR = {
 "réglage avancé personnalisé": "ajuste avanzado personalizado",
 "réglages avancés personnalisés": "ajustes avanzados personalizados",
 "tout remettre en automatique": "volver a ponerlo todo en automático",
-"« Appliquer » enregistre, puis le navire se met à jour (quelques minutes).": "«Aplicar» guarda y luego el barco se actualiza (unos minutos).",
+"« Appliquer » lance la mise à jour du navire (quelques minutes).": "«Aplicar» lanza la actualización del barco (unos minutos).",
 "Étape": "Paso",
 "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "¿Apagar el servidor? Películas, música, libros y páginas de administración quedarán cortados para toda la casa.\n\nPara volver a encenderlo: pulsar el botón de encendido del PC.",
 "à corriger": "que corregir",
@@ -2612,7 +2614,9 @@ const TR = {
 "une mise à jour d'ArrMada est en cours": "hay una actualización de ArrMada en curso",
 "une recherche ou un essai est déjà en cours": "ya hay una búsqueda o una prueba en curso",
 "valeur non permise": "valor no permitido",
-"version non installable": "versión no instalable"
+"version non installable": "versión no instalable",
+"Clé API : ": "Clave API: ",
+"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Las partes en gris son comandos que se escriben en el servidor, para el capitán (manual del capitán, 6); el botón «🔧 Reparar», cuando aparece, lo hace solo."
 },
 "msg": [
 "las $1 funcionan",
@@ -2695,7 +2699,7 @@ const TR = {
 "Trackers privés": {
 "groupe": "Trackers privados",
 "resume": "cuentas de trackers privados: más fuentes, mejor calidad",
-"note": "Nada obligatorio: ¿una cuenta en un tracker? Pegue su clave en su campo y se añade solo. Las claves no se vuelven a mostrar. ⚠️ Nunca compre ni intercambie una invitación: está prohibido en todas partes (se banea toda la cadena) y a menudo es una estafa. Cada torrent se queda sembrando al menos 14 días, más si el sitio lo exige, sin espacio extra: detalles en Compartir y ratio."
+"note": "Un tracker privado es un sitio de torrents solo por invitación, donde se tiene una cuenta. Nada obligatorio: ¿una cuenta en un tracker? Pegue su clave en su campo y se añade solo. Las claves no se vuelven a mostrar. ⚠️ Nunca compre ni intercambie una invitación: está prohibido en todas partes (se banea toda la cadena) y a menudo es una estafa. Cada torrent se queda sembrando al menos 14 días, más si el sitio lo exige, sin espacio extra: detalles en Compartir y ratio."
 },
 "Partage et ratio": {
 "groupe": "Compartir y ratio",
@@ -2733,7 +2737,7 @@ const TR = {
 "aide": "Por defecto, la música tiene su propia app (Navidrome)."
 },
 "LANGUE": {
-"label": "Idioma de los ajustes predefinidos",
+"label": "Idioma de películas, series y aplicaciones",
 "aide": "El idioma de las películas, series, subtítulos y apps, y de la selección inicial (radios, cadenas, libros). Un cambio vale a partir de ahora: lo que ya está se queda como está.",
 "choix": {
 "fr": "Français: versión francesa, radios, autores y cadenas en francés",
@@ -2764,24 +2768,24 @@ const TR = {
 },
 "INTERFACE": {
 "label": "Interfaz de la familia",
-"aide": "El Puente: películas, series, música, peticiones y descargas en un solo lugar, por encima de las apps. Clásica: una tarjeta por app, hay que saber cuál abrir. Cada uno puede cambiar entre ambas. No en la versión ligera.",
+"aide": "La Cubierta: películas, series, música, peticiones y descargas en un solo lugar, por encima de las apps. Clásica: una tarjeta por app, hay que saber cuál abrir. Cada uno puede cambiar entre ambas. No en la versión ligera.",
 "choix": {
-"unifie": "Unificada: El Puente, todo en un solo lugar, en lugar de la página de inicio Homer (recomendado)",
-"classique": "Clásica: la página de inicio Homer, una tarjeta por aplicación (El Puente sigue disponible aparte)",
+"unifie": "Unificada: La Cubierta, todo en un solo lugar, en lugar de la página de inicio Homer (recomendado)",
+"classique": "Clásica: la página de inicio Homer, una tarjeta por aplicación (La Cubierta sigue disponible aparte)",
 "sans": "Sin Puente (nada instalado)"
 }
 },
 "INVITE": {
-"label": "Cuenta de invitado, sin contraseña (El Puente)",
+"label": "Cuenta de invitado, sin contraseña (La Cubierta)",
 "aide": "Un botón «Entrar como invitado» en la página de inicio de sesión: ver, escuchar y leer lo que ya está, sin pedir ni cambiar nada, y no se recuerda nada. Para los amigos de visita, solo en casa."
 },
 "PONT_LIVRES": {
-"label": "Libros en El Puente",
-"aide": "La pestaña Libros de El Puente: leer en el navegador, enviar al lector electrónico, pedir un libro. Desactivada, El Puente solo muestra películas, series y música; los libros siguen en Calibre-Web."
+"label": "Libros en La Cubierta",
+"aide": "La Cubierta es la página donde la familia ve, escucha y lee. La pestaña Libros de La Cubierta: leer en el navegador, enviar al lector electrónico, pedir un libro. Desactivada, La Cubierta solo muestra películas, series y música; los libros siguen en Calibre-Web."
 },
 "PONT_MUSIQUE": {
-"label": "Música en El Puente",
-"aide": "La pestaña Música de El Puente: álbumes, artistas, radios y las tarjetas de Navidrome y Lidarr. Desactivada, El Puente ya no muestra música; sigue en Navidrome."
+"label": "Música en La Cubierta",
+"aide": "La pestaña Música de La Cubierta: álbumes, artistas, radios y las tarjetas de Navidrome y Lidarr. Desactivada, La Cubierta ya no muestra música; sigue en Navidrome."
 },
 "THEME_CONNEXION": {
 "label": "Página de inicio de sesión: tema",
@@ -2806,8 +2810,8 @@ const TR = {
 "aide": "Nieve en Navidad, calabazas en Halloween, un pez el 1 de abril, y luego vuelta al tema elegido. Solo, durante la noche."
 },
 "PONT_TORRENT_KIND": {
-"label": "Cliente de torrent leído por El Puente",
-"aide": "ArrMada solo instala qBittorrent: ➕ VPN, puerto, limpieza, siembra y *Arr configurados para usted. Transmission o Deluge: ➕ más ligeros; ➖ hay que instalarlos y conectarlos uno mismo (VPN, Radarr, Sonarr…), El Puente solo muestra sus descargas. Indique entonces también su dirección abajo.",
+"label": "Cliente de torrent leído por La Cubierta",
+"aide": "ArrMada solo instala qBittorrent: ➕ VPN, puerto, limpieza, siembra y *Arr configurados para usted. Transmission o Deluge: ➕ más ligeros; ➖ hay que instalarlos y conectarlos uno mismo (VPN, Radarr, Sonarr…), La Cubierta solo muestra sus descargas. Indique entonces también su dirección abajo.",
 "choix": {
 "qbittorrent": "qBittorrent: instalado y configurado por ArrMada (recomendado)",
 "transmission": "Transmission: muy ligero, instalado aparte",
@@ -2870,7 +2874,7 @@ const TR = {
 "aide": "Los libros pesan muy poco (mil caben en 1 a 3 GB): nunca se borran, su cuota es solo orientativa."
 },
 "STOCKAGE_PROFIL": {
-"label": "Política de almacenamiento",
+"label": "Almacenamiento según el tamaño del disco",
 "choix": {
 "auto": "Automática: según el tamaño del disco (recomendado)",
 "mini": "Mini: menos de 450 GB (portátil viejo, SSD pequeño)",
@@ -3015,7 +3019,7 @@ const TR = {
 },
 "LIDARR_ARTISTS": {
 "label": "Artistas seguidos",
-"aide": "Llega toda su discografía."
+"aide": "Un nombre por artista, separados por «|» (barra vertical). Llega toda su discografía."
 },
 "MUSIQUE_QUALITE_SUIVIS": {
 "label": "Calidad para los artistas seguidos",
@@ -3051,7 +3055,7 @@ const TR = {
 },
 "BINDERY_AUTEURS": {
 "label": "Autores seguidos",
-"aide": "Sus libros llegan solos, y los siguientes en cuanto salen. Un autor quitado en Bindery no se vuelve a añadir."
+"aide": "Un nombre por autor, separados por «|» (barra vertical). Sus libros llegan solos, y los siguientes en cuanto salen. Un autor quitado en Bindery no se vuelve a añadir."
 },
 "SOURDS_MALENTENDANTS": {
 "label": "Modo para personas sordas o con problemas de audición",
@@ -3059,7 +3063,7 @@ const TR = {
 },
 "SOURDS_PROFILS_JELLYFIN": {
 "label": "Perfiles de Jellyfin con subtítulos permanentes",
-"aide": "Nombres separados por espacios. Vacío = todos los perfiles. Para un miembro de la familia es mejor uno por uno: 👥 Gestionar la tripulación (sección Familia), casilla «subtítulos siempre visibles»; ese ajuste manda."
+"aide": "Nombres separados por espacios (al menos uno). Para un miembro de la familia es mejor uno por uno: 👥 Gestionar la tripulación (sección Familia), casilla «subtítulos siempre visibles»; ese ajuste manda."
 },
 "OPENSUBTITLES_USER": {
 "label": "Cuenta de OpenSubtitles (opcional)",
@@ -3093,7 +3097,7 @@ const TR = {
 "CAPITAINE_EMAIL": {
 "label": "Correo del capitán (opcional)",
 "aide": "Para el enlace «¿Ha olvidado la contraseña?» y para enviar libros a los lectores electrónicos. El barco escribe a través de este buzón: funcionan la mayoría de los proveedores (Gmail, Yahoo, iCloud, GMX…), salvo Outlook y Proton.",
-"si_vide": "⚠️ Sin correo: «¿Ha olvidado la contraseña?» solo a través de los móviles, y sin envío de libros a los lectores electrónicos (Kindle, PocketBook) desde El Puente."
+"si_vide": "⚠️ Sin correo: «¿Ha olvidado la contraseña?» solo a través de los móviles, y sin envío de libros a los lectores electrónicos (Kindle, PocketBook) desde La Cubierta."
 },
 "SMTP_SERVEUR": {
 "label": "Servidor de correo saliente (SMTP)",
@@ -3302,11 +3306,11 @@ const TR = {
 }
 },
 "VPN_USER": {
-"label": "Usuario de la VPN (OpenVPN)",
+"label": "Usuario de la VPN",
 "aide": "A menudo distinto del correo de la cuenta. PIA: p1234567; Proton: usuario «OpenVPN / IKEv2»; NordVPN, Surfshark: «credenciales de servicio» en el área de cliente."
 },
 "VPN_PASSWORD": {
-"label": "Contraseña de la VPN (OpenVPN)"
+"label": "Contraseña de la VPN"
 },
 "VPN_REGIONS": {
 "label": "Regiones de PIA",
@@ -3454,7 +3458,7 @@ const TR = {
 "label": "RuTracker: contraseña"
 },
 "PARTAGE_PROFIL": {
-"label": "Política de siembra",
+"label": "Siembra según el tamaño del disco",
 "choix": {
 "auto": "Automática: según el tamaño del disco (recomendado)",
 "mini": "Mini: menos de 450 GB (portátil viejo, SSD pequeño)",
@@ -3497,7 +3501,7 @@ const TR = {
 "aide": "Nombre del tracker (o una parte de su dirección): c411, blutopia… Sus copias van antes que las demás en la reserva de archivo. Por defecto c411, cuyos Zen recompensan cada torrent compartido."
 },
 "C411_ZEN": {
-"label": "C411: siembra permanente para los Zen",
+"label": "C411: siembra permanente, para ganar Zen (crédito)",
 "choix": {
 "auto": "Automático: si C411 está rellenado (recomendado)",
 "true": "Siempre",
@@ -3664,8 +3668,8 @@ const TR = {
 "aide": "Las películas, series, música y libros pedidos llegan por torrent, siempre a través de una VPN de pago (un servicio que oculta la dirección de la casa). Sin marcar: solo sus propios archivos, el NAS y las obras libres (apps de descarga quitadas, sus datos se conservan). ⚖️ Descargar una obra protegida sin el permiso de sus titulares es ilegal: usted es el único responsable de sus peticiones."
 },
 "LIGHT_MODE": {
-"label": "Versión del barco: completa o ligera",
-"aide": "Completa: una sola contraseña para todo, El Puente, YouTube sin anuncios y vigilancia de las apps. Ligera: para un PC antiguo (~1,3 GB de memoria menos), pero una contraseña por app, sin El Puente y sin YouTube sin anuncios.",
+"label": "Versión del servidor: completa o ligera",
+"aide": "Completa: una sola contraseña para todo, La Cubierta, YouTube sin anuncios y vigilancia de las apps. Ligera: para un PC antiguo (~1,3 GB de memoria menos), pero una contraseña por app, sin La Cubierta y sin YouTube sin anuncios.",
 "choix": {
 "auto": "Automática: ligera por debajo de 5,5 GB de memoria, si no, completa (recomendado)",
 "false": "Completa (se recomiendan 8 GB)",
@@ -3673,7 +3677,7 @@ const TR = {
 }
 },
 "CATALOGUE_LIBRE": {
-"label": "Obras libres de derechos, cada noche",
+"label": "Obras libres de derechos, añadidas poco a poco",
 "aide": "Películas de dominio público (catálogo WikiFlix), música Creative Commons y clásicos de la literatura, añadidos poco a poco, los más conocidos primero. 100 % legal, sin cuenta, sin VPN."
 },
 "CATALOGUE_LIBRE_GO": {
@@ -3704,8 +3708,8 @@ const TR = {
 "ORCHESTRATION": {
 "label": "Cómo se arrancan las apps",
 "choix": {
-"quadlet": "Un servicio systemd por app (Quadlet, recomendado)",
-"compose": "Todas juntas con podman-compose (la forma antigua)"
+"quadlet": "Cada app arranca y se repara sola (Quadlet, recomendado)",
+"compose": "Todas juntas, a la antigua (podman-compose, para quien conoce Docker)"
 },
 "aide": "Quadlet ➕ systemd arranca las apps en orden, reinicia sola una que se ha caído, repara él mismo la VPN y sus pasajeros en unos veinte segundos, y lleva un registro por app; es el camino que sigue Podman. ➖ Más reciente en ArrMada; un «podman stop» escrito a mano se deshace al momento (use arrmada-appli). podman-compose ➕ probado por todas las versiones de ArrMada, comandos familiares para quien usa Docker. ➖ Proyecto poco mantenido; una app caída o una VPN reiniciada espera a la salvaguarda (más o menos un minuto). Cambiar para y vuelve a arrancar todas las apps (~5 min), no se pierde nada. Sin Quadlet (Debian 12): podman-compose en cualquier caso."
 }
@@ -3725,7 +3729,7 @@ const TR = {
 "lire l'erreur : su - {0} -c 'journalctl --user -u {1} -n 30' ; elles réessaient seules à leur prochain passage": "leer el error: su - {0} -c 'journalctl --user -u {1} -n 30' ; vuelven a intentarlo solas en su próxima pasada",
 "aucune en échec": "ninguna con fallos",
 "coupé : les téléchargements et les recherches sont arrêtés (c'est voulu, pour ne pas exposer la maison)": "cortada: las descargas y las búsquedas están paradas (es a propósito, para no exponer la casa)",
-"su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN": "su - {0} -c 'podman logs --tail 30 gluetun' (credenciales, suscripción, servidor) ; Configuración > VPN de descargas",
+"su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN des téléchargements": "su - {0} -c 'podman logs --tail 30 gluetun' (credenciales, suscripción, servidor) ; Configuración > VPN de descargas",
 "actif, mais qBittorrent n'atteint pas Internet": "activa, pero qBittorrent no llega a Internet",
 "su - {0} -c 'systemctl --user start vpn-voisins'": "su - {0} -c 'systemctl --user start vpn-voisins'",
 "FUITE : qBittorrent sort avec l'adresse de la maison ({0})": "FUGA: qBittorrent sale con la dirección de la casa ({0})",
@@ -3805,7 +3809,7 @@ const TR = {
 "dépôt impossible à créer sur {0} ({1})": "imposible crear el repositorio en {0} ({1})",
 "contrôle mensuel : dépôt abîmé ({0}) → restic -r {1} check": "control mensual: repositorio dañado ({0}) → restic -r {1} check",
 "un correctif attend un redémarrage ({0})": "una corrección espera un reinicio ({0})",
-"Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Mises à jour)": "Configuración > Servidor > Reiniciar (3 minutos de corte), o marcar el reinicio nocturno (Configuración > Mantenimiento)",
+"Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Entretien)": "Configuración > Servidor > Reiniciar (3 minutos de corte), o marcar el reinicio nocturno (Configuración > Mantenimiento)",
 "redémarrage pour un correctif reporté {0} nuits de suite ({1})": "reinicio para una corrección aplazado {0} noches seguidas ({1})",
 "Réglages > Serveur > Redémarrer, au moment qui arrange": "Configuración > Servidor > Reiniciar, cuando convenga",
 "redémarrage pour un correctif reporté la nuit dernière ({0}) : nouvel essai à {1}": "reinicio para una corrección aplazado anoche ({0}): nuevo intento a las {1}",
@@ -3871,12 +3875,12 @@ const TR = {
 "dans toutes les rubriques": "in tutte le sezioni",
 "{0} réglés tout seuls": "{0} impostati da soli",
 "{0} réglé tout seul": "{0} impostato da solo",
-"{0} à la main": "{0} a mano",
+"{0} réglé{1} par vous": "{0} impostato/i da voi",
 "↺ Valeurs par défaut de cette rubrique ({0})": "↺ Valori predefiniti di questa sezione ({0})",
 "↺ Tout remettre par défaut ({0} réglage(s), toutes les rubriques)": "↺ Ripristinare tutto ({0} impostazione/i, tutte le sezioni)",
-"Au moins un profil : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).": "Almeno un profilo: quello della persona sorda o con problemi di udito (o, per un membro della famiglia, la casella 🦻 in 👥 Gestire l'equipaggio).",
-"✨ Le navire règle seul {0} détails. 🛠️ Expert pour y toucher.": "✨ La nave imposta da sola {0} dettagli. 🛠️ Esperto per cambiarli.",
-" · {0} changé{1} à la main : ": " · {0} cambiato/i a mano: ",
+"Au moins un compte : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).": "Almeno un account: quello della persona sorda o con problemi di udito (o, per un membro della famiglia, la casella 🦻 in 👥 Gestire l'equipaggio).",
+"✨ Le navire règle seul {0} réglages avancés. 🛠️ Expert pour les voir et les changer.": "✨ La nave regola da sola {0} impostazioni avanzate. 🛠️ Esperto per vederle e cambiarle.",
+" · {0} changé{1} par vous : ": " · {0} cambiato/i da voi: ",
 "↺ tout remettre en automatique": "↺ rimettere tutto in automatico",
 "🎬 Films": "🎬 Film",
 "📺 Séries": "📺 Serie TV",
@@ -4125,7 +4129,7 @@ const TR = {
 "Lancer les tests": "Avvia i test",
 "Relancer le script avec les tests complets (~15 min) ? Les services ne redémarrent que si quelque chose a changé.": "Rilanciare lo script con i test completi (~15 min)? I servizi si riavviano solo se qualcosa è cambiato.",
 "♻️ Réglages de ce navire": "♻️ Le impostazioni di questa nave",
-"Pour monter un autre serveur pareil (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.": "Per preparare un server identico (procedura guidata, «Ha già una nave?»). ⚠️ Password in chiaro: cancellare dopo l'uso.",
+"Pour installer un autre serveur identique (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.": "Per preparare un server identico (procedura guidata, «Ha già una nave?»). ⚠️ Password in chiaro: cancellare dopo l'uso.",
 "⬇️ Télécharger": "⬇️ Scarica",
 "Exporter les réglages": "Esporta le impostazioni",
 "Économe": "Parsimoniosa",
@@ -4151,7 +4155,7 @@ const TR = {
 " (disques de {0})": " (dischi da {0})",
 " par prudence": " per sicurezza",
 "ménage quand le disque passe {0} % ({1})": "pulizia quando il disco supera il {0} % ({1})",
-" (après enregistrement)": " (una volta salvato)",
+" (après « Appliquer »)": " (dopo «Applica»)",
 "Répartition du disque : {0} % en quotas": "Ripartizione del disco: {0} % in quote",
 " %": "%",
 " · total {0} % ; le reste : marge des téléchargements et du ménage": " · totale {0} %; il resto: spazio per i download e la pulizia",
@@ -4172,7 +4176,7 @@ const TR = {
 "Ferme": "Decisa",
 "🧹 Intensité : {0}": "🧹 Intensità: {0}",
 " (automatique, politique {0})": " (automatica, politica {0})",
-" — films jamais vus partis au bout de {0} jours, nanars (sous {1}/10) au bout de {2} jours ; {3} suppressions au plus par passage, jamais un film arrivé depuis moins de {4} jours. Un réglage avancé changé à la main l'emporte.": " — i film non visti se ne vanno dopo {0} giorni, i flop (sotto {1}/10) dopo {2} giorni; al massimo {3} eliminazioni per passaggio, mai un film arrivato da meno di {4} giorni. Un'impostazione avanzata cambiata a mano ha la precedenza.",
+" — films jamais regardés supprimés au bout de {0} jours, films mal notés (sous {1}/10) supprimés au bout de {2} jours ; {3} suppressions au plus par passage, jamais un film arrivé depuis moins de {4} jours. Un réglage avancé changé à la main l'emporte.": " — i film mai visti vengono eliminati dopo {0} giorni, quelli con voti bassi (sotto {1}/10) dopo {2} giorni; al massimo {3} eliminazioni per passaggio, mai un film arrivato da meno di {4} giorni. Un'impostazione avanzata cambiata a mano ha la precedenza.",
 "Mesure au prochain passage du ménage (toutes les 2 heures).": "Misurato al prossimo passaggio di pulizia (ogni 2 ore).",
 "inconnu": "sconosciuto",
 "au-delà de son quota": "oltre la sua quota",
@@ -4235,7 +4239,7 @@ const TR = {
 "↺ Effacer": "↺ Cancella",
 "⚠️ {0} : ratio du compte {1} (indiqué {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio dell'account {1} (indicato {2}), sotto il minimo del sito ({3}).",
 "⚠️ {0} : ratio de vos torrents {1}, sous le minimum du site ({2}).": "⚠️ {0}: ratio dei suoi torrent {1}, sotto il minimo del sito ({2}).",
-"C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.": "È solo il ratio dei torrent della nave: l'account può avere credito in più (bonus, Zen, credito iniziale). Leggere il suo ratio sul sito e indicarlo qui: sostituisce questo calcolo per 30 giorni. Per risalire: lasciar condividere (politica Generosa o Archivio, riserva d'archivio), torrent gratuiti e cross-seeding.",
+"C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen gagnés sur C411, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.": "È solo il ratio dei torrent della nave: l'account può avere credito in più (bonus, Zen guadagnati su C411, credito iniziale). Leggere il suo ratio sul sito e indicarlo qui: sostituisce questo calcolo per 30 giorni. Per risalire: lasciar condividere (politica Generosa o Archivio, riserva d'archivio), torrent gratuiti e cross-seeding.",
 "{0} : ratio du compte ": "{0}: ratio dell'account ",
 "{0} (indiqué {1}, gardé 30 jours) ": "{0} (indicato {1}, tenuto 30 giorni) ",
 "pas indiqué (seul celui des torrents du navire est connu) ": "non indicato (si conosce solo quello dei torrent della nave) ",
@@ -4261,7 +4265,7 @@ const TR = {
 "partage croisé interdit : pas fait": "cross-seeding vietato: non fatto",
 "Zen": "Zen",
 "points de bonus": "punti bonus",
-"Chaque tracker se règle à part (vide = valeur commune ; jamais moins que la règle du site), puis « Appliquer ». ↺ remet un tracker aux valeurs communes.": "Ogni tracker si regola a parte (vuoto = valore comune; mai sotto la regola del sito), poi «Applica». ↺ riporta un tracker ai valori comuni.",
+"Chaque tracker se règle à part (vide = réglage général ; jamais en dessous de la règle du site), puis « Appliquer ». ↺ remet un tracker au réglage général.": "Ogni tracker si regola a parte (vuoto = impostazione generale; mai sotto la regola del sito), poi «Applica». ↺ riporta un tracker all'impostazione generale.",
 "Pour régler un tracker à part (partage, ratio visé, partage sans fin, comme pour les Zen de C411) : ": "Per regolare un tracker a parte (seeding, ratio obiettivo, seeding senza fine, come per lo Zen di C411): ",
 "✏️ Régler chaque tracker": "✏️ Regolare ogni tracker",
 "Minimum": "Minimo",
@@ -4337,7 +4341,7 @@ const TR = {
 "Clé API de l'ancien {0} ({1})": "Chiave API del vecchio {0} ({1})",
 "Remplir l'adresse et la clé d'au moins une appli.": "Compilare indirizzo e chiave di almeno un'app.",
 "🧳 Reprendre une installation existante": "🧳 Riprendere un'installazione esistente",
-"Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (survoler le champ pour savoir où la trouver) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.": "Radarr, Sonarr, Lidarr o Jellyfin giravano già su un'altra macchina? Indichi il loro indirizzo e la loro chiave API (passi il mouse sul campo per vedere dove trovarla): la nave riprende i film, le serie e gli artisti seguiti, abbina gli account Jellyfin per nome e segna come «visto» ciò che ognuno aveva guardato. Sulla vecchia macchina non si cancella né si cambia nulla. I file stessi arrivano dalla cartella «Arrivages», appena sopra.",
+"Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (l'endroit où la trouver est indiqué sous chaque ligne) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.": "Radarr, Sonarr, Lidarr o Jellyfin giravano già su un'altra macchina? Indichi il loro indirizzo e la loro chiave API (dove trovarla è indicato sotto ogni riga): la nave riprende i film, le serie e gli artisti seguiti, abbina gli account Jellyfin per nome e segna come «visto» ciò che ognuno aveva guardato. Sulla vecchia macchina non si cancella né si cambia nulla. I file stessi arrivano dalla cartella «Arrivages», appena sopra.",
 "Aller chercher tout de suite les titres suivis qui manquent (ils se téléchargent : attention à la place sur le disque)": "Recuperare subito i titoli seguiti mancanti (vengono scaricati: attenzione allo spazio su disco)",
 "🔌 Tester": "🔌 Prova",
 "Reprendre maintenant les listes et ce qui a été vu ? Rien n'est changé sur l'ancienne machine.": "Riprendere ora gli elenchi e ciò che è stato guardato? Sulla vecchia macchina non cambia nulla.",
@@ -4357,8 +4361,8 @@ const TR = {
 "Éjecter le disque « {0} » ? Ses films et sa musique disparaissent des applis jusqu'à ce qu'il soit rebranché (rien n'est effacé).": "Espellere il disco «{0}»? I suoi film e la sua musica spariscono dalle app finché non viene ricollegato (nulla viene cancellato).",
 "Éjection de « {0} » en cours…": "Espulsione di «{0}» in corso…",
 "Adresse du serveur : la nouvelle répond dès la fin du script, l'actuelle jusqu'au prochain redémarrage. Si l'annuaire (DNS) de la box ou d'appareils est réglé sur l'adresse actuelle, le changer ensuite.": "Indirizzo del server: il nuovo risponde appena lo script finisce, quello attuale fino al prossimo riavvio. Se la rubrica (DNS) del router o dei dispositivi punta all'indirizzo attuale, cambiarla dopo.",
-"Appliquer {0} modifications ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).": "Applicare {0} modifiche? Lo script di installazione ripartirà (qualche minuto; i servizi si riavviano solo se la modifica li riguarda).",
-"Appliquer 1 modification ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).": "Applicare 1 modifica? Lo script di installazione ripartirà (qualche minuto; i servizi si riavviano solo se la modifica li riguarda).",
+"Appliquer {0} modifications ? Le navire va se mettre à jour (quelques minutes ; les services ne redémarrent que si le changement les touche).": "Applicare {0} modifiche? La nave si aggiornerà (qualche minuto; i servizi si riavviano solo se la modifica li riguarda).",
+"Appliquer 1 modification ? Le navire va se mettre à jour (quelques minutes ; les services ne redémarrent que si le changement les touche).": "Applicare 1 modifica? La nave si aggiornerà (qualche minuto; i servizi si riavviano solo se la modifica li riguarda).",
 "Remplir d'abord le chemin du dossier.": "Prima compilare il percorso della cartella.",
 "Chemin à corriger d'abord.": "Prima correggere il percorso.",
 "⏳ Recherche en cours…": "⏳ Ricerca in corso…",
@@ -4391,7 +4395,7 @@ const TR = {
 "Entre": "Tra",
 "et": "e",
 "Format attendu : début-fin en heures, ex. 18-24.": "Formato atteso: inizio-fine in ore, es. 18-24.",
-"Installation en cours…": "Installazione in corso…",
+"Mise à jour en cours…": "Aggiornamento in corso…",
 "Installer la": "Installa la",
 "La page se reconnecte toute seule.": "La pagina si ricollega da sola.",
 "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "Il controllo si rifà ogni mattina. Gli aggiornamenti arrivano la domenica alle 4. Da riga di comando: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.",
@@ -4436,7 +4440,7 @@ const TR = {
 "réglage avancé personnalisé": "impostazione avanzata personalizzata",
 "réglages avancés personnalisés": "impostazioni avanzate personalizzate",
 "tout remettre en automatique": "rimettere tutto in automatico",
-"« Appliquer » enregistre, puis le navire se met à jour (quelques minutes).": "«Applica» salva, poi la nave si aggiorna (qualche minuto).",
+"« Appliquer » lance la mise à jour du navire (quelques minutes).": "«Applica» avvia l'aggiornamento della nave (qualche minuto).",
 "Étape": "Passo",
 "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Spegnere il server? Film, musica, libri e pagine di amministrazione saranno spenti per tutta la casa.\n\nPer riaccenderlo: premere il pulsante di accensione del PC.",
 "à corriger": "da correggere",
@@ -4523,7 +4527,9 @@ const TR = {
 "une mise à jour d'ArrMada est en cours": "è in corso un aggiornamento di ArrMada",
 "une recherche ou un essai est déjà en cours": "è già in corso una ricerca o una prova",
 "valeur non permise": "valore non consentito",
-"version non installable": "versione non installabile"
+"version non installable": "versione non installabile",
+"Clé API : ": "Chiave API: ",
+"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Le parti in grigio sono comandi da digitare sul server, per il capitano (manuale del capitano, 6); il pulsante «🔧 Ripara», quando c'è, lo fa da solo."
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -4606,7 +4612,7 @@ const TR = {
 "Trackers privés": {
 "groupe": "Tracker privati",
 "resume": "account sui tracker privati: più fonti, qualità migliore",
-"note": "Niente di obbligatorio: un account su un tracker? Incolli la sua chiave nel suo campo, viene aggiunto da solo. Le chiavi non vengono più mostrate. ⚠️ Mai comprare o scambiare un invito: vietato ovunque (viene bannata tutta la catena) e spesso una truffa. Ogni torrent resta in seeding almeno 14 giorni, di più se il sito lo richiede, senza spazio in più: dettagli in Condivisione e ratio."
+"note": "Un tracker privato è un sito di torrent su invito, dove si ha un account. Niente di obbligatorio: un account su un tracker? Incolli la sua chiave nel suo campo, viene aggiunto da solo. Le chiavi non vengono più mostrate. ⚠️ Mai comprare o scambiare un invito: vietato ovunque (viene bannata tutta la catena) e spesso una truffa. Ogni torrent resta in seeding almeno 14 giorni, di più se il sito lo richiede, senza spazio in più: dettagli in Condivisione e ratio."
 },
 "Partage et ratio": {
 "groupe": "Condivisione e ratio",
@@ -4644,7 +4650,7 @@ const TR = {
 "aide": "Di default, la musica ha la sua app (Navidrome)."
 },
 "LANGUE": {
-"label": "Lingua delle preimpostazioni",
+"label": "Lingua di film, serie e app",
 "aide": "La lingua di film, serie, sottotitoli e app, e della selezione iniziale (radio, canali, libri). Un cambio vale da adesso in poi: ciò che c'è già resta com'è.",
 "choix": {
 "fr": "Français: versione francese, radio, autori e canali in francese",
@@ -4688,7 +4694,7 @@ const TR = {
 },
 "PONT_LIVRES": {
 "label": "Libri nel Ponte",
-"aide": "La scheda Libri del Ponte: leggere nel browser, inviare all'e-reader, chiedere un libro. Disattivata, il Ponte mostra solo film, serie e musica; i libri restano in Calibre-Web."
+"aide": "Il Ponte è la pagina dove la famiglia guarda, ascolta e legge. La scheda Libri del Ponte: leggere nel browser, inviare all'e-reader, chiedere un libro. Disattivata, il Ponte mostra solo film, serie e musica; i libri restano in Calibre-Web."
 },
 "PONT_MUSIQUE": {
 "label": "Musica nel Ponte",
@@ -4781,7 +4787,7 @@ const TR = {
 "aide": "I libri pesano pochissimo (mille stanno in 1-3 GB): mai cancellati, la loro quota è solo indicativa."
 },
 "STOCKAGE_PROFIL": {
-"label": "Politica di archiviazione",
+"label": "Archiviazione secondo la dimensione del disco",
 "choix": {
 "auto": "Automatica: secondo la dimensione del disco (consigliato)",
 "mini": "Mini: sotto i 450 GB (vecchio portatile, piccolo SSD)",
@@ -4926,7 +4932,7 @@ const TR = {
 },
 "LIDARR_ARTISTS": {
 "label": "Artisti seguiti",
-"aide": "Arriva tutta la loro discografia."
+"aide": "Un nome per artista, separati da «|» (barra verticale). Arriva tutta la loro discografia."
 },
 "MUSIQUE_QUALITE_SUIVIS": {
 "label": "Qualità per gli artisti seguiti",
@@ -4962,7 +4968,7 @@ const TR = {
 },
 "BINDERY_AUTEURS": {
 "label": "Autori seguiti",
-"aide": "I loro libri arrivano da soli, e i successivi appena escono. Un autore rimosso in Bindery non viene riaggiunto."
+"aide": "Un nome per autore, separati da «|» (barra verticale). I loro libri arrivano da soli, e i successivi appena escono. Un autore rimosso in Bindery non viene riaggiunto."
 },
 "SOURDS_MALENTENDANTS": {
 "label": "Modalità per persone sorde o con problemi di udito",
@@ -4970,7 +4976,7 @@ const TR = {
 },
 "SOURDS_PROFILS_JELLYFIN": {
 "label": "Profili Jellyfin con sottotitoli permanenti",
-"aide": "Nomi separati da spazi. Vuoto = tutti i profili. Un membro della famiglia si imposta meglio uno per uno: 👥 Gestire l'equipaggio (sezione Famiglia), casella «sottotitoli sempre visibili»; quell'impostazione ha la precedenza."
+"aide": "Nomi separati da spazi (almeno uno). Un membro della famiglia si imposta meglio uno per uno: 👥 Gestire l'equipaggio (sezione Famiglia), casella «sottotitoli sempre visibili»; quell'impostazione ha la precedenza."
 },
 "OPENSUBTITLES_USER": {
 "label": "Account OpenSubtitles (facoltativo)",
@@ -5213,11 +5219,11 @@ const TR = {
 }
 },
 "VPN_USER": {
-"label": "Nome utente VPN (OpenVPN)",
+"label": "Nome utente VPN",
 "aide": "Spesso diverso dall'email dell'account. PIA: p1234567; Proton: nome utente «OpenVPN / IKEv2»; NordVPN, Surfshark: «credenziali di servizio» nell'area clienti."
 },
 "VPN_PASSWORD": {
-"label": "Password VPN (OpenVPN)"
+"label": "Password VPN"
 },
 "VPN_REGIONS": {
 "label": "Regioni PIA",
@@ -5365,7 +5371,7 @@ const TR = {
 "label": "RuTracker: password"
 },
 "PARTAGE_PROFIL": {
-"label": "Politica di condivisione",
+"label": "Condivisione secondo la dimensione del disco",
 "choix": {
 "auto": "Automatica: secondo la dimensione del disco (consigliato)",
 "mini": "Mini: sotto i 450 GB (vecchio portatile, piccolo SSD)",
@@ -5408,7 +5414,7 @@ const TR = {
 "aide": "Nome del tracker (o una parte del suo indirizzo): c411, blutopia… Le loro copie passano prima delle altre nella riserva d'archivio. Di default c411, i cui Zen premiano ogni torrent condiviso."
 },
 "C411_ZEN": {
-"label": "C411: seeding permanente per gli Zen",
+"label": "C411: seeding permanente, per guadagnare Zen (credito)",
 "choix": {
 "auto": "Automatico: se C411 è compilato (consigliato)",
 "true": "Sempre",
@@ -5575,7 +5581,7 @@ const TR = {
 "aide": "Film, serie, musica e libri richiesti arrivano via torrent, sempre attraverso una VPN a pagamento (un servizio che nasconde l'indirizzo di casa). Non spuntato: solo i suoi file, il NAS e le opere libere (app di download rimosse, i loro dati restano). ⚖️ Scaricare un'opera protetta senza il consenso dei titolari dei diritti è illegale: lei è l'unico responsabile delle sue richieste."
 },
 "LIGHT_MODE": {
-"label": "Versione della nave: completa o leggera",
+"label": "Versione del server: completa o leggera",
 "aide": "Completa: una sola password per tutto, il Ponte, YouTube senza pubblicità e sorveglianza delle app. Leggera: per un vecchio PC (~1,3 GB di memoria in meno), ma una password per app, niente Ponte e niente YouTube senza pubblicità.",
 "choix": {
 "auto": "Automatica: leggera sotto i 5,5 GB di memoria, altrimenti completa (consigliato)",
@@ -5584,7 +5590,7 @@ const TR = {
 }
 },
 "CATALOGUE_LIBRE": {
-"label": "Opere libere da diritti, ogni notte",
+"label": "Opere libere da diritti, aggiunte poco a poco",
 "aide": "Film di pubblico dominio (catalogo WikiFlix), musica Creative Commons e classici della letteratura, aggiunti poco a poco, i più noti per primi. 100 % legale, senza account, senza VPN."
 },
 "CATALOGUE_LIBRE_GO": {
@@ -5615,8 +5621,8 @@ const TR = {
 "ORCHESTRATION": {
 "label": "Come vengono avviate le app",
 "choix": {
-"quadlet": "Un servizio systemd per app (Quadlet, consigliato)",
-"compose": "Tutte insieme con podman-compose (il vecchio modo)"
+"quadlet": "Ogni app si avvia e si ripara da sola (Quadlet, consigliato)",
+"compose": "Tutte insieme, alla vecchia maniera (podman-compose, per chi conosce Docker)"
 },
 "aide": "Quadlet ➕ systemd avvia le app in ordine, riavvia da solo quella che si è fermata, ripara da sé la VPN e i suoi passeggeri in una ventina di secondi, e tiene un registro per app; è la strada che segue Podman. ➖ Più recente in ArrMada; un «podman stop» scritto a mano viene subito annullato (usare arrmada-appli). podman-compose ➕ collaudato da ogni versione di ArrMada, comandi familiari a chi usa Docker. ➖ Progetto poco mantenuto; un'app ferma o una VPN riavviata aspetta la salvaguardia (circa un minuto). Il cambio ferma e riavvia tutte le app (~5 min), non si perde nulla. Senza Quadlet (Debian 12): podman-compose in ogni caso."
 }
@@ -5636,7 +5642,7 @@ const TR = {
 "lire l'erreur : su - {0} -c 'journalctl --user -u {1} -n 30' ; elles réessaient seules à leur prochain passage": "leggere l'errore: su - {0} -c 'journalctl --user -u {1} -n 30' ; riprovano da sole al prossimo passaggio",
 "aucune en échec": "nessuna in errore",
 "coupé : les téléchargements et les recherches sont arrêtés (c'est voulu, pour ne pas exposer la maison)": "interrotta: download e ricerche sono fermi (è voluto, per non esporre la casa)",
-"su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN": "su - {0} -c 'podman logs --tail 30 gluetun' (credenziali, abbonamento, server) ; Impostazioni > VPN dei download",
+"su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN des téléchargements": "su - {0} -c 'podman logs --tail 30 gluetun' (credenziali, abbonamento, server) ; Impostazioni > VPN dei download",
 "actif, mais qBittorrent n'atteint pas Internet": "attiva, ma qBittorrent non raggiunge Internet",
 "su - {0} -c 'systemctl --user start vpn-voisins'": "su - {0} -c 'systemctl --user start vpn-voisins'",
 "FUITE : qBittorrent sort avec l'adresse de la maison ({0})": "FUGA: qBittorrent esce con l'indirizzo di casa ({0})",
@@ -5716,7 +5722,7 @@ const TR = {
 "dépôt impossible à créer sur {0} ({1})": "impossibile creare il repository su {0} ({1})",
 "contrôle mensuel : dépôt abîmé ({0}) → restic -r {1} check": "controllo mensile: repository danneggiato ({0}) → restic -r {1} check",
 "un correctif attend un redémarrage ({0})": "una correzione attende un riavvio ({0})",
-"Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Mises à jour)": "Impostazioni > Server > Riavvia (3 minuti di interruzione), o spuntare il riavvio notturno (Impostazioni > Manutenzione)",
+"Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Entretien)": "Impostazioni > Server > Riavvia (3 minuti di interruzione), o spuntare il riavvio notturno (Impostazioni > Manutenzione)",
 "redémarrage pour un correctif reporté {0} nuits de suite ({1})": "riavvio per una correzione rimandato {0} notti di fila ({1})",
 "Réglages > Serveur > Redémarrer, au moment qui arrange": "Impostazioni > Server > Riavvia, quando fa comodo",
 "redémarrage pour un correctif reporté la nuit dernière ({0}) : nouvel essai à {1}": "riavvio per una correzione rimandato la notte scorsa ({0}): nuovo tentativo alle {1}",
@@ -5782,12 +5788,12 @@ const TR = {
 "dans toutes les rubriques": "em todas as seções",
 "{0} réglés tout seuls": "{0} ajustados sozinhos",
 "{0} réglé tout seul": "{0} ajustado sozinho",
-"{0} à la main": "{0} à mão",
+"{0} réglé{1} par vous": "{0} ajustado(s) por você",
 "↺ Valeurs par défaut de cette rubrique ({0})": "↺ Padrão desta seção ({0})",
 "↺ Tout remettre par défaut ({0} réglage(s), toutes les rubriques)": "↺ Restaurar tudo ao padrão ({0} configuração(ões), todas as seções)",
-"Au moins un profil : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).": "Pelo menos um perfil: o da pessoa surda ou com deficiência auditiva (ou, para um membro da família, a caixa 🦻 em 👥 Gerenciar a tripulação).",
-"✨ Le navire règle seul {0} détails. 🛠️ Expert pour y toucher.": "✨ O navio ajusta sozinho {0} detalhes. 🛠️ Especialista para mudá-los.",
-" · {0} changé{1} à la main : ": " · {0} alterado(s) à mão: ",
+"Au moins un compte : celui de la personne sourde ou malentendante (ou, pour un membre de la famille, la case 🦻 de 👥 Gérer l'équipage).": "Pelo menos uma conta: o da pessoa surda ou com deficiência auditiva (ou, para um membro da família, a caixa 🦻 em 👥 Gerenciar a tripulação).",
+"✨ Le navire règle seul {0} réglages avancés. 🛠️ Expert pour les voir et les changer.": "✨ O navio ajusta sozinho {0} configurações avançadas. 🛠️ Especialista para vê-las e mudá-las.",
+" · {0} changé{1} par vous : ": " · {0} alterado(s) por você: ",
 "↺ tout remettre en automatique": "↺ voltar tudo para o automático",
 "🎬 Films": "🎬 Filmes",
 "📺 Séries": "📺 Séries",
@@ -5867,12 +5873,12 @@ const TR = {
 "Identifiant de connexion": "Usuário",
 "Ce qu'on tape pour se connecter : en minuscules, sans accent. Le même pour la connexion, les films et la musique.": "O que se digita para entrar: minúsculas, sem acento. O mesmo para login, filmes e música.",
 "Changer l'identifiant renomme aussi ses comptes de films et de musique : son historique suit.": "Mudar o usuário também renomeia as contas de filmes e música: o histórico acompanha.",
-"Le visage du profil, dans Jellyfin (la télé aussi) et dans Le Pont : un dessin de la galerie (animaux, fantastique, sports, gourmandises…) ou une photo.": "O rosto do perfil, no Jellyfin (inclusive na TV) e na Ponte: um desenho da galeria (animais, fantasia, esportes, guloseimas…) ou uma foto.",
+"Le visage du profil, dans Jellyfin (la télé aussi) et dans Le Pont : un dessin de la galerie (animaux, fantastique, sports, gourmandises…) ou une photo.": "O rosto do perfil, no Jellyfin (inclusive na TV) e no Convés: um desenho da galeria (animais, fantasia, esportes, guloseimas…) ou uma foto.",
 "Galerie introuvable : relancer le script.": "Galeria não encontrada: rode o script de novo.",
 "🖼️ Changer…": "🖼️ Alterar…",
 "🖼️ Choisir…": "🖼️ Escolher…",
 "Annuler ce choix": "Desfazer esta escolha",
-"Chacun peut aussi le changer lui-même : Le Pont, Mes préférences.": "Cada um também pode mudar sozinho: A Ponte, Minhas preferências.",
+"Chacun peut aussi le changer lui-même : Le Pont, Mes préférences.": "Cada um também pode mudar sozinho: O Convés, Minhas preferências.",
 "Sans choix : un dessin tiré au sort, à changer quand on veut.": "Sem escolha: um desenho escolhido ao acaso, que pode ser trocado quando quiser.",
 "Année de naissance (facultatif)": "Ano de nascimento (opcional)",
 "ex. 2016": "ex.: 2016",
@@ -6036,7 +6042,7 @@ const TR = {
 "Lancer les tests": "Rodar os testes",
 "Relancer le script avec les tests complets (~15 min) ? Les services ne redémarrent que si quelque chose a changé.": "Rodar o script de novo com os testes completos (~15 min)? Os serviços só reiniciam se algo mudou.",
 "♻️ Réglages de ce navire": "♻️ As configurações deste navio",
-"Pour monter un autre serveur pareil (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.": "Para montar um servidor idêntico (assistente, “Já tem um navio?”). ⚠️ Senhas em texto puro: apague depois de usar.",
+"Pour installer un autre serveur identique (assistant, « Déjà un navire ? »). ⚠️ Mots de passe en clair : effacer après usage.": "Para montar um servidor idêntico (assistente, “Já tem um navio?”). ⚠️ Senhas em texto puro: apague depois de usar.",
 "⬇️ Télécharger": "⬇️ Baixar",
 "Exporter les réglages": "Exportar as configurações",
 "Économe": "Econômica",
@@ -6062,7 +6068,7 @@ const TR = {
 " (disques de {0})": " (discos de {0})",
 " par prudence": " por segurança",
 "ménage quand le disque passe {0} % ({1})": "limpeza quando o disco passa de {0} % ({1})",
-" (après enregistrement)": " (depois de salvo)",
+" (après « Appliquer »)": " (depois de “Aplicar”)",
 "Répartition du disque : {0} % en quotas": "Divisão do disco: {0} % em cotas",
 " %": "%",
 " · total {0} % ; le reste : marge des téléchargements et du ménage": " · total {0} %; o resto: espaço para downloads e limpeza",
@@ -6083,7 +6089,7 @@ const TR = {
 "Ferme": "Firme",
 "🧹 Intensité : {0}": "🧹 Intensidade: {0}",
 " (automatique, politique {0})": " (automática, política {0})",
-" — films jamais vus partis au bout de {0} jours, nanars (sous {1}/10) au bout de {2} jours ; {3} suppressions au plus par passage, jamais un film arrivé depuis moins de {4} jours. Un réglage avancé changé à la main l'emporte.": " — filmes não assistidos saem depois de {0} dias, os fracassos (abaixo de {1}/10) depois de {2} dias; no máximo {3} exclusões por passagem, nunca um filme que chegou há menos de {4} dias. Uma configuração avançada alterada à mão prevalece.",
+" — films jamais regardés supprimés au bout de {0} jours, films mal notés (sous {1}/10) supprimés au bout de {2} jours ; {3} suppressions au plus par passage, jamais un film arrivé depuis moins de {4} jours. Un réglage avancé changé à la main l'emporte.": " — filmes nunca assistidos são apagados depois de {0} dias, os mal avaliados (abaixo de {1}/10) depois de {2} dias; no máximo {3} exclusões por passagem, nunca um filme que chegou há menos de {4} dias. Uma configuração avançada alterada à mão prevalece.",
 "Mesure au prochain passage du ménage (toutes les 2 heures).": "Medido na próxima passagem de limpeza (a cada 2 horas).",
 "inconnu": "desconhecido",
 "au-delà de son quota": "acima da cota",
@@ -6146,7 +6152,7 @@ const TR = {
 "↺ Effacer": "↺ Apagar",
 "⚠️ {0} : ratio du compte {1} (indiqué {2}), sous le minimum du site ({3}).": "⚠️ {0}: ratio da conta {1} (informado {2}), abaixo do mínimo do site ({3}).",
 "⚠️ {0} : ratio de vos torrents {1}, sous le minimum du site ({2}).": "⚠️ {0}: ratio dos seus torrents {1}, abaixo do mínimo do site ({2}).",
-"C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.": "É só o ratio dos torrents do navio: a conta pode ter crédito a mais (bônus, Zen, crédito inicial). Leia o ratio no site e informe aqui: ele substitui este cálculo por 30 dias. Para subir de novo: deixar semear (política Generosa ou Arquivo, reserva de arquivo), torrents gratuitos e semeadura cruzada.",
+"C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen gagnés sur C411, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.": "É só o ratio dos torrents do navio: a conta pode ter crédito a mais (bônus, Zen ganhos no C411, crédito inicial). Leia o ratio no site e informe aqui: ele substitui este cálculo por 30 dias. Para subir de novo: deixar semear (política Generosa ou Arquivo, reserva de arquivo), torrents gratuitos e semeadura cruzada.",
 "{0} : ratio du compte ": "{0}: ratio da conta ",
 "{0} (indiqué {1}, gardé 30 jours) ": "{0} (informado {1}, guardado 30 dias) ",
 "pas indiqué (seul celui des torrents du navire est connu) ": "não informado (só se conhece o dos torrents do navio) ",
@@ -6172,7 +6178,7 @@ const TR = {
 "partage croisé interdit : pas fait": "semeadura cruzada proibida: não feita",
 "Zen": "Zen",
 "points de bonus": "pontos de bônus",
-"Chaque tracker se règle à part (vide = valeur commune ; jamais moins que la règle du site), puis « Appliquer ». ↺ remet un tracker aux valeurs communes.": "Cada tracker é ajustado separadamente (vazio = valor comum; nunca abaixo da regra do site), depois “Aplicar”. ↺ volta um tracker aos valores comuns.",
+"Chaque tracker se règle à part (vide = réglage général ; jamais en dessous de la règle du site), puis « Appliquer ». ↺ remet un tracker au réglage général.": "Cada tracker é ajustado separadamente (vazio = ajuste geral; nunca abaixo da regra do site), depois “Aplicar”. ↺ volta um tracker ao ajuste geral.",
 "Pour régler un tracker à part (partage, ratio visé, partage sans fin, comme pour les Zen de C411) : ": "Para ajustar um tracker separadamente (semeadura, ratio meta, semeadura sem fim, como para o Zen do C411): ",
 "✏️ Régler chaque tracker": "✏️ Ajustar cada tracker",
 "Minimum": "Mínimo",
@@ -6248,7 +6254,7 @@ const TR = {
 "Clé API de l'ancien {0} ({1})": "Chave de API do antigo {0} ({1})",
 "Remplir l'adresse et la clé d'au moins une appli.": "Preencha o endereço e a chave de pelo menos um app.",
 "🧳 Reprendre une installation existante": "🧳 Recuperar uma instalação existente",
-"Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (survoler le champ pour savoir où la trouver) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.": "Radarr, Sonarr, Lidarr ou Jellyfin já rodavam em outra máquina? Informe o endereço e a chave de API deles (passe o mouse sobre o campo para ver onde encontrá-la): o navio recupera os filmes, séries e artistas acompanhados, associa as contas do Jellyfin pelo nome e marca como “assistido” o que cada um tinha assistido. Nada é apagado ou alterado na máquina antiga. Os arquivos em si chegam pela pasta “Arrivages”, logo acima.",
+"Radarr, Sonarr, Lidarr ou Jellyfin tournaient déjà sur une autre machine ? Donnez leur adresse et leur clé API (l'endroit où la trouver est indiqué sous chaque ligne) : le navire reprend les films, séries et artistes suivis, rapproche les comptes Jellyfin par leur nom et remet « vu » ce que chacun avait vu. Rien n'est effacé ni changé sur l'ancienne machine. Les fichiers eux-mêmes passent par le dossier « Arrivages », juste au-dessus.": "Radarr, Sonarr, Lidarr ou Jellyfin já rodavam em outra máquina? Informe o endereço e a chave de API deles (onde encontrá-la está indicado abaixo de cada linha): o navio recupera os filmes, séries e artistas acompanhados, associa as contas do Jellyfin pelo nome e marca como “assistido” o que cada um tinha assistido. Nada é apagado ou alterado na máquina antiga. Os arquivos em si chegam pela pasta “Arrivages”, logo acima.",
 "Aller chercher tout de suite les titres suivis qui manquent (ils se téléchargent : attention à la place sur le disque)": "Buscar já os títulos acompanhados que faltam (eles são baixados: atenção ao espaço em disco)",
 "🔌 Tester": "🔌 Testar",
 "Reprendre maintenant les listes et ce qui a été vu ? Rien n'est changé sur l'ancienne machine.": "Recuperar agora as listas e o que foi assistido? Nada muda na máquina antiga.",
@@ -6268,8 +6274,8 @@ const TR = {
 "Éjecter le disque « {0} » ? Ses films et sa musique disparaissent des applis jusqu'à ce qu'il soit rebranché (rien n'est effacé).": "Ejetar o disco “{0}”? Os filmes e a música dele somem dos apps até ele ser conectado de novo (nada é apagado).",
 "Éjection de « {0} » en cours…": "Ejetando “{0}”…",
 "Adresse du serveur : la nouvelle répond dès la fin du script, l'actuelle jusqu'au prochain redémarrage. Si l'annuaire (DNS) de la box ou d'appareils est réglé sur l'adresse actuelle, le changer ensuite.": "Endereço do servidor: o novo responde assim que o script terminar, o atual até a próxima reinicialização. Se a lista de endereços (DNS) do roteador ou dos aparelhos estiver configurada com o endereço atual, mude depois.",
-"Appliquer {0} modifications ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).": "Aplicar {0} alterações? O script de instalação vai rodar de novo (alguns minutos; os serviços só reiniciam se a alteração os afetar).",
-"Appliquer 1 modification ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).": "Aplicar 1 alteração? O script de instalação vai rodar de novo (alguns minutos; os serviços só reiniciam se a alteração os afetar).",
+"Appliquer {0} modifications ? Le navire va se mettre à jour (quelques minutes ; les services ne redémarrent que si le changement les touche).": "Aplicar {0} alterações? O navio vai se atualizar (alguns minutos; os serviços só reiniciam se a alteração os afetar).",
+"Appliquer 1 modification ? Le navire va se mettre à jour (quelques minutes ; les services ne redémarrent que si le changement les touche).": "Aplicar 1 alteração? O navio vai se atualizar (alguns minutos; os serviços só reiniciam se a alteração os afetar).",
 "Remplir d'abord le chemin du dossier.": "Preencha primeiro o caminho da pasta.",
 "Chemin à corriger d'abord.": "Corrija primeiro o caminho.",
 "⏳ Recherche en cours…": "⏳ Procurando…",
@@ -6302,7 +6308,7 @@ const TR = {
 "Entre": "Entre",
 "et": "e",
 "Format attendu : début-fin en heures, ex. 18-24.": "Formato esperado: início-fim em horas, ex.: 18-24.",
-"Installation en cours…": "Instalação em andamento…",
+"Mise à jour en cours…": "Atualização em andamento…",
 "Installer la": "Instalar a",
 "La page se reconnecte toute seule.": "A página se reconecta sozinha.",
 "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "A verificação é refeita toda manhã. As atualizações chegam no domingo às 4h. Na linha de comando: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.",
@@ -6347,7 +6353,7 @@ const TR = {
 "réglage avancé personnalisé": "configuração avançada personalizada",
 "réglages avancés personnalisés": "configurações avançadas personalizadas",
 "tout remettre en automatique": "voltar tudo para o automático",
-"« Appliquer » enregistre, puis le navire se met à jour (quelques minutes).": "“Aplicar” salva, depois o navio se atualiza (alguns minutos).",
+"« Appliquer » lance la mise à jour du navire (quelques minutes).": "“Aplicar” inicia a atualização do navio (alguns minutos).",
 "Étape": "Etapa",
 "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Desligar o servidor? Filmes, música, livros e páginas de administração ficarão fora do ar para a casa toda.\n\nPara ligá-lo de novo: apertar o botão liga do PC.",
 "à corriger": "a corrigir",
@@ -6434,7 +6440,9 @@ const TR = {
 "une mise à jour d'ArrMada est en cours": "uma atualização do ArrMada está em andamento",
 "une recherche ou un essai est déjà en cours": "uma busca ou um teste já está em andamento",
 "valeur non permise": "valor não permitido",
-"version non installable": "versão não instalável"
+"version non installable": "versão não instalável",
+"Clé API : ": "Chave de API: ",
+"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "As partes em cinza são comandos a digitar no servidor, para o capitão (manual do capitão, 6); o botão “🔧 Reparar”, quando aparece, faz isso sozinho."
 },
 "msg": [
 "todos os $1 rodando",
@@ -6517,7 +6525,7 @@ const TR = {
 "Trackers privés": {
 "groupe": "Trackers privados",
 "resume": "contas de trackers privados: mais fontes, melhor qualidade",
-"note": "Nada obrigatório: uma conta num tracker? Cole a chave dele no campo dele, ele é adicionado sozinho. As chaves nunca são mostradas de novo. ⚠️ Nunca compre nem troque um convite: proibido em todo lugar (a cadeia inteira é banida) e muitas vezes golpe. Cada torrent fica semeando pelo menos 14 dias, mais se o site exigir, sem espaço extra: detalhes em Compartilhamento e ratio."
+"note": "Um tracker privado é um site de torrents só por convite, onde se tem uma conta. Nada obrigatório: uma conta num tracker? Cole a chave dele no campo dele, ele é adicionado sozinho. As chaves nunca são mostradas de novo. ⚠️ Nunca compre nem troque um convite: proibido em todo lugar (a cadeia inteira é banida) e muitas vezes golpe. Cada torrent fica semeando pelo menos 14 dias, mais se o site exigir, sem espaço extra: detalhes em Compartilhamento e ratio."
 },
 "Partage et ratio": {
 "groupe": "Compartilhamento e ratio",
@@ -6555,7 +6563,7 @@ const TR = {
 "aide": "Por padrão, a música tem o próprio app (Navidrome)."
 },
 "LANGUE": {
-"label": "Idioma das predefinições",
+"label": "Idioma de filmes, séries e aplicativos",
 "aide": "O idioma dos filmes, séries, legendas e apps, e da seleção inicial (rádios, canais, livros). Uma mudança vale daqui para a frente: o que já está fica como está.",
 "choix": {
 "fr": "Français: versão francesa, rádios, autores e canais em francês",
@@ -6586,24 +6594,24 @@ const TR = {
 },
 "INTERFACE": {
 "label": "Interface da família",
-"aide": "A Ponte: filmes, séries, música, pedidos e downloads num só lugar, acima dos apps. Clássica: uma aba por app, é preciso saber qual abrir. Cada um pode trocar entre as duas. Não na versão leve.",
+"aide": "O Convés: filmes, séries, música, pedidos e downloads num só lugar, acima dos apps. Clássica: uma aba por app, é preciso saber qual abrir. Cada um pode trocar entre as duas. Não na versão leve.",
 "choix": {
-"unifie": "Unificada: A Ponte, tudo num só lugar, no lugar da página inicial Homer (recomendado)",
-"classique": "Clássica: a página inicial Homer, uma aba por aplicativo (A Ponte continua disponível à parte)",
-"sans": "Sem Ponte (nada instalado)"
+"unifie": "Unificada: O Convés, tudo num só lugar, no lugar da página inicial Homer (recomendado)",
+"classique": "Clássica: a página inicial Homer, uma aba por aplicativo (O Convés continua disponível à parte)",
+"sans": "Sem Convés (nada instalado)"
 }
 },
 "INVITE": {
-"label": "Conta de convidado, sem senha (A Ponte)",
+"label": "Conta de convidado, sem senha (O Convés)",
 "aide": "Um botão «Entrar como convidado» na página de login: assistir, ouvir e ler o que já existe, sem pedir nem mudar nada, e nada fica guardado. Para amigos de visita, só em casa."
 },
 "PONT_LIVRES": {
-"label": "Livros na Ponte",
-"aide": "A aba Livros da Ponte: ler no navegador, enviar ao leitor digital, pedir um livro. Desativada, a Ponte só mostra filmes, séries e música; os livros continuam no Calibre-Web."
+"label": "Livros no Convés",
+"aide": "O Convés é a página onde a família assiste, ouve e lê. A aba Livros do Convés: ler no navegador, enviar ao leitor digital, pedir um livro. Desativada, o Convés só mostra filmes, séries e música; os livros continuam no Calibre-Web."
 },
 "PONT_MUSIQUE": {
-"label": "Música na Ponte",
-"aide": "A aba Música da Ponte: álbuns, artistas, rádios e os cartões do Navidrome e do Lidarr. Desativada, a Ponte não mostra mais música; ela continua no Navidrome."
+"label": "Música no Convés",
+"aide": "A aba Música do Convés: álbuns, artistas, rádios e os cartões do Navidrome e do Lidarr. Desativada, o Convés não mostra mais música; ela continua no Navidrome."
 },
 "THEME_CONNEXION": {
 "label": "Página de login: tema",
@@ -6628,8 +6636,8 @@ const TR = {
 "aide": "Neve no Natal, abóboras no Halloween, um peixe no 1º de abril, depois volta ao tema escolhido. Sozinho, durante a noite."
 },
 "PONT_TORRENT_KIND": {
-"label": "Cliente torrent lido pela Ponte",
-"aide": "O ArrMada só instala o qBittorrent: ➕ VPN, porta, limpeza, seeding e *Arr configurados para você. Transmission ou Deluge: ➕ mais leves; ➖ você instala e conecta por conta própria (VPN, Radarr, Sonarr…), A Ponte só mostra os downloads deles. Informe então também o endereço dele abaixo.",
+"label": "Cliente torrent lido pelo Convés",
+"aide": "O ArrMada só instala o qBittorrent: ➕ VPN, porta, limpeza, seeding e *Arr configurados para você. Transmission ou Deluge: ➕ mais leves; ➖ você instala e conecta por conta própria (VPN, Radarr, Sonarr…), O Convés só mostra os downloads deles. Informe então também o endereço dele abaixo.",
 "choix": {
 "qbittorrent": "qBittorrent: instalado e configurado pelo ArrMada (recomendado)",
 "transmission": "Transmission: levíssimo, instalado à parte",
@@ -6692,7 +6700,7 @@ const TR = {
 "aide": "Livros pesam quase nada (mil cabem em 1-3 GB): nunca apagados, a cota deles é só indicativa."
 },
 "STOCKAGE_PROFIL": {
-"label": "Política de armazenamento",
+"label": "Armazenamento conforme o tamanho do disco",
 "choix": {
 "auto": "Automática: conforme o tamanho do disco (recomendado)",
 "mini": "Mini: menos de 450 GB (notebook antigo, SSD pequeno)",
@@ -6837,7 +6845,7 @@ const TR = {
 },
 "LIDARR_ARTISTS": {
 "label": "Artistas acompanhados",
-"aide": "Chega a discografia inteira deles."
+"aide": "Um nome por artista, separados por “|” (barra vertical). Chega a discografia inteira deles."
 },
 "MUSIQUE_QUALITE_SUIVIS": {
 "label": "Qualidade para os artistas seguidos",
@@ -6873,7 +6881,7 @@ const TR = {
 },
 "BINDERY_AUTEURS": {
 "label": "Autores acompanhados",
-"aide": "Os livros deles chegam sozinhos, e os próximos assim que saem. Um autor removido no Bindery não é adicionado de novo."
+"aide": "Um nome por autor, separados por “|” (barra vertical). Os livros deles chegam sozinhos, e os próximos assim que saem. Um autor removido no Bindery não é adicionado de novo."
 },
 "SOURDS_MALENTENDANTS": {
 "label": "Modo para pessoas surdas ou com deficiência auditiva",
@@ -6881,7 +6889,7 @@ const TR = {
 },
 "SOURDS_PROFILS_JELLYFIN": {
 "label": "Perfis do Jellyfin com legendas permanentes",
-"aide": "Nomes separados por espaços. Vazio = todos os perfis. Um membro da família se ajusta melhor um por um: 👥 Gerenciar a tripulação (seção Família), caixa «legendas sempre visíveis»; essa configuração tem prioridade."
+"aide": "Nomes separados por espaços (pelo menos um). Um membro da família se ajusta melhor um por um: 👥 Gerenciar a tripulação (seção Família), caixa «legendas sempre visíveis»; essa configuração tem prioridade."
 },
 "OPENSUBTITLES_USER": {
 "label": "Conta do OpenSubtitles (opcional)",
@@ -6915,7 +6923,7 @@ const TR = {
 "CAPITAINE_EMAIL": {
 "label": "E-mail do capitão (opcional)",
 "aide": "Para o link “Esqueceu a senha?” e para enviar livros aos leitores digitais. O navio escreve por esta caixa de e-mail: a maioria dos provedores funciona (Gmail, Yahoo, iCloud, GMX…), menos Outlook e Proton.",
-"si_vide": "⚠️ Sem e-mail: “Esqueceu a senha?” só pelos celulares, e nada de envio de livros aos leitores digitais (Kindle, PocketBook) pela Ponte."
+"si_vide": "⚠️ Sem e-mail: “Esqueceu a senha?” só pelos celulares, e nada de envio de livros aos leitores digitais (Kindle, PocketBook) pelo Convés."
 },
 "SMTP_SERVEUR": {
 "label": "Servidor de envio de e-mails (SMTP)",
@@ -7124,11 +7132,11 @@ const TR = {
 }
 },
 "VPN_USER": {
-"label": "Usuário da VPN (OpenVPN)",
+"label": "Usuário da VPN",
 "aide": "Muitas vezes diferente do e-mail da conta. PIA: p1234567; Proton: nome de usuário «OpenVPN / IKEv2»; NordVPN, Surfshark: «credenciais de serviço» na área do cliente."
 },
 "VPN_PASSWORD": {
-"label": "Senha da VPN (OpenVPN)"
+"label": "Senha da VPN"
 },
 "VPN_REGIONS": {
 "label": "Regiões PIA",
@@ -7276,7 +7284,7 @@ const TR = {
 "label": "RuTracker: senha"
 },
 "PARTAGE_PROFIL": {
-"label": "Política de compartilhamento",
+"label": "Compartilhamento conforme o tamanho do disco",
 "choix": {
 "auto": "Automática: conforme o tamanho do disco (recomendado)",
 "mini": "Mini: menos de 450 GB (notebook antigo, SSD pequeno)",
@@ -7319,7 +7327,7 @@ const TR = {
 "aide": "Nome do tracker (ou parte do endereço): c411, blutopia… As cópias deles passam na frente das outras na reserva de arquivo. Por padrão c411, cujos Zen recompensam cada torrent compartilhado."
 },
 "C411_ZEN": {
-"label": "C411: seeding permanente pelos Zen",
+"label": "C411: seeding permanente, para ganhar Zen (crédito)",
 "choix": {
 "auto": "Automático: se o C411 estiver preenchido (recomendado)",
 "true": "Sempre",
@@ -7486,8 +7494,8 @@ const TR = {
 "aide": "Os filmes, séries, músicas e livros pedidos chegam por torrent, sempre através de uma VPN paga (um serviço que esconde o endereço da casa). Desmarcado: só os seus próprios arquivos, o NAS e as obras livres (apps de download removidos, os dados deles ficam). ⚖️ Baixar uma obra protegida sem a autorização dos titulares dos direitos é ilegal: você é o único responsável pelos seus pedidos."
 },
 "LIGHT_MODE": {
-"label": "Versão do navio: completa ou leve",
-"aide": "Completa: uma senha só para tudo, a Ponte, YouTube sem anúncios e monitoramento dos apps. Leve: para um PC antigo (~1,3 GB de memória a menos), mas uma senha por app, sem Ponte e sem YouTube sem anúncios.",
+"label": "Versão do servidor: completa ou leve",
+"aide": "Completa: uma senha só para tudo, o Convés, YouTube sem anúncios e monitoramento dos apps. Leve: para um PC antigo (~1,3 GB de memória a menos), mas uma senha por app, sem Convés e sem YouTube sem anúncios.",
 "choix": {
 "auto": "Automática: leve abaixo de 5,5 GB de memória, senão completa (recomendado)",
 "false": "Completa (8 GB recomendados)",
@@ -7495,7 +7503,7 @@ const TR = {
 }
 },
 "CATALOGUE_LIBRE": {
-"label": "Obras livres de direitos, toda noite",
+"label": "Obras livres de direitos, adicionadas aos poucos",
 "aide": "Filmes em domínio público (catálogo WikiFlix), música Creative Commons e clássicos da literatura, adicionados aos poucos, os mais conhecidos primeiro. 100 % legal, sem conta, sem VPN."
 },
 "CATALOGUE_LIBRE_GO": {
@@ -7526,8 +7534,8 @@ const TR = {
 "ORCHESTRATION": {
 "label": "Como os apps são iniciados",
 "choix": {
-"quadlet": "Um serviço systemd por app (Quadlet, recomendado)",
-"compose": "Todos juntos com podman-compose (o jeito antigo)"
+"quadlet": "Cada app inicia e se conserta sozinho (Quadlet, recomendado)",
+"compose": "Todos juntos, do jeito antigo (podman-compose, para quem conhece Docker)"
 },
 "aide": "Quadlet ➕ o systemd inicia os apps em ordem, reinicia sozinho o que parou, conserta sozinho a VPN e seus passageiros em uns vinte segundos, e mantém um registro por app; é o caminho que o Podman segue. ➖ Mais recente no ArrMada; um «podman stop» digitado à mão é desfeito na hora (use arrmada-appli). podman-compose ➕ testado em todas as versões do ArrMada, comandos familiares a quem usa Docker. ➖ Projeto pouco mantido; um app parado ou uma VPN reiniciada espera a salvaguarda (cerca de um minuto). A troca para e reinicia todos os apps (~5 min), nada se perde. Sem Quadlet (Debian 12): podman-compose de qualquer forma."
 }
@@ -7547,7 +7555,7 @@ const TR = {
 "lire l'erreur : su - {0} -c 'journalctl --user -u {1} -n 30' ; elles réessaient seules à leur prochain passage": "ler o erro: su - {0} -c 'journalctl --user -u {1} -n 30' ; elas tentam de novo sozinhas na próxima passagem",
 "aucune en échec": "nenhuma com falha",
 "coupé : les téléchargements et les recherches sont arrêtés (c'est voulu, pour ne pas exposer la maison)": "cortada: downloads e buscas estão parados (é de propósito, para não expor a casa)",
-"su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN": "su - {0} -c 'podman logs --tail 30 gluetun' (credenciais, assinatura, servidor) ; Configurações > VPN dos downloads",
+"su - {0} -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN des téléchargements": "su - {0} -c 'podman logs --tail 30 gluetun' (credenciais, assinatura, servidor) ; Configurações > VPN dos downloads",
 "actif, mais qBittorrent n'atteint pas Internet": "ativa, mas o qBittorrent não alcança a internet",
 "su - {0} -c 'systemctl --user start vpn-voisins'": "su - {0} -c 'systemctl --user start vpn-voisins'",
 "FUITE : qBittorrent sort avec l'adresse de la maison ({0})": "VAZAMENTO: o qBittorrent sai com o endereço da casa ({0})",
@@ -7627,7 +7635,7 @@ const TR = {
 "dépôt impossible à créer sur {0} ({1})": "impossível criar o repositório em {0} ({1})",
 "contrôle mensuel : dépôt abîmé ({0}) → restic -r {1} check": "verificação mensal: repositório danificado ({0}) → restic -r {1} check",
 "un correctif attend un redémarrage ({0})": "uma correção aguarda uma reinicialização ({0})",
-"Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Mises à jour)": "Configurações > Servidor > Reiniciar (3 minutos fora do ar), ou marcar a reinicialização noturna (Configurações > Manutenção)",
+"Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Entretien)": "Configurações > Servidor > Reiniciar (3 minutos fora do ar), ou marcar a reinicialização noturna (Configurações > Manutenção)",
 "redémarrage pour un correctif reporté {0} nuits de suite ({1})": "reinicialização para uma correção adiada {0} noites seguidas ({1})",
 "Réglages > Serveur > Redémarrer, au moment qui arrange": "Configurações > Servidor > Reiniciar, na hora que for melhor",
 "redémarrage pour un correctif reporté la nuit dernière ({0}) : nouvel essai à {1}": "reinicialização para uma correção adiada ontem à noite ({0}): nova tentativa às {1}",

@@ -26,7 +26,7 @@ if [[ "${1:-}" == contacts ]]; then
   echo "== Toujours =="
   c oui "deb.debian.org, security.debian.org" "correctifs de sécurité du système (chaque nuit, unattended-upgrades)" "déconseillé ; apt-mark hold PAQUET pour un paquet précis"
   c oui "docker.io, ghcr.io, lscr.io, quay.io" "nouvelles versions des applis (dimanche 4 h)" "systemctl --user disable --now stack-update.timer (compte @USER@) — plus aucun correctif"
-  c "$( [[ "$MAJ_SURV" == false ]] && echo non || echo oui )" "api.github.com" "notes de version, lues avant d'installer une appli (mises à jour surveillées)" "Réglages > Mises à jour > décocher la vérification"
+  c "$( [[ "$MAJ_SURV" == false ]] && echo non || echo oui )" "api.github.com" "notes de version, lues avant d'installer une appli (mises à jour surveillées)" "Réglages > Entretien > décocher la vérification"
   c "$( [[ "$DL" == true ]] && echo oui || echo non )" "serveur du VPN (${VPN_FOURN:-fournisseur})" "tunnel chiffré des téléchargements et des recherches" "aucun : sans VPN, qBittorrent et Prowlarr sont coupés (protection)"
   c "$( [[ "$DL" == true ]] && echo oui || echo non )" "sites de recherche (via le VPN)" "trouver les films, séries, livres et albums (Prowlarr)" "Prowlarr > Indexers : désactiver un site"
   c oui "8.8.8.8 / 8.8.4.4 (Google), réglable dans Pi-hole" "résolution DNS des appareils de la maison (Pi-hole), listes de blocage (raw.githubusercontent.com, chaque semaine)" "Pi-hole > Settings > DNS : choisir un autre fournisseur (ex. Quad9)"
@@ -161,7 +161,7 @@ if [[ "$DL" != true ]] || (( ps_rc != 0 )); then
   :   # sans téléchargements (TELECHARGEMENTS=false) : pas de VPN ; podman muet : déjà signalé plus haut
 elif [[ "${st[gluetun]:-}" != *"(healthy)"* ]]; then
   ko "VPN" "coupé : les téléchargements et les recherches sont arrêtés (c'est voulu, pour ne pas exposer la maison)" \
-     "su - $U -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN" VPN-COUPE vpn
+     "su - $U -c 'podman logs --tail 30 gluetun' (identifiants, abonnement, serveur) ; Réglages > VPN des téléchargements" VPN-COUPE vpn
 else
   maison=$(ip_pub); vpn=$(ip_pub upt 50 podman exec qbittorrent)
   if [[ -z "$vpn" ]]; then att "VPN" "actif, mais qBittorrent n'atteint pas Internet" "su - $U -c 'systemctl --user start vpn-voisins'" VPN-INTERNET vpn-voisins
@@ -285,7 +285,7 @@ if [[ -f /run/reboot-required ]]; then
   pk=$(paste -sd' ' /run/reboot-required.pkgs 2>/dev/null | cut -c1-80 || true)
   nr=$(jq -r 'if .etat == "reporte" then .reports else 0 end' "$rj" 2>/dev/null || echo 0)
   if [[ -z "$REBOOT" ]]; then
-    att "Système" "un correctif attend un redémarrage (${pk})" "Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Mises à jour)" SYSTEME-CORRECTIF
+    att "Système" "un correctif attend un redémarrage (${pk})" "Réglages > Serveur > Redémarrer (3 minutes de coupure), ou cocher le redémarrage de nuit (Réglages > Entretien)" SYSTEME-CORRECTIF
   elif (( nr >= 3 )); then
     att "Système" "redémarrage pour un correctif reporté ${nr} nuits de suite ($(jq -r .raison "$rj"))" "Réglages > Serveur > Redémarrer, au moment qui arrange" SYSTEME-REPORT
   elif (( nr > 0 )); then

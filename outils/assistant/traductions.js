@@ -8,14 +8,14 @@ const TR = {
    " (conseillée)": " (empfohlen)",
    " (exemple : ": " (Beispiel: ",
    " (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)": " (⚠️ sie stammt von „{machine}“: nur für genau diesen, neu installierten Server)",
-   " Écartés (non permis ici) : ": " Nicht übernommen (hier nicht erlaubt): ",
-   "<b>⚠️ Vous activez les téléchargements par torrents.<\/b>\n    <ul class=\"liste\"><li>Il vous faut <b>votre propre abonnement VPN<\/b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.<\/li>\n    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Arcom) et dans la plupart des pays.<\/li>\n    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.<\/li><\/ul>": "<b>⚠️ Sie schalten Torrent-Downloads ein.<\/b>\n    <ul class=\"liste\"><li>Sie brauchen <b>ein eigenes VPN-Abo<\/b> (nächster Schritt): ArrMada stellt keines bereit und startet ohne VPN keinen einzigen Torrent.<\/li>\n    <li>Ein VPN verbirgt Ihre Adresse; es macht nicht legal, was es nicht ist. Ein geschütztes Werk ohne Zustimmung der Rechteinhaber herunterzuladen oder zu teilen, ist in Deutschland und den meisten Ländern verboten.<\/li>\n    <li>ArrMada ist ein Werkzeug zum Ordnen und Abspielen: Es enthält, speichert und bietet keine Werke und keine Links zu Werken an und ermöglicht nichts, was ein gewöhnlicher Torrent-Client mit einem handelsüblichen VPN nicht schon kann. Seine Autoren sehen, wählen und kontrollieren nicht, was Sie herunterladen: Diese Entscheidung und ihre Folgen liegen allein bei Ihnen.<\/li><\/ul>",
-   "<b>📍 La box prête son adresse au serveur : elle peut changer<\/b>\n    <ul class=\"liste\"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}<\/b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.<\/li>\n    <li>Or le navire sert aussi d'<b>annuaire (DNS)<\/b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.<\/li>\n    <li><b>Conseillé : une adresse fixe, dès maintenant<\/b>, avant de régler la box et les appareils. Proposée : <b>{c}<\/b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.<\/li>\n    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box<\/b> (« bail statique », manuel du capitaine, 3.5).<\/li><\/ul>": "<b>📍 Der Router leiht dem Server seine Adresse: Sie kann sich ändern<\/b>\n    <ul class=\"liste\"><li>Heute leiht der Router dem Server die Adresse <b>{ip}<\/b> (DHCP). Nach einem Stromausfall oder mit einem neuen Router kann er ihm eine andere geben.<\/li>\n    <li>Das Schiff ist aber auch das <b>Adressbuch (DNS)<\/b> des Hauses: Mit einer anderen Adresse finden die Adressen der Dienste, das im Router eingetragene Adressbuch und die Fernseh-Apps es nicht mehr.<\/li>\n    <li><b>Empfohlen: eine feste Adresse, und zwar jetzt<\/b>, bevor Router und Geräte eingerichtet werden. Vorschlag: <b>{c}<\/b> (gleiches Netz wie der Router, am oberen Ende des Bereichs, wo Router fast nie Adressen vergeben; gerade frei). Sie können auch eine andere eintippen.<\/li>\n    <li>Andere Möglichkeit: DHCP behalten und <b>die Adresse im Router reservieren<\/b> („statische Zuweisung“, Handbuch des Kapitäns, 3.5).<\/li><\/ul>",
-   "<b>🧭 Les deux sources, en bref<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Œuvres libres<\/b> (conseillé) : films du domaine public, musique sous Creative Commons, grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.<\/li>\n    <li>🏴‍☠️ <b>Téléchargements par torrents<\/b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni<\/b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).<\/li><\/ul>\n    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.": "<b>🧭 Die beiden Quellen, kurz erklärt<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Freie Werke<\/b> (empfohlen): gemeinfreie Filme, Musik unter Creative Commons, große Klassiker der Literatur. 100 % legal und kostenlos, ohne Konto und ohne VPN.<\/li>\n    <li>🏴‍☠️ <b>Torrent-Downloads<\/b>: was die Familie wünscht oder verfolgt (neue Filme, Serien, Diskografien, Bücher). Erfordert ein <b>kostenpflichtiges VPN-Abo, das ArrMada nicht bereitstellt<\/b>: selbst bei einem Anbieter abschließen (ein paar Euro im Monat).<\/li><\/ul>\n    In beiden Fällen werden Ihre eigenen Dateien (Festplatten, NAS) gleich geordnet und abgespielt.",
-   "<h2>Bienvenue à bord, capitaine !<\/h2>\n      <p class=\"sous\">Ce serveur deviendra <b>{nom}<\/b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.<\/p>\n      <p>Quelques petites étapes, deux minutes environ. Gardez sous la main :<\/p>\n      <ul class=\"liste\"><li>les <b>identifiants de votre VPN<\/b>, seulement si vous voulez des téléchargements par torrents ;<\/li>\n      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Le <b>mot de passe du capitaine<\/b> (identifiant « admin », pour administrer tout le navire) est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur : notez-le en lieu sûr.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Avant de lever l'ancre.<\/b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.": "<h2>Willkommen an Bord, Kapitän!<\/h2>\n      <p class=\"sous\">Dieser Server wird zur <b>{nom}<\/b>: Filme, Serien, Musik, Bücher und YouTube ohne Werbung für das ganze Haus, von selbst geordnet und aktuell gehalten.<\/p>\n      <p>Ein paar kurze Schritte, etwa zwei Minuten. Halten Sie bereit:<\/p>\n      <ul class=\"liste\"><li>Ihre <b>VPN-Zugangsdaten<\/b>, nur wenn Sie Torrent-Downloads möchten;<\/li>\n      <li>die Vornamen der Familie, wenn Sie ein Konto pro Person möchten (freiwillig).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Das <b>Passwort des Kapitäns<\/b> (Benutzer „admin“, für das ganze Schiff) denkt sich das Schiff selbst aus: sicher und leicht zu merken, zum Beispiel <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Es erscheint am Ende der Installation auf dem Bildschirm des Servers: an einem sicheren Ort notieren.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Bevor wir den Anker lichten.<\/b> ArrMada liefert keine Filme, keine Musik und keine Bücher: Es ordnet und spielt ab, was Sie verlangen. Ein geschütztes Werk ohne Zustimmung der Rechteinhaber herunterzuladen oder zu teilen, ist in Deutschland (und den meisten Ländern) verboten, mit oder ohne VPN. Sie allein entscheiden, was an Bord kommt, und tragen dafür die Verantwortung.",
-   "Accélération et lecture hors de la maison payantes (Plex Pass)": "Hardwarebeschleunigung und Wiedergabe außer Haus kostenpflichtig (Plex Pass)",
+   " Non repris (propres à l'autre installation) : ": " Nicht übernommen (gehören zur anderen Installation): ",
+   "<b>⚠️ Vous activez les téléchargements par torrents.<\/b>\n    <ul class=\"liste\"><li>Il vous faut <b>votre propre abonnement VPN<\/b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.<\/li>\n    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France et dans la plupart des pays.<\/li>\n    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.<\/li><\/ul>": "<b>⚠️ Sie schalten Torrent-Downloads ein.<\/b>\n    <ul class=\"liste\"><li>Sie brauchen <b>ein eigenes VPN-Abo<\/b> (nächster Schritt): ArrMada stellt keines bereit und startet ohne VPN keinen einzigen Torrent.<\/li>\n    <li>Ein VPN verbirgt Ihre Adresse; es macht nicht legal, was es nicht ist. Ein geschütztes Werk ohne Zustimmung der Rechteinhaber herunterzuladen oder zu teilen, ist in Deutschland und den meisten Ländern verboten.<\/li>\n    <li>ArrMada ist ein Werkzeug zum Ordnen und Abspielen: Es enthält, speichert und bietet keine Werke und keine Links zu Werken an und ermöglicht nichts, was ein gewöhnlicher Torrent-Client mit einem handelsüblichen VPN nicht schon kann. Seine Autoren sehen, wählen und kontrollieren nicht, was Sie herunterladen: Diese Entscheidung und ihre Folgen liegen allein bei Ihnen.<\/li><\/ul>",
+   "<b>📍 La box prête son adresse au serveur : elle peut changer<\/b>\n    <ul class=\"liste\"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}<\/b> (attribution automatique, « DHCP »). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.<\/li>\n    <li>Or le navire sert aussi d'<b>annuaire (DNS)<\/b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.<\/li>\n    <li><b>Conseillé : une adresse fixe, dès maintenant<\/b>, avant de régler la box et les appareils. Proposée : <b>{c}<\/b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.<\/li>\n    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box<\/b> (« bail statique », manuel du capitaine, 3.5).<\/li><\/ul>": "<b>📍 Der Router leiht dem Server seine Adresse: Sie kann sich ändern<\/b>\n    <ul class=\"liste\"><li>Heute leiht der Router dem Server die Adresse <b>{ip}<\/b> (automatische Vergabe, „DHCP“). Nach einem Stromausfall oder mit einem neuen Router kann er ihm eine andere geben.<\/li>\n    <li>Das Schiff ist aber auch das <b>Adressbuch (DNS)<\/b> des Hauses: Mit einer anderen Adresse finden die Adressen der Dienste, das im Router eingetragene Adressbuch und die Fernseh-Apps es nicht mehr.<\/li>\n    <li><b>Empfohlen: eine feste Adresse, und zwar jetzt<\/b>, bevor Router und Geräte eingerichtet werden. Vorschlag: <b>{c}<\/b> (gleiches Netz wie der Router, am oberen Ende des Bereichs, wo Router fast nie Adressen vergeben; gerade frei). Sie können auch eine andere eintippen.<\/li>\n    <li>Andere Möglichkeit: DHCP behalten und <b>die Adresse im Router reservieren<\/b> („statische Zuweisung“, Handbuch des Kapitäns, 3.5).<\/li><\/ul>",
+   "<b>🧭 Les deux sources, en bref<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Œuvres libres<\/b> (conseillé) : films du domaine public, musique libre (licence Creative Commons), grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.<\/li>\n    <li>🏴‍☠️ <b>Téléchargements par torrents<\/b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni<\/b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).<\/li><\/ul>\n    Dans les deux cas, vos propres fichiers (disques durs, disque réseau « NAS ») sont rangés et lus de la même façon.": "<b>🧭 Die beiden Quellen, kurz erklärt<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Freie Werke<\/b> (empfohlen): gemeinfreie Filme, Musik unter Creative Commons, große Klassiker der Literatur. 100 % legal und kostenlos, ohne Konto und ohne VPN.<\/li>\n    <li>🏴‍☠️ <b>Torrent-Downloads<\/b>: was die Familie wünscht oder verfolgt (neue Filme, Serien, Diskografien, Bücher). Erfordert ein <b>kostenpflichtiges VPN-Abo, das ArrMada nicht bereitstellt<\/b>: selbst bei einem Anbieter abschließen (ein paar Euro im Monat).<\/li><\/ul>\n    In beiden Fällen werden Ihre eigenen Dateien (Festplatten, Netzwerkspeicher „NAS“) gleich geordnet und abgespielt.",
+   "<h2>Bienvenue à bord, capitaine !<\/h2>\n      <p class=\"sous\">Ce serveur deviendra <b>{nom}<\/b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.<\/p>\n      <p>Quelques réponses à donner, deux minutes environ ; ensuite, l'installation se fait toute seule en 15 à 20 minutes. Gardez sous la main :<\/p>\n      <ul class=\"liste\"><li>les <b>identifiants de votre VPN<\/b>, seulement si vous voulez des téléchargements par torrents ;<\/li>\n      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif) ;<\/li>\n      <li>votre adresse e-mail, pour le lien « Mot de passe oublié ? » (facultatif).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Le capitaine, c'est vous : la personne qui administre le serveur. Son <b>mot de passe<\/b> (identifiant « admin ») est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur (ou dans la fenêtre où l'installation a été lancée) : notez-le en lieu sûr.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Avant de lever l'ancre.<\/b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.": "<h2>Willkommen an Bord, Kapitän!<\/h2>\n      <p class=\"sous\">Dieser Server wird zur <b>{nom}<\/b>: Filme, Serien, Musik, Bücher und YouTube ohne Werbung für das ganze Haus, von selbst geordnet und aktuell gehalten.<\/p>\n      <p>Ein paar Antworten, etwa zwei Minuten; danach läuft die Installation 15 bis 20 Minuten von selbst. Halten Sie bereit:<\/p>\n      <ul class=\"liste\"><li>Ihre <b>VPN-Zugangsdaten<\/b>, nur wenn Sie Torrent-Downloads möchten;<\/li>\n      <li>die Vornamen der Familie, wenn Sie ein Konto pro Person möchten (freiwillig);<\/li>\n      <li>Ihre E-Mail-Adresse, für den Link „Passwort vergessen?“ (freiwillig).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Der Kapitän sind Sie: die Person, die den Server verwaltet. Sein <b>Passwort<\/b> (Benutzer „admin“) denkt sich das Schiff selbst aus: sicher und leicht zu merken, zum Beispiel <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Es erscheint am Ende der Installation auf dem Bildschirm des Servers (oder im Fenster, in dem die Installation gestartet wurde): an einem sicheren Ort notieren.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Bevor wir den Anker lichten.<\/b> ArrMada liefert keine Filme, keine Musik und keine Bücher: Es ordnet und spielt ab, was Sie verlangen. Ein geschütztes Werk ohne Zustimmung der Rechteinhaber herunterzuladen oder zu teilen, ist in Deutschland (und den meisten Ländern) verboten, mit oder ohne VPN. Sie allein entscheiden, was an Bord kommt, und tragen dafür die Verantwortung.",
+   "Lecture hors de la maison et options avancées payantes (Plex Pass)": "Wiedergabe außer Haus und erweiterte Optionen kostenpflichtig (Plex Pass)",
    "Airsonic en plus": "Airsonic zusätzlich",
-   "Airsonic en vedette": "Airsonic im Rampenlicht",
+   "Airsonic à la place": "Airsonic stattdessen",
    "Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.": "Android: diesen QR-Code mit der Kamera scannen, die ntfy-App abonniert von selbst.",
    "Applis soignées et gratuites : télé, téléphone, tablette": "Gepflegte, kostenlose Apps: Fernseher, Handy, Tablet",
    "ArrMada — premier lancement": "ArrMada — erster Start",
@@ -33,24 +33,24 @@ const TR = {
    "Couper le son": "Stumm",
    "Depuis %s min.": "Seit %s Min.",
    "Deux façons d'y entrer, à garder ensemble ou séparément :": "Zwei Zugänge, zusammen oder einzeln zu behalten:",
-   "Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). {sans} : pas d'avatar, l'appli ne le permet pas.": "Würfel = eine zufällig gewählte Zeichnung. Ein Foto kommt später dazu (Seite Einstellungen oder Die Brücke). {sans}: kein Avatar, die App erlaubt es nicht.",
+   "🎲 = un dessin tiré au hasard. Une photo se met plus tard (page Réglages ou Le Pont, la page où l'on regarde et écoute). {sans} : pas d'avatar, l'appli ne le permet pas.": "🎲 = eine zufällig gezogene Zeichnung. Ein Foto kommt später dazu (Seite Einstellungen oder Das Deck, die Seite zum Schauen und Hören). {sans}: kein Avatar, die App erlaubt es nicht.",
    "Désactivé :": "Ausgeschaltet:",
-   "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Danach: die Geräte im Haus so einstellen, dass sie die Dienste über ihren Namen finden (Router oder DNS, „Handbuch des Kapitäns“, Kapitel 2), und der Familie ihr Handbuch geben, online über die Startseite.",
+   "Ensuite : indiquer l'adresse du serveur dans la box (ou sur chaque appareil), pour que la maison trouve les services par leur nom (« manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Danach: die Adresse des Servers im Router (oder auf jedem Gerät) eintragen, damit das Haus die Dienste über ihren Namen findet („Handbuch des Kapitäns“, Kapitel 2), und der Familie ihr Handbuch geben, online über die Startseite.",
    "Envoi…": "Wird gesendet…",
    "Films à succès": "Erfolgsfilme",
    "Films à succès ajoutés tout seuls": "Erfolgsfilme, die von selbst kommen",
-   "Forme non permise": "Format nicht erlaubt",
+   "Format non valable": "Ungültiges Format",
    "Il manque le @ de l'adresse e-mail": "Bei der E-Mail-Adresse fehlt das @",
    "Étape %s sur %s": "Schritt %s von %s",
    "Ce que ça change": "Was das ändert",
    "Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.": "Mindestens einen der beiden behalten: sonst könnte nur der Kapitän Filme schauen.",
-   "J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Verstanden: die Adresse vom Router behalten und diese Warnung nicht mehr zeigen (weder hier noch auf der Seite Einstellungen).",
+   "J'ai compris : garder l'adresse prêtée par la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Verstanden: die vom Router geliehene Adresse behalten und diese Warnung nicht mehr zeigen (weder hier noch auf der Seite Einstellungen).",
    "J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.": "Verstanden: Ich nutze ArrMada nur für Inhalte, die ich herunterladen und kopieren darf.",
    "J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.": "Ich habe ein eigenes VPN-Abo und trage allein die Verantwortung für meine Downloads.",
    "Jellyfin seul": "Nur Jellyfin",
-   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine<\/b> et le résumé.": "Die Startseite antwortet. Die Installation erledigt ihre letzten Einstellungen und Tests (noch ein paar Minuten, siehe Terminal) und zeigt dort dann das <b>Passwort des Kapitäns<\/b> und die Zusammenfassung.",
+   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore), puis affiche le <b>mot de passe du capitaine<\/b> et le résumé dans sa fenêtre, sur le serveur.": "Die Startseite antwortet. Die Installation erledigt ihre letzten Einstellungen und Tests (noch ein paar Minuten) und zeigt dann das <b>Passwort des Kapitäns<\/b> und die Zusammenfassung in ihrem Fenster auf dem Server.",
    "L'impact :": "Der Haken:",
-   "L'installation tourne sur le serveur (15 à 20 minutes). Vous pouvez suivre chaque étape dans son terminal.<br>Cette page vous prévient dès que l'accueil répond.": "Die Installation läuft auf dem Server (15 bis 20 Minuten). Jeder Schritt lässt sich im Terminal verfolgen.<br>Diese Seite meldet sich, sobald die Startseite antwortet.",
+   "L'installation tourne sur le serveur (15 à 20 minutes). Chaque étape s'affiche dans la fenêtre de l'installation, sur le serveur.<br>Cette page vous prévient dès que l'accueil répond.": "Die Installation läuft auf dem Server (15 bis 20 Minuten). Jeder Schritt erscheint im Installationsfenster auf dem Server.<br>Diese Seite meldet sich, sobald die Startseite antwortet.",
    "L'intérêt :": "Der Vorteil:",
    "Le navire est à flot !": "Das Schiff schwimmt!",
    "Le navire se construit…": "Das Schiff wird gebaut…",
@@ -60,7 +60,7 @@ const TR = {
    "Libre et gratuit, sans compte en ligne": "Freie Software, kein Online-Konto",
    "Léger et moderne": "Leicht und modern",
    "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.": "Nur Kleinbuchstaben, Ziffern und Bindestriche (höchstens 63), kein Bindestrich am Anfang oder Ende.",
-   "Mot de passe « admin »": "Passwort für „admin“",
+   "Mot de passe du capitaine (identifiant « admin »)": "Passwort des Kapitäns (Benutzer „admin“)",
    "Musique de l'abordage": "Musik zum Entern",
    "Navidrome seul": "Nur Navidrome",
    "Navire ": "Schiff ",
@@ -71,11 +71,11 @@ const TR = {
    "Ouvrir l'accueil": "Startseite öffnen",
    "Paroles, découvertes et radios déjà réglées": "Liedtexte, Entdeckungen und Radios schon eingerichtet",
    "Plex en plus": "Plex zusätzlich",
-   "Plex en vedette": "Plex im Rampenlicht",
+   "Plex à la place": "Plex stattdessen",
    "Plus gourmand (~400 Mo de mémoire)": "Schwerer (~400 MB Arbeitsspeicher)",
    "Podcasts, interface classique": "Podcasts, klassische Oberfläche",
    "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles": "Für alle, die es schon kennen; Apps für fast alle Fernseher und Konsolen",
-   "Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine.": "Um denselben Server neu zu installieren oder einen neuen nach dem Vorbild eines anderen aufzusetzen. Der Zusatzordner auf einem NAS und die Kopie außer Haus werden nie übernommen: Sie gehören zu einer einzigen Maschine.",
+   "Pour réinstaller ce même serveur, ou en installer un nouveau à partir d'un autre. Le réglage du disque réseau (NAS) et de la copie de secours hors de la maison n'est jamais repris : il est propre à chaque machine.": "Um denselben Server neu zu installieren oder einen neuen auf Basis eines anderen aufzusetzen. Die Einstellung des Netzwerkspeichers (NAS) und der Sicherung außer Haus wird nie übernommen: Sie gehört zu jeder Maschine.",
    "Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port<\/b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.": "Einstiegspreise: Die Verlängerung kostet mehr.<br>Die <b>Portweiterleitung<\/b> erlaubt anderen, mit dem Server zu teilen: Torrents laufen viel schneller.<br>Andere Anbieter (Surfshark, ExpressVPN…) und Ausgangsländer werden nach der Installation auf der Seite Einstellungen gewählt; Vergleich: Handbuch des Kapitäns, 4.12.",
    "Profils, contrôle parental et TV en direct déjà réglés": "Profile, Jugendschutz und Live-TV schon eingerichtet",
    "Prénom": "Vorname",
@@ -86,9 +86,9 @@ const TR = {
    "Reprendre les réglages": "Einstellungen übernehmen",
    "Retirer": "Entfernen",
    "Sauvegarde trouvée": "Sicherung gefunden",
-   "Serveur injoignable : l'assistant est peut-être déjà terminé.": "Server nicht erreichbar: Der Assistent ist vielleicht schon beendet.",
+   "Serveur injoignable. Si l'installation a déjà démarré, ouvrez l'accueil du serveur ; sinon, rechargez la page dans une minute.": "Server nicht erreichbar. Wenn die Installation schon läuft, die Startseite des Servers öffnen; sonst die Seite in einer Minute neu laden.",
    "Serveur injoignable.": "Server nicht erreichbar.",
-   "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Ausgewählt unter den aktuellen Kinofilmen, nach Bewertung und Anzahl der Zuschauerstimmen auf TMDb (The Movie Database, themoviedb.org), sobald sie als Video erschienen sind.",
+   "Choisis parmi les films au cinéma en ce moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org) ; ils arrivent dès leur sortie en vidéo.": "Ausgewählt unter den Filmen, die gerade im Kino laufen, nach Bewertungen und Anzahl der Zuschauerstimmen auf TMDb (The Movie Database, themoviedb.org); sie kommen, sobald sie auf Video erscheinen.",
    "Tout remettre (même serveur)": "Alles wiederherstellen (gleicher Server)",
    "Trop générique : choisissez un navire, ou un autre nom.": "Zu allgemein: ein Schiff wählen oder einen anderen Namen.",
    "Un autre navire, au hasard": "Ein anderes Schiff, zufällig",
@@ -114,12 +114,12 @@ const TR = {
    "réglages actuels gardés": "aktuelle Einstellungen behalten",
    "réglages introuvables dans cette sauvegarde": "keine Einstellungen in dieser Sicherung gefunden",
    "sauvegarde inconnue": "unbekannte Sicherung",
-   "sur l'accueil, Jellyfin en coulisses": "auf der Startseite, Jellyfin hinter den Kulissen",
-   "sur l'accueil, Navidrome en coulisses": "auf der Startseite, Navidrome hinter den Kulissen",
+   "sur l'accueil, Jellyfin reste en arrière-plan": "auf der Startseite, Jellyfin bleibt im Hintergrund",
+   "sur l'accueil, Navidrome reste en arrière-plan": "auf der Startseite, Navidrome bleibt im Hintergrund",
    "valeur non permise": "Wert nicht erlaubt",
    "vide": "leer",
    "« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).": "„Hoist the Colours“ stammt aus Fluch der Karibik, aber an Bord liest es sich anders:\n👑 die gefangene Königin ist Arcom (die französische Behörde gegen Piraterie);\n⏰ wenn die Stunde schlägt: das Skript startet;\n🏴‍☠️ die Farben, die wir hissen: die Flagge von ArrMada;\n🤝 die Brüder: alle anderen Besatzungen unter der Flagge von ArrMada;\n🕊️ die Freiheit und die Seele der Piraten, die niemals stirbt: das VPN, die Torrents und die ganze Freibeuterei (die das Gesetz missbilligt: siehe die Warnung).",
-   "« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde": "„Einstellungen übernehmen“: neues Schiff, Einstellungen in den nächsten Schritten vorausgefüllt. „Alles wiederherstellen“: Konten, Wiedergabeverlauf, Einstellungen der Apps, Bücher: Der Server wird wieder zu dem aus der Sicherung",
+   "« Reprendre les réglages » : un nouveau navire, avec les réglages préremplis aux étapes suivantes.<br>« Tout remettre » : le même serveur, tel qu'il était dans la sauvegarde (comptes, historique de visionnage, réglages des applis, livres)": "„Einstellungen übernehmen“: ein neues Schiff, mit vorausgefüllten Einstellungen in den nächsten Schritten.<br>„Alles zurückholen“: derselbe Server, wie er in der Sicherung war (Konten, Verlauf, App-Einstellungen, Bücher)",
    "À propos de cette chanson": "Über dieses Lied",
    "Âge": "Alter",
    "Évolue lentement": "Entwickelt sich langsam",
@@ -127,7 +127,7 @@ const TR = {
    "⏳ Restauration en cours (quelques minutes)…": "⏳ Wiederherstellung läuft (ein paar Minuten)…",
    "♻️ Déjà un navire ? Reprendre ses réglages (facultatif)": "♻️ Schon ein Schiff? Seine Einstellungen übernehmen (freiwillig)",
    "⚓ Le nom du navire": "⚓ Der Name des Schiffs",
-   "⚓ Lever l'ancre": "⚓ Anker lichten",
+   "⚓ Lever l'ancre (lancer l'installation)": "⚓ Anker lichten (Installation starten)",
    "⚓ Navire": "⚓ Schiff",
    "✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.": "✅ {n} Einstellung(en) übernommen: in den nächsten Schritten prüfen.",
    "✓ Adresse fixe déjà posée par ArrMada : <b>{ip}<\/b>.": "✓ Feste Adresse schon von ArrMada gesetzt: <b>{ip}<\/b>.",
@@ -140,23 +140,25 @@ const TR = {
    "👆 clic = copié": "👆 Klick = kopiert",
    "📱 Abonner un téléphone": "📱 Ein Handy abonnieren",
    "🔑 Capitaine": "🔑 Kapitän",
-   "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur.": "🔑 Erster Besuch in Plex: mit dem plex.tv-Konto anmelden und den Server beanspruchen.",
+   "🔑 Première visite de Plex : se connecter à son compte plex.tv et y associer le serveur.": "🔑 Erster Besuch in Plex: mit dem plex.tv-Konto anmelden und den Server beanspruchen.",
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: einen fehlenden Film oder eine Serie wünschen, sie kommt von selbst.",
    "🧑 Adulte": "🧑 Erwachsen",
    "🧑‍🎓 Ado": "🧑‍🎓 Jugendlich",
    "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Jugendlich (ab 12)",
    "🧒 Enfant": "🧒 Kind",
    "🧒 Enfant (-10 ans)": "🧒 Kind (ab 10)",
-   "🧸 Tout-petit (tous publics)": "🧸 Kleinkind (ohne Altersgrenze)"
+   "🧸 Tout-petit (tous publics)": "🧸 Kleinkind (ohne Altersgrenze)",
+   " Revenez à l'étape concernée pour corriger, puis relancez.": " Zum betroffenen Schritt zurückgehen, korrigieren und neu starten.",
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Nach 4 Stunden immer noch keine Antwort: das Installationsfenster auf dem Server ansehen."
   },
   "etapes": {
    "adresse": {
-    "titre": "Die Adresse des Schiffs",
+    "titre": "Die Adresse des Servers",
     "sous": "Wie die Geräte im Haus den Server finden. Später änderbar: Seite Einstellungen, Bereich Netzwerk."
    },
    "cap": {
-    "titre": "Der Kurs: welche Sprache, und woher kommt die Ladung?",
-    "sous": "Zuerst die Sprache der Besatzung. Dann, woher die Werke kommen: Freie Werke sind vorab angekreuzt, Torrents sind optional."
+    "titre": "Der Kurs: die Sprache, und woher die Werke kommen",
+    "sous": "Zuerst die Sprache der Besatzung. Dann, woher die Werke kommen: Freie Werke sind vorab angekreuzt, Torrents (Peer-to-Peer-Downloads zwischen Privatleuten) sind optional."
    },
    "cargaison": {
     "titre": "Die Ladung",
@@ -171,7 +173,7 @@ const TR = {
    },
    "vpn": {
     "titre": "Das VPN für die Downloads",
-    "sous": "Downloads gehen nur über dieses VPN hinaus, nie über die Internetverbindung des Hauses. Dafür braucht es ein Abo bei einem dieser Anbieter."
+    "sous": "Ein VPN ist ein kostenpflichtiger Dienst, der Downloads über eine andere Adresse als die des Hauses leitet. Downloads gehen nur über dieses VPN hinaus, nie über die Internetverbindung des Hauses. Dafür braucht es ein Abo bei einem dieser Anbieter."
    }
   },
   "comptes": {
@@ -190,11 +192,11 @@ const TR = {
   },
   "aide": {
    "ALERTES_NTFY": "Ein geheimer, für Sie ausgeloster Name: Die Warnungen des Servers (Ausfall, Festplatte fast voll…) erreichen die Handys, die diesen Namen abonniert haben, mit der kostenlosen App ntfy. Leer = keine Warnungen.",
-   "FAMILLE_MEMBRES": "Ein Vorname pro Person (er ist der Benutzername: ohne Akzente und Leerzeichen) und ihr Alter, um den passenden Jugendschutz vorzuschlagen. Alles lässt sich später auf der Seite Einstellungen ändern, Knopf 👥 Besatzung verwalten.",
+   "FAMILLE_MEMBRES": "Ein Vorname pro Person (er ist der Benutzername: ohne Akzente und Leerzeichen) und ihr Alter, um den passenden Jugendschutz vorzuschlagen. „Profil1“, „Profil2“… durch die echten Vornamen ersetzen. Alles lässt sich später auf der Seite Einstellungen ändern, Knopf 👥 Besatzung verwalten.",
    "OPENSUBTITLES_USER": "Freiwillig: Ein kostenloses Konto auf opensubtitles.com (nicht .org) liefert viel mehr SDH-Untertitel (20 pro Tag). Ohne Konto werden andere kostenlose Quellen genutzt.",
-   "SOURDS_MALENTENDANTS": "Für ein gehörloses oder schwerhöriges Familienmitglied: Für jeden Film und jede Folge wird von selbst ein Untertitel in der Sprache der Besatzung gesucht (siehe erster Schritt), am liebsten „SDH“ (die Dialoge, aber auch Geräusche, Musik und wer spricht), und er wird in Jellyfin standardmäßig angezeigt, auch bei Ton in derselben Sprache. Fügt eine App hinzu (Bazarr, ~200 MB Arbeitsspeicher).",
+   "SOURDS_MALENTENDANTS": "Für ein gehörloses oder schwerhöriges Familienmitglied: Für jeden Film und jede Folge wird von selbst ein Untertitel in der Sprache der Besatzung gesucht (siehe erster Schritt), am liebsten „SDH“ (die Dialoge, aber auch Geräusche, Musik und wer spricht), und er wird in Jellyfin standardmäßig angezeigt, auch bei Ton in derselben Sprache. Fügt eine App hinzu (Bazarr, die die Untertitel sucht; ~200 MB Arbeitsspeicher).",
    "SOURDS_PROFILS_JELLYFIN": "Die Konten, die immer Untertitel sehen. Die anderen bekommen sie nicht von vornherein (Taste CC). Später Konto für Konto änderbar: Seite Einstellungen, 👥 Besatzung verwalten.",
-   "VPN_PASSWORD": "Das Passwort zu diesem Benutzernamen. Es bleibt auf dem Server, nur für den Administrator lesbar.",
+   "VPN_PASSWORD": "Das Passwort zu diesem Benutzernamen. Es bleibt auf dem Server, nur für den Kapitän lesbar.",
    "VPN_PROVIDER": "Das Konto wird auf der Website des Anbieters abgeschlossen: Für den nächsten Schritt braucht es nur Benutzername und Passwort.",
    "VPN_USER": "Oft etwas anderes als die E-Mail des Kontos. PIA: p1234567; Proton: Benutzername „OpenVPN / IKEv2“ auf account.proton.me; NordVPN, Surfshark: „Service-Zugangsdaten“ im Kundenbereich."
   },
@@ -257,7 +259,7 @@ const TR = {
   },
   "schema": {
    "LANGUE": {
-    "label": "Sprache der Voreinstellungen",
+    "label": "Sprache von Filmen, Serien und Apps",
     "aide": "Die Sprache von Filmen, Serien, Untertiteln und Apps sowie der Startauswahl (Radios, Sender, Bücher). Eine Änderung gilt ab jetzt: Was schon da ist, bleibt, wie es ist.",
     "choix": {
      "fr": "Français: französische Fassung, französischsprachige Radios, Autoren und Sender",
@@ -284,10 +286,10 @@ const TR = {
     }
    },
    "VPN_USER": {
-    "label": "VPN-Benutzername (OpenVPN)"
+    "label": "VPN-Benutzername"
    },
    "VPN_PASSWORD": {
-    "label": "VPN-Passwort (OpenVPN)"
+    "label": "VPN-Passwort"
    },
    "JELLYFIN_PROFILES": {
     "label": "Gemeinsame Jellyfin-Profile ohne Passwort",
@@ -375,15 +377,15 @@ const TR = {
    },
    "LIDARR_ARTISTS": {
     "label": "Verfolgte Künstler",
-    "aide": "Ihre ganze Diskografie kommt."
+    "aide": "Ein Name pro Künstler, getrennt durch „|“ (senkrechter Strich). Ihre ganze Diskografie kommt."
    },
    "BINDERY_AUTEURS": {
     "label": "Verfolgte Autoren",
-    "aide": "Ihre Bücher kommen von selbst, und die nächsten, sobald sie erscheinen. Ein in Bindery entfernter Autor wird nicht wieder hinzugefügt."
+    "aide": "Ein Name pro Autor, getrennt durch „|“ (senkrechter Strich). Ihre Bücher kommen von selbst, und die nächsten, sobald sie erscheinen. Ein in Bindery entfernter Autor wird nicht wieder hinzugefügt."
    },
    "PONT_LIVRES": {
     "label": "Bücher in der Brücke",
-    "aide": "Der Reiter Bücher der Brücke: im Browser lesen, an den E-Reader senden, ein Buch wünschen. Ausgeschaltet zeigt die Brücke nur Filme, Serien und Musik; die Bücher bleiben in Calibre-Web."
+    "aide": "Das Deck ist die Seite, auf der die Familie schaut, hört und liest. Der Reiter Bücher der Brücke: im Browser lesen, an den E-Reader senden, ein Buch wünschen. Ausgeschaltet zeigt die Brücke nur Filme, Serien und Musik; die Bücher bleiben in Calibre-Web."
    },
    "PONT_MUSIQUE": {
     "label": "Musik in der Brücke",
@@ -394,7 +396,7 @@ const TR = {
     "aide": "Ein paar gemeinfreie Werke, bei der Installation abgelegt, um das Schiff sofort zu entdecken. Ausschalten entfernt sie (und nur sie). ⚖️ Außer freien Werken liefert ArrMada keine Werke: Sie allein wählen, was an Bord kommt, und ein geschütztes Werk ohne Zustimmung der Rechteinhaber herunterzuladen, ist verboten, auch mit VPN."
    },
    "CATALOGUE_LIBRE": {
-    "label": "Urheberrechtsfreie Werke, jede Nacht",
+    "label": "Urheberrechtsfreie Werke, nach und nach hinzugefügt",
     "aide": "Gemeinfreie Filme (Katalog WikiFlix), Musik unter Creative Commons und Klassiker der Literatur, nach und nach hinzugefügt, die bekanntesten zuerst. 100 % legal, ohne Konto, ohne VPN."
    },
    "TELECHARGEMENTS": {
@@ -402,7 +404,7 @@ const TR = {
     "aide": "Gewünschte Filme, Serien, Musik und Bücher kommen per Torrent, immer über ein kostenpflichtiges VPN (ein Dienst, der die Adresse des Hauses verbirgt). Nicht angekreuzt: nur Ihre eigenen Dateien, das NAS und freie Werke (Download-Apps entfernt, ihre Daten bleiben). ⚖️ Ein geschütztes Werk ohne Zustimmung der Rechteinhaber herunterzuladen, ist verboten: Sie allein sind für Ihre Wünsche verantwortlich."
    },
    "LIGHT_MODE": {
-    "label": "Version des Schiffs: vollständig oder leicht",
+    "label": "Version des Servers: vollständig oder leicht",
     "aide": "Vollständig: ein Passwort für alles, die Brücke, YouTube ohne Werbung und Überwachung der Apps. Leicht: für einen alten PC (~1,3 GB weniger Arbeitsspeicher), aber ein Passwort pro App, keine Brücke und kein YouTube ohne Werbung.",
     "choix": {
      "auto": "Automatisch: leicht unter 5,5 GB Arbeitsspeicher, sonst vollständig (empfohlen)",
@@ -441,14 +443,14 @@ const TR = {
    " (conseillée)": " (recomendado)",
    " (exemple : ": " (ejemplo: ",
    " (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)": " (⚠️ viene de «{machine}»: solo para ese mismo servidor, reinstalado)",
-   " Écartés (non permis ici) : ": " Descartado (no permitido aquí): ",
-   "<b>⚠️ Vous activez les téléchargements par torrents.<\/b>\n    <ul class=\"liste\"><li>Il vous faut <b>votre propre abonnement VPN<\/b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.<\/li>\n    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Arcom) et dans la plupart des pays.<\/li>\n    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.<\/li><\/ul>": "<b>⚠️ Está activando las descargas por torrent.<\/b>\n    <ul class=\"liste\"><li>Necesita <b>su propia suscripción a una VPN<\/b> (siguiente paso): ArrMada no la proporciona y no inicia ningún torrent sin ella.<\/li>\n    <li>Una VPN oculta su dirección; no vuelve legal lo que no lo es. Descargar o compartir una obra protegida sin el permiso de sus titulares es ilegal en España y en la mayoría de los países.<\/li>\n    <li>ArrMada es una herramienta para ordenar y reproducir: no contiene, no aloja ni ofrece ninguna obra ni ningún enlace a una obra, y no permite nada que un cliente de torrent corriente y una VPN comercial no permitan ya. Sus autores no ven, no eligen ni controlan lo que usted descarga: esa elección, y sus consecuencias, son solo suyas.<\/li><\/ul>",
-   "<b>📍 La box prête son adresse au serveur : elle peut changer<\/b>\n    <ul class=\"liste\"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}<\/b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.<\/li>\n    <li>Or le navire sert aussi d'<b>annuaire (DNS)<\/b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.<\/li>\n    <li><b>Conseillé : une adresse fixe, dès maintenant<\/b>, avant de régler la box et les appareils. Proposée : <b>{c}<\/b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.<\/li>\n    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box<\/b> (« bail statique », manuel du capitaine, 3.5).<\/li><\/ul>": "<b>📍 El router le presta su dirección al servidor: puede cambiar<\/b>\n    <ul class=\"liste\"><li>Hoy el router le presta al servidor la dirección <b>{ip}<\/b> (DHCP). Tras un corte de luz o con un router nuevo, puede darle otra.<\/li>\n    <li>Pero el barco es también la <b>guía (DNS)<\/b> de la casa: con otra dirección, las direcciones de los servicios, la guía configurada en el router y las apps de la tele ya no lo encuentran.<\/li>\n    <li><b>Recomendado: una dirección fija, ahora mismo<\/b>, antes de configurar el router y los aparatos. Propuesta: <b>{c}<\/b> (misma red que el router, al final del rango, donde los routers casi nunca reparten direcciones; libre ahora mismo). Puede escribir otra.<\/li>\n    <li>Otra opción: mantener el DHCP y <b>reservar la dirección en el router<\/b> («asignación estática», manual del capitán, 3.5).<\/li><\/ul>",
-   "<b>🧭 Les deux sources, en bref<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Œuvres libres<\/b> (conseillé) : films du domaine public, musique sous Creative Commons, grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.<\/li>\n    <li>🏴‍☠️ <b>Téléchargements par torrents<\/b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni<\/b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).<\/li><\/ul>\n    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.": "<b>🧭 Las dos fuentes, en resumen<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Obras libres<\/b> (recomendado): películas de dominio público, música Creative Commons, grandes clásicos de la literatura. 100 % legal y gratis, sin cuenta y sin VPN.<\/li>\n    <li>🏴‍☠️ <b>Descargas por torrent<\/b>: lo que la familia pide o sigue (películas recientes, series, discografías, libros). Requiere una <b>suscripción de pago a una VPN, que ArrMada no proporciona<\/b>: contrátela usted mismo con un proveedor (unos pocos euros al mes).<\/li><\/ul>\n    En ambos casos, sus propios archivos (discos, NAS) se ordenan y se reproducen igual.",
-   "<h2>Bienvenue à bord, capitaine !<\/h2>\n      <p class=\"sous\">Ce serveur deviendra <b>{nom}<\/b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.<\/p>\n      <p>Quelques petites étapes, deux minutes environ. Gardez sous la main :<\/p>\n      <ul class=\"liste\"><li>les <b>identifiants de votre VPN<\/b>, seulement si vous voulez des téléchargements par torrents ;<\/li>\n      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Le <b>mot de passe du capitaine<\/b> (identifiant « admin », pour administrer tout le navire) est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur : notez-le en lieu sûr.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Avant de lever l'ancre.<\/b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.": "<h2>¡Bienvenido a bordo, capitán!<\/h2>\n      <p class=\"sous\">Este servidor se convertirá en el <b>{nom}<\/b>: películas, series, música, libros y YouTube sin anuncios para toda la casa, ordenados y actualizados solos.<\/p>\n      <p>Unos pocos pasos cortos, unos dos minutos. Tenga a mano:<\/p>\n      <ul class=\"liste\"><li>sus <b>credenciales de la VPN<\/b>, solo si quiere descargas por torrent;<\/li>\n      <li>los nombres de la familia, si quiere una cuenta por persona (opcional).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 La <b>contraseña del capitán<\/b> (usuario «admin», para gobernar todo el barco) la inventa el propio barco: segura y fácil de recordar, por ejemplo <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Aparece al final de la instalación, en la pantalla del servidor: anótela en un lugar seguro.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Antes de levar anclas.<\/b> ArrMada no proporciona películas, ni música, ni libros: ordena y reproduce lo que usted le pide. Descargar o compartir una obra protegida sin el permiso de sus titulares es ilegal en España (y en la mayoría de los países), con o sin VPN. Solo usted decide lo que sube a bordo, y es responsable de ello.",
-   "Accélération et lecture hors de la maison payantes (Plex Pass)": "Aceleración por hardware y reproducción fuera de casa de pago (Plex Pass)",
+   " Non repris (propres à l'autre installation) : ": " No recuperados (propios de la otra instalación): ",
+   "<b>⚠️ Vous activez les téléchargements par torrents.<\/b>\n    <ul class=\"liste\"><li>Il vous faut <b>votre propre abonnement VPN<\/b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.<\/li>\n    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France et dans la plupart des pays.<\/li>\n    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.<\/li><\/ul>": "<b>⚠️ Está activando las descargas por torrent.<\/b>\n    <ul class=\"liste\"><li>Necesita <b>su propia suscripción a una VPN<\/b> (siguiente paso): ArrMada no la proporciona y no inicia ningún torrent sin ella.<\/li>\n    <li>Una VPN oculta su dirección; no vuelve legal lo que no lo es. Descargar o compartir una obra protegida sin el permiso de sus titulares es ilegal en España y en la mayoría de los países.<\/li>\n    <li>ArrMada es una herramienta para ordenar y reproducir: no contiene, no aloja ni ofrece ninguna obra ni ningún enlace a una obra, y no permite nada que un cliente de torrent corriente y una VPN comercial no permitan ya. Sus autores no ven, no eligen ni controlan lo que usted descarga: esa elección, y sus consecuencias, son solo suyas.<\/li><\/ul>",
+   "<b>📍 La box prête son adresse au serveur : elle peut changer<\/b>\n    <ul class=\"liste\"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}<\/b> (attribution automatique, « DHCP »). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.<\/li>\n    <li>Or le navire sert aussi d'<b>annuaire (DNS)<\/b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.<\/li>\n    <li><b>Conseillé : une adresse fixe, dès maintenant<\/b>, avant de régler la box et les appareils. Proposée : <b>{c}<\/b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.<\/li>\n    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box<\/b> (« bail statique », manuel du capitaine, 3.5).<\/li><\/ul>": "<b>📍 El router le presta su dirección al servidor: puede cambiar<\/b>\n    <ul class=\"liste\"><li>Hoy el router le presta al servidor la dirección <b>{ip}<\/b> (asignación automática, «DHCP»). Tras un corte de luz o con un router nuevo, puede darle otra.<\/li>\n    <li>Pero el barco es también la <b>guía (DNS)<\/b> de la casa: con otra dirección, las direcciones de los servicios, la guía configurada en el router y las apps de la tele ya no lo encuentran.<\/li>\n    <li><b>Recomendado: una dirección fija, ahora mismo<\/b>, antes de configurar el router y los aparatos. Propuesta: <b>{c}<\/b> (misma red que el router, al final del rango, donde los routers casi nunca reparten direcciones; libre ahora mismo). Puede escribir otra.<\/li>\n    <li>Otra opción: mantener el DHCP y <b>reservar la dirección en el router<\/b> («asignación estática», manual del capitán, 3.5).<\/li><\/ul>",
+   "<b>🧭 Les deux sources, en bref<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Œuvres libres<\/b> (conseillé) : films du domaine public, musique libre (licence Creative Commons), grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.<\/li>\n    <li>🏴‍☠️ <b>Téléchargements par torrents<\/b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni<\/b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).<\/li><\/ul>\n    Dans les deux cas, vos propres fichiers (disques durs, disque réseau « NAS ») sont rangés et lus de la même façon.": "<b>🧭 Las dos fuentes, en resumen<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Obras libres<\/b> (recomendado): películas de dominio público, música Creative Commons, grandes clásicos de la literatura. 100 % legal y gratis, sin cuenta y sin VPN.<\/li>\n    <li>🏴‍☠️ <b>Descargas por torrent<\/b>: lo que la familia pide o sigue (películas recientes, series, discografías, libros). Requiere una <b>suscripción de pago a una VPN, que ArrMada no proporciona<\/b>: contrátela usted mismo con un proveedor (unos pocos euros al mes).<\/li><\/ul>\n    En ambos casos, sus propios archivos (discos duros, disco de red «NAS») se ordenan y se reproducen igual.",
+   "<h2>Bienvenue à bord, capitaine !<\/h2>\n      <p class=\"sous\">Ce serveur deviendra <b>{nom}<\/b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.<\/p>\n      <p>Quelques réponses à donner, deux minutes environ ; ensuite, l'installation se fait toute seule en 15 à 20 minutes. Gardez sous la main :<\/p>\n      <ul class=\"liste\"><li>les <b>identifiants de votre VPN<\/b>, seulement si vous voulez des téléchargements par torrents ;<\/li>\n      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif) ;<\/li>\n      <li>votre adresse e-mail, pour le lien « Mot de passe oublié ? » (facultatif).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Le capitaine, c'est vous : la personne qui administre le serveur. Son <b>mot de passe<\/b> (identifiant « admin ») est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur (ou dans la fenêtre où l'installation a été lancée) : notez-le en lieu sûr.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Avant de lever l'ancre.<\/b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.": "<h2>¡Bienvenido a bordo, capitán!<\/h2>\n      <p class=\"sous\">Este servidor se convertirá en el <b>{nom}<\/b>: películas, series, música, libros y YouTube sin anuncios para toda la casa, ordenados y actualizados solos.<\/p>\n      <p>Unas pocas respuestas, unos dos minutos; después, la instalación sigue sola de 15 a 20 minutos. Tenga a mano:<\/p>\n      <ul class=\"liste\"><li>sus <b>credenciales de la VPN<\/b>, solo si quiere descargas por torrent;<\/li>\n      <li>los nombres de la familia, si quiere una cuenta por persona (opcional);<\/li>\n      <li>su dirección de correo, para el enlace «¿Olvidó su contraseña?» (opcional).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 El capitán es usted: la persona que administra el servidor. Su <b>contraseña<\/b> (usuario «admin») la inventa el propio barco: segura y fácil de recordar, por ejemplo <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Aparece al final de la instalación, en la pantalla del servidor (o en la ventana donde se lanzó la instalación): anótela en un lugar seguro.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Antes de levar anclas.<\/b> ArrMada no proporciona películas, ni música, ni libros: ordena y reproduce lo que usted le pide. Descargar o compartir una obra protegida sin el permiso de sus titulares es ilegal en España (y en la mayoría de los países), con o sin VPN. Solo usted decide lo que sube a bordo, y es responsable de ello.",
+   "Lecture hors de la maison et options avancées payantes (Plex Pass)": "Reproducción fuera de casa y opciones avanzadas de pago (Plex Pass)",
    "Airsonic en plus": "Airsonic además",
-   "Airsonic en vedette": "Airsonic en primer plano",
+   "Airsonic à la place": "Airsonic en su lugar",
    "Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.": "Android: escanee este código QR con la cámara, la app ntfy se suscribe sola.",
    "Applis soignées et gratuites : télé, téléphone, tablette": "Apps gratuitas y cuidadas: tele, móvil, tableta",
    "ArrMada — premier lancement": "ArrMada — primer arranque",
@@ -466,24 +468,24 @@ const TR = {
    "Couper le son": "Silenciar",
    "Depuis %s min.": "Desde hace %s min.",
    "Deux façons d'y entrer, à garder ensemble ou séparément :": "Dos accesos, para mantener juntos o por separado:",
-   "Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). {sans} : pas d'avatar, l'appli ne le permet pas.": "Dado = un dibujo elegido al azar. Una foto se puede añadir después (página Ajustes o El Puente). {sans}: sin avatar, la app no lo permite.",
+   "🎲 = un dessin tiré au hasard. Une photo se met plus tard (page Réglages ou Le Pont, la page où l'on regarde et écoute). {sans} : pas d'avatar, l'appli ne le permet pas.": "🎲 = un dibujo elegido al azar. Una foto se pone más tarde (página Ajustes o La Cubierta, la página donde se ve y se escucha). {sans}: sin avatar, la aplicación no lo permite.",
    "Désactivé :": "Desactivado:",
-   "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Después: configurar los aparatos de la casa para que encuentren los servicios por su nombre (router o DNS, «manual del capitán», capítulo 2), y dar a la familia su manual, en línea desde la página de inicio.",
+   "Ensuite : indiquer l'adresse du serveur dans la box (ou sur chaque appareil), pour que la maison trouve les services par leur nom (« manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Después: indicar la dirección del servidor en el router (o en cada aparato), para que la casa encuentre los servicios por su nombre («manual del capitán», capítulo 2), y dar a la familia su manual, en línea desde el inicio.",
    "Envoi…": "Enviando…",
    "Films à succès": "Películas de éxito",
    "Films à succès ajoutés tout seuls": "Películas de éxito que llegan solas",
-   "Forme non permise": "Formato no permitido",
+   "Format non valable": "Formato no válido",
    "Il manque le @ de l'adresse e-mail": "A la dirección de correo le falta la @",
    "Étape %s sur %s": "Paso %s de %s",
    "Ce que ça change": "Qué cambia",
    "Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.": "Mantenga al menos uno de los dos: si no, solo el capitán podría ver películas.",
-   "J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Entendido: mantener la dirección del router y no volver a mostrar este aviso (ni aquí ni en la página Ajustes).",
+   "J'ai compris : garder l'adresse prêtée par la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Entendido: mantener la dirección prestada por el router y no volver a mostrar este aviso (ni aquí ni en la página Ajustes).",
    "J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.": "Entendido: solo uso ArrMada para contenidos que tengo derecho a descargar y copiar.",
    "J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.": "Tengo mi propia suscripción a una VPN y soy el único responsable de lo que descargo.",
    "Jellyfin seul": "Solo Jellyfin",
-   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine<\/b> et le résumé.": "La página de inicio responde. La instalación termina sus últimos ajustes y pruebas (unos minutos más, vea el terminal) y luego muestra allí la <b>contraseña del capitán<\/b> y el resumen.",
+   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore), puis affiche le <b>mot de passe du capitaine<\/b> et le résumé dans sa fenêtre, sur le serveur.": "El inicio responde. La instalación termina sus últimos ajustes y pruebas (unos minutos más) y luego muestra la <b>contraseña del capitán<\/b> y el resumen en su ventana, en el servidor.",
    "L'impact :": "La contrapartida:",
-   "L'installation tourne sur le serveur (15 à 20 minutes). Vous pouvez suivre chaque étape dans son terminal.<br>Cette page vous prévient dès que l'accueil répond.": "La instalación se ejecuta en el servidor (de 15 a 20 minutos). Puede seguir cada paso en su terminal.<br>Esta página le avisa en cuanto responda la página de inicio.",
+   "L'installation tourne sur le serveur (15 à 20 minutes). Chaque étape s'affiche dans la fenêtre de l'installation, sur le serveur.<br>Cette page vous prévient dès que l'accueil répond.": "La instalación se ejecuta en el servidor (de 15 a 20 minutos). Cada paso aparece en la ventana de la instalación, en el servidor.<br>Esta página le avisa en cuanto responda el inicio.",
    "L'intérêt :": "La ventaja:",
    "Le navire est à flot !": "¡El barco está a flote!",
    "Le navire se construit…": "El barco se está construyendo…",
@@ -493,7 +495,7 @@ const TR = {
    "Libre et gratuit, sans compte en ligne": "Software libre, sin cuenta en línea",
    "Léger et moderne": "Ligero y moderno",
    "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.": "Solo minúsculas, cifras y guiones (63 como máximo), sin guion al principio ni al final.",
-   "Mot de passe « admin »": "Contraseña de «admin»",
+   "Mot de passe du capitaine (identifiant « admin »)": "Contraseña del capitán (usuario «admin»)",
    "Musique de l'abordage": "Música de abordaje",
    "Navidrome seul": "Solo Navidrome",
    "Navire ": "Barco ",
@@ -504,11 +506,11 @@ const TR = {
    "Ouvrir l'accueil": "Abrir la página de inicio",
    "Paroles, découvertes et radios déjà réglées": "Letras, descubrimientos y radios ya configurados",
    "Plex en plus": "Plex además",
-   "Plex en vedette": "Plex en primer plano",
+   "Plex à la place": "Plex en su lugar",
    "Plus gourmand (~400 Mo de mémoire)": "Más pesado (~400 MB de memoria)",
    "Podcasts, interface classique": "Pódcasts, interfaz clásica",
    "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles": "Para quien ya lo conoce; apps en casi todas las teles y consolas",
-   "Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine.": "Para reinstalar este mismo servidor o montar uno nuevo a partir de otro. La carpeta extra de un NAS y la copia fuera de casa nunca se recuperan: pertenecen a una sola máquina.",
+   "Pour réinstaller ce même serveur, ou en installer un nouveau à partir d'un autre. Le réglage du disque réseau (NAS) et de la copie de secours hors de la maison n'est jamais repris : il est propre à chaque machine.": "Para reinstalar este mismo servidor, o instalar uno nuevo a partir de otro. El ajuste del disco de red (NAS) y de la copia de seguridad fuera de casa nunca se recupera: es propio de cada máquina.",
    "Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port<\/b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.": "Precios de lanzamiento: la renovación cuesta más.<br>La <b>redirección de puertos<\/b> permite que otros compartan con el servidor: los torrents van mucho más rápido.<br>Otros proveedores (Surfshark, ExpressVPN…) y países de salida se eligen tras la instalación, en la página Ajustes; comparativa: manual del capitán, 4.12.",
    "Profils, contrôle parental et TV en direct déjà réglés": "Perfiles, control parental y TV en directo ya configurados",
    "Prénom": "Nombre",
@@ -519,9 +521,9 @@ const TR = {
    "Reprendre les réglages": "Recuperar los ajustes",
    "Retirer": "Quitar",
    "Sauvegarde trouvée": "Copia de seguridad encontrada",
-   "Serveur injoignable : l'assistant est peut-être déjà terminé.": "Servidor inaccesible: puede que el asistente ya haya terminado.",
+   "Serveur injoignable. Si l'installation a déjà démarré, ouvrez l'accueil du serveur ; sinon, rechargez la page dans une minute.": "Servidor inaccesible. Si la instalación ya ha empezado, abra el inicio del servidor; si no, recargue la página dentro de un minuto.",
    "Serveur injoignable.": "Servidor inaccesible.",
-   "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Elegidas entre las películas en cartelera, según la nota y el número de opiniones de los espectadores en TMDb (The Movie Database, themoviedb.org), una vez publicadas en vídeo.",
+   "Choisis parmi les films au cinéma en ce moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org) ; ils arrivent dès leur sortie en vidéo.": "Elegidas entre las películas en cines ahora mismo, según las notas y el número de opiniones de los espectadores en TMDb (The Movie Database, themoviedb.org); llegan en cuanto salen en vídeo.",
    "Tout remettre (même serveur)": "Restaurarlo todo (mismo servidor)",
    "Trop générique : choisissez un navire, ou un autre nom.": "Demasiado genérico: elija un barco u otro nombre.",
    "Un autre navire, au hasard": "Otro barco, al azar",
@@ -547,12 +549,12 @@ const TR = {
    "réglages actuels gardés": "ajustes actuales conservados",
    "réglages introuvables dans cette sauvegarde": "ningún ajuste encontrado en esta copia de seguridad",
    "sauvegarde inconnue": "copia de seguridad desconocida",
-   "sur l'accueil, Jellyfin en coulisses": "en la página de inicio, Jellyfin entre bastidores",
-   "sur l'accueil, Navidrome en coulisses": "en la página de inicio, Navidrome entre bastidores",
+   "sur l'accueil, Jellyfin reste en arrière-plan": "en el inicio, Jellyfin queda en segundo plano",
+   "sur l'accueil, Navidrome reste en arrière-plan": "en el inicio, Navidrome queda en segundo plano",
    "valeur non permise": "valor no permitido",
    "vide": "vacío",
    "« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).": "«Hoist the Colours» viene de Piratas del Caribe, pero a bordo se lee de otra manera:\n👑 la reina prisionera es Arcom (el organismo francés contra la piratería);\n⏰ cuando suena la hora: el script arranca;\n🏴‍☠️ los colores que izamos: la bandera de ArrMada;\n🤝 los hermanos: todas las demás tripulaciones que navegan con ArrMada;\n🕊️ la libertad y el alma de los piratas que nunca morirá: la VPN, los torrents y el resto de la piratería (que la ley no ve con buenos ojos: vea el aviso).",
-   "« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde": "«Recuperar los ajustes»: barco nuevo, ajustes rellenados de antemano en los siguientes pasos. «Restaurarlo todo»: cuentas, historial de visionado, ajustes de las apps, libros: el servidor vuelve a ser el de la copia",
+   "« Reprendre les réglages » : un nouveau navire, avec les réglages préremplis aux étapes suivantes.<br>« Tout remettre » : le même serveur, tel qu'il était dans la sauvegarde (comptes, historique de visionnage, réglages des applis, livres)": "«Recuperar los ajustes»: un barco nuevo, con los ajustes ya rellenados en los pasos siguientes.<br>«Restaurarlo todo»: el mismo servidor, tal como estaba en la copia (cuentas, historial, ajustes de las aplicaciones, libros)",
    "À propos de cette chanson": "Sobre esta canción",
    "Âge": "Edad",
    "Évolue lentement": "Evoluciona despacio",
@@ -560,7 +562,7 @@ const TR = {
    "⏳ Restauration en cours (quelques minutes)…": "⏳ Restaurando (unos minutos)…",
    "♻️ Déjà un navire ? Reprendre ses réglages (facultatif)": "♻️ ¿Ya tiene un barco? Recupere sus ajustes (opcional)",
    "⚓ Le nom du navire": "⚓ El nombre del barco",
-   "⚓ Lever l'ancre": "⚓ Levar anclas",
+   "⚓ Lever l'ancre (lancer l'installation)": "⚓ Levar anclas (iniciar la instalación)",
    "⚓ Navire": "⚓ Barco",
    "✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.": "✅ {n} ajuste(s) recuperado(s): revíselos en los siguientes pasos.",
    "✓ Adresse fixe déjà posée par ArrMada : <b>{ip}<\/b>.": "✓ Dirección fija ya configurada por ArrMada: <b>{ip}<\/b>.",
@@ -573,23 +575,25 @@ const TR = {
    "👆 clic = copié": "👆 clic = copiado",
    "📱 Abonner un téléphone": "📱 Suscribir un móvil",
    "🔑 Capitaine": "🔑 Capitán",
-   "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur.": "🔑 Primera visita a Plex: inicie sesión con su cuenta plex.tv y reclame el servidor.",
+   "🔑 Première visite de Plex : se connecter à son compte plex.tv et y associer le serveur.": "🔑 Primera visita a Plex: inicie sesión con su cuenta plex.tv y reclame el servidor.",
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: pida una película o serie que falte, llega sola.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Adolescente",
    "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Adolescente (12+)",
    "🧒 Enfant": "🧒 Niño",
    "🧒 Enfant (-10 ans)": "🧒 Niño (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Pequeño (todos los públicos)"
+   "🧸 Tout-petit (tous publics)": "🧸 Pequeño (todos los públicos)",
+   " Revenez à l'étape concernée pour corriger, puis relancez.": " Vuelva al paso afectado para corregirlo y luego relance.",
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Sigue sin respuesta tras 4 horas: mire la ventana de la instalación, en el servidor."
   },
   "etapes": {
    "adresse": {
-    "titre": "La dirección del barco",
+    "titre": "La dirección del servidor",
     "sous": "Cómo encuentran el servidor los aparatos de la casa. Se puede cambiar después: página Ajustes, sección Red."
    },
    "cap": {
-    "titre": "El rumbo: ¿qué idioma, y de dónde viene la carga?",
-    "sous": "Primero el idioma de la tripulación. Luego, de dónde vienen las obras: las obras libres vienen marcadas, los torrents son opcionales."
+    "titre": "El rumbo: el idioma, y de dónde vienen las obras",
+    "sous": "Primero el idioma de la tripulación. Luego, de dónde vienen las obras: las obras libres vienen marcadas, los torrents (descargas entre particulares, de igual a igual) son opcionales."
    },
    "cargaison": {
     "titre": "La carga",
@@ -604,7 +608,7 @@ const TR = {
    },
    "vpn": {
     "titre": "La VPN para las descargas",
-    "sous": "Las descargas solo salen por esta VPN, nunca por la conexión a Internet de la casa. Hace falta una suscripción con uno de estos proveedores."
+    "sous": "Una VPN es un servicio de pago que hace pasar las descargas por otra dirección que la de la casa. Las descargas solo salen por esta VPN, nunca por la conexión a Internet de la casa. Hace falta una suscripción con uno de estos proveedores."
    }
   },
   "comptes": {
@@ -623,11 +627,11 @@ const TR = {
   },
   "aide": {
    "ALERTES_NTFY": "Un nombre secreto, sorteado para usted: los avisos del servidor (avería, disco casi lleno…) llegan a los móviles suscritos a este nombre, con la app gratuita ntfy. Vacío = sin avisos.",
-   "FAMILLE_MEMBRES": "Un nombre por persona (es su usuario: sin acentos ni espacios) y su edad, para proponer el control parental adecuado. Todo se puede cambiar después en la página Ajustes, botón 👥 Gestionar la tripulación.",
+   "FAMILLE_MEMBRES": "Un nombre por persona (es su usuario: sin acentos ni espacios) y su edad, para proponer el control parental adecuado. Sustituya «Profil1», «Profil2»… por los nombres reales. Todo se puede cambiar después en la página Ajustes, botón 👥 Gestionar la tripulación.",
    "OPENSUBTITLES_USER": "Opcional: una cuenta gratuita en opensubtitles.com (no .org) da muchos más subtítulos SDH (20 al día). Sin cuenta, se usan otras fuentes gratuitas.",
-   "SOURDS_MALENTENDANTS": "Para un miembro de la familia sordo o con problemas de audición: para cada película y cada episodio se busca solo un subtítulo en el idioma de la tripulación (ver primer paso), preferiblemente «SDH» (los diálogos, pero también los ruidos, la música y quién habla), y Jellyfin lo muestra por defecto, incluso con audio en el mismo idioma. Añade una app (Bazarr, ~200 MB de memoria).",
+   "SOURDS_MALENTENDANTS": "Para un miembro de la familia sordo o con problemas de audición: para cada película y cada episodio se busca solo un subtítulo en el idioma de la tripulación (ver primer paso), preferiblemente «SDH» (los diálogos, pero también los ruidos, la música y quién habla), y Jellyfin lo muestra por defecto, incluso con audio en el mismo idioma. Añade una app (Bazarr, que busca los subtítulos; ~200 MB de memoria).",
    "SOURDS_PROFILS_JELLYFIN": "Las cuentas que siempre ven los subtítulos. Las demás no los tienen de entrada (tecla CC). Se puede cambiar después cuenta por cuenta: página Ajustes, 👥 Gestionar la tripulación.",
-   "VPN_PASSWORD": "La contraseña de ese usuario. Se queda en el servidor, legible solo por el administrador.",
+   "VPN_PASSWORD": "La contraseña de ese usuario. Se queda en el servidor, legible solo por el capitán.",
    "VPN_PROVIDER": "La cuenta se contrata en la web del proveedor: para el siguiente paso solo hacen falta el usuario y la contraseña.",
    "VPN_USER": "A menudo distinto del correo de la cuenta. PIA: p1234567; Proton: usuario «OpenVPN / IKEv2» en account.proton.me; NordVPN, Surfshark: «credenciales de servicio» en el área de cliente."
   },
@@ -690,7 +694,7 @@ const TR = {
   },
   "schema": {
    "LANGUE": {
-    "label": "Idioma de los ajustes predefinidos",
+    "label": "Idioma de películas, series y aplicaciones",
     "aide": "El idioma de las películas, series, subtítulos y apps, y de la selección inicial (radios, cadenas, libros). Un cambio vale a partir de ahora: lo que ya está se queda como está.",
     "choix": {
      "fr": "Français: versión francesa, radios, autores y cadenas en francés",
@@ -717,10 +721,10 @@ const TR = {
     }
    },
    "VPN_USER": {
-    "label": "Usuario de la VPN (OpenVPN)"
+    "label": "Usuario de la VPN"
    },
    "VPN_PASSWORD": {
-    "label": "Contraseña de la VPN (OpenVPN)"
+    "label": "Contraseña de la VPN"
    },
    "JELLYFIN_PROFILES": {
     "label": "Perfiles compartidos de Jellyfin sin contraseña",
@@ -808,15 +812,15 @@ const TR = {
    },
    "LIDARR_ARTISTS": {
     "label": "Artistas seguidos",
-    "aide": "Llega toda su discografía."
+    "aide": "Un nombre por artista, separados por «|» (barra vertical). Llega toda su discografía."
    },
    "BINDERY_AUTEURS": {
     "label": "Autores seguidos",
-    "aide": "Sus libros llegan solos, y los siguientes en cuanto salen. Un autor quitado en Bindery no se vuelve a añadir."
+    "aide": "Un nombre por autor, separados por «|» (barra vertical). Sus libros llegan solos, y los siguientes en cuanto salen. Un autor quitado en Bindery no se vuelve a añadir."
    },
    "PONT_LIVRES": {
     "label": "Libros en El Puente",
-    "aide": "La pestaña Libros de El Puente: leer en el navegador, enviar al lector electrónico, pedir un libro. Desactivada, El Puente solo muestra películas, series y música; los libros siguen en Calibre-Web."
+    "aide": "La Cubierta es la página donde la familia ve, escucha y lee. La pestaña Libros de El Puente: leer en el navegador, enviar al lector electrónico, pedir un libro. Desactivada, El Puente solo muestra películas, series y música; los libros siguen en Calibre-Web."
    },
    "PONT_MUSIQUE": {
     "label": "Música en El Puente",
@@ -827,7 +831,7 @@ const TR = {
     "aide": "Unas cuantas obras de dominio público, dejadas en la instalación para descubrir el barco enseguida. Desactivarla las borra (a ellas solas). ⚖️ Aparte de las obras libres, ArrMada no proporciona ninguna obra: solo usted elige lo que sube a bordo, y descargar una obra protegida sin el permiso de sus titulares es ilegal, incluso con VPN."
    },
    "CATALOGUE_LIBRE": {
-    "label": "Obras libres de derechos, cada noche",
+    "label": "Obras libres de derechos, añadidas poco a poco",
     "aide": "Películas de dominio público (catálogo WikiFlix), música Creative Commons y clásicos de la literatura, añadidos poco a poco, los más conocidos primero. 100 % legal, sin cuenta, sin VPN."
    },
    "TELECHARGEMENTS": {
@@ -835,7 +839,7 @@ const TR = {
     "aide": "Las películas, series, música y libros pedidos llegan por torrent, siempre a través de una VPN de pago (un servicio que oculta la dirección de la casa). Sin marcar: solo sus propios archivos, el NAS y las obras libres (apps de descarga quitadas, sus datos se conservan). ⚖️ Descargar una obra protegida sin el permiso de sus titulares es ilegal: usted es el único responsable de sus peticiones."
    },
    "LIGHT_MODE": {
-    "label": "Versión del barco: completa o ligera",
+    "label": "Versión del servidor: completa o ligera",
     "aide": "Completa: una sola contraseña para todo, El Puente, YouTube sin anuncios y vigilancia de las apps. Ligera: para un PC antiguo (~1,3 GB de memoria menos), pero una contraseña por app, sin El Puente y sin YouTube sin anuncios.",
     "choix": {
      "auto": "Automática: ligera por debajo de 5,5 GB de memoria, si no, completa (recomendado)",
@@ -874,14 +878,14 @@ const TR = {
    " (conseillée)": " (consigliato)",
    " (exemple : ": " (esempio: ",
    " (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)": " (⚠️ viene da «{machine}»: solo per quello stesso server, reinstallato)",
-   " Écartés (non permis ici) : ": " Scartato (non consentito qui): ",
-   "<b>⚠️ Vous activez les téléchargements par torrents.<\/b>\n    <ul class=\"liste\"><li>Il vous faut <b>votre propre abonnement VPN<\/b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.<\/li>\n    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Arcom) et dans la plupart des pays.<\/li>\n    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.<\/li><\/ul>": "<b>⚠️ Sta attivando i download via torrent.<\/b>\n    <ul class=\"liste\"><li>Serve <b>un abbonamento VPN tutto suo<\/b> (passo successivo): ArrMada non ne fornisce e non avvia nessun torrent senza.<\/li>\n    <li>Una VPN nasconde il suo indirizzo; non rende legale ciò che non lo è. Scaricare o condividere un'opera protetta senza il consenso dei titolari dei diritti è illegale in Italia e nella maggior parte dei paesi.<\/li>\n    <li>ArrMada è uno strumento per ordinare e riprodurre: non contiene, non ospita e non offre alcuna opera né alcun link a un'opera, e non permette nulla che un normale client torrent e una VPN commerciale non permettano già. I suoi autori non vedono, non scelgono e non controllano ciò che lei scarica: questa scelta, e le sue conseguenze, spettano solo a lei.<\/li><\/ul>",
-   "<b>📍 La box prête son adresse au serveur : elle peut changer<\/b>\n    <ul class=\"liste\"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}<\/b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.<\/li>\n    <li>Or le navire sert aussi d'<b>annuaire (DNS)<\/b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.<\/li>\n    <li><b>Conseillé : une adresse fixe, dès maintenant<\/b>, avant de régler la box et les appareils. Proposée : <b>{c}<\/b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.<\/li>\n    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box<\/b> (« bail statique », manuel du capitaine, 3.5).<\/li><\/ul>": "<b>📍 Il router presta al server il suo indirizzo: può cambiare<\/b>\n    <ul class=\"liste\"><li>Oggi il router presta al server l'indirizzo <b>{ip}<\/b> (DHCP). Dopo un'interruzione di corrente o con un router nuovo, può dargliene un altro.<\/li>\n    <li>Ma la nave è anche la <b>rubrica (DNS)<\/b> della casa: con un altro indirizzo, gli indirizzi dei servizi, la rubrica impostata nel router e le app della TV non la trovano più.<\/li>\n    <li><b>Consigliato: un indirizzo fisso, subito<\/b>, prima di configurare il router e i dispositivi. Proposta: <b>{c}<\/b> (stessa rete del router, in fondo all'intervallo, dove i router non assegnano quasi mai indirizzi; libero in questo momento). Può scriverne un altro.<\/li>\n    <li>Altra strada: tenere il DHCP e <b>riservare l'indirizzo nel router<\/b> («assegnazione statica», manuale del capitano, 3.5).<\/li><\/ul>",
-   "<b>🧭 Les deux sources, en bref<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Œuvres libres<\/b> (conseillé) : films du domaine public, musique sous Creative Commons, grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.<\/li>\n    <li>🏴‍☠️ <b>Téléchargements par torrents<\/b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni<\/b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).<\/li><\/ul>\n    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.": "<b>🧭 Le due fonti, in breve<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Opere libere<\/b> (consigliato): film di pubblico dominio, musica Creative Commons, grandi classici della letteratura. 100 % legale e gratuito, senza account e senza VPN.<\/li>\n    <li>🏴‍☠️ <b>Download via torrent<\/b>: ciò che la famiglia chiede o segue (film recenti, serie, discografie, libri). Richiede un <b>abbonamento VPN a pagamento, non fornito<\/b> da ArrMada: da sottoscrivere presso un fornitore (pochi euro al mese).<\/li><\/ul>\n    In entrambi i casi, i suoi file (dischi, NAS) vengono ordinati e riprodotti allo stesso modo.",
-   "<h2>Bienvenue à bord, capitaine !<\/h2>\n      <p class=\"sous\">Ce serveur deviendra <b>{nom}<\/b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.<\/p>\n      <p>Quelques petites étapes, deux minutes environ. Gardez sous la main :<\/p>\n      <ul class=\"liste\"><li>les <b>identifiants de votre VPN<\/b>, seulement si vous voulez des téléchargements par torrents ;<\/li>\n      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Le <b>mot de passe du capitaine<\/b> (identifiant « admin », pour administrer tout le navire) est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur : notez-le en lieu sûr.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Avant de lever l'ancre.<\/b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.": "<h2>Benvenuto a bordo, capitano!<\/h2>\n      <p class=\"sous\">Questo server diventerà la <b>{nom}<\/b>: film, serie, musica, libri e YouTube senza pubblicità per tutta la casa, ordinati e aggiornati da soli.<\/p>\n      <p>Pochi passi brevi, circa due minuti. Tenga a portata di mano:<\/p>\n      <ul class=\"liste\"><li>le sue <b>credenziali VPN<\/b>, solo se vuole i download via torrent;<\/li>\n      <li>i nomi della famiglia, se vuole un account per persona (facoltativo).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 La <b>password del capitano<\/b> (utente «admin», per governare tutta la nave) la inventa la nave stessa: robusta e facile da ricordare, per esempio <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Compare alla fine dell'installazione, sullo schermo del server: la annoti in un posto sicuro.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Prima di salpare.<\/b> ArrMada non fornisce film, né musica, né libri: ordina e riproduce ciò che lei chiede. Scaricare o condividere un'opera protetta senza il consenso dei titolari dei diritti è illegale in Italia (e nella maggior parte dei paesi), con o senza VPN. Solo lei decide cosa sale a bordo, e ne è responsabile.",
-   "Accélération et lecture hors de la maison payantes (Plex Pass)": "Accelerazione hardware e riproduzione fuori casa a pagamento (Plex Pass)",
+   " Non repris (propres à l'autre installation) : ": " Non ripresi (propri dell'altra installazione): ",
+   "<b>⚠️ Vous activez les téléchargements par torrents.<\/b>\n    <ul class=\"liste\"><li>Il vous faut <b>votre propre abonnement VPN<\/b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.<\/li>\n    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France et dans la plupart des pays.<\/li>\n    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.<\/li><\/ul>": "<b>⚠️ Sta attivando i download via torrent.<\/b>\n    <ul class=\"liste\"><li>Serve <b>un abbonamento VPN tutto suo<\/b> (passo successivo): ArrMada non ne fornisce e non avvia nessun torrent senza.<\/li>\n    <li>Una VPN nasconde il suo indirizzo; non rende legale ciò che non lo è. Scaricare o condividere un'opera protetta senza il consenso dei titolari dei diritti è illegale in Italia e nella maggior parte dei paesi.<\/li>\n    <li>ArrMada è uno strumento per ordinare e riprodurre: non contiene, non ospita e non offre alcuna opera né alcun link a un'opera, e non permette nulla che un normale client torrent e una VPN commerciale non permettano già. I suoi autori non vedono, non scelgono e non controllano ciò che lei scarica: questa scelta, e le sue conseguenze, spettano solo a lei.<\/li><\/ul>",
+   "<b>📍 La box prête son adresse au serveur : elle peut changer<\/b>\n    <ul class=\"liste\"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}<\/b> (attribution automatique, « DHCP »). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.<\/li>\n    <li>Or le navire sert aussi d'<b>annuaire (DNS)<\/b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.<\/li>\n    <li><b>Conseillé : une adresse fixe, dès maintenant<\/b>, avant de régler la box et les appareils. Proposée : <b>{c}<\/b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.<\/li>\n    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box<\/b> (« bail statique », manuel du capitaine, 3.5).<\/li><\/ul>": "<b>📍 Il router presta al server il suo indirizzo: può cambiare<\/b>\n    <ul class=\"liste\"><li>Oggi il router presta al server l'indirizzo <b>{ip}<\/b> (assegnazione automatica, «DHCP»). Dopo un'interruzione di corrente o con un router nuovo, può dargliene un altro.<\/li>\n    <li>Ma la nave è anche la <b>rubrica (DNS)<\/b> della casa: con un altro indirizzo, gli indirizzi dei servizi, la rubrica impostata nel router e le app della TV non la trovano più.<\/li>\n    <li><b>Consigliato: un indirizzo fisso, subito<\/b>, prima di configurare il router e i dispositivi. Proposta: <b>{c}<\/b> (stessa rete del router, in fondo all'intervallo, dove i router non assegnano quasi mai indirizzi; libero in questo momento). Può scriverne un altro.<\/li>\n    <li>Altra strada: tenere il DHCP e <b>riservare l'indirizzo nel router<\/b> («assegnazione statica», manuale del capitano, 3.5).<\/li><\/ul>",
+   "<b>🧭 Les deux sources, en bref<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Œuvres libres<\/b> (conseillé) : films du domaine public, musique libre (licence Creative Commons), grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.<\/li>\n    <li>🏴‍☠️ <b>Téléchargements par torrents<\/b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni<\/b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).<\/li><\/ul>\n    Dans les deux cas, vos propres fichiers (disques durs, disque réseau « NAS ») sont rangés et lus de la même façon.": "<b>🧭 Le due fonti, in breve<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Opere libere<\/b> (consigliato): film di pubblico dominio, musica Creative Commons, grandi classici della letteratura. 100 % legale e gratuito, senza account e senza VPN.<\/li>\n    <li>🏴‍☠️ <b>Download via torrent<\/b>: ciò che la famiglia chiede o segue (film recenti, serie, discografie, libri). Richiede un <b>abbonamento VPN a pagamento, non fornito<\/b> da ArrMada: da sottoscrivere presso un fornitore (pochi euro al mese).<\/li><\/ul>\n    In entrambi i casi, i suoi file (dischi, disco di rete «NAS») vengono ordinati e riprodotti allo stesso modo.",
+   "<h2>Bienvenue à bord, capitaine !<\/h2>\n      <p class=\"sous\">Ce serveur deviendra <b>{nom}<\/b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.<\/p>\n      <p>Quelques réponses à donner, deux minutes environ ; ensuite, l'installation se fait toute seule en 15 à 20 minutes. Gardez sous la main :<\/p>\n      <ul class=\"liste\"><li>les <b>identifiants de votre VPN<\/b>, seulement si vous voulez des téléchargements par torrents ;<\/li>\n      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif) ;<\/li>\n      <li>votre adresse e-mail, pour le lien « Mot de passe oublié ? » (facultatif).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Le capitaine, c'est vous : la personne qui administre le serveur. Son <b>mot de passe<\/b> (identifiant « admin ») est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur (ou dans la fenêtre où l'installation a été lancée) : notez-le en lieu sûr.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Avant de lever l'ancre.<\/b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.": "<h2>Benvenuto a bordo, capitano!<\/h2>\n      <p class=\"sous\">Questo server diventerà la <b>{nom}<\/b>: film, serie, musica, libri e YouTube senza pubblicità per tutta la casa, ordinati e aggiornati da soli.<\/p>\n      <p>Poche risposte, circa due minuti; poi l'installazione prosegue da sola per 15-20 minuti. Tenga a portata di mano:<\/p>\n      <ul class=\"liste\"><li>le sue <b>credenziali VPN<\/b>, solo se vuole i download via torrent;<\/li>\n      <li>i nomi della famiglia, se vuole un account per persona (facoltativo);<\/li>\n      <li>il suo indirizzo e-mail, per il link «Password dimenticata?» (facoltativo).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Il capitano è lei: la persona che amministra il server. La sua <b>password<\/b> (utente «admin») la inventa la nave stessa: robusta e facile da ricordare, per esempio <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Compare alla fine dell'installazione, sullo schermo del server (o nella finestra da cui è stata avviata l'installazione): la annoti in un posto sicuro.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Prima di salpare.<\/b> ArrMada non fornisce film, né musica, né libri: ordina e riproduce ciò che lei chiede. Scaricare o condividere un'opera protetta senza il consenso dei titolari dei diritti è illegale in Italia (e nella maggior parte dei paesi), con o senza VPN. Solo lei decide cosa sale a bordo, e ne è responsabile.",
+   "Lecture hors de la maison et options avancées payantes (Plex Pass)": "Riproduzione fuori casa e opzioni avanzate a pagamento (Plex Pass)",
    "Airsonic en plus": "Anche Airsonic",
-   "Airsonic en vedette": "Airsonic in primo piano",
+   "Airsonic à la place": "Airsonic al suo posto",
    "Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.": "Android: inquadri questo codice QR con la fotocamera, l'app ntfy si iscrive da sola.",
    "Applis soignées et gratuites : télé, téléphone, tablette": "App gratuite e curate: TV, telefono, tablet",
    "ArrMada — premier lancement": "ArrMada — primo avvio",
@@ -899,24 +903,24 @@ const TR = {
    "Couper le son": "Muto",
    "Depuis %s min.": "Da %s min.",
    "Deux façons d'y entrer, à garder ensemble ou séparément :": "Due accessi, da tenere insieme o separati:",
-   "Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). {sans} : pas d'avatar, l'appli ne le permet pas.": "Dado = un disegno scelto a caso. Una foto si può aggiungere dopo (pagina Impostazioni o Il Ponte). {sans}: niente avatar, l'app non lo permette.",
+   "🎲 = un dessin tiré au hasard. Une photo se met plus tard (page Réglages ou Le Pont, la page où l'on regarde et écoute). {sans} : pas d'avatar, l'appli ne le permet pas.": "🎲 = un disegno estratto a caso. Una foto si mette più tardi (pagina Impostazioni o Il Ponte, la pagina dove si guarda e si ascolta). {sans}: niente avatar, l'app non lo permette.",
    "Désactivé :": "Disattivato:",
-   "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Poi: configurare i dispositivi di casa perché trovino i servizi per nome (router o DNS, «manuale del capitano», capitolo 2), e dare alla famiglia il suo manuale, online dalla pagina iniziale.",
+   "Ensuite : indiquer l'adresse du serveur dans la box (ou sur chaque appareil), pour que la maison trouve les services par leur nom (« manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Poi: indicare l'indirizzo del server nel router (o su ogni dispositivo), perché la casa trovi i servizi per nome («manuale del capitano», capitolo 2), e dare alla famiglia il suo manuale, online dalla home.",
    "Envoi…": "Invio…",
    "Films à succès": "Film di successo",
    "Films à succès ajoutés tout seuls": "Film di successo che arrivano da soli",
-   "Forme non permise": "Formato non consentito",
+   "Format non valable": "Formato non valido",
    "Il manque le @ de l'adresse e-mail": "All'indirizzo e-mail manca la @",
    "Étape %s sur %s": "Passo %s di %s",
    "Ce que ça change": "Cosa cambia",
    "Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.": "Tenga almeno uno dei due: altrimenti solo il capitano potrebbe guardare i film.",
-   "J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Capito: tenere l'indirizzo del router e non mostrare più questo avviso (né qui né nella pagina Impostazioni).",
+   "J'ai compris : garder l'adresse prêtée par la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Ho capito: tenere l'indirizzo prestato dal router e non mostrare più questo avviso (né qui né nella pagina Impostazioni).",
    "J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.": "Ho capito: uso ArrMada solo per contenuti che ho il diritto di scaricare e copiare.",
    "J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.": "Ho un abbonamento VPN mio e sono l'unico responsabile di ciò che scarico.",
    "Jellyfin seul": "Solo Jellyfin",
-   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine<\/b> et le résumé.": "La pagina iniziale risponde. L'installazione completa le ultime impostazioni e prove (ancora qualche minuto, vedi il terminale), poi mostra lì la <b>password del capitano<\/b> e il riepilogo.",
+   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore), puis affiche le <b>mot de passe du capitaine<\/b> et le résumé dans sa fenêtre, sur le serveur.": "La home risponde. L'installazione completa le ultime impostazioni e le prove (ancora qualche minuto), poi mostra la <b>password del capitano<\/b> e il riepilogo nella sua finestra, sul server.",
    "L'impact :": "Il rovescio:",
-   "L'installation tourne sur le serveur (15 à 20 minutes). Vous pouvez suivre chaque étape dans son terminal.<br>Cette page vous prévient dès que l'accueil répond.": "L'installazione gira sul server (da 15 a 20 minuti). Può seguire ogni passo nel suo terminale.<br>Questa pagina la avvisa appena la pagina iniziale risponde.",
+   "L'installation tourne sur le serveur (15 à 20 minutes). Chaque étape s'affiche dans la fenêtre de l'installation, sur le serveur.<br>Cette page vous prévient dès que l'accueil répond.": "L'installazione gira sul server (da 15 a 20 minuti). Ogni passo compare nella finestra dell'installazione, sul server.<br>Questa pagina la avvisa appena la home risponde.",
    "L'intérêt :": "Il vantaggio:",
    "Le navire est à flot !": "La nave è a galla!",
    "Le navire se construit…": "La nave è in costruzione…",
@@ -926,7 +930,7 @@ const TR = {
    "Libre et gratuit, sans compte en ligne": "Software libero, nessun account online",
    "Léger et moderne": "Leggero e moderno",
    "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.": "Solo minuscole, cifre e trattini (63 al massimo), nessun trattino all'inizio o alla fine.",
-   "Mot de passe « admin »": "Password di «admin»",
+   "Mot de passe du capitaine (identifiant « admin »)": "Password del capitano (utente «admin»)",
    "Musique de l'abordage": "Musica d'arrembaggio",
    "Navidrome seul": "Solo Navidrome",
    "Navire ": "Nave ",
@@ -937,11 +941,11 @@ const TR = {
    "Ouvrir l'accueil": "Apri la pagina iniziale",
    "Paroles, découvertes et radios déjà réglées": "Testi, scoperte e radio già configurati",
    "Plex en plus": "Anche Plex",
-   "Plex en vedette": "Plex in primo piano",
+   "Plex à la place": "Plex al suo posto",
    "Plus gourmand (~400 Mo de mémoire)": "Più pesante (~400 MB di memoria)",
    "Podcasts, interface classique": "Podcast, interfaccia classica",
    "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles": "Per chi lo conosce già; app su quasi tutte le TV e console",
-   "Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine.": "Per reinstallare questo stesso server o prepararne uno nuovo sul modello di un altro. La cartella extra di un NAS e la copia fuori casa non vengono mai riprese: appartengono a una sola macchina.",
+   "Pour réinstaller ce même serveur, ou en installer un nouveau à partir d'un autre. Le réglage du disque réseau (NAS) et de la copie de secours hors de la maison n'est jamais repris : il est propre à chaque machine.": "Per reinstallare questo stesso server, o installarne uno nuovo partendo da un altro. L'impostazione del disco di rete (NAS) e della copia di sicurezza fuori casa non viene mai ripresa: è propria di ogni macchina.",
    "Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port<\/b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.": "Prezzi di lancio: il rinnovo costa di più.<br>Il <b>port forwarding<\/b> permette agli altri di condividere con il server: i torrent vanno molto più veloci.<br>Altri fornitori (Surfshark, ExpressVPN…) e paesi di uscita si scelgono dopo l'installazione, nella pagina Impostazioni; confronto: manuale del capitano, 4.12.",
    "Profils, contrôle parental et TV en direct déjà réglés": "Profili, parental control e TV in diretta già configurati",
    "Prénom": "Nome",
@@ -952,9 +956,9 @@ const TR = {
    "Reprendre les réglages": "Riprendi le impostazioni",
    "Retirer": "Rimuovi",
    "Sauvegarde trouvée": "Backup trovato",
-   "Serveur injoignable : l'assistant est peut-être déjà terminé.": "Server irraggiungibile: forse la procedura guidata è già finita.",
+   "Serveur injoignable. Si l'installation a déjà démarré, ouvrez l'accueil du serveur ; sinon, rechargez la page dans une minute.": "Server irraggiungibile. Se l'installazione è già partita, aprite la home del server; altrimenti ricaricate la pagina tra un minuto.",
    "Serveur injoignable.": "Server irraggiungibile.",
-   "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Scelti tra i film in sala, in base al voto e al numero di recensioni degli spettatori su TMDb (The Movie Database, themoviedb.org), una volta usciti in video.",
+   "Choisis parmi les films au cinéma en ce moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org) ; ils arrivent dès leur sortie en vidéo.": "Scelti tra i film al cinema in questo momento, secondo i voti e il numero di recensioni degli spettatori su TMDb (The Movie Database, themoviedb.org); arrivano appena escono in video.",
    "Tout remettre (même serveur)": "Ripristina tutto (stesso server)",
    "Trop générique : choisissez un navire, ou un autre nom.": "Troppo generico: scelga una nave o un altro nome.",
    "Un autre navire, au hasard": "Un'altra nave, a caso",
@@ -980,12 +984,12 @@ const TR = {
    "réglages actuels gardés": "impostazioni attuali mantenute",
    "réglages introuvables dans cette sauvegarde": "nessuna impostazione trovata in questo backup",
    "sauvegarde inconnue": "backup sconosciuto",
-   "sur l'accueil, Jellyfin en coulisses": "sulla pagina iniziale, Jellyfin dietro le quinte",
-   "sur l'accueil, Navidrome en coulisses": "sulla pagina iniziale, Navidrome dietro le quinte",
+   "sur l'accueil, Jellyfin reste en arrière-plan": "nella home, Jellyfin resta in secondo piano",
+   "sur l'accueil, Navidrome reste en arrière-plan": "nella home, Navidrome resta in secondo piano",
    "valeur non permise": "valore non consentito",
    "vide": "vuoto",
    "« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).": "«Hoist the Colours» viene da Pirati dei Caraibi, ma a bordo si legge diversamente:\n👑 la regina prigioniera è l'Arcom (l'autorità francese contro la pirateria);\n⏰ quando suona l'ora: lo script parte;\n🏴‍☠️ i colori che issiamo: la bandiera di ArrMada;\n🤝 i fratelli: tutti gli altri equipaggi che navigano con ArrMada;\n🕊️ la libertà e l'anima dei pirati che non morirà mai: la VPN, i torrent e il resto della filibusta (che la legge non vede di buon occhio: vedi l'avviso).",
-   "« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde": "«Riprendi le impostazioni»: nave nuova, impostazioni precompilate nei passi successivi. «Ripristina tutto»: account, cronologia di visione, impostazioni delle app, libri: il server torna quello del backup",
+   "« Reprendre les réglages » : un nouveau navire, avec les réglages préremplis aux étapes suivantes.<br>« Tout remettre » : le même serveur, tel qu'il était dans la sauvegarde (comptes, historique de visionnage, réglages des applis, livres)": "«Riprendere le impostazioni»: una nave nuova, con le impostazioni già compilate nei passi seguenti.<br>«Ripristinare tutto»: lo stesso server, com'era nel backup (account, cronologia, impostazioni delle app, libri)",
    "À propos de cette chanson": "Su questa canzone",
    "Âge": "Età",
    "Évolue lentement": "Si evolve lentamente",
@@ -993,7 +997,7 @@ const TR = {
    "⏳ Restauration en cours (quelques minutes)…": "⏳ Ripristino in corso (qualche minuto)…",
    "♻️ Déjà un navire ? Reprendre ses réglages (facultatif)": "♻️ Ha già una nave? Riprenda le sue impostazioni (facoltativo)",
    "⚓ Le nom du navire": "⚓ Il nome della nave",
-   "⚓ Lever l'ancre": "⚓ Salpare",
+   "⚓ Lever l'ancre (lancer l'installation)": "⚓ Salpare (avviare l'installazione)",
    "⚓ Navire": "⚓ Nave",
    "✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.": "✅ {n} impostazione/i ripresa/e: le controlli nei passi successivi.",
    "✓ Adresse fixe déjà posée par ArrMada : <b>{ip}<\/b>.": "✓ Indirizzo fisso già impostato da ArrMada: <b>{ip}<\/b>.",
@@ -1006,23 +1010,25 @@ const TR = {
    "👆 clic = copié": "👆 clic = copiato",
    "📱 Abonner un téléphone": "📱 Iscrivere un telefono",
    "🔑 Capitaine": "🔑 Capitano",
-   "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur.": "🔑 Prima visita a Plex: acceda con il suo account plex.tv e rivendichi il server.",
+   "🔑 Première visite de Plex : se connecter à son compte plex.tv et y associer le serveur.": "🔑 Prima visita a Plex: acceda con il suo account plex.tv e rivendichi il server.",
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: chieda un film o una serie che manca, arriva da solo.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Ragazzo",
    "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Ragazzo (12+)",
    "🧒 Enfant": "🧒 Bambino",
    "🧒 Enfant (-10 ans)": "🧒 Bambino (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Piccolo (per tutti)"
+   "🧸 Tout-petit (tous publics)": "🧸 Piccolo (per tutti)",
+   " Revenez à l'étape concernée pour corriger, puis relancez.": " Tornate al passo interessato per correggere, poi rilanciate.",
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ancora nessuna risposta dopo 4 ore: guardate la finestra dell'installazione, sul server."
   },
   "etapes": {
    "adresse": {
-    "titre": "L'indirizzo della nave",
+    "titre": "L'indirizzo del server",
     "sous": "Come i dispositivi di casa trovano il server. Modificabile dopo: pagina Impostazioni, sezione Rete."
    },
    "cap": {
-    "titre": "La rotta: quale lingua, e da dove arriva il carico?",
-    "sous": "Prima la lingua dell'equipaggio. Poi da dove arrivano le opere: le opere libere sono già spuntate, i torrent sono facoltativi."
+    "titre": "La rotta: la lingua, e da dove arrivano le opere",
+    "sous": "Prima la lingua dell'equipaggio. Poi da dove arrivano le opere: le opere libere sono già spuntate, i torrent (download tra privati, da pari a pari) sono facoltativi."
    },
    "cargaison": {
     "titre": "Il carico",
@@ -1037,7 +1043,7 @@ const TR = {
    },
    "vpn": {
     "titre": "La VPN per i download",
-    "sous": "I download escono solo da questa VPN, mai dalla connessione Internet di casa. Serve un abbonamento presso uno di questi fornitori."
+    "sous": "Una VPN è un servizio a pagamento che fa passare i download da un indirizzo diverso da quello di casa. I download escono solo da questa VPN, mai dalla connessione Internet di casa. Serve un abbonamento presso uno di questi fornitori."
    }
   },
   "comptes": {
@@ -1056,11 +1062,11 @@ const TR = {
   },
   "aide": {
    "ALERTES_NTFY": "Un nome segreto, estratto per lei: gli avvisi del server (guasto, disco quasi pieno…) arrivano ai telefoni iscritti a questo nome, con l'app gratuita ntfy. Vuoto = nessun avviso.",
-   "FAMILLE_MEMBRES": "Un nome per persona (è il suo nome utente: senza accenti né spazi) e la sua età, per proporre il parental control adatto. Tutto si cambia dopo nella pagina Impostazioni, pulsante 👥 Gestire l'equipaggio.",
+   "FAMILLE_MEMBRES": "Un nome per persona (è il suo nome utente: senza accenti né spazi) e la sua età, per proporre il parental control adatto. Sostituite «Profil1», «Profil2»… con i nomi veri. Tutto si cambia dopo nella pagina Impostazioni, pulsante 👥 Gestire l'equipaggio.",
    "OPENSUBTITLES_USER": "Facoltativo: un account gratuito su opensubtitles.com (non .org) dà molti più sottotitoli SDH (20 al giorno). Senza account si usano altre fonti gratuite.",
-   "SOURDS_MALENTENDANTS": "Per un membro della famiglia sordo o con problemi di udito: per ogni film e ogni episodio viene cercato da solo un sottotitolo nella lingua dell'equipaggio (vedi primo passo), di preferenza «SDH» (i dialoghi, ma anche i rumori, la musica e chi parla), e Jellyfin lo mostra di default, anche con l'audio nella stessa lingua. Aggiunge un'app (Bazarr, ~200 MB di memoria).",
+   "SOURDS_MALENTENDANTS": "Per un membro della famiglia sordo o con problemi di udito: per ogni film e ogni episodio viene cercato da solo un sottotitolo nella lingua dell'equipaggio (vedi primo passo), di preferenza «SDH» (i dialoghi, ma anche i rumori, la musica e chi parla), e Jellyfin lo mostra di default, anche con l'audio nella stessa lingua. Aggiunge un'app (Bazarr, che cerca i sottotitoli; ~200 MB di memoria).",
    "SOURDS_PROFILS_JELLYFIN": "Gli account che vedono sempre i sottotitoli. Gli altri non li hanno di partenza (tasto CC). Modificabile dopo account per account: pagina Impostazioni, 👥 Gestire l'equipaggio.",
-   "VPN_PASSWORD": "La password di questo nome utente. Resta sul server, leggibile solo dall'amministratore.",
+   "VPN_PASSWORD": "La password di questo nome utente. Resta sul server, leggibile solo dall'capitano.",
    "VPN_PROVIDER": "L'account si sottoscrive sul sito del fornitore: per il passo successivo bastano nome utente e password.",
    "VPN_USER": "Spesso diverso dall'email dell'account. PIA: p1234567; Proton: nome utente «OpenVPN / IKEv2» su account.proton.me; NordVPN, Surfshark: «credenziali di servizio» nell'area clienti."
   },
@@ -1123,7 +1129,7 @@ const TR = {
   },
   "schema": {
    "LANGUE": {
-    "label": "Lingua delle preimpostazioni",
+    "label": "Lingua di film, serie e app",
     "aide": "La lingua di film, serie, sottotitoli e app, e della selezione iniziale (radio, canali, libri). Un cambio vale da adesso in poi: ciò che c'è già resta com'è.",
     "choix": {
      "fr": "Français: versione francese, radio, autori e canali in francese",
@@ -1150,10 +1156,10 @@ const TR = {
     }
    },
    "VPN_USER": {
-    "label": "Nome utente VPN (OpenVPN)"
+    "label": "Nome utente VPN"
    },
    "VPN_PASSWORD": {
-    "label": "Password VPN (OpenVPN)"
+    "label": "Password VPN"
    },
    "JELLYFIN_PROFILES": {
     "label": "Profili Jellyfin condivisi senza password",
@@ -1241,15 +1247,15 @@ const TR = {
    },
    "LIDARR_ARTISTS": {
     "label": "Artisti seguiti",
-    "aide": "Arriva tutta la loro discografia."
+    "aide": "Un nome per artista, separati da «|» (barra verticale). Arriva tutta la loro discografia."
    },
    "BINDERY_AUTEURS": {
     "label": "Autori seguiti",
-    "aide": "I loro libri arrivano da soli, e i successivi appena escono. Un autore rimosso in Bindery non viene riaggiunto."
+    "aide": "Un nome per autore, separati da «|» (barra verticale). I loro libri arrivano da soli, e i successivi appena escono. Un autore rimosso in Bindery non viene riaggiunto."
    },
    "PONT_LIVRES": {
     "label": "Libri nel Ponte",
-    "aide": "La scheda Libri del Ponte: leggere nel browser, inviare all'e-reader, chiedere un libro. Disattivata, il Ponte mostra solo film, serie e musica; i libri restano in Calibre-Web."
+    "aide": "Il Ponte è la pagina dove la famiglia guarda, ascolta e legge. La scheda Libri del Ponte: leggere nel browser, inviare all'e-reader, chiedere un libro. Disattivata, il Ponte mostra solo film, serie e musica; i libri restano in Calibre-Web."
    },
    "PONT_MUSIQUE": {
     "label": "Musica nel Ponte",
@@ -1260,7 +1266,7 @@ const TR = {
     "aide": "Alcune opere di pubblico dominio, messe all'installazione per scoprire subito la nave. Disattivarla le cancella (solo loro). ⚖️ A parte le opere libere, ArrMada non fornisce alcuna opera: solo lei sceglie cosa sale a bordo, e scaricare un'opera protetta senza il consenso dei titolari dei diritti è illegale, anche con una VPN."
    },
    "CATALOGUE_LIBRE": {
-    "label": "Opere libere da diritti, ogni notte",
+    "label": "Opere libere da diritti, aggiunte poco a poco",
     "aide": "Film di pubblico dominio (catalogo WikiFlix), musica Creative Commons e classici della letteratura, aggiunti poco a poco, i più noti per primi. 100 % legale, senza account, senza VPN."
    },
    "TELECHARGEMENTS": {
@@ -1268,7 +1274,7 @@ const TR = {
     "aide": "Film, serie, musica e libri richiesti arrivano via torrent, sempre attraverso una VPN a pagamento (un servizio che nasconde l'indirizzo di casa). Non spuntato: solo i suoi file, il NAS e le opere libere (app di download rimosse, i loro dati restano). ⚖️ Scaricare un'opera protetta senza il consenso dei titolari dei diritti è illegale: lei è l'unico responsabile delle sue richieste."
    },
    "LIGHT_MODE": {
-    "label": "Versione della nave: completa o leggera",
+    "label": "Versione del server: completa o leggera",
     "aide": "Completa: una sola password per tutto, il Ponte, YouTube senza pubblicità e sorveglianza delle app. Leggera: per un vecchio PC (~1,3 GB di memoria in meno), ma una password per app, niente Ponte e niente YouTube senza pubblicità.",
     "choix": {
      "auto": "Automatica: leggera sotto i 5,5 GB di memoria, altrimenti completa (consigliato)",
@@ -1307,14 +1313,14 @@ const TR = {
    " (conseillée)": " (recomendado)",
    " (exemple : ": " (exemplo: ",
    " (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)": " (⚠️ vem de “{machine}”: só para esse mesmo servidor, reinstalado)",
-   " Écartés (non permis ici) : ": " Deixado de lado (não permitido aqui): ",
-   "<b>⚠️ Vous activez les téléchargements par torrents.<\/b>\n    <ul class=\"liste\"><li>Il vous faut <b>votre propre abonnement VPN<\/b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.<\/li>\n    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Arcom) et dans la plupart des pays.<\/li>\n    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.<\/li><\/ul>": "<b>⚠️ Você está ativando os downloads por torrent.<\/b>\n    <ul class=\"liste\"><li>Você precisa de <b>uma assinatura de VPN própria<\/b> (próxima etapa): o ArrMada não fornece nenhuma e não inicia nenhum torrent sem ela.<\/li>\n    <li>Uma VPN esconde o seu endereço; ela não torna legal o que não é. Baixar ou compartilhar uma obra protegida sem a autorização dos titulares dos direitos é ilegal no Brasil e na maioria dos países.<\/li>\n    <li>O ArrMada é uma ferramenta para organizar e reproduzir: não contém, não hospeda e não oferece nenhuma obra nem nenhum link para uma obra, e não permite nada que um cliente de torrent comum e uma VPN comercial já não permitam. Os autores não veem, não escolhem e não controlam o que você baixa: essa escolha, e suas consequências, são só suas.<\/li><\/ul>",
-   "<b>📍 La box prête son adresse au serveur : elle peut changer<\/b>\n    <ul class=\"liste\"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}<\/b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.<\/li>\n    <li>Or le navire sert aussi d'<b>annuaire (DNS)<\/b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.<\/li>\n    <li><b>Conseillé : une adresse fixe, dès maintenant<\/b>, avant de régler la box et les appareils. Proposée : <b>{c}<\/b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.<\/li>\n    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box<\/b> (« bail statique », manuel du capitaine, 3.5).<\/li><\/ul>": "<b>📍 O roteador empresta o endereço ao servidor: ele pode mudar<\/b>\n    <ul class=\"liste\"><li>Hoje o roteador empresta ao servidor o endereço <b>{ip}<\/b> (DHCP). Depois de uma queda de energia ou com um roteador novo, ele pode dar outro.<\/li>\n    <li>Mas o navio é também a <b>lista de endereços (DNS)<\/b> da casa: com outro endereço, os endereços dos serviços, a lista configurada no roteador e os apps da TV não o encontram mais.<\/li>\n    <li><b>Recomendado: um endereço fixo, agora mesmo<\/b>, antes de configurar o roteador e os aparelhos. Sugestão: <b>{c}<\/b> (mesma rede do roteador, no fim da faixa, onde os roteadores quase nunca distribuem endereços; livre neste momento). Você pode digitar outro.<\/li>\n    <li>Outra opção: manter o DHCP e <b>reservar o endereço no roteador<\/b> (“reserva de IP”, manual do capitão, 3.5).<\/li><\/ul>",
-   "<b>🧭 Les deux sources, en bref<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Œuvres libres<\/b> (conseillé) : films du domaine public, musique sous Creative Commons, grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.<\/li>\n    <li>🏴‍☠️ <b>Téléchargements par torrents<\/b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni<\/b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).<\/li><\/ul>\n    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.": "<b>🧭 As duas fontes, em resumo<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Obras livres<\/b> (recomendado): filmes em domínio público, música Creative Commons, grandes clássicos da literatura. 100 % legal e grátis, sem conta e sem VPN.<\/li>\n    <li>🏴‍☠️ <b>Downloads por torrent<\/b>: o que a família pede ou acompanha (filmes recentes, séries, discografias, livros). Exige uma <b>assinatura paga de VPN, que o ArrMada não fornece<\/b>: contrate você mesmo com um provedor (alguns euros por mês).<\/li><\/ul>\n    Nos dois casos, os seus próprios arquivos (discos, NAS) são organizados e reproduzidos do mesmo jeito.",
-   "<h2>Bienvenue à bord, capitaine !<\/h2>\n      <p class=\"sous\">Ce serveur deviendra <b>{nom}<\/b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.<\/p>\n      <p>Quelques petites étapes, deux minutes environ. Gardez sous la main :<\/p>\n      <ul class=\"liste\"><li>les <b>identifiants de votre VPN<\/b>, seulement si vous voulez des téléchargements par torrents ;<\/li>\n      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Le <b>mot de passe du capitaine<\/b> (identifiant « admin », pour administrer tout le navire) est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur : notez-le en lieu sûr.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Avant de lever l'ancre.<\/b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.": "<h2>Bem-vindo a bordo, capitão!<\/h2>\n      <p class=\"sous\">Este servidor vai se tornar o <b>{nom}<\/b>: filmes, séries, música, livros e YouTube sem anúncios para a casa toda, organizados e atualizados sozinhos.<\/p>\n      <p>Algumas etapas curtas, uns dois minutos. Tenha em mãos:<\/p>\n      <ul class=\"liste\"><li>as suas <b>credenciais da VPN<\/b>, só se quiser downloads por torrent;<\/li>\n      <li>os nomes da família, se quiser uma conta por pessoa (opcional).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 A <b>senha do capitão<\/b> (usuário “admin”, para comandar o navio inteiro) é inventada pelo próprio navio: forte e fácil de lembrar, por exemplo <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Ela aparece no fim da instalação, na tela do servidor: anote-a num lugar seguro.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Antes de levantar âncora.<\/b> O ArrMada não fornece filmes, nem música, nem livros: ele organiza e reproduz o que você pede. Baixar ou compartilhar uma obra protegida sem a autorização dos titulares dos direitos é ilegal no Brasil (e na maioria dos países), com ou sem VPN. Só você decide o que sobe a bordo, e é responsável por isso.",
-   "Accélération et lecture hors de la maison payantes (Plex Pass)": "Aceleração por hardware e reprodução fora de casa pagas (Plex Pass)",
+   " Non repris (propres à l'autre installation) : ": " Não recuperados (próprios da outra instalação): ",
+   "<b>⚠️ Vous activez les téléchargements par torrents.<\/b>\n    <ul class=\"liste\"><li>Il vous faut <b>votre propre abonnement VPN<\/b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.<\/li>\n    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France et dans la plupart des pays.<\/li>\n    <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.<\/li><\/ul>": "<b>⚠️ Você está ativando os downloads por torrent.<\/b>\n    <ul class=\"liste\"><li>Você precisa de <b>uma assinatura de VPN própria<\/b> (próxima etapa): o ArrMada não fornece nenhuma e não inicia nenhum torrent sem ela.<\/li>\n    <li>Uma VPN esconde o seu endereço; ela não torna legal o que não é. Baixar ou compartilhar uma obra protegida sem a autorização dos titulares dos direitos é ilegal no Brasil e na maioria dos países.<\/li>\n    <li>O ArrMada é uma ferramenta para organizar e reproduzir: não contém, não hospeda e não oferece nenhuma obra nem nenhum link para uma obra, e não permite nada que um cliente de torrent comum e uma VPN comercial já não permitam. Os autores não veem, não escolhem e não controlam o que você baixa: essa escolha, e suas consequências, são só suas.<\/li><\/ul>",
+   "<b>📍 La box prête son adresse au serveur : elle peut changer<\/b>\n    <ul class=\"liste\"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}<\/b> (attribution automatique, « DHCP »). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.<\/li>\n    <li>Or le navire sert aussi d'<b>annuaire (DNS)<\/b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.<\/li>\n    <li><b>Conseillé : une adresse fixe, dès maintenant<\/b>, avant de régler la box et les appareils. Proposée : <b>{c}<\/b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.<\/li>\n    <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box<\/b> (« bail statique », manuel du capitaine, 3.5).<\/li><\/ul>": "<b>📍 O roteador empresta o endereço ao servidor: ele pode mudar<\/b>\n    <ul class=\"liste\"><li>Hoje o roteador empresta ao servidor o endereço <b>{ip}<\/b> (atribuição automática, “DHCP”). Depois de uma queda de energia ou com um roteador novo, ele pode dar outro.<\/li>\n    <li>Mas o navio é também a <b>lista de endereços (DNS)<\/b> da casa: com outro endereço, os endereços dos serviços, a lista configurada no roteador e os apps da TV não o encontram mais.<\/li>\n    <li><b>Recomendado: um endereço fixo, agora mesmo<\/b>, antes de configurar o roteador e os aparelhos. Sugestão: <b>{c}<\/b> (mesma rede do roteador, no fim da faixa, onde os roteadores quase nunca distribuem endereços; livre neste momento). Você pode digitar outro.<\/li>\n    <li>Outra opção: manter o DHCP e <b>reservar o endereço no roteador<\/b> (“reserva de IP”, manual do capitão, 3.5).<\/li><\/ul>",
+   "<b>🧭 Les deux sources, en bref<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Œuvres libres<\/b> (conseillé) : films du domaine public, musique libre (licence Creative Commons), grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.<\/li>\n    <li>🏴‍☠️ <b>Téléchargements par torrents<\/b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni<\/b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).<\/li><\/ul>\n    Dans les deux cas, vos propres fichiers (disques durs, disque réseau « NAS ») sont rangés et lus de la même façon.": "<b>🧭 As duas fontes, em resumo<\/b>\n    <ul class=\"liste\"><li>🕊️ <b>Obras livres<\/b> (recomendado): filmes em domínio público, música Creative Commons, grandes clássicos da literatura. 100 % legal e grátis, sem conta e sem VPN.<\/li>\n    <li>🏴‍☠️ <b>Downloads por torrent<\/b>: o que a família pede ou acompanha (filmes recentes, séries, discografias, livros). Exige uma <b>assinatura paga de VPN, que o ArrMada não fornece<\/b>: contrate você mesmo com um provedor (alguns euros por mês).<\/li><\/ul>\n    Nos dois casos, os seus próprios arquivos (discos, disco de rede “NAS”) são organizados e reproduzidos do mesmo jeito.",
+   "<h2>Bienvenue à bord, capitaine !<\/h2>\n      <p class=\"sous\">Ce serveur deviendra <b>{nom}<\/b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.<\/p>\n      <p>Quelques réponses à donner, deux minutes environ ; ensuite, l'installation se fait toute seule en 15 à 20 minutes. Gardez sous la main :<\/p>\n      <ul class=\"liste\"><li>les <b>identifiants de votre VPN<\/b>, seulement si vous voulez des téléchargements par torrents ;<\/li>\n      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif) ;<\/li>\n      <li>votre adresse e-mail, pour le lien « Mot de passe oublié ? » (facultatif).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 Le capitaine, c'est vous : la personne qui administre le serveur. Son <b>mot de passe<\/b> (identifiant « admin ») est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur (ou dans la fenêtre où l'installation a été lancée) : notez-le en lieu sûr.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Avant de lever l'ancre.<\/b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.": "<h2>Bem-vindo a bordo, capitão!<\/h2>\n      <p class=\"sous\">Este servidor vai se tornar o <b>{nom}<\/b>: filmes, séries, música, livros e YouTube sem anúncios para a casa toda, organizados e atualizados sozinhos.<\/p>\n      <p>Algumas respostas, uns dois minutos; depois, a instalação segue sozinha por 15 a 20 minutos. Tenha em mãos:<\/p>\n      <ul class=\"liste\"><li>as suas <b>credenciais da VPN<\/b>, só se quiser downloads por torrent;<\/li>\n      <li>os nomes da família, se quiser uma conta por pessoa (opcional);<\/li>\n      <li>o seu endereço de e-mail, para o link “Esqueceu a senha?” (opcional).<\/li><\/ul>\n      <div class=\"encadre info\">🔑 O capitão é você: a pessoa que administra o servidor. A <b>senha<\/b> dele (usuário “admin”) é inventada pelo próprio navio: forte e fácil de lembrar, por exemplo <code>Zebre2B@nane!Ca$que#Cerf<\/code>. Ela aparece no fim da instalação, na tela do servidor (ou na janela onde a instalação foi iniciada): anote-a num lugar seguro.<\/div>\n      <div class=\"encadre att\">⚖️ <b>Antes de levantar âncora.<\/b> O ArrMada não fornece filmes, nem música, nem livros: ele organiza e reproduz o que você pede. Baixar ou compartilhar uma obra protegida sem a autorização dos titulares dos direitos é ilegal no Brasil (e na maioria dos países), com ou sem VPN. Só você decide o que sobe a bordo, e é responsável por isso.",
+   "Lecture hors de la maison et options avancées payantes (Plex Pass)": "Reprodução fora de casa e opções avançadas pagas (Plex Pass)",
    "Airsonic en plus": "Airsonic também",
-   "Airsonic en vedette": "Airsonic em destaque",
+   "Airsonic à la place": "Airsonic no lugar",
    "Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.": "Android: escaneie este QR code com a câmera, o app ntfy se inscreve sozinho.",
    "Applis soignées et gratuites : télé, téléphone, tablette": "Apps gratuitos e caprichados: TV, celular, tablet",
    "ArrMada — premier lancement": "ArrMada — primeira inicialização",
@@ -1332,24 +1338,24 @@ const TR = {
    "Couper le son": "Mudo",
    "Depuis %s min.": "Há %s min.",
    "Deux façons d'y entrer, à garder ensemble ou séparément :": "Dois acessos, para manter juntos ou separados:",
-   "Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). {sans} : pas d'avatar, l'appli ne le permet pas.": "Dado = um desenho escolhido ao acaso. Uma foto pode ser adicionada depois (página Configurações ou A Ponte). {sans}: sem avatar, o app não permite.",
+   "🎲 = un dessin tiré au hasard. Une photo se met plus tard (page Réglages ou Le Pont, la page où l'on regarde et écoute). {sans} : pas d'avatar, l'appli ne le permet pas.": "🎲 = um desenho sorteado. Uma foto se coloca depois (página Configurações ou O Convés, a página onde se assiste e se ouve). {sans}: sem avatar, o aplicativo não permite.",
    "Désactivé :": "Desativado:",
-   "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Depois: configurar os aparelhos da casa para que encontrem os serviços pelo nome (roteador ou DNS, “manual do capitão”, capítulo 2), e entregar à família o manual dela, on-line a partir da página inicial.",
+   "Ensuite : indiquer l'adresse du serveur dans la box (ou sur chaque appareil), pour que la maison trouve les services par leur nom (« manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Depois: informar o endereço do servidor no roteador (ou em cada aparelho), para que a casa encontre os serviços pelo nome (“manual do capitão”, capítulo 2), e dar à família o manual dela, online a partir do início.",
    "Envoi…": "Enviando…",
    "Films à succès": "Filmes de sucesso",
    "Films à succès ajoutés tout seuls": "Filmes de sucesso que chegam sozinhos",
-   "Forme non permise": "Formato não permitido",
+   "Format non valable": "Formato inválido",
    "Il manque le @ de l'adresse e-mail": "Falta o @ no endereço de e-mail",
    "Étape %s sur %s": "Etapa %s de %s",
    "Ce que ça change": "O que muda",
    "Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.": "Mantenha pelo menos um dos dois: senão só o capitão poderia assistir a filmes.",
-   "J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Entendi: manter o endereço do roteador e não mostrar mais este aviso (nem aqui nem na página Configurações).",
+   "J'ai compris : garder l'adresse prêtée par la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Entendi: manter o endereço emprestado pelo roteador e não mostrar mais este aviso (nem aqui, nem na página Configurações).",
    "J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.": "Entendo: só uso o ArrMada para conteúdos que tenho o direito de baixar e copiar.",
    "J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.": "Tenho uma assinatura de VPN própria e sou o único responsável pelo que baixo.",
    "Jellyfin seul": "Só Jellyfin",
-   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine<\/b> et le résumé.": "A página inicial responde. A instalação termina os últimos ajustes e testes (mais alguns minutos, veja o terminal) e depois mostra ali a <b>senha do capitão<\/b> e o resumo.",
+   "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore), puis affiche le <b>mot de passe du capitaine<\/b> et le résumé dans sa fenêtre, sur le serveur.": "O início responde. A instalação termina os últimos ajustes e testes (mais alguns minutos) e depois mostra a <b>senha do capitão<\/b> e o resumo na sua janela, no servidor.",
    "L'impact :": "A contrapartida:",
-   "L'installation tourne sur le serveur (15 à 20 minutes). Vous pouvez suivre chaque étape dans son terminal.<br>Cette page vous prévient dès que l'accueil répond.": "A instalação roda no servidor (de 15 a 20 minutos). Você pode acompanhar cada etapa no terminal dele.<br>Esta página avisa assim que a página inicial responder.",
+   "L'installation tourne sur le serveur (15 à 20 minutes). Chaque étape s'affiche dans la fenêtre de l'installation, sur le serveur.<br>Cette page vous prévient dès que l'accueil répond.": "A instalação roda no servidor (15 a 20 minutos). Cada etapa aparece na janela da instalação, no servidor.<br>Esta página avisa assim que o início responder.",
    "L'intérêt :": "A vantagem:",
    "Le navire est à flot !": "O navio está flutuando!",
    "Le navire se construit…": "O navio está sendo construído…",
@@ -1359,7 +1365,7 @@ const TR = {
    "Libre et gratuit, sans compte en ligne": "Software livre, sem conta on-line",
    "Léger et moderne": "Leve e moderno",
    "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.": "Só letras minúsculas, algarismos e hifens (no máximo 63), sem hífen no começo nem no fim.",
-   "Mot de passe « admin »": "Senha de “admin”",
+   "Mot de passe du capitaine (identifiant « admin »)": "Senha do capitão (usuário “admin”)",
    "Musique de l'abordage": "Música de abordagem",
    "Navidrome seul": "Só Navidrome",
    "Navire ": "Navio ",
@@ -1370,11 +1376,11 @@ const TR = {
    "Ouvrir l'accueil": "Abrir a página inicial",
    "Paroles, découvertes et radios déjà réglées": "Letras, descobertas e rádios já configurados",
    "Plex en plus": "Plex também",
-   "Plex en vedette": "Plex em destaque",
+   "Plex à la place": "Plex no lugar",
    "Plus gourmand (~400 Mo de mémoire)": "Mais pesado (~400 MB de memória)",
    "Podcasts, interface classique": "Podcasts, interface clássica",
    "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles": "Para quem já está acostumado; apps em quase todas as TVs e consoles",
-   "Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine.": "Para reinstalar este mesmo servidor ou montar um novo a partir de outro. A pasta extra de um NAS e a cópia fora de casa nunca são recuperadas: pertencem a uma única máquina.",
+   "Pour réinstaller ce même serveur, ou en installer un nouveau à partir d'un autre. Le réglage du disque réseau (NAS) et de la copie de secours hors de la maison n'est jamais repris : il est propre à chaque machine.": "Para reinstalar este mesmo servidor, ou instalar um novo a partir de outro. O ajuste do disco de rede (NAS) e da cópia de segurança fora de casa nunca é recuperado: ele é próprio de cada máquina.",
    "Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port<\/b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.": "Preços promocionais: a renovação custa mais.<br>O <b>redirecionamento de portas<\/b> permite que outros compartilhem com o servidor: os torrents ficam bem mais rápidos.<br>Outros provedores (Surfshark, ExpressVPN…) e países de saída são escolhidos depois da instalação, na página Configurações; comparação: manual do capitão, 4.12.",
    "Profils, contrôle parental et TV en direct déjà réglés": "Perfis, controle dos pais e TV ao vivo já configurados",
    "Prénom": "Nome",
@@ -1385,9 +1391,9 @@ const TR = {
    "Reprendre les réglages": "Recuperar as configurações",
    "Retirer": "Remover",
    "Sauvegarde trouvée": "Backup encontrado",
-   "Serveur injoignable : l'assistant est peut-être déjà terminé.": "Servidor inacessível: talvez o assistente já tenha terminado.",
+   "Serveur injoignable. Si l'installation a déjà démarré, ouvrez l'accueil du serveur ; sinon, rechargez la page dans une minute.": "Servidor inacessível. Se a instalação já começou, abra o início do servidor; senão, recarregue a página daqui a um minuto.",
    "Serveur injoignable.": "Servidor inacessível.",
-   "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Escolhidos entre os filmes em cartaz, pela nota e pelo número de avaliações do público no TMDb (The Movie Database, themoviedb.org), assim que saem em vídeo.",
+   "Choisis parmi les films au cinéma en ce moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org) ; ils arrivent dès leur sortie en vidéo.": "Escolhidos entre os filmes em cartaz no cinema agora, pelas notas e pelo número de avaliações dos espectadores no TMDb (The Movie Database, themoviedb.org); chegam assim que saem em vídeo.",
    "Tout remettre (même serveur)": "Restaurar tudo (mesmo servidor)",
    "Trop générique : choisissez un navire, ou un autre nom.": "Genérico demais: escolha um navio ou outro nome.",
    "Un autre navire, au hasard": "Outro navio, ao acaso",
@@ -1413,12 +1419,12 @@ const TR = {
    "réglages actuels gardés": "configurações atuais mantidas",
    "réglages introuvables dans cette sauvegarde": "nenhuma configuração encontrada neste backup",
    "sauvegarde inconnue": "backup desconhecido",
-   "sur l'accueil, Jellyfin en coulisses": "na página inicial, Jellyfin nos bastidores",
-   "sur l'accueil, Navidrome en coulisses": "na página inicial, Navidrome nos bastidores",
+   "sur l'accueil, Jellyfin reste en arrière-plan": "no início, o Jellyfin fica em segundo plano",
+   "sur l'accueil, Navidrome reste en arrière-plan": "no início, o Navidrome fica em segundo plano",
    "valeur non permise": "valor não permitido",
    "vide": "vazio",
    "« Hissons nos couleurs » vient du film Pirates des Caraïbes, mais à bord, elle se lit autrement :\n👑 la reine emprisonnée, c'est l'Arcom ;\n⏰ quand sonne l'heure : le lancement du script ;\n🏴‍☠️ les couleurs qu'on hisse : le pavillon d'ArrMada ;\n🤝 les frères : tous les autres équipages qui naviguent sous ArrMada ;\n🕊️ la liberté et l'âme des pirates qui jamais ne mourra : le VPN, les torrents et toute la flibuste (que la loi, elle, réprouve : voir l'avertissement).": "“Hoist the Colours” vem de Piratas do Caribe, mas a bordo se lê de outro jeito:\n👑 a rainha prisioneira é a Arcom (o órgão francês contra a pirataria);\n⏰ quando soar a hora: o script começa;\n🏴‍☠️ as cores que içamos: a bandeira do ArrMada;\n🤝 os irmãos: todas as outras tripulações que navegam com o ArrMada;\n🕊️ a liberdade e a alma dos piratas que nunca morrerá: a VPN, os torrents e o resto da pirataria (que a lei não vê com bons olhos: veja o aviso).",
-   "« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde": "“Recuperar as configurações”: navio novo, configurações preenchidas nas próximas etapas. “Restaurar tudo”: contas, histórico do que foi assistido, configurações dos apps, livros: o servidor volta a ser o do backup",
+   "« Reprendre les réglages » : un nouveau navire, avec les réglages préremplis aux étapes suivantes.<br>« Tout remettre » : le même serveur, tel qu'il était dans la sauvegarde (comptes, historique de visionnage, réglages des applis, livres)": "“Recuperar os ajustes”: um navio novo, com os ajustes já preenchidos nas próximas etapas.<br>“Restaurar tudo”: o mesmo servidor, como estava no backup (contas, histórico, ajustes dos aplicativos, livros)",
    "À propos de cette chanson": "Sobre esta música",
    "Âge": "Idade",
    "Évolue lentement": "Evolui devagar",
@@ -1426,7 +1432,7 @@ const TR = {
    "⏳ Restauration en cours (quelques minutes)…": "⏳ Restaurando (alguns minutos)…",
    "♻️ Déjà un navire ? Reprendre ses réglages (facultatif)": "♻️ Já tem um navio? Recupere as configurações dele (opcional)",
    "⚓ Le nom du navire": "⚓ O nome do navio",
-   "⚓ Lever l'ancre": "⚓ Levantar âncora",
+   "⚓ Lever l'ancre (lancer l'installation)": "⚓ Levantar âncora (iniciar a instalação)",
    "⚓ Navire": "⚓ Navio",
    "✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.": "✅ {n} configuração(ões) recuperada(s): confira nas próximas etapas.",
    "✓ Adresse fixe déjà posée par ArrMada : <b>{ip}<\/b>.": "✓ Endereço fixo já definido pelo ArrMada: <b>{ip}<\/b>.",
@@ -1439,23 +1445,25 @@ const TR = {
    "👆 clic = copié": "👆 clique = copiado",
    "📱 Abonner un téléphone": "📱 Inscrever um celular",
    "🔑 Capitaine": "🔑 Capitão",
-   "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur.": "🔑 Primeira visita ao Plex: entre com a sua conta plex.tv e reivindique o servidor.",
+   "🔑 Première visite de Plex : se connecter à son compte plex.tv et y associer le serveur.": "🔑 Primeira visita ao Plex: entre com a sua conta plex.tv e reivindique o servidor.",
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: peça um filme ou uma série que falta, chega sozinho.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Adolescente",
    "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Adolescente (12+)",
    "🧒 Enfant": "🧒 Criança",
    "🧒 Enfant (-10 ans)": "🧒 Criança (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Pequeno (livre para todos)"
+   "🧸 Tout-petit (tous publics)": "🧸 Pequeno (livre para todos)",
+   " Revenez à l'étape concernée pour corriger, puis relancez.": " Volte à etapa em questão para corrigir e depois recomece.",
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ainda sem resposta depois de 4 horas: veja a janela da instalação, no servidor."
   },
   "etapes": {
    "adresse": {
-    "titre": "O endereço do navio",
+    "titre": "O endereço do servidor",
     "sous": "Como os aparelhos da casa encontram o servidor. Dá para mudar depois: página Configurações, seção Rede."
    },
    "cap": {
-    "titre": "O rumo: qual idioma, e de onde vem a carga?",
-    "sous": "Primeiro o idioma da tripulação. Depois, de onde vêm as obras: as obras livres já vêm marcadas, os torrents são opcionais."
+    "titre": "O rumo: o idioma, e de onde vêm as obras",
+    "sous": "Primeiro o idioma da tripulação. Depois, de onde vêm as obras: as obras livres já vêm marcadas, os torrents (downloads entre particulares, de par a par) são opcionais."
    },
    "cargaison": {
     "titre": "A carga",
@@ -1470,7 +1478,7 @@ const TR = {
    },
    "vpn": {
     "titre": "A VPN para os downloads",
-    "sous": "Os downloads só saem por esta VPN, nunca pela conexão de internet da casa. É preciso uma assinatura com um destes provedores."
+    "sous": "Uma VPN é um serviço pago que faz os downloads passarem por outro endereço que não o da casa. Os downloads só saem por esta VPN, nunca pela conexão de internet da casa. É preciso uma assinatura com um destes provedores."
    }
   },
   "comptes": {
@@ -1489,11 +1497,11 @@ const TR = {
   },
   "aide": {
    "ALERTES_NTFY": "Um nome secreto, sorteado para você: os avisos do servidor (pane, disco quase cheio…) chegam aos celulares inscritos neste nome, com o app gratuito ntfy. Vazio = sem avisos.",
-   "FAMILLE_MEMBRES": "Um nome por pessoa (é o usuário dela: sem acentos nem espaços) e a idade, para sugerir o controle dos pais adequado. Tudo pode ser mudado depois na página Configurações, botão 👥 Gerenciar a tripulação.",
+   "FAMILLE_MEMBRES": "Um nome por pessoa (é o usuário dela: sem acentos nem espaços) e a idade, para sugerir o controle dos pais adequado. Substitua “Profil1”, “Profil2”… pelos nomes reais. Tudo pode ser mudado depois na página Configurações, botão 👥 Gerenciar a tripulação.",
    "OPENSUBTITLES_USER": "Opcional: uma conta gratuita em opensubtitles.com (não .org) dá muito mais legendas SDH (20 por dia). Sem conta, outras fontes gratuitas são usadas.",
-   "SOURDS_MALENTENDANTS": "Para um membro da família surdo ou com deficiência auditiva: para cada filme e cada episódio uma legenda no idioma da tripulação é procurada sozinha (veja a primeira etapa), de preferência “SDH” (os diálogos, mas também os ruídos, a música e quem fala), e o Jellyfin a mostra por padrão, mesmo com áudio no mesmo idioma. Adiciona um app (Bazarr, ~200 MB de memória).",
+   "SOURDS_MALENTENDANTS": "Para um membro da família surdo ou com deficiência auditiva: para cada filme e cada episódio uma legenda no idioma da tripulação é procurada sozinha (veja a primeira etapa), de preferência “SDH” (os diálogos, mas também os ruídos, a música e quem fala), e o Jellyfin a mostra por padrão, mesmo com áudio no mesmo idioma. Adiciona um app (Bazarr, que busca as legendas; ~200 MB de memória).",
    "SOURDS_PROFILS_JELLYFIN": "As contas que sempre veem as legendas. As outras não as têm de início (tecla CC). Dá para mudar depois, conta por conta: página Configurações, 👥 Gerenciar a tripulação.",
-   "VPN_PASSWORD": "A senha desse usuário. Ela fica no servidor, legível só pelo administrador.",
+   "VPN_PASSWORD": "A senha desse usuário. Ela fica no servidor, legível só pelo capitão.",
    "VPN_PROVIDER": "A conta é contratada no site do provedor: para a próxima etapa bastam o usuário e a senha.",
    "VPN_USER": "Muitas vezes diferente do e-mail da conta. PIA: p1234567; Proton: usuário “OpenVPN / IKEv2” em account.proton.me; NordVPN, Surfshark: “credenciais de serviço” na área do cliente."
   },
@@ -1556,7 +1564,7 @@ const TR = {
   },
   "schema": {
    "LANGUE": {
-    "label": "Idioma das predefinições",
+    "label": "Idioma de filmes, séries e aplicativos",
     "aide": "O idioma dos filmes, séries, legendas e apps, e da seleção inicial (rádios, canais, livros). Uma mudança vale daqui para a frente: o que já está fica como está.",
     "choix": {
      "fr": "Français: versão francesa, rádios, autores e canais em francês",
@@ -1583,10 +1591,10 @@ const TR = {
     }
    },
    "VPN_USER": {
-    "label": "Usuário da VPN (OpenVPN)"
+    "label": "Usuário da VPN"
    },
    "VPN_PASSWORD": {
-    "label": "Senha da VPN (OpenVPN)"
+    "label": "Senha da VPN"
    },
    "JELLYFIN_PROFILES": {
     "label": "Perfis compartilhados do Jellyfin sem senha",
@@ -1674,15 +1682,15 @@ const TR = {
    },
    "LIDARR_ARTISTS": {
     "label": "Artistas acompanhados",
-    "aide": "Chega a discografia inteira deles."
+    "aide": "Um nome por artista, separados por “|” (barra vertical). Chega a discografia inteira deles."
    },
    "BINDERY_AUTEURS": {
     "label": "Autores acompanhados",
-    "aide": "Os livros deles chegam sozinhos, e os próximos assim que saem. Um autor removido no Bindery não é adicionado de novo."
+    "aide": "Um nome por autor, separados por “|” (barra vertical). Os livros deles chegam sozinhos, e os próximos assim que saem. Um autor removido no Bindery não é adicionado de novo."
    },
    "PONT_LIVRES": {
     "label": "Livros na Ponte",
-    "aide": "A aba Livros da Ponte: ler no navegador, enviar ao leitor digital, pedir um livro. Desativada, a Ponte só mostra filmes, séries e música; os livros continuam no Calibre-Web."
+    "aide": "O Convés é a página onde a família assiste, ouve e lê. A aba Livros da Ponte: ler no navegador, enviar ao leitor digital, pedir um livro. Desativada, a Ponte só mostra filmes, séries e música; os livros continuam no Calibre-Web."
    },
    "PONT_MUSIQUE": {
     "label": "Música na Ponte",
@@ -1693,7 +1701,7 @@ const TR = {
     "aide": "Algumas obras em domínio público, colocadas na instalação para descobrir o navio na hora. Desativar apaga essas obras (só elas). ⚖️ Fora as obras livres, o ArrMada não fornece nenhuma obra: só você escolhe o que sobe a bordo, e baixar uma obra protegida sem a autorização dos titulares dos direitos é ilegal, mesmo com VPN."
    },
    "CATALOGUE_LIBRE": {
-    "label": "Obras livres de direitos, toda noite",
+    "label": "Obras livres de direitos, adicionadas aos poucos",
     "aide": "Filmes em domínio público (catálogo WikiFlix), música Creative Commons e clássicos da literatura, adicionados aos poucos, os mais conhecidos primeiro. 100 % legal, sem conta, sem VPN."
    },
    "TELECHARGEMENTS": {
@@ -1701,7 +1709,7 @@ const TR = {
     "aide": "Os filmes, séries, músicas e livros pedidos chegam por torrent, sempre através de uma VPN paga (um serviço que esconde o endereço da casa). Desmarcado: só os seus próprios arquivos, o NAS e as obras livres (apps de download removidos, os dados deles ficam). ⚖️ Baixar uma obra protegida sem a autorização dos titulares dos direitos é ilegal: você é o único responsável pelos seus pedidos."
    },
    "LIGHT_MODE": {
-    "label": "Versão do navio: completa ou leve",
+    "label": "Versão do servidor: completa ou leve",
     "aide": "Completa: uma senha só para tudo, a Ponte, YouTube sem anúncios e monitoramento dos apps. Leve: para um PC antigo (~1,3 GB de memória a menos), mas uma senha por app, sem Ponte e sem YouTube sem anúncios.",
     "choix": {
      "auto": "Automática: leve abaixo de 5,5 GB de memória, senão completa (recomendado)",

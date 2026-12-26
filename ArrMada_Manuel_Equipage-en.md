@@ -306,7 +306,7 @@ Table: Common problems and fixes (users)
 | The requested movie still is not there | Patience, ship's boy: a few hours for a common movie, more for a rarity. A movie with no French version or still in cinemas waits quietly for its release (chapter 5). |
 | A movie has the wrong title or poster, or the video is wrong (wrong movie, no sound, stuttering picture) | In the Deck, open the movie (or the episode), then **Something wrong with this title?**: pick the right info among the suggestions, or **Find another version** (it arrives by itself, like a request). No need for the captain. Another problem: **Something else** sends them a short message, on their phone. |
 | Red light | Tell the captain. |
-| « VPN coupé » (VPN down) in the status bar | Downloads are paused (no risk); they resume on their own. |
+| « Downloads stopped (VPN down) » in the status bar | Downloads are paused (no risk); they resume on their own. |
 | Suddenly no `xxx.jollyrogerNN.home` address works any more | The server's address may have changed (router outage): tell the captain. |
 | A device has lost access | It may have been classed as a « connected object »: the captain allows it in **Appareils** (devices). |
 | It is slow | Tell the captain **while** it is slow: they will be able to find the cause. |

@@ -306,7 +306,7 @@ Tabla: Problemas frecuentes y soluciones (usuarios)
 | La película pedida sigue sin llegar | Paciencia, grumete: unas horas para una película corriente, más para una rareza. Una película sin versión en español o aún en cines espera tranquilamente su salida (capítulo 5). |
 | Una película tiene el título o el póster equivocado, o el vídeo falla (otra película, sin sonido, imagen que salta) | En la Cubierta, abre la película (o el episodio) y luego **¿Algún problema con este título?**: elige la ficha correcta entre las propuestas, o **Buscar otra versión** (llega sola, como una petición). No hace falta el capitán. ¿Otro problema? **Otra cosa** le envía un mensaje corto al móvil. |
 | Piloto rojo | Avisa al capitán. |
-| «VPN coupé» (VPN cortado) en la barra | Las descargas están en pausa (sin riesgo); se reanudan solas. |
+| «Descargas paradas (VPN caída)» en la barra | Las descargas están en pausa (sin riesgo); se reanudan solas. |
 | De repente ninguna dirección `xxx.jollyrogerNN.home` funciona | Puede que la dirección del servidor haya cambiado (router apagado): avisa al capitán. |
 | Un aparato ya no tiene acceso | Quizá se clasificó como «objeto conectado»: el capitán lo autoriza en **Appareils** (aparatos). |
 | Va lento | Avisa al capitán **mientras** va lento: así podrá encontrar la causa. |

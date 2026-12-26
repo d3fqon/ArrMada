@@ -253,7 +253,7 @@ Admin:Pilotage|appareils-web|Réglages|reglages|fas fa-sliders-h|${SCHEMA}://reg
 Admin:Pilotage|appareils-web|Appareils|appareils|fas fa-network-wired|${SCHEMA}://appareils.${SSO_DOMAIN}|Réseau|Autoriser ou bloquer un appareil
 Admin:Pilotage|authentik-server authentik-worker postgresql authentik-redis|Authentik|authentik|fas fa-key|${SCHEMA}://auth.${SSO_DOMAIN}/if/admin/|SSO|Un seul compte pour tous les services
 Admin:Pilotage|pihole|Pi-hole|pi-hole|fas fa-shield-alt|${SCHEMA}://pihole.${SSO_DOMAIN}/admin/|DNS|Bloque les pubs pour toute la maison
-Admin:Surveillance|@bilan|Bilan|bilan|fas fa-stethoscope|${SCHEMA}://reglages.${SSO_DOMAIN}|Santé|Bilan refait chaque matin, mises à jour, sauvegarde, arrêt du serveur
+Admin:Surveillance|@bilan|Santé du navire|bilan|fas fa-stethoscope|${SCHEMA}://reglages.${SSO_DOMAIN}|Bilan du matin|Bilan refait chaque matin, mises à jour, sauvegarde, arrêt du serveur
 Admin:Surveillance|@disques|Disques|disques|fas fa-hdd|${SCHEMA}://reglages.${SSO_DOMAIN}|Stockage|Place libre, part de chaque sorte de média, ménage, disques USB et NAS
 Admin:Surveillance|uptimekuma|Uptime Kuma|uptime-kuma|fas fa-heartbeat|${SCHEMA}://kuma.${SSO_DOMAIN}|Supervision|Teste chaque service toutes les minutes
 Admin:Surveillance|portainer|Portainer|portainer|fas fa-ship|${SCHEMA}://portainer.${SSO_DOMAIN}|Conteneurs|Redémarrer, voir les journaux
@@ -422,7 +422,7 @@ message:
   refreshInterval: 10000   # 10 s : en changeant de page (Administration, Aide), Homer n'affiche le statut qu'au rafraîchissement suivant
   style: "is-dark"
   icon: "fas fa-heartbeat"
-  title: "État des services"
+  title: "État des applications"
   content: "Chargement du statut…"
 
 services:
@@ -708,9 +708,9 @@ services:
   - name: "Premiers pas"
     icon: "fas fa-flag-checkered"
     items:
-      - name: "1. Régler le DNS"
+      - name: "1. Régler la box"
         icon: "fas fa-network-wired"
-        subtitle: "Mettre ${NODE_IP} comme DNS (box ou appareil) pour que les adresses *.${SSO_DOMAIN} fonctionnent. Sinon, pas de panique : ouvert par http://${NODE_IP}, l'accueil passe seul par des adresses de secours (connexion à faire dans chaque appli)"
+        subtitle: "Dans la box (ou sur chaque appareil), indiquer ${NODE_IP} comme « serveur DNS » : les adresses *.${SSO_DOMAIN} marchent alors partout. Sinon, pas de panique : ouvert par http://${NODE_IP}, l'accueil passe seul par des adresses de secours (connexion à faire dans chaque appli)"
 ${AIDE_CONNEXION}
       - name: "3. Demander un film"
         icon: "fas fa-list"

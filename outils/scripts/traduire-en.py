@@ -10,7 +10,7 @@ T = {
  'name: "Manuel du capitaine"': 'name: "Captain\'s manual (FR)"', 'name: "PDF du capitaine"': 'name: "Captain\'s PDF (FR)"',
  'name: "Soutenir ArrMada"': 'name: "Support ArrMada"',
  'subtitle: "Administration"': 'subtitle: "Administration"', 'subtitle: "Aide rapide"': 'subtitle: "Quick help"',
- 'title: "État des services"': 'title: "Service status"', '"Chargement du statut…"': '"Loading status…"',
+ 'title: "État des applications"': 'title: "App status"', '"Chargement du statut…"': '"Loading status…"',
  'Pour soutenir le projet ArrMada, c&#8217;est par <a href="assets/soutien.html" target="_blank">ici</a>':
    'To support the ArrMada project, click <a href="assets/soutien.html" target="_blank">here</a>',
  # Groupes
@@ -27,7 +27,7 @@ T = {
  'MeTube – Télécharger': 'MeTube – Download', 'Seerr – Demandes': 'Seerr – Requests', 'Lidarr – Musique': 'Lidarr – Music',
  'Bindery – Livres': 'Bindery – Books', 'Radarr – Films': 'Radarr – Movies', 'Sonarr – Séries': 'Sonarr – TV shows',
  'Bazarr – Sous-titres': 'Bazarr – Subtitles', 'autobrr – Ratio': 'autobrr – Ratio', 'Réglages – Options': 'Settings – Options', 'Appareils – Réseau': 'Devices – Network',
- 'Disques – Stockage': 'Disks – Storage', 'Bilan – Santé': 'Check-up – Health', 'Portainer – Conteneurs': 'Portainer – Containers', 'Prowlarr – Indexeurs': 'Prowlarr – Indexers',
+ 'Disques – Stockage': 'Disks – Storage', 'Santé du navire – Bilan du matin': 'Ship\'s health – Morning check-up', 'Portainer – Conteneurs': 'Portainer – Containers', 'Prowlarr – Indexeurs': 'Prowlarr – Indexers',
  'qBittorrent – Torrents': 'qBittorrent – Torrents',
  'Films, séries et TV en direct, comme un Netflix maison.': 'Movies, TV shows and live TV, like a home Netflix.',
  'Écouter de la musique, comme sur Spotify, et les radios en direct.': 'Listen to music, like on Spotify, and live radio.',
@@ -50,11 +50,11 @@ T = {
  'Bloque les pubs pour toute la maison': 'Blocks ads for the whole house', 'Les sites où chercher films, séries et musique': 'The sites where movies, shows and music are searched',
  'Téléchargements, toujours via le VPN': 'Downloads, always through the VPN',
  # Aide rapide
- '"1. Régler le DNS"': '"1. Set up the DNS"', '. Régler le DNS"': '. Set up the DNS"', '. Se connecter une fois"': '. Sign in once"', '. Se connecter"': '. Sign in"',
+ '"1. Régler la box"': '"1. Set up the router"', '. Régler la box"': '. Set up the router"', '. Se connecter une fois"': '. Sign in once"', '. Se connecter"': '. Sign in"',
  '. Demander un film"': '. Request a movie"', '. Regarder"': '. Watch"', '. Demander un livre"': '. Request a book"',
  '. Télécharger depuis YouTube"': '. Download from YouTube"', '. Regarder la TV"': '. Watch TV"',
- 'Mettre ': 'Set ', ' comme DNS (box ou appareil) pour que les adresses *.': ' as the DNS (router or device) so that the *.',
- ' fonctionnent. Sinon, pas de panique : ouvert par http://': ' addresses work. Otherwise, don\'t panic: opened from http://',
+ 'Mettre ': 'Set ', 'Dans la box (ou sur chaque appareil), indiquer ': 'In the router (or on each device), enter ', ' comme « serveur DNS » : les adresses *.': ' as the « DNS server »: the *.',
+ ' marchent alors partout. Sinon, pas de panique : ouvert par http://': ' addresses then work everywhere. Otherwise, don\'t panic: opened from http://',
  ', l\'accueil passe seul par des adresses de secours (connexion à faire dans chaque appli)': ', the home page switches to backup addresses on its own (sign in to each app)',
  'Page de connexion : utilisateur admin et le mot de passe affichés en haut de l\'accueil (masqué : ••••) : un clic sur l\'un ou l\'autre le copie, il n\'y a plus qu\'à coller. Une fois suffit pour tous les services':
    'Sign-in page: user admin and the password shown at the top of the home page (hidden: ••••): one click copies it, then just paste. Once is enough for every service',

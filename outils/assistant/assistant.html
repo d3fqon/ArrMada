@@ -157,7 +157,7 @@ let LANGUE_SUIT_PAGE = false;
 const UI_EN = {
   "J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.": "I have my own VPN subscription, and I alone am responsible for what I download.",
   "J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.": "I understand: I only use ArrMada for content I have the right to download and copy.",
-  "Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). {sans} : pas d'avatar, l'appli ne le permet pas.": "Dice = a drawing picked at random. A photo can be added later (Settings page or The Deck). {sans}: no avatar, the app does not allow it.",
+  "🎲 = un dessin tiré au hasard. Une photo se met plus tard (page Réglages ou Le Pont, la page où l'on regarde et écoute). {sans} : pas d'avatar, l'appli ne le permet pas.": "🎲 = a drawing picked at random. A photo can be added later (Settings page or The Deck, the page where you watch and listen). {sans}: no avatar, the app does not allow it.",
   "Les applis de la famille :": "The family apps:",
   "🎬 <b>Jellyfin</b> : regarder les films et les séries": "🎬 <b>Jellyfin</b>: watch movies and shows",
   "🎵 <b>Navidrome</b> : écouter la musique": "🎵 <b>Navidrome</b>: listen to music",
@@ -165,15 +165,15 @@ const UI_EN = {
   "Deux façons d'y entrer, à garder ensemble ou séparément :": "Two ways in, to keep together or separately:",
   "✓ Adresse fixe déjà posée par ArrMada : <b>{ip}</b>.": "✓ Fixed address already set by ArrMada: <b>{ip}</b>.",
   "♻️ Déjà un navire ? Reprendre ses réglages (facultatif)": "♻️ Already have a ship? Take over its settings (optional)",
-  "Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine.": "To reinstall this same server, or set up a new one based on another. A NAS extra folder and the copy away from home are never taken over: they belong to one machine.",
+  "Pour réinstaller ce même serveur, ou en installer un nouveau à partir d'un autre. Le réglage du disque réseau (NAS) et de la copie de secours hors de la maison n'est jamais repris : il est propre à chaque machine.": "To reinstall this same server, or set up a new one from another. The network drive (NAS) and off-site backup settings are never taken over: they belong to each machine.",
   "Sauvegarde trouvée": "Backup found",
   "Reprendre les réglages": "Take over the settings",
   "Tout remettre (même serveur)": "Restore everything (same server)",
-  "« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde": "« Take over the settings »: new ship, settings prefilled in the next steps. « Restore everything »: accounts, watch history, app settings, books: the server becomes the one in the backup",
+  "« Reprendre les réglages » : un nouveau navire, avec les réglages préremplis aux étapes suivantes.<br>« Tout remettre » : le même serveur, tel qu'il était dans la sauvegarde (comptes, historique de visionnage, réglages des applis, livres)": "« Take over the settings »: a new ship, with the settings prefilled in the next steps.<br>« Restore everything »: the same server, as it was in the backup (accounts, watch history, app settings, books)",
   " (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)": " (⚠️ it comes from « {machine} »: only for that server, reinstalled)",
   "Ou un fichier de réglages (bouton « Exporter les réglages » de la page Réglages de l'autre navire)": "Or a settings file (« Export the settings » button on the other ship's Settings page)",
   "✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.": "✅ {n} setting(s) taken over: check them in the next steps.",
-  " Écartés (non permis ici) : ": " Set aside (not allowed here): ",
+  " Non repris (propres à l'autre installation) : ": " Not taken over (specific to the other installation): ",
   "Remettre tout le navire de cette sauvegarde (comptes, historique, réglages des applis, livres) ? L'installation démarre ensuite avec eux.": "Restore the whole ship from this backup (accounts, history, app settings, books)? The installation then starts with them.",
   "⏳ Restauration en cours (quelques minutes)…": "⏳ Restoring (a few minutes)…",
   "Minuscules, chiffres et tirets seulement (63 au plus), sans tiret au début ni à la fin.": "Lowercase letters, digits and dashes only (63 at most), no dash at either end.",
@@ -196,15 +196,15 @@ const UI_EN = {
   "Libre et gratuit, sans compte en ligne": "Free software, no online account",
   "Profils, contrôle parental et TV en direct déjà réglés": "Profiles, parental control and live TV already set up",
   "Compte plex.tv obligatoire": "plex.tv account required",
-  "Accélération et lecture hors de la maison payantes (Plex Pass)": "Hardware acceleration and playback away from home are paid (Plex Pass)",
+  "Lecture hors de la maison et options avancées payantes (Plex Pass)": "Playback away from home and advanced options are paid (Plex Pass)",
   "Applis soignées et gratuites : télé, téléphone, tablette": "Polished free apps: TV, phone, tablet",
   "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles": "For those already used to it; apps on almost every TV and console",
   "Jellyfin seul": "Jellyfin only",
   "Les deux": "Both",
   "Plex en plus": "Plex as well",
-  "Plex en vedette": "Plex in the spotlight",
-  "sur l'accueil, Jellyfin en coulisses": "on the home page, Jellyfin behind the scenes",
-  "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur.": "🔑 First visit to Plex: sign in to your plex.tv account and claim the server.",
+  "Plex à la place": "Plex instead",
+  "sur l'accueil, Jellyfin reste en arrière-plan": "on the home page, Jellyfin stays in the background",
+  "🔑 Première visite de Plex : se connecter à son compte plex.tv et y associer le serveur.": "🔑 First visit to Plex: sign in to your plex.tv account and claim the server.",
   "Léger et moderne": "Light and modern",
   "Paroles, découvertes et radios déjà réglées": "Lyrics, discoveries and radios already set up",
   "Podcasts, interface classique": "Podcasts, classic interface",
@@ -212,8 +212,8 @@ const UI_EN = {
   "Évolue lentement": "Evolves slowly",
   "Navidrome seul": "Navidrome only",
   "Airsonic en plus": "Airsonic as well",
-  "Airsonic en vedette": "Airsonic in the spotlight",
-  "sur l'accueil, Navidrome en coulisses": "on the home page, Navidrome behind the scenes",
+  "Airsonic à la place": "Airsonic instead",
+  "sur l'accueil, Navidrome reste en arrière-plan": "on the home page, Navidrome stays in the background",
   "📱 Abonner un téléphone": "📱 Subscribe a phone",
   "Android : scanner ce QR code avec l'appareil photo, l'appli ntfy s'abonne toute seule.": "Android: scan this QR code with the camera, the ntfy app subscribes on its own.",
   "iPhone : dans l'appli ntfy, toucher « + » et coller le nom": "iPhone: in the ntfy app, tap « + » and paste the name",
@@ -229,13 +229,13 @@ const UI_EN = {
   "← Retour": "← Back",
   "Continuer": "Continue",
   "C'est parti →": "Let's go →",
-  "⚓ Lever l'ancre": "⚓ Weigh anchor",
+  "⚓ Lever l'ancre (lancer l'installation)": "⚓ Weigh anchor (start the installation)",
   "Envoi…": "Sending…",
   "Refusé — ": "Refused — ",
   "Serveur injoignable.": "Server unreachable.",
-  "Serveur injoignable : l'assistant est peut-être déjà terminé.": "Server unreachable: the wizard may already be over.",
+  "Serveur injoignable. Si l'installation a déjà démarré, ouvrez l'accueil du serveur ; sinon, rechargez la page dans une minute.": "Server unreachable. If the installation has already started, open the server's home page; otherwise, reload the page in a minute.",
   "Obligatoire.": "Required.",
-  "Forme non permise": "Format not allowed", "Il manque le @ de l'adresse e-mail": "The e-mail address is missing its @", "Étape %s sur %s": "Step %s of %s", "Ce que ça change": "What it changes",
+  "Format non valable": "Invalid format", "Il manque le @ de l'adresse e-mail": "The e-mail address is missing its @", "Étape %s sur %s": "Step %s of %s", "Ce que ça change": "What it changes", "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Still no answer after 4 hours: look at the installation window, on the server.", " Revenez à l'étape concernée pour corriger, puis relancez.": " Go back to the step concerned to fix it, then start again.",
   " (exemple : ": " (example: ",
   "Cochez la case pour continuer.": "Tick the box to continue.",
   "Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.": "Keep at least one of the two: otherwise only the captain could watch movies.",
@@ -253,23 +253,23 @@ const UI_EN = {
   "🎧 Grand ado (-16 ans)": "🎧 Older teen (16+)", "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Teen (12+)", "🧒 Enfant (-10 ans)": "🧒 Child (10+)", "🧸 Tout-petit (tous publics)": "🧸 Little one (all audiences)", "Avatar": "Avatar",
   "Qui voit les sous-titres": "Who sees subtitles", "Aucun compte pour l'instant : en ajouter un ci-dessus.": "No account yet: add one above.", "Cochez au moins un compte : celui de la personne sourde ou malentendante.": "Tick at least one account: the deaf or hard-of-hearing person's.",
   "Films à succès ajoutés tout seuls": "Hit movies added on their own",
-  "Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.": "Picked among the movies currently showing, from viewers' ratings and number of reviews on TMDb (The Movie Database, themoviedb.org), once out on video.",
+  "Choisis parmi les films au cinéma en ce moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org) ; ils arrivent dès leur sortie en vidéo.": "Picked among the movies in cinemas right now, from viewers' ratings and number of reviews on TMDb (The Movie Database, themoviedb.org); they arrive as soon as they are out on video.",
   "Films à succès": "Hit movies",
   "réglages actuels gardés": "current settings kept",
   "Prix de lancement : le renouvellement coûte plus cher.<br>La <b>redirection de port</b> permet aux autres de partager avec le serveur : les torrents vont bien plus vite.<br>D'autres fournisseurs (Surfshark, ExpressVPN…) et les pays de sortie se choisissent après l'installation, sur la page Réglages ; comparatif : manuel du capitaine, 4.12.": "Launch prices: renewal costs more.<br><b>Port forwarding</b> lets others share with the server: torrents go much faster.<br>Other providers (Surfshark, ExpressVPN…) and exit countries are chosen after installation, on the Settings page; comparison: captain's manual, 4.12.",
   "🔑 Capitaine": "🔑 Captain",
-  "Mot de passe « admin »": "« admin » password",
+  "Mot de passe du capitaine (identifiant « admin »)": "Captain's password (user « admin »)",
   "inventé par le navire, affiché à la fin sur l'écran du serveur": "made up by the ship, shown at the end on the server's screen",
   "Vérifiez, puis lancez l'installation : environ 15 à 20 minutes, sans rien toucher.": "Check, then start the installation: about 15 to 20 minutes, hands off.",
   "Le navire se construit…": "The ship is being built…",
-  "L'installation tourne sur le serveur (15 à 20 minutes). Vous pouvez suivre chaque étape dans son terminal.<br>Cette page vous prévient dès que l'accueil répond.": "The installation runs on the server (15 to 20 minutes). You can follow every step in its terminal.<br>This page lets you know as soon as the home page answers.",
+  "L'installation tourne sur le serveur (15 à 20 minutes). Chaque étape s'affiche dans la fenêtre de l'installation, sur le serveur.<br>Cette page vous prévient dès que l'accueil répond.": "The installation runs on the server (15 to 20 minutes). Every step shows in the installation window, on the server.<br>This page lets you know as soon as the home page answers.",
   "Depuis %s min.": "For %s min.",
   "Le navire est à flot !": "The ship is afloat!",
-  "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine</b> et le résumé.": "The home page answers. The installation finishes its last settings and tests (a few more minutes, see the terminal), then shows the <b>captain's password</b> and the summary there.",
+  "L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore), puis affiche le <b>mot de passe du capitaine</b> et le résumé dans sa fenêtre, sur le serveur.": "The home page answers. The installation finishes its last settings and tests (a few more minutes), then shows the <b>captain's password</b> and the summary in its window, on the server.",
   "Ouvrir l'accueil": "Open the home page",
-  "J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Got it: keep the router's address and never show this warning again (here or on the Settings page).",
+  "J'ai compris : garder l'adresse prêtée par la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).": "Got it: keep the address lent by the router and never show this warning again (here or on the Settings page).",
   " (conseillée)": " (recommended)",
-  "Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Next: set up the home's devices so they find the services by name (router or DNS, « captain's manual », chapter 2), and give the family its manual, online from the home page."
+  "Ensuite : indiquer l'adresse du serveur dans la box (ou sur chaque appareil), pour que la maison trouve les services par leur nom (« manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.": "Next: enter the server's address in the router (or on each device), so the home finds the services by name (« captain's manual », chapter 2), and give the family its manual, online from the home page."
 };
 const t = s => fr() ? s : (TRL().ui || {})[s] || UI_EN[s] || s;
 const deuxPoints = () => fr() ? " : " : ": ";
@@ -277,11 +277,11 @@ const ICONE_CLE = {CATALOGUE_LIBRE: "copyleft", TELECHARGEMENTS: "copyright"};  
 const couper = l => l.split(fr() ? " : " : /:\s/);   // « Nom : détail » (autres langues : « Name: detail »)
 const ETAPES = [
   {id: "bienvenue"},
-  {id: "cap", icone: "🧭", titre: "Le cap : quelle langue, et d'où vient la cargaison ?",
-   sous: "D'abord la langue de l'équipage. Puis d'où viennent les œuvres : les œuvres libres sont cochées d'office, les torrents sont en option.",
+  {id: "cap", icone: "🧭", titre: "Le cap : la langue, et d'où viennent les œuvres",
+   sous: "D'abord la langue de l'équipage. Puis d'où viennent les œuvres : les œuvres libres sont cochées d'office, les torrents (téléchargements de pair à pair, entre particuliers) sont en option.",
    cles: ["LANGUE", "CATALOGUE_LIBRE", "TELECHARGEMENTS"]},
   {id: "vpn", icone: "🔒", titre: "Le VPN des téléchargements", si: () => vals.TELECHARGEMENTS === "true",
-   sous: "Les téléchargements sortent uniquement par ce VPN, jamais par la connexion de la maison. Il faut un abonnement chez l'un de ces fournisseurs.",
+   sous: "Un VPN est un service payant qui fait passer les téléchargements par une autre adresse que celle de la maison. Ils sortent uniquement par ce VPN, jamais par la connexion de la maison. Il faut un abonnement chez l'un de ces fournisseurs.",
    cles: ["VPN_PROVIDER", "VPN_USER", "VPN_PASSWORD"]},
   {id: "equipage", icone: "🏠", titre: "L'équipage",
    sous: "Les comptes de la famille, la météo de l'accueil et les alertes. Tout est facultatif et modifiable plus tard.",
@@ -295,20 +295,20 @@ const ETAPES = [
    cles: ["LIGHT_MODE", "DEMO_MODE", "AUTO_DOWNLOAD", "@FILMS", "LIDARR_ARTISTS", "BINDERY_AUTEURS", "PONT_LIVRES", "PONT_MUSIQUE", "TAILSCALE_ENABLED", "TAILSCALE_AUTHKEY"]},
   // Adresse du serveur : proposée seulement si la box la prête (DHCP) ou si ArrMada l'a déjà fixée ; jamais sur une
   // adresse réglée à la main, ni chez un hébergeur (ArrMageddOn)
-  {id: "adresse", icone: "📍", titre: "L'adresse du navire", si: () => !!(S && S.reseau && S.reseau.permis && S.reseau.ip && S.reseau.mode !== "fixe"),
+  {id: "adresse", icone: "📍", titre: "L'adresse du serveur", si: () => !!(S && S.reseau && S.reseau.permis && S.reseau.ip && S.reseau.mode !== "fixe"),
    sous: "Comment les appareils de la maison retrouvent le serveur. Modifiable plus tard : page Réglages, rubrique Réseau.",
    intro: () => avertAdresse(), cles: ["ADRESSAGE_IP", "IP_FIXE", "@AVERT_IP"]},
   {id: "recap", icone: "⚓", titre: "Prêt à lever l'ancre ?"},
   {id: "fin"}
 ];
 const ETAPES_EN = {
-  cap: {titre: "The course: which language, and where does the cargo come from?",
-    sous: "First the crew's language. Then where the works come from: free works are ticked by default, torrents are optional."},
+  cap: {titre: "The course: the language, and where the works come from",
+    sous: "First the crew's language. Then where the works come from: free works are ticked by default, torrents (peer-to-peer downloads, between individuals) are optional."},
   vpn: {titre: "The downloads VPN",
-    sous: "Downloads only go out through this VPN, never through the home connection. You need a subscription with one of these providers."},
+    sous: "A VPN is a paid service that sends downloads through an address other than the home's. They only go out through this VPN, never through the home connection. You need a subscription with one of these providers."},
   equipage: {titre: "The crew", sous: "The family accounts, the home-page weather and the alerts. Everything is optional and can be changed later."},
   cargaison: {titre: "The cargo", sous: "What arrives in the hold on its own, and access from outside."},
-  adresse: {titre: "The ship's address", sous: "How the home's devices find the server. Can be changed later: Settings page, Network section."},
+  adresse: {titre: "The server's address", sous: "How the home's devices find the server. Can be changed later: Settings page, Network section."},
   recap: {titre: "Ready to weigh anchor?"}
 };
 const et = (e, f) => fr() ? e[f] : ((TRL().etapes || {})[e.id] || {})[f] || (ETAPES_EN[e.id] || {})[f] || e[f];
@@ -355,35 +355,35 @@ const COMPTES_EN = {
 const compte = k => Object.assign({}, COMPTES[k], fr() ? {} : COMPTES_EN[k], fr() ? {} : (TRL().comptes || {})[k] || {});
 // Textes propres à l'assistant (sinon : ceux de la page Réglages)
 const AIDE_VPN = {
-  SOURDS_MALENTENDANTS: "Pour un membre de la famille sourd ou malentendant : un sous-titre français est cherché tout seul pour chaque film et épisode, de préférence « SDH » (les dialogues, mais aussi les bruits, la musique et qui parle), et il s'affiche d'office dans Jellyfin, même en VF. Ajoute une appli de plus (Bazarr, ~200 Mo de mémoire).",
+  SOURDS_MALENTENDANTS: "Pour un membre de la famille sourd ou malentendant : un sous-titre français est cherché tout seul pour chaque film et épisode, de préférence « SDH » (les dialogues, mais aussi les bruits, la musique et qui parle), et il s'affiche d'office dans Jellyfin, même en VF. Ajoute une appli de plus (Bazarr, qui cherche les sous-titres ; ~200 Mo de mémoire).",
   SOURDS_PROFILS_JELLYFIN: "Les comptes qui voient toujours les sous-titres. Les autres ne les ont pas d'office (bouton CC). Se change ensuite compte par compte : page Réglages, 👥 Gérer l'équipage.",
   OPENSUBTITLES_USER: "Facultatif : un compte gratuit sur opensubtitles.com (pas .org) donne beaucoup plus de sous-titres SDH français (20 par jour). Sans compte, d'autres sources gratuites sont utilisées.",
-  FAMILLE_MEMBRES: "Un prénom par personne (il sert d'identifiant : sans accent ni espace) et son âge, pour conseiller le bon contrôle parental. Tout se change ensuite dans la page Réglages, bouton 👥 Gérer l'équipage.",
+  FAMILLE_MEMBRES: "Un prénom par personne (il sert d'identifiant : sans accent ni espace) et son âge, pour conseiller le bon contrôle parental. Remplacez « Profil1 », « Profil2 »… par les vrais prénoms. Tout se change ensuite dans la page Réglages, bouton 👥 Gérer l'équipage.",
   ALERTES_NTFY: "Un nom secret, tiré au sort pour vous : les alertes du serveur (panne, disque presque plein…) arrivent sur les téléphones abonnés à ce nom, avec l'appli gratuite ntfy. Vide = pas d'alerte.",
   VPN_PROVIDER: "Le compte se prend sur le site du fournisseur : il suffit d'avoir l'identifiant et le mot de passe pour l'étape suivante.",
   VPN_USER: "Souvent autre chose que l'e-mail du compte. PIA : p1234567 ; Proton : identifiant « OpenVPN / IKEv2 » sur account.proton.me ; NordVPN, Surfshark : identifiants « service credentials » de l'espace client.",
-  VPN_PASSWORD: "Le mot de passe qui va avec cet identifiant. Il reste sur le serveur, lisible par l'administrateur seul."
+  VPN_PASSWORD: "Le mot de passe qui va avec cet identifiant. Il reste sur le serveur, lisible par le capitaine seul."
 };
 const AIDE_VPN_EN = {
-  SOURDS_MALENTENDANTS: "For a deaf or hard-of-hearing family member: a subtitle in the crew's language (French or English, see the first step) is fetched on its own for every movie and episode, preferably « SDH » (the dialogue, but also sounds, music and who is speaking), and it shows by default in Jellyfin, even with French audio. Adds one more app (Bazarr, ~200 MB of memory).",
+  SOURDS_MALENTENDANTS: "For a deaf or hard-of-hearing family member: a subtitle in the crew's language (French or English, see the first step) is fetched on its own for every movie and episode, preferably « SDH » (the dialogue, but also sounds, music and who is speaking), and it shows by default in Jellyfin, even with French audio. Adds one more app (Bazarr, which finds the subtitles; ~200 MB of memory).",
   SOURDS_PROFILS_JELLYFIN: "The accounts that always see subtitles. The others don't get them by default (CC button). Can be changed later account by account: settings page, 👥 Manage the crew.",
   OPENSUBTITLES_USER: "Optional: a free account on opensubtitles.com (not .org) gives many more SDH subtitles (20 a day). Without an account, other free sources are used.",
-  FAMILLE_MEMBRES: "One first name per person (it is the user name: no accents or spaces) and their age, to suggest the right parental control. Everything can be changed later in the Settings page, 👥 Manage the crew button.",
+  FAMILLE_MEMBRES: "One first name per person (it is the user name: no accents or spaces) and their age, to suggest the right parental control. Replace « Profil1 », « Profil2 »… with the real first names. Everything can be changed later in the Settings page, 👥 Manage the crew button.",
   ALERTES_NTFY: "A secret name, drawn at random for you: the server's alerts (failure, disk almost full…) reach the phones subscribed to this name, with the free ntfy app. Empty = no alerts.",
   VPN_PROVIDER: "The account is bought on the provider's website: you just need the user name and password for the next step.",
   VPN_USER: "Often something other than the account e-mail. PIA: p1234567; Proton: « OpenVPN / IKEv2 » user name on account.proton.me; NordVPN, Surfshark: « service credentials » in the customer area.",
-  VPN_PASSWORD: "The password that goes with this user name. It stays on the server, readable by the administrator only."
+  VPN_PASSWORD: "The password that goes with this user name. It stays on the server, readable by the captain only."
 };
 const aideAssistant = k => fr() ? AIDE_VPN[k] : (TRL().aide || {})[k] || AIDE_VPN_EN[k];
 // Plex et Airsonic-Advanced : le face-à-face en deux colonnes, puis trois cartes, plutôt qu'un pavé de texte
 const DUELS = {
   PLEX: {a: ["Jellyfin", [["✅", "Libre et gratuit, sans compte en ligne"], ["📺", "Applis soignées et gratuites : télé, téléphone, tablette"], ["✅", "Profils, contrôle parental et TV en direct déjà réglés"]]],
-    b: ["Plex", [["🔑", "Compte plex.tv obligatoire"], ["💶", "Accélération et lecture hors de la maison payantes (Plex Pass)"], ["👀", "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles"]]],
-    choix: {non: ["Jellyfin seul", "⭐ conseillé"], complement: ["Les deux", "Plex en plus"], remplace: ["Plex en vedette", "sur l'accueil, Jellyfin en coulisses"]},
-    note: "🔑 Première visite de Plex : se connecter à son compte plex.tv et revendiquer le serveur."},
+    b: ["Plex", [["🔑", "Compte plex.tv obligatoire"], ["💶", "Lecture hors de la maison et options avancées payantes (Plex Pass)"], ["👀", "Pour qui en a déjà l'habitude ; applis sur presque toutes les télés et consoles"]]],
+    choix: {non: ["Jellyfin seul", "⭐ conseillé"], complement: ["Les deux", "Plex en plus"], remplace: ["Plex à la place", "sur l'accueil, Jellyfin reste en arrière-plan"]},
+    note: "🔑 Première visite de Plex : se connecter à son compte plex.tv et y associer le serveur."},
   AIRSONIC: {a: ["Navidrome", [["✅", "Léger et moderne"], ["✅", "Paroles, découvertes et radios déjà réglées"]]],
     b: ["Airsonic-Advanced", [["🎙️", "Podcasts, interface classique"], ["🐘", "Plus gourmand (~400 Mo de mémoire)"], ["🐢", "Évolue lentement"]]],
-    choix: {non: ["Navidrome seul", "⭐ conseillé"], complement: ["Les deux", "Airsonic en plus"], remplace: ["Airsonic en vedette", "sur l'accueil, Navidrome en coulisses"]}}
+    choix: {non: ["Navidrome seul", "⭐ conseillé"], complement: ["Les deux", "Airsonic en plus"], remplace: ["Airsonic à la place", "sur l'accueil, Navidrome reste en arrière-plan"]}}
 };
 function qrNtfy(el, v) {   // QR code d'abonnement sous le sujet ntfy, refait quand le sujet change
   const l = lienNtfy(v); if (el.dataset.l === l && el.dataset.lg === LANGUE) return;
@@ -425,12 +425,12 @@ function avertAdresse() {
 }
 // Texte de l'avertissement (traduit par t() : clé = le texte français ; {ip} et {c} remplacés à l'affichage)
 const ADRESSE_FR = `<b>📍 La box prête son adresse au serveur : elle peut changer</b>
-    <ul class="liste"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}</b> (DHCP). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.</li>
+    <ul class="liste"><li>Aujourd'hui, la box prête au serveur l'adresse <b>{ip}</b> (attribution automatique, « DHCP »). Après une coupure de courant ou un changement de box, elle peut lui en donner une autre.</li>
     <li>Or le navire sert aussi d'<b>annuaire (DNS)</b> à la maison : avec une autre adresse, les adresses des services, l'annuaire réglé dans la box et les applis des téléviseurs ne le trouvent plus.</li>
     <li><b>Conseillé : une adresse fixe, dès maintenant</b>, avant de régler la box et les appareils. Proposée : <b>{c}</b> (même réseau que la box, en haut de la plage, là où les box ne distribuent presque jamais d'adresse ; libre à l'instant). Vous pouvez en taper une autre.</li>
     <li>Autre solution : garder le DHCP et <b>réserver l'adresse dans la box</b> (« bail statique », manuel du capitaine, 3.5).</li></ul>`;
 UI_EN[ADRESSE_FR] = `<b>📍 The router lends the server its address: it may change</b>
-    <ul class="liste"><li>Today the router lends the server the address <b>{ip}</b> (DHCP). After a power cut or a new router, it may give it another one.</li>
+    <ul class="liste"><li>Today the router lends the server the address <b>{ip}</b> (automatic assignment, « DHCP »). After a power cut or a new router, it may give it another one.</li>
     <li>But the ship is also the home's <b>directory (DNS)</b>: with another address, the services' addresses, the directory set in the router and the TV apps can no longer find it.</li>
     <li><b>Recommended: a fixed address, right now</b>, before setting up the router and the devices. Suggested: <b>{c}</b> (same network as the router, at the top of the range, where routers almost never hand out addresses; free right now). You can type another one.</li>
     <li>Other way: keep DHCP and <b>reserve the address in the router</b> (« static lease », captain's manual, 3.5).</li></ul>`;
@@ -486,7 +486,7 @@ function valide(k) {
   const o = opt(k), v = vals[k] ?? "";
   if (S.requis.includes(k) && visible(k) && !v && !(S.valeurs[k] || {}).deja) return t("Obligatoire.");
   if ((o.type === "texte" || o.type === "secret") && v && !new RegExp(o.motif).test(v) && /@/.test(o.exemple || "") && !v.includes("@")) return t("Il manque le @ de l'adresse e-mail") + (o.exemple ? t(" (exemple : ") + o.exemple + ")" : "") + ".";
-  if ((o.type === "texte" || o.type === "secret") && v && !new RegExp(o.motif).test(v)) return t("Forme non permise") + (o.exemple ? t(" (exemple : ") + o.exemple + ")" : "") + ".";
+  if ((o.type === "texte" || o.type === "secret") && v && !new RegExp(o.motif).test(v)) return t("Format non valable") + (o.exemple ? t(" (exemple : ") + o.exemple + ")" : "") + ".";
   return "";
 }
 
@@ -512,7 +512,7 @@ function champ(k) {
   }
   if (k === "@AVERT_IP") {   // acquittement définitif de l'avertissement (gardé dans AVERT_IP_VU)
     return `<div class="opt" id="o-@AVERT_IP"><label class="accord"><input type="checkbox" id="f-@AVERT_IP" data-k="AVERT_IP_VU" ${vals.AVERT_IP_VU === "true" ? "checked" : ""}>` +
-      ` ${t("J'ai compris : garder l'adresse de la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).")}</label></div>`;
+      ` ${t("J'ai compris : garder l'adresse prêtée par la box et ne plus afficher cet avertissement (ni ici, ni sur la page Réglages).")}</label></div>`;
   }
   if (k === "@FAMILLE" || k === "@PERSO") {
     const c = compte(k);
@@ -534,7 +534,7 @@ function champ(k) {
     if (cur === "perso") l.push(FILMS_PERSO);
     return `<div class="opt" id="o-@FILMS"><span class="lab">${t("Films à succès ajoutés tout seuls")}</span><div class="choix" role="radiogroup">` +
       l.map(p => `<label><input type="radio" name="f-films" data-films="${p.id}" ${p.id === cur ? "checked" : ""}><span><b>${esc(nomFilm(p))}</b><small>${esc(detFilm(p))}</small></span></label>`).join("") +
-      `</div><div class="aide">${t("Sélectionnés parmi les films à l'affiche du moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org), une fois sortis en vidéo.")}</div></div>`;
+      `</div><div class="aide">${t("Choisis parmi les films au cinéma en ce moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org) ; ils arrivent dès leur sortie en vidéo.")}</div></div>`;
   }
   const o = opt(k), v = vals[k] ?? "", aide = DUELS[k] ? "" : aideAssistant(k) || o.aide || "", deja = (S.valeurs[k] || {}).deja;
   const lab = esc(o.label) + (S.requis.includes(k) ? " *" : "");
@@ -603,7 +603,7 @@ function dessinerMembres() {
     const l = membresListe(), m = l[+b.dataset.i];
     const sans = ["Navidrome"].concat(vals.PLEX && vals.PLEX !== "non" ? ["Plex"] : []).join(", ");
     const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: LANGUE, nom: m.n, actuel: m.av, photo: false,
-      note: t("Dé = un dessin tiré au sort. Une photo se met plus tard (page Réglages ou Le Pont). {sans} : pas d'avatar, l'appli ne le permet pas.").replace("{sans}", sans)});
+      note: t("🎲 = un dessin tiré au hasard. Une photo se met plus tard (page Réglages ou Le Pont, la page où l'on regarde et écoute). {sans} : pas d'avatar, l'appli ne le permet pas.").replace("{sans}", sans)});
     if (r) { m.av = r.id; membresEcrire(l); dessinerMembres(); } });
   const plus = ed.querySelector(".m-plus");
   if (plus) plus.onclick = () => { const l = membresListe(); let n = l.length + 1; while (l.some(m => m.n === `Profil${n}`)) n++;
@@ -665,16 +665,16 @@ function musiqueVPN(on) {
 // Étape « Le cap » : les deux sources comparées, puis, si les torrents sont cochés, l'avertissement (abonnement VPN non
 // fourni, responsabilité de l'utilisateur seul) avec une case à cocher obligatoire pour continuer.
 const CAP_SOURCES_FR = `<b>🧭 Les deux sources, en bref</b>
-    <ul class="liste"><li>🕊️ <b>Œuvres libres</b> (conseillé) : films du domaine public, musique sous Creative Commons, grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.</li>
+    <ul class="liste"><li>🕊️ <b>Œuvres libres</b> (conseillé) : films du domaine public, musique libre (licence Creative Commons), grands classiques de la littérature. 100 % légal et gratuit, sans compte ni VPN.</li>
     <li>🏴‍☠️ <b>Téléchargements par torrents</b> : ce que la famille demande ou suit (films récents, séries, discographies, livres). Exige un <b>abonnement VPN payant, non fourni</b> par ArrMada : à prendre vous-même chez un fournisseur (quelques euros par mois).</li></ul>
-    Dans les deux cas, vos propres fichiers (disques, NAS) sont rangés et lus de la même façon.`;
+    Dans les deux cas, vos propres fichiers (disques durs, disque réseau « NAS ») sont rangés et lus de la même façon.`;
 UI_EN[CAP_SOURCES_FR] = `<b>🧭 The two sources, in short</b>
-    <ul class="liste"><li>🕊️ <b>Free works</b> (recommended): public-domain movies, Creative Commons music, great literary classics. 100 % legal and free, no account, no VPN.</li>
+    <ul class="liste"><li>🕊️ <b>Free works</b> (recommended): public-domain movies, free music (Creative Commons licence), great literary classics. 100 % legal and free, no account, no VPN.</li>
     <li>🏴‍☠️ <b>Torrent downloads</b>: what the family asks for or follows (recent movies, shows, discographies, books). Requires a <b>paid VPN subscription, not provided</b> by ArrMada: get one yourself from a provider (a few euros a month).</li></ul>
-    Either way, your own files (disks, NAS) are sorted and played the same way.`;
+    Either way, your own files (hard drives, network drive « NAS ») are sorted and played the same way.`;
 const CAP_AVERT_FR = `<b>⚠️ Vous activez les téléchargements par torrents.</b>
     <ul class="liste"><li>Il vous faut <b>votre propre abonnement VPN</b> (étape suivante) : ArrMada n'en fournit pas, et ne lance aucun torrent sans lui.</li>
-    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (Arcom) et dans la plupart des pays.</li>
+    <li>Un VPN cache votre adresse ; il ne rend pas légal ce qui ne l'est pas. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France et dans la plupart des pays.</li>
     <li>ArrMada est un outil d'organisation et de lecture : il ne contient, n'héberge ni ne propose aucune œuvre, ni aucun lien vers des œuvres, et n'ajoute rien à ce que permettent déjà un client torrent et un VPN du commerce. Ses auteurs ne voient pas, ne choisissent pas et ne contrôlent pas ce que vous téléchargez : ce choix, et ses conséquences, sont entièrement les vôtres.</li></ul>`;
 UI_EN[CAP_AVERT_FR] = `<b>⚠️ You are turning on torrent downloads.</b>
     <ul class="liste"><li>You need <b>your own VPN subscription</b> (next step): ArrMada does not provide one, and starts no torrent without it.</li>
@@ -765,17 +765,19 @@ function navireBrancher() {
 
 const BIENVENUE_FR = `<h2>Bienvenue à bord, capitaine !</h2>
       <p class="sous">Ce serveur deviendra <b>{nom}</b> : films, séries, musique, livres et YouTube sans pub pour toute la maison, rangés et mis à jour tout seuls.</p>
-      <p>Quelques petites étapes, deux minutes environ. Gardez sous la main :</p>
+      <p>Quelques réponses à donner, deux minutes environ ; ensuite, l'installation se fait toute seule en 15 à 20 minutes. Gardez sous la main :</p>
       <ul class="liste"><li>les <b>identifiants de votre VPN</b>, seulement si vous voulez des téléchargements par torrents ;</li>
-      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif).</li></ul>
-      <div class="encadre info">🔑 Le <b>mot de passe du capitaine</b> (identifiant « admin », pour administrer tout le navire) est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf</code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur : notez-le en lieu sûr.</div>
-      <div class="encadre att">⚖️ <b>Avant de lever l'ancre.</b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'accord de ses ayants droit est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.`;
+      <li>les prénoms de la famille, si vous voulez un compte par personne (facultatif) ;</li>
+      <li>votre adresse e-mail, pour le lien « Mot de passe oublié ? » (facultatif).</li></ul>
+      <div class="encadre info">🔑 Le capitaine, c'est vous : la personne qui administre le serveur. Son <b>mot de passe</b> (identifiant « admin ») est inventé par le navire : solide et facile à retenir, par exemple <code>Zebre2B@nane!Ca$que#Cerf</code>. Il s'affiche à la fin de l'installation, sur l'écran du serveur (ou dans la fenêtre où l'installation a été lancée) : notez-le en lieu sûr.</div>
+      <div class="encadre att">⚖️ <b>Avant de lever l'ancre.</b> ArrMada ne fournit aucun film, aucune musique ni aucun livre : il range et lit ce que vous lui demandez. Télécharger ou partager une œuvre protégée sans l'autorisation de ses auteurs ou producteurs est illégal en France (et dans la plupart des pays), VPN ou pas. Vous seul décidez de ce qui entre à bord, et en êtes responsable.`;
 UI_EN[BIENVENUE_FR] = `<h2>Welcome aboard, captain!</h2>
       <p class="sous">This server will become <b>{nom}</b>: movies, shows, music, books and ad-free YouTube for the whole house, sorted and updated on their own.</p>
-      <p>A few short steps, about two minutes. Keep at hand:</p>
+      <p>A few answers to give, about two minutes; then the installation runs on its own for 15 to 20 minutes. Keep at hand:</p>
       <ul class="liste"><li>your <b>VPN credentials</b>, only if you want torrent downloads;</li>
-      <li>the family's first names, if you want one account per person (optional).</li></ul>
-      <div class="encadre info">🔑 The <b>captain's password</b> (user « admin », to run the whole ship) is made up by the ship: strong and easy to remember, for example <code>Zebre2B@nane!Ca$que#Cerf</code>. It shows at the end of the installation, on the server's screen: write it down somewhere safe.</div>
+      <li>the family's first names, if you want one account per person (optional);</li>
+      <li>your e-mail address, for the « Forgot password? » link (optional).</li></ul>
+      <div class="encadre info">🔑 The captain is you: the person who runs the server. Their <b>password</b> (user « admin ») is made up by the ship: strong and easy to remember, for example <code>Zebre2B@nane!Ca$que#Cerf</code>. It shows at the end of the installation, on the server's screen (or in the window where the installation was started): write it down somewhere safe.</div>
       <div class="encadre att">⚖️ <b>Before weighing anchor.</b> ArrMada provides no movies, no music and no books: it sorts and plays what you ask it for. Downloading or sharing a copyrighted work without its rights holders' consent is illegal in France (and in most countries), VPN or not. You alone decide what comes aboard, and you are responsible for it.`;
 function bienvenue() {
   const accord = `<label class="accord"><input type="checkbox" id="f-accord"${vals["@ACCORD"] ? " checked" : ""}>`;
@@ -788,12 +790,12 @@ let REPRIS = "";
 function reprise() {
   const d = S.depots || [];
   let h = `<details class="encadre info"${REPRIS ? " open" : ""}><summary><b>${t("♻️ Déjà un navire ? Reprendre ses réglages (facultatif)")}</b></summary>
-    <p class="aide">${t("Pour réinstaller ce même serveur, ou en monter un nouveau sur la base d'un autre. Le dossier d'appoint d'un NAS et la copie hors de la maison ne sont jamais repris : ils sont propres à une machine.")}</p>`;
+    <p class="aide">${t("Pour réinstaller ce même serveur, ou en installer un nouveau à partir d'un autre. Le réglage du disque réseau (NAS) et de la copie de secours hors de la maison n'est jamais repris : il est propre à chaque machine.")}</p>`;
   d.forEach((x, i) => {
     h += `<div class="opt"><b>💾 ${t("Sauvegarde trouvée")} (${esc(x.disque)})${deuxPoints()}${esc(x.machine)}, ${esc(x.date)}</b>
       <div class="nav" style="justify-content:flex-start;gap:8px;margin-top:6px"><button class="btn" data-rep="${i}" data-mode="reglages">${t("Reprendre les réglages")}</button>` +
       (S.neuf ? `<button class="btn" data-rep="${i}" data-mode="complet">${t("Tout remettre (même serveur)")}</button>` : "") + `</div>
-      <div class="aide">${t("« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde")}${x.machine !== S.machine ? t(" (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)").replace("{machine}", esc(x.machine)) : ""}.</div></div>`;
+      <div class="aide">${t("« Reprendre les réglages » : un nouveau navire, avec les réglages préremplis aux étapes suivantes.<br>« Tout remettre » : le même serveur, tel qu'il était dans la sauvegarde (comptes, historique de visionnage, réglages des applis, livres)")}${x.machine !== S.machine ? t(" (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)").replace("{machine}", esc(x.machine)) : ""}.</div></div>`;
   });
   h += `<div class="opt"><label class="lab" for="f-import">${t("Ou un fichier de réglages (bouton « Exporter les réglages » de la page Réglages de l'autre navire)")}</label>
     <input type="file" id="f-import" accept=".conf,.txt,text/plain"></div><div class="err" role="alert" id="e-reprise"></div><div class="aide" id="ok-reprise">${esc(REPRIS)}</div></details>`;
@@ -808,7 +810,7 @@ function repris(j) {
   vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
   vals["@PERSO"] = String((vals.FAMILLE_MEMBRES || "").trim() !== "");
   REPRIS = t("✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.").replace("{n}", j.pris)
-    + (j.ecartes && j.ecartes.length ? t(" Écartés (non permis ici) : ") + j.ecartes.join(", ") : "");
+    + (j.ecartes && j.ecartes.length ? t(" Non repris (propres à l'autre installation) : ") + j.ecartes.join(", ") : "");
   afficher();
 }
 async function reprendre(i, mode) {
@@ -861,7 +863,7 @@ function afficher() {
     dessinerMembres(); rafraichir();
   } else if (e.id === "recap") {
     const ligne = (l, v) => `<tr><td>${esc(l)}</td><td>${v}</td></tr>`;
-    let h = `<tr class="grp"><td colspan="2">${t("🔑 Capitaine")}</td></tr>` + ligne(t("Mot de passe « admin »"), t("inventé par le navire, affiché à la fin sur l'écran du serveur"));
+    let h = `<tr class="grp"><td colspan="2">${t("🔑 Capitaine")}</td></tr>` + ligne(t("Mot de passe du capitaine (identifiant « admin »)"), t("inventé par le navire, affiché à la fin sur l'écran du serveur"));
     { const [nom, ref, theme] = navInfo(vals["@NAVIRE"]); h += ligne(t("⚓ Navire"), `${icone(theme)}${esc(nom)}${ref ? " (" + esc(ref) + ")" : ""} · <code>http://${esc(vals["@NAVIRE"])}.local</code>`); }
     ETAPES.filter(x => x.cles && etapeOk(x)).forEach(x => {
       h += `<tr class="grp"><td colspan="2">${x.icone} ${esc(et(x, "titre"))}</td></tr>`;
@@ -886,11 +888,11 @@ function afficher() {
       });
     });
     c.innerHTML = `<h2>${e.icone} ${et(e, "titre")}</h2><p class="sous">${t("Vérifiez, puis lancez l'installation : environ 15 à 20 minutes, sans rien toucher.")}</p>
-      <table class="recap">${h}</table><div class="encadre ko" id="e-fin" hidden></div>${nav(true, true, t("⚓ Lever l'ancre"))}`;
+      <table class="recap">${h}</table><div class="encadre ko" id="e-fin" hidden></div>${nav(true, true, t("⚓ Lever l'ancre (lancer l'installation)"))}`;
   } else if (e.id === "fin") {
     $("#pas").innerHTML = "";
     c.innerHTML = `<div class="centre" id="fin"><div class="roue"></div><h2>${t("Le navire se construit…")}</h2>
-      <p class="sous">${t("L'installation tourne sur le serveur (15 à 20 minutes). Vous pouvez suivre chaque étape dans son terminal.<br>Cette page vous prévient dès que l'accueil répond.")}</p>
+      <p class="sous">${t("L'installation tourne sur le serveur (15 à 20 minutes). Chaque étape s'affiche dans la fenêtre de l'installation, sur le serveur.<br>Cette page vous prévient dès que l'accueil répond.")}</p>
       <p id="duree" class="sous"></p></div>`;
     attendre();
     return;
@@ -930,8 +932,8 @@ async function suivant() {
     const r = await post("/api/terminer", {valeurs: envoi, navire: vals["@NAVIRE"]}).catch(() => ({code: 0, j: {}}));
     if (r.code !== 200) {
       const err = r.j.erreurs ? Object.entries(r.j.erreurs).map(([k, m]) => ((opt(k) || {}).label || k) + deuxPoints() + t(m)).join(fr() ? " ; " : "; ") : t(r.j.erreur || "Serveur injoignable.");
-      const b = $("#e-fin"); b.hidden = false; b.textContent = t("Refusé — ") + err;
-      s.disabled = false; s.textContent = t("⚓ Lever l'ancre"); return;
+      const b = $("#e-fin"); b.hidden = false; b.textContent = t("Refusé — ") + err + (r.j.erreurs ? t(" Revenez à l'étape concernée pour corriger, puis relancez.") : "");
+      s.disabled = false; s.textContent = t("⚓ Lever l'ancre (lancer l'installation)"); return;
     }
   }
   do pos++; while (!etapeOk(ETAPES[pos])); afficher(); scrollTo(0, 0);
@@ -952,10 +954,10 @@ function attendre() {
       if (meme && (r.headers.get("X-ArrMada-Assistant") || !r.ok)) throw 0;
       clearInterval(minuteur);
       $("#fin").innerHTML = `<div class="gros">🏴‍☠️</div><h2>${t("Le navire est à flot !")}</h2>
-        <p class="sous">${t("L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore, voir le terminal), puis y affiche le <b>mot de passe du capitaine</b> et le résumé.")}</p>
+        <p class="sous">${t("L'accueil répond. L'installation termine ses derniers réglages et ses essais (quelques minutes encore), puis affiche le <b>mot de passe du capitaine</b> et le résumé dans sa fenêtre, sur le serveur.")}</p>
         <p><a class="btn p" href="${esc(cible)}">${t("Ouvrir l'accueil")}</a></p>
-        <div class="encadre info" style="text-align:left">${t("Ensuite : régler les appareils de la maison pour qu'ils trouvent les services par leur nom (box ou DNS, « manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.")}</div>`;
-    } catch (_) { if (Date.now() - t0 < 4 * 3600000) setTimeout(essai, 15000); }   // au-delà de 4 h : le terminal dit ce qui se passe
+        <div class="encadre info" style="text-align:left">${t("Ensuite : indiquer l'adresse du serveur dans la box (ou sur chaque appareil), pour que la maison trouve les services par leur nom (« manuel du capitaine », chapitre 2), et donner à la famille son manuel, en ligne depuis l'accueil.")}</div>`;
+    } catch (_) { if (Date.now() - t0 < 4 * 3600000) setTimeout(essai, 15000); else { const p = document.createElement("p"); p.className = "aide"; p.textContent = t("Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur."); $("#carte").append(p); } }   // au-delà de 4 h : le terminal dit ce qui se passe
   };
   setTimeout(essai, 60000);
 }
@@ -964,7 +966,7 @@ function attendre() {
   try {
     const r = await fetch("/api/schema", {cache: "no-store"}); S = await r.json();
     try { const s = await (await fetch("/api/sauvegardes", {cache: "no-store"})).json(); S.depots = s.depots || []; S.neuf = s.neuf; } catch (_) { S.depots = []; }
-  } catch (_) { $("#carte").innerHTML = `<p>${t("Serveur injoignable : l'assistant est peut-être déjà terminé.")}</p>`; return; }
+  } catch (_) { $("#carte").innerHTML = `<p>${t("Serveur injoignable. Si l'installation a déjà démarré, ouvrez l'accueil du serveur ; sinon, rechargez la page dans une minute.")}</p>`; return; }
   traduireSchema();
   S.cles.forEach(k => vals[k] = (S.valeurs[k] || {}).v ?? "");
   if ((S.valeurs.LANGUE || {}).defaut) {   // jamais choisie : celle du navigateur, si ArrMada la connaît

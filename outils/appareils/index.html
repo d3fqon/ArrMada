@@ -61,7 +61,7 @@ details.absents>.dev{margin-top:10px}
 <body>
 <div class="wrap">
   <header><h1>📡 Appareils du réseau</h1><select id="langue" aria-label="Langue / Language" title="Langue / Language"></select><a class="back" href="http://__NODE__.local/">← Accueil</a></header>
-  <p class="intro">Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.</p>
+  <p class="intro">Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est accepté ou bloqué tout seul en moins d'une minute.</p>
   <details class="help" id="aide">
     <summary>Comment le tri automatique décide ?</summary>
     <ol>
@@ -70,12 +70,12 @@ details.absents>.dev{margin-top:10px}
       <li><b>Adresse privée</b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.</li>
       <li><b>Le fabricant</b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.</li>
       <li><b>Inconnu</b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class="badge b-warn">À vérifier</span>.</li>
-      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>
+      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis une semaine passe dans « 💤 Absents », puis s'efface de la liste au bout d'un mois (réglable : page Réglages, rubrique Réseau) ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>
     </ol>
-    L'appareil d'administration <span class="badge b-lock">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.
+    L'appareil d'administration du capitaine <span class="badge b-lock">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.
   </details>
   <div class="chips" id="chips"></div>
-  <input class="search" id="q" type="search" placeholder="Rechercher un appareil (nom, IP, fabricant)…" autocomplete="off">
+  <input class="search" id="q" type="search" placeholder="Rechercher un appareil (nom, adresse IP, fabricant)…" autocomplete="off">
   <div class="list" id="list"><div class="empty">Chargement…</div></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -123,9 +123,9 @@ if (LANGUE !== "fr") {
   document.title = L("Appareils du réseau", "Network devices");
   $("header h1").textContent = L("📡 Appareils du réseau", "📡 Network devices");
   $("a.back").textContent = L("← Accueil", "← Home");
-  $(".intro").textContent = L("Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.", "Choose who may use the server. Blocked devices (smart objects…) keep Internet access, but see neither the home page nor the services. Each new device is sorted automatically in under a minute.");
-  $("#aide").innerHTML = L("    <summary>Comment le tri automatique décide ?</summary>\n    <ol>\n      <li><b>Votre choix</b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.</li>\n      <li><b>Le nom de l'appareil</b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.</li>\n      <li><b>Adresse privée</b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.</li>\n      <li><b>Le fabricant</b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.</li>\n      <li><b>Inconnu</b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier</span>.</li>\n      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>\n    </ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.", "<summary>How does the automatic sorting decide?</summary>\n    <ol>\n      <li><b>Your choice</b> (✅ / ⛔ buttons of each device) always comes first.</li>\n      <li><b>The device's name</b>: « iphone », « laptop », « galaxy »… are allowed; « tv », « nas », « epson », « ring »… are blocked.</li>\n      <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>\n      <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>\n      <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class=\"badge b-warn\">To check</span>.</li>\n      <li><b>💤 Tidies up on its own</b>: a device away for a month (adjustable: Settings page, Network section) disappears from the list; if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>\n    </ol>\n    The admin device <span class=\"badge b-lock\">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.");
-  $("#q").placeholder = L("Rechercher un appareil (nom, IP, fabricant)…", "Search a device (name, IP, manufacturer)…");
+  $(".intro").textContent = L("Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est accepté ou bloqué tout seul en moins d'une minute.", "Choose who may use the server. Blocked devices (smart objects…) keep Internet access, but see neither the home page nor the services. Each new device is allowed or blocked on its own in under a minute.");
+  $("#aide").innerHTML = L("    <summary>Comment le tri automatique décide ?</summary>\n    <ol>\n      <li><b>Votre choix</b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.</li>\n      <li><b>Le nom de l'appareil</b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.</li>\n      <li><b>Adresse privée</b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.</li>\n      <li><b>Le fabricant</b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.</li>\n      <li><b>Inconnu</b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier</span>.</li>\n      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis une semaine passe dans « 💤 Absents », puis s'efface de la liste au bout d'un mois (réglable : page Réglages, rubrique Réseau) ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>\n    </ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.", "<summary>How does the automatic sorting decide?</summary>\n    <ol>\n      <li><b>Your choice</b> (✅ / ⛔ buttons of each device) always comes first.</li>\n      <li><b>The device's name</b>: « iphone », « laptop », « galaxy »… are allowed; « tv », « nas », « epson », « ring »… are blocked.</li>\n      <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>\n      <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>\n      <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class=\"badge b-warn\">To check</span>.</li>\n      <li><b>💤 Tidies up on its own</b>: a device away for a week moves to « 💤 Away », then disappears from the list after a month (adjustable: Settings page, Network section); if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>\n    </ol>\n    The captain's admin device <span class=\"badge b-lock\">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.");
+  $("#q").placeholder = L("Rechercher un appareil (nom, adresse IP, fabricant)…", "Search a device (name, IP, manufacturer)…");
   $("#list").firstElementChild.textContent = L("Chargement…", "Loading…");
 }
 // Raison du tri, écrite en français par le serveur (« auto: fabricant Apple »…), redite en mots simples dans les deux langues
@@ -205,9 +205,9 @@ function rendu(){
   const nv = etat.appareils.filter(aVerifier).length, haut = [];
   if (nv && !q) {   // inconnus : déjà autorisés en attendant, un clic les confirme tous
     const b = el("div", "bandeau");
-    b.append(el("div", "", nv > 1 ? T(`🆕 ${nv} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur chacun.`,
-      `🆕 ${nv} unknown devices: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on each one.`)
-      : T("🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur lui.", "🆕 1 unknown device: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on it.")));
+    b.append(el("div", "", nv > 1 ? T(`🆕 ${nv} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, cliquez « ⛔ Bloqué » sur chacun.`,
+      `🆕 ${nv} unknown devices: allowed in the meantime. Yours? Confirm in one click. Otherwise, click « ⛔ Blocked » on each one.`)
+      : T("🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, cliquez « ⛔ Bloqué » sur lui.", "🆕 1 unknown device: allowed in the meantime. Yours? Confirm in one click. Otherwise, click « ⛔ Blocked » on it.")));
     const ok = el("button", "btn-ok", nv > 1 ? T("✅ Ils sont tous à moi", "✅ They are all mine") : T("✅ Il est à moi", "✅ It is mine"));
     ok.onclick = toutConfirmer; b.append(ok); haut.push(b);
   }
@@ -251,7 +251,7 @@ function carte(a){
   const nm = el("div", "name", a.nom || L("Appareil sans nom", "Unnamed device"));   // l'adresse MAC reste dans la ligne du dessous
   const ed = el("button", "", "✏️"); ed.title = L("Renommer", "Rename"); ed.onclick = () => renommer(a); nm.append(ed);
   if (Date.now()/1000 - a.premier < 86400) nm.append(el("span","badge b-new",L("Nouveau", "New")));
-  if (aVerifier(a)) { const v = el("span","badge b-warn",L("À vérifier", "To check")); v.title = L("Appareil inconnu : s'il est à vous, cliquez « Autorisé » (ou renommez-le) ; sinon « Bloqué ».", "Unknown device: if it is yours, click « Allowed » (or rename it); otherwise « Blocked »."); nm.append(v); }
+  if (aVerifier(a)) { const v = el("span","badge b-warn",L("À vérifier", "To check")); v.title = L("Appareil inconnu : s'il est à vous, cliquez « ✅ Autorisé » (ou renommez-le) ; sinon « ⛔ Bloqué ».", "Unknown device: if it is yours, click « ✅ Allowed » (or rename it); otherwise « ⛔ Blocked »."); nm.append(v); }
   if (a.origine === "protege") nm.append(el("span","badge b-lock",L("🔒 Protégé", "🔒 Protected")));
   if (etat.client && a.ip === etat.client) nm.append(el("span","badge b-me",L("Cet appareil", "This device")));
   mid.append(nm);
@@ -305,7 +305,7 @@ async function action(a, act, nom){
 
 // Message du serveur (en français) refait dans la langue de la page à partir de l'action demandée
 function messageTr(a, act, nom){
-  if (/^Refusé/.test(etat.message || "")) return T("Refusé : c'est l'appareil d'administration protégé (déblocage par SSH seulement).", "Refused: this is the protected admin device (unblock over SSH only).");
+  if (/^Refusé/.test(etat.message || "")) return T("Refusé : c'est l'appareil d'administration protégé (il ne se débloque que sur le serveur lui-même : manuel du capitaine).", "Refused: this is the protected admin device (it can only be unblocked on the server itself: captain's manual).");
   const n = a.nom || T("Appareil sans nom", "Unnamed device");
   return {autorise: T(`${n} : autorisé.`, `${n}: allowed.`), bloque: T(`${n} : bloqué.`, `${n}: blocked.`), nommer: T(`Renommé en « ${nom} ».`, `Renamed to « ${nom} ».`),
     oublier: T(`${n} : retour au tri automatique.`, `${n}: back to automatic sorting.`)}[act] || T("C'est fait.", "Done.");
@@ -318,7 +318,7 @@ async function charger(silence){
   if (enVol) return; enVol = true;
   try {
     const r = await fetch("api/etat", {cache:"no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined});
-    if (!r.ok) throw new Error(r.status === 403 ? L("réservé au compte administrateur", "admin account only") : r.status);
+    if (!r.ok) throw new Error(r.status === 403 ? L("réservé au capitaine", "captain only") : r.status);
     etat = await r.json();
   } catch(e) { if (!silence) $("#list").replaceChildren(el("div","empty",L("Impossible de lire l'état : ", "Cannot read the state: ") + e.message)); return; }
   finally { enVol = false; }

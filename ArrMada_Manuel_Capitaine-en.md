@@ -157,7 +157,7 @@ Table: The `INTERFACE` setting (Family section)
 | `classique` | the Homer home page everywhere; the Deck stays reachable by its card and address |
 | `sans` | no Deck at all |
 
-- **Per device**, everyone picks *Unified* or *Classic* in the Deck's settings (kept in the browser).
+- **Per device**, everyone picks *The Deck* or *Classic* in the Deck's settings (kept in the browser).
 - **Accounts** come from Authentik: everyone sees their own Jellyfin (same name required; with no account of the same name, no profile, to protect the children's). Only administrators can pause or delete a download.
 - **The apps' keys** stay on the server (`pont/data/services.json`).
 - **In fallback mode** (DNS not set), the Deck answers on port 8120, behind the browser's login window.
@@ -470,7 +470,7 @@ They get a share of the disk, 20% by default (`SERIES_POPULAIRES_PLACE`), and th
 
 #### The disk size sets everything
 
-The script measures the media disks and derives a **tier** from them, on *Automatic* by default (**🗄️ Disks** tab, **🥧 Disk quotas** section, *Storage policy*). That tier sets in one go the quality (4.3), the hit movies (4.4), the clean-up and quotas below, and also private-tracker sharing (*Sharing policy*, 4.13, same tiers). On a small disk, lighter files and hit movies **fewer but better rated**, to keep the widest possible choice; on a large one, fine pictures and many more titles. Any setting changed by hand wins; « reset to default » gives it back to the tier.
+The script measures the media disks and derives a **tier** from them, on *Automatic* by default (**🗄️ Disks** tab, **🥧 Disk quotas** section, *Storage by disk size*). That tier sets in one go the quality (4.3), the hit movies (4.4), the clean-up and quotas below, and also private-tracker sharing (*Sharing policy*, 4.13, same tiers). On a small disk, lighter files and hit movies **fewer but better rated**, to keep the widest possible choice; on a large one, fine pictures and many more titles. Any setting changed by hand wins; « reset to default » gives it back to the tier.
 
 Table: Tiers by disk size
 
@@ -541,7 +541,7 @@ Table: Music, profile and miscellaneous settings
 | `AUDIOMUSE` | `auto` | Sound analysis of the music: installed with AVX2, 4 cores and 12 GB of memory |
 | `FILMS_PAR_GENRE` | `true` | Movies filed by genre, under their French title (`films/Animation/Coco (2017)/`). Animation, Documentaries, Horror, Science fiction, Western or War win; otherwise TMDb's first genre. A filed movie no longer moves (troubleshooting, 6) |
 | `NAVIDROME_RADIOS`, `INVIDIOUS_CHANNELS` | 13 radios, 8 channels | Radios (`Name\|stream\|site\|logo`) and followed YouTube channels |
-| `LANGUE` | `fr` | Presets language (below) |
+| `LANGUE` | `fr` | Language of movies, shows and apps (below) |
 | `PLEX`, `AIRSONIC` | `non` | Reinforcement players (below) |
 | `TV_FREEBOX`, `TV_INTERNET` | `auto` | Live TV in Jellyfin: through the Freebox if detected, otherwise over the Internet (below) |
 | `BOUTON_ACCUEIL` | `true` | « Back to home » tab at the edge of the apps' pages (crew manual, 2), and « ArrMada home » link in Jellyfin's menu |
@@ -567,7 +567,7 @@ Table: Music, profile and miscellaneous settings
 
 Some movies have **no subtitles**, anywhere. In deaf and hard-of-hearing mode, Bazarr then has **Whisper** (speech recognition) listen to the dialogue and write the subtitle itself, on the machine: the sound never leaves the house, only the model is downloaded once (0.5 to 1.5 GB). **Last resort** only, when no site has anything; in the **language of the dialogue** (it only translates into English), words only, no described sounds. **Slow**: roughly the movie's length on 4 recent cores, much more on an old PC, but throttled so a movie being watched doesn't stutter. Installed (`auto`) on a full version with AVX2, 4 cores and 12 GB (16 with AudioMuse); otherwise the summary says why. Model (`WHISPER_MODELE`, Expert): `medium` with 8 cores and 16 GB, otherwise `small`.
 
-#### Language of the presets: the crew's flag
+#### Language of movies, shows and apps: the crew's flag
 
 By default, everything is set for a French-speaking home. `LANGUE` (Modes section, or the wizard's first question) switches the presets to `en`, `de`, `es`, `it` or `pt-BR`.
 
@@ -907,7 +907,7 @@ systemctl --user status jellyfin              # what systemd knows (starts, cras
 
 Each app is its own systemd service (Quadlet): systemd starts them in order and restarts one that falls over. To stop or restart an app, use `arrmada-appli` (or `systemctl --user`) rather than `podman stop`: systemd would start it again straight away. On Debian 12 (Podman without Quadlet), apps stay started by podman-compose, and `arrmada-appli` copes on its own.
 
-**Quadlet or podman-compose?** Both start the same apps, with the same settings and the same data. Choose in Settings > Maintenance > *How the apps are started*; switching stops and restarts every app (~5 min), nothing is lost.
+**Quadlet or podman-compose?** Both start the same apps, with the same settings and the same data. Choose in Settings > Maintenance > *How the apps are started* (Expert mode); switching stops and restarts every app (~5 min), nothing is lost.
 
 Table: The two ways of starting the apps
 
@@ -1178,7 +1178,7 @@ Table: Damage: services, network and access (administrator)
 | « No forwarded port » in the health check | Repaired on its own within 30 min (`vpn-debit`, 4.12). Otherwise: `vpn-debit.sh changer`. |
 | Very slow downloads | Saturated VPN server: `vpn-debit` switches on its own (4.12; log: `journalctl _SYSTEMD_USER_UNIT=vpn-debit.service`). Otherwise, try other regions. |
 | qBittorrent: torrents « queued » while nothing moves | Limit changed by hand in qBittorrent, so no longer adjusted (4.6): *Options → BitTorrent → Torrent Queueing*. |
-| Downloads blocked, « VPN coupé » (VPN down) | VPN credentials or country: Settings page, VPN section. Detail: `podman logs gluetun`. |
+| Downloads blocked, « Downloads stopped (VPN down) » | VPN credentials or country: Settings page, Downloads VPN section. Detail: `podman logs gluetun`. |
 | A movie does not download | Radarr → the movie → *Interactive search*: the reason for refusal shows (often: no French version). |
 | A movie in the « wrong » genre | The genre comes from TMDb. Radarr → the movie → *Edit* → *Path*: `/data/films/<Genre>/<Title (year)>`, then move the files; `films-rangement` leaves it alone afterwards (4.7). |
 | Radarr, *Movies → Import*: « Action », « Animation »… folders offered | Those are the genre folders, not movies: do not import them (4.11, « Bringing your collection into the hold »). |

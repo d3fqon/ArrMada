@@ -153,7 +153,7 @@ Tableau : Le réglage `INTERFACE` (rubrique Famille)
 | `classique` | l'accueil Homer partout ; Le Pont reste joignable par sa carte et son adresse |
 | `sans` | pas de Pont du tout |
 
-- **Par appareil**, chacun choisit *Unifiée* ou *Classique* dans les réglages du Pont (gardé dans le navigateur).
+- **Par appareil**, chacun choisit *Le Pont* ou *Classique* dans les réglages du Pont (gardé dans le navigateur).
 - **Les comptes** viennent d'Authentik : chacun voit son propre Jellyfin (même nom requis ; sans compte du même nom, aucun profil, pour protéger ceux des enfants). Seuls les administrateurs peuvent mettre en pause ou supprimer un téléchargement.
 - **Les clés** des applis restent sur le serveur (`pont/data/services.json`).
 - **En mode de secours** (DNS non réglé), Le Pont répond sur le port 8120, derrière la fenêtre de connexion du navigateur.
@@ -466,7 +466,7 @@ Elles ont droit à une part du disque, 20 % par défaut (`SERIES_POPULAIRES_PLAC
 
 #### La taille du disque règle tout
 
-Le script mesure les disques des médias et en déduit un **palier**, sur *Automatique* par défaut (onglet **🗄️ Disques**, rubrique **🥧 Quotas du disque**, *Politique de stockage*). Ce palier règle d'un coup la qualité (4.3), les films à succès (4.4), le ménage et les quotas ci-dessous, et aussi le partage des trackers privés (*Politique de partage*, 4.13, mêmes paliers). Sur un petit disque, des fichiers plus légers et des films à succès **moins nombreux mais mieux notés**, pour garder un choix aussi vaste que possible ; sur un grand, de la belle image et beaucoup plus de titres. Tout réglage changé à la main l'emporte ; « remettre par défaut » le rend au palier.
+Le script mesure les disques des médias et en déduit un **palier**, sur *Automatique* par défaut (onglet **🗄️ Disques**, rubrique **🥧 Quotas du disque**, *Stockage selon la taille du disque*). Ce palier règle d'un coup la qualité (4.3), les films à succès (4.4), le ménage et les quotas ci-dessous, et aussi le partage des trackers privés (*Politique de partage*, 4.13, mêmes paliers). Sur un petit disque, des fichiers plus légers et des films à succès **moins nombreux mais mieux notés**, pour garder un choix aussi vaste que possible ; sur un grand, de la belle image et beaucoup plus de titres. Tout réglage changé à la main l'emporte ; « remettre par défaut » le rend au palier.
 
 Tableau : Les paliers selon la taille des disques
 
@@ -537,7 +537,7 @@ Tableau : Réglages musique, profils et divers
 | `AUDIOMUSE` | `auto` | Analyse sonore de la musique : installée avec AVX2, 4 cœurs et 12 Go de mémoire |
 | `FILMS_PAR_GENRE` | `true` | Films rangés par genre, sous leur titre français (`films/Animation/Coco (2017)/`). Animation, Documentaires, Horreur, Science-fiction, Western ou Guerre l'emportent, sinon le premier genre de TMDb. Un film rangé ne bouge plus (dépannage, 6) |
 | `NAVIDROME_RADIOS`, `INVIDIOUS_CHANNELS` | 13 radios, 8 chaînes | Radios (`Nom\|flux\|site\|logo`) et chaînes YouTube suivies |
-| `LANGUE` | `fr` | Langue des préréglages (ci-dessous) |
+| `LANGUE` | `fr` | Langue des films, séries et applis (ci-dessous) |
 | `PLEX`, `AIRSONIC` | `non` | Lecteurs en renfort (ci-dessous) |
 | `TV_FREEBOX`, `TV_INTERNET` | `auto` | TV en direct dans Jellyfin : par la Freebox si elle est détectée, sinon par Internet (ci-dessous) |
 | `BOUTON_ACCUEIL` | `true` | Languette « retour à l'accueil » au bord des pages des applis (manuel de l'équipage, 2), et lien « Accueil ArrMada » dans le menu de Jellyfin |
@@ -563,7 +563,7 @@ Tableau : Réglages musique, profils et divers
 
 Certains films n'ont **aucun sous-titre**, nulle part. En mode sourds et malentendants, Bazarr fait alors écouter les dialogues à **Whisper** (reconnaissance de la parole), qui écrit le sous-titre lui-même, sur la machine : le son ne sort jamais de la maison, seul le modèle est téléchargé une fois (0,5 à 1,5 Go). **Dernier recours** seulement, quand aucun site n'a rien ; dans la **langue des dialogues** (il ne traduit que vers l'anglais), paroles seules, sans bruits décrits. **Long** : à peu près la durée du film sur 4 cœurs récents, bien plus sur un vieux PC, mais bridé pour qu'un film regardé ne saccade pas. Installé (`auto`) sur une version complète avec AVX2, 4 cœurs et 12 Go (16 avec AudioMuse) ; sinon le bilan dit pourquoi. Modèle (`WHISPER_MODELE`, Expert) : `medium` avec 8 cœurs et 16 Go, sinon `small`.
 
-#### Langue des préréglages : le pavillon de l'équipage
+#### Langue des films, séries et applis : le pavillon de l'équipage
 
 Par défaut, tout est réglé pour un foyer francophone. `LANGUE` (rubrique Modes, ou première question de l'assistant) bascule les préréglages en `en`, `de`, `es`, `it` ou `pt-BR`.
 
@@ -903,7 +903,7 @@ systemctl --user status jellyfin              # ce que systemd en sait (démarra
 
 Pour arrêter ou redémarrer une appli, passer par `arrmada-appli` (ou `systemctl --user`) plutôt que `podman stop` : systemd la relancerait aussitôt. Sur Debian 12 (Podman sans Quadlet), les applis restent lancées par podman-compose, et `arrmada-appli` s'en accommode tout seul.
 
-**Quadlet ou podman-compose ?** Les deux lancent les mêmes applis, avec les mêmes réglages et les mêmes données. Le choix se fait dans Réglages > Entretien > *Façon de lancer les applis* ; changer arrête et redémarre toutes les applis (~5 min), sans rien perdre.
+**Quadlet ou podman-compose ?** Les deux lancent les mêmes applis, avec les mêmes réglages et les mêmes données. Le choix se fait dans Réglages > Entretien > *Façon de lancer les applis* (mode Expert) ; changer arrête et redémarre toutes les applis (~5 min), sans rien perdre.
 
 Tableau : Les deux façons de lancer les applis
 
@@ -1174,7 +1174,7 @@ Tableau : Avaries : services, réseau et accès (administrateur)
 | « Pas de port redirigé » dans le bilan | Réparé seul en 30 min au plus (`vpn-debit`, 4.12). Sinon : `vpn-debit.sh changer`. |
 | Téléchargements très lents | Serveur VPN saturé : `vpn-debit` en change seul (4.12 ; journal : `journalctl _SYSTEMD_USER_UNIT=vpn-debit.service`). Sinon, essayer d'autres régions. |
 | qBittorrent : torrents « en file d'attente » alors que rien ne bouge | Limite changée à la main dans qBittorrent, donc plus ajustée (4.6) : *Options → BitTorrent → File d'attente*. |
-| Téléchargements bloqués, « VPN coupé » | Identifiants ou pays du VPN : page Réglages, rubrique VPN. Détail : `podman logs gluetun`. |
+| Téléchargements bloqués, « Téléchargements à l'arrêt (VPN coupé) » | Identifiants ou pays du VPN : page Réglages, rubrique VPN des téléchargements. Détail : `podman logs gluetun`. |
 | Un film ne se télécharge pas | Radarr → le film → *Recherche interactive* : la raison du refus s'affiche (souvent : pas de version française). |
 | Un film dans le « mauvais » genre | Le genre vient de TMDb. Radarr → le film → *Éditer* → *Chemin* : `/data/films/<Genre>/<Titre (année)>`, puis déplacer les fichiers ; `films-rangement` n'y touche plus (4.7). |
 | Radarr, *Films → Importer* : des dossiers « Action », « Animation »… proposés | Ce sont les dossiers de genre, pas des films : ne pas les importer (4.11, « Faire entrer sa collection dans la cale »). |
