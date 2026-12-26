@@ -368,6 +368,11 @@ header{padding-bottom:10px;border-bottom:3px solid hsl(var(--vh) 75% 55% / .35)}
 .vues a[data-v=reglages]{--th:220}.vues a[data-v=sante]{--th:150}.vues a[data-v=disques]{--th:268}.vues a[data-v=ratio]{--th:25}
 .vues a:not(.on){border-color:hsl(var(--th) 60% 80%)}
 .vues a.on{background:linear-gradient(135deg,hsl(var(--th) 75% 50%),hsl(calc(var(--th) + 25) 70% 45%));border-color:transparent;box-shadow:0 2px 8px hsl(var(--th) 70% 45% / .35)}
+/* Les quatre vues : grands boutons sur toute la largeur (4 colonnes, 2 × 2 au téléphone), texte centré, fond teinté */
+.vues{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 20px}
+.vues a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:12px 10px;font-size:16px;font-weight:600;line-height:1.25;border-width:2px;border-radius:14px}
+.vues a:not(.on){background:hsl(var(--th) 70% 50% / .1);border-color:hsl(var(--th) 60% 55% / .5)}
+@media (max-width:700px){.vues{grid-template-columns:1fr 1fr;gap:8px}.vues a{font-size:15px;min-height:52px}}
 details.grp{border-left:4px solid hsl(var(--h,215) 65% 58%)}
 details.grp[open]>summary{background:linear-gradient(90deg,hsl(var(--h,215) 85% 96%),var(--card) 70%)}
 details.grp>summary h2{display:flex;align-items:center;gap:10px}
