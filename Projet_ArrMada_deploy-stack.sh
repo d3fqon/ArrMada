@@ -71,7 +71,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # sont à côté du script : l'archive d'installation les contient. Sans eux, rien ne peut être installé.
 for _d in outils etapes lib; do [[ -d "${SCRIPT_DIR}/${_d}" ]] || { echo "ArrMada : dossier ${_d}/ introuvable à côté du script (${SCRIPT_DIR}). Installer avec la ligne d'installation du README (archive complète)." >&2; exit 1; }; done
 # Version publiée (étiquette vX.Y.Z des versions GitHub) : arrmada-navire la compare chaque jour à la dernière sortie.
-ARRMADA_VERSION="1.19.1"
+ARRMADA_VERSION="1.20.0"
 
 # Les étapes de l'installation, dans l'ordre, lues dans ce même shell (variables et fonctions partagées). Chacune
 # est un fichier du dossier etapes/ (les fonctions communes dans lib/) : on peut lire ou modifier une étape sans
