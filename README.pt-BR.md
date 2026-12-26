@@ -36,7 +36,7 @@
   <sub><a href="https://youtu.be/jSGH13yw6-4">▶️ Assistir ao vídeo de apresentação no YouTube (3 min)</a> · <a href="https://github.com/d3fqon/ArrMada/releases/latest/download/ArrMada_Presentation_pt-BR.mp4">baixar</a> · <a href="https://youtu.be/bcIf04qg7aU">🇬🇧 English version</a></sub>
 </p>
 
-> 🗣️ Esta página foi traduzida com ajuda de IA (Claude). O autor testa principalmente a versão francesa; correções de falantes nativos são bem-vindas ([abrir uma issue](https://github.com/d3fqon/ArrMada/issues)).
+> 🗣️ Esta página foi traduzida com ajuda de uma ferramenta de tradução automática. O autor testa principalmente a versão francesa; correções de falantes nativos são bem-vindas ([abrir uma issue](https://github.com/d3fqon/ArrMada/issues)).
 
 ---
 
