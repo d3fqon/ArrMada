@@ -455,7 +455,9 @@ function choisirLangue(l) {
   document.cookie = `arrmada_lang=${l}; path=/; max-age=31536000; SameSite=Lax`;
   textesFixes();
   if (!S) return;
-  if (LANGUE_SUIT_PAGE) vals.LANGUE = l;
+  if (LANGUE_SUIT_PAGE) {   // préréglages et nom tiré au sort suivent la langue de la page
+    vals.LANGUE = l; navSuivreLangue(); S.nom = navInfo(vals["@NAVIRE"])[0]; textesFixes();
+  }
   traduireSchema();
   if (ETAPES[pos].id !== "fin") afficher();
 }
@@ -789,6 +791,9 @@ function reprise() {
 function repris(j) {
   S.valeurs = j.valeurs || S.valeurs;
   S.cles.forEach(k => { const x = S.valeurs[k] || {}; if (!x.deja || (S.opts[k] || {}).type !== "secret") vals[k] = x.v ?? vals[k]; });
+  if ((S.valeurs.LANGUE || {}).defaut) { if (LANGUE_SUIT_PAGE) vals.LANGUE = LANGUE; }   // pas dans les réglages repris : suit toujours la page
+  else LANGUE_SUIT_PAGE = false;   // reprise avec les réglages : la page ne la change plus
+  navSuivreLangue(); S.nom = navInfo(vals["@NAVIRE"])[0];
   vals["@FAMILLE"] = String((vals.JELLYFIN_PROFILES || "").trim() !== "");
   vals["@PERSO"] = String((vals.FAMILLE_MEMBRES || "").trim() !== "");
   REPRIS = t("✅ {n} réglage(s) repris : vérifiez-les aux étapes suivantes.").replace("{n}", j.pris)
@@ -948,7 +953,10 @@ function attendre() {
   traduireSchema();
   S.cles.forEach(k => vals[k] = (S.valeurs[k] || {}).v ?? "");
   if ((S.valeurs.LANGUE || {}).defaut) {   // jamais choisie : celle du navigateur, si ArrMada la connaît
-    vals.LANGUE = LANGUE;   // la langue de la page : choisie à la main (cookie), sinon celle du navigateur
+    // la langue de la page : choisie à la main (cookie), sinon celle du navigateur ; un navigateur en portugais d'Europe
+    // (pt-PT…) lit la page en portugais du Brésil, mais garde les préréglages anglais (doublage, radios, chaînes)
+    const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+    vals.LANGUE = LANGUE === "pt-BR" && !/(?:^|;\s*)arrmada_lang=/.test(document.cookie) && /^pt-(?!br)/.test(nav) ? "en" : LANGUE;
     LANGUE_SUIT_PAGE = true;
   }
   // Adresse fixe : l'adresse conseillée d'office (modifiable)
