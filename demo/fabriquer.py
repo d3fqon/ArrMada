@@ -83,6 +83,7 @@ outil = lambda rel: open(os.path.join(ICI, "..", "outils", rel), encoding="utf-8
 html = outil("assistant/assistant.html")
 html = html.replace("/*@QR_JS@*/", outil("web/qr.js").rstrip("\n"))
 html = html.replace("/*@ICONES_JS@*/", outil("web/icones.js").rstrip("\n"))
+html = html.replace("/*@ASSISTANT_TR@*/", outil("assistant/traductions.js").rstrip("\n"))
 apy = outil("assistant/assistant.py")
 schema = json.loads(outil("reglages/schema.json"))
 en = json.loads(outil("reglages/en.json"))
