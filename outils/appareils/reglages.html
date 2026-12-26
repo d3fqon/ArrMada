@@ -455,14 +455,29 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 const $ = s => document.querySelector(s);
 // Langue : celle choisie sur l'accueil ou ici (cookie arrmada_lang, partagé par les pages du domaine), sinon celle du
 // navigateur. Textes de la page : dictionnaire UI ci-dessous ; réglages : traductions « en » de reglages.json.
-const LANGUES = [["fr", "Français"], ["en", "English"]];
+const LANGUES = [["fr", "Français"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"], ["pt-BR", "Português (Brasil)"]];
 const LANGUE = (() => {
-  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
+  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([A-Za-z-]+)/);
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
-  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  return nav.startsWith("pt") ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || "en");
 })();
+const LOCALE = {fr: "fr-FR", en: "en-GB", de: "de-DE", es: "es-ES", it: "it-IT", "pt-BR": "pt-BR"}[LANGUE];
+/*@PAGES_TR@*/
+// Textes allemands, espagnols, italiens et portugais (et messages du serveur) : TR[LANGUE], clé = le texte français.
+// Une clé avec {0}, {1}… reconnaît un texte construit (gabarit) ; un texte absent s'affiche en anglais.
+const TRP = (typeof TR === "object" && TR[LANGUE]) || {}, TRU = TRP.ui || {};
+const TRG = Object.keys(TRU).filter(k => /\{\d+\}/.test(k)).map(k =>
+  [new RegExp("^" + k.split(/\{\d+\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("([\\s\\S]*?)") + "$"), k])
+  .sort((a, b) => b[1].replace(/\{\d+\}/g, "").length - a[1].replace(/\{\d+\}/g, "").length);   // le gabarit le plus précis d'abord
+function tr(f, e) {
+  if (LANGUE === "fr" || typeof f !== "string") return f ?? e;
+  if (Object.prototype.hasOwnProperty.call(TRU, f)) return TRU[f];
+  for (const [re, k] of TRG) { const m = re.exec(f); if (m) return TRU[k].replace(/\{(\d+)\}/g, (_, i) => m[+i + 1]); }
+  return e ?? f;
+}
 const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Installation en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "détails réglés tout seuls, rappelés en gris. Mode Expert pour les changer.": "details set on their own, recalled in grey. Expert mode to change them.", "Réglé tout seul :": "Set on its own:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Réglés tout seuls en mode Automatique. Mode Expert pour les changer.": "Set on their own in Automatic mode. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Changer ce qu'on veut, puis « Appliquer » : le navire se met à jour tout seul en quelques minutes. Dans le doute, ne rien toucher : tout marche déjà.": "Change what you want, then « Apply »: the ship updates itself in a few minutes. When in doubt, touch nothing: everything already works.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "vide": "empty", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » enregistre, puis le navire se met à jour (quelques minutes).": "« Apply » saves, then the ship updates itself (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "⚠️ Erreur d'affichage de la page": "⚠️ Page display error", " — recharger la page ; si elle revient, la signaler (ArrMada, GitHub).": " — reload the page; if it comes back, report it (ArrMada, GitHub).", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "🔌 Demande d'extinction envoyée…": "🔌 Shutdown request sent…", "🔌 Serveur": "🔌 Server", "🔌 Éteindre": "🔌 Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🔁 Trackers et ratio": "🔁 Trackers and ratio", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
-const t = s => (UI[LANGUE] && UI[LANGUE][s]) || s;
+const t = s => tr(s, UI.en[s]);
 const nb = (n, un, plusieurs) => `${n} ${t(n > 1 ? plusieurs : un)}`;
 let modifs = {}, retraits = new Set();
 function choisirLangue(l) {
@@ -473,17 +488,23 @@ function choisirLangue(l) {
   else alert(t("Appliquer ou annuler les modifications en attente, puis changer de langue."));
 }
 function traduireSchema(d) {
-  const en = LANGUE === "en" && d.en;
+  // anglais (reglages.json), puis par-dessus la langue de la page si elle a ses textes (TR[LANGUE].schema)
+  const en = LANGUE !== "fr" && d.en, ls = LANGUE !== "fr" && LANGUE !== "en" && TRP.schema;
   if (!en) return;
   for (const g of d.schema) {
-    const tg = (en.groupes || {})[g.groupe] || {};
-    for (const k of ["resume", "note"]) if (tg[k] && g[k]) g[k] = tg[k];
-    g.nom = tg.groupe || g.groupe;
-    for (const o of g.options) {
-      const to = (en.options || {})[o.cle] || {};
-      for (const k of ["label", "aide", "unite", "si_vide"]) if (to[k] && o[k]) o[k] = to[k];
-      if (o.choix && to.choix) o.choix = o.choix.map(([v, lib]) => [v, to.choix[v] || lib]);
+    const fg = g.groupe;
+    for (const src of [en, ls]) {
+      if (!src) continue;
+      const tg = (src.groupes || {})[fg] || {};
+      for (const k of ["resume", "note"]) if (tg[k] && g[k]) g[k] = tg[k];
+      if (tg.groupe) g.nom = tg.groupe;
+      for (const o of g.options) {
+        const to = (src.options || {})[o.cle] || {};
+        for (const k of ["label", "aide", "unite", "si_vide"]) if (to[k] && o[k]) o[k] = to[k];
+        if (o.choix && to.choix) o.choix = o.choix.map(([v, lib]) => [v, to.choix[v] || lib]);
+      }
     }
+    g.nom = g.nom || g.groupe;
   }
 }
 document.documentElement.lang = LANGUE;
@@ -524,12 +545,12 @@ const perso = o => { const c = (data.valeurs[o.cle] || {}).source; return (c ===
 const RAZ_GARDE = /^(LANGUE|VPN_.*|ADRESSAGE_IP|IP_.*|AVERT_IP_VU|TAILSCALE_.*|STOCKAGE_.*|NAS_.*)$/;
 const razable = o => o.type !== "secret" && (o.type !== "texte" || o.masque) && !RAZ_GARDE.test(o.cle);
 const aRemettre = grps => grps.flatMap(g => g.options).filter(o => razable(o) && ((data.valeurs[o.cle] || {}).source === "page" && !retraits.has(o.cle) || o.cle in modifs));
-function razGroupes(grps, fr, en) {
+function razGroupes(grps, quoi) {
   const l = aRemettre(grps);
   if (!l.length) return;
   const noms = l.slice(0, 15).map(o => "• " + o.label.replace(/^…\s*/, "")).join("\n") + (l.length > 15 ? `\n… (+${l.length - 15})` : "");
-  if (!confirm(L(`Remettre par défaut ${l.length} réglage(s) ${fr} ?\n\n${noms}\n\nGardés : comptes, mots de passe, noms et listes saisis, langue, VPN, réseau, disques et NAS. Rien ne change avant « Appliquer ».`,
-                 `Reset ${l.length} setting(s) ${en} to default?\n\n${noms}\n\nKept: accounts, passwords, typed names and lists, language, VPN, network, disks and NAS. Nothing changes before « Apply ».`))) return;
+  if (!confirm(L(`Remettre par défaut ${l.length} réglage(s) ${quoi} ?\n\n${noms}\n\nGardés : comptes, mots de passe, noms et listes saisis, langue, VPN, réseau, disques et NAS. Rien ne change avant « Appliquer ».`,
+                 `Reset ${l.length} setting(s) ${quoi} to default?\n\n${noms}\n\nKept: accounts, passwords, typed names and lists, language, VPN, network, disks and NAS. Nothing changes before « Apply ».`))) return;
   for (const o of l) { delete modifs[o.cle]; if ((data.valeurs[o.cle] || {}).source === "page") retraits.add(o.cle); }
   rendre();
 }
@@ -650,7 +671,7 @@ function controle(o, cur) {
         // Avatar du profil préparé : un dessin de la galerie (posé à l'installation) ; 🎲 = tiré au sort
         el("button", {type: "button", class: "m-av", title: L("Avatar", "Avatar"), "aria-label": `${L("Avatar", "Avatar")} ${m.n}`, onclick: async () => {
           try { await eqGalerie(); } catch (e) { return; }
-          const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: LANGUE === "en" ? "en" : "fr", nom: m.n, actuel: m.av, photo: false, note: eqNoteAvatar(true)});
+          const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: LANGUE, nom: m.n, actuel: m.av, photo: false, note: eqNoteAvatar(true)});
           if (r) { const l = liste(); l[i].av = r.id; ecrire(l); dessiner(); } }}, m.av ? el("img", {src: `/avatars/${m.av}.svg`, alt: ""}) : "🎲"),
         el("input", {type: "text", value: m.n, "aria-label": L("Prénom", "First name"), spellcheck: "false", autocomplete: "off",
           oninput: e => { const t = e.target, p = t.selectionStart, v = propre(t.value); if (v !== t.value) { const q = Math.max(0, p - (t.value.length - v.length)); t.value = v; t.setSelectionRange(q, q); } },
@@ -706,7 +727,7 @@ function sitesPublics() {
   return el("div", {class: "note sites-pub"}, el("b", {}, L(`Sites publics en service (${l.length}) : `, `Public sites in use (${l.length}): `)),
     ...l.flatMap((x, i) => { const g = LANGUES_SITES[x.langue] || ["🏳️", x.langue, x.langue], autre = x.langue !== "en" && x.langue !== ici;
       return [i ? ", " : "", el("span", {class: x.actif ? "" : "inactif", title: x.actif ? "" : L("en attente : injoignable pour l'instant", "waiting: unreachable for now")}, `${g[0]} ${x.nom}`),
-        ...(autre ? [" ", el("span", {class: "src langue-site", title: L(`Site fait pour le ${g[1]} : surtout des versions en ${g[1]}`, `Site made for ${g[2]}: mostly ${g[2]} versions`)}, L(`surtout en ${g[1]}`, `mostly ${g[2]}`))] : [])]; }));
+        ...(autre ? [" ", el("span", {class: "src langue-site", title: L(`Site fait pour le ${L(g[1], g[2])} : surtout des versions en ${L(g[1], g[2])}`, `Site made for ${L(g[1], g[2])}: mostly ${L(g[1], g[2])} versions`)}, L(`surtout en ${L(g[1], g[2])}`, `mostly ${L(g[1], g[2])}`))] : [])]; }));
 }
 function qrNtfy(zone, v) {   // QR code d'abonnement ntfy, refait quand le sujet change
   const l = lienNtfy(v); if (zone.dataset.l === l) return;
@@ -775,7 +796,7 @@ function rendre(tout = true) {
         const lab = el("div", {class: "lab"}, ICONE_CLE_R[o.cle] ? iconeNoeud(icone(ICONE_CLE_R[o.cle])) : "", o.label);
         const drap = Object.entries(LANGUES_SITES).filter(([k]) => k !== "en").map(([k, g]) => [k, g[1], g[2], g[0]]).find(g => o.label.startsWith(g[3]));
         if (o.type === "secret" && drap && drap[0] !== valeur("LANGUE"))
-          lab.append(el("span", {class: "src langue-site", title: L(`Tracker fait pour le ${drap[1]} : surtout des versions en ${drap[1]}`, `Tracker made for ${drap[2]}: mostly ${drap[2]} versions`)}, L(`surtout en ${drap[1]}`, `mostly ${drap[2]}`)));
+          lab.append(el("span", {class: "src langue-site", title: L(`Tracker fait pour le ${L(drap[1], drap[2])} : surtout des versions en ${L(drap[1], drap[2])}`, `Tracker made for ${L(drap[1], drap[2])}: mostly ${L(drap[1], drap[2])} versions`)}, L(`surtout en ${L(drap[1], drap[2])}`, `mostly ${L(drap[1], drap[2])}`)));
         if (o.expert) lab.append(el("span", {class: "src av", title: t("Réglage avancé : masqué en mode Automatique")}, t("avancé")));
         if (cur.source === "page" && !retraits.has(o.cle)) {
           lab.append(el("span", {class: "src", title: t("Changé sur cette page")}, t("modifié ici")),
@@ -806,11 +827,11 @@ function rendre(tout = true) {
         box.append(row);
       }
       box.append(el("div", {class: "raz-grp", hidden: true}, el("button", {class: "raz", type: "button",
-        onclick: () => razGroupes([grp], `de « ${grp.nom || grp.groupe} »`, `in « ${grp.nom || grp.groupe} »`)})));
+        onclick: () => razGroupes([grp], L(`de « ${grp.nom || grp.groupe} »`, `in « ${grp.nom || grp.groupe} »`))})));
       g.append(box);
     }
     g.append(el("div", {class: "raz-tout", hidden: true}, el("button", {class: "btn", type: "button",
-      onclick: () => razGroupes(data.schema, "dans toutes les rubriques", "in every section")})));
+      onclick: () => razGroupes(data.schema, L("dans toutes les rubriques", "in every section"))})));
   }
   // Options sans objet masquées (ex. pays du VPN selon le fournisseur) ; leur valeur est gardée
   for (const row of document.querySelectorAll(".opt[data-cle]")) {
@@ -848,7 +869,7 @@ function rendre(tout = true) {
     }
     box.querySelector(".opt.tete").hidden = !parts.has("");
     const nmasq = expert ? 0 : grp.options.filter(o => o.expert && !o.masque && visible(o.si) && box.querySelector(`.opt[data-cle="${o.cle}"]`)?.hidden).length;
-    const bn = box.querySelector(".nav"); bn.hidden = !nmasq; bn.textContent = "✨ " + L(`${nmasq} réglé${nmasq > 1 ? "s" : ""} tout seul${nmasq > 1 ? "s" : ""}`, `${nmasq} set on ${nmasq > 1 ? "their" : "its"} own`);
+    const bn = box.querySelector(".nav"); bn.hidden = !nmasq; bn.textContent = "✨ " + (nmasq > 1 ? L(`${nmasq} réglés tout seuls`, `${nmasq} set on their own`) : L(`${nmasq} réglé tout seul`, `${nmasq} set on its own`));
     bn.title = t("Réglés tout seuls en mode Automatique. Mode Expert pour les changer.");
     box.hidden = !visible(grp.si) || (!expert && [...box.querySelectorAll(".opt[data-cle]")].every(r => r.hidden));
     const np = expert ? 0 : grp.options.filter(o => o.expert && perso(o) && visible(o.si)).length, bp = box.querySelector(".perso");
@@ -918,7 +939,7 @@ function rendreEtat() {
 const PRIO = {interne: "disque du serveur d'abord", usb: "disques ajoutés d'abord", nas: "NAS d'abord", equilibre: "le disque le plus libre d'abord", nas_seul: "tout sur le NAS"};
 const ETATS = {actif: "✅ branché", absent: "⚪ débranché", ejecte: "⏏️ éjecté : peut être débranché", injoignable: "❌ injoignable (NAS éteint, adresse ou réseau)", ecriture_refusee: "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier", pas_dedie: "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)"};
 for (const d of [PRIO, ETATS]) for (const k in d) d[k] = t(d[k]);
-const go = b => LANGUE === "en" ? (b >= 1e12 ? (b / 1e12).toFixed(1) + " TB" : Math.round(b / 1e9) + " GB")
+const go = b => LANGUE !== "fr" ? (b >= 1e12 ? (b / 1e12).toFixed(1) + " TB" : Math.round(b / 1e9) + " GB")
   : b >= 1e12 ? (b / 1e12).toFixed(1).replace(".", ",") + " To" : Math.round(b / 1e9) + " Go";
 // Anneau : ce qu'occupe chaque sorte de média sur le disque des médias (mesure du ménage, quotas.json), le reste, la place libre
 function anneauDisque() {
@@ -947,15 +968,15 @@ function rendreDisques(st) {
   box.hidden = false;
   const kids = [el("h2", {}, L("📊 Place sur les disques", "📊 Space on the disks"))];
   kids.push(el("div", {class: "resume"}, st.pool
-    ? (LANGUE === "en" ? `Total space ${go(st.taille)}, ${go(st.libre)} free · new files: ${PRIO[st.priorite] || st.priorite} · ${st.marge} GB kept free per disk`
-      : `Place totale ${go(st.taille)}, dont ${go(st.libre)} libres · nouveaux fichiers : ${PRIO[st.priorite] || st.priorite} · ${st.marge} Go gardés libres par disque`)
+    ? L(`Place totale ${go(st.taille)}, dont ${go(st.libre)} libres · nouveaux fichiers : ${PRIO[st.priorite] || st.priorite} · ${st.marge} Go gardés libres par disque`,
+        `Total space ${go(st.taille)}, ${go(st.libre)} free · new files: ${PRIO[st.priorite] || st.priorite} · ${st.marge} GB kept free per disk`)
     : t("Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.")));
   const anneau = anneauDisque(); if (anneau) kids.push(anneau);
   const enCours = (st.message || "").startsWith("Éjection");
   if (st.message) kids.push(el("div", {class: "msg"}, st.message));   // déjà limité à 10 min par arrmada-stockage
   for (const d of st.disques) {
     const nom = d.type === "usb" ? `${t("Disque USB")} « ${d.nom} »` : d.type === "disque" ? `${t("Disque interne")} « ${d.nom} »` : d.type === "nas" ? t("NAS d'appoint") : d.type === "nas-lecture" ? `NAS, ${d.bibliotheque} (${t("lecture seule")})` : d.nom;
-    const det = d.etat === "actif" && d.taille ? (LANGUE === "en" ? `${go(d.libre)} free of ${go(d.taille)}` : `${go(d.libre)} libres sur ${go(d.taille)}`) : (d.type.startsWith("nas") ? d.nom : "");
+    const det = d.etat === "actif" && d.taille ? L(`${go(d.libre)} libres sur ${go(d.taille)}`, `${go(d.libre)} free of ${go(d.taille)}`) : (d.type.startsWith("nas") ? d.nom : "");
     const row = el("div", {class: "dsq" + (d.etat === "actif" ? "" : " off")},
       el("div", {}, el("b", {}, nom), el("div", {class: "det"}, [ETATS[d.etat] || d.etat, det, d.fs || ""].filter(Boolean).join(" · "))),
       d.ejectable ? el("button", {class: "btn", disabled: enCours, onclick: () => ejecter(d.id)}, t("⏏️ Éjecter")) : el("span"));
@@ -973,7 +994,7 @@ function rendreDisques(st) {
 // Carte « Santé du navire » : bilan d'arrmada-doctor-doctor (chaque matin, ou bouton) et applis en mode dégradé (stack-maj)
 const NIV = {ok: "✅", attention: "⚠️", panne: "❌"};
 let bilanDemande = 0, majDemande = 0;
-const quand = s => new Date(s * 1000).toLocaleString(LANGUE === "en" ? "en-GB" : "fr-FR", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
+const quand = s => new Date(s * 1000).toLocaleString(LOCALE, {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
 // Tableau de bord : état général en grand, problèmes à régler, une tuile par point vérifié (jauge quand il y a un %),
 // puis ArrMada, les mises à jour des applis (détail replié) et les gestes à la demande. Les points déjà montrés
 // ailleurs sur la page (version d'ArrMada, mises à jour, sauvegarde) ni les problèmes (en cartes, au-dessus) n'ont pas de tuile.
@@ -989,14 +1010,15 @@ function nomSujet(x) {
   const p = /^Place \((.*)\)$/.exec(x);
   if (p) return L("Stockage", "Storage") + (p[1] === "/" ? "" : ` (${p[1]})`);
   if (NOM_SUJET[x]) return L(...NOM_SUJET[x]);
-  return LANGUE === "en" ? (SUJET_EN[x] || x) : x;   // messages : en français (bilan)
+  return tr(x, SUJET_EN[x] || x);   // messages : en français (bilan)
 }
 // Messages du bilan (écrits en français) : les plus courants traduits pour la page anglaise
 const MSG_EN = [[/^les (\d+) tournent/, "all $1 running"], [/aucune erreur/g, "no errors"], [/aucune en échec/g, "none failing"],
   [/^actif/, "active"], [/^répond/, "responding"], [/^bonne/, "good"], [/à l'heure/g, "on time"], [/synchronisée/g, "synchronised"],
   [/(\d+) % utilisée?s?/g, "$1 % used"], [/(\S+) libres/g, "$1 free"], [/^à jour/, "up to date"], [/dernier redémarrage automatique le/g, "last automatic restart on"],
   [/avertissement ignoré jusqu'au/g, "warning ignored until"], [/^aucune\b/, "none"], [/ à (\d\d) h (\d\d)/g, " at $1:$2"], [/ à (\d\d:\d\d)/g, " at $1"]];
-const msgB = m => { let x = String(m || ""); if (LANGUE === "en") for (const [a, b] of MSG_EN) x = x.replace(a, b); return x; };
+// autres langues : TR[LANGUE].msg, mêmes rangs que MSG_EN (à défaut, l'anglais)
+const msgB = m => { let x = String(m || ""); if (LANGUE !== "fr") MSG_EN.forEach(([a, b], i) => { x = x.replace(a, (LANGUE !== "en" && (TRP.msg || [])[i]) || b); }); return x; };
 // Quatre grandes familles, lisibles sans rien connaître : chacune prend la pire couleur de ses points
 const FAMILLES = [
   {k: "applis", ico: "📺", nom: ["Les applis", "The apps"], sujets: ["Applis", "Tâches de fond", "Sonarr", "Radarr", "Lidarr", "Prowlarr", "Podman", "Page d'accueil"], cle: "Applis"},
@@ -1064,7 +1086,7 @@ async function eqDemander(corps, discret) {
   try {
     const r = await fetch("api/equipage", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify(corps)});
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+    if (!r.ok) throw new Error(tr(j.erreur) || "HTTP " + r.status);
     if (!discret) { EQ.attente = j.id; EQ.resultat = null; EQ.ecran = "travail"; eqRendre(); }
     eqSuivre();
   } catch (err) { if (!discret) { EQ.resultat = {etat: "echec", message: err.message}; EQ.ecran = "fin"; eqRendre(); } }
@@ -1135,7 +1157,7 @@ function eqListe(c) {
   $("#eq-titre").textContent = L("👥 L'équipage", "👥 The crew");
   c.append(el("p", {class: "eq-intro"}, L("Chacun son compte : un identifiant, un mot de passe, ses films, sa musique et sa reprise de lecture. Le mot de passe du capitaine se change par « Mot de passe oublié ? » sur la page de connexion.",
     "One account each: a user name, a password, their own movies, music and « Continue watching ». The captain's password is changed with « Forgot password? » on the login page.")));
-  if (d.erreur) c.append(el("div", {class: "eq-err"}, L("⚠️ Liste incomplète : ", "⚠️ Incomplete list: ") + d.erreur));
+  if (d.erreur) c.append(el("div", {class: "eq-err"}, L("⚠️ Liste incomplète : ", "⚠️ Incomplete list: ") + tr(d.erreur)));
   if (!d.maj) c.append(el("div", {class: "det"}, L("⏳ Lecture des comptes…", "⏳ Reading the accounts…")));
   const op = d.operation || {};
   if (op.etat === "echec" && Date.now() / 1000 - (op.maj || 0) < 600) c.append(el("div", {class: "eq-err"}, `❌ ${op.identifiant} : ${op.message}`));
@@ -1206,7 +1228,7 @@ function eqAssistantRendre(c) {
           "The profile's face, in Jellyfin (the TV too) and in The Deck: a drawing from the gallery (animals, fantasy, sports, treats…) or a photo.")),
         el("button", {class: "btn p", type: "button", onclick: async () => {
           try { await eqGalerie(); } catch (e) { b.erreur = L("Galerie introuvable : relancer le script.", "Gallery not found: run the script again."); return eqRendre(); }
-          const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: LANGUE === "en" ? "en" : "fr", nom: b.nom.trim(), actuel: b.avatar ? b.avatar.id : "", note: eqNoteAvatar(false)});
+          const r = await window.ArrAvatars.ouvrir({base: "/avatars/", langue: LANGUE, nom: b.nom.trim(), actuel: b.avatar ? b.avatar.id : "", note: eqNoteAvatar(false)});
           if (r) { b.avatar = r; eqRendre(); } }}, img ? L("🖼️ Changer…", "🖼️ Change…") : L("🖼️ Choisir…", "🖼️ Choose…")),
         b.avatar ? el("button", {class: "btn", type: "button", style: "margin-left:8px", onclick: () => { b.avatar = null; eqRendre(); }}, L("Annuler ce choix", "Undo this choice")) : null,
         el("div", {class: "det"}, b.avatar || b.avatarTag ? L("Chacun peut aussi le changer lui-même : Le Pont, Mes préférences.", "Everyone can also change it themselves: The Deck, My preferences.")
@@ -1299,8 +1321,11 @@ function eqFin(c) {
       const txt = `${L("Identifiant : ", "User name: ")}${b.identifiant}\n${L("Mot de passe : ", "Password: ")}${EQ.mdpMontre}`;
       c.append(el("div", {class: "eq-carton"}, el("pre", {}, txt), el("button", {class: "btn", type: "button", onclick: e => {
         navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { e.target.textContent = L("✅ Copié", "✅ Copied"); }); }}, L("📋 Copier", "📋 Copy"))),
-        el("div", {class: "det"}, L(`À noter et à donner : il ne sera plus affiché. Se connecter sur la page de connexion habituelle${b.type === "enfant" || b.type === "petit" ? " ; sur la télé, choisir son profil dans Jellyfin, sans mot de passe" : " ; dans Jellyfin et Navidrome, le même identifiant et le même mot de passe"}.`,
-          `Write it down and hand it over: it will not be shown again. Log in on the usual login page${b.type === "enfant" || b.type === "petit" ? "; on the TV, pick the profile in Jellyfin, without a password" : "; in Jellyfin and Navidrome, the same user name and password"}.`)));
+        el("div", {class: "det"}, (b.type === "enfant" || b.type === "petit"
+          ? L("À noter et à donner : il ne sera plus affiché. Se connecter sur la page de connexion habituelle ; sur la télé, choisir son profil dans Jellyfin, sans mot de passe.",
+              "Write it down and hand it over: it will not be shown again. Log in on the usual login page; on the TV, pick the profile in Jellyfin, without a password.")
+          : L("À noter et à donner : il ne sera plus affiché. Se connecter sur la page de connexion habituelle ; dans Jellyfin et Navidrome, le même identifiant et le même mot de passe.",
+              "Write it down and hand it over: it will not be shown again. Log in on the usual login page; in Jellyfin and Navidrome, the same user name and password."))));
     }
   } else if (ok) c.append(el("p", {}, L("Comptes mis à jour : ", "Accounts updated: ") + r.message + "."));
   // Membre sourd alors que le mode est coupé : le proposer (Bazarr installé, sous-titres cherchés), pour les seuls membres cochés
@@ -1406,7 +1431,7 @@ function rendreMajApplis(m) {
   if (figees.length) {
     out.push(el("div", {class: "resume"}, t("🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).")));
     for (const f of figees)
-      out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, LANGUE === "en" ? `${f.conteneurs}: stays on ${f.de}, ${f.vers} is waiting` : `${f.conteneurs} : reste en ${f.de}, la ${f.vers} attend`), el("div", {class: "det"}, (f.raisons || []).join(" · "))),
+      out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, L(`${f.conteneurs} : reste en ${f.de}, la ${f.vers} attend`, `${f.conteneurs}: stays on ${f.de}, ${f.vers} is waiting`)), el("div", {class: "det"}, (f.raisons || []).join(" · "))),
         el("button", {class: "btn", disabled: !!(m.en_cours || majDemande), onclick: () => accepterMaj(f.conteneurs.split(" ")[0], f)}, f.echec ? t("Réessayer") : `${t("Installer la")} ${f.vers}`)));
   }
   if (m.en_cours || majDemande)
@@ -1424,8 +1449,8 @@ function navireEnCours() {
 function rendreNavire(n) {
   if (!n.installee) return [];
   const occupe = navireEnCours(), vs = (n.versions || []).filter(x => x && x.v);
-  const titre = x => x ? (LANGUE === "en" ? x.en : x.fr) || "" : "";
-  const jourV = x => x && x.date ? new Date(x.date + "T12:00:00").toLocaleDateString(LANGUE === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "long", year: "numeric"}) : "";
+  const titre = x => x ? (LANGUE !== "fr" ? x.en : x.fr) || "" : "";
+  const jourV = x => x && x.date ? new Date(x.date + "T12:00:00").toLocaleDateString(LOCALE, {day: "numeric", month: "long", year: "numeric"}) : "";
   const vi = vs.find(x => x.v === n.installee), vd = vs.find(x => x.v === n.derniere);
   const enCours = n.etat === "en_cours" || n.etat === "attente" || (!!navireDemande && navireAction !== "navire-verifier");
   // En-tête : la version en place, son nom, l'état, et « Vérifier » (discret)
@@ -1451,7 +1476,7 @@ function rendreNavire(n) {
       el("div", {class: "det"}, n.message || "", n.fin ? ` · ${quand(n.fin)}` : "")));
   }
   if (n.disponible && !n.dev) {
-    const notes = (LANGUE === "en" ? (vd || {}).notes_en : (vd || {}).notes_fr) || [];
+    const notes = (LANGUE !== "fr" ? (vd || {}).notes_en : (vd || {}).notes_fr) || [];
     kids.push(el("div", {class: "nav-zone nav-neuf"},
       el("div", {class: "nav-v"}, L(`✨ Nouveau : ${n.derniere}`, `✨ New: ${n.derniere}`), titre(vd) ? el("span", {class: "nav-nom"}, ` « ${titre(vd)} »`) : null,
         vd && vd.date ? el("span", {class: "det"}, ` · ${jourV(vd)}`) : null),
@@ -1473,7 +1498,7 @@ function rendreAuto(n, vd) {
   if (n.dev || !n.installee) return [];
   const jours = /^\d+$/.test(n.auto || "") ? +n.auto : null, maintenant = Date.now() / 1000;
   const p = (data.navire_pause || {}).jusqu || 0, enPause = p > maintenant;
-  const jour = ts => new Date(ts * 1000).toLocaleDateString(LANGUE === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "long"});
+  const jour = ts => new Date(ts * 1000).toLocaleDateString(LOCALE, {day: "numeric", month: "long"});
   const btn = (txt, f, cls) => el("button", {class: "btn petit" + (cls ? " " + cls : ""), type: "button", onclick: f}, txt);
   const regler = btn(L("⚙️ Régler", "⚙️ Settings"), () => allerRubrique("Entretien"));
   // Date prévue de l'installation toute seule (au plus tôt la fin de la pause), ou 0
@@ -1524,12 +1549,12 @@ function rendreVersions(n, occupe) {
   const vs = (n.versions || []).filter(x => x && x.v);
   if (!vs.length || n.dev) return [];
   if (!vs.some(x => x.v === navireChoix)) navireChoix = (vs.find(x => x.v !== n.installee) || vs[0]).v;
-  const ch = vs.find(x => x.v === navireChoix), titre = x => (LANGUE === "en" ? x.en : x.fr) || "";
-  const jour = x => x.date ? new Date(x.date + "T12:00:00").toLocaleDateString(LANGUE === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "short", year: "numeric"}) : "";
+  const ch = vs.find(x => x.v === navireChoix), titre = x => (LANGUE !== "fr" ? x.en : x.fr) || "";
+  const jour = x => x.date ? new Date(x.date + "T12:00:00").toLocaleDateString(LOCALE, {day: "numeric", month: "short", year: "numeric"}) : "";
   const sel = el("select", {class: "ver-sel", "aria-label": L("Version", "Version"), onchange: e => { navireChoix = e.target.value; rendreSante(data.bilan, data.miseajour); }},
     ...vs.map(x => el("option", {value: x.v, selected: x.v === navireChoix}, `${x.v}${titre(x) ? ` « ${titre(x)} »` : ""} · ${jour(x)}`
       + (x.v === n.installee ? L(" (installée)", " (installed)") : x.v === n.derniere ? L(" (dernière)", " (latest)") : ""))));
-  const notes = (LANGUE === "en" ? ch.notes_en : ch.notes_fr) || [], sens = cmpVersion(ch.v, n.installee);
+  const notes = (LANGUE !== "fr" ? ch.notes_en : ch.notes_fr) || [], sens = cmpVersion(ch.v, n.installee);
   const bouton = el("button", {class: "btn", disabled: occupe || !sens, onclick: () => navireInstaller(ch, n)},
     !sens ? L("✅ Installée", "✅ Installed") : sens < 0 ? L(`↩️ Revenir à la ${ch.v}`, `↩️ Go back to ${ch.v}`) : L(`⬆️ Installer la ${ch.v}`, `⬆️ Install ${ch.v}`));
   return [el("details", {class: "versions", repli: "navire-versions"},
@@ -1581,7 +1606,7 @@ function tableauMaj(d, auto) {
   return det;
 }
 // Gestes à la demande : sauvegarder, changer de serveur VPN, tests complets, ménage (aperçu, puis pour de vrai)
-const L = (fr, en) => LANGUE === "en" ? en : fr;
+const L = (fr, en) => tr(fr, en);
 let gesteDemande = 0;
 function gesteEnCours() {
   const x = data.entretien || {};
@@ -1592,7 +1617,7 @@ function gesteEnCours() {
 async function telechargerExport() {
   try {
     const r = await fetch("api/export", {cache: "no-store"});
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erreur || "HTTP " + r.status);
+    if (!r.ok) throw new Error(tr((await r.json().catch(() => ({}))).erreur) || "HTTP " + r.status);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([await r.text()], {type: "text/plain"}));
     a.download = "arrmada-reglages.conf"; document.body.append(a); a.click(); a.remove();
@@ -1972,10 +1997,10 @@ function rendrePartage() {
       if (!x.ratio_min || ratioSaisie === x.nom && !c && !(q !== null && q < min)) continue;
       if (c ? c.ratio < min : q !== null && q < min) enAvert.add(x.nom);
       if (c) { if (c.ratio < min) kids.push(el("div", {class: "avert"}, el("b", {}, L(`⚠️ ${x.nom} : ratio du compte ${r(c.ratio)} (indiqué ${quand(c.date)}), sous le minimum du site (${r(x.ratio_min)}).`,
-          `⚠️ ${x.nom}: account ratio ${c.ratio} (entered ${quand(c.date)}), below the site's minimum (${x.ratio_min}).`)), " ", saisie(x), " ", effacer(x))); }
+          `⚠️ ${x.nom}: account ratio ${r(c.ratio)} (entered ${quand(c.date)}), below the site's minimum (${r(x.ratio_min)}).`)), " ", saisie(x), " ", effacer(x))); }
       else if (q !== null && q < min)
         kids.push(el("div", {class: "avert"}, el("b", {}, L(`⚠️ ${x.nom} : ratio de vos torrents ${r(q.toFixed(2))}, sous le minimum du site (${r(x.ratio_min)}).`,
-          `⚠️ ${x.nom}: your torrents' ratio is ${q.toFixed(2)}, below the site's minimum (${x.ratio_min}).`)), " ",
+          `⚠️ ${x.nom}: your torrents' ratio is ${r(q.toFixed(2))}, below the site's minimum (${r(x.ratio_min)}).`)), " ",
           L("C'est le ratio des seuls torrents du navire : le compte peut avoir du crédit en plus (bonus, Zen, crédit de départ). Lire son ratio sur le site et l'indiquer ici : il remplace ce calcul pendant 30 jours. Pour remonter : laisser partager (politique Généreux ou Archive, réserve d'archive), torrents gratuits et partage croisé.",
             "This is the ratio of the ship's torrents only: the account may have extra credit (bonus, Zen, starting credit). Read its ratio on the site and enter it here: it replaces this computation for 30 days. To climb back: let it seed (Generous or Archive policy, archive reserve), free torrents and cross-seeding."),
           " ", saisie(x)));
@@ -1984,7 +2009,7 @@ function rendrePartage() {
       if (!x.ratio_min || enAvert.has(x.nom)) continue;
       const c = compte(x);
       kids.push(el("div", {class: "det rc-ligne"}, el("b", {}, L(`${x.nom} : ratio du compte `, `${x.nom}: account ratio `)),
-        c ? L(`${r(c.ratio)} (indiqué ${quand(c.date)}, gardé 30 jours) `, `${c.ratio} (entered ${quand(c.date)}, kept 30 days) `)
+        c ? L(`${r(c.ratio)} (indiqué ${quand(c.date)}, gardé 30 jours) `, `${r(c.ratio)} (entered ${quand(c.date)}, kept 30 days) `)
           : L("pas indiqué (seul celui des torrents du navire est connu) ", "not entered (only the ship's torrents' ratio is known) "), saisie(x), " ", effacer(x)));
     }
     kids.push(el("div", {class: "det"}, el("b", {}, L("Règles de vos trackers", "Your trackers' rules")),
@@ -2004,12 +2029,12 @@ function rendrePartage() {
         el("td", {}, x.jours_site ? j(x.jours_site) : "–"),
         el("td", {}, expert ? champ("r", {type: "number", min: 0.5, max: 20, step: 0.5, placeholder: r(v.ratio)}, P.r || "", L("ratio visé", "target ratio")) : r(rx) + (P.r ? " ✎" : "")),
         el("td", {}, expert ? el("select", {"aria-label": `${x.nom} : ${L("sans fin en bibliothèque", "endless in the library")}`, class: "tr-perso", onchange: ev => poser(x.nom, "p", ev.target.value)},
-            ...[["auto", L(`automatique (${x.permanent ? "oui" : "non"})`, `automatic (${x.permanent ? "yes" : "no"})`)], ["oui", L("oui", "yes")], ["non", L("non", "no")]]
+            ...[["auto", (x.permanent ? L("automatique (oui)", "automatic (yes)") : L("automatique (non)", "automatic (no)"))], ["oui", L("oui", "yes")], ["non", L("non", "no")]]
               .map(([k, lib]) => el("option", {value: k, selected: (P.p || "auto") === k}, lib)))
           : (perm ? L("oui", "yes") : L("non", "no")) + (P.p && P.p !== "auto" ? " ✎" : "")),
         el("td", {}, x.ratio_min ? r(x.ratio_min) : "–"),
         el("td", {class: rat(x) !== null && x.ratio_min && rat(x) < Number(x.ratio_min) ? "ko" : ""}, rat(x) === null ? "–"
-          : el("div", {}, L(`ratio ${r(rat(x).toFixed(2))} (${pt[x.nom].n})`, `ratio ${rat(x).toFixed(2)} (${pt[x.nom].n})`),
+          : el("div", {}, L(`ratio ${r(rat(x).toFixed(2))} (${pt[x.nom].n})`, `ratio ${r(rat(x).toFixed(2))} (${pt[x.nom].n})`),
              el("div", {class: "mini-j " + (x.ratio_min && rat(x) < Number(x.ratio_min) ? "ko" : rat(x) >= 1 ? "ok" : "warn")}, el("i", {style: `width:${Math.max(4, Math.min(100, 100 * rat(x)))}%`})))),
         el("td", {}, [x.cross_seed ? "" : L("partage croisé interdit : pas fait", "cross-seeding forbidden: not done"),
           x.bonus === "zen" ? L("Zen", "Zen") : x.bonus === "oui" ? L("points de bonus", "bonus points") : "",
@@ -2043,16 +2068,17 @@ function nomPropre(n) {
 // Raison d'un départ (texte du script de ménage) dite simplement
 function raisonMenage(r) {
   let m = /^espace disque, (\d+) vue\(s\), ajouté il y a (\d+)j$/.exec(r || "");
-  if (m) return L(`manque de place · ${m[1] === "0" ? "jamais vu" : m[1] === "1" ? "vu une fois" : `vu ${m[1]} fois`} · ${m[2] === "0" ? "arrivé aujourd'hui" : m[2] === "1" ? "arrivé hier" : `arrivé il y a ${m[2]} jours`}`,
-    `short of space · ${m[1] === "0" ? "never watched" : m[1] === "1" ? "watched once" : `watched ${m[1]} times`} · ${m[2] === "0" ? "added today" : m[2] === "1" ? "added yesterday" : `added ${m[2]} days ago`}`);
-  if ((m = /^nanar, note ([\d.]+), jamais vu, (\d+)j$/.exec(r || ""))) return L(`mal noté (${m[1].replace(".", ",")}/10), jamais vu en ${m[2]} jours`, `poorly rated (${m[1]}/10), never watched in ${m[2]} days`);
+  if (m) return [L("manque de place", "short of space"),
+    m[1] === "0" ? L("jamais vu", "never watched") : m[1] === "1" ? L("vu une fois", "watched once") : L(`vu ${m[1]} fois`, `watched ${m[1]} times`),
+    m[2] === "0" ? L("arrivé aujourd'hui", "added today") : m[2] === "1" ? L("arrivé hier", "added yesterday") : L(`arrivé il y a ${m[2]} jours`, `added ${m[2]} days ago`)].join(" · ");
+  if ((m = /^nanar, note ([\d.]+), jamais vu, (\d+)j$/.exec(r || ""))) return L(`mal noté (${m[1].replace(".", LANGUE === "en" ? "." : ",")}/10), jamais vu en ${m[2]} jours`, `poorly rated (${m[1].replace(".", LANGUE === "en" ? "." : ",")}/10), never watched in ${m[2]} days`);
   if ((m = /^jamais vu depuis (\d+)j$/.exec(r || ""))) return L(`jamais vu en ${m[1]} jours`, `never watched in ${m[1]} days`);
   return r;
 }
 // Noms techniques des réglages (PLEX, LIGHT_MODE…) remplacés par leur libellé dans les messages
 function libCles(txt) { return String(txt || "").replace("tests complets", L("tests complets", "full tests")).replace(/\b[A-Z][A-Z0-9_]{2,}\b/g, k => { const o = data && data.schema && data.schema.flatMap(g => g.options).find(o => o.cle === k); return o ? `« ${o.label} »` : k; }); }
 // Message du serveur dans la langue de la page (message_en écrit à côté du français)
-const msgL = x => LANGUE === "en" && x.message_en ? x.message_en : x.message;
+const msgL = x => LANGUE !== "fr" && x.message_en ? x.message_en : x.message;
 function rendreMenage() {
   const grp = document.querySelector('details.grp[data-groupe="Ménage du disque"]');
   if (!grp || !data) return;
@@ -2066,8 +2092,10 @@ function rendreMenage() {
     const titre = {apercu: L("Aperçu", "Preview"), essai: L("Mode essai", "Trial mode"), reel: L("Ménage lancé à la main", "Clean-up run by hand"), auto: L("Ménage automatique", "Automatic clean-up")}[m.mode] || "";
     const vrai = m.mode === "reel" || m.mode === "auto";
     kids.push(el("div", {class: "det"}, `${titre}, ${quand(m.date)}${L(" : ", ": ")}` + (films.length
-      ? L(`${films.length} titre${films.length > 1 ? "s" : ""} ${vrai ? (films.length > 1 ? "supprimés" : "supprimé") : (films.length > 1 ? "partiraient" : "partirait")}, ${vrai ? "" : "≈ "}${go(m.total)} ${vrai ? "libérés" : "gagnés"}`,
-          `${films.length} title${films.length > 1 ? "s" : ""} ${vrai ? "deleted" : "would go"}, ${vrai ? "" : "≈ "}${go(m.total)} ${vrai ? "freed" : "gained"}`)
+      ? (vrai ? (films.length > 1 ? L(`${films.length} titres supprimés, ${go(m.total)} libérés`, `${films.length} titles deleted, ${go(m.total)} freed`)
+                : L(`${films.length} titre supprimé, ${go(m.total)} libérés`, `${films.length} title deleted, ${go(m.total)} freed`))
+          : (films.length > 1 ? L(`${films.length} titres partiraient, ≈ ${go(m.total)} gagnés`, `${films.length} titles would go, ≈ ${go(m.total)} gained`)
+                : L(`${films.length} titre partirait, ≈ ${go(m.total)} gagnés`, `${films.length} title would go, ≈ ${go(m.total)} gained`)))
       : L("rien à supprimer", "nothing to delete"))
       + (m.usage != null && m.seuil ? L(` · disque rempli à ${m.usage}\u00a0% (le ménage commence à ${m.seuil}\u00a0% et s'arrête à ${m.cible}\u00a0%)`, ` · disk ${m.usage}% full (clean-up starts at ${m.seuil}% and stops at ${m.cible}%)`) : "")));
     if (films.length) kids.push(el("details", {repli: "menage-liste"}, el("summary", {class: "det"}, L("Voir la liste", "See the list")),
@@ -2079,7 +2107,7 @@ function rendreMenage() {
     const rp = o.repris || [], rt = o.retires || [], at = o.attente || [], il = o.illisibles || [];
     const enAtt = at.reduce((t, x) => t + (x.octets || 0), 0);
     const parts = [rp.length && L(`${rp.length} remise(s) dans la bibliothèque`, `${rp.length} put back in the library`),
-      rt.length && L(`${rt.length} ${o.essai ? "partirai(en)t" : "retirée(s)"}, ${go(o.libere)}`, `${rt.length} ${o.essai ? "would go" : "removed"}, ${go(o.libere)}`),
+      rt.length && (o.essai ? L(`${rt.length} partirai(en)t, ${go(o.libere)}`, `${rt.length} would go, ${go(o.libere)}`) : L(`${rt.length} retirée(s), ${go(o.libere)}`, `${rt.length} removed, ${go(o.libere)}`)),
       at.length && L(`${at.length} attendent la fin de leur partage minimum (${go(enAtt)})`, `${at.length} waiting for their minimum seeding to end (${go(enAtt)})`),
       il.length && L(`${il.length} fichier(s) illisible(s)`, `${il.length} unreadable file(s)`)].filter(Boolean);
     kids.push(el("div", {class: "det"}, L(`Fichiers restés dans les téléchargements, ${quand(o.date)} : `, `Files left in the downloads, ${quand(o.date)}: `)
@@ -2202,9 +2230,9 @@ function rendreReprise() {
 // Raison d'un titre resté dans « Arrivages » (écrite en français par arrmada-arrivages)
 function raisonArr(r) {
   const m = /^refusé par (\w+) \(une copie aussi bonne est peut-être déjà là\)$/.exec(r || "");
-  if (m) return L(r, `refused by ${m[1]} (an equally good copy may already be there)`);
-  return L(r, {"plus dans Arrivages": "no longer in Arrivages", "aucun épisode reconnu": "no episode recognised", "fichier refusé": "file refused",
-    "import interrompu": "import interrupted", "fiche introuvable": "entry not found"}[r] || r);
+  if (m) return L(`refusé par ${m[1]} (une copie aussi bonne est peut-être déjà là)`, `refused by ${m[1]} (an equally good copy may already be there)`);
+  return {"plus dans Arrivages": L("plus dans Arrivages", "no longer in Arrivages"), "aucun épisode reconnu": L("aucun épisode reconnu", "no episode recognised"),
+    "fichier refusé": L("fichier refusé", "file refused"), "import interrompu": L("import interrompu", "import interrupted"), "fiche introuvable": L("fiche introuvable", "entry not found")}[r] || r;
 }
 async function importerArrivages(n) {
   if (!confirm(L(`Faire entrer ${n} titre(s) dans la bibliothèque ? Les fichiers quittent « Arrivages », sont renommés proprement et protégés du ménage automatique. Rien n'est téléchargé.`,
@@ -2218,7 +2246,7 @@ async function importerArrivages(n) {
 async function entretien(corps) {
   const r = await fetch("api/entretien", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify(corps)});
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+  if (!r.ok) throw new Error(tr(j.erreur) || "HTTP " + r.status);
 }
 // « 🔕 Ignorer » : avertissements qu'on peut faire taire (liste fermée, revérifiée par app.py), durées proposées
 const IGNORABLES = new Set(["ALERTES-ABSENTES"]);
@@ -2236,22 +2264,22 @@ async function refaireBilan() {
   setTimeout(charger, 3000);
 }
 async function accepterMaj(nom, f) {
-  if (!confirm(LANGUE === "en"
-    ? `Install ${f.conteneurs} ${f.vers} and go back to the latest version automatically?\n\nIn degraded mode because: ${(f.raisons || []).join("; ")}.\n\nThe apps restart for 1 to 2 minutes. If ${nom} does not come back, it returns to version ${f.de} on its own.`
-    : `Installer ${f.conteneurs} ${f.vers} et repasser en dernière version automatique ?\n\nEn mode dégradé parce que : ${(f.raisons || []).join(" ; ")}.\n\nLes applis redémarrent pendant 1 à 2 minutes. Si ${nom} ne repart pas, il revient tout seul à la version ${f.de}.`)) return;
+  const raisons = (f.raisons || []).join(LANGUE === "fr" ? " ; " : "; ");
+  if (!confirm(L(`Installer ${f.conteneurs} ${f.vers} et repasser en dernière version automatique ?\n\nEn mode dégradé parce que : ${raisons}.\n\nLes applis redémarrent pendant 1 à 2 minutes. Si ${nom} ne repart pas, il revient tout seul à la version ${f.de}.`,
+    `Install ${f.conteneurs} ${f.vers} and go back to the latest version automatically?\n\nIn degraded mode because: ${raisons}.\n\nThe apps restart for 1 to 2 minutes. If ${nom} does not come back, it returns to version ${f.de} on its own.`))) return;
   try { await entretien({accepter: nom}); majDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
   setTimeout(charger, 3000);
 }
 
 async function ejecter(id) {
-  if (!confirm(LANGUE === "en" ? `Eject the disk « ${id} »? Its movies and music disappear from the apps until it is plugged back in (nothing is erased).`
-    : `Éjecter le disque « ${id} » ? Ses films et sa musique disparaissent des applis jusqu'à ce qu'il soit rebranché (rien n'est effacé).`)) return;
+  if (!confirm(L(`Éjecter le disque « ${id} » ? Ses films et sa musique disparaissent des applis jusqu'à ce qu'il soit rebranché (rien n'est effacé).`,
+    `Eject the disk « ${id} »? Its movies and music disappear from the apps until it is plugged back in (nothing is erased).`))) return;
   try {
     const r = await fetch("api/stockage", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify({ejecter: id})});
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
-    data.stockage = {...data.stockage, message: LANGUE === "en" ? `Ejecting « ${id} »…` : `Éjection de « ${id} » en cours…`, maj: Date.now() / 1000};
+    if (!r.ok) throw new Error(tr(j.erreur) || "HTTP " + r.status);
+    data.stockage = {...data.stockage, message: L(`Éjection de « ${id} » en cours…`, `Ejecting « ${id} »…`), maj: Date.now() / 1000};
     rendreDisques(data.stockage);
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
   setTimeout(charger, 2000);
@@ -2299,7 +2327,7 @@ async function alimentation(action) {
   try {
     const r = await fetch("api/alimentation", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify({action})});
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+    if (!r.ok) throw new Error(tr(j.erreur) || "HTTP " + r.status);
     rendreAlim({message: action === "eteindre" ? t("🔌 Demande d'extinction envoyée…") : t("🔄 Demande de redémarrage envoyée…"), maj: Date.now() / 1000});
   } catch (err) { alert(t("Non envoyé : ") + err.message); }
   setTimeout(charger, 3000);
@@ -2312,14 +2340,16 @@ $("#appliquer").onclick = async () => {
   const reseau = ["ADRESSAGE_IP", "IP_FIXE", "IP_PASSERELLE", "IP_DNS"].some(k => k in modifs || retraits.has(k))
     ? "\n\n" + L("Adresse du serveur : la nouvelle répond dès la fin du script, l'actuelle jusqu'au prochain redémarrage. Si l'annuaire (DNS) de la box ou d'appareils est réglé sur l'adresse actuelle, le changer ensuite.",
       "Server address: the new one answers as soon as the script ends, the current one until the next restart. If the directory (DNS) of the router or of devices is set to the current address, change it afterwards.") : "";
-  if (!n || !confirm((LANGUE === "en" ? `Apply ${n} change${n > 1 ? "s" : ""}? The installation script will run again (a few minutes; services only restart if the change affects them).`
-    : `Appliquer ${n} modification${n > 1 ? "s" : ""} ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).`) + reseau)) return;
+  if (!n || !confirm((n > 1 ? L(`Appliquer ${n} modifications ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).`,
+      `Apply ${n} changes? The installation script will run again (a few minutes; services only restart if the change affects them).`)
+    : L("Appliquer 1 modification ? Le script d'installation va se relancer (quelques minutes ; les services ne redémarrent que si le changement les touche).",
+      "Apply 1 change? The installation script will run again (a few minutes; services only restart if the change affects them).")) + reseau)) return;
   envoi = true; rendre(false);
   try {
     const r = await fetch("api/reglages", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"},
       body: JSON.stringify({changer: modifs, retirer: [...retraits]})});
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+    if (!r.ok) throw new Error(tr(j.erreur) || "HTTP " + r.status);
     modifs = {}; retraits.clear();
     data.etat = {etat: "attente", message: t("Demande envoyée : vérification puis relance du script…"), maj: Date.now() / 1000};
     rendre(false); rendreEtat();
@@ -2334,7 +2364,7 @@ window.addEventListener("beforeunload", e => { if (Object.keys(modifs).length ||
 // ── Rubrique NAS : partages trouvés sur le réseau (liste déroulante) et essai d'un dossier (arrmada-nas-sonde, root)
 const NAS_CHEMINS = {NAS_FILMS: false, NAS_SERIES: false, NAS_MUSIQUE: false, NAS_LIVRES: false, STOCKAGE_NAS: true};   // true : écriture
 let nasAttente = null;   // demande envoyée, pas encore prise en charge par la sonde
-const nasTxt = m => m ? (LANGUE === "en" ? m.en : m.fr) || m.fr || "" : "";
+const nasTxt = m => m ? (LANGUE !== "fr" ? m.en : m.fr) || m.fr || "" : "";
 function nasEnCours() {
   const n = (data && data.nas) || {}, frais = x => x && x.etat === "en_cours" && Date.now() / 1000 - (x.maj || 0) < 300;
   return frais(n.recherche) || frais(n.test) || (nasAttente && Date.now() - nasAttente.t < 60000);
@@ -2342,7 +2372,7 @@ function nasEnCours() {
 async function nasDemande(corps) {
   const r = await fetch("api/nas", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "reglages"}, body: JSON.stringify(corps)});
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+  if (!r.ok) throw new Error(tr(j.erreur) || "HTTP " + r.status);
   return j;
 }
 async function nasChercher() {
@@ -2372,7 +2402,7 @@ function rendreNas() {
   const kids = [el("div", {class: "nas-barre"},
     el("button", {class: "btn", type: "button", disabled: !!enc, onclick: nasChercher}, cherche ? L("⏳ Recherche en cours…", "⏳ Searching…") : L("🔎 Chercher les partages du réseau", "🔎 Search the network shares")),
     el("span", {class: "det"}, cherche ? L("une dizaine de secondes", "about ten seconds")
-      : r.etat === "fini" ? (LANGUE === "en" ? `${(r.partages || []).length} found, ${quand(r.maj)}` : `${(r.partages || []).length} trouvé(s), ${quand(r.maj)}`)
+      : r.etat === "fini" ? L(`${(r.partages || []).length} trouvé(s), ${quand(r.maj)}`, `${(r.partages || []).length} found, ${quand(r.maj)}`)
       : L("Trouve les dossiers partagés de la maison : NAS, box (Freebox…), ordinateurs.", "Finds the folders shared at home: NAS, router, computers.")))];
   const parts = r.etat === "fini" ? (r.partages || []) : [];
   if (r.etat === "fini" && !parts.length && !(r.notes || []).length)

@@ -81,14 +81,27 @@ details.absents>.dev{margin-top:10px}
 const $ = s => document.querySelector(s);
 // Langue : celle choisie sur l'accueil ou une autre page (cookie arrmada_lang, partagé par les pages du domaine), sinon
 // celle du navigateur. Les raisons du tri et les messages viennent du serveur en français : traduits ici.
-const LANGUES = [["fr", "Français"], ["en", "English"]];
+const LANGUES = [["fr", "Français"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"], ["pt-BR", "Português (Brasil)"]];
 const LANGUE = (() => {
-  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
+  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([A-Za-z-]+)/);
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
-  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  return nav.startsWith("pt") ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || "en");
 })();
-const EN = LANGUE === "en";
-const L = (fr, en) => EN ? en : fr, T = L;   // T : là où une liste locale s'appelle L
+/*@PAGES_TR@*/
+// Textes allemands, espagnols, italiens et portugais (et messages du serveur) : TR[LANGUE], clé = le texte français.
+// Une clé avec {0}, {1}… reconnaît un texte construit (gabarit) ; un texte absent s'affiche en anglais.
+const TRP = (typeof TR === "object" && TR[LANGUE]) || {}, TRU = TRP.ui || {};
+const TRG = Object.keys(TRU).filter(k => /\{\d+\}/.test(k)).map(k =>
+  [new RegExp("^" + k.split(/\{\d+\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("([\\s\\S]*?)") + "$"), k])
+  .sort((a, b) => b[1].replace(/\{\d+\}/g, "").length - a[1].replace(/\{\d+\}/g, "").length);   // le gabarit le plus précis d'abord
+function tr(f, e) {
+  if (LANGUE === "fr" || typeof f !== "string") return f ?? e;
+  if (Object.prototype.hasOwnProperty.call(TRU, f)) return TRU[f];
+  for (const [re, k] of TRG) { const m = re.exec(f); if (m) return TRU[k].replace(/\{(\d+)\}/g, (_, i) => m[+i + 1]); }
+  return e ?? f;
+}
+const L = (fr, en) => tr(fr, en), T = L;   // T : là où une liste locale s'appelle L
 function choisirLangue(l) {
   const h = location.hostname, dom = /^[0-9.]+$|^\[/.test(h) || h.split(".").length < 3 ? "" : "; domain=" + h.replace(/^[^.]+\./, "");
   document.cookie = "arrmada_lang=; path=/; max-age=0";
@@ -98,23 +111,14 @@ function choisirLangue(l) {
 document.documentElement.lang = LANGUE;
 for (const [v, nom] of LANGUES) $("#langue").add(new Option(nom, v, false, v === LANGUE));
 $("#langue").addEventListener("change", e => choisirLangue(e.target.value));
-if (EN) {
-  document.title = "Network devices";
-  $("header h1").textContent = "📡 Network devices";
-  $("a.back").textContent = "← Home";
-  $(".intro").textContent = "Choose who may use the server. Blocked devices (smart objects…) keep Internet access, but see neither the home page nor the services. Each new device is sorted automatically in under a minute.";
-  $("#aide").innerHTML = `<summary>How does the automatic sorting decide?</summary>
-    <ol>
-      <li><b>Your choice</b> (✅ / ⛔ buttons of each device) always comes first.</li>
-      <li><b>The device's name</b>: « iphone », « laptop », « galaxy »… are allowed; « tv », « nas », « epson », « ring »… are blocked.</li>
-      <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>
-      <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>
-      <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class="badge b-warn">To check</span>.</li>
-      <li><b>💤 Tidies up on its own</b>: a device away for a month (adjustable: Settings page, Network section) disappears from the list; if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>
-    </ol>
-    The admin device <span class="badge b-lock">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.`;
-  $("#q").placeholder = "Search a device (name, IP, manufacturer)…";
-  $("#list").firstElementChild.textContent = "Loading…";
+if (LANGUE !== "fr") {
+  document.title = L("Appareils du réseau", "Network devices");
+  $("header h1").textContent = L("📡 Appareils du réseau", "📡 Network devices");
+  $("a.back").textContent = L("← Accueil", "← Home");
+  $(".intro").textContent = L("Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.", "Choose who may use the server. Blocked devices (smart objects…) keep Internet access, but see neither the home page nor the services. Each new device is sorted automatically in under a minute.");
+  $("#aide").innerHTML = L("    <summary>Comment le tri automatique décide ?</summary>\n    <ol>\n      <li><b>Votre choix</b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.</li>\n      <li><b>Le nom de l'appareil</b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.</li>\n      <li><b>Adresse privée</b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.</li>\n      <li><b>Le fabricant</b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.</li>\n      <li><b>Inconnu</b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier</span>.</li>\n      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>\n    </ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.", "<summary>How does the automatic sorting decide?</summary>\n    <ol>\n      <li><b>Your choice</b> (✅ / ⛔ buttons of each device) always comes first.</li>\n      <li><b>The device's name</b>: « iphone », « laptop », « galaxy »… are allowed; « tv », « nas », « epson », « ring »… are blocked.</li>\n      <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>\n      <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>\n      <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class=\"badge b-warn\">To check</span>.</li>\n      <li><b>💤 Tidies up on its own</b>: a device away for a month (adjustable: Settings page, Network section) disappears from the list; if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>\n    </ol>\n    The admin device <span class=\"badge b-lock\">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.");
+  $("#q").placeholder = L("Rechercher un appareil (nom, IP, fabricant)…", "Search a device (name, IP, manufacturer)…");
+  $("#list").firstElementChild.textContent = L("Chargement…", "Loading…");
 }
 // Raison du tri, écrite en français par le serveur (« auto: fabricant Apple »…), redite en mots simples dans les deux langues
 const raisonSimple = r => {
@@ -167,10 +171,10 @@ function raison(a){
 }
 
 function chips(){
-  const L = etat.appareils, n = f => L.filter(f).length;
-  const defs = [["tous",EN?"All":"Tous",L.length],["autorise",EN?"✅ Allowed":"✅ Autorisés",n(a=>a.decision==="autorise")],
-                ["bloque",EN?"⛔ Blocked":"⛔ Bloqués",n(a=>a.decision==="bloque")],["verifier",EN?"⚠️ To check":"⚠️ À vérifier",n(aVerifier)],
-                ["enligne",EN?"🟢 Online":"🟢 En ligne",n(a=>a.present)]];
+  const A = etat.appareils, n = f => A.filter(f).length;
+  const defs = [["tous",L("Tous", "All"),A.length],["autorise",L("✅ Autorisés", "✅ Allowed"),n(a=>a.decision==="autorise")],
+                ["bloque",L("⛔ Bloqués", "⛔ Blocked"),n(a=>a.decision==="bloque")],["verifier",L("⚠️ À vérifier", "⚠️ To check"),n(aVerifier)],
+                ["enligne",L("🟢 En ligne", "🟢 Online"),n(a=>a.present)]];
   $("#chips").replaceChildren(...defs.map(([k,t,c]) => {
     const b = el("button", "chip" + (filtre===k ? " on" : ""), t); b.append(el("b", "", String(c)));
     b.onclick = () => { filtre = k; localSet("filtre", k); rendu(); }; return b;
@@ -193,16 +197,17 @@ function rendu(){
   const nv = etat.appareils.filter(aVerifier).length, haut = [];
   if (nv && !q) {   // inconnus : déjà autorisés en attendant, un clic les confirme tous
     const b = el("div", "bandeau");
-    b.append(el("div", "", T(`🆕 ${nv} appareil${nv > 1 ? "s" : ""} inconnu${nv > 1 ? "s" : ""} : ${nv > 1 ? "ils ont" : "il a"} accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur ${nv > 1 ? "chacun" : "lui"}.`,
-      `🆕 ${nv} unknown device${nv > 1 ? "s" : ""}: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on ${nv > 1 ? "each one" : "it"}.`)));
-    const ok = el("button", "btn-ok", T(nv > 1 ? "✅ Ils sont tous à moi" : "✅ Il est à moi", nv > 1 ? "✅ They are all mine" : "✅ It is mine"));
+    b.append(el("div", "", nv > 1 ? T(`🆕 ${nv} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur chacun.`,
+      `🆕 ${nv} unknown devices: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on each one.`)
+      : T("🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur lui.", "🆕 1 unknown device: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on it.")));
+    const ok = el("button", "btn-ok", nv > 1 ? T("✅ Ils sont tous à moi", "✅ They are all mine") : T("✅ Il est à moi", "✅ It is mine"));
     ok.onclick = toutConfirmer; b.append(ok); haut.push(b);
   }
   // Vue « Tous » : les appareils absents depuis plus d'une semaine sont rangés à part, repliés
   const vieux = a => !a.present && !aVerifier(a) && (!a.vu || Date.now()/1000 - a.vu > 7 * 86400);
   const absents = filtre === "tous" && !q ? L.filter(vieux) : [];
   if (absents.length) L = L.filter(a => !vieux(a));
-  if (!L.length && !absents.length) return $("#list").replaceChildren(...haut,el("div","empty", etat.appareils.length ? (EN ? "No device in this filter." : "Aucun appareil dans ce filtre.") : (EN ? "No device sorted yet (the first pass happens within a minute)." : "Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).")));
+  if (!L.length && !absents.length) return $("#list").replaceChildren(...haut,el("div","empty", etat.appareils.length ? T("Aucun appareil dans ce filtre.", "No device in this filter.") : T("Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).", "No device sorted yet (the first pass happens within a minute).")));
   const out = [...haut, ...L.map(carte)];
   if (absents.length) {
     const d = el("details", "absents"); d.open = localGet("absents") === "1";
@@ -279,22 +284,23 @@ async function action(a, act, nom){
   try {
     const r = await fetch("api/action", {method:"POST", headers:{"Content-Type":"application/json","X-Requested-With":"appareils"},
                                          body: JSON.stringify({action:act, mac:a.mac, nom: nom || ""})});
-    if (!r.ok) throw new Error((await r.json().catch(()=>({}))).erreur || r.status);
+    if (!r.ok) throw new Error(tr((await r.json().catch(()=>({}))).erreur) || r.status);
     for (let i = 0; i < 30; i++) {            // le serveur applique en ~2 s (pare-feu + nouveau scan du réseau)
       await new Promise(ok => setTimeout(ok, 700));
       await charger(true);
-      if (etat.maj !== avant) { toast(EN ? messageEN(a, act, nom) : (etat.message || "C'est fait.")); break; }
+      if (etat.maj !== avant) { toast(LANGUE === "fr" ? (etat.message || "C'est fait.") : messageTr(a, act, nom)); break; }
       if (i === 29) toast(L("Demande envoyée, appliquée dans un instant.", "Request sent, applied in a moment."));
     }
   } catch(e) { toast(L("Échec : ", "Failed: ") + e.message); }
   attente = null; rendu();
 }
 
-// Message du serveur (en français) refait en anglais à partir de l'action demandée
-function messageEN(a, act, nom){
-  if (/^Refusé/.test(etat.message || "")) return "Refused: this is the protected admin device (unblock over SSH only).";
-  const n = a.nom || "Unnamed device";
-  return {autorise: `${n}: allowed.`, bloque: `${n}: blocked.`, nommer: `Renamed to « ${nom} ».`, oublier: `${n}: back to automatic sorting.`}[act] || "Done.";
+// Message du serveur (en français) refait dans la langue de la page à partir de l'action demandée
+function messageTr(a, act, nom){
+  if (/^Refusé/.test(etat.message || "")) return T("Refusé : c'est l'appareil d'administration protégé (déblocage par SSH seulement).", "Refused: this is the protected admin device (unblock over SSH only).");
+  const n = a.nom || T("Appareil sans nom", "Unnamed device");
+  return {autorise: T(`${n} : autorisé.`, `${n}: allowed.`), bloque: T(`${n} : bloqué.`, `${n}: blocked.`), nommer: T(`Renommé en « ${nom} ».`, `Renamed to « ${nom} ».`),
+    oublier: T(`${n} : retour au tri automatique.`, `${n}: back to automatic sorting.`)}[act] || T("C'est fait.", "Done.");
 }
 let tt;
 function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove("show"), 3500); }

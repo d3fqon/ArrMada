@@ -119,14 +119,416 @@ details.absents>.dev{margin-top:10px}
 const $ = s => document.querySelector(s);
 // Langue : celle choisie sur l'accueil ou une autre page (cookie arrmada_lang, partagé par les pages du domaine), sinon
 // celle du navigateur. Les raisons du tri et les messages viennent du serveur en français : traduits ici.
-const LANGUES = [["fr", "Français"], ["en", "English"]];
+const LANGUES = [["fr", "Français"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"], ["pt-BR", "Português (Brasil)"]];
 const LANGUE = (() => {
-  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
+  const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([A-Za-z-]+)/);
   if (m && LANGUES.some(l => l[0] === m[1])) return m[1];
-  return /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "fr" : "en";   // pas de page en de/es/it/pt : l'anglais
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  return nav.startsWith("pt") ? "pt-BR" : (["fr", "en", "de", "es", "it"].find(l => nav.startsWith(l)) || "en");
 })();
-const EN = LANGUE === "en";
-const L = (fr, en) => EN ? en : fr, T = L;   // T : là où une liste locale s'appelle L
+// Textes de la page Appareils en allemand, espagnol, italien et portugais du Brésil (traduction automatique,
+// relue au mieux). Posé dans index.html à la place du repère /*@PAGES_TR@*/ (script et démo).
+// ui : clé = le texte français de la page ({0}, {1}… = parties variables) ; un texte absent s'affiche en anglais.
+// en : seulement les messages d'erreur renvoyés (en français) par app.py.
+const TR = {
+"de": {
+"ui": {
+"Appareils du réseau": "Netzwerkgeräte",
+"📡 Appareils du réseau": "📡 Netzwerkgeräte",
+"← Accueil": "← Startseite",
+"Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.": "Wählen Sie, wer den Server nutzen darf. Gesperrte Geräte (smarte Geräte…) behalten Internet, sehen aber weder die Startseite noch die Dienste. Jedes neue Gerät wird in weniger als einer Minute automatisch eingeordnet.",
+"    <summary>Comment le tri automatique décide ?<\/summary>\n    <ol>\n      <li><b>Votre choix<\/b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.<\/li>\n      <li><b>Le nom de l'appareil<\/b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.<\/li>\n      <li><b>Adresse privée<\/b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.<\/li>\n      <li><b>Le fabricant<\/b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.<\/li>\n      <li><b>Inconnu<\/b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier<\/span>.<\/li>\n      <li><b>💤 Ménage tout seul<\/b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.<\/li>\n    <\/ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé<\/span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.": "<summary>Wie entscheidet die automatische Einordnung?<\/summary>\n    <ol>\n      <li><b>Ihre Wahl<\/b> (Schaltflächen ✅ / ⛔ jedes Geräts) geht immer vor.<\/li>\n      <li><b>Der Name des Geräts<\/b>: „iphone“, „laptop“, „galaxy“… sind erlaubt; „tv“, „nas“, „epson“, „ring“… sind gesperrt.<\/li>\n      <li><b>Private Adresse<\/b>: Neuere Handys, Tablets und PCs nutzen eine zufällige Adresse, smarte Geräte fast nie.<\/li>\n      <li><b>Der Hersteller<\/b>: Apple, Intel, Lenovo… erlaubt; Espressif, Tuya, Ring, Epson… gesperrt.<\/li>\n      <li><b>Unbekannt<\/b>: erlaubt, um ein neues Handy nicht zu stören, aber markiert als <span class=\"badge b-warn\">Zu prüfen<\/span>.<\/li>\n      <li><b>💤 Räumt von selbst auf<\/b>: Ein Gerät, das einen Monat lang weg war (einstellbar: Seite Einstellungen, Bereich Netzwerk), verschwindet aus der Liste; kommt es wieder, wird es wie ein neues eingeordnet. Die von Ihnen gesperrten bleiben gesperrt.<\/li>\n    <\/ol>\n    Das Verwaltungsgerät <span class=\"badge b-lock\">🔒 Geschützt<\/span> lässt sich von hier nicht sperren, damit der Zugang zum Server nie verloren geht.",
+"Rechercher un appareil (nom, IP, fabricant)…": "Ein Gerät suchen (Name, IP, Hersteller)…",
+"Chargement…": "Wird geladen…",
+"d'après son nom ({0})": "nach seinem Namen ({0})",
+"adresse privée, comme les téléphones, tablettes et ordinateurs récents": "private Adresse, wie neuere Handys, Tablets und Computer",
+"d'après sa marque ({0})": "nach seiner Marke ({0})",
+"marque inconnue : autorisé en attendant que vous confirmiez": "unbekannte Marke: erlaubt, bis Sie es bestätigen",
+"jamais vu en ligne": "nie online gesehen",
+"vu à l'instant": "gerade eben gesehen",
+"vu il y a {0} min": "vor {0} Min. gesehen",
+"vu il y a {0} h": "vor {0} Std. gesehen",
+"vu il y a {0} j": "vor {0} T. gesehen",
+"Appareil d'administration, toujours autorisé": "Verwaltungsgerät, immer erlaubt",
+"Votre choix": "Ihre Wahl",
+"Choix automatique, ": "Automatische Wahl, ",
+"Tous": "Alle",
+"✅ Autorisés": "✅ Erlaubt",
+"⛔ Bloqués": "⛔ Gesperrt",
+"⚠️ À vérifier": "⚠️ Zu prüfen",
+"🟢 En ligne": "🟢 Online",
+"{0} demande(s) refusée(s) : réessayer.": "{0} Anfrage(n) abgelehnt: erneut versuchen.",
+"✅ C'est noté : ils sont à vous.": "✅ Notiert: Sie gehören Ihnen.",
+"Appareil sans nom": "Gerät ohne Namen",
+"Renommer": "Umbenennen",
+"Nouveau": "Neu",
+"À vérifier": "Zu prüfen",
+"Appareil inconnu : s'il est à vous, cliquez « Autorisé » (ou renommez-le) ; sinon « Bloqué ».": "Unbekanntes Gerät: Wenn es Ihres ist, „Erlaubt“ klicken (oder umbenennen); sonst „Gesperrt“.",
+"🔒 Protégé": "🔒 Geschützt",
+"Cet appareil": "Dieses Gerät",
+"adresse privée": "private Adresse",
+"fabricant inconnu": "unbekannter Hersteller",
+"en ligne": "online",
+"revenir au tri automatique": "zurück zur automatischen Einordnung",
+"✅ Autorisé": "✅ Erlaubt",
+"⛔ Bloqué": "⛔ Gesperrt",
+"C'est l'appareil que vous utilisez en ce moment : vous perdrez l'accès au serveur depuis celui-ci. Continuer ?": "Das ist das Gerät, das Sie gerade benutzen: Sie verlieren damit den Zugang zum Server. Fortfahren?",
+"Appareil d'administration : non bloquable d'ici": "Verwaltungsgerät: lässt sich von hier nicht sperren",
+"Nouveau nom pour cet appareil :": "Neuer Name für dieses Gerät:",
+"Demande envoyée, appliquée dans un instant.": "Anfrage gesendet, gleich angewendet.",
+"Échec : ": "Gescheitert: ",
+"réservé au compte administrateur": "nur Konto admin",
+"Impossible de lire l'état : ": "Zustand nicht lesbar: ",
+"action inconnue": "unbekannte Aktion",
+"adresse ou clé de {0} non valable": "Adresse oder Schlüssel von {0} ungültig",
+"appli inconnue": "unbekannte App",
+"applis manquantes": "Apps fehlen",
+"aucun titre choisi": "kein Titel gewählt",
+"aucune appli en mode dégradé à ce nom": "keine App im eingeschränkten Modus mit diesem Namen",
+"aucune appli remplie": "keine App ausgefüllt",
+"avertissement ou durée non permis": "Warnung oder Dauer nicht erlaubt",
+"choix manquants": "Auswahl fehlt",
+"choix non permis": "Auswahl nicht erlaubt",
+"demande invalide": "ungültige Anfrage",
+"disque inconnu ou non éjectable": "unbekannte Festplatte, oder sie lässt sich nicht auswerfen",
+"durée non permise": "Dauer nicht erlaubt",
+"export introuvable : le refaire": "Export nicht gefunden: erneut erstellen",
+"identifiant invalide": "ungültige Kennung",
+"image invalide": "ungültiges Bild",
+"introuvable": "nicht gefunden",
+"pas de réparation automatique pour ce code": "keine automatische Reparatur für diesen Code",
+"refusé": "abgelehnt",
+"rien à faire": "nichts zu tun",
+"une mise à jour d'ArrMada est en cours": "ein ArrMada-Update läuft",
+"une recherche ou un essai est déjà en cours": "eine Suche oder ein Test läuft schon",
+"valeur non permise": "Wert nicht erlaubt",
+"version non installable": "Version nicht installierbar",
+"🔎 Détails techniques": "🔎 Technische Details",
+"🆕 {0} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur chacun.": "🆕 {0} unbekannte Geräte: haben vorerst Zugang. Ihre? Mit einem Klick bestätigen. Sonst bei jedem « ⛔ Gesperrt ».",
+"🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur lui.": "🆕 1 unbekanntes Gerät: hat vorerst Zugang. Ihres? Mit einem Klick bestätigen. Sonst « ⛔ Gesperrt ».",
+"✅ Ils sont tous à moi": "✅ Sie gehören alle mir",
+"✅ Il est à moi": "✅ Es gehört mir",
+"Aucun appareil dans ce filtre.": "Kein Gerät in diesem Filter.",
+"Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).": "Noch kein Gerät eingeordnet (der erste Durchlauf erfolgt innerhalb einer Minute).",
+" · effacés seuls au bout de {0} jours": " · nach {0} Tagen automatisch entfernt",
+"💤 Absents depuis plus d'une semaine ({0})": "💤 Seit über einer Woche abwesend ({0})",
+"Refusé : c'est l'appareil d'administration protégé (déblocage par SSH seulement).": "Abgelehnt: das ist das geschützte Admin-Gerät (Entsperren nur per SSH).",
+"{0} : autorisé.": "{0}: erlaubt.",
+"{0} : bloqué.": "{0}: gesperrt.",
+"Renommé en « {0} ».": "Umbenannt in « {0} ».",
+"{0} : retour au tri automatique.": "{0}: zurück zur automatischen Einordnung.",
+"C'est fait.": "Erledigt."
+}
+},
+"es": {
+"ui": {
+"Appareils du réseau": "Aparatos de la red",
+"📡 Appareils du réseau": "📡 Aparatos de la red",
+"← Accueil": "← Inicio",
+"Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.": "Elija quién puede usar el servidor. Los aparatos bloqueados (objetos conectados…) conservan Internet, pero no ven ni la página de inicio ni los servicios. Cada aparato nuevo se clasifica automáticamente en menos de un minuto.",
+"    <summary>Comment le tri automatique décide ?<\/summary>\n    <ol>\n      <li><b>Votre choix<\/b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.<\/li>\n      <li><b>Le nom de l'appareil<\/b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.<\/li>\n      <li><b>Adresse privée<\/b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.<\/li>\n      <li><b>Le fabricant<\/b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.<\/li>\n      <li><b>Inconnu<\/b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier<\/span>.<\/li>\n      <li><b>💤 Ménage tout seul<\/b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.<\/li>\n    <\/ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé<\/span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.": "<summary>¿Cómo decide la clasificación automática?<\/summary>\n    <ol>\n      <li><b>Su elección<\/b> (botones ✅ / ⛔ de cada aparato) siempre va primero.<\/li>\n      <li><b>El nombre del aparato<\/b>: «iphone», «laptop», «galaxy»… están permitidos; «tv», «nas», «epson», «ring»… están bloqueados.<\/li>\n      <li><b>Dirección privada<\/b>: los móviles, tabletas y PC recientes usan una dirección aleatoria, los objetos conectados casi nunca.<\/li>\n      <li><b>El fabricante<\/b>: Apple, Intel, Lenovo… permitidos; Espressif, Tuya, Ring, Epson… bloqueados.<\/li>\n      <li><b>Desconocido<\/b>: permitido para no molestar a un móvil nuevo, pero marcado <span class=\"badge b-warn\">Que revisar<\/span>.<\/li>\n      <li><b>💤 Se ordena solo<\/b>: un aparato ausente desde hace un mes (ajustable: página Ajustes, sección Red) desaparece de la lista; si vuelve, se clasifica como uno nuevo. Los que usted bloqueó siguen bloqueados.<\/li>\n    <\/ol>\n    El aparato de administración <span class=\"badge b-lock\">🔒 Protegido<\/span> no se puede bloquear desde aquí, para no perder nunca el acceso al servidor.",
+"Rechercher un appareil (nom, IP, fabricant)…": "Buscar un aparato (nombre, IP, fabricante)…",
+"Chargement…": "Cargando…",
+"d'après son nom ({0})": "por su nombre ({0})",
+"adresse privée, comme les téléphones, tablettes et ordinateurs récents": "dirección privada, como los móviles, tabletas y ordenadores recientes",
+"d'après sa marque ({0})": "por su marca ({0})",
+"marque inconnue : autorisé en attendant que vous confirmiez": "marca desconocida: permitido hasta que usted confirme",
+"jamais vu en ligne": "nunca visto en línea",
+"vu à l'instant": "visto ahora mismo",
+"vu il y a {0} min": "visto hace {0} min",
+"vu il y a {0} h": "visto hace {0} h",
+"vu il y a {0} j": "visto hace {0} d",
+"Appareil d'administration, toujours autorisé": "Aparato de administración, siempre permitido",
+"Votre choix": "Su elección",
+"Choix automatique, ": "Elección automática, ",
+"Tous": "Todos",
+"✅ Autorisés": "✅ Permitidos",
+"⛔ Bloqués": "⛔ Bloqueados",
+"⚠️ À vérifier": "⚠️ Que revisar",
+"🟢 En ligne": "🟢 En línea",
+"{0} demande(s) refusée(s) : réessayer.": "{0} solicitud(es) rechazada(s): vuelva a intentarlo.",
+"✅ C'est noté : ils sont à vous.": "✅ Anotado: son suyos.",
+"Appareil sans nom": "Aparato sin nombre",
+"Renommer": "Renombrar",
+"Nouveau": "Nuevo",
+"À vérifier": "Que revisar",
+"Appareil inconnu : s'il est à vous, cliquez « Autorisé » (ou renommez-le) ; sinon « Bloqué ».": "Aparato desconocido: si es suyo, pulse «Permitido» (o cámbiele el nombre); si no, «Bloqueado».",
+"🔒 Protégé": "🔒 Protegido",
+"Cet appareil": "Este aparato",
+"adresse privée": "dirección privada",
+"fabricant inconnu": "fabricante desconocido",
+"en ligne": "en línea",
+"revenir au tri automatique": "vuelta a la clasificación automática",
+"✅ Autorisé": "✅ Permitido",
+"⛔ Bloqué": "⛔ Bloqueado",
+"C'est l'appareil que vous utilisez en ce moment : vous perdrez l'accès au serveur depuis celui-ci. Continuer ?": "Es el aparato que está usando ahora: perderá el acceso al servidor desde él. ¿Continuar?",
+"Appareil d'administration : non bloquable d'ici": "Aparato de administración: no se puede bloquear desde aquí",
+"Nouveau nom pour cet appareil :": "Nombre nuevo para este aparato:",
+"Demande envoyée, appliquée dans un instant.": "Solicitud enviada, se aplica en un momento.",
+"Échec : ": "Fallo: ",
+"réservé au compte administrateur": "solo la cuenta admin",
+"Impossible de lire l'état : ": "No se puede leer el estado: ",
+"action inconnue": "acción desconocida",
+"adresse ou clé de {0} non valable": "dirección o clave de {0} no válida",
+"appli inconnue": "app desconocida",
+"applis manquantes": "faltan apps",
+"aucun titre choisi": "ningún título elegido",
+"aucune appli en mode dégradé à ce nom": "ninguna app en modo degradado con este nombre",
+"aucune appli remplie": "ninguna app rellenada",
+"avertissement ou durée non permis": "aviso o duración no permitidos",
+"choix manquants": "faltan opciones",
+"choix non permis": "opción no permitida",
+"demande invalide": "solicitud no válida",
+"disque inconnu ou non éjectable": "disco desconocido o no expulsable",
+"durée non permise": "duración no permitida",
+"export introuvable : le refaire": "exportación no encontrada: vuelva a hacerla",
+"identifiant invalide": "identificador no válido",
+"image invalide": "imagen no válida",
+"introuvable": "no encontrado",
+"pas de réparation automatique pour ce code": "no hay reparación automática para este código",
+"refusé": "rechazado",
+"rien à faire": "nada que hacer",
+"une mise à jour d'ArrMada est en cours": "hay una actualización de ArrMada en curso",
+"une recherche ou un essai est déjà en cours": "ya hay una búsqueda o una prueba en curso",
+"valeur non permise": "valor no permitido",
+"version non installable": "versión no instalable",
+"🔎 Détails techniques": "🔎 Detalles técnicos",
+"🆕 {0} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur chacun.": "🆕 {0} dispositivos desconocidos: tienen acceso mientras tanto. ¿Son suyos? Confírmelo con un clic. Si no, « ⛔ Bloqueado » en cada uno.",
+"🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur lui.": "🆕 1 dispositivo desconocido: tiene acceso mientras tanto. ¿Es suyo? Confírmelo con un clic. Si no, « ⛔ Bloqueado ».",
+"✅ Ils sont tous à moi": "✅ Son todos míos",
+"✅ Il est à moi": "✅ Es mío",
+"Aucun appareil dans ce filtre.": "Ningún dispositivo en este filtro.",
+"Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).": "Ningún dispositivo clasificado por ahora (la primera pasada se hace en menos de un minuto).",
+" · effacés seuls au bout de {0} jours": " · borrados solos tras {0} días",
+"💤 Absents depuis plus d'une semaine ({0})": "💤 Ausentes desde hace más de una semana ({0})",
+"Refusé : c'est l'appareil d'administration protégé (déblocage par SSH seulement).": "Rechazado: es el dispositivo de administración protegido (desbloqueo solo por SSH).",
+"{0} : autorisé.": "{0}: permitido.",
+"{0} : bloqué.": "{0}: bloqueado.",
+"Renommé en « {0} ».": "Renombrado como « {0} ».",
+"{0} : retour au tri automatique.": "{0}: vuelta a la clasificación automática.",
+"C'est fait.": "Hecho."
+}
+},
+"it": {
+"ui": {
+"Appareils du réseau": "Dispositivi della rete",
+"📡 Appareils du réseau": "📡 Dispositivi della rete",
+"← Accueil": "← Home",
+"Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.": "Scelga chi può usare il server. I dispositivi bloccati (oggetti connessi…) mantengono Internet, ma non vedono né la pagina iniziale né i servizi. Ogni nuovo dispositivo viene classificato automaticamente in meno di un minuto.",
+"    <summary>Comment le tri automatique décide ?<\/summary>\n    <ol>\n      <li><b>Votre choix<\/b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.<\/li>\n      <li><b>Le nom de l'appareil<\/b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.<\/li>\n      <li><b>Adresse privée<\/b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.<\/li>\n      <li><b>Le fabricant<\/b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.<\/li>\n      <li><b>Inconnu<\/b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier<\/span>.<\/li>\n      <li><b>💤 Ménage tout seul<\/b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.<\/li>\n    <\/ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé<\/span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.": "<summary>Come decide la classificazione automatica?<\/summary>\n    <ol>\n      <li><b>La sua scelta<\/b> (pulsanti ✅ / ⛔ di ogni dispositivo) viene sempre prima.<\/li>\n      <li><b>Il nome del dispositivo<\/b>: «iphone», «laptop», «galaxy»… sono consentiti; «tv», «nas», «epson», «ring»… sono bloccati.<\/li>\n      <li><b>Indirizzo privato<\/b>: telefoni, tablet e PC recenti usano un indirizzo casuale, gli oggetti connessi quasi mai.<\/li>\n      <li><b>Il produttore<\/b>: Apple, Intel, Lenovo… consentiti; Espressif, Tuya, Ring, Epson… bloccati.<\/li>\n      <li><b>Sconosciuto<\/b>: consentito per non disturbare un nuovo telefono, ma segnato <span class=\"badge b-warn\">Da controllare<\/span>.<\/li>\n      <li><b>💤 Fa pulizia da solo<\/b>: un dispositivo assente da un mese (regolabile: pagina Impostazioni, sezione Rete) sparisce dall'elenco; se torna, viene classificato come uno nuovo. Quelli che ha bloccato restano bloccati.<\/li>\n    <\/ol>\n    Il dispositivo di amministrazione <span class=\"badge b-lock\">🔒 Protetto<\/span> non può essere bloccato da qui, per non perdere mai l'accesso al server.",
+"Rechercher un appareil (nom, IP, fabricant)…": "Cercare un dispositivo (nome, IP, produttore)…",
+"Chargement…": "Caricamento…",
+"d'après son nom ({0})": "dal suo nome ({0})",
+"adresse privée, comme les téléphones, tablettes et ordinateurs récents": "indirizzo privato, come telefoni, tablet e computer recenti",
+"d'après sa marque ({0})": "dalla sua marca ({0})",
+"marque inconnue : autorisé en attendant que vous confirmiez": "marca sconosciuta: consentito finché non conferma",
+"jamais vu en ligne": "mai visto online",
+"vu à l'instant": "visto proprio ora",
+"vu il y a {0} min": "visto {0} min fa",
+"vu il y a {0} h": "visto {0} h fa",
+"vu il y a {0} j": "visto {0} g fa",
+"Appareil d'administration, toujours autorisé": "Dispositivo di amministrazione, sempre consentito",
+"Votre choix": "La sua scelta",
+"Choix automatique, ": "Scelta automatica, ",
+"Tous": "Tutti",
+"✅ Autorisés": "✅ Consentiti",
+"⛔ Bloqués": "⛔ Bloccati",
+"⚠️ À vérifier": "⚠️ Da controllare",
+"🟢 En ligne": "🟢 Online",
+"{0} demande(s) refusée(s) : réessayer.": "{0} richiesta/e rifiutata/e: riprovare.",
+"✅ C'est noté : ils sont à vous.": "✅ Annotato: sono suoi.",
+"Appareil sans nom": "Dispositivo senza nome",
+"Renommer": "Rinomina",
+"Nouveau": "Nuovo",
+"À vérifier": "Da controllare",
+"Appareil inconnu : s'il est à vous, cliquez « Autorisé » (ou renommez-le) ; sinon « Bloqué ».": "Dispositivo sconosciuto: se è suo, clicchi «Consentito» (o lo rinomini); altrimenti «Bloccato».",
+"🔒 Protégé": "🔒 Protetto",
+"Cet appareil": "Questo dispositivo",
+"adresse privée": "indirizzo privato",
+"fabricant inconnu": "produttore sconosciuto",
+"en ligne": "online",
+"revenir au tri automatique": "ritorno alla classificazione automatica",
+"✅ Autorisé": "✅ Consentito",
+"⛔ Bloqué": "⛔ Bloccato",
+"C'est l'appareil que vous utilisez en ce moment : vous perdrez l'accès au serveur depuis celui-ci. Continuer ?": "È il dispositivo che sta usando ora: perderà l'accesso al server da qui. Continuare?",
+"Appareil d'administration : non bloquable d'ici": "Dispositivo di amministrazione: non può essere bloccato da qui",
+"Nouveau nom pour cet appareil :": "Nuovo nome per questo dispositivo:",
+"Demande envoyée, appliquée dans un instant.": "Richiesta inviata, applicata tra un attimo.",
+"Échec : ": "Non riuscito: ",
+"réservé au compte administrateur": "solo account admin",
+"Impossible de lire l'état : ": "Impossibile leggere lo stato: ",
+"action inconnue": "azione sconosciuta",
+"adresse ou clé de {0} non valable": "indirizzo o chiave di {0} non valido",
+"appli inconnue": "app sconosciuta",
+"applis manquantes": "app mancanti",
+"aucun titre choisi": "nessun titolo scelto",
+"aucune appli en mode dégradé à ce nom": "nessuna app in modalità degradata con questo nome",
+"aucune appli remplie": "nessuna app compilata",
+"avertissement ou durée non permis": "avviso o durata non consentiti",
+"choix manquants": "scelte mancanti",
+"choix non permis": "scelta non consentita",
+"demande invalide": "richiesta non valida",
+"disque inconnu ou non éjectable": "disco sconosciuto o non espellibile",
+"durée non permise": "durata non consentita",
+"export introuvable : le refaire": "esportazione non trovata: rifarla",
+"identifiant invalide": "identificativo non valido",
+"image invalide": "immagine non valida",
+"introuvable": "non trovato",
+"pas de réparation automatique pour ce code": "nessuna riparazione automatica per questo codice",
+"refusé": "rifiutato",
+"rien à faire": "niente da fare",
+"une mise à jour d'ArrMada est en cours": "è in corso un aggiornamento di ArrMada",
+"une recherche ou un essai est déjà en cours": "è già in corso una ricerca o una prova",
+"valeur non permise": "valore non consentito",
+"version non installable": "versione non installabile",
+"🔎 Détails techniques": "🔎 Dettagli tecnici",
+"🆕 {0} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur chacun.": "🆕 {0} dispositivi sconosciuti: hanno accesso nel frattempo. Sono suoi? Confermi con un clic. Altrimenti, « ⛔ Bloccato » su ognuno.",
+"🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur lui.": "🆕 1 dispositivo sconosciuto: ha accesso nel frattempo. È suo? Confermi con un clic. Altrimenti, « ⛔ Bloccato ».",
+"✅ Ils sont tous à moi": "✅ Sono tutti miei",
+"✅ Il est à moi": "✅ È mio",
+"Aucun appareil dans ce filtre.": "Nessun dispositivo in questo filtro.",
+"Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).": "Nessun dispositivo classificato per ora (il primo passaggio avviene entro un minuto).",
+" · effacés seuls au bout de {0} jours": " · tolti da soli dopo {0} giorni",
+"💤 Absents depuis plus d'une semaine ({0})": "💤 Assenti da più di una settimana ({0})",
+"Refusé : c'est l'appareil d'administration protégé (déblocage par SSH seulement).": "Rifiutato: è il dispositivo di amministrazione protetto (sblocco solo via SSH).",
+"{0} : autorisé.": "{0}: consentito.",
+"{0} : bloqué.": "{0}: bloccato.",
+"Renommé en « {0} ».": "Rinominato in « {0} ».",
+"{0} : retour au tri automatique.": "{0}: ritorno alla classificazione automatica.",
+"C'est fait.": "Fatto."
+}
+},
+"pt-BR": {
+"ui": {
+"Appareils du réseau": "Aparelhos da rede",
+"📡 Appareils du réseau": "📡 Aparelhos da rede",
+"← Accueil": "← Início",
+"Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.": "Escolha quem pode usar o servidor. Os aparelhos bloqueados (objetos conectados…) continuam com internet, mas não veem nem a página inicial nem os serviços. Cada aparelho novo é classificado automaticamente em menos de um minuto.",
+"    <summary>Comment le tri automatique décide ?<\/summary>\n    <ol>\n      <li><b>Votre choix<\/b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.<\/li>\n      <li><b>Le nom de l'appareil<\/b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.<\/li>\n      <li><b>Adresse privée<\/b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.<\/li>\n      <li><b>Le fabricant<\/b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.<\/li>\n      <li><b>Inconnu<\/b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier<\/span>.<\/li>\n      <li><b>💤 Ménage tout seul<\/b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.<\/li>\n    <\/ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé<\/span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.": "<summary>Como a classificação automática decide?<\/summary>\n    <ol>\n      <li><b>A sua escolha<\/b> (botões ✅ / ⛔ de cada aparelho) vem sempre primeiro.<\/li>\n      <li><b>O nome do aparelho<\/b>: “iphone”, “laptop”, “galaxy”… são permitidos; “tv”, “nas”, “epson”, “ring”… são bloqueados.<\/li>\n      <li><b>Endereço privado<\/b>: celulares, tablets e PCs recentes usam um endereço aleatório, objetos conectados quase nunca.<\/li>\n      <li><b>O fabricante<\/b>: Apple, Intel, Lenovo… permitidos; Espressif, Tuya, Ring, Epson… bloqueados.<\/li>\n      <li><b>Desconhecido<\/b>: permitido para não atrapalhar um celular novo, mas marcado <span class=\"badge b-warn\">A conferir<\/span>.<\/li>\n      <li><b>💤 Faz faxina sozinho<\/b>: um aparelho ausente há um mês (ajustável: página Configurações, seção Rede) some da lista; se voltar, é classificado como novo. Os que você bloqueou continuam bloqueados.<\/li>\n    <\/ol>\n    O aparelho de administração <span class=\"badge b-lock\">🔒 Protegido<\/span> não pode ser bloqueado daqui, para nunca perder o acesso ao servidor.",
+"Rechercher un appareil (nom, IP, fabricant)…": "Procurar um aparelho (nome, IP, fabricante)…",
+"Chargement…": "Carregando…",
+"d'après son nom ({0})": "pelo nome ({0})",
+"adresse privée, comme les téléphones, tablettes et ordinateurs récents": "endereço privado, como celulares, tablets e computadores recentes",
+"d'après sa marque ({0})": "pela marca ({0})",
+"marque inconnue : autorisé en attendant que vous confirmiez": "marca desconhecida: permitido até você confirmar",
+"jamais vu en ligne": "nunca visto on-line",
+"vu à l'instant": "visto agora mesmo",
+"vu il y a {0} min": "visto há {0} min",
+"vu il y a {0} h": "visto há {0} h",
+"vu il y a {0} j": "visto há {0} d",
+"Appareil d'administration, toujours autorisé": "Aparelho de administração, sempre permitido",
+"Votre choix": "Sua escolha",
+"Choix automatique, ": "Escolha automática, ",
+"Tous": "Todos",
+"✅ Autorisés": "✅ Permitidos",
+"⛔ Bloqués": "⛔ Bloqueados",
+"⚠️ À vérifier": "⚠️ A conferir",
+"🟢 En ligne": "🟢 On-line",
+"{0} demande(s) refusée(s) : réessayer.": "{0} pedido(s) recusado(s): tente de novo.",
+"✅ C'est noté : ils sont à vous.": "✅ Anotado: são seus.",
+"Appareil sans nom": "Aparelho sem nome",
+"Renommer": "Renomear",
+"Nouveau": "Novo",
+"À vérifier": "A conferir",
+"Appareil inconnu : s'il est à vous, cliquez « Autorisé » (ou renommez-le) ; sinon « Bloqué ».": "Aparelho desconhecido: se for seu, clique em “Permitido” (ou renomeie); senão, “Bloqueado”.",
+"🔒 Protégé": "🔒 Protegido",
+"Cet appareil": "Este aparelho",
+"adresse privée": "endereço privado",
+"fabricant inconnu": "fabricante desconhecido",
+"en ligne": "on-line",
+"revenir au tri automatique": "volta à classificação automática",
+"✅ Autorisé": "✅ Permitido",
+"⛔ Bloqué": "⛔ Bloqueado",
+"C'est l'appareil que vous utilisez en ce moment : vous perdrez l'accès au serveur depuis celui-ci. Continuer ?": "Este é o aparelho que você está usando agora: você vai perder o acesso ao servidor por ele. Continuar?",
+"Appareil d'administration : non bloquable d'ici": "Aparelho de administração: não pode ser bloqueado daqui",
+"Nouveau nom pour cet appareil :": "Novo nome para este aparelho:",
+"Demande envoyée, appliquée dans un instant.": "Pedido enviado, aplicado em instantes.",
+"Échec : ": "Falhou: ",
+"réservé au compte administrateur": "só a conta admin",
+"Impossible de lire l'état : ": "Não foi possível ler o estado: ",
+"action inconnue": "ação desconhecida",
+"adresse ou clé de {0} non valable": "endereço ou chave de {0} inválido",
+"appli inconnue": "app desconhecido",
+"applis manquantes": "faltam apps",
+"aucun titre choisi": "nenhum título escolhido",
+"aucune appli en mode dégradé à ce nom": "nenhum app em modo degradado com este nome",
+"aucune appli remplie": "nenhum app preenchido",
+"avertissement ou durée non permis": "aviso ou duração não permitidos",
+"choix manquants": "faltam escolhas",
+"choix non permis": "escolha não permitida",
+"demande invalide": "pedido inválido",
+"disque inconnu ou non éjectable": "disco desconhecido ou não ejetável",
+"durée non permise": "duração não permitida",
+"export introuvable : le refaire": "exportação não encontrada: refazê-la",
+"identifiant invalide": "identificador inválido",
+"image invalide": "imagem inválida",
+"introuvable": "não encontrado",
+"pas de réparation automatique pour ce code": "nenhum reparo automático para este código",
+"refusé": "recusado",
+"rien à faire": "nada a fazer",
+"une mise à jour d'ArrMada est en cours": "uma atualização do ArrMada está em andamento",
+"une recherche ou un essai est déjà en cours": "uma busca ou um teste já está em andamento",
+"valeur non permise": "valor não permitido",
+"version non installable": "versão não instalável",
+"🔎 Détails techniques": "🔎 Detalhes técnicos",
+"🆕 {0} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur chacun.": "🆕 {0} aparelhos desconhecidos: têm acesso por enquanto. São seus? Confirme com um clique. Senão, « ⛔ Bloqueado » em cada um.",
+"🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur lui.": "🆕 1 aparelho desconhecido: tem acesso por enquanto. É seu? Confirme com um clique. Senão, « ⛔ Bloqueado ».",
+"✅ Ils sont tous à moi": "✅ São todos meus",
+"✅ Il est à moi": "✅ É meu",
+"Aucun appareil dans ce filtre.": "Nenhum aparelho neste filtro.",
+"Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).": "Nenhum aparelho classificado por enquanto (a primeira passagem acontece em menos de um minuto).",
+" · effacés seuls au bout de {0} jours": " · apagados sozinhos depois de {0} dias",
+"💤 Absents depuis plus d'une semaine ({0})": "💤 Ausentes há mais de uma semana ({0})",
+"Refusé : c'est l'appareil d'administration protégé (déblocage par SSH seulement).": "Recusado: é o aparelho de administração protegido (desbloqueio só por SSH).",
+"{0} : autorisé.": "{0}: permitido.",
+"{0} : bloqué.": "{0}: bloqueado.",
+"Renommé en « {0} ».": "Renomeado para « {0} ».",
+"{0} : retour au tri automatique.": "{0}: volta à classificação automática.",
+"C'est fait.": "Feito."
+}
+},
+"en": {
+"ui": {
+"action inconnue": "unknown action",
+"adresse ou clé de {0} non valable": "address or key of {0} not valid",
+"appli inconnue": "unknown app",
+"applis manquantes": "apps missing",
+"aucun titre choisi": "no title chosen",
+"aucune appli en mode dégradé à ce nom": "no app in degraded mode with this name",
+"aucune appli remplie": "no app filled in",
+"avertissement ou durée non permis": "warning or duration not allowed",
+"choix manquants": "choices missing",
+"choix non permis": "choice not allowed",
+"demande invalide": "invalid request",
+"disque inconnu ou non éjectable": "unknown disk, or it cannot be ejected",
+"durée non permise": "duration not allowed",
+"export introuvable : le refaire": "export not found: make it again",
+"identifiant invalide": "invalid identifier",
+"image invalide": "invalid image",
+"introuvable": "not found",
+"pas de réparation automatique pour ce code": "no automatic repair for this code",
+"refusé": "refused",
+"rien à faire": "nothing to do",
+"une mise à jour d'ArrMada est en cours": "an ArrMada update is running",
+"une recherche ou un essai est déjà en cours": "a search or a test is already running",
+"valeur non permise": "value not allowed",
+"version non installable": "version cannot be installed"
+}
+}
+};
+// Textes allemands, espagnols, italiens et portugais (et messages du serveur) : TR[LANGUE], clé = le texte français.
+// Une clé avec {0}, {1}… reconnaît un texte construit (gabarit) ; un texte absent s'affiche en anglais.
+const TRP = (typeof TR === "object" && TR[LANGUE]) || {}, TRU = TRP.ui || {};
+const TRG = Object.keys(TRU).filter(k => /\{\d+\}/.test(k)).map(k =>
+  [new RegExp("^" + k.split(/\{\d+\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("([\\s\\S]*?)") + "$"), k])
+  .sort((a, b) => b[1].replace(/\{\d+\}/g, "").length - a[1].replace(/\{\d+\}/g, "").length);   // le gabarit le plus précis d'abord
+function tr(f, e) {
+  if (LANGUE === "fr" || typeof f !== "string") return f ?? e;
+  if (Object.prototype.hasOwnProperty.call(TRU, f)) return TRU[f];
+  for (const [re, k] of TRG) { const m = re.exec(f); if (m) return TRU[k].replace(/\{(\d+)\}/g, (_, i) => m[+i + 1]); }
+  return e ?? f;
+}
+const L = (fr, en) => tr(fr, en), T = L;   // T : là où une liste locale s'appelle L
 function choisirLangue(l) {
   const h = location.hostname, dom = /^[0-9.]+$|^\[/.test(h) || true ? "" : "; domain=" + h.replace(/^[^.]+\./, "");
   document.cookie = "arrmada_lang=; path=/; max-age=0";
@@ -136,23 +538,14 @@ function choisirLangue(l) {
 document.documentElement.lang = LANGUE;
 for (const [v, nom] of LANGUES) $("#langue").add(new Option(nom, v, false, v === LANGUE));
 $("#langue").addEventListener("change", e => choisirLangue(e.target.value));
-if (EN) {
-  document.title = "Network devices";
-  $("header h1").textContent = "📡 Network devices";
-  $("a.back").textContent = "← Home";
-  $(".intro").textContent = "Choose who may use the server. Blocked devices (smart objects…) keep Internet access, but see neither the home page nor the services. Each new device is sorted automatically in under a minute.";
-  $("#aide").innerHTML = `<summary>How does the automatic sorting decide?</summary>
-    <ol>
-      <li><b>Your choice</b> (✅ / ⛔ buttons of each device) always comes first.</li>
-      <li><b>The device's name</b>: « iphone », « laptop », « galaxy »… are allowed; « tv », « nas », « epson », « ring »… are blocked.</li>
-      <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>
-      <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>
-      <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class="badge b-warn">To check</span>.</li>
-      <li><b>💤 Tidies up on its own</b>: a device away for a month (adjustable: Settings page, Network section) disappears from the list; if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>
-    </ol>
-    The admin device <span class="badge b-lock">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.`;
-  $("#q").placeholder = "Search a device (name, IP, manufacturer)…";
-  $("#list").firstElementChild.textContent = "Loading…";
+if (LANGUE !== "fr") {
+  document.title = L("Appareils du réseau", "Network devices");
+  $("header h1").textContent = L("📡 Appareils du réseau", "📡 Network devices");
+  $("a.back").textContent = L("← Accueil", "← Home");
+  $(".intro").textContent = L("Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est trié automatiquement en moins d'une minute.", "Choose who may use the server. Blocked devices (smart objects…) keep Internet access, but see neither the home page nor the services. Each new device is sorted automatically in under a minute.");
+  $("#aide").innerHTML = L("    <summary>Comment le tri automatique décide ?</summary>\n    <ol>\n      <li><b>Votre choix</b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.</li>\n      <li><b>Le nom de l'appareil</b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.</li>\n      <li><b>Adresse privée</b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.</li>\n      <li><b>Le fabricant</b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.</li>\n      <li><b>Inconnu</b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier</span>.</li>\n      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis un mois (réglable : page Réglages, rubrique Réseau) s'efface de la liste ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>\n    </ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.", "<summary>How does the automatic sorting decide?</summary>\n    <ol>\n      <li><b>Your choice</b> (✅ / ⛔ buttons of each device) always comes first.</li>\n      <li><b>The device's name</b>: « iphone », « laptop », « galaxy »… are allowed; « tv », « nas », « epson », « ring »… are blocked.</li>\n      <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>\n      <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>\n      <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class=\"badge b-warn\">To check</span>.</li>\n      <li><b>💤 Tidies up on its own</b>: a device away for a month (adjustable: Settings page, Network section) disappears from the list; if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>\n    </ol>\n    The admin device <span class=\"badge b-lock\">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.");
+  $("#q").placeholder = L("Rechercher un appareil (nom, IP, fabricant)…", "Search a device (name, IP, manufacturer)…");
+  $("#list").firstElementChild.textContent = L("Chargement…", "Loading…");
 }
 // Raison du tri, écrite en français par le serveur (« auto: fabricant Apple »…), redite en mots simples dans les deux langues
 const raisonSimple = r => {
@@ -205,10 +598,10 @@ function raison(a){
 }
 
 function chips(){
-  const L = etat.appareils, n = f => L.filter(f).length;
-  const defs = [["tous",EN?"All":"Tous",L.length],["autorise",EN?"✅ Allowed":"✅ Autorisés",n(a=>a.decision==="autorise")],
-                ["bloque",EN?"⛔ Blocked":"⛔ Bloqués",n(a=>a.decision==="bloque")],["verifier",EN?"⚠️ To check":"⚠️ À vérifier",n(aVerifier)],
-                ["enligne",EN?"🟢 Online":"🟢 En ligne",n(a=>a.present)]];
+  const A = etat.appareils, n = f => A.filter(f).length;
+  const defs = [["tous",L("Tous", "All"),A.length],["autorise",L("✅ Autorisés", "✅ Allowed"),n(a=>a.decision==="autorise")],
+                ["bloque",L("⛔ Bloqués", "⛔ Blocked"),n(a=>a.decision==="bloque")],["verifier",L("⚠️ À vérifier", "⚠️ To check"),n(aVerifier)],
+                ["enligne",L("🟢 En ligne", "🟢 Online"),n(a=>a.present)]];
   $("#chips").replaceChildren(...defs.map(([k,t,c]) => {
     const b = el("button", "chip" + (filtre===k ? " on" : ""), t); b.append(el("b", "", String(c)));
     b.onclick = () => { filtre = k; localSet("filtre", k); rendu(); }; return b;
@@ -231,16 +624,17 @@ function rendu(){
   const nv = etat.appareils.filter(aVerifier).length, haut = [];
   if (nv && !q) {   // inconnus : déjà autorisés en attendant, un clic les confirme tous
     const b = el("div", "bandeau");
-    b.append(el("div", "", T(`🆕 ${nv} appareil${nv > 1 ? "s" : ""} inconnu${nv > 1 ? "s" : ""} : ${nv > 1 ? "ils ont" : "il a"} accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur ${nv > 1 ? "chacun" : "lui"}.`,
-      `🆕 ${nv} unknown device${nv > 1 ? "s" : ""}: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on ${nv > 1 ? "each one" : "it"}.`)));
-    const ok = el("button", "btn-ok", T(nv > 1 ? "✅ Ils sont tous à moi" : "✅ Il est à moi", nv > 1 ? "✅ They are all mine" : "✅ It is mine"));
+    b.append(el("div", "", nv > 1 ? T(`🆕 ${nv} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur chacun.`,
+      `🆕 ${nv} unknown devices: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on each one.`)
+      : T("🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, « ⛔ Bloqué » sur lui.", "🆕 1 unknown device: allowed in the meantime. Yours? Confirm in one click. Otherwise, « ⛔ Blocked » on it.")));
+    const ok = el("button", "btn-ok", nv > 1 ? T("✅ Ils sont tous à moi", "✅ They are all mine") : T("✅ Il est à moi", "✅ It is mine"));
     ok.onclick = toutConfirmer; b.append(ok); haut.push(b);
   }
   // Vue « Tous » : les appareils absents depuis plus d'une semaine sont rangés à part, repliés
   const vieux = a => !a.present && !aVerifier(a) && (!a.vu || Date.now()/1000 - a.vu > 7 * 86400);
   const absents = filtre === "tous" && !q ? L.filter(vieux) : [];
   if (absents.length) L = L.filter(a => !vieux(a));
-  if (!L.length && !absents.length) return $("#list").replaceChildren(...haut,el("div","empty", etat.appareils.length ? (EN ? "No device in this filter." : "Aucun appareil dans ce filtre.") : (EN ? "No device sorted yet (the first pass happens within a minute)." : "Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).")));
+  if (!L.length && !absents.length) return $("#list").replaceChildren(...haut,el("div","empty", etat.appareils.length ? T("Aucun appareil dans ce filtre.", "No device in this filter.") : T("Aucun appareil trié pour l'instant (le premier passage a lieu dans la minute).", "No device sorted yet (the first pass happens within a minute).")));
   const out = [...haut, ...L.map(carte)];
   if (absents.length) {
     const d = el("details", "absents"); d.open = localGet("absents") === "1";
@@ -317,22 +711,23 @@ async function action(a, act, nom){
   try {
     const r = await fetch("api/action", {method:"POST", headers:{"Content-Type":"application/json","X-Requested-With":"appareils"},
                                          body: JSON.stringify({action:act, mac:a.mac, nom: nom || ""})});
-    if (!r.ok) throw new Error((await r.json().catch(()=>({}))).erreur || r.status);
+    if (!r.ok) throw new Error(tr((await r.json().catch(()=>({}))).erreur) || r.status);
     for (let i = 0; i < 30; i++) {            // le serveur applique en ~2 s (pare-feu + nouveau scan du réseau)
       await new Promise(ok => setTimeout(ok, 700));
       await charger(true);
-      if (etat.maj !== avant) { toast(EN ? messageEN(a, act, nom) : (etat.message || "C'est fait.")); break; }
+      if (etat.maj !== avant) { toast(LANGUE === "fr" ? (etat.message || "C'est fait.") : messageTr(a, act, nom)); break; }
       if (i === 29) toast(L("Demande envoyée, appliquée dans un instant.", "Request sent, applied in a moment."));
     }
   } catch(e) { toast(L("Échec : ", "Failed: ") + e.message); }
   attente = null; rendu();
 }
 
-// Message du serveur (en français) refait en anglais à partir de l'action demandée
-function messageEN(a, act, nom){
-  if (/^Refusé/.test(etat.message || "")) return "Refused: this is the protected admin device (unblock over SSH only).";
-  const n = a.nom || "Unnamed device";
-  return {autorise: `${n}: allowed.`, bloque: `${n}: blocked.`, nommer: `Renamed to « ${nom} ».`, oublier: `${n}: back to automatic sorting.`}[act] || "Done.";
+// Message du serveur (en français) refait dans la langue de la page à partir de l'action demandée
+function messageTr(a, act, nom){
+  if (/^Refusé/.test(etat.message || "")) return T("Refusé : c'est l'appareil d'administration protégé (déblocage par SSH seulement).", "Refused: this is the protected admin device (unblock over SSH only).");
+  const n = a.nom || T("Appareil sans nom", "Unnamed device");
+  return {autorise: T(`${n} : autorisé.`, `${n}: allowed.`), bloque: T(`${n} : bloqué.`, `${n}: blocked.`), nommer: T(`Renommé en « ${nom} ».`, `Renamed to « ${nom} ».`),
+    oublier: T(`${n} : retour au tri automatique.`, `${n}: back to automatic sorting.`)}[act] || T("C'est fait.", "Done.");
 }
 let tt;
 function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove("show"), 3500); }
