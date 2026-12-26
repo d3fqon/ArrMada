@@ -615,20 +615,22 @@ Table: Accounts prepared by the script
 - **🖼️ The avatar**, the profile's face in Jellyfin (on the TV too) and in The Deck: a drawing from the gallery, sorted by category (animals, sea and pirates, fantasy, space and robots, sports, treats, nature, music and hobbies, funny faces, jobs: 136 in all), or an imported photo, cropped to a square (drag to place, slider to zoom). With no choice, a drawing is picked at random, always the same for a name. Everyone can then change their own in The Deck (**My preferences → My avatar**), or in Jellyfin. The avatar follows in Authentik (sign-in page, « My account »; Gravatar is no longer used, it sent a fingerprint of the e-mail to the Internet) and, if Airsonic is installed, on the family accounts it created (unless their password was changed there): copied within 10 minutes. Navidrome and Plex show no avatar (Navidrome only knows Gravatar, Plex the plex.tv account's): the gallery says so.
 - **One user name and one password everywhere**: the sign-in page (Authentik), movies (Jellyfin) and music (Navidrome).
 - **🦻 Subtitles always shown**, a box at the age step: for a deaf or hard-of-hearing member, their movies open with subtitles; the rest of the family is not affected. With the *deaf and hard-of-hearing mode* (Subtitles section), a subtitle is also fetched for every movie; if it is off, the assistant offers to turn it on at the end (then **Apply**).
-- **Age does the rest**, in five levels:
+- **Age does the rest**, in five levels, matched to the age ratings of the ship's country (from its language and time zone: a ship in German follows the FSK, in English the US MPA, or the BBFC with the London or Dublin time zone). Each level sees movies and shows up to its rating, and moves up at the age where the country opens the next rating; adults see everything. The pages show each level's badge, in the country's colours (a drawing, not the official logo):
 
-  Table: Crew age levels
+  Table: Crew age levels by country
 
-  | Level | Movies and shows allowed | Age (with the year of birth) |
-  |---|---|---|
-  | 🧸 Little one | « all audiences » only | under 10 |
-  | 🧒 Child | up to « 10+ » | 10 and 11 |
-  | 🧑‍🎓 Teen | up to « PG-13 » (FR « -12 ») | 12 to 15 |
-  | 🎧 Older teen | up to « 16+ » | 16 and 17 |
-  | 🧑 Adult | everything | 18 and over |
+  | Country (ratings) | 🧸 Little one | 🧒 Child | 🧑‍🎓 Teen | 🎧 Older teen |
+  |---|---|---|---|---|
+  | France (Arcom, CNC) | « TP », under 10 | « -10 », 10 to 11 | « -12 », 12 to 15 | « -16 », 16 to 17 |
+  | Germany (FSK) | « FSK 0 », under 6 | « FSK 6 », 6 to 11 | « FSK 12 », 12 to 15 | « FSK 16 », 16 to 17 |
+  | Spain (ICAA) | « TP », under 7 | « 7 », 7 to 11 | « 12 », 12 to 15 | « 16 », 16 to 17 |
+  | Italy (MiC, 2021) | « T », under 6 | « 6+ », 6 to 13 | « 14+ », 14 to 17 | — (no 16 tier) |
+  | Brazil (ClassInd) | « L », under 10 | « 10 », 10 to 11 | « 12 », 12 to 15 | « 16 », 16 to 17 |
+  | United States (MPA) | « G », under 10 | « PG », 10 to 12 | « PG-13 », 13 to 16 | « R », 17 |
+  | United Kingdom, Ireland (BBFC) | « U », under 8 | « PG », 8 to 11 | « 12 », 12 to 14 | « 15 », 15 to 17 |
 
-  Little ones and children see nothing without a rating, and their movie profile has no password: they click their card, like the grown-ups.
-- **The year of birth (optional)** picks the level on its own, then moves it along: every night, whoever has reached the age goes up a level (age reached during the year, like the French « -10, -12, -16 » ratings) and the captain is told. Without a year, the chosen level stays as it is.
+  Italy has no 16 rating: there is no « Older teen » level, a 14-year-old sees « 14+ » until 18. In Brazil the « 14 » rating is not used: teens stay at « 12 » until 16 (to open « 14 », pick the level by hand, with no year of birth). Other countries follow the ratings of their language (Belgium, French-speaking Switzerland and Canada: the French ones). Little ones and children see nothing without a rating, and their movie profile has no password: they click their card, like the grown-ups.
+- **The year of birth (optional)** picks the level on its own, then moves it along: every night, whoever has reached the age goes up a level (age reached during the year) and the captain is told. Without a year, the chosen level stays as it is.
 - **⏱️ Screen time**, at the same step: movies and shows per day (30 min to 4 h, or no limit), counted only while playing, from 4 am to 4 am. Once used up, your choice: **let the current movie or episode finish** (the next one does not start), or **stop right away**, with a message on screen. Playback comes back the next morning. On the member's card: today's time, and **➕ 30 min** for a special evening. Music and books are not counted.
 - **Edit** (first name, user name, age) and **Password** for active members. **Deactivate** blocks the account without deleting anything (their « Continue watching » waits for them); **Reactivate** reopens it with a new password; **Delete**, only once deactivated, removes all three accounts for good.
 

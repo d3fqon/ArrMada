@@ -611,20 +611,22 @@ Tableau : Comptes préparés par le script
 - **🖼️ L'avatar**, le visage du profil dans Jellyfin (sur la télé aussi) et dans Le Pont : un dessin de la galerie, rangé par catégories (animaux, mer et pirates, fantastique, espace et robots, sports, gourmandises, nature, musique et loisirs, têtes rigolotes, métiers : 136 en tout), ou une photo importée, recadrée en carré (glisser pour placer, curseur pour zoomer). Sans choix, un dessin est tiré au sort, toujours le même pour un prénom. Chacun peut ensuite changer le sien dans Le Pont (**Mes préférences → Mon avatar**), ou dans Jellyfin. L'avatar suit dans Authentik (page de connexion, « Mon compte » ; Gravatar n'est plus utilisé, il envoyait sur Internet une empreinte de l'e-mail) et, si Airsonic est installé, sur les comptes de la famille qu'il a créés (sauf si leur mot de passe y a été changé) : recopié dans les 10 minutes. Navidrome et Plex n'affichent pas d'avatar (Navidrome ne connaît que Gravatar, Plex celui du compte plex.tv) : la galerie le rappelle.
 - **Un seul identifiant et un seul mot de passe partout** : la page de connexion (Authentik), les films (Jellyfin) et la musique (Navidrome).
 - **🦻 Sous-titres toujours affichés**, une case à l'étape de l'âge : pour un membre sourd ou malentendant, ses films s'ouvrent sous-titrés ; le reste de la famille n'est pas concerné. Avec le *mode sourds et malentendants* (rubrique Sous-titres), un sous-titre est en plus cherché pour chaque film ; s'il est coupé, l'assistant propose de l'activer à la fin (puis **Appliquer**).
-- **L'âge fait le reste**, en cinq paliers :
+- **L'âge fait le reste**, en cinq paliers, alignés sur la signalétique du pays du navire (d'après sa langue et son fuseau : un navire en allemand suit la FSK, en anglais la MPA américaine, ou la BBFC avec le fuseau de Londres ou de Dublin). Chaque palier voit les films et séries jusqu'à sa classification, et passe au suivant à l'âge où le pays ouvre la classification suivante ; l'adulte voit tout. Les pages montrent la pastille de chaque palier, aux couleurs du pays (un dessin, pas le logo officiel) :
 
-  Tableau : Paliers d'âge de l'équipage
+  Tableau : Paliers d'âge de l'équipage selon le pays
 
-  | Palier | Films et séries permis | Âge (avec l'année de naissance) |
-  |---|---|---|
-  | 🧸 Tout-petit | « tous publics » seulement | moins de 10 ans |
-  | 🧒 Enfant | jusqu'à « -10 ans » | 10 et 11 ans |
-  | 🧑‍🎓 Ado | jusqu'à « -12 ans » (PG-13) | 12 à 15 ans |
-  | 🎧 Grand ado | jusqu'à « -16 ans » | 16 et 17 ans |
-  | 🧑 Adulte | tout | 18 ans et plus |
+  | Pays (signalétique) | 🧸 Tout-petit | 🧒 Enfant | 🧑‍🎓 Ado | 🎧 Grand ado |
+  |---|---|---|---|---|
+  | France (Arcom, CNC) | « TP », moins de 10 ans | « -10 », 10 à 11 ans | « -12 », 12 à 15 ans | « -16 », 16 à 17 ans |
+  | Allemagne (FSK) | « FSK 0 », moins de 6 ans | « FSK 6 », 6 à 11 ans | « FSK 12 », 12 à 15 ans | « FSK 16 », 16 à 17 ans |
+  | Espagne (ICAA) | « TP », moins de 7 ans | « 7 », 7 à 11 ans | « 12 », 12 à 15 ans | « 16 », 16 à 17 ans |
+  | Italie (MiC, 2021) | « T », moins de 6 ans | « 6+ », 6 à 13 ans | « 14+ », 14 à 17 ans | — (pas de palier 16) |
+  | Brésil (ClassInd) | « L », moins de 10 ans | « 10 », 10 à 11 ans | « 12 », 12 à 15 ans | « 16 », 16 à 17 ans |
+  | États-Unis (MPA) | « G », moins de 10 ans | « PG », 10 à 12 ans | « PG-13 », 13 à 16 ans | « R », 17 ans |
+  | Royaume-Uni, Irlande (BBFC) | « U », moins de 8 ans | « PG », 8 à 11 ans | « 12 », 12 à 14 ans | « 15 », 15 à 17 ans |
 
-  Tout-petits et enfants ne voient rien de ce qui n'a pas de classification, et leur profil de films n'a pas de mot de passe : ils cliquent sur leur carte, comme les grands.
-- **L'année de naissance (facultative)** choisit le palier toute seule, puis le fait évoluer : chaque nuit, celui qui a l'âge passe au palier suivant (âge atteint dans l'année, comme les interdictions « -10, -12, -16 ans ») et le capitaine en est prévenu. Sans année, le palier choisi reste tel quel.
+  L'Italie n'a pas de classification 16 ans : le palier « Grand ado » n'y existe pas, un ado de 14 ans y voit les « 14+ » jusqu'à 18 ans. Au Brésil, le « 14 » n'est pas utilisé : l'ado y reste aux « 12 » jusqu'à 16 ans (pour lui ouvrir les « 14 », choisir le palier à la main, sans année de naissance). Les autres pays suivent la signalétique de leur langue (Belgique, Suisse romande et Canada francophone : la française). Tout-petits et enfants ne voient rien de ce qui n'a pas de classification, et leur profil de films n'a pas de mot de passe : ils cliquent sur leur carte, comme les grands.
+- **L'année de naissance (facultative)** choisit le palier toute seule, puis le fait évoluer : chaque nuit, celui qui a l'âge passe au palier suivant (âge atteint dans l'année) et le capitaine en est prévenu. Sans année, le palier choisi reste tel quel.
 - **⏱️ Temps d'écran**, à la même étape : films et séries par jour (de 30 min à 4 h, ou sans limite), comptés pendant la lecture seulement, de 4 h du matin à 4 h du matin. Le temps écoulé, au choix : **laisser finir** le film ou l'épisode en cours (le suivant ne démarre pas), ou **couper tout de suite**, avec un message à l'écran. La lecture revient le lendemain matin. Sur la carte du membre : le temps du jour, et **➕ 30 min** pour une soirée exceptionnelle. La musique et les livres ne sont pas comptés.
 - **Modifier** (prénom, identifiant, âge) et **Mot de passe** pour les membres actifs. **Désactiver** bloque le compte sans rien effacer (ses « Reprendre la lecture » l'attendent) ; **Réactiver** le rouvre avec un nouveau mot de passe ; **Supprimer**, seulement après l'avoir désactivé, efface pour de bon les trois comptes.
 

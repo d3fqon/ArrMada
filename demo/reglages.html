@@ -660,7 +660,28 @@ const LOGOS_CHOIX = {PLEX: {non: ["jellyfin"], complement: ["jellyfin", "plex"],
   AIRSONIC: {non: ["navidrome"], complement: ["navidrome", "airsonic"], remplace: ["airsonic"]}};
 function logosChoix(cle, val) { return ((LOGOS_CHOIX[cle] || {})[val] || []).map(n => icone(n, "logo")).join(""); }
 function iconeNoeud(html) { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild || document.createTextNode(""); }
-document.head.insertAdjacentHTML("beforeend", "<style>.ico{width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:.35em;flex:none}" +
+// Signalétique des âges (films et séries) selon le pays du navire : seuil d'âge de chaque palier (âge atteint dans
+// l'année), sa pastille (couleurs et texte de la signalétique du pays, dessinées ici : pas les logos officiels) et la note
+// maximale envoyée à Jellyfin (note/sous : MaxParentalRating/MaxParentalSubRating, échelle de ses tables par pays).
+// Un palier absent du pays (Italie : pas de 16) se replie sur le palier du dessous. Même table dans arrmada-equipage (CI).
+const SIGNALETIQUE = {"FR":{"nom":"Signalétique française (Arcom, CNC)","types":{"petit":{"logo":"TP","age":0,"note":0,"c":"#ffffff","t":"#111111","f":"rond"},"enfant":{"logo":"-10","age":10,"note":10,"c":"#ffffff","t":"#111111","f":"rond"},"ado":{"logo":"-12","age":12,"note":12,"c":"#ffffff","t":"#111111","f":"rond"},"grand_ado":{"logo":"-16","age":16,"note":16,"c":"#ffffff","t":"#111111","f":"rond"},"adulte":{"logo":"-18","age":18,"c":"#ffffff","t":"#111111","f":"rond"}}},"DE":{"nom":"FSK","types":{"petit":{"logo":"FSK 0","age":0,"note":0,"c":"#ffffff","t":"#111111","f":"carre"},"enfant":{"logo":"FSK 6","age":6,"note":6,"c":"#ffed00","t":"#111111","f":"carre"},"ado":{"logo":"FSK 12","age":12,"note":12,"c":"#00a651","t":"#ffffff","f":"carre"},"grand_ado":{"logo":"FSK 16","age":16,"note":16,"c":"#009fe3","t":"#ffffff","f":"carre"},"adulte":{"logo":"FSK 18","age":18,"c":"#e30613","t":"#ffffff","f":"carre"}}},"ES":{"nom":"ICAA","types":{"petit":{"logo":"TP","age":0,"note":0,"c":"#009846","t":"#ffffff","f":"rond"},"enfant":{"logo":"7","age":7,"note":11,"c":"#0069b4","t":"#ffffff","f":"rond"},"ado":{"logo":"12","age":12,"note":12,"c":"#f9b000","t":"#111111","f":"rond"},"grand_ado":{"logo":"16","age":16,"note":16,"c":"#ec6608","t":"#ffffff","f":"rond"},"adulte":{"logo":"18","age":18,"c":"#e30613","t":"#ffffff","f":"rond"}}},"IT":{"nom":"Classificazione MiC (2021)","types":{"petit":{"logo":"T","age":0,"note":0,"c":"#3aaa35","t":"#ffffff","f":"carre"},"enfant":{"logo":"6+","age":6,"note":6,"c":"#009fe3","t":"#ffffff","f":"carre"},"ado":{"logo":"14+","age":14,"note":14,"c":"#f39200","t":"#ffffff","f":"carre"},"adulte":{"logo":"18+","age":18,"c":"#e30613","t":"#ffffff","f":"carre"}}},"BR":{"nom":"ClassInd","types":{"petit":{"logo":"L","age":0,"note":0,"c":"#00a651","t":"#ffffff","f":"carre"},"enfant":{"logo":"10","age":10,"note":10,"c":"#0090d0","t":"#ffffff","f":"carre"},"ado":{"logo":"12","age":12,"note":12,"c":"#ffcc00","t":"#111111","f":"carre"},"grand_ado":{"logo":"16","age":16,"note":16,"c":"#e30613","t":"#ffffff","f":"carre"},"adulte":{"logo":"18","age":18,"c":"#111111","t":"#ffffff","f":"carre"}}},"US":{"nom":"MPA","types":{"petit":{"logo":"G","age":0,"note":0,"c":"#ffffff","t":"#111111","f":"carre"},"enfant":{"logo":"PG","age":10,"note":10,"c":"#ffffff","t":"#111111","f":"carre"},"ado":{"logo":"PG-13","age":13,"note":13,"c":"#ffffff","t":"#111111","f":"carre"},"grand_ado":{"logo":"R","age":17,"note":17,"sous":0,"c":"#ffffff","t":"#111111","f":"carre"},"adulte":{"logo":"NC-17","age":18,"c":"#ffffff","t":"#111111","f":"carre"}}},"GB":{"nom":"BBFC","types":{"petit":{"logo":"U","age":0,"note":0,"c":"#00a650","t":"#ffffff","f":"rond"},"enfant":{"logo":"PG","age":8,"note":8,"c":"#fcb813","t":"#111111","f":"rond"},"ado":{"logo":"12","age":12,"note":12,"c":"#f37021","t":"#ffffff","f":"rond"},"grand_ado":{"logo":"15","age":15,"note":15,"c":"#e4007c","t":"#ffffff","f":"rond"},"adulte":{"logo":"18","age":18,"c":"#dc0a0a","t":"#ffffff","f":"rond"}}}};
+const SIG_ORDRE = ["petit", "enfant", "ado", "grand_ado", "adulte"];
+// Pays de la signalétique : la langue du navire, et pour l'anglais le fuseau horaire (Royaume-Uni, Irlande : BBFC)
+const sigPays = (langue, fuseau) => langue === "en" ? (/^Europe\/(London|Belfast|Dublin)$/.test(fuseau || "") ? "GB" : "US")
+  : ({de: "DE", es: "ES", it: "IT", "pt-BR": "BR"})[langue] || "FR";
+const sigType = (p, t) => SIGNALETIQUE[p].types[t] ? t : t === "grand_ado" ? "ado" : "adulte";
+const sigTypes = p => SIG_ORDRE.filter(t => SIGNALETIQUE[p].types[t]).reverse();   // adulte d'abord
+function sigPalier(p, an) { const a = new Date().getFullYear() - an; let r = "petit"; for (const t of SIG_ORDRE) { const x = SIGNALETIQUE[p].types[t]; if (x && a >= x.age) r = t; } return r; }
+function sigAges(p, t) {   // [âge mini, âge maxi ou null]
+  const l = SIG_ORDRE.filter(x => SIGNALETIQUE[p].types[x]), i = l.indexOf(sigType(p, t)), suiv = l[i + 1];
+  return [SIGNALETIQUE[p].types[l[i]].age, suiv ? SIGNALETIQUE[p].types[suiv].age - 1 : null];
+}
+const sigLogo = (p, t) => SIGNALETIQUE[p].types[sigType(p, t)].logo;
+function sigPastille(p, t) {
+  const x = SIGNALETIQUE[p].types[sigType(p, t)];
+  return `<span class="sig${x.f === "rond" ? " rond" : ""}" style="background:${x.c};color:${x.t}" title="${SIGNALETIQUE[p].nom}">${x.logo}</span>`;
+}
+document.head.insertAdjacentHTML("beforeend", "<style>.sig{display:inline-flex;align-items:center;justify-content:center;min-width:2.2em;height:1.7em;padding:0 .4em;box-sizing:border-box;border:1.5px solid rgba(0,0,0,.6);border-radius:4px;font:800 .78em/1 system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;vertical-align:middle;flex:none}.sig.rond{border-radius:999px;min-width:1.9em}.ico{width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:.35em;flex:none}" +
   ".ico.logo{width:auto;max-width:2.6em;height:1.25em}" +
   ".drap{width:1.65em;height:1.1em;vertical-align:-.18em;margin-right:.45em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}" +
   ".flotte{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.flotte button{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:.92em;cursor:pointer}" +
@@ -694,10 +715,6 @@ const TR = {
 "conseillé": "empfohlen",
 "Aperçu du thème": "Vorschau des Themas",
 "🧑 Adulte": "🧑 Erwachsen",
-"🎧 Grand ado (-16 ans)": "🎧 Ältere Jugendliche (ab 16)",
-"🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Jugendlich (ab 12)",
-"🧒 Enfant (-10 ans)": "🧒 Kind (ab 10)",
-"🧸 Tout-petit (tous publics)": "🧸 Kleinkind (ohne Altersgrenze)",
 "Avatar": "Avatar",
 "Prénom": "Name",
 "Âge": "Alter",
@@ -755,13 +772,9 @@ const TR = {
 "Adulte": "Erwachsen",
 "Tout le catalogue. Un mot de passe partout.": "Der ganze Katalog. Überall ein Passwort.",
 "Grand ado": "Ältere Jugendliche",
-"Films et séries jusqu'à « -16 ans ».": "Filme und Serien bis ab 16 (FSK 16).",
 "Ado": "Jugendlich",
-"Films et séries jusqu'à « -12 ans » (PG-13).": "Filme und Serien bis ab 12 (FSK 12).",
 "Enfant": "Kind",
-"Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.": "Ohne Altersgrenze (höchstens FSK 6), Filme ohne Einstufung gesperrt; kein Passwort in Jellyfin, einfacher am Fernseher.",
 "Tout-petit": "Kleinkind",
-"Seulement « tous publics » ; films non classés bloqués, pas de mot de passe dans Jellyfin.": "Nur „ohne Altersgrenze“; Filme ohne Einstufung gesperrt, kein Passwort in Jellyfin.",
 "Fermer": "Schließen",
 "Dé = un dessin tiré au sort ; une photo se met plus tard, une fois le profil activé. ": "Würfel = eine zufällig gewählte Zeichnung; ein Foto lässt sich später setzen, sobald das Profil eingeschaltet ist. ",
 "{0} : pas d'avatar, l'appli ne le permet pas.": "{0}: kein Avatar, die App erlaubt es nicht.",
@@ -823,7 +836,6 @@ const TR = {
 "Sans choix : un dessin tiré au sort, à changer quand on veut.": "Keine Wahl: eine zufällig gewählte Zeichnung, jederzeit änderbar.",
 "Année de naissance (facultatif)": "Geburtsjahr (freiwillig)",
 "ex. 2016": "z. B. 2016",
-"Le bon palier se choisit tout seul, et change tout seul aux anniversaires (10, 12, 16 et 18 ans). Vide : choisir le palier ci-dessous.": "Die passende Stufe wird von selbst gewählt und ändert sich von selbst an Geburtstagen (10, 12, 16 und 18). Leer: die Stufe unten wählen.",
 "Palier fixé par l'année de naissance : vider l'année pour le choisir à la main.": "Stufe durch das Geburtsjahr festgelegt: das Jahr leeren, um sie von Hand zu wählen.",
 "Sans limite": "Keine Grenze",
 "⏱️ Temps d'écran par jour (films et séries)": "⏱️ Bildschirmzeit pro Tag (Filme und Serien)",
@@ -1383,7 +1395,15 @@ const TR = {
 "valeur non permise": "Wert nicht erlaubt",
 "version non installable": "Version nicht installierbar",
 "Clé API : ": "API-Schlüssel: ",
-"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Die grauen Stellen sind Befehle, die auf dem Server eingegeben werden, für den Kapitän (Handbuch des Kapitäns, 6); der Knopf „🔧 Reparieren“ erledigt das, wenn vorhanden, von selbst."
+"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Die grauen Stellen sind Befehle, die auf dem Server eingegeben werden, für den Kapitän (Handbuch des Kapitäns, 6); der Knopf „🔧 Reparieren“ erledigt das, wenn vorhanden, von selbst.",
+"Films et séries jusqu'à « {0} ».": "Filme und Serien bis „{0}“.",
+"Jusqu'à « {0} », films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.": "Bis „{0}“, Filme ohne Einstufung gesperrt; kein Passwort in Jellyfin, einfacher am Fernseher.",
+"Seulement « {0} » ; films non classés bloqués, pas de mot de passe dans Jellyfin.": "Nur „{0}“; Filme ohne Einstufung gesperrt, kein Passwort in Jellyfin.",
+"moins de {0} ans": "unter {0} Jahren",
+"{0} à {1} ans": "{0} bis {1} Jahre",
+"{0} ans et plus": "ab {0} Jahren",
+"Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "Die passende Stufe wird von selbst gewählt und ändert sich von selbst an Geburtstagen ({0} Jahre; {1}). Leer: die Stufe unten wählen.",
+"{0} ans": "{0} Jahre"
 },
 "msg": [
 "alle $1 laufen",
@@ -2607,10 +2627,6 @@ const TR = {
 "conseillé": "recomendado",
 "Aperçu du thème": "Vista previa del tema",
 "🧑 Adulte": "🧑 Adulto",
-"🎧 Grand ado (-16 ans)": "🎧 Adolescente mayor (16+)",
-"🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Adolescente (12+)",
-"🧒 Enfant (-10 ans)": "🧒 Niño (10+)",
-"🧸 Tout-petit (tous publics)": "🧸 Pequeño (todos los públicos)",
 "Avatar": "Avatar",
 "Prénom": "Nombre",
 "Âge": "Edad",
@@ -2668,13 +2684,9 @@ const TR = {
 "Adulte": "Adulto",
 "Tout le catalogue. Un mot de passe partout.": "Todo el catálogo. Una contraseña en todas partes.",
 "Grand ado": "Adolescente mayor",
-"Films et séries jusqu'à « -16 ans ».": "Películas y series hasta mayores de 16 años.",
 "Ado": "Adolescente",
-"Films et séries jusqu'à « -12 ans » (PG-13).": "Películas y series hasta mayores de 12 años.",
 "Enfant": "Niño",
-"Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.": "Todos los públicos (como mucho +7), películas sin clasificar bloqueadas; sin contraseña en Jellyfin, más fácil en la tele.",
 "Tout-petit": "Pequeño",
-"Seulement « tous publics » ; films non classés bloqués, pas de mot de passe dans Jellyfin.": "Solo «todos los públicos»; películas sin clasificar bloqueadas, sin contraseña en Jellyfin.",
 "Fermer": "Cerrar",
 "Dé = un dessin tiré au sort ; une photo se met plus tard, une fois le profil activé. ": "Dado = un dibujo elegido al azar; se puede poner una foto después, una vez activado el perfil. ",
 "{0} : pas d'avatar, l'appli ne le permet pas.": "{0}: sin avatar, la app no lo permite.",
@@ -2736,7 +2748,6 @@ const TR = {
 "Sans choix : un dessin tiré au sort, à changer quand on veut.": "Sin elección: un dibujo elegido al azar, se puede cambiar cuando se quiera.",
 "Année de naissance (facultatif)": "Año de nacimiento (opcional)",
 "ex. 2016": "p. ej. 2016",
-"Le bon palier se choisit tout seul, et change tout seul aux anniversaires (10, 12, 16 et 18 ans). Vide : choisir le palier ci-dessous.": "El nivel adecuado se elige solo y cambia solo en los cumpleaños (10, 12, 16 y 18). Vacío: elija el nivel abajo.",
 "Palier fixé par l'année de naissance : vider l'année pour le choisir à la main.": "Nivel fijado por el año de nacimiento: vacíe el año para elegirlo a mano.",
 "Sans limite": "Sin límite",
 "⏱️ Temps d'écran par jour (films et séries)": "⏱️ Tiempo de pantalla al día (películas y series)",
@@ -3296,7 +3307,15 @@ const TR = {
 "valeur non permise": "valor no permitido",
 "version non installable": "versión no instalable",
 "Clé API : ": "Clave API: ",
-"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Las partes en gris son comandos que se escriben en el servidor, para el capitán (manual del capitán, 6); el botón «🔧 Reparar», cuando aparece, lo hace solo."
+"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Las partes en gris son comandos que se escriben en el servidor, para el capitán (manual del capitán, 6); el botón «🔧 Reparar», cuando aparece, lo hace solo.",
+"Films et séries jusqu'à « {0} ».": "Películas y series hasta «{0}».",
+"Jusqu'à « {0} », films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.": "Hasta «{0}», películas sin calificar bloqueadas; sin contraseña en Jellyfin, más fácil en la tele.",
+"Seulement « {0} » ; films non classés bloqués, pas de mot de passe dans Jellyfin.": "Solo «{0}»; películas sin calificar bloqueadas, sin contraseña en Jellyfin.",
+"moins de {0} ans": "menos de {0} años",
+"{0} à {1} ans": "de {0} a {1} años",
+"{0} ans et plus": "{0} años o más",
+"Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "El nivel adecuado se elige solo y cambia solo en los cumpleaños ({0} años; {1}). Vacío: elegir el nivel abajo.",
+"{0} ans": "{0} años"
 },
 "msg": [
 "las $1 funcionan",
@@ -4520,10 +4539,6 @@ const TR = {
 "conseillé": "consigliato",
 "Aperçu du thème": "Anteprima del tema",
 "🧑 Adulte": "🧑 Adulto",
-"🎧 Grand ado (-16 ans)": "🎧 Ragazzo grande (16+)",
-"🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Ragazzo (12+)",
-"🧒 Enfant (-10 ans)": "🧒 Bambino (10+)",
-"🧸 Tout-petit (tous publics)": "🧸 Piccolo (per tutti)",
 "Avatar": "Avatar",
 "Prénom": "Nome",
 "Âge": "Età",
@@ -4581,13 +4596,9 @@ const TR = {
 "Adulte": "Adulto",
 "Tout le catalogue. Un mot de passe partout.": "Tutto il catalogo. Una password ovunque.",
 "Grand ado": "Ragazzo grande",
-"Films et séries jusqu'à « -16 ans ».": "Film e serie fino ai vietati ai minori di 16 anni.",
 "Ado": "Ragazzo",
-"Films et séries jusqu'à « -12 ans » (PG-13).": "Film e serie fino ai vietati ai minori di 12 anni.",
 "Enfant": "Bambino",
-"Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.": "Per tutti (al massimo +6), film non classificati bloccati; nessuna password in Jellyfin, più facile sulla TV.",
 "Tout-petit": "Piccolo",
-"Seulement « tous publics » ; films non classés bloqués, pas de mot de passe dans Jellyfin.": "Solo «per tutti»; film non classificati bloccati, nessuna password in Jellyfin.",
 "Fermer": "Chiudi",
 "Dé = un dessin tiré au sort ; une photo se met plus tard, une fois le profil activé. ": "Dado = un disegno scelto a caso; una foto si può mettere dopo, una volta attivato il profilo. ",
 "{0} : pas d'avatar, l'appli ne le permet pas.": "{0}: niente avatar, l'app non lo permette.",
@@ -4649,7 +4660,6 @@ const TR = {
 "Sans choix : un dessin tiré au sort, à changer quand on veut.": "Nessuna scelta: un disegno scelto a caso, da cambiare quando si vuole.",
 "Année de naissance (facultatif)": "Anno di nascita (facoltativo)",
 "ex. 2016": "es. 2016",
-"Le bon palier se choisit tout seul, et change tout seul aux anniversaires (10, 12, 16 et 18 ans). Vide : choisir le palier ci-dessous.": "Il livello giusto viene scelto da solo e cambia da solo ai compleanni (10, 12, 16 e 18). Vuoto: scegliere il livello sotto.",
 "Palier fixé par l'année de naissance : vider l'année pour le choisir à la main.": "Livello fissato dall'anno di nascita: svuotare l'anno per sceglierlo a mano.",
 "Sans limite": "Nessun limite",
 "⏱️ Temps d'écran par jour (films et séries)": "⏱️ Tempo davanti allo schermo al giorno (film e serie)",
@@ -5209,7 +5219,15 @@ const TR = {
 "valeur non permise": "valore non consentito",
 "version non installable": "versione non installabile",
 "Clé API : ": "Chiave API: ",
-"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Le parti in grigio sono comandi da digitare sul server, per il capitano (manuale del capitano, 6); il pulsante «🔧 Ripara», quando c'è, lo fa da solo."
+"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "Le parti in grigio sono comandi da digitare sul server, per il capitano (manuale del capitano, 6); il pulsante «🔧 Ripara», quando c'è, lo fa da solo.",
+"Films et séries jusqu'à « {0} ».": "Film e serie fino a «{0}».",
+"Jusqu'à « {0} », films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.": "Fino a «{0}», film non classificati bloccati; nessuna password in Jellyfin, più semplice sulla TV.",
+"Seulement « {0} » ; films non classés bloqués, pas de mot de passe dans Jellyfin.": "Solo «{0}»; film non classificati bloccati, nessuna password in Jellyfin.",
+"moins de {0} ans": "meno di {0} anni",
+"{0} à {1} ans": "da {0} a {1} anni",
+"{0} ans et plus": "{0} anni e più",
+"Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "Il livello giusto si sceglie da solo e cambia da solo ai compleanni ({0} anni; {1}). Vuoto: scegliere il livello qui sotto.",
+"{0} ans": "{0} anni"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -6433,10 +6451,6 @@ const TR = {
 "conseillé": "recomendado",
 "Aperçu du thème": "Prévia do tema",
 "🧑 Adulte": "🧑 Adulto",
-"🎧 Grand ado (-16 ans)": "🎧 Adolescente mais velho (16+)",
-"🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Adolescente (12+)",
-"🧒 Enfant (-10 ans)": "🧒 Criança (10+)",
-"🧸 Tout-petit (tous publics)": "🧸 Pequeno (livre para todos)",
 "Avatar": "Avatar",
 "Prénom": "Nome",
 "Âge": "Idade",
@@ -6494,13 +6508,9 @@ const TR = {
 "Adulte": "Adulto",
 "Tout le catalogue. Un mot de passe partout.": "O catálogo inteiro. Uma senha em todo lugar.",
 "Grand ado": "Adolescente mais velho",
-"Films et séries jusqu'à « -16 ans ».": "Filmes e séries até 16 anos.",
 "Ado": "Adolescente",
-"Films et séries jusqu'à « -12 ans » (PG-13).": "Filmes e séries até 12 anos.",
 "Enfant": "Criança",
-"Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.": "Livre para todos (no máximo 10 anos), filmes sem classificação bloqueados; sem senha no Jellyfin, mais fácil na TV.",
 "Tout-petit": "Pequeno",
-"Seulement « tous publics » ; films non classés bloqués, pas de mot de passe dans Jellyfin.": "Só “livre para todos”; filmes sem classificação bloqueados, sem senha no Jellyfin.",
 "Fermer": "Fechar",
 "Dé = un dessin tiré au sort ; une photo se met plus tard, une fois le profil activé. ": "Dado = um desenho escolhido ao acaso; uma foto pode ser colocada depois, quando o perfil for ativado. ",
 "{0} : pas d'avatar, l'appli ne le permet pas.": "{0}: sem avatar, o app não permite.",
@@ -6562,7 +6572,6 @@ const TR = {
 "Sans choix : un dessin tiré au sort, à changer quand on veut.": "Sem escolha: um desenho escolhido ao acaso, que pode ser trocado quando quiser.",
 "Année de naissance (facultatif)": "Ano de nascimento (opcional)",
 "ex. 2016": "ex.: 2016",
-"Le bon palier se choisit tout seul, et change tout seul aux anniversaires (10, 12, 16 et 18 ans). Vide : choisir le palier ci-dessous.": "O nível certo é escolhido sozinho e muda sozinho nos aniversários (10, 12, 16 e 18). Vazio: escolha o nível abaixo.",
 "Palier fixé par l'année de naissance : vider l'année pour le choisir à la main.": "Nível definido pelo ano de nascimento: apague o ano para escolher à mão.",
 "Sans limite": "Sem limite",
 "⏱️ Temps d'écran par jour (films et séries)": "⏱️ Tempo de tela por dia (filmes e séries)",
@@ -7122,7 +7131,15 @@ const TR = {
 "valeur non permise": "valor não permitido",
 "version non installable": "versão não instalável",
 "Clé API : ": "Chave de API: ",
-"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "As partes em cinza são comandos a digitar no servidor, para o capitão (manual do capitão, 6); o botão “🔧 Reparar”, quando aparece, faz isso sozinho."
+"Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.": "As partes em cinza são comandos a digitar no servidor, para o capitão (manual do capitão, 6); o botão “🔧 Reparar”, quando aparece, faz isso sozinho.",
+"Films et séries jusqu'à « {0} ».": "Filmes e séries até “{0}”.",
+"Jusqu'à « {0} », films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.": "Até “{0}”, filmes sem classificação bloqueados; sem senha no Jellyfin, mais simples na TV.",
+"Seulement « {0} » ; films non classés bloqués, pas de mot de passe dans Jellyfin.": "Só “{0}”; filmes sem classificação bloqueados, sem senha no Jellyfin.",
+"moins de {0} ans": "menos de {0} anos",
+"{0} à {1} ans": "de {0} a {1} anos",
+"{0} ans et plus": "{0} anos ou mais",
+"Le bon palier se choisit tout seul, et change tout seul aux anniversaires ({0} ans ; {1}). Vide : choisir le palier ci-dessous.": "O nível certo é escolhido sozinho e muda sozinho nos aniversários ({0} anos; {1}). Vazio: escolher o nível abaixo.",
+"{0} ans": "{0} anos"
 },
 "msg": [
 "todos os $1 rodando",
@@ -8711,8 +8728,7 @@ function controle(o, cur) {
   }
   if (o.cle === "FAMILLE_MEMBRES") {   // profils préparés : une ligne prénom + âge (la valeur reste « Nom:type Nom:type »)
     const boite = el("div", {class: "membres-ed"});
-    const TYPES = [["adulte", L("🧑 Adulte", "🧑 Adult")], ["grand_ado", L("🎧 Grand ado (-16 ans)", "🎧 Older teen (16+)")], ["ado", L("🧑‍🎓 Ado (-12 ans)", "🧑‍🎓 Teen (12+)")],
-      ["enfant", L("🧒 Enfant (-10 ans)", "🧒 Child (10+)")], ["petit", L("🧸 Tout-petit (tous publics)", "🧸 Little one (all audiences)")]];
+    const p = eqPays(), noms = EQ_NOMS(), TYPES = sigTypes(p).map(k => [k, `${noms[k][0]} ${noms[k][1]} (${sigLogo(p, k)})`]);
     const liste = () => String(o.cle in modifs ? modifs[o.cle] : cur.v || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty, av] = x.split(":"); return {n, ty: ty || "adulte", av: av || ""}; });
     const ecrire = l => change(l.filter(m => m.n).map(m => `${m.n}:${m.ty}${m.av ? ":" + m.av : ""}`).join(" "));
     const propre = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32);
@@ -8727,7 +8743,7 @@ function controle(o, cur) {
           oninput: e => { const t = e.target, p = t.selectionStart, v = propre(t.value); if (v !== t.value) { const q = Math.max(0, p - (t.value.length - v.length)); t.value = v; t.setSelectionRange(q, q); } },
           onchange: e => { const l = liste(); l[i].n = e.target.value; ecrire(l); dessiner(); }}),
         el("select", {"aria-label": L("Âge", "Age"), onchange: e => { const l = liste(); l[i].ty = e.target.value; ecrire(l); }},
-          ...TYPES.map(([c, lib]) => el("option", {value: c, selected: c === m.ty}, lib))),
+          ...TYPES.map(([c, lib]) => el("option", {value: c, selected: c === sigType(p, m.ty)}, lib))),
         el("button", {type: "button", class: "m-x", title: L("Retirer", "Remove"), "aria-label": `${L("Retirer", "Remove")} ${m.n}`, onclick: () => { const l = liste(); l.splice(i, 1); ecrire(l); dessiner(); }}, "×"))),
         l.length < 12 ? el("button", {type: "button", class: "puce-plus", onclick: () => { const l = liste(); let n = l.length + 1; while (l.some(m => m.n === `Profil${n}`)) n++;
           l.push({n: `Profil${n}`, ty: "adulte"}); ecrire(l); dessiner(); const ins = boite.querySelectorAll("input"); ins[ins.length - 1].select(); }}, L("＋ Ajouter quelqu'un", "＋ Add someone")) : ""); };
@@ -9248,11 +9264,25 @@ function tuile(l) {
 // Un assistant pas à pas dans une fenêtre au-dessus de la page : qui, âge, mot de passe, récapitulatif. La demande
 // part à arrmada-equipage (root) ; la liste revient sans aucun mot de passe. Retirer = désactiver ; supprimer ensuite.
 const EQ = {ecran: "liste", b: {}, etape: 0, attente: null, resultat: null, minuterie: null, vu: 0};
-const eqTypes = () => ({adulte: ["🧑", L("Adulte", "Adult"), L("Tout le catalogue. Un mot de passe partout.", "The whole catalogue. A password everywhere.")],
-  grand_ado: ["🎧", L("Grand ado", "Older teen"), L("Films et séries jusqu'à « -16 ans ».", "Movies and shows up to 16+ (FR « -16 »).")],
-  ado: ["🧑‍🎓", L("Ado", "Teen"), L("Films et séries jusqu'à « -12 ans » (PG-13).", "Movies and shows up to PG-13 (FR « -12 »).")],
-  enfant: ["🧒", L("Enfant", "Child"), L("Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.", "All audiences (PG at most), unrated movies blocked; no password in Jellyfin, easier on the TV.")],
-  petit: ["🧸", L("Tout-petit", "Little one"), L("Seulement « tous publics » ; films non classés bloqués, pas de mot de passe dans Jellyfin.", "« All audiences » only; unrated movies blocked, no password in Jellyfin.")]});
+// Paliers d'âge : ceux de la signalétique du pays du navire (SIGNALETIQUE, outils/web/icones.js : seuils, pastilles,
+// note Jellyfin), d'après la langue du navire et son fuseau ; même table dans arrmada-equipage.
+const eqPays = () => sigPays(String(valeur("LANGUE") || "fr"), data.fuseau);
+const EQ_NOMS = () => ({adulte: ["🧑", L("Adulte", "Adult")], grand_ado: ["🎧", L("Grand ado", "Older teen")], ado: ["🧑‍🎓", L("Ado", "Teen")],
+  enfant: ["🧒", L("Enfant", "Child")], petit: ["🧸", L("Tout-petit", "Little one")]});
+function eqAgesTxt(p, k) {
+  const [a, b] = sigAges(p, k);
+  return k === "petit" ? L(`moins de ${b + 1} ans`, `under ${b + 1}`) : b == null ? L(`${a} ans et plus`, `${a} and over`) : a === b ? L(`${a} ans`, `${a}`) : L(`${a} à ${b} ans`, `${a} to ${b}`);
+}
+// [icône, nom, ce que voit le palier, pastille, âges]
+const eqTypes = () => { const p = eqPays(), n = EQ_NOMS(), o = {};
+  for (const k of sigTypes(p)) {
+    const lg = sigLogo(p, k);
+    o[k] = [n[k][0], n[k][1], k === "adulte" ? L("Tout le catalogue. Un mot de passe partout.", "The whole catalogue. A password everywhere.")
+      : k === "enfant" ? L(`Jusqu'à « ${lg} », films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.`, `Up to « ${lg} », unrated movies blocked; no password in Jellyfin, easier on the TV.`)
+      : k === "petit" ? L(`Seulement « ${lg} » ; films non classés bloqués, pas de mot de passe dans Jellyfin.`, `« ${lg} » only; unrated movies blocked, no password in Jellyfin.`)
+      : L(`Films et séries jusqu'à « ${lg} ».`, `Movies and shows up to « ${lg} ».`), sigPastille(p, k), eqAgesTxt(p, k)];
+  }
+  return o; };
 const eqMots = () => LANGUE === "fr" ? ["Ancre", "Boussole", "Corsaire", "Perroquet", "Voilier", "Lagune", "Baleine", "Mouette", "Comete", "Corail", "Lanterne", "Phare", "Hamac", "Coquillage", "Tortue", "Mangue", "Galion", "Moussaillon"]
   : ["Anchor", "Compass", "Parrot", "Treasure", "Lagoon", "Whale", "Seagull", "Comet", "Coral", "Lantern", "Lighthouse", "Hammock", "Seashell", "Turtle", "Mango", "Galleon", "Captain", "Harbor"];
 function eqHasard(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
@@ -9328,7 +9358,7 @@ let eqGalerieP = null;
 const eqGalerie = () => eqGalerieP || (eqGalerieP = new Promise((ok, ko) => {
   const sc = document.createElement("script"); sc.src = "../avatars/galerie.js"; sc.onload = ok; sc.onerror = () => { eqGalerieP = null; ko(new Error("galerie")); }; document.head.append(sc); }));
 function eqCarte(m) {
-  const t = eqTypes()[m.type] || eqTypes().adulte, prepare = !m.connexion;
+  const t = eqTypes()[sigType(eqPays(), m.type)] || eqTypes().adulte, prepare = !m.connexion;
   const teinte = [...m.identifiant].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   const av = el("div", {class: "eq-av"}, m.avatar ? el("img", {src: eqAvatarUrl(m.identifiant, m.avatar), alt: ""}) : (m.nom || m.identifiant).slice(0, 1).toUpperCase()); av.style.background = `hsl(${teinte} 55% 42%)`;
   const actions = [];
@@ -9352,7 +9382,7 @@ function eqCarte(m) {
   return el("div", {class: "eq-carte" + (m.actif ? "" : " eteint")}, av,
     el("div", {class: "eq-qui"}, el("b", {}, m.nom || m.identifiant, m.admin ? el("span", {class: "eq-badge"}, "admin") : null,
         m.sourd ? el("span", {class: "eq-badge", title: L("Sous-titres toujours affichés", "Subtitles always shown")}, "🦻") : null),
-      el("div", {class: "det"}, `${t[0]} ${t[1]} · ${L("identifiant", "user name")} `, el("code", {}, m.identifiant),
+      el("div", {class: "det"}, `${t[0]} ${t[1]} `, iconeNoeud(t[3]), ` · ${L("identifiant", "user name")} `, el("code", {}, m.identifiant),
         prepare ? L(" · profil préparé, pas encore activé", " · prepared profile, not activated yet") : !m.actif ? L(" · désactivé", " · deactivated") : ""),
       m.temps && m.actif ? el("div", {class: "det"}, `⏱️ ${L("aujourd'hui", "today")} : ${eqDuree(m.temps_vu || 0)} / ${eqDuree(m.temps + (m.temps_bonus || 0))}`
         + (m.temps_bonus ? L(` (dont ${m.temps_bonus} min en plus)`, ` (incl. ${m.temps_bonus} extra min)`) : "")
@@ -9379,7 +9409,8 @@ function eqListe(c) {
 // suit tout seul les anniversaires (arrmada-equipage recalculer, chaque nuit). Mêmes seuils que PALIER() d'arrmada-equipage.
 const eqAnnee = () => new Date().getFullYear();
 const eqDuree = mn => mn >= 60 ? `${Math.floor(mn / 60)} h${mn % 60 ? ` ${String(mn % 60).padStart(2, "0")}` : ""}` : `${mn} min`;
-function eqPalier(an) { const a = eqAnnee() - an; return a < 10 ? "petit" : a < 12 ? "enfant" : a < 16 ? "ado" : a < 18 ? "grand_ado" : "adulte"; }
+const eqPalier = an => sigPalier(eqPays(), an);
+const eqSeuils = () => sigTypes(eqPays()).reverse().slice(1).map(k => SIGNALETIQUE[eqPays()].types[k].age).join(", ");
 // Assistant : étapes selon le geste. creer/activer : qui, âge, mot de passe, récap ; modifier : qui, âge, (mot de passe), récap ;
 // mdp : mot de passe, récap ; reactiver : mot de passe (obligatoire : la musique avait été verrouillée), récap.
 function eqAssistant(geste, m) {
@@ -9448,12 +9479,12 @@ function eqAssistantRendre(c) {
     zone.append(champ(L("Année de naissance (facultatif)", "Year of birth (optional)"), {type: "number", min: 1900, max: eqAnnee(), step: 1, inputmode: "numeric",
       value: b.naissance, placeholder: L("ex. 2016", "e.g. 2016"),
       oninput: e => { b.naissance = e.target.value.trim(); if (/^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee()) { b.type = eqPalier(+b.naissance); majChoix(); } }},
-      L("Le bon palier se choisit tout seul, et change tout seul aux anniversaires (10, 12, 16 et 18 ans). Vide : choisir le palier ci-dessous.",
-        "The right level is picked on its own, and changes on its own at birthdays (10, 12, 16 and 18). Empty: pick the level below.")));
+      L(`Le bon palier se choisit tout seul, et change tout seul aux anniversaires (${eqSeuils()} ans ; ${SIGNALETIQUE[eqPays()].nom}). Vide : choisir le palier ci-dessous.`,
+        `The right level is picked on its own, and changes on its own at birthdays (${eqSeuils()}; ${SIGNALETIQUE[eqPays()].nom}). Empty: pick the level below.`)));
     const choix = el("div", {class: "eq-choix"});
     const majChoix = () => choix.replaceChildren(...Object.entries(eqTypes()).map(([k, t]) => el("button", {type: "button", class: "eq-type" + (b.type === k ? " on" : ""),
       disabled: /^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee() && b.type !== k,
-      onclick: () => { b.type = k; majChoix(); }}, el("span", {class: "eq-ico"}, t[0]), el("b", {}, t[1]), el("small", {}, t[2]))));
+      onclick: () => { b.type = k; majChoix(); }}, el("span", {class: "eq-ico"}, t[0]), el("b", {}, t[1], " ", iconeNoeud(t[3])), el("small", {}, `${t[4]} · ${t[2]}`))));
     majChoix(); zone.append(choix);
     if (anOk) zone.append(el("div", {class: "det"}, L("Palier fixé par l'année de naissance : vider l'année pour le choisir à la main.", "Level set by the year of birth: empty the year to pick it by hand.")));
     // Temps d'écran : films et séries par jour (Jellyfin), compté de 4 h à 4 h ; à la fin, laisser finir ou couper
@@ -9493,12 +9524,12 @@ function eqAssistantRendre(c) {
       if (b.geste === "reactiver") zone.append(el("div", {class: "det"}, L("Un nouveau mot de passe est nécessaire : la musique avait été verrouillée à la désactivation.", "A new password is needed: music was locked when deactivating.")));
     }
   } else {
-    const t = eqTypes()[b.type], ligne = (k, v) => el("div", {class: "eq-ligne"}, el("span", {}, k), el("b", {}, v));
+    const t = eqTypes()[sigType(eqPays(), b.type)], ligne = (k, v) => el("div", {class: "eq-ligne"}, el("span", {}, k), el("b", {}, v));
     zone.append(el("div", {class: "eq-recap"}, b.etapes.includes("qui") ? ligne(L("Prénom", "Name"), b.nom.trim()) : null,
       ligne(L("Identifiant", "User name"), b.identifiant + (b.ancien && b.ancien.toLowerCase() !== b.identifiant ? L(` (avant : ${b.ancien})`, ` (was: ${b.ancien})`) : "")),
       b.etapes.includes("avatar") ? ligne(L("Avatar", "Avatar"), b.avatar ? (b.avatar.id === "photo" ? L("📷 photo importée", "📷 imported photo") : L("🖼️ dessin choisi", "🖼️ chosen drawing"))
         : b.avatarTag ? L("inchangé", "unchanged") : L("🎲 tiré au sort", "🎲 picked at random")) : null,
-      b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]}` + (b.naissance ? L(` (né·e en ${b.naissance}, suit les anniversaires)`, ` (born ${b.naissance}, follows birthdays)`) : "")) : null,
+      b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]} (${sigLogo(eqPays(), b.type)})` + (b.naissance ? L(` (né·e en ${b.naissance}, suit les anniversaires)`, ` (born ${b.naissance}, follows birthdays)`) : "")) : null,
       b.etapes.includes("age") ? ligne(L("Temps d'écran", "Screen time"), b.temps ? `${eqDuree(b.temps)} ${L("par jour", "a day")} · ${b.tempsFin === "couper" ? L("coupé tout de suite", "stopped right away") : L("le film en cours se finit", "the current movie finishes")}` : L("sans limite", "no limit")) : null,
       b.etapes.includes("age") ? ligne(L("Sous-titres", "Subtitles"), b.sourd ? L("🦻 toujours affichés", "🦻 always shown") : L("comme d'habitude", "as usual")) : null,
       ligne(L("Mot de passe", "Password"), b.changerMdp ? (b.voir ? b.mdp : "•".repeat(Math.min(b.mdp.length, 16))) : L("inchangé", "unchanged"))),

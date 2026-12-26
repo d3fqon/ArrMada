@@ -44,6 +44,7 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .opt .lab{font-weight:600;display:block;margin-bottom:6px}
 .opt .aide{color:var(--mut);font-size:13px;margin-top:5px}
 .opt .aide.pour{margin-top:4px}
+.sig-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 0;font-size:13px;color:var(--mut)}.sig-it{display:inline-flex;align-items:center;gap:5px}
 .membre{display:grid;grid-template-columns:38px minmax(6em,1fr) minmax(0,15em) auto;gap:8px;align-items:center;margin:0 0 8px}.m-av{flex:none;width:38px;height:38px;border-radius:50%;border:1px dashed #94a3b8;background:none;padding:0;cursor:pointer;font-size:18px;overflow:hidden}.m-av img{width:100%;height:100%;display:block}.membre .m-nom,.membre select{min-width:0;width:100%}
 @media (max-width:560px){.membre{grid-template-columns:38px minmax(0,1fr) auto;grid-template-areas:"av nom x" ". type type"}.membre .m-av{grid-area:av}.membre .m-nom{grid-area:nom}.membre select{grid-area:type}.membre .m-x{grid-area:x}}
 .m-x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 6px;line-height:1}.m-x:hover{color:#c0392b}.m-plus{margin-top:2px}
@@ -312,7 +313,28 @@ const LOGOS_CHOIX = {PLEX: {non: ["jellyfin"], complement: ["jellyfin", "plex"],
   AIRSONIC: {non: ["navidrome"], complement: ["navidrome", "airsonic"], remplace: ["airsonic"]}};
 function logosChoix(cle, val) { return ((LOGOS_CHOIX[cle] || {})[val] || []).map(n => icone(n, "logo")).join(""); }
 function iconeNoeud(html) { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild || document.createTextNode(""); }
-document.head.insertAdjacentHTML("beforeend", "<style>.ico{width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:.35em;flex:none}" +
+// Signalétique des âges (films et séries) selon le pays du navire : seuil d'âge de chaque palier (âge atteint dans
+// l'année), sa pastille (couleurs et texte de la signalétique du pays, dessinées ici : pas les logos officiels) et la note
+// maximale envoyée à Jellyfin (note/sous : MaxParentalRating/MaxParentalSubRating, échelle de ses tables par pays).
+// Un palier absent du pays (Italie : pas de 16) se replie sur le palier du dessous. Même table dans arrmada-equipage (CI).
+const SIGNALETIQUE = {"FR":{"nom":"Signalétique française (Arcom, CNC)","types":{"petit":{"logo":"TP","age":0,"note":0,"c":"#ffffff","t":"#111111","f":"rond"},"enfant":{"logo":"-10","age":10,"note":10,"c":"#ffffff","t":"#111111","f":"rond"},"ado":{"logo":"-12","age":12,"note":12,"c":"#ffffff","t":"#111111","f":"rond"},"grand_ado":{"logo":"-16","age":16,"note":16,"c":"#ffffff","t":"#111111","f":"rond"},"adulte":{"logo":"-18","age":18,"c":"#ffffff","t":"#111111","f":"rond"}}},"DE":{"nom":"FSK","types":{"petit":{"logo":"FSK 0","age":0,"note":0,"c":"#ffffff","t":"#111111","f":"carre"},"enfant":{"logo":"FSK 6","age":6,"note":6,"c":"#ffed00","t":"#111111","f":"carre"},"ado":{"logo":"FSK 12","age":12,"note":12,"c":"#00a651","t":"#ffffff","f":"carre"},"grand_ado":{"logo":"FSK 16","age":16,"note":16,"c":"#009fe3","t":"#ffffff","f":"carre"},"adulte":{"logo":"FSK 18","age":18,"c":"#e30613","t":"#ffffff","f":"carre"}}},"ES":{"nom":"ICAA","types":{"petit":{"logo":"TP","age":0,"note":0,"c":"#009846","t":"#ffffff","f":"rond"},"enfant":{"logo":"7","age":7,"note":11,"c":"#0069b4","t":"#ffffff","f":"rond"},"ado":{"logo":"12","age":12,"note":12,"c":"#f9b000","t":"#111111","f":"rond"},"grand_ado":{"logo":"16","age":16,"note":16,"c":"#ec6608","t":"#ffffff","f":"rond"},"adulte":{"logo":"18","age":18,"c":"#e30613","t":"#ffffff","f":"rond"}}},"IT":{"nom":"Classificazione MiC (2021)","types":{"petit":{"logo":"T","age":0,"note":0,"c":"#3aaa35","t":"#ffffff","f":"carre"},"enfant":{"logo":"6+","age":6,"note":6,"c":"#009fe3","t":"#ffffff","f":"carre"},"ado":{"logo":"14+","age":14,"note":14,"c":"#f39200","t":"#ffffff","f":"carre"},"adulte":{"logo":"18+","age":18,"c":"#e30613","t":"#ffffff","f":"carre"}}},"BR":{"nom":"ClassInd","types":{"petit":{"logo":"L","age":0,"note":0,"c":"#00a651","t":"#ffffff","f":"carre"},"enfant":{"logo":"10","age":10,"note":10,"c":"#0090d0","t":"#ffffff","f":"carre"},"ado":{"logo":"12","age":12,"note":12,"c":"#ffcc00","t":"#111111","f":"carre"},"grand_ado":{"logo":"16","age":16,"note":16,"c":"#e30613","t":"#ffffff","f":"carre"},"adulte":{"logo":"18","age":18,"c":"#111111","t":"#ffffff","f":"carre"}}},"US":{"nom":"MPA","types":{"petit":{"logo":"G","age":0,"note":0,"c":"#ffffff","t":"#111111","f":"carre"},"enfant":{"logo":"PG","age":10,"note":10,"c":"#ffffff","t":"#111111","f":"carre"},"ado":{"logo":"PG-13","age":13,"note":13,"c":"#ffffff","t":"#111111","f":"carre"},"grand_ado":{"logo":"R","age":17,"note":17,"sous":0,"c":"#ffffff","t":"#111111","f":"carre"},"adulte":{"logo":"NC-17","age":18,"c":"#ffffff","t":"#111111","f":"carre"}}},"GB":{"nom":"BBFC","types":{"petit":{"logo":"U","age":0,"note":0,"c":"#00a650","t":"#ffffff","f":"rond"},"enfant":{"logo":"PG","age":8,"note":8,"c":"#fcb813","t":"#111111","f":"rond"},"ado":{"logo":"12","age":12,"note":12,"c":"#f37021","t":"#ffffff","f":"rond"},"grand_ado":{"logo":"15","age":15,"note":15,"c":"#e4007c","t":"#ffffff","f":"rond"},"adulte":{"logo":"18","age":18,"c":"#dc0a0a","t":"#ffffff","f":"rond"}}}};
+const SIG_ORDRE = ["petit", "enfant", "ado", "grand_ado", "adulte"];
+// Pays de la signalétique : la langue du navire, et pour l'anglais le fuseau horaire (Royaume-Uni, Irlande : BBFC)
+const sigPays = (langue, fuseau) => langue === "en" ? (/^Europe\/(London|Belfast|Dublin)$/.test(fuseau || "") ? "GB" : "US")
+  : ({de: "DE", es: "ES", it: "IT", "pt-BR": "BR"})[langue] || "FR";
+const sigType = (p, t) => SIGNALETIQUE[p].types[t] ? t : t === "grand_ado" ? "ado" : "adulte";
+const sigTypes = p => SIG_ORDRE.filter(t => SIGNALETIQUE[p].types[t]).reverse();   // adulte d'abord
+function sigPalier(p, an) { const a = new Date().getFullYear() - an; let r = "petit"; for (const t of SIG_ORDRE) { const x = SIGNALETIQUE[p].types[t]; if (x && a >= x.age) r = t; } return r; }
+function sigAges(p, t) {   // [âge mini, âge maxi ou null]
+  const l = SIG_ORDRE.filter(x => SIGNALETIQUE[p].types[x]), i = l.indexOf(sigType(p, t)), suiv = l[i + 1];
+  return [SIGNALETIQUE[p].types[l[i]].age, suiv ? SIGNALETIQUE[p].types[suiv].age - 1 : null];
+}
+const sigLogo = (p, t) => SIGNALETIQUE[p].types[sigType(p, t)].logo;
+function sigPastille(p, t) {
+  const x = SIGNALETIQUE[p].types[sigType(p, t)];
+  return `<span class="sig${x.f === "rond" ? " rond" : ""}" style="background:${x.c};color:${x.t}" title="${SIGNALETIQUE[p].nom}">${x.logo}</span>`;
+}
+document.head.insertAdjacentHTML("beforeend", "<style>.sig{display:inline-flex;align-items:center;justify-content:center;min-width:2.2em;height:1.7em;padding:0 .4em;box-sizing:border-box;border:1.5px solid rgba(0,0,0,.6);border-radius:4px;font:800 .78em/1 system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;vertical-align:middle;flex:none}.sig.rond{border-radius:999px;min-width:1.9em}.ico{width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:.35em;flex:none}" +
   ".ico.logo{width:auto;max-width:2.6em;height:1.25em}" +
   ".drap{width:1.65em;height:1.1em;vertical-align:-.18em;margin-right:.45em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}" +
   ".flotte{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.flotte button{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:.92em;cursor:pointer}" +
@@ -461,7 +483,6 @@ const TR = {
    "✓ copié": "✓ kopiert",
    "⭐ conseillé": "⭐ empfohlen",
    "＋ Ajouter quelqu'un": "＋ Jemanden hinzufügen",
-   "🎧 Grand ado (-16 ans)": "🎧 Ältere Jugendliche (ab 16)",
    "🎬 <b>Jellyfin<\/b> : regarder les films et les séries": "🎬 <b>Jellyfin<\/b>: Filme und Serien schauen",
    "🎵 <b>Navidrome<\/b> : écouter la musique": "🎵 <b>Navidrome<\/b>: Musik hören",
    "👆 clic = copié": "👆 Klick = kopiert",
@@ -471,12 +492,16 @@ const TR = {
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: einen fehlenden Film oder eine Serie wünschen, sie kommt von selbst.",
    "🧑 Adulte": "🧑 Erwachsen",
    "🧑‍🎓 Ado": "🧑‍🎓 Jugendlich",
-   "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Jugendlich (ab 12)",
    "🧒 Enfant": "🧒 Kind",
-   "🧒 Enfant (-10 ans)": "🧒 Kind (ab 10)",
-   "🧸 Tout-petit (tous publics)": "🧸 Kleinkind (ohne Altersgrenze)",
    " Revenez à l'étape concernée pour corriger, puis relancez.": " Zum betroffenen Schritt zurückgehen, korrigieren und neu starten.",
-   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Nach 4 Stunden immer noch keine Antwort: das Installationsfenster auf dem Server ansehen."
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Nach 4 Stunden immer noch keine Antwort: das Installationsfenster auf dem Server ansehen.",
+   "🎧 Grand ado": "🎧 Ältere Jugendliche",
+   "🧸 Tout-petit": "🧸 Kleinkind",
+   "moins de %s ans": "unter %s Jahren",
+   "%s à %s ans": "%s bis %s Jahre",
+   "%s ans et plus": "ab %s Jahren",
+   "Paliers selon la signalétique du pays": "Stufen nach der Altersfreigabe des Landes",
+   "%s ans": "%s Jahre"
   },
   "etapes": {
    "adresse": {
@@ -896,7 +921,6 @@ const TR = {
    "✓ copié": "✓ copiado",
    "⭐ conseillé": "⭐ recomendado",
    "＋ Ajouter quelqu'un": "＋ Añadir a alguien",
-   "🎧 Grand ado (-16 ans)": "🎧 Adolescente mayor (16+)",
    "🎬 <b>Jellyfin<\/b> : regarder les films et les séries": "🎬 <b>Jellyfin<\/b>: ver películas y series",
    "🎵 <b>Navidrome<\/b> : écouter la musique": "🎵 <b>Navidrome<\/b>: escuchar música",
    "👆 clic = copié": "👆 clic = copiado",
@@ -906,12 +930,16 @@ const TR = {
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: pida una película o serie que falte, llega sola.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Adolescente",
-   "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Adolescente (12+)",
    "🧒 Enfant": "🧒 Niño",
-   "🧒 Enfant (-10 ans)": "🧒 Niño (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Pequeño (todos los públicos)",
    " Revenez à l'étape concernée pour corriger, puis relancez.": " Vuelva al paso afectado para corregirlo y luego relance.",
-   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Sigue sin respuesta tras 4 horas: mire la ventana de la instalación, en el servidor."
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Sigue sin respuesta tras 4 horas: mire la ventana de la instalación, en el servidor.",
+   "🎧 Grand ado": "🎧 Adolescente mayor",
+   "🧸 Tout-petit": "🧸 Pequeño",
+   "moins de %s ans": "menos de %s años",
+   "%s à %s ans": "de %s a %s años",
+   "%s ans et plus": "%s años o más",
+   "Paliers selon la signalétique du pays": "Niveles según la calificación por edades del país",
+   "%s ans": "%s años"
   },
   "etapes": {
    "adresse": {
@@ -1331,7 +1359,6 @@ const TR = {
    "✓ copié": "✓ copiato",
    "⭐ conseillé": "⭐ consigliato",
    "＋ Ajouter quelqu'un": "＋ Aggiungi qualcuno",
-   "🎧 Grand ado (-16 ans)": "🎧 Ragazzo grande (16+)",
    "🎬 <b>Jellyfin<\/b> : regarder les films et les séries": "🎬 <b>Jellyfin<\/b>: guardare film e serie",
    "🎵 <b>Navidrome<\/b> : écouter la musique": "🎵 <b>Navidrome<\/b>: ascoltare musica",
    "👆 clic = copié": "👆 clic = copiato",
@@ -1341,12 +1368,16 @@ const TR = {
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: chieda un film o una serie che manca, arriva da solo.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Ragazzo",
-   "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Ragazzo (12+)",
    "🧒 Enfant": "🧒 Bambino",
-   "🧒 Enfant (-10 ans)": "🧒 Bambino (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Piccolo (per tutti)",
    " Revenez à l'étape concernée pour corriger, puis relancez.": " Tornate al passo interessato per correggere, poi rilanciate.",
-   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ancora nessuna risposta dopo 4 ore: guardate la finestra dell'installazione, sul server."
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ancora nessuna risposta dopo 4 ore: guardate la finestra dell'installazione, sul server.",
+   "🎧 Grand ado": "🎧 Adolescente grande",
+   "🧸 Tout-petit": "🧸 Piccolo",
+   "moins de %s ans": "meno di %s anni",
+   "%s à %s ans": "da %s a %s anni",
+   "%s ans et plus": "%s anni e più",
+   "Paliers selon la signalétique du pays": "Livelli secondo la classificazione per età del paese",
+   "%s ans": "%s anni"
   },
   "etapes": {
    "adresse": {
@@ -1766,7 +1797,6 @@ const TR = {
    "✓ copié": "✓ copiado",
    "⭐ conseillé": "⭐ recomendado",
    "＋ Ajouter quelqu'un": "＋ Adicionar alguém",
-   "🎧 Grand ado (-16 ans)": "🎧 Adolescente mais velho (16+)",
    "🎬 <b>Jellyfin<\/b> : regarder les films et les séries": "🎬 <b>Jellyfin<\/b>: assistir a filmes e séries",
    "🎵 <b>Navidrome<\/b> : écouter la musique": "🎵 <b>Navidrome<\/b>: ouvir música",
    "👆 clic = copié": "👆 clique = copiado",
@@ -1776,12 +1806,16 @@ const TR = {
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: peça um filme ou uma série que falta, chega sozinho.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Adolescente",
-   "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Adolescente (12+)",
    "🧒 Enfant": "🧒 Criança",
-   "🧒 Enfant (-10 ans)": "🧒 Criança (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Pequeno (livre para todos)",
    " Revenez à l'étape concernée pour corriger, puis relancez.": " Volte à etapa em questão para corrigir e depois recomece.",
-   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ainda sem resposta depois de 4 horas: veja a janela da instalação, no servidor."
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ainda sem resposta depois de 4 horas: veja a janela da instalação, no servidor.",
+   "🎧 Grand ado": "🎧 Adolescente mais velho",
+   "🧸 Tout-petit": "🧸 Pequenino",
+   "moins de %s ans": "menos de %s anos",
+   "%s à %s ans": "de %s a %s anos",
+   "%s ans et plus": "%s anos ou mais",
+   "Paliers selon la signalétique du pays": "Níveis conforme a classificação indicativa do país",
+   "%s ans": "%s anos"
   },
   "etapes": {
    "adresse": {
@@ -2180,7 +2214,7 @@ const UI_EN = {
   "Les comptes à préparer": "Accounts to prepare",
   "Prénom": "First name", "Âge": "Age", "Retirer": "Remove", "＋ Ajouter quelqu'un": "＋ Add someone",
   "🧑 Adulte": "🧑 Adult", "🧑‍🎓 Ado": "🧑‍🎓 Teen", "🧒 Enfant": "🧒 Child",
-  "🎧 Grand ado (-16 ans)": "🎧 Older teen (16+)", "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Teen (12+)", "🧒 Enfant (-10 ans)": "🧒 Child (10+)", "🧸 Tout-petit (tous publics)": "🧸 Little one (all audiences)", "Avatar": "Avatar",
+  "🎧 Grand ado": "🎧 Older teen", "🧸 Tout-petit": "🧸 Little one", "moins de %s ans": "under %s", "%s à %s ans": "%s to %s", "%s ans": "%s", "%s ans et plus": "%s and over", "Paliers selon la signalétique du pays": "Levels following the country's age ratings", "Avatar": "Avatar",
   "Qui voit les sous-titres": "Who sees subtitles", "Aucun compte pour l'instant : en ajouter un ci-dessus.": "No account yet: add one above.", "Cochez au moins un compte : celui de la personne sourde ou malentendante.": "Tick at least one account: the deaf or hard-of-hearing person's.",
   "Films à succès ajoutés tout seuls": "Hit movies added on their own",
   "Choisis parmi les films au cinéma en ce moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org) ; ils arrivent dès leur sortie en vidéo.": "Picked among the movies in cinemas right now, from viewers' ratings and number of reviews on TMDb (The Movie Database, themoviedb.org); they arrive as soon as they are out on video.",
@@ -2506,7 +2540,13 @@ function champ(k) {
 }
 
 // Comptes à préparer : lignes prénom + âge ; un prénom sans accent ni espace (il sert d'identifiant)
-const TYPES_MEMBRE = [["adulte", "🧑 Adulte"], ["grand_ado", "🎧 Grand ado (-16 ans)"], ["ado", "🧑‍🎓 Ado (-12 ans)"], ["enfant", "🧒 Enfant (-10 ans)"], ["petit", "🧸 Tout-petit (tous publics)"]];
+// Paliers d'âge : ceux de la signalétique du pays du navire (SIGNALETIQUE, outils/web/icones.js), langue choisie au 1er pas
+const NOMS_TYPE = {adulte: "🧑 Adulte", grand_ado: "🎧 Grand ado", ado: "🧑‍🎓 Ado", enfant: "🧒 Enfant", petit: "🧸 Tout-petit"};
+const paysSig = () => sigPays(vals.LANGUE || "fr", S && S.fuseau);
+function agesTxt(p, k) {
+  const [a, b] = sigAges(p, k);
+  return k === "petit" ? t("moins de %s ans").replace("%s", b + 1) : b == null ? t("%s ans et plus").replace("%s", a) : a === b ? t("%s ans").replace("%s", a) : t("%s à %s ans").replace("%s", a).replace("%s", b);
+}
 function membresListe() { return (vals.FAMILLE_MEMBRES || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty, av] = x.split(":"); return {n, ty: ty || "adulte", av: av || ""}; }); }
 const membreVal = m => `${m.n}:${m.ty}${m.av ? ":" + m.av : ""}`;   // « Nom:type:dessin » (dessin facultatif)
 let galerieP = null;
@@ -2515,11 +2555,12 @@ function membresEcrire(l) { vals.FAMILLE_MEMBRES = l.filter(m => m.n).map(membre
 function nomMembre(x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32); }
 function dessinerMembres() {
   const ed = $("#membres-ed"); if (!ed) return;
-  const l = membresListe();
+  const l = membresListe(), p = paysSig();
   ed.innerHTML = l.map((m, i) => `<div class="membre"><button type="button" class="m-av" data-i="${i}" title="${esc(t("Avatar"))}" aria-label="${esc(t("Avatar"))} ${esc(m.n)}">${m.av ? `<img src="../avatars/${esc(m.av)}.svg" alt="">` : "🎲"}</button><input type="text" class="m-nom" data-i="${i}" value="${esc(m.n)}" aria-label="${esc(t("Prénom"))}" autocomplete="off" spellcheck="false">` +
-    `<select class="m-type" data-i="${i}" aria-label="${esc(t("Âge"))}">${TYPES_MEMBRE.map(([c, lib]) => `<option value="${c}" ${c === m.ty ? "selected" : ""}>${esc(t(lib))}</option>`).join("")}</select>` +
+    `<select class="m-type" data-i="${i}" aria-label="${esc(t("Âge"))}">${sigTypes(p).map(c => `<option value="${c}" ${c === sigType(p, m.ty) ? "selected" : ""}>${esc(t(NOMS_TYPE[c]))} (${esc(sigLogo(p, c))})</option>`).join("")}</select>` +
     `<button type="button" class="m-x" data-i="${i}" title="${esc(t("Retirer"))}" aria-label="${esc(t("Retirer"))}">×</button></div>`).join("") +
-    (l.length < 12 ? `<button type="button" class="btn m-plus">${t("＋ Ajouter quelqu'un")}</button>` : "");
+    (l.length < 12 ? `<button type="button" class="btn m-plus">${t("＋ Ajouter quelqu'un")}</button>` : "") +
+    `<p class="sig-leg">${esc(t("Paliers selon la signalétique du pays"))}, ${esc(SIGNALETIQUE[p].nom)} : ${sigTypes(p).reverse().map(c => `<span class="sig-it">${sigPastille(p, c)} ${esc(agesTxt(p, c))}</span>`).join("")}</p>`;
   ed.querySelectorAll(".m-nom").forEach(i => i.addEventListener("input", () => {
     const p = i.selectionStart, v = nomMembre(i.value); if (v !== i.value) { const q = Math.max(0, p - (i.value.length - v.length)); i.value = v; i.setSelectionRange(q, q); }
     const l = membresListe(); l[+i.dataset.i].n = v || ""; vals.FAMILLE_MEMBRES = l.map(membreVal).join(" ");

@@ -7,6 +7,7 @@
 3. Les manuels annoncent la version du script.
 4. Les liens relatifs des README mènent à un fichier du dépôt.
 5. Chaque message simple du bilan du serveur a son gabarit de traduction (BILAN_EN).
+6. Paliers d'âge : même signalétique (pastilles, âges, notes Jellyfin) dans les pages et dans arrmada-equipage.
 Les pages web (traductions, démo, syntaxe JavaScript) : verif_pages.py."""
 import glob, json, os, re, sys, urllib.parse
 _principal = sys.argv[1] if len(sys.argv) > 1 else "Projet_ArrMada_deploy-stack.sh"
@@ -95,6 +96,16 @@ for m in re.finditer(rf"\b(?:ok|att|ko) {ARG}\s+({ARG})(?:\s+({ARG}))?", doc):
         t = gabarit(g[1:-1])
         if t not in bilan and t not in SANS_GABARIT and not re.fullmatch(r"(\{\d+\})*", t):
             erreurs.append(f"arrmada-doctor-doctor : « {t} » sans gabarit dans BILAN_EN (outils/appareils/reglages.html)")
+
+# 6. Signalétique des paliers d'âge : pages (outils/web/icones.js) et comptes Jellyfin (arrmada-equipage)
+def _sig(chemin, motif):
+    m = re.search(motif, open(os.path.join(_dossier, chemin), encoding="utf-8").read(), re.M)
+    return {p: {t: {c: x.get(c) for c in ("logo", "age", "note", "sous")} for t, x in v["types"].items()}
+            for p, v in json.loads(m.group(1)).items()} if m else None
+_s1 = _sig("outils/web/icones.js", r"^const SIGNALETIQUE = (\{.*\});$")
+_s2 = _sig("outils/sbin/arrmada-equipage", r"^SIGNALETIQUE = (\{.*\})$")
+if not _s1 or _s1 != _s2:
+    erreurs.append("SIGNALETIQUE : outils/web/icones.js et outils/sbin/arrmada-equipage ne disent pas la même chose")
 
 print("\n".join(erreurs) or "cohérence : OK")
 sys.exit(1 if erreurs else 0)

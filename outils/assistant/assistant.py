@@ -10,6 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 DOSSIER, PORT, CONF, NOM = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
 PAGE = open(os.path.join(DOSSIER, "assistant.html"), "rb").read()
 SCHEMA = json.load(open(os.path.join(DOSSIER, "schema.json"), encoding="utf-8"))
+try: FUSEAU = os.path.realpath("/etc/localtime").split("zoneinfo/", 1)[1]   # signalétique des âges (anglais : BBFC ou MPA)
+except (OSError, IndexError): FUSEAU = ""
 VALEURS = json.load(open(os.path.join(DOSSIER, "valeurs.json"), encoding="utf-8"))
 try: EN = json.load(open(os.path.join(DOSSIER, "en.json"), encoding="utf-8"))   # libellés anglais des réglages
 except (OSError, ValueError): EN = {}
@@ -181,7 +183,7 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"depots": [{k: v for k, v in x.items() if k != "chemin"} for x in infos()], "neuf": IMPORT.get("neuf", False)})
         if p == "/api/schema":
             return self.send(200, {"schema": [g for g in SCHEMA if any(o["cle"] in CLES for o in g["options"])],
-                                   "cles": CLES, "requis": REQUIS, "valeurs": VALEURS, "nom": NOM, "machine": os.uname().nodename, "reseau": RESEAU, "navires": NAVIRES,
+                                   "cles": CLES, "requis": REQUIS, "valeurs": VALEURS, "nom": NOM, "machine": os.uname().nodename, "reseau": RESEAU, "navires": NAVIRES, "fuseau": FUSEAU,
                                    "en": {"options": {k: v for k, v in EN.get("options", {}).items() if k in CLES}}})
         self.send(404, {"erreur": "introuvable"})
 

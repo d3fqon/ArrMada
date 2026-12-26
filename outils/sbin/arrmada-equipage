@@ -13,18 +13,57 @@ AK = "http://127.0.0.1:9100/api/v3"; JF = "http://127.0.0.1:8096"
 ADMIN_GROUP = "authentik Admins"
 IDENT = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}")
 TYPES = ("adulte", "grand_ado", "ado", "enfant", "petit")
-# Échelle de Jellyfin : 0 = tous publics, 10 = FR-10 / PG, 13 = FR-12 / PG-13, 16 = FR-16 ; adulte = sans limite
-NOTE_MAX = {"grand_ado": 16, "ado": 13, "enfant": 10, "petit": 0}
+# Signalétique des âges selon le pays du navire : seuil d'âge de chaque palier, texte de sa pastille, note maximale
+# Jellyfin (MaxParentalRating, et MaxParentalSubRating si « sous ») ; adulte = sans limite. Même table que
+# SIGNALETIQUE dans outils/web/icones.js (pages Réglages et assistant), vérifiée par la CI.
+SIGNALETIQUE = {"FR": {"nom": "Signalétique française (Arcom, CNC)", "types": {"petit": {"logo": "TP", "age": 0, "note": 0}, "enfant": {"logo": "-10", "age": 10, "note": 10}, "ado": {"logo": "-12", "age": 12, "note": 12}, "grand_ado": {"logo": "-16", "age": 16, "note": 16}, "adulte": {"logo": "-18", "age": 18}}}, "DE": {"nom": "FSK", "types": {"petit": {"logo": "FSK 0", "age": 0, "note": 0}, "enfant": {"logo": "FSK 6", "age": 6, "note": 6}, "ado": {"logo": "FSK 12", "age": 12, "note": 12}, "grand_ado": {"logo": "FSK 16", "age": 16, "note": 16}, "adulte": {"logo": "FSK 18", "age": 18}}}, "ES": {"nom": "ICAA", "types": {"petit": {"logo": "TP", "age": 0, "note": 0}, "enfant": {"logo": "7", "age": 7, "note": 11}, "ado": {"logo": "12", "age": 12, "note": 12}, "grand_ado": {"logo": "16", "age": 16, "note": 16}, "adulte": {"logo": "18", "age": 18}}}, "IT": {"nom": "Classificazione MiC (2021)", "types": {"petit": {"logo": "T", "age": 0, "note": 0}, "enfant": {"logo": "6+", "age": 6, "note": 6}, "ado": {"logo": "14+", "age": 14, "note": 14}, "adulte": {"logo": "18+", "age": 18}}}, "BR": {"nom": "ClassInd", "types": {"petit": {"logo": "L", "age": 0, "note": 0}, "enfant": {"logo": "10", "age": 10, "note": 10}, "ado": {"logo": "12", "age": 12, "note": 12}, "grand_ado": {"logo": "16", "age": 16, "note": 16}, "adulte": {"logo": "18", "age": 18}}}, "US": {"nom": "MPA", "types": {"petit": {"logo": "G", "age": 0, "note": 0}, "enfant": {"logo": "PG", "age": 10, "note": 10}, "ado": {"logo": "PG-13", "age": 13, "note": 13}, "grand_ado": {"logo": "R", "age": 17, "note": 17, "sous": 0}, "adulte": {"logo": "NC-17", "age": 18}}}, "GB": {"nom": "BBFC", "types": {"petit": {"logo": "U", "age": 0, "note": 0}, "enfant": {"logo": "PG", "age": 8, "note": 8}, "ado": {"logo": "12", "age": 12, "note": 12}, "grand_ado": {"logo": "15", "age": 15, "note": 15}, "adulte": {"logo": "18", "age": 18}}}}
+SIG_ORDRE = ("petit", "enfant", "ado", "grand_ado", "adulte")
 SANS_MDP_FILMS = ("enfant", "petit")   # profil de films sans mot de passe (télé), films non classés bloqués
 # Temps d'écran (films et séries, Jellyfin) : règles lues par arrmada-temps-ecran, qui compte et applique
 TEMPS_REGLES = "/var/lib/arrmada/temps-regles.json"; TEMPS_ETAT = "/var/lib/arrmada/temps-ecran.json"
-LIB_TYPE = {"adulte": "Adulte", "grand_ado": "Grand ado (-16 ans)", "ado": "Ado (-12 ans)", "enfant": "Enfant (-10 ans)", "petit": "Tout-petit (tous publics)"}
+NOMS_TYPE = {"adulte": "Adulte", "grand_ado": "Grand ado", "ado": "Ado", "enfant": "Enfant", "petit": "Tout-petit"}
+
+
+def fuseau():
+    try:
+        return os.path.realpath("/etc/localtime").split("zoneinfo/", 1)[1]
+    except (OSError, IndexError):
+        return ""
+
+
+_PAYS = []
+def pays():
+    """Pays de la signalétique : la langue du navire ; pour l'anglais, le fuseau (Royaume-Uni, Irlande : BBFC, sinon MPA)."""
+    if not _PAYS:
+        _PAYS.append(pays_lu())
+    return _PAYS[0]
+
+
+def pays_lu():
+    r = lire_json(os.path.join(REGL, "reglages.json"))   # valeurs en vigueur, comme la page Réglages
+    lg = ((r.get("valeurs") or {}).get("LANGUE") or {}).get("v") or "fr"
+    if lg == "en":
+        return "GB" if (r.get("fuseau") or fuseau()) in ("Europe/London", "Europe/Belfast", "Europe/Dublin") else "US"
+    return {"de": "DE", "es": "ES", "it": "IT", "pt-BR": "BR"}.get(lg, "FR")
+
+
+def sig_type(t):   # palier absent du pays (Italie : pas de 16) : celui du dessous
+    return t if t in SIGNALETIQUE[pays()]["types"] else "ado" if t == "grand_ado" else "adulte"
+
+
+def lib_type(t):
+    t = sig_type(t)
+    return f"{NOMS_TYPE[t]} ({SIGNALETIQUE[pays()]['types'][t]['logo']})"
 
 
 def palier(an):
-    """Palier d'après l'année de naissance : âge atteint dans l'année, comme les interdictions « -10, -12, -16 ans »."""
-    a = time.localtime().tm_year - an
-    return "petit" if a < 10 else "enfant" if a < 12 else "ado" if a < 16 else "grand_ado" if a < 18 else "adulte"
+    """Palier d'après l'année de naissance (âge atteint dans l'année), selon les seuils de la signalétique du pays."""
+    a, r = time.localtime().tm_year - an, "petit"
+    for t in SIG_ORDRE:
+        x = SIGNALETIQUE[pays()]["types"].get(t)
+        if x and a >= x["age"]:
+            r = t
+    return r
 
 
 def temps_de(ua):
@@ -342,8 +381,14 @@ def type_de(a, j, cle=""):
     if t in TYPES:
         return t
     m = ((j or {}).get("Policy") or {}).get("MaxParentalRating")
-    return ("adulte" if m is None else "petit" if m <= 0 else "enfant" if m <= 10 else "ado" if m <= 13
-            else "grand_ado" if m <= 17 else "adulte")
+    if m is None:
+        return "adulte"
+    r = "petit"   # le plus haut palier du pays dont la note ne dépasse pas celle du compte
+    for t in SIG_ORDRE[:-1]:
+        x = SIGNALETIQUE[pays()]["types"].get(t)
+        if x and x["note"] <= m:
+            r = t
+    return r if m < 18 else "adulte"
 
 
 def etat_ecrire(operation=None):
@@ -414,9 +459,11 @@ def politique_jellyfin(uid, type_, actif):
     p = jf("GET", f"/Users/{uid}")["Policy"]
     p.update(IsDisabled=not actif, IsHidden=False, IsAdministrator=False, EnableContentDeletion=False)
     if type_ == "adulte":
-        p.update(MaxParentalRating=None, BlockUnratedItems=[])
+        p.update(MaxParentalRating=None, MaxParentalSubRating=None, BlockUnratedItems=[])
     else:
-        p.update(MaxParentalRating=NOTE_MAX[type_], BlockUnratedItems=["Movie", "Series"] if type_ in SANS_MDP_FILMS else [])
+        x = SIGNALETIQUE[pays()]["types"][sig_type(type_)]
+        p.update(MaxParentalRating=x["note"], MaxParentalSubRating=x.get("sous"),
+                 BlockUnratedItems=["Movie", "Series"] if type_ in SANS_MDP_FILMS else [])
     jf("POST", f"/Users/{uid}/Policy", p)
 
 
@@ -566,7 +613,7 @@ def temps_bonus(d):
 
 
 def recalculer():
-    """Chaque nuit : un membre avec une année de naissance passe tout seul au palier de son âge (10, 12, 16, 18 ans)."""
+    """Chaque nuit : un membre avec une année de naissance passe tout seul au palier de son âge (seuils du pays)."""
     a, j, _ = comptes()
     for cle, ua in a.items():
         an = naissance_de(ua)
@@ -580,7 +627,7 @@ def recalculer():
         if uj:
             politique_jellyfin(uj["Id"], neuf, not ((uj.get("Policy") or {}).get("IsDisabled")))
         nom = ua.get("name") or ua.get("username")
-        msg = f"{nom} passe de « {LIB_TYPE.get(ancien, ancien)} » à « {LIB_TYPE[neuf]} » (année de naissance {an})."
+        msg = f"{nom} passe de « {lib_type(ancien)} » à « {lib_type(neuf)} » (année de naissance {an})."
         if ancien in SANS_MDP_FILMS and neuf not in SANS_MDP_FILMS:
             msg += " Son profil de films n'a toujours pas de mot de passe : lui en donner un (page Réglages, Équipage, Mot de passe)."
         subprocess.run(["logger", "-t", "arrmada-equipage", msg])

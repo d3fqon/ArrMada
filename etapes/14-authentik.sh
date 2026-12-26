@@ -200,7 +200,7 @@ jellyfin_provision() {
     curl -sf -m 60 -X POST -H "$A" -H "$CT" -d '{"ResetPassword":true}' "${JF}/Users/${uid}/Password" >/dev/null || true
     pol=$(curl -sf -m 60 -H "$A" "${JF}/Users/${uid}" | jq -c '.Policy | .IsDisabled=true | .IsHidden=false | .IsAdministrator=false | .EnableContentDeletion=false' 2>/dev/null) || pol=""
     [[ -n "$pol" ]] && { curl -sf -m 60 -X POST -H "$A" -H "$CT" -d "$pol" "${JF}/Users/${uid}/Policy" >/dev/null || true; }
-    log "Jellyfin : compte personnel ${m} préparé, désactivé en attendant les parents (doc 4.8)$(case "${MEMBRE_TYPE[$m]}" in grand_ado) echo " (palier : « -16 ans »)" ;; ado) echo " (palier : « -12 ans »)" ;; enfant) echo " (palier : « -10 ans »)" ;; petit) echo " (palier : « tous publics »)" ;; esac)."
+    log "Jellyfin : compte personnel ${m} préparé, désactivé en attendant les parents (doc 4.8)$( [[ "${MEMBRE_TYPE[$m]}" != adulte ]] && echo " (palier : ${MEMBRE_TYPE[$m]})")."
   done
 
   # Masque le compte admin de l'écran de login (il reste utilisable via "Connexion manuelle")

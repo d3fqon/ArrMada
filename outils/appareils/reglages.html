@@ -676,8 +676,7 @@ function controle(o, cur) {
   }
   if (o.cle === "FAMILLE_MEMBRES") {   // profils préparés : une ligne prénom + âge (la valeur reste « Nom:type Nom:type »)
     const boite = el("div", {class: "membres-ed"});
-    const TYPES = [["adulte", L("🧑 Adulte", "🧑 Adult")], ["grand_ado", L("🎧 Grand ado (-16 ans)", "🎧 Older teen (16+)")], ["ado", L("🧑‍🎓 Ado (-12 ans)", "🧑‍🎓 Teen (12+)")],
-      ["enfant", L("🧒 Enfant (-10 ans)", "🧒 Child (10+)")], ["petit", L("🧸 Tout-petit (tous publics)", "🧸 Little one (all audiences)")]];
+    const p = eqPays(), noms = EQ_NOMS(), TYPES = sigTypes(p).map(k => [k, `${noms[k][0]} ${noms[k][1]} (${sigLogo(p, k)})`]);
     const liste = () => String(o.cle in modifs ? modifs[o.cle] : cur.v || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty, av] = x.split(":"); return {n, ty: ty || "adulte", av: av || ""}; });
     const ecrire = l => change(l.filter(m => m.n).map(m => `${m.n}:${m.ty}${m.av ? ":" + m.av : ""}`).join(" "));
     const propre = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32);
@@ -692,7 +691,7 @@ function controle(o, cur) {
           oninput: e => { const t = e.target, p = t.selectionStart, v = propre(t.value); if (v !== t.value) { const q = Math.max(0, p - (t.value.length - v.length)); t.value = v; t.setSelectionRange(q, q); } },
           onchange: e => { const l = liste(); l[i].n = e.target.value; ecrire(l); dessiner(); }}),
         el("select", {"aria-label": L("Âge", "Age"), onchange: e => { const l = liste(); l[i].ty = e.target.value; ecrire(l); }},
-          ...TYPES.map(([c, lib]) => el("option", {value: c, selected: c === m.ty}, lib))),
+          ...TYPES.map(([c, lib]) => el("option", {value: c, selected: c === sigType(p, m.ty)}, lib))),
         el("button", {type: "button", class: "m-x", title: L("Retirer", "Remove"), "aria-label": `${L("Retirer", "Remove")} ${m.n}`, onclick: () => { const l = liste(); l.splice(i, 1); ecrire(l); dessiner(); }}, "×"))),
         l.length < 12 ? el("button", {type: "button", class: "puce-plus", onclick: () => { const l = liste(); let n = l.length + 1; while (l.some(m => m.n === `Profil${n}`)) n++;
           l.push({n: `Profil${n}`, ty: "adulte"}); ecrire(l); dessiner(); const ins = boite.querySelectorAll("input"); ins[ins.length - 1].select(); }}, L("＋ Ajouter quelqu'un", "＋ Add someone")) : ""); };
@@ -1213,11 +1212,25 @@ function tuile(l) {
 // Un assistant pas à pas dans une fenêtre au-dessus de la page : qui, âge, mot de passe, récapitulatif. La demande
 // part à arrmada-equipage (root) ; la liste revient sans aucun mot de passe. Retirer = désactiver ; supprimer ensuite.
 const EQ = {ecran: "liste", b: {}, etape: 0, attente: null, resultat: null, minuterie: null, vu: 0};
-const eqTypes = () => ({adulte: ["🧑", L("Adulte", "Adult"), L("Tout le catalogue. Un mot de passe partout.", "The whole catalogue. A password everywhere.")],
-  grand_ado: ["🎧", L("Grand ado", "Older teen"), L("Films et séries jusqu'à « -16 ans ».", "Movies and shows up to 16+ (FR « -16 »).")],
-  ado: ["🧑‍🎓", L("Ado", "Teen"), L("Films et séries jusqu'à « -12 ans » (PG-13).", "Movies and shows up to PG-13 (FR « -12 »).")],
-  enfant: ["🧒", L("Enfant", "Child"), L("Tous publics (« -10 ans » au plus), films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.", "All audiences (PG at most), unrated movies blocked; no password in Jellyfin, easier on the TV.")],
-  petit: ["🧸", L("Tout-petit", "Little one"), L("Seulement « tous publics » ; films non classés bloqués, pas de mot de passe dans Jellyfin.", "« All audiences » only; unrated movies blocked, no password in Jellyfin.")]});
+// Paliers d'âge : ceux de la signalétique du pays du navire (SIGNALETIQUE, outils/web/icones.js : seuils, pastilles,
+// note Jellyfin), d'après la langue du navire et son fuseau ; même table dans arrmada-equipage.
+const eqPays = () => sigPays(String(valeur("LANGUE") || "fr"), data.fuseau);
+const EQ_NOMS = () => ({adulte: ["🧑", L("Adulte", "Adult")], grand_ado: ["🎧", L("Grand ado", "Older teen")], ado: ["🧑‍🎓", L("Ado", "Teen")],
+  enfant: ["🧒", L("Enfant", "Child")], petit: ["🧸", L("Tout-petit", "Little one")]});
+function eqAgesTxt(p, k) {
+  const [a, b] = sigAges(p, k);
+  return k === "petit" ? L(`moins de ${b + 1} ans`, `under ${b + 1}`) : b == null ? L(`${a} ans et plus`, `${a} and over`) : a === b ? L(`${a} ans`, `${a}`) : L(`${a} à ${b} ans`, `${a} to ${b}`);
+}
+// [icône, nom, ce que voit le palier, pastille, âges]
+const eqTypes = () => { const p = eqPays(), n = EQ_NOMS(), o = {};
+  for (const k of sigTypes(p)) {
+    const lg = sigLogo(p, k);
+    o[k] = [n[k][0], n[k][1], k === "adulte" ? L("Tout le catalogue. Un mot de passe partout.", "The whole catalogue. A password everywhere.")
+      : k === "enfant" ? L(`Jusqu'à « ${lg} », films non classés bloqués ; pas de mot de passe dans Jellyfin, plus simple sur la télé.`, `Up to « ${lg} », unrated movies blocked; no password in Jellyfin, easier on the TV.`)
+      : k === "petit" ? L(`Seulement « ${lg} » ; films non classés bloqués, pas de mot de passe dans Jellyfin.`, `« ${lg} » only; unrated movies blocked, no password in Jellyfin.`)
+      : L(`Films et séries jusqu'à « ${lg} ».`, `Movies and shows up to « ${lg} ».`), sigPastille(p, k), eqAgesTxt(p, k)];
+  }
+  return o; };
 const eqMots = () => LANGUE === "fr" ? ["Ancre", "Boussole", "Corsaire", "Perroquet", "Voilier", "Lagune", "Baleine", "Mouette", "Comete", "Corail", "Lanterne", "Phare", "Hamac", "Coquillage", "Tortue", "Mangue", "Galion", "Moussaillon"]
   : ["Anchor", "Compass", "Parrot", "Treasure", "Lagoon", "Whale", "Seagull", "Comet", "Coral", "Lantern", "Lighthouse", "Hammock", "Seashell", "Turtle", "Mango", "Galleon", "Captain", "Harbor"];
 function eqHasard(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
@@ -1293,7 +1306,7 @@ let eqGalerieP = null;
 const eqGalerie = () => eqGalerieP || (eqGalerieP = new Promise((ok, ko) => {
   const sc = document.createElement("script"); sc.src = "/avatars/galerie.js"; sc.onload = ok; sc.onerror = () => { eqGalerieP = null; ko(new Error("galerie")); }; document.head.append(sc); }));
 function eqCarte(m) {
-  const t = eqTypes()[m.type] || eqTypes().adulte, prepare = !m.connexion;
+  const t = eqTypes()[sigType(eqPays(), m.type)] || eqTypes().adulte, prepare = !m.connexion;
   const teinte = [...m.identifiant].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   const av = el("div", {class: "eq-av"}, m.avatar ? el("img", {src: eqAvatarUrl(m.identifiant, m.avatar), alt: ""}) : (m.nom || m.identifiant).slice(0, 1).toUpperCase()); av.style.background = `hsl(${teinte} 55% 42%)`;
   const actions = [];
@@ -1317,7 +1330,7 @@ function eqCarte(m) {
   return el("div", {class: "eq-carte" + (m.actif ? "" : " eteint")}, av,
     el("div", {class: "eq-qui"}, el("b", {}, m.nom || m.identifiant, m.admin ? el("span", {class: "eq-badge"}, "admin") : null,
         m.sourd ? el("span", {class: "eq-badge", title: L("Sous-titres toujours affichés", "Subtitles always shown")}, "🦻") : null),
-      el("div", {class: "det"}, `${t[0]} ${t[1]} · ${L("identifiant", "user name")} `, el("code", {}, m.identifiant),
+      el("div", {class: "det"}, `${t[0]} ${t[1]} `, iconeNoeud(t[3]), ` · ${L("identifiant", "user name")} `, el("code", {}, m.identifiant),
         prepare ? L(" · profil préparé, pas encore activé", " · prepared profile, not activated yet") : !m.actif ? L(" · désactivé", " · deactivated") : ""),
       m.temps && m.actif ? el("div", {class: "det"}, `⏱️ ${L("aujourd'hui", "today")} : ${eqDuree(m.temps_vu || 0)} / ${eqDuree(m.temps + (m.temps_bonus || 0))}`
         + (m.temps_bonus ? L(` (dont ${m.temps_bonus} min en plus)`, ` (incl. ${m.temps_bonus} extra min)`) : "")
@@ -1344,7 +1357,8 @@ function eqListe(c) {
 // suit tout seul les anniversaires (arrmada-equipage recalculer, chaque nuit). Mêmes seuils que PALIER() d'arrmada-equipage.
 const eqAnnee = () => new Date().getFullYear();
 const eqDuree = mn => mn >= 60 ? `${Math.floor(mn / 60)} h${mn % 60 ? ` ${String(mn % 60).padStart(2, "0")}` : ""}` : `${mn} min`;
-function eqPalier(an) { const a = eqAnnee() - an; return a < 10 ? "petit" : a < 12 ? "enfant" : a < 16 ? "ado" : a < 18 ? "grand_ado" : "adulte"; }
+const eqPalier = an => sigPalier(eqPays(), an);
+const eqSeuils = () => sigTypes(eqPays()).reverse().slice(1).map(k => SIGNALETIQUE[eqPays()].types[k].age).join(", ");
 // Assistant : étapes selon le geste. creer/activer : qui, âge, mot de passe, récap ; modifier : qui, âge, (mot de passe), récap ;
 // mdp : mot de passe, récap ; reactiver : mot de passe (obligatoire : la musique avait été verrouillée), récap.
 function eqAssistant(geste, m) {
@@ -1413,12 +1427,12 @@ function eqAssistantRendre(c) {
     zone.append(champ(L("Année de naissance (facultatif)", "Year of birth (optional)"), {type: "number", min: 1900, max: eqAnnee(), step: 1, inputmode: "numeric",
       value: b.naissance, placeholder: L("ex. 2016", "e.g. 2016"),
       oninput: e => { b.naissance = e.target.value.trim(); if (/^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee()) { b.type = eqPalier(+b.naissance); majChoix(); } }},
-      L("Le bon palier se choisit tout seul, et change tout seul aux anniversaires (10, 12, 16 et 18 ans). Vide : choisir le palier ci-dessous.",
-        "The right level is picked on its own, and changes on its own at birthdays (10, 12, 16 and 18). Empty: pick the level below.")));
+      L(`Le bon palier se choisit tout seul, et change tout seul aux anniversaires (${eqSeuils()} ans ; ${SIGNALETIQUE[eqPays()].nom}). Vide : choisir le palier ci-dessous.`,
+        `The right level is picked on its own, and changes on its own at birthdays (${eqSeuils()}; ${SIGNALETIQUE[eqPays()].nom}). Empty: pick the level below.`)));
     const choix = el("div", {class: "eq-choix"});
     const majChoix = () => choix.replaceChildren(...Object.entries(eqTypes()).map(([k, t]) => el("button", {type: "button", class: "eq-type" + (b.type === k ? " on" : ""),
       disabled: /^\d{4}$/.test(b.naissance) && +b.naissance >= 1900 && +b.naissance <= eqAnnee() && b.type !== k,
-      onclick: () => { b.type = k; majChoix(); }}, el("span", {class: "eq-ico"}, t[0]), el("b", {}, t[1]), el("small", {}, t[2]))));
+      onclick: () => { b.type = k; majChoix(); }}, el("span", {class: "eq-ico"}, t[0]), el("b", {}, t[1], " ", iconeNoeud(t[3])), el("small", {}, `${t[4]} · ${t[2]}`))));
     majChoix(); zone.append(choix);
     if (anOk) zone.append(el("div", {class: "det"}, L("Palier fixé par l'année de naissance : vider l'année pour le choisir à la main.", "Level set by the year of birth: empty the year to pick it by hand.")));
     // Temps d'écran : films et séries par jour (Jellyfin), compté de 4 h à 4 h ; à la fin, laisser finir ou couper
@@ -1458,12 +1472,12 @@ function eqAssistantRendre(c) {
       if (b.geste === "reactiver") zone.append(el("div", {class: "det"}, L("Un nouveau mot de passe est nécessaire : la musique avait été verrouillée à la désactivation.", "A new password is needed: music was locked when deactivating.")));
     }
   } else {
-    const t = eqTypes()[b.type], ligne = (k, v) => el("div", {class: "eq-ligne"}, el("span", {}, k), el("b", {}, v));
+    const t = eqTypes()[sigType(eqPays(), b.type)], ligne = (k, v) => el("div", {class: "eq-ligne"}, el("span", {}, k), el("b", {}, v));
     zone.append(el("div", {class: "eq-recap"}, b.etapes.includes("qui") ? ligne(L("Prénom", "Name"), b.nom.trim()) : null,
       ligne(L("Identifiant", "User name"), b.identifiant + (b.ancien && b.ancien.toLowerCase() !== b.identifiant ? L(` (avant : ${b.ancien})`, ` (was: ${b.ancien})`) : "")),
       b.etapes.includes("avatar") ? ligne(L("Avatar", "Avatar"), b.avatar ? (b.avatar.id === "photo" ? L("📷 photo importée", "📷 imported photo") : L("🖼️ dessin choisi", "🖼️ chosen drawing"))
         : b.avatarTag ? L("inchangé", "unchanged") : L("🎲 tiré au sort", "🎲 picked at random")) : null,
-      b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]}` + (b.naissance ? L(` (né·e en ${b.naissance}, suit les anniversaires)`, ` (born ${b.naissance}, follows birthdays)`) : "")) : null,
+      b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]} (${sigLogo(eqPays(), b.type)})` + (b.naissance ? L(` (né·e en ${b.naissance}, suit les anniversaires)`, ` (born ${b.naissance}, follows birthdays)`) : "")) : null,
       b.etapes.includes("age") ? ligne(L("Temps d'écran", "Screen time"), b.temps ? `${eqDuree(b.temps)} ${L("par jour", "a day")} · ${b.tempsFin === "couper" ? L("coupé tout de suite", "stopped right away") : L("le film en cours se finit", "the current movie finishes")}` : L("sans limite", "no limit")) : null,
       b.etapes.includes("age") ? ligne(L("Sous-titres", "Subtitles"), b.sourd ? L("🦻 toujours affichés", "🦻 always shown") : L("comme d'habitude", "as usual")) : null,
       ligne(L("Mot de passe", "Password"), b.changerMdp ? (b.voir ? b.mdp : "•".repeat(Math.min(b.mdp.length, 16))) : L("inchangé", "unchanged"))),

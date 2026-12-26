@@ -28,6 +28,7 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .opt .lab{font-weight:600;display:block;margin-bottom:6px}
 .opt .aide{color:var(--mut);font-size:13px;margin-top:5px}
 .opt .aide.pour{margin-top:4px}
+.sig-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 0;font-size:13px;color:var(--mut)}.sig-it{display:inline-flex;align-items:center;gap:5px}
 .membre{display:grid;grid-template-columns:38px minmax(6em,1fr) minmax(0,15em) auto;gap:8px;align-items:center;margin:0 0 8px}.m-av{flex:none;width:38px;height:38px;border-radius:50%;border:1px dashed #94a3b8;background:none;padding:0;cursor:pointer;font-size:18px;overflow:hidden}.m-av img{width:100%;height:100%;display:block}.membre .m-nom,.membre select{min-width:0;width:100%}
 @media (max-width:560px){.membre{grid-template-columns:38px minmax(0,1fr) auto;grid-template-areas:"av nom x" ". type type"}.membre .m-av{grid-area:av}.membre .m-nom{grid-area:nom}.membre select{grid-area:type}.membre .m-x{grid-area:x}}
 .m-x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 6px;line-height:1}.m-x:hover{color:#c0392b}.m-plus{margin-top:2px}
@@ -250,7 +251,7 @@ const UI_EN = {
   "Les comptes à préparer": "Accounts to prepare",
   "Prénom": "First name", "Âge": "Age", "Retirer": "Remove", "＋ Ajouter quelqu'un": "＋ Add someone",
   "🧑 Adulte": "🧑 Adult", "🧑‍🎓 Ado": "🧑‍🎓 Teen", "🧒 Enfant": "🧒 Child",
-  "🎧 Grand ado (-16 ans)": "🎧 Older teen (16+)", "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Teen (12+)", "🧒 Enfant (-10 ans)": "🧒 Child (10+)", "🧸 Tout-petit (tous publics)": "🧸 Little one (all audiences)", "Avatar": "Avatar",
+  "🎧 Grand ado": "🎧 Older teen", "🧸 Tout-petit": "🧸 Little one", "moins de %s ans": "under %s", "%s à %s ans": "%s to %s", "%s ans": "%s", "%s ans et plus": "%s and over", "Paliers selon la signalétique du pays": "Levels following the country's age ratings", "Avatar": "Avatar",
   "Qui voit les sous-titres": "Who sees subtitles", "Aucun compte pour l'instant : en ajouter un ci-dessus.": "No account yet: add one above.", "Cochez au moins un compte : celui de la personne sourde ou malentendante.": "Tick at least one account: the deaf or hard-of-hearing person's.",
   "Films à succès ajoutés tout seuls": "Hit movies added on their own",
   "Choisis parmi les films au cinéma en ce moment, selon les notes et le nombre d'avis des spectateurs sur TMDb (The Movie Database, themoviedb.org) ; ils arrivent dès leur sortie en vidéo.": "Picked among the movies in cinemas right now, from viewers' ratings and number of reviews on TMDb (The Movie Database, themoviedb.org); they arrive as soon as they are out on video.",
@@ -576,7 +577,13 @@ function champ(k) {
 }
 
 // Comptes à préparer : lignes prénom + âge ; un prénom sans accent ni espace (il sert d'identifiant)
-const TYPES_MEMBRE = [["adulte", "🧑 Adulte"], ["grand_ado", "🎧 Grand ado (-16 ans)"], ["ado", "🧑‍🎓 Ado (-12 ans)"], ["enfant", "🧒 Enfant (-10 ans)"], ["petit", "🧸 Tout-petit (tous publics)"]];
+// Paliers d'âge : ceux de la signalétique du pays du navire (SIGNALETIQUE, outils/web/icones.js), langue choisie au 1er pas
+const NOMS_TYPE = {adulte: "🧑 Adulte", grand_ado: "🎧 Grand ado", ado: "🧑‍🎓 Ado", enfant: "🧒 Enfant", petit: "🧸 Tout-petit"};
+const paysSig = () => sigPays(vals.LANGUE || "fr", S && S.fuseau);
+function agesTxt(p, k) {
+  const [a, b] = sigAges(p, k);
+  return k === "petit" ? t("moins de %s ans").replace("%s", b + 1) : b == null ? t("%s ans et plus").replace("%s", a) : a === b ? t("%s ans").replace("%s", a) : t("%s à %s ans").replace("%s", a).replace("%s", b);
+}
 function membresListe() { return (vals.FAMILLE_MEMBRES || "").trim().split(/\s+/).filter(Boolean).map(x => { const [n, ty, av] = x.split(":"); return {n, ty: ty || "adulte", av: av || ""}; }); }
 const membreVal = m => `${m.n}:${m.ty}${m.av ? ":" + m.av : ""}`;   // « Nom:type:dessin » (dessin facultatif)
 let galerieP = null;
@@ -585,11 +592,12 @@ function membresEcrire(l) { vals.FAMILLE_MEMBRES = l.filter(m => m.n).map(membre
 function nomMembre(x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 32); }
 function dessinerMembres() {
   const ed = $("#membres-ed"); if (!ed) return;
-  const l = membresListe();
+  const l = membresListe(), p = paysSig();
   ed.innerHTML = l.map((m, i) => `<div class="membre"><button type="button" class="m-av" data-i="${i}" title="${esc(t("Avatar"))}" aria-label="${esc(t("Avatar"))} ${esc(m.n)}">${m.av ? `<img src="/avatars/${esc(m.av)}.svg" alt="">` : "🎲"}</button><input type="text" class="m-nom" data-i="${i}" value="${esc(m.n)}" aria-label="${esc(t("Prénom"))}" autocomplete="off" spellcheck="false">` +
-    `<select class="m-type" data-i="${i}" aria-label="${esc(t("Âge"))}">${TYPES_MEMBRE.map(([c, lib]) => `<option value="${c}" ${c === m.ty ? "selected" : ""}>${esc(t(lib))}</option>`).join("")}</select>` +
+    `<select class="m-type" data-i="${i}" aria-label="${esc(t("Âge"))}">${sigTypes(p).map(c => `<option value="${c}" ${c === sigType(p, m.ty) ? "selected" : ""}>${esc(t(NOMS_TYPE[c]))} (${esc(sigLogo(p, c))})</option>`).join("")}</select>` +
     `<button type="button" class="m-x" data-i="${i}" title="${esc(t("Retirer"))}" aria-label="${esc(t("Retirer"))}">×</button></div>`).join("") +
-    (l.length < 12 ? `<button type="button" class="btn m-plus">${t("＋ Ajouter quelqu'un")}</button>` : "");
+    (l.length < 12 ? `<button type="button" class="btn m-plus">${t("＋ Ajouter quelqu'un")}</button>` : "") +
+    `<p class="sig-leg">${esc(t("Paliers selon la signalétique du pays"))}, ${esc(SIGNALETIQUE[p].nom)} : ${sigTypes(p).reverse().map(c => `<span class="sig-it">${sigPastille(p, c)} ${esc(agesTxt(p, c))}</span>`).join("")}</p>`;
   ed.querySelectorAll(".m-nom").forEach(i => i.addEventListener("input", () => {
     const p = i.selectionStart, v = nomMembre(i.value); if (v !== i.value) { const q = Math.max(0, p - (i.value.length - v.length)); i.value = v; i.setSelectionRange(q, q); }
     const l = membresListe(); l[+i.dataset.i].n = v || ""; vals.FAMILLE_MEMBRES = l.map(membreVal).join(" ");

@@ -67,7 +67,7 @@ _secrets=" $(jq -r '[.. | objects | select(.type? == "secret") | .cle] | join(" 
     _v=${REGLAGES_VALEUR[$_k]-}; _d=false
     if [[ "$_secrets" == *" ${_k} "* ]]; then [[ -n "$_v" ]] && _d=true; _v=""; fi   # jamais réaffiché
     printf '%s\t%s\t%s\t%s\n' "$_k" "$_v" "${REGLAGES_SOURCE[$_k]:-script}" "$_d"
-  done; } | jq -R -s --argjson s "$REGLAGES_SCHEMA" --argjson en "$REGLAGES_EN" '{maj: (now | floor), schema: $s, en: $en, valeurs: (split("\n") | map(select(length > 0)
+  done; } | jq -R -s --argjson s "$REGLAGES_SCHEMA" --argjson en "$REGLAGES_EN" --arg tz "${HOTE_TZ:-}" '{maj: (now | floor), fuseau: $tz, schema: $s, en: $en, valeurs: (split("\n") | map(select(length > 0)
       | split("\t") | {key: .[0], value: {v: .[1], source: .[2], defini: (.[3] == "true")}}) | from_entries)}' \
   > "${BASE_DIR}/reglages/reglages.json" || warn "Page Réglages : valeurs non exportées."
 chmod 644 "${BASE_DIR}/reglages/reglages.json" 2>/dev/null || true

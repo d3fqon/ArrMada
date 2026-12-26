@@ -134,7 +134,6 @@ const TR = {
    "✓ copié": "✓ kopiert",
    "⭐ conseillé": "⭐ empfohlen",
    "＋ Ajouter quelqu'un": "＋ Jemanden hinzufügen",
-   "🎧 Grand ado (-16 ans)": "🎧 Ältere Jugendliche (ab 16)",
    "🎬 <b>Jellyfin<\/b> : regarder les films et les séries": "🎬 <b>Jellyfin<\/b>: Filme und Serien schauen",
    "🎵 <b>Navidrome<\/b> : écouter la musique": "🎵 <b>Navidrome<\/b>: Musik hören",
    "👆 clic = copié": "👆 Klick = kopiert",
@@ -144,12 +143,16 @@ const TR = {
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: einen fehlenden Film oder eine Serie wünschen, sie kommt von selbst.",
    "🧑 Adulte": "🧑 Erwachsen",
    "🧑‍🎓 Ado": "🧑‍🎓 Jugendlich",
-   "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Jugendlich (ab 12)",
    "🧒 Enfant": "🧒 Kind",
-   "🧒 Enfant (-10 ans)": "🧒 Kind (ab 10)",
-   "🧸 Tout-petit (tous publics)": "🧸 Kleinkind (ohne Altersgrenze)",
    " Revenez à l'étape concernée pour corriger, puis relancez.": " Zum betroffenen Schritt zurückgehen, korrigieren und neu starten.",
-   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Nach 4 Stunden immer noch keine Antwort: das Installationsfenster auf dem Server ansehen."
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Nach 4 Stunden immer noch keine Antwort: das Installationsfenster auf dem Server ansehen.",
+   "🎧 Grand ado": "🎧 Ältere Jugendliche",
+   "🧸 Tout-petit": "🧸 Kleinkind",
+   "moins de %s ans": "unter %s Jahren",
+   "%s à %s ans": "%s bis %s Jahre",
+   "%s ans et plus": "ab %s Jahren",
+   "Paliers selon la signalétique du pays": "Stufen nach der Altersfreigabe des Landes",
+   "%s ans": "%s Jahre"
   },
   "etapes": {
    "adresse": {
@@ -569,7 +572,6 @@ const TR = {
    "✓ copié": "✓ copiado",
    "⭐ conseillé": "⭐ recomendado",
    "＋ Ajouter quelqu'un": "＋ Añadir a alguien",
-   "🎧 Grand ado (-16 ans)": "🎧 Adolescente mayor (16+)",
    "🎬 <b>Jellyfin<\/b> : regarder les films et les séries": "🎬 <b>Jellyfin<\/b>: ver películas y series",
    "🎵 <b>Navidrome<\/b> : écouter la musique": "🎵 <b>Navidrome<\/b>: escuchar música",
    "👆 clic = copié": "👆 clic = copiado",
@@ -579,12 +581,16 @@ const TR = {
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: pida una película o serie que falte, llega sola.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Adolescente",
-   "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Adolescente (12+)",
    "🧒 Enfant": "🧒 Niño",
-   "🧒 Enfant (-10 ans)": "🧒 Niño (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Pequeño (todos los públicos)",
    " Revenez à l'étape concernée pour corriger, puis relancez.": " Vuelva al paso afectado para corregirlo y luego relance.",
-   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Sigue sin respuesta tras 4 horas: mire la ventana de la instalación, en el servidor."
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Sigue sin respuesta tras 4 horas: mire la ventana de la instalación, en el servidor.",
+   "🎧 Grand ado": "🎧 Adolescente mayor",
+   "🧸 Tout-petit": "🧸 Pequeño",
+   "moins de %s ans": "menos de %s años",
+   "%s à %s ans": "de %s a %s años",
+   "%s ans et plus": "%s años o más",
+   "Paliers selon la signalétique du pays": "Niveles según la calificación por edades del país",
+   "%s ans": "%s años"
   },
   "etapes": {
    "adresse": {
@@ -1004,7 +1010,6 @@ const TR = {
    "✓ copié": "✓ copiato",
    "⭐ conseillé": "⭐ consigliato",
    "＋ Ajouter quelqu'un": "＋ Aggiungi qualcuno",
-   "🎧 Grand ado (-16 ans)": "🎧 Ragazzo grande (16+)",
    "🎬 <b>Jellyfin<\/b> : regarder les films et les séries": "🎬 <b>Jellyfin<\/b>: guardare film e serie",
    "🎵 <b>Navidrome<\/b> : écouter la musique": "🎵 <b>Navidrome<\/b>: ascoltare musica",
    "👆 clic = copié": "👆 clic = copiato",
@@ -1014,12 +1019,16 @@ const TR = {
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: chieda un film o una serie che manca, arriva da solo.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Ragazzo",
-   "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Ragazzo (12+)",
    "🧒 Enfant": "🧒 Bambino",
-   "🧒 Enfant (-10 ans)": "🧒 Bambino (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Piccolo (per tutti)",
    " Revenez à l'étape concernée pour corriger, puis relancez.": " Tornate al passo interessato per correggere, poi rilanciate.",
-   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ancora nessuna risposta dopo 4 ore: guardate la finestra dell'installazione, sul server."
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ancora nessuna risposta dopo 4 ore: guardate la finestra dell'installazione, sul server.",
+   "🎧 Grand ado": "🎧 Adolescente grande",
+   "🧸 Tout-petit": "🧸 Piccolo",
+   "moins de %s ans": "meno di %s anni",
+   "%s à %s ans": "da %s a %s anni",
+   "%s ans et plus": "%s anni e più",
+   "Paliers selon la signalétique du pays": "Livelli secondo la classificazione per età del paese",
+   "%s ans": "%s anni"
   },
   "etapes": {
    "adresse": {
@@ -1439,7 +1448,6 @@ const TR = {
    "✓ copié": "✓ copiado",
    "⭐ conseillé": "⭐ recomendado",
    "＋ Ajouter quelqu'un": "＋ Adicionar alguém",
-   "🎧 Grand ado (-16 ans)": "🎧 Adolescente mais velho (16+)",
    "🎬 <b>Jellyfin<\/b> : regarder les films et les séries": "🎬 <b>Jellyfin<\/b>: assistir a filmes e séries",
    "🎵 <b>Navidrome<\/b> : écouter la musique": "🎵 <b>Navidrome<\/b>: ouvir música",
    "👆 clic = copié": "👆 clique = copiado",
@@ -1449,12 +1457,16 @@ const TR = {
    "🙋 <b>Seerr<\/b> : demander un film ou une série qui manque, il arrive tout seul.": "🙋 <b>Seerr<\/b>: peça um filme ou uma série que falta, chega sozinho.",
    "🧑 Adulte": "🧑 Adulto",
    "🧑‍🎓 Ado": "🧑‍🎓 Adolescente",
-   "🧑‍🎓 Ado (-12 ans)": "🧑‍🎓 Adolescente (12+)",
    "🧒 Enfant": "🧒 Criança",
-   "🧒 Enfant (-10 ans)": "🧒 Criança (10+)",
-   "🧸 Tout-petit (tous publics)": "🧸 Pequeno (livre para todos)",
    " Revenez à l'étape concernée pour corriger, puis relancez.": " Volte à etapa em questão para corrigir e depois recomece.",
-   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ainda sem resposta depois de 4 horas: veja a janela da instalação, no servidor."
+   "Toujours pas de réponse après 4 heures : regardez la fenêtre de l'installation, sur le serveur.": "Ainda sem resposta depois de 4 horas: veja a janela da instalação, no servidor.",
+   "🎧 Grand ado": "🎧 Adolescente mais velho",
+   "🧸 Tout-petit": "🧸 Pequenino",
+   "moins de %s ans": "menos de %s anos",
+   "%s à %s ans": "de %s a %s anos",
+   "%s ans et plus": "%s anos ou mais",
+   "Paliers selon la signalétique du pays": "Níveis conforme a classificação indicativa do país",
+   "%s ans": "%s anos"
   },
   "etapes": {
    "adresse": {
