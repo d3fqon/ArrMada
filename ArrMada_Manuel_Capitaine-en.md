@@ -240,7 +240,7 @@ Table: The script's parts, and where to look when something's wrong
 | 8b. End-to-end tests | Some thirty trials with real free works | appendix B |
 | 9. Final summary | Addresses, password, warnings | — |
 
-It **checks before acting** and only does the difference; a few settings are only applied once, to respect manual tweaks (`/etc/arrmada/*.fait`). The scripts it writes can be read and fixed in place, but the next run rewrites them. One run at a time (lock `/run/arrmada-deploy.pid`). An error stops it with the line and the command at fault; a harmless issue becomes a `[WARN]`, repeated in the summary. Not sure where to look: `arrmada-doctor` (5.5). To find a setting or a script: `grep -n 'WORD' Projet_ArrMada_deploy-stack.sh`; each is preceded by a comment explaining what and why.
+It **checks before acting** and only does the difference; a few settings are only applied once, to respect manual tweaks (`/etc/arrmada/*.fait`). The scripts it writes can be read and fixed in place, but the next run rewrites them. One run at a time (lock `/run/arrmada-deploy.pid`). An error stops it with the file, the line and the command at fault; a harmless issue becomes a `[WARN]`, repeated in the summary. Not sure where to look: `arrmada-doctor` (5.5). Each part is a file in the `etapes/` folder (`01-config.sh`, `07-compose.sh`…, shared functions in `lib/`); the scripts and pages it lays down on the ship live in `outils/`. To find a setting or a script: `grep -rn 'WORD' /opt/ArrMada/etapes /opt/ArrMada/outils`; each is preceded by a comment explaining what and why.
 
 ## 3. Installation
 

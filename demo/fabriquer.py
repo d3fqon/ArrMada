@@ -5,7 +5,7 @@ Rien n'est enregistré : les demandes restent dans le navigateur. Le Pont a sa p
 
     python3 -I demo/fabriquer.py [DOSSIER_APPLI]     (défaut : /srv/containers/appareils/app, écrit par le script)
 Sorties : demo/reglages.html, demo/appareils.html (index.html, la page d'accueil de la démo, est écrite à la main)."""
-import json, os, re, sys
+import glob, json, os, re, sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 APP = sys.argv[1] if len(sys.argv) > 1 else "/srv/containers/appareils/app"
@@ -75,15 +75,17 @@ page("index.html", "appareils.html", js("appareils"))
 
 # ───── L'assistant de premier lancement : pris dans outils/assistant/, servi par un faux serveur, installation simulée ─────
 SCRIPT = os.path.join(ICI, "..", "Projet_ArrMada_deploy-stack.sh")
-S = open(SCRIPT, encoding="utf-8").read()
+# le script et ses étapes, lus comme un seul texte
+S = "\n".join(open(f, encoding="utf-8").read() for f in [SCRIPT] + sorted(glob.glob(os.path.join(ICI, "..", "lib", "*.sh")))
+               + sorted(glob.glob(os.path.join(ICI, "..", "etapes", "*.sh"))))
 bloc = lambda debut, fin: S.split(debut, 1)[1].split("\n" + fin + "\n", 1)[0].lstrip("\n")
 outil = lambda rel: open(os.path.join(ICI, "..", "outils", rel), encoding="utf-8").read()
 html = outil("assistant/assistant.html")
 html = html.replace("/*@QR_JS@*/", outil("web/qr.js").rstrip("\n"))
 html = html.replace("/*@ICONES_JS@*/", outil("web/icones.js").rstrip("\n"))
 apy = outil("assistant/assistant.py")
-schema = json.loads(bloc("REGLAGES_SCHEMA=$(cat <<'REGLAGES_JSON'", "REGLAGES_JSON"))
-en = json.loads(bloc("REGLAGES_EN=$(cat <<'REGLAGES_EN_JSON'", "REGLAGES_EN_JSON"))
+schema = json.loads(outil("reglages/schema.json"))
+en = json.loads(outil("reglages/en.json"))
 liste = lambda nom: json.loads(re.search(nom + r" = (\[.*?\])", apy, re.S).group(1).replace("\n", " "))
 CLES, REQUIS = liste("CLES"), liste("REQUIS")
 tableau = lambda nom: [l.strip().strip('"').split("|") for l in re.search(r"^" + nom + r"=\(\n(.*?)\n\)", S, re.S | re.M).group(1).splitlines() if l.strip().startswith('"')]

@@ -19,9 +19,9 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
           shellcheck --version | head -2
-          shellcheck -S warning Projet_ArrMada_deploy-stack.sh
+          shellcheck -x -S warning Projet_ArrMada_deploy-stack.sh
       - name: Syntaxe Bash
-        run: bash -n Projet_ArrMada_deploy-stack.sh
+        run: for f in Projet_ArrMada_deploy-stack.sh lib/*.sh etapes/*.sh; do bash -n "$f" || exit 1; done
       - name: Outils du navire (dossier outils, syntaxe Bash et Python)
         run: |
           for f in $(grep -rlE '^#!(/bin/bash|/usr/bin/env bash)' outils); do bash -n "$f" || exit 1; done
@@ -30,9 +30,8 @@ jobs:
           done
       - name: JSON des réglages (page Réglages et assistant)
         run: |
-          for m in REGLAGES_JSON REGLAGES_EN_JSON; do
-            awk -v m="$m" '$0 == m {f = 0} f; index($0, "<<'"'"'" m "'"'"'") {f = 1}' Projet_ArrMada_deploy-stack.sh \
-              | python3 -c 'import json, sys; json.load(sys.stdin)' && echo "$m : valide"
+          for f in outils/reglages/*.json; do
+            python3 -c 'import json, sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$f" && echo "$f : valide"
           done
       - name: Cohérence (clés FR/EN, motifs des textes, variables du compose)
         run: python3 -I .github/verif_coherence.py
