@@ -5,7 +5,7 @@ description: "Filmes, séries, música, livros: o guia para a família toda"
 version: 26 de dezembro de 2026 (v1.21.1)
 contexte: Um PC transformado em central de mídia autônoma
 script: Projet_ArrMada_deploy-stack.sh
-systeme: Debian 13 (Trixie) · Podman rootless
+systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · Podman rootless
 ---
 
 # Bem-vindos a bordo
@@ -77,7 +77,7 @@ Normalmente, um entusiasta leva semanas para montar um servidor assim: instalar 
 - **Uma casa mais tranquila**: anúncios bloqueados em todos os aparelhos, e downloads que passam por um túnel discreto (VPN).
 - **Um navio que se cuida sozinho**: atualizações verificadas antes de instalar, faxina do disco, check-up toda manhã, alerta ao capitão se algo der errado.
 
-> **Uma palavra de bordo.** Por trás de cada cartão da página inicial há horas de testes e panes: um script de mais de 16 000 linhas, mais de 130 opções, uns trinta testes a cada instalação. Se você não tem nada para fazer, é graças ao trabalho do capitão. Um obrigado ou um copo de rum sempre faz bem.
+> **Uma palavra de bordo.** Por trás de cada cartão da página inicial há horas de testes e panes: um script de dezenas de milhares de linhas, mais de 130 opções, uns trinta testes a cada instalação. Se você não tem nada para fazer, é graças ao trabalho do capitão. Um obrigado ou um copo de rum sempre faz bem.
 
 **O navio em corte.** Um navio é como um iceberg: só se vê a ponta. No **convés**, a família: página inicial, filmes, música, livros. No **porão**, uma pequena equipe trabalha dia e noite, sem nunca pedir folga nem rum.
 
@@ -171,7 +171,7 @@ Jellyfin e Invidious não precisam desse login em casa. Navidrome, Calibre-Web, 
 
 **Os tesouros do domínio público.** A biblioteca **Filmes livres** se enche sozinha, alguns filmes por noite: os grandes clássicos livres de direitos (Chaplin, Keaton, *Metrópolis*, *O Encouraçado Potemkin*…) e curtas-metragens, os mais conhecidos primeiro. Do mesmo jeito chegam música livre no Navidrome (pasta «Libre») e clássicos da literatura mundial (em inglês) na biblioteca. Tudo legal, para assistir e compartilhar sem preocupação. O capitão pode até parar por aí: sem downloads, o navio vive desses tesouros e dos seus próprios arquivos, sem Seerr e sem VPN.
 
-**Uma conta para cada um.** O perfil «familia» mistura tudo: o «Continuar assistindo» dos pais ao lado do desenho dos pequenos. Por isso o servidor prepara quatro contas pessoais (**Perfil1** a **Perfil4**), cada uma com o seu «Continuar assistindo», os seus favoritos e o que já foi visto. Elas ficam escondidas até os pais as ativarem: eles combinam com o capitão. O perfil «familia» continua sempre lá, sem senha. O capitão cria ou ativa uma conta em dois minutos (página Configurações, janela 👥 Tripulação): um usuário e uma senha, os mesmos para entrar, os filmes e a música.
+**Uma conta para cada um.** O perfil «familia» mistura tudo: o «Continuar assistindo» dos pais ao lado do desenho dos pequenos. Por isso o servidor prepara quatro contas pessoais (**Perfil1** a **Perfil4**), cada uma com o seu «Continuar assistindo», os seus favoritos e o que já foi visto. Elas ficam escondidas até os pais as ativarem: eles combinam com o capitão. O perfil «familia» continua sempre lá, sem senha. O capitão cria ou ativa uma conta em dois minutos (página Configurações, botão **👥 Gerenciar a tripulação**): um usuário e uma senha, os mesmos para entrar, os filmes e a música. Para uma criança, ele escolhe também uma **faixa etária** (🧸 Pequeno: só «livre para todos»; 🧒 Criança: até 10+; 🧑‍🎓 Adolescente: 12+; 🎧 Adolescente mais velho: 16+; 🧑 Adulto: tudo); com o ano de nascimento, a faixa sobe sozinha com a idade. Ele também pode definir um **tempo de tela** diário, de 30 minutos a 4 horas.
 
 **Em português, por favor.** Quando um filme existe em vários idiomas, o Jellyfin coloca sozinho a **versão dublada em português**: chega de implorar ao John Wick que fale a língua de Machado de Assis. Para outro idioma, só nesse filme: na página dele, o menu **Áudio**, antes de dar play (ou o ícone ⚙️ durante a reprodução). Para passar **de uma vez por todas** à versão original: ícone do perfil → *Configurações* → *Reprodução* → *Idioma de áudio preferido*. Um filme sem versão em português fica no idioma original.
 
@@ -304,7 +304,7 @@ Tabela: Problemas frequentes e soluções (usuários)
 | `xxx.jollyrogerNN.home` não encontrado | O aparelho não está no modo normal (capítulo 1): passe pela página inicial, `http://jollyrogerNN.local`. |
 | Luz laranja | Está iniciando: espere 2–3 minutos. |
 | O filme pedido ainda não chegou | Paciência, grumete: algumas horas para um filme comum, mais para uma raridade. Um filme sem versão em português ou ainda nos cinemas espera tranquilo o lançamento (capítulo 5). |
-| Um filme está com o título ou o pôster errado, ou o vídeo tem problema (filme errado, sem som, imagem travando) | No Convés, abra o filme (ou o episódio) e depois **Algum problema com este título?**: escolha a ficha certa entre as sugeridas, ou **Procurar outra versão** (ela chega sozinha, como um pedido). Não precisa do capitão. |
+| Um filme está com o título ou o pôster errado, ou o vídeo tem problema (filme errado, sem som, imagem travando) | No Convés, abra o filme (ou o episódio) e depois **Algum problema com este título?**: escolha a ficha certa entre as sugeridas, ou **Procurar outra versão** (ela chega sozinha, como um pedido). Não precisa do capitão. Outro problema: **Outra coisa** manda para ele uma mensagem curta no celular. |
 | Luz vermelha | Avise o capitão. |
 | «VPN coupé» (VPN cortada) na barra | Os downloads estão em pausa (sem risco); voltam sozinhos. |
 | De repente nenhum endereço `xxx.jollyrogerNN.home` funciona | Talvez o endereço do servidor tenha mudado (roteador desligado): avise o capitão. |
@@ -316,7 +316,7 @@ Tabela: Problemas frequentes e soluções (usuários)
 | Filmes ou músicas sumiram de repente | Provavelmente estão num HD USB extra ejetado ou desconectado: nada se perdeu, eles voltam assim que o disco for reconectado. Senão, avise o capitão. |
 | Sumiu um filme antigo que ninguém assistia mais | Quando o disco enche, o servidor abre espaço apagando os filmes menos assistidos. Peça de novo (capítulo 5): ele volta sozinho. |
 | Esqueci a senha | Pedir ao capitão: ele dá uma nova com um clique. |
-| «Tempo de tela esgotado», nada mais toca | O tempo de filmes e séries do dia, definido pelos pais, acabou: tudo volta amanhã de manhã. Uma noite especial? Os pais podem adicionar 30 minutos. |
+| «Tempo de tela esgotado», nada mais toca | O tempo de filmes e séries do dia, definido pelos pais, acabou: tudo volta amanhã de manhã. Uma noite especial? O capitão pode adicionar 30 minutos (página Configurações, **👥 Gerenciar a tripulação**). A música e os livros não contam. |
 | Nada responde, nem a página inicial, há um bom tempo | Talvez o servidor esteja desligado (botão «Shut down» ou queda de energia): um toque **curto** no botão liga/desliga do PC o religa, tudo volta sozinho em uns 3 minutos. |
 
 ## 12. Apoiar o projeto

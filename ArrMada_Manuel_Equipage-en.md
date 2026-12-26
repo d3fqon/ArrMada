@@ -5,7 +5,7 @@ description: "Movies, shows, music, books: the user guide for the whole family"
 version: 26 December 2026 (v1.21.1)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
-systeme: Debian 13 (Trixie) · rootless Podman
+systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · rootless Podman
 ---
 
 # Welcome aboard
@@ -77,7 +77,7 @@ Normally, setting up such a server takes an enthusiast weeks: installing each ap
 - **A quieter home**: ads blocked on every device, and downloads that go through a discreet tunnel (VPN).
 - **A ship that maintains itself**: updates checked before they are installed, disk clean-up, a health check every morning, an alert to the captain if something goes wrong.
 
-> **A word from the crew.** Behind each card of the home page lie hours of trial and error: a script of more than 16,000 lines, more than 130 options, some thirty tests at each installation. If you have nothing to do, that is all the captain's work. A thank-you, or a glass of rum, will always please them.
+> **A word from the crew.** Behind each card of the home page lie hours of trial and error: a script of tens of thousands of lines, more than 130 options, some thirty tests at each installation. If you have nothing to do, that is all the captain's work. A thank-you, or a glass of rum, will always please them.
 
 **The ship in cross-section.** A ship is like an iceberg: you only see the top. On **the deck**, the family: the home page, the movies, the music, the books. In **the hold**, a small troop works day and night without ever asking for a break or for rum.
 
@@ -171,7 +171,7 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 
 **Public-domain treasures.** The **Films libres** (free movies) library fills up on its own, a few movies each night: the great copyright-free classics (Chaplin, Keaton, *Metropolis*, *Battleship Potemkin*…) and short films, the best known first. Free music arrives the same way in Navidrome (« Libre » folder), and classics of French literature in the library. It is all legal, to watch and share with a clear conscience. The captain can also stop there: without downloads, the ship lives on these treasures and your own files, without Seerr or a VPN.
 
-**Your own account.** The « famille » profile (« family » if the ship is set up in English) mixes everything up: a parent's « Continue watching » sits next to the youngest's cartoon. So the server prepares four personal accounts (**Profil1** to **Profil4**), each with its own « Continue watching » list, favourites and history. They stay hidden until the parents have switched them on: that is for them to sort out with the captain. The « famille » profile is always there, with no password. The captain creates or activates an account in two minutes (Settings page, 👥 Crew window): one user name and one password, the same for signing in, movies and music.
+**Your own account.** The « famille » profile (« family » if the ship is set up in English) mixes everything up: a parent's « Continue watching » sits next to the youngest's cartoon. So the server prepares four personal accounts (**Profile1** to **Profile4**), each with its own « Continue watching » list, favourites and history. They stay hidden until the parents have switched them on: that is for them to sort out with the captain. The « famille » profile is always there, with no password. The captain creates or activates an account in two minutes (Settings page, **👥 Manage the crew** button): one user name and one password, the same for signing in, movies and music. For a child, they also pick an **age level** (🧸 Little one: « all audiences » only; 🧒 Child: up to 10+; 🧑‍🎓 Teen: 12+; 🎧 Older teen: 16+; 🧑 Adult: everything); with the year of birth, the level goes up on its own with age. They can also set a daily **screen time**, from 30 minutes to 4 hours.
 
 **In French, please.** When a movie exists in several languages, Jellyfin starts the **French version** by default: out of the box, John Wick speaks the language of Molière. For another language, just for this movie: on its page, **Audio** menu, before starting playback (or the ⚙️ icon during playback). To switch to the original version **once and for all**: profile icon → *Settings* → *Playback* → *Preferred audio language*. A movie with no French version stays in its original language.
 
@@ -214,7 +214,7 @@ Good to know:
 
 ![The Radios menu: one click on a station to listen to it.](ArrMada_Documentation_images/navidrome-radios.png "Navidrome: the radio stations")
 
-- Phone: a « Subsonic » app — Symfonium (Android, the most complete), Amperfy (iPhone), Substreamer (Android, iPhone). Server: `http://navidrome.jollyrogerNN.home`. User name and password: **the same word**, your profile's name in lower case (`profil1`, `profil2`…). Change it in Navidrome (profile icon → *Personal*) if you care to.
+- Phone: a « Subsonic » app — Symfonium (Android, the most complete), Amperfy (iPhone), Substreamer (Android, iPhone). Server: `http://navidrome.jollyrogerNN.home`. User name and password: **the same word**, your profile's name in lower case (`profile1`, `profile2`…). Change it in Navidrome (profile icon → *Personal*) if you care to.
 - **On a computer, with VLC**: the same page (📲 *Install on this device*) gives **ArrMada-Radios** (every radio on board, without Navidrome) and **ArrMada-Musique** (all the music in the house, through the **Musique** network folder, account `famille`, password `famille`, read-only). Double-click, and VLC plays.
 - **Everyone has their own account**: your playlists, favourites and « recently played » stay yours. No more « Nap time » playlists invaded by someone else's metal (and the other way round).
 - **Discoveries**: each week, your « Découvertes » (discoveries) playlist suggests two artists close to what you listen to and like (the ♥ heart). The more hearts you give, the better it aims.
@@ -304,7 +304,7 @@ Table: Common problems and fixes (users)
 | `xxx.jollyrogerNN.home` not found | The device is not in normal mode (chapter 1): go through the home page, `http://jollyrogerNN.local`. |
 | Orange light | Starting up: wait 2-3 minutes. |
 | The requested movie still is not there | Patience, ship's boy: a few hours for a common movie, more for a rarity. A movie with no French version or still in cinemas waits quietly for its release (chapter 5). |
-| A movie has the wrong title or poster, or the video is wrong (wrong movie, no sound, stuttering picture) | In the Deck, open the movie (or the episode), then **Something wrong with this title?**: pick the right info among the suggestions, or **Find another version** (it arrives by itself, like a request). No need for the captain. |
+| A movie has the wrong title or poster, or the video is wrong (wrong movie, no sound, stuttering picture) | In the Deck, open the movie (or the episode), then **Something wrong with this title?**: pick the right info among the suggestions, or **Find another version** (it arrives by itself, like a request). No need for the captain. Another problem: **Something else** sends them a short message, on their phone. |
 | Red light | Tell the captain. |
 | « VPN coupé » (VPN down) in the status bar | Downloads are paused (no risk); they resume on their own. |
 | Suddenly no `xxx.jollyrogerNN.home` address works any more | The server's address may have changed (router outage): tell the captain. |
@@ -316,7 +316,7 @@ Table: Common problems and fixes (users)
 | Movies or music suddenly disappeared | They are probably on an extra USB disk that was ejected or unplugged: nothing is lost, they come back when the disk is plugged in again. Otherwise, tell the captain. |
 | An old movie nobody watched any more has disappeared | When the disk fills up, the server makes room by deleting the least-watched movies. Request it again (chapter 5): it comes back on its own. |
 | Forgotten password | Ask the captain: they give you a new one in one click (Crew window of their Settings page). |
-| « Screen time used up », nothing plays any more | Today's movie and show time, set by the parents, is over: everything comes back tomorrow morning. A special evening? The parents can add 30 minutes. |
+| « Screen time used up », nothing plays any more | Today's movie and show time, set by the parents, is over: everything comes back tomorrow morning. A special evening? The captain can add 30 minutes (Settings page, **👥 Manage the crew**). Music and books are not counted. |
 | Nothing answers any more, not even the home page, for a long time | The server may be off (« Shut down » button or power cut): a **short** press on the PC's power button turns it back on, everything comes back on its own in about 3 minutes. |
 
 ## 12. Supporting the project

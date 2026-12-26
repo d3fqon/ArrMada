@@ -5,7 +5,7 @@ description: "Film, serie, musica, libri: la guida per tutta la famiglia"
 version: 26 dicembre 2026 (v1.21.1)
 contexte: Un PC trasformato in centro multimediale autonomo
 script: Projet_ArrMada_deploy-stack.sh
-systeme: Debian 13 (Trixie) · Podman rootless
+systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · Podman rootless
 ---
 
 # Benvenuti a bordo
@@ -77,7 +77,7 @@ Di solito un appassionato impiega settimane a montare un server così: installar
 - **Una casa più tranquilla**: pubblicità bloccata su tutti i dispositivi, e download che passano da un tunnel discreto (VPN).
 - **Una nave che si cura da sola**: aggiornamenti controllati prima di installarli, pulizia del disco, check-up ogni mattina, allerta al capitano se qualcosa non va.
 
-> **Una parola da bordo.** Dietro ogni scheda della pagina iniziale ci sono ore di prove e di guasti: uno script di oltre 16 000 righe, più di 130 opzioni, una trentina di test a ogni installazione. Se tu non hai niente da fare, è grazie al lavoro del capitano. Un grazie o un bicchiere di rum gli fa sempre piacere.
+> **Una parola da bordo.** Dietro ogni scheda della pagina iniziale ci sono ore di prove e di guasti: uno script di decine di migliaia di righe, più di 130 opzioni, una trentina di test a ogni installazione. Se tu non hai niente da fare, è grazie al lavoro del capitano. Un grazie o un bicchiere di rum gli fa sempre piacere.
 
 **La nave in sezione.** Una nave è come un iceberg: se ne vede solo la punta. Sul **ponte**, la famiglia: pagina iniziale, film, musica, libri. Nella **stiva**, una piccola ciurma lavora giorno e notte, senza mai chiedere pause né rum.
 
@@ -171,7 +171,7 @@ Jellyfin e Invidious non hanno bisogno di questo accesso in casa. Navidrome, Cal
 
 **I tesori del pubblico dominio.** La libreria **Film liberi** si riempie da sola, qualche film a notte: i grandi classici liberi da diritti (Chaplin, Keaton, *Metropolis*, *La corazzata Potëmkin*…) e cortometraggi, i più noti per primi. Allo stesso modo arriva musica libera in Navidrome (cartella «Libre») e classici della letteratura mondiale (in inglese) in biblioteca. Tutto legale, da guardare e condividere senza pensieri. Il capitano può anche fermarsi qui: senza download, la nave vive di questi tesori e dei tuoi file, senza Seerr e senza VPN.
 
-**Un account per ciascuno.** Il profilo «famiglia» mescola tutto: il «Continua a guardare» dei genitori accanto ai cartoni dei più piccoli. Per questo il server prepara quattro account personali (**Profilo1**–**Profilo4**), ognuno con il suo «Continua a guardare», i suoi preferiti e ciò che ha già visto. Restano nascosti finché i genitori non li attivano: ne parlano con il capitano. Il profilo «famiglia» resta sempre lì, senza password. Il capitano crea o attiva un account in due minuti (pagina Impostazioni, finestra 👥 Equipaggio): un nome utente e una password, gli stessi per l'accesso, i film e la musica.
+**Un account per ciascuno.** Il profilo «famiglia» mescola tutto: il «Continua a guardare» dei genitori accanto ai cartoni dei più piccoli. Per questo il server prepara quattro account personali (**Profilo1**–**Profilo4**), ognuno con il suo «Continua a guardare», i suoi preferiti e ciò che ha già visto. Restano nascosti finché i genitori non li attivano: ne parlano con il capitano. Il profilo «famiglia» resta sempre lì, senza password. Il capitano crea o attiva un account in due minuti (pagina Impostazioni, pulsante **👥 Gestire l'equipaggio**): un nome utente e una password, gli stessi per l'accesso, i film e la musica. Per un bambino sceglie anche una **fascia d'età** (🧸 Piccolo: solo «per tutti»; 🧒 Bambino: fino a 10+; 🧑‍🎓 Ragazzo: 12+; 🎧 Ragazzo grande: 16+; 🧑 Adulto: tutto); con l'anno di nascita, la fascia sale da sola con l'età. Può anche fissare un **tempo davanti allo schermo** giornaliero, da 30 minuti a 4 ore.
 
 **In italiano, per favore.** Quando un film esiste in più lingue, Jellyfin fa partire da solo la **versione italiana**: niente più suppliche a John Wick perché parli la lingua di Dante. Per un'altra lingua, solo per quel film: nella sua scheda, il menu **Audio**, prima di avviare (o l'icona ⚙️ durante la riproduzione). Per passare **una volta per tutte** alla versione originale: icona del profilo → *Impostazioni* → *Riproduzione* → *Lingua audio preferita*. Un film senza versione italiana resta nella sua lingua originale.
 
@@ -304,7 +304,7 @@ Tabella: Problemi frequenti e soluzioni (utenti)
 | `xxx.jollyrogerNN.home` non trovato | Il dispositivo non è in modalità normale (capitolo 1): passa dalla pagina iniziale, `http://jollyrogerNN.local`. |
 | Spia arancione | Sta partendo: aspetta 2–3 minuti. |
 | Il film chiesto non è ancora arrivato | Pazienza, mozzo: qualche ora per un film comune, di più per una rarità. Un film senza versione italiana o ancora al cinema aspetta tranquillo la sua uscita (capitolo 5). |
-| Un film ha il titolo o la locandina sbagliati, o il video non va (film sbagliato, niente audio, immagine che scatta) | Nel Ponte, apri il film (o l'episodio), poi **Qualcosa non va con questo titolo?**: scegli la scheda giusta tra quelle proposte, oppure **Cerca un'altra versione** (arriva da sola, come una richiesta). Non serve il capitano. |
+| Un film ha il titolo o la locandina sbagliati, o il video non va (film sbagliato, niente audio, immagine che scatta) | Nel Ponte, apri il film (o l'episodio), poi **Qualcosa non va con questo titolo?**: scegli la scheda giusta tra quelle proposte, oppure **Cerca un'altra versione** (arriva da sola, come una richiesta). Non serve il capitano. Un altro problema: **Altro** gli manda un breve messaggio sul telefono. |
 | Spia rossa | Avvisa il capitano. |
 | «VPN coupé» (VPN interrotta) nella barra | I download sono in pausa (nessun rischio); ripartono da soli. |
 | All'improvviso nessun indirizzo `xxx.jollyrogerNN.home` funziona più | Forse l'indirizzo del server è cambiato (router spento): avvisa il capitano. |
@@ -316,7 +316,7 @@ Tabella: Problemi frequenti e soluzioni (utenti)
 | Film o musica spariti all'improvviso | Probabilmente sono su un disco USB aggiuntivo espulso o scollegato: non si è perso niente, tornano appena il disco è ricollegato. Altrimenti avvisa il capitano. |
 | È sparito un vecchio film che nessuno guardava più | Quando il disco si riempie, il server fa spazio cancellando i film meno guardati. Richiederlo di nuovo (capitolo 5): torna da solo. |
 | Password dimenticata | Chiedere al capitano: ne dà una nuova con un clic. |
-| «Tempo davanti allo schermo esaurito», non si riproduce più nulla | Il tempo di film e serie del giorno, deciso dai genitori, è finito: tutto torna domattina. Una serata speciale? I genitori possono aggiungere 30 minuti. |
+| «Tempo davanti allo schermo esaurito», non si riproduce più nulla | Il tempo di film e serie del giorno, deciso dai genitori, è finito: tutto torna domattina. Una serata speciale? Il capitano può aggiungere 30 minuti (pagina Impostazioni, **👥 Gestire l'equipaggio**). La musica e i libri non contano. |
 | Non risponde più niente, nemmeno la pagina iniziale, da un bel po' | Forse il server è spento (pulsante «Shut down» o blackout): una pressione **breve** sul pulsante di accensione del PC lo riavvia, tutto torna da solo in circa 3 minuti. |
 
 ## 12. Sostenere il progetto
