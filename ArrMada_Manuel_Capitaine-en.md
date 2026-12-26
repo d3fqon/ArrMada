@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 26 December 2026 (v1.20.0)
+version: 26 December 2026 (v1.21.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · rootless Podman
@@ -305,7 +305,7 @@ Afterwards, the Settings page's **⬆️ Update now** button does better: backup
 
 #### The first-run wizard
 
-On the first run, the script shows an address, for example `http://192.168.1.X/`. Opened from any device at home, it walks through a few steps, in French or English (list at the top right, without losing the answers).
+On the first run, the script shows an address, for example `http://192.168.1.X/`. Opened from any device at home, it walks through a few steps, in French, English, German, Spanish, Italian or Brazilian Portuguese (list at the top right, without losing the answers). The Settings and Devices pages speak the same six languages.
 
 Table: The wizard's questions
 

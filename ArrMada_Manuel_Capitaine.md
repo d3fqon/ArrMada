@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 26 décembre 2026 (v1.20.0)
+version: 26 décembre 2026 (v1.21.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13 (Trixie) · Podman rootless
@@ -301,7 +301,7 @@ Ensuite, le bouton **⬆️ Mettre à jour maintenant** de la page Réglages fai
 
 #### L'assistant de premier lancement
 
-Au premier lancement, le script affiche une adresse, par exemple `http://192.168.1.X/`. Ouverte depuis n'importe quel appareil de la maison, elle présente quelques étapes, en français ou en anglais (liste en haut à droite, sans perdre les réponses).
+Au premier lancement, le script affiche une adresse, par exemple `http://192.168.1.X/`. Ouverte depuis n'importe quel appareil de la maison, elle présente quelques étapes, en français, anglais, allemand, espagnol, italien ou portugais du Brésil (liste en haut à droite, sans perdre les réponses). Les pages Réglages et Appareils parlent les mêmes six langues.
 
 Tableau : Les questions de l'assistant
 
