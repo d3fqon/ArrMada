@@ -54,17 +54,33 @@ document.addEventListener("DOMContentLoaded", () => {
 """
 
 
+SCRIPT = os.path.join(ICI, "..", "Projet_ArrMada_deploy-stack.sh")
+# le script et ses étapes, lus comme un seul texte
+S = "\n".join(open(f, encoding="utf-8").read() for f in [SCRIPT] + sorted(glob.glob(os.path.join(ICI, "..", "lib", "*.sh")))
+               + sorted(glob.glob(os.path.join(ICI, "..", "etapes", "*.sh"))))
+bloc = lambda debut, fin: S.split(debut, 1)[1].split("\n" + fin + "\n", 1)[0].lstrip("\n")
+outil = lambda rel: open(os.path.join(ICI, "..", "outils", rel), encoding="utf-8").read()
+tableau = lambda nom: [l.strip().strip('"').split("|") for l in re.search(r"^" + nom + r"=\(\n(.*?)\n\)", S, re.S | re.M).group(1).splitlines() if l.strip().startswith('"')]
+
+
 def page(src, sortie, donnees_js):
     h = lire(APP, src)
     tr = os.path.join(ICI, "..", "outils", "appareils", "traductions-" + ("appareils" if src == "index.html" else "reglages") + ".js")
     h = h.replace("/*@PAGES_TR@*/", lire(tr).rstrip("\n"))   # appli déployée avant ces traductions : repère encore là
-    h = h.replace(f"http://{NOM}.local/", "index.html").replace(NOM, "blackpearl")
+    h = h.replace("/*@QR_JS@*/", outil("web/qr.js").rstrip("\n")).replace("/*@ICONES_JS@*/", outil("web/icones.js").rstrip("\n"))
+    flotte = {"fr": tableau("NAVIRES_FR"), "autres": tableau("NAVIRES_EN"), "machine": "blackpearl"}
+    h = h.replace("/*@FLOTTE_JS@*/", "const FLOTTE = " + json.dumps(flotte, ensure_ascii=False) + ";")
+    h = h.replace(f"http://{NOM}.local/", "index.html").replace("http://__NODE__.local/", "index.html").replace(NOM, "blackpearl")
     h = h.replace('"/avatars/', '"../avatars/').replace("`/avatars/", "`../avatars/")
     h = h.replace("`/avatar-membre/${encodeURIComponent(String(ident).toLowerCase())}?v=${encodeURIComponent(tag)}`", "`../avatars/${encodeURIComponent(tag)}.svg`")
     h = h.replace("`apercu/", "`../ArrMada_Documentation_images/themes/")
     h = re.sub(r'<link rel="icon"[^>]*>', '<link rel="icon" href="../pont/web/favicon.svg" type="image/svg+xml">', h)
     h = h.replace('h.split(".").length < 3 ? ""', 'true ? ""')   # github.io : pas de cookie pour tout le domaine (refusé)
     h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + SHIM.replace("__DONNEES__", donnees_js), 1)   # après le charset : il doit rester dans les 1024 premiers octets
+    if re.search(r"__[A-Z][A-Z_]*__", h):
+        sys.exit(f"{src} : {re.search(r'__[A-Z][A-Z_]*__', h).group(0)} non remplacé (posé par le script, pas par fabriquer.py)")
+    if re.search(r"^/\*@[A-Z_]+@\*/$", h, re.M):
+        sys.exit(f"{src} : repère {re.search(r'^/[*]@[A-Z_]+@[*]/$', h, re.M).group(0)} non remplacé (fabriquer.py ne suit plus 04-arborescence.sh)")
     if NOM in h or re.search(r"\b(?!192\.168\.1\.)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", h.split("</script>", 1)[1]):
         sys.exit(f"{src} : adresse du vrai navire restée dans la page")
     open(os.path.join(ICI, sortie), "w", encoding="utf-8").write(h)
@@ -76,12 +92,6 @@ page("reglages.html", "reglages.html", js("reglages", "equipage"))
 page("index.html", "appareils.html", js("appareils"))
 
 # ───── L'assistant de premier lancement : pris dans outils/assistant/, servi par un faux serveur, installation simulée ─────
-SCRIPT = os.path.join(ICI, "..", "Projet_ArrMada_deploy-stack.sh")
-# le script et ses étapes, lus comme un seul texte
-S = "\n".join(open(f, encoding="utf-8").read() for f in [SCRIPT] + sorted(glob.glob(os.path.join(ICI, "..", "lib", "*.sh")))
-               + sorted(glob.glob(os.path.join(ICI, "..", "etapes", "*.sh"))))
-bloc = lambda debut, fin: S.split(debut, 1)[1].split("\n" + fin + "\n", 1)[0].lstrip("\n")
-outil = lambda rel: open(os.path.join(ICI, "..", "outils", rel), encoding="utf-8").read()
 html = outil("assistant/assistant.html")
 html = html.replace("/*@QR_JS@*/", outil("web/qr.js").rstrip("\n"))
 html = html.replace("/*@ICONES_JS@*/", outil("web/icones.js").rstrip("\n"))
@@ -91,7 +101,6 @@ schema = json.loads(outil("reglages/schema.json"))
 en = json.loads(outil("reglages/en.json"))
 liste = lambda nom: json.loads(re.search(nom + r" = (\[.*?\])", apy, re.S).group(1).replace("\n", " "))
 CLES, REQUIS = liste("CLES"), liste("REQUIS")
-tableau = lambda nom: [l.strip().strip('"').split("|") for l in re.search(r"^" + nom + r"=\(\n(.*?)\n\)", S, re.S | re.M).group(1).splitlines() if l.strip().startswith('"')]
 opts = {o["cle"]: o for g in schema for o in g["options"]}
 val_demo = donnees["reglages"]["valeurs"]
 valeurs = {}

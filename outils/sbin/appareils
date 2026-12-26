@@ -52,6 +52,9 @@ ecrire() {  # mac decision origine nom (remplace la ligne existante)
   chmod --reference="$LISTE" "$tmp" 2>/dev/null || true; mv -f "$tmp" "$LISTE"
 }
 
+# Liste remplacée d'un coup (même dossier, droits gardés) : une coupure ne laisse jamais une liste tronquée
+liste_remplacer() { chmod --reference="$LISTE" "$1" 2>/dev/null || true; mv -f "$1" "$LISTE" || rm -f "$1"; }
+
 classer() {  # mac nom -> "autorise|auto: raison" ou "bloque|auto: raison"
   local mac=$1 nom=${2,,} fab
   fab=$(fabricant "$mac")
@@ -204,9 +207,9 @@ for a in json.load(open(sys.argv[1]))["appareils"]:
     if not a.get("present") and now - ref > j and a.get("origine") != "protege" and not (a.get("decision") == "bloque" and a.get("origine") == "manuel"):
         print(a["mac"])' "$WEB/etat.json" 2>/dev/null) || return 1
   [[ -n $vieux ]] || return 1
-  tmp=$(mktemp); awk -F'|' 'NR==FNR{v[$1]=1; next} !($1 in v)' <(echo "$vieux") "$LISTE" > "$tmp"
+  tmp=$(mktemp "${LISTE}.XXXXXX"); awk -F'|' 'NR==FNR{v[$1]=1; next} !($1 in v)' <(echo "$vieux") "$LISTE" > "$tmp"
   if cmp -s "$tmp" "$LISTE"; then rm -f "$tmp"; return 1; fi
-  cat "$tmp" > "$LISTE"; rm -f "$tmp"
+  liste_remplacer "$tmp"
   logger -t appareils "absents depuis plus de ${OUBLI_JOURS} j, effacés de la liste : $(paste -sd' ' <<<"$vieux")"
 }
 
@@ -268,7 +271,7 @@ traiter() {  # demandes déposées par l'interface web (qui n'a aucun droit : to
         ecrire "$mac" "$d" "$o" "$nom"; msg="Renommé en « $nom »." ;;
       oublier)
         [[ -n $cur && $o != protege ]] || continue
-        tmp=$(mktemp); awk -F'|' -v m="$mac" '$1!=m' "$LISTE" > "$tmp"; cat "$tmp" > "$LISTE"; rm -f "$tmp"
+        tmp=$(mktemp "${LISTE}.XXXXXX"); awk -F'|' -v m="$mac" '$1!=m' "$LISTE" > "$tmp"; liste_remplacer "$tmp"
         msg="${n:-$mac} : remis au tri automatique." ;;
       *) continue ;;
     esac
@@ -316,7 +319,7 @@ case ${1:-etat} in
   oublier|retirer)
     [[ -n ${2:-} ]] || { echo "Usage : appareils oublier <ip|mac>" >&2; exit 1; }
     mac=$(mac_de "$2"); [[ -n $mac ]] || mac=${2,,}
-    tmp=$(mktemp); awk -F'|' -v m="$mac" '$1!=m' "$LISTE" > "$tmp"; cat "$tmp" > "$LISTE"; rm -f "$tmp"
+    tmp=$(mktemp "${LISTE}.XXXXXX"); awk -F'|' -v m="$mac" '$1!=m' "$LISTE" > "$tmp"; liste_remplacer "$tmp"
     scan; appliquer; echo "$mac remis au tri automatique." ;;
   scan) scan ;;
   traiter) traiter ;;

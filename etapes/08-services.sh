@@ -115,7 +115,8 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-TimeoutStartSec=5400
+# 4 h 30 : jusqu'à 3 h d'attente d'une sauvegarde en cours (stack-maj.sh), puis la mise à jour elle-même
+TimeoutStartSec=16200
 WorkingDirectory=${BASE_DIR}
 ExecStart=${BASE_DIR}/scripts/stack-maj.sh
 EOF
@@ -145,7 +146,8 @@ cat > "${USER_SYSTEMD_DIR}/stack-maj-demande.service" <<EOF
 Description=${DISPLAY_NAME} : installation d'une mise à jour acceptée
 [Service]
 Type=oneshot
-TimeoutStartSec=5400
+# 4 h 30 : jusqu'à 3 h d'attente d'une sauvegarde en cours (stack-maj.sh), puis la mise à jour elle-même
+TimeoutStartSec=16200
 WorkingDirectory=${BASE_DIR}
 ExecStart=${BASE_DIR}/scripts/stack-maj.sh demandes
 EOF

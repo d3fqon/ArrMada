@@ -19,6 +19,10 @@ DIR=$(dirname -- "$SCRIPT") NOM=$(basename -- "$SCRIPT")
 V=/var/lib/arrmada/navire ETAT=/var/lib/arrmada/navire/etat.json LOG=/var/log/arrmada-navire.log VERROU=/run/arrmada-deploy.pid
 API="${DEPOT/https:\/\/github.com\//https://api.github.com/repos/}"
 umask 022; mkdir -p "$V"
+# Coupure en plein retour arrière (entre les deux renommages de remettre) : dossier absent, on remet ce qui est complet
+if [[ ! -e "$DIR" ]]; then
+  if [[ -d "${DIR}.remise" ]]; then mv "${DIR}.remise" "$DIR"; elif [[ -d "${DIR}.ratee" ]]; then mv "${DIR}.ratee" "$DIR"; fi
+fi
 
 version_de() { sed -n 's/^ARRMADA_VERSION="\([0-9][0-9.]*\)".*/\1/p' "$1" 2>/dev/null | head -n1; }
 plus_recente() { [[ -n "$1" && "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" == "$1" ]]; }   # $1 > $2 ?
@@ -93,11 +97,15 @@ verifier() {
 # Remet la version d'avant (fichiers du dossier, puis /etc/arrmada) depuis la copie faite avant la mise à jour
 remettre() {
   [[ -f "$V/precedente/$NOM" ]] || return 1
-  rm -rf "${DIR:?}.ratee"; mv "$DIR" "${DIR}.ratee" || return 1
-  # copie interrompue (disque plein) : la copie partielle est retirée et la version ratée remise, jamais un mélange
-  cp -a "$V/precedente" "$DIR" || { rm -rf "${DIR:?}"; mv "${DIR}.ratee" "$DIR"; return 1; }
-  chmod --reference="${DIR}.ratee" "$DIR" 2>/dev/null || chmod 755 "$DIR"   # la copie est en 700 (réservée à root) : droits d'origine remis
-  rm -f "$DIR/.etc-arrmada.tar.gz"; rm -rf "${DIR}.ratee"
+  # Copie complète à côté AVANT de toucher au dossier (disque plein : rien n'a bougé), puis échange par deux renommages :
+  # une coupure entre les deux est réparée au lancement suivant (dossier_repare), jamais un mélange ni un dossier absent
+  rm -rf "${DIR:?}.ratee" "${DIR:?}.remise"
+  cp -a "$V/precedente" "${DIR}.remise" || { rm -rf "${DIR:?}.remise"; return 1; }
+  chmod --reference="$DIR" "${DIR}.remise" 2>/dev/null || chmod 755 "${DIR}.remise"   # la copie est en 700 (réservée à root) : droits d'origine remis
+  rm -f "${DIR}.remise/.etc-arrmada.tar.gz"
+  mv "$DIR" "${DIR}.ratee" || { rm -rf "${DIR:?}.remise"; return 1; }
+  mv "${DIR}.remise" "$DIR" || { mv "${DIR}.ratee" "$DIR"; return 1; }
+  rm -rf "${DIR:?}.ratee"
   [[ -s "$V/precedente/.etc-arrmada.tar.gz" ]] && tar xzf "$V/precedente/.etc-arrmada.tar.gz" -C /
   return 0
 }
@@ -149,7 +157,8 @@ mettre_a_jour() {
   fi
   # Nouvelle version en place (les fichiers en plus dans le dossier sont gardés, comme avec la ligne d'installation)
   cp -a "$N/." "$DIR/" || { remettre; echec "copie des nouveaux fichiers impossible : version ${inst} remise."; }
-  [[ "$NOM" == Projet_ArrMada_deploy-stack.sh ]] || cp -f "$N/Projet_ArrMada_deploy-stack.sh" "$SCRIPT"
+  [[ "$NOM" == Projet_ArrMada_deploy-stack.sh ]] || cp -f "$N/Projet_ArrMada_deploy-stack.sh" "$SCRIPT" \
+    || { remettre; echec "copie du script impossible : version ${inst} remise."; }
   chmod 755 "$SCRIPT"
   dire "Mise à jour d'ArrMada : ${inst} → ${cible}."
   lancer_script "Installation de la version ${cible} (10 à 15 min ; applis coupées quelques minutes si besoin) :"; rc=$?

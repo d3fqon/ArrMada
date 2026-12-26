@@ -311,17 +311,21 @@ function messageTr(a, act, nom){
 let tt;
 function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove("show"), 3500); }
 
+let enVol = false;   // une seule lecture à la fois : serveur lent = pas de requêtes empilées
 async function charger(silence){
+  if (enVol) return; enVol = true;
   try {
-    const r = await fetch("api/etat", {cache:"no-store"});
+    const r = await fetch("api/etat", {cache:"no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined});
     if (!r.ok) throw new Error(r.status === 403 ? L("réservé au compte administrateur", "admin account only") : r.status);
     etat = await r.json();
   } catch(e) { if (!silence) $("#list").replaceChildren(el("div","empty",L("Impossible de lire l'état : ", "Cannot read the state: ") + e.message)); return; }
+  finally { enVol = false; }
   if (!silence) rendu();
 }
 $("#q").oninput = rendu;
 charger();
-setInterval(() => { if (!attente) charger(); }, 30000);
+setInterval(() => { if (!attente && !document.hidden) charger(); }, 30000);   // onglet caché : pas de lecture
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !attente) charger(); });
 
 // Icône d'onglet animée : un interrupteur qui passe de « on » (vert) à « off » (gris) et revient, rappel de ce que fait
 // la page. 7 images (favicon/0.svg = off … 6.svg = on), mises en cache par le navigateur. Immobile (sur « on ») si
