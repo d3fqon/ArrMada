@@ -64,7 +64,7 @@ def page(src, sortie, donnees_js):
     h = h.replace("`apercu/", "`../ArrMada_Documentation_images/themes/")
     h = re.sub(r'<link rel="icon"[^>]*>', '<link rel="icon" href="../pont/web/favicon.svg" type="image/svg+xml">', h)
     h = h.replace('h.split(".").length < 3 ? ""', 'true ? ""')   # github.io : pas de cookie pour tout le domaine (refusé)
-    h = h.replace("<head>", "<head>\n" + SHIM.replace("__DONNEES__", donnees_js), 1)
+    h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + SHIM.replace("__DONNEES__", donnees_js), 1)   # après le charset : il doit rester dans les 1024 premiers octets
     if NOM in h or re.search(r"\b(?!192\.168\.1\.)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", h.split("</script>", 1)[1]):
         sys.exit(f"{src} : adresse du vrai navire restée dans la page")
     open(os.path.join(ICI, sortie), "w", encoding="utf-8").write(h)
@@ -178,7 +178,7 @@ for f in ("logo.svg", "logo-anime.webp", "logo-anime.svg"):
     src = os.path.join("/srv/containers/homer/icons", f)
     if os.path.exists(src): open(os.path.join(logos, f), "wb").write(open(src, "rb").read())
 html = html.replace("/logos/", "logos/").replace('"/avatars/', '"../avatars/').replace("`/avatars/", "`../avatars/")
-html = html.replace("<head>", "<head>\n" + SHIM_A.replace("__API__", json.dumps(API_ASSISTANT, ensure_ascii=False).replace("</", "<\\/")), 1)
+html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + SHIM_A.replace("__API__", json.dumps(API_ASSISTANT, ensure_ascii=False).replace("</", "<\\/")), 1)
 html = html.replace("</body>", FIN.replace("__ETAPES__", json.dumps(ETAPES, ensure_ascii=False)) + "<script>(() => {\nconst EN = !/^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || \"\") && !/arrmada_lang=fr/.test(document.cookie);\n" + SHIM.split("document.addEventListener", 1)[1].join(["document.addEventListener", ""]) + "</body>", 1)
 html = html.replace("</body>", '<script src="visite.js"></script>\n</body>', 1)   # visite « Premiers pas » (demo/visite.js)
 if NOM in html: sys.exit("assistant : nom du vrai navire resté dans la page")
