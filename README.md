@@ -136,7 +136,7 @@ Chapter 3 of the [captain's manual](ArrMada_Manuel_Capitaine-en.md) helps you ch
 
 ### 🌍 French by default, five more languages on request
 
-> 🗣️ **A word on languages.** The author speaks French and **mainly tests the French version**. Everything else, this page included, was **translated with the help of AI (Claude)** and checked as well as possible, but some wording may sound odd and a few presets (radios, channels, sites) are less battle-tested than the French ones. Corrections from native speakers are very welcome: [open an issue](https://github.com/d3fqon/ArrMada/issues) or a pull request.
+> 🗣️ **A word on languages.** The author speaks French and **mainly tests the French version**. Everything else, this page included, was **translated with the help of a machine translation tool** and checked as well as possible, but some wording may sound odd and a few presets (radios, channels, sites) are less battle-tested than the French ones. Corrections from native speakers are very welcome: [open an issue](https://github.com/d3fqon/ArrMada/issues) or a pull request.
 
 ArrMada was born in France and is aimed first at French-speaking households. The **first question of the wizard** switches the presets to **English, German, Spanish, Italian or Brazilian Portuguese** (it suggests English on its own when your browser is in English; you can also change it later on the settings page):
 
@@ -249,7 +249,7 @@ ArrMada is written by a sysadmin, not by a team of developers: **all feedback is
 
 - 🐛 Something doesn't work? [Open an issue](https://github.com/d3fqon/ArrMada/issues/new/choose) (attaching the output of `arrmada-doctor-doctor`, run as root, helps a lot; check it contains no password).
 - 💬 An idea, a question, want to tell us about your setup? The [discussions](https://github.com/d3fqon/ArrMada/discussions) are there for that.
-- ⭐ Like the project? A star at the top of the page always pleases the captain.
+- ⭐ Like the project? **A star at the top of the page matters more than it seems**: some tools and communities only list or let you announce a project once it has enough stars. More stars, more people who discover ArrMada, test it and report what goes wrong: in the end, a better ship for everyone.
 
 ## ☕ Support the project
 

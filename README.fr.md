@@ -239,7 +239,7 @@ ArrMada est écrit par un sysadmin, pas par une équipe de développeurs : **tou
 
 - 🐛 Quelque chose ne marche pas ? [Ouvrir un signalement](https://github.com/d3fqon/ArrMada/issues/new/choose) (joindre la sortie de `arrmada-doctor-doctor`, lancé en root, aide beaucoup ; vérifier qu'elle ne contient aucun mot de passe).
 - 💬 Une idée, une question, envie de raconter votre installation ? Les [discussions](https://github.com/d3fqon/ArrMada/discussions) sont faites pour ça.
-- ⭐ Le projet vous plaît ? Une étoile en haut de la page, ça fait toujours plaisir au capitaine.
+- ⭐ Le projet vous plaît ? **Une étoile en haut de la page compte bien plus qu'il n'y paraît** : certains outils et certaines communautés exigent un nombre minimum d'étoiles pour qu'un projet puisse y être publié et présenté. Plus d'étoiles, c'est plus de monde qui découvre ArrMada, l'essaie et signale ce qui cloche : au bout du compte, un meilleur navire pour tous.
 
 ## ☕ Soutenir le projet
 
