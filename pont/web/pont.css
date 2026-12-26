@@ -165,7 +165,7 @@ section.bloc { margin: 0 0 40px; }
   position: absolute; top: 8px; left: 8px; z-index: 3; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
   background: var(--encre); color: var(--sur-encre);
 }
-.etiquette.dispo { background: var(--ok); color: #fff; }
+.etiquette.dispo { background: #1f7a4a; color: #fff; }   /* blanc lisible (contraste 5,4:1) */
 .etiquette.demande { background: var(--lanterne); color: #1a1205; }
 
 .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 22px 16px; }
@@ -213,7 +213,7 @@ section.bloc { margin: 0 0 40px; }
 .liste li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--trait); }
 .liste li:last-child { border-bottom: 0; }
 .liste .mini { width: 44px; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; position: relative; background: var(--ecume-2); }
-.liste .mini .art { padding: 4px; font: 700 9px/1.1 var(--affiche-titre); color: #fff; display: flex; align-items: flex-end; position: absolute; inset: 0; }
+.liste .mini .art { padding: 4px; font: 700 12px/1.1 var(--affiche-titre); color: #fff; display: flex; align-items: flex-end; position: absolute; inset: 0; }
 .liste .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .liste .t { font-weight: 600; overflow-wrap: anywhere; }
 .liste .s { font-size: 13px; color: var(--sourdine); }
@@ -348,7 +348,7 @@ section.bloc { margin: 0 0 40px; }
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--brume) 90%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--trait); justify-content: space-around;
   }
-  .bas a.nav { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; font-size: 11.5px; border-radius: 10px; min-width: 58px; text-decoration: none; color: var(--sourdine); font-weight: 600; }
+  .bas a.nav { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; font-size: 12.5px; border-radius: 10px; min-width: 58px; text-decoration: none; color: var(--sourdine); font-weight: 600; }
   .bas a.nav[aria-current="page"] { color: var(--encre); }
   .bas a.nav[aria-current="page"] svg { color: var(--action-2); }
   .profil span.nom-profil { display: none; }
@@ -402,7 +402,7 @@ body.en-lecture { overflow: hidden; }
 .fil:empty { display: none; }
 .lien-retour { background: none; border: 0; padding: 0; margin-bottom: 4px; color: var(--sourdine); font: inherit; font-weight: 600; cursor: pointer; }
 .lien-retour:hover { color: var(--encre); }
-@media (max-width: 999px) { .bas a.nav { min-width: 0; flex: 1 1 0; padding: 6px 2px; font-size: 11px; } }
+@media (max-width: 999px) { .bas a.nav { min-width: 0; flex: 1 1 0; padding: 6px 2px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .lecteur .rond { animation-duration: 3s; } }
 .grille.ronds .affiche .art { justify-content: center; align-items: center; text-align: center; padding: 16%; }
 .segments { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -507,7 +507,7 @@ body.en-lecture .lecteur-musique { display: none; }
   background: var(--ecume); color: var(--encre); }   /* 16 px : sous cette taille, iPhone zoome au toucher */
 .liseuse-form input:focus { outline: none; border-color: var(--action-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 45%, transparent); }
 /* Signaler un problème */
-.lien-signal { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--sourdine); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.lien-signal { display: block; margin: 12px auto 0; min-height: 44px; padding: 10px 14px; background: none; border: 0; color: var(--encre-2); font: inherit; font-size: 14.5px; text-decoration: underline; cursor: pointer; }
 .lien-signal:hover { color: var(--encre); }
 .signal h2 { margin: 0 0 4px; }
 .signal > .meta { margin-bottom: 14px; color: var(--sourdine); }
@@ -530,3 +530,10 @@ body.en-lecture .lecteur-musique { display: none; }
 .cherche-signal input:focus, .signal textarea:focus { outline: none; border-color: var(--action-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 45%, transparent); }
 .candidat .affiche .art b { display: none; }
 .signal label.meta { display: block; margin-bottom: 6px; color: var(--encre-2); font-size: 14px; }
+
+/* Écran tactile : tout ce qui se touche fait au moins 44 px (doigt), liens d'en-tête de bloc compris */
+@media (pointer: coarse) {
+  .recherche input, .plus > button, .segments button, .btn.petit { height: 44px; }
+  .icone-btn { width: 44px; height: 44px; }
+  .entete a, .lien-discret { display: inline-flex; align-items: center; min-height: 44px; }
+}

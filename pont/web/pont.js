@@ -14,15 +14,15 @@ fr: {
   sys_vpn_ok: "VPN actif", sys_vpn_ko: "VPN coupé", sys_disque: "Disque", sys_libres: "libres", sys_disque_att: "Disque à surveiller", sys_arrmada: v => `ArrMada ${v} disponible`, sys_insc: n => `Inscriptions ouvertes : ${n}`, sys_disque_panne: "Disque en panne", sys_cpu: "Processeur", sys_ram: "Mémoire",
   reprendre: "Reprendre", recents: "Ajouts récents", musique: "Musique récente", prochainement: "Prochainement", demandes: "Mes demandes",
   en_cours_titre: "En cours", en_cours_sous: "Ce qui arrive sur le serveur", via: "via", tout_voir: "Tout voir", tout_afficher: "Tout afficher +", moins_afficher: "Afficher moins −", ouvrir: n => `Ouvrir ${n}`,
-  sans_lien_t: "Aucun compte Jellyfin à ton nom", sans_lien: n => `Demande à l'administrateur de créer le compte « ${n} » dans Jellyfin : tes reprises et les nouveautés apparaîtront ici.`,
+  sans_lien_t: "Aucun compte Jellyfin à votre nom", sans_lien: n => `Demandez au capitaine de créer le compte « ${n} » dans Jellyfin : vos reprises et les nouveautés apparaîtront ici.`,
   rien_reprendre: "Rien à reprendre pour l'instant.", rien_demande: "Aucune demande pour l'instant.", rien_agenda: "Rien de prévu dans les 14 prochains jours.",
   ne_repond: (n, m) => `${n} ne répond pas (${m}).`,
   decouvrir_sous: "Les tendances du moment, ou cherche un titre.", tous: "Tout", films: "Films", series: "Séries", demander: "Demander", demande_ok: "Demandé", regarder: "Regarder",
-  dispo: "Disponible", demande: "Demandé", partiel: "Partiel", voir_plus: "Voir plus", aucun_resultat: "Aucun résultat", aucun_resultat_d: "Essaie une autre orthographe, ou le titre original.",
-  invite_note: "Tu n'es pas connecté : tu peux parcourir, mais pas demander. Ouvre le Pont par son adresse habituelle pour te connecter.",
+  dispo: "Disponible", demande: "Demandé", partiel: "Partiel", voir_plus: "Voir plus", aucun_resultat: "Aucun résultat", aucun_resultat_d: "Essayez une autre orthographe, ou le titre original.",
+  invite_note: "Vous n'êtes pas connecté : vous pouvez parcourir, mais pas demander. Ouvrez le Pont par son adresse habituelle pour vous connecter.",
   demander_t: t => `Demander « ${t} »`, demander_film: "Le serveur le cherche, le télécharge et le range. Il apparaît dans Jellyfin dès qu'il est prêt.",
   demander_serie: "Toutes les saisons sont demandées. Elles arrivent au fil des épisodes disponibles.", annuler: "Annuler", demande_envoyee: t => `Demande envoyée : ${t}`,
-  compte_non_lie: "Ton compte n'existe pas encore dans Seerr. Ouvre Seerr une fois avec ton identifiant, puis recommence.",
+  compte_non_lie: "Votre compte n'existe pas encore dans Seerr. Ouvrez Seerr une fois avec votre identifiant, puis recommencez.",
   attente: "En attente d'accord", acceptee: "Acceptée", encours: "En route", refusee: "Refusée",
   reception: "Réception", envoi: "Envoi", client: "Client", filtre_cours: "En cours", filtre_finis: "Terminés", filtre_tous: "Tous",
   rien_telecharge: "Rien ne se télécharge pour l'instant.", rien_telecharge_d: "Dès qu'un film, une série ou un album est demandé, il apparaît ici.",
@@ -34,14 +34,14 @@ fr: {
   etat_sous: "Chaque application, en direct", ouvrir_origine: "Ouvrir l'interface d'origine", repond: ms => `répond en ${ms} ms`, ne_repond_pas: "ne répond pas", non_sondee: "non surveillée ici",
   r_video: "Films et séries", r_demandes: "Demandes", r_films: "Films", r_series: "Séries", "r_musique-auto": "Musique (suivi des artistes)", r_musique: "Musique",
   r_sites: "Sites de recherche", r_telechargement: "Téléchargement", r_livres: "Livres", r_metube: "Vidéos YouTube à garder", r_youtube: "YouTube sans pub", "r_livres-auto": "Livres (suivi des auteurs)", tourne: "tourne", demarre: "démarre…", etat_coulisses: "Coulisses (administrateur)",
-  reglages_sous: "Comment le Pont s'affiche sur cet appareil, et ce qu'il relie.", reglages_sous_m: "Comment le Pont s'affiche sur cet appareil.", affichage: "Affichage", avatar_t: "Mon avatar", avatar_d: "L'image de ton profil, ici et dans Jellyfin (sur la télé aussi). Un dessin de la galerie ou une photo.", avatar_b: "Changer d'avatar", avatar_note: l => `${l} : pas d'avatar, l'appli ne le permet pas.`, avatar_menu: "Changer mon avatar", avatar_ok: "Avatar changé ✓", avatar_sans: "Pas de compte de films à ton nom : demande au capitaine de le créer.",
+  reglages_sous: "Comment le Pont s'affiche sur cet appareil, et ce qu'il relie.", reglages_sous_m: "Comment le Pont s'affiche sur cet appareil.", affichage: "Affichage", avatar_t: "Mon avatar", avatar_d: "L'image de votre profil, ici et dans Jellyfin (sur la télé aussi). Un dessin de la galerie ou une photo.", avatar_b: "Changer d'avatar", avatar_note: l => `${l} : pas d'avatar, l'appli ne le permet pas.`, avatar_menu: "Changer mon avatar", avatar_ok: "Avatar changé ✓", avatar_sans: "Pas de compte de films à votre nom : demandez au capitaine de le créer.",
   affichage_d: "L'interface unifiée réunit tout au même endroit. La classique ouvre l'accueil habituel, avec une carte par application. Ce choix ne concerne que cet appareil.",
   interface: "Interface", unifiee: "Unifiée", classique: "Classique", langue: "Langue", theme: "Thème", auto: "Auto", clair: "Clair", sombre: "Sombre",
   defaut_serveur: "Choix par défaut du serveur", defaut_serveur_d: "Appliqué aux appareils qui n'ont pas fait leur propre choix. Il se change dans les réglages du serveur.",
-  modifier_serveur: "Ouvrir les réglages du serveur", demo_classique: "Dans la démo, l'accueil classique n'est pas disponible. Sur ton serveur, ce bouton l'ouvre.",
+  modifier_serveur: "Ouvrir les réglages du serveur", demo_classique: "Dans la démo, l'accueil classique n'est pas disponible. Sur votre serveur, ce bouton l'ouvre.",
   apps: "Applications reliées", apps_d: "Le Pont se branche sur ces applications sans les remplacer : leurs données et leurs réglages restent chez elles.",
   b_installe: "En place", b_absent: "Non installée", b_script: "Au choix dans les réglages du serveur", b_pont: "Le Pont sait la lire", b_idee: "Pas encore reliée",
-  l_pont: "« Le Pont sait la lire » : installe-la toi-même, puis indique-la dans les réglages du serveur.", l_idee: "« Pas encore reliée » : une piste, rien n'est branché.",
+  l_pont: "« Le Pont sait la lire » : installez-la vous-même, puis indiquez-la dans les réglages du serveur.", l_idee: "« Pas encore reliée » : une piste, rien n'est branché.",
   voir_etat: "Voir l'état des applications", erreur_generique: "Le Pont n'a pas pu joindre le serveur.", reessayer: "Réessayer", ok: "OK", fermer: "Fermer",
   admin_seul: "Réservé aux administrateurs.", progression: "Avancement"
 },
@@ -686,6 +686,7 @@ let lang = "fr";
 // Nom du Pont dans chaque langue : le « pont » d'un navire (deck), pas la passerelle (bridge), qui est l'accueil classique
 const NOM_PONT = { fr: "Le Pont", en: "The Deck", de: "Das Deck", es: "La Cubierta", it: "Il Ponte", "pt-BR": "O Convés" };
 const nomPont = () => NOM_PONT[lang] || NOM_PONT.fr;
+let rechercheMinuteur = null;
 const t = (k, ...a) => { const v = (TXT[lang] || TXT.fr)[k] ?? (lang === "fr" ? undefined : TXT.en[k]) ?? TXT.fr[k] ?? k; return typeof v === "function" ? v(...a) : v; };
 
 /* ───────── petits outils ───────── */
@@ -813,7 +814,10 @@ function coque() {
     h("a", { class: "marque", href: "#/accueil", title: me.navire || "ArrMada" }, logo, h("div", {}, h("b", {}, me.navire || "ArrMada"), h("small", {}, nomPont()))),
     h("nav", { class: "onglets", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r))),
     h("form", { class: "recherche", role: "search", onsubmit: e => { e.preventDefault(); const q = $("#q").value.trim(); location.hash = "#/decouvrir" + (q ? "?q=" + encodeURIComponent(q) : ""); } },
-      ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: matchMedia("(max-width: 640px)").matches ? t("chercher_court") : t("chercher"), autocomplete: "off", enterkeyhint: "search" })),
+      ico("search"), h("label", { class: "cache-visuel", for: "q" }, t("chercher")), h("input", { id: "q", type: "search", placeholder: matchMedia("(max-width: 640px)").matches ? t("chercher_court") : t("chercher"), autocomplete: "off", enterkeyhint: "search",
+        // recherche pendant la frappe (après une courte pause, 3 lettres au moins) : plus besoin d'appuyer sur Entrée
+        oninput: e => { clearTimeout(rechercheMinuteur); const q = e.target.value.trim(); if (q.length < 3) return;
+          rechercheMinuteur = setTimeout(() => { if ($("#q") && $("#q").value.trim() === q) { history.replaceState(null, "", "#/decouvrir?q=" + encodeURIComponent(q)); naviguer(); } }, 700); } })),
     h("div", { class: "plus" }, bouton, menu),
     profil(nom));
   const bas = h("nav", { class: "bas", "aria-label": "Navigation" }, routesVisibles().map(r => lien(...r)));

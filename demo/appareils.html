@@ -32,9 +32,9 @@ window.fetch = (url, opt = {}) => {
 };
 document.addEventListener("DOMContentLoaded", () => {
   const b = document.createElement("div");
-  b.setAttribute("style", "position:sticky;top:0;z-index:999;background:linear-gradient(90deg,#1d4ed8,#7c3aed);color:#fff;text-align:center;font:600 14px/1.4 system-ui,sans-serif;padding:8px 12px");
+  b.setAttribute("style", "position:sticky;top:0;z-index:40;background:linear-gradient(90deg,#1d4ed8,#7c3aed);color:#fff;text-align:center;font:600 14px/1.4 system-ui,sans-serif;padding:8px 12px");
   b.innerHTML = (EN ? "🧪 Live demo: made-up data, nothing is saved. " : "🧪 Démo en ligne : données fictives, rien n'est enregistré. ")
-    + `<a href="index.html" style="color:#fff;text-decoration:underline">${EN ? "All demo pages" : "Toutes les pages de la démo"}</a>`;
+    + `<a href="index.html" style="color:#fff;text-decoration:underline;display:inline-block;padding:4px 0">${EN ? "All demo pages" : "Toutes les pages de la démo"}</a>`;
   document.body.prepend(b);
 });
 })();
@@ -44,8 +44,8 @@ document.addEventListener("DOMContentLoaded", () => {
 <title>Appareils du réseau</title>
 <link rel="icon" href="../pont/web/favicon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#6b7280;--line:#e3e6eb;--ok:#16a34a;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--shadow:0 1px 3px rgba(0,0,0,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#9aa3b2;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--shadow:none}}
+:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#596171;--line:#e3e6eb;--ok:#15803d;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--shadow:0 1px 3px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#a7afbd;--ok:#4ade80;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--shadow:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
@@ -59,6 +59,8 @@ a.back{color:var(--acc);text-decoration:none;font-size:14px;white-space:nowrap}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;box-shadow:var(--shadow)}
 .chip b{margin-left:4px}
 .chip.on{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:-1px}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.chip.on:focus-visible{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 30%,transparent)}
+@media (pointer:coarse){.chip,button{min-height:44px}a.back{display:inline-flex;align-items:center;min-height:44px}}
 .search{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);font:inherit;margin-bottom:14px}
 .list{display:flex;flex-direction:column;gap:10px}
 .dev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;box-shadow:var(--shadow)}

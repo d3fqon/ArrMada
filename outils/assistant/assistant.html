@@ -6,8 +6,8 @@
 <title>ArrMada — premier lancement</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏴‍☠️</text></svg>">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#6b7280;--line:#e3e6eb;--ok:#16a34a;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--accbg:#e8effd;--shadow:0 1px 3px rgba(0,0,0,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#9aa3b2;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--accbg:#1a2740;--shadow:none}}
+:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#555c6b;--line:#e3e6eb;--ok:#15803d;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--accbg:#e8effd;--shadow:0 1px 3px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#a7afbd;--ok:#4ade80;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--accbg:#1a2740;--shadow:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:24px 16px 40px}
@@ -103,6 +103,10 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
 #e-accord,#e-accord-vpn{color:var(--ko);font-size:13px;margin-top:4px}
 .accord{display:flex;gap:.6em;align-items:flex-start;margin-top:.8em;font-weight:600;cursor:pointer}.accord input{margin-top:.25em;width:1.1em;height:1.1em;flex:none}
 #langue{margin-left:auto;width:auto;padding:5px 8px;font-size:13.5px;background:var(--card)}
+/* Écran tactile : de quoi viser au doigt (44 px), cases à cocher plus grandes */
+@media (pointer:coarse){#langue,.btn,select{min-height:44px}input[type=checkbox]:not(.sw input){width:22px;height:22px;flex:none}.info-nom{width:28px;height:28px}}
+.pas-txt{font-size:13px;color:var(--mut);margin:4px 0 0;text-align:right}
+.plie>summary{cursor:pointer;color:var(--acc);font-size:13.5px;margin:4px 0}
 /* Easter egg : la musique de l'abordage (VPN activé), avec son petit panneau de volume */
 #musique{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
   background:rgba(20,26,36,.92);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px}
@@ -121,7 +125,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
     <div><h1 data-t>ArrMada — premier lancement</h1><p id="navire" data-t>Préparation du navire</p></div>
     <select id="langue" aria-label="Langue / Language"></select>
   </header>
-  <div class="pas" id="pas" aria-hidden="true"></div>
+  <div class="pas" id="pas" aria-hidden="true"></div><p class="pas-txt" id="pas-txt" aria-live="polite"></p>
   <main class="carte" id="carte" aria-live="polite"><p class="sous" data-t>Chargement…</p></main>
   <footer id="pied"></footer>
 </div>
@@ -231,7 +235,7 @@ const UI_EN = {
   "Serveur injoignable.": "Server unreachable.",
   "Serveur injoignable : l'assistant est peut-être déjà terminé.": "Server unreachable: the wizard may already be over.",
   "Obligatoire.": "Required.",
-  "Forme non permise": "Format not allowed",
+  "Forme non permise": "Format not allowed", "Il manque le @ de l'adresse e-mail": "The e-mail address is missing its @", "Étape %s sur %s": "Step %s of %s", "Ce que ça change": "What it changes",
   " (exemple : ": " (example: ",
   "Cochez la case pour continuer.": "Tick the box to continue.",
   "Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.": "Keep at least one of the two: otherwise only the captain could watch movies.",
@@ -481,6 +485,7 @@ function valide(k) {
     return t("Cochez au moins un compte : celui de la personne sourde ou malentendante.");
   const o = opt(k), v = vals[k] ?? "";
   if (S.requis.includes(k) && visible(k) && !v && !(S.valeurs[k] || {}).deja) return t("Obligatoire.");
+  if ((o.type === "texte" || o.type === "secret") && v && !new RegExp(o.motif).test(v) && /@/.test(o.exemple || "") && !v.includes("@")) return t("Il manque le @ de l'adresse e-mail") + (o.exemple ? t(" (exemple : ") + o.exemple + ")" : "") + ".";
   if ((o.type === "texte" || o.type === "secret") && v && !new RegExp(o.motif).test(v)) return t("Forme non permise") + (o.exemple ? t(" (exemple : ") + o.exemple + ")" : "") + ".";
   return "";
 }
@@ -499,11 +504,11 @@ function casesSousTitres() {
 function champ(k) {
   if (k === "FAMILLE_MEMBRES") {   // éditeur : un prénom + un âge par ligne (la valeur reste « Nom:type Nom:type »)
     return `<div class="opt" id="o-${k}"><span class="lab">${t("Les comptes à préparer")}</span><div id="membres-ed"></div>` +
-      `<input type="hidden" id="f-${k}" value="${esc(vals[k] || "")}"><div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" id="e-${k}"></div></div>`;
+      `<input type="hidden" id="f-${k}" value="${esc(vals[k] || "")}"><div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" role="alert" id="e-${k}"></div></div>`;
   }
   if (k === "SOURDS_PROFILS_JELLYFIN") {
     return `<div class="opt" id="o-${k}"><span class="lab">${t("Qui voit les sous-titres")} *</span><div id="st-cases">${casesSousTitres()}</div>` +
-      `<div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" id="e-${k}"></div></div>`;
+      `<div class="aide">${esc(aideAssistant(k) || "")}</div><div class="err" role="alert" id="e-${k}"></div></div>`;
   }
   if (k === "@AVERT_IP") {   // acquittement définitif de l'avertissement (gardé dans AVERT_IP_VU)
     return `<div class="opt" id="o-@AVERT_IP"><label class="accord"><input type="checkbox" id="f-@AVERT_IP" data-k="AVERT_IP_VU" ${vals.AVERT_IP_VU === "true" ? "checked" : ""}>` +
@@ -513,8 +518,8 @@ function champ(k) {
     const c = compte(k);
     return `<div class="opt" id="o-${k}"><div class="ligne"><label class="lab" for="f-${k}">${c.icone} ${esc(c.nom)}</label>` +
       `<label class="sw"><input type="checkbox" id="f-${k}" data-k="${k}" ${vals[k] === "true" ? "checked" : ""}><span></span></label></div>` +
-      `<div class="aide pour">✅ <b>${t("L'intérêt :")}</b> ${c.interet}</div><div class="aide pour">⚠️ <b>${t("L'impact :")}</b> ${c.impact}</div>` +
-      `<div class="aide pour">⛔ <b>${t("Désactivé :")}</b> ${c.sans}</div><div class="err" id="e-${k}"></div></div>`;
+      `<div class="aide pour">✅ <b>${t("L'intérêt :")}</b> ${c.interet}</div><details class="plie"><summary>${t("Ce que ça change")}</summary><div class="aide pour">⚠️ <b>${t("L'impact :")}</b> ${c.impact}</div>` +
+      `<div class="aide pour">⛔ <b>${t("Désactivé :")}</b> ${c.sans}</div></details><div class="err" role="alert" id="e-${k}"></div></div>`;
   }
   if (k === "HOMER_LOGO") {   // choix du logo, avec aperçu sur le bleu du bandeau de l'accueil
     const img = {anime: "logo-anime.webp", fixe: "logo.svg", "anime-svg": "logo-anime.svg"};
@@ -522,7 +527,7 @@ function champ(k) {
       opt(k).choix.map(([c, l]) => { const [nom, ...det] = couper(l);
         return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === (vals[k] || "anime") ? "checked" : ""}>` +
           `<span class="apercu"><img src="/logos/${img[c]}" alt=""></span><span><b>${esc(nom)}</b><small>${esc(det.join(deuxPoints()))}</small></span></label>`; }).join("") +
-      `</div><div class="aide">${esc(opt(k).aide || "")}</div><div class="err" id="e-${k}"></div></div>`;
+      `</div><div class="aide">${esc(opt(k).aide || "")}</div><div class="err" role="alert" id="e-${k}"></div></div>`;
   }
   if (k === "@FILMS") {
     const cur = filmsActuel(), l = FILMS.slice();
@@ -553,6 +558,10 @@ function champ(k) {
       o.choix.map(([c]) => { const [n, sous] = D.choix[c] || [c, ""];
         return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === (v || "non") ? "checked" : ""}><span><b>${logosChoix(k, c)}${esc(t(n))}</b>${sous ? `<small>${esc(t(sous))}</small>` : ""}</span></label>`; }).join("") +
       `</div>` + (D.note ? `<div class="aide" id="n-${k}"${v === "non" || !v ? " hidden" : ""}>${esc(t(D.note))}</div>` : "");
+  } else if (o.type === "choix" && o.choix.length <= 4) {   // peu de choix : des cartes lisibles en entier (un menu coupait les libellés au téléphone)
+    h = `<span class="lab">${lab}</span><div class="choix" role="radiogroup" aria-label="${esc(o.label)}">` +
+      o.choix.map(([c, l]) => { const [nom, ...det] = couper(l);
+        return `<label><input type="radio" name="f-${k}" data-k="${k}" value="${esc(c)}" ${c === v ? "checked" : ""}><span><b>${esc(nom)}</b>${det.length ? `<small>${esc(det.join(deuxPoints()))}</small>` : ""}</span></label>`; }).join("") + `</div>`;
   } else if (o.type === "choix") {
     h = `<label class="lab" for="f-${k}">${lab}</label><select id="f-${k}" data-k="${k}">` +
       o.choix.map(([c, l]) => `<option value="${esc(c)}" ${c === v ? "selected" : ""}>${esc(l)}</option>`).join("") + `</select>`;
@@ -563,7 +572,7 @@ function champ(k) {
   }
   const qr = k === "ALERTES_NTFY" ? `<div class="qr-ntfy" id="qr-${k}" hidden></div>` : "";
   const vide = o.si_vide ? `<div class="aide avert" id="v-${k}"${String(v).trim() ? " hidden" : ""}>${esc(o.si_vide)}</div>` : "";   // ex. pas d'e-mail du capitaine
-  return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}${vide}${qr}<div class="err" id="e-${k}"></div></div>`;
+  return `<div class="opt" id="o-${k}">${h}${aide ? `<div class="aide">${esc(aide)}</div>` : ""}${vide}${qr}<div class="err" role="alert" id="e-${k}"></div></div>`;
 }
 
 // Comptes à préparer : lignes prénom + âge ; un prénom sans accent ni espace (il sert d'identifiant)
@@ -675,7 +684,7 @@ function capEncadres() {
   const ok = `<label class="accord"><input type="checkbox" id="f-accord-vpn"${vals["@ACCORD_VPN"] ? " checked" : ""}>`;
   return `<div class="encadre info">${t(CAP_SOURCES_FR)}</div>` +
     `<div class="encadre att" id="avert-vpn"${vals.TELECHARGEMENTS === "true" ? "" : " hidden"}>${t(CAP_AVERT_FR)}
-    ${ok} ${t("J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.")}</label><div class="err" id="e-accord-vpn"></div></div>`;
+    ${ok} ${t("J'ai mon propre abonnement VPN, et j'assume seul ce que je télécharge.")}</label><div class="err" role="alert" id="e-accord-vpn"></div></div>`;
 }
 
 function rafraichir() {
@@ -702,6 +711,7 @@ function rafraichir() {
 function barre() {
   const n = ETAPES.length - 1;
   $("#pas").innerHTML = ETAPES.slice(0, n).map((_, i) => `<i class="${i <= pos ? "fait" : ""}"></i>`).join("");
+  const p = $("#pas-txt"); if (p) p.textContent = pos < n ? t("Étape %s sur %s").replace("%s", pos + 1).replace("%s", n) : "";
 }
 
 function nav(prec, suiv, libSuiv = t("Continuer")) {
@@ -740,7 +750,7 @@ function navireBloc() {
     <div class="nav-l"><input type="text" id="f-@NAVIRE" value="${esc(vals["@NAVIRE"])}" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${t("Nom du navire")}">
     <button type="button" class="btn" id="nav-de" title="${t("Un autre navire, au hasard")}">🎲</button></div>
     <div class="nav-puces">${NAVS().map(x => `<button type="button" class="nav-p" data-nav="${esc(x[0])}" title="${esc(x[2])}">${icone(x[3])}${esc(x[1])}</button>`).join("")}</div>
-    <div class="aide" id="nav-aide"></div><div class="err" id="e-@NAVIRE"></div></div>`;
+    <div class="aide" id="nav-aide"></div><div class="err" role="alert" id="e-@NAVIRE"></div></div>`;
 }
 function navireBrancher() {
   const i = $("#f-\\@NAVIRE"); if (!i) return;
@@ -770,7 +780,7 @@ UI_EN[BIENVENUE_FR] = `<h2>Welcome aboard, captain!</h2>
 function bienvenue() {
   const accord = `<label class="accord"><input type="checkbox" id="f-accord"${vals["@ACCORD"] ? " checked" : ""}>`;
   return t(BIENVENUE_FR).replace("{nom}", esc(S.nom)) + `
-      ${accord} ${t("J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.")}</label><div class="err" id="e-accord"></div></div>`;
+      ${accord} ${t("J'ai compris : je n'utilise ArrMada que pour des contenus que j'ai le droit de télécharger et de copier.")}</label><div class="err" role="alert" id="e-accord"></div></div>`;
 }
 
 // Reprise d'un navire existant (facultatif) : sauvegarde sur un disque USB branché, ou fichier exporté de la page Réglages
@@ -786,7 +796,7 @@ function reprise() {
       <div class="aide">${t("« Reprendre les réglages » : nouveau navire, réglages préremplis aux étapes suivantes. « Tout remettre » : comptes, historique de visionnage, réglages des applis, livres : le serveur redevient celui de la sauvegarde")}${x.machine !== S.machine ? t(" (⚠️ elle vient de « {machine} » : à réserver à ce serveur réinstallé)").replace("{machine}", esc(x.machine)) : ""}.</div></div>`;
   });
   h += `<div class="opt"><label class="lab" for="f-import">${t("Ou un fichier de réglages (bouton « Exporter les réglages » de la page Réglages de l'autre navire)")}</label>
-    <input type="file" id="f-import" accept=".conf,.txt,text/plain"></div><div class="err" id="e-reprise"></div><div class="aide" id="ok-reprise">${esc(REPRIS)}</div></details>`;
+    <input type="file" id="f-import" accept=".conf,.txt,text/plain"></div><div class="err" role="alert" id="e-reprise"></div><div class="aide" id="ok-reprise">${esc(REPRIS)}</div></details>`;
   return h;
 }
 function repris(j) {
@@ -908,7 +918,9 @@ async function suivant() {
       document.getElementById("e-@FAMILLE").textContent = t("Gardez au moins l'un des deux : sinon, seul le capitaine pourrait regarder des films.");
       return;
     }
-    e.cles.filter(k => !k.startsWith("@") && visible(k)).forEach(k => { const m = valide(k); $("#e-" + k).textContent = m; const i = $("#f-" + k); if (i && i.classList) i.classList.toggle("bad", !!m); if (m) bon = false; });
+    e.cles.filter(k => !k.startsWith("@") && visible(k)).forEach(k => { const m = valide(k); $("#e-" + k).textContent = m; const i = $("#f-" + k); if (i && i.classList) { i.classList.toggle("bad", !!m); i.setAttribute("aria-invalid", String(!!m)); i.setAttribute("aria-describedby", "e-" + k); }
+      if (m && bon) { const z = i && i.type !== "hidden" ? i : $(`#o-${k} input:not([type=hidden]), #o-${k} select`); if (z) z.focus(); }   // le premier champ à corriger reçoit le focus
+      if (m) bon = false; });
     if (!bon) return;
   }
   if (e.id === "recap") {
