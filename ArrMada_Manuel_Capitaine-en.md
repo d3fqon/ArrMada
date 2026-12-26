@@ -630,6 +630,7 @@ Table: Accounts prepared by the script
   | United Kingdom, Ireland (BBFC) | « U », under 8 | « PG », 8 to 11 | « 12 », 12 to 14 | « 15 », 15 to 17 |
 
   Italy has no 16 rating: there is no « Older teen » level, a 14-year-old sees « 14+ » until 18. In Brazil the « 14 » rating is not used: teens stay at « 12 » until 16 (to open « 14 », pick the level by hand, with no year of birth). Other countries follow the ratings of their language (Belgium, French-speaking Switzerland and Canada: the French ones). Little ones and children see nothing without a rating, and their movie profile has no password: they click their card, like the grown-ups.
+
 - **The year of birth (optional)** picks the level on its own, then moves it along: every night, whoever has reached the age goes up a level (age reached during the year) and the captain is told. Without a year, the chosen level stays as it is.
 - **⏱️ Screen time**, at the same step: movies and shows per day (30 min to 4 h, or no limit), counted only while playing, from 4 am to 4 am. Once used up, your choice: **let the current movie or episode finish** (the next one does not start), or **stop right away**, with a message on screen. Playback comes back the next morning. On the member's card: today's time, and **➕ 30 min** for a special evening. Music and books are not counted.
 - **Edit** (first name, user name, age) and **Password** for active members. **Deactivate** blocks the account without deleting anything (their « Continue watching » waits for them); **Reactivate** reopens it with a new password; **Delete**, only once deactivated, removes all three accounts for good.
@@ -1014,6 +1015,7 @@ Table: The arrmada-navire command (root)
   - authorise on the Storage Box the key given by `arrmada-sauvegarde cle-ssh`.
 
   The home backups are copied there every night, **encrypted**, since they leave the house.
+
 - **Checks.** The health check shows the date of the last backup and warns after a failure. On the 1st of the month, part of the data is read back to check the repository.
 
 > **No key to remember.** The home backups are not encrypted: a key stored next to them would protect nothing, and you can restore without having written anything down. In return, the extra disk holds every app password: **keep it like a bunch of keys**. Only the copy away from home is encrypted. Its key (`arrmada-sauvegarde cle`, as root) is itself inside the home backups; write it down elsewhere only if you want to read everything back after a fire.

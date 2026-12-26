@@ -626,6 +626,7 @@ Tableau : Comptes préparés par le script
   | Royaume-Uni, Irlande (BBFC) | « U », moins de 8 ans | « PG », 8 à 11 ans | « 12 », 12 à 14 ans | « 15 », 15 à 17 ans |
 
   L'Italie n'a pas de classification 16 ans : le palier « Grand ado » n'y existe pas, un ado de 14 ans y voit les « 14+ » jusqu'à 18 ans. Au Brésil, le « 14 » n'est pas utilisé : l'ado y reste aux « 12 » jusqu'à 16 ans (pour lui ouvrir les « 14 », choisir le palier à la main, sans année de naissance). Les autres pays suivent la signalétique de leur langue (Belgique, Suisse romande et Canada francophone : la française). Tout-petits et enfants ne voient rien de ce qui n'a pas de classification, et leur profil de films n'a pas de mot de passe : ils cliquent sur leur carte, comme les grands.
+
 - **L'année de naissance (facultative)** choisit le palier toute seule, puis le fait évoluer : chaque nuit, celui qui a l'âge passe au palier suivant (âge atteint dans l'année) et le capitaine en est prévenu. Sans année, le palier choisi reste tel quel.
 - **⏱️ Temps d'écran**, à la même étape : films et séries par jour (de 30 min à 4 h, ou sans limite), comptés pendant la lecture seulement, de 4 h du matin à 4 h du matin. Le temps écoulé, au choix : **laisser finir** le film ou l'épisode en cours (le suivant ne démarre pas), ou **couper tout de suite**, avec un message à l'écran. La lecture revient le lendemain matin. Sur la carte du membre : le temps du jour, et **➕ 30 min** pour une soirée exceptionnelle. La musique et les livres ne sont pas comptés.
 - **Modifier** (prénom, identifiant, âge) et **Mot de passe** pour les membres actifs. **Désactiver** bloque le compte sans rien effacer (ses « Reprendre la lecture » l'attendent) ; **Réactiver** le rouvre avec un nouveau mot de passe ; **Supprimer**, seulement après l'avoir désactivé, efface pour de bon les trois comptes.
@@ -1010,6 +1011,7 @@ Tableau : La commande arrmada-navire (root)
   - autoriser sur la Storage Box la clé donnée par `arrmada-sauvegarde cle-ssh`.
 
   Les sauvegardes de la maison y sont recopiées chaque nuit, **chiffrées**, puisqu'elles sortent de chez soi.
+
 - **Contrôles.** Le bilan affiche la date de la dernière sauvegarde et alerte après un échec. Le 1er du mois, une partie des données est relue pour vérifier le dépôt.
 
 > **Pas de clé à retenir.** Les sauvegardes de la maison ne sont pas chiffrées : une clé rangée à côté ne protégerait rien, et on restaure sans avoir rien noté. En contrepartie, le disque d'appoint contient tous les mots de passe des applis : **il se garde comme un trousseau de clés**. Seule la copie hors de la maison est chiffrée. Sa clé (`arrmada-sauvegarde cle`, en root) est elle-même dans les sauvegardes de la maison ; on la note à part seulement si l'on veut pouvoir tout relire après un incendie.
