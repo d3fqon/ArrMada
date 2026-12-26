@@ -7,6 +7,7 @@ MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEU
 GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__
 ZEN_RE="__ZENRE__"   # trackers au partage sans fin en bibliothèque (Zen de C411, points de bonus) : morceaux d'adresse
 ARCH_GO=__ARCH__ PRIO="__PRIO__"
+VARIE=__VARIE__ FL_JOUR=__FLJOUR__ FL_TAILLE=__FLTAILLE__ ADULTE=__ADULTE__   # C411, une catégorie après l'autre (point 4 bis)
 REFUS="__BASE__/debit/trackers-refus.txt" GARDE_ETAT="__BASE__/debit/ratio-garde.txt"
 ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null)
 [[ -n "$ip" ]] || exit 0
@@ -205,6 +206,30 @@ if [[ "$FL" == true ]]; then
     fi
     rm -f "$J"
   fi
+fi
+# 4 bis. C411 entièrement gratuit (freeleech de tout le site, lu par l'API) et C411_GRATUITS_VARIES : c411-varie.py prend
+#    les torrents du jour dans les catégories que la bibliothèque ne prend pas, une de chaque ; le flux C411 d'autobrr
+#    (le premier sorti prend la place) est coupé pendant ce temps, puis remis (marque VARIE_M : jamais un flux coupé à la main).
+VARIE_M="__BASE__/debit/c411-varie.actif" varie=false
+[[ "$FL" == true && "$VARIE" == true ]] && jq -e '.etat == "ok" and .freeleech == true and .dl_permis == true' "$PROFIL_C411" >/dev/null 2>&1 && varie=true
+if [[ "$varie" == true && ! -e "$VARIE_M" ]] || [[ "$varie" == false && -e "$VARIE_M" ]]; then
+  A="http://127.0.0.1:7474/api" J=$(mktemp) ok=false
+  pw=$(awk -F= '$1=="AUTHENTIK_BOOTSTRAP_PASSWORD"{print substr($0, index($0, "=") + 1)}' "__ENV__")
+  if curl -sf -m 15 -c "$J" -H 'Content-Type: application/json' -X POST -d "$(jq -nc --arg p "$pw" '{username: "admin", password: $p}')" "${A}/auth/login" >/dev/null \
+    && f=$(curl -sf -m 15 -b "$J" "${A}/feeds"); then
+    ok=true
+    for id in $(jq -r --argjson v "$varie" '.[]? | select((.name | ascii_downcase | startswith("c411")) and .enabled == $v) | .id' <<<"$f"); do
+      curl -sf -m 15 -b "$J" -H 'Content-Type: application/json' -X PATCH -d "{\"enabled\":$( [[ $varie == true ]] && echo false || echo true )}" "${A}/feeds/${id}/enabled" >/dev/null || ok=false
+    done
+  fi
+  rm -f "$J"
+  if [[ "$ok" == true ]]; then
+    if [[ "$varie" == true ]]; then : > "$VARIE_M"; log "C411 entièrement gratuit : catégories variées, ${FL_JOUR} torrent(s) par jour (flux C411 d'autobrr coupé)."
+    else rm -f "$VARIE_M"; log "C411 : fin des catégories variées, flux C411 d'autobrr remis."; fi
+  else log "autobrr : flux C411 non modifié, nouvel essai au prochain passage."; fi
+fi
+if [[ "$varie" == true ]] && (( go < FL_GO && pct < SEUIL - 5 )); then
+  podman unshare --rootless-netns python3 -I "__BASE__/scripts/c411-varie.py" "$ip" "$FL_JOUR" "$FL_TAILLE" "$(( FL_GO - go ))" "$ADULTE" || true
 fi
 # 5. Refus d'un tracker privé : un tracker qui bloque le téléchargement (marge ou ratio épuisé, compte suspendu...)
 #    donne son motif, mais qBittorrent n'affiche que « timed out ». Quand un torrent privé reste sans aucun tracker

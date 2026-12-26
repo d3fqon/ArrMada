@@ -512,6 +512,9 @@ minuteries_dl torrents-menage.timer
 # quand les torrents gratuits atteignent leur place (FREELEECH_GO) ou que le disque approche du seuil du ménage.
 step "Partage et ratio des trackers privés (${PARTAGE_PRIVE_JOURS} jours minimum, puis $( (( PARTAGE_PRIVE_JOURS_MAX == 0 )) && echo "sans fin tant que le fichier est dans la bibliothèque" || echo "ratio ${PARTAGE_PRIVE_RATIO} ou ${PARTAGE_PRIVE_JOURS_MAX} jours")$( (( PARTAGE_ARCHIVE_GO > 0 )) && echo ", réserve d'archive ${PARTAGE_ARCHIVE_GO} Go") ; politique « ${PARTAGE_PROFIL} »$([[ "$PARTAGE_PROFIL" == auto ]] && echo " → ${PARTAGE_PALIER}"), disques ${PARTAGE_DISQUES_GO} Go)..."
 cat "${SCRIPT_DIR}/outils/scripts/partage-ratio.sh" > "${BASE_DIR}/scripts/partage-ratio.sh"
+cat "${SCRIPT_DIR}/outils/scripts/c411-varie.py" > "${BASE_DIR}/scripts/c411-varie.py"   # lancé par partage-ratio (point 4 bis)
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|g" "${BASE_DIR}/scripts/c411-varie.py"
+chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/c411-varie.py"
 # Clé API de C411 pour la lecture du compte (point 0 de partage-ratio) : fichier à part, lisible du seul compte des
 # applis (jamais dans les arguments d'une commande) ; retirée avec le réglage.
 if [[ -n "$C411_API_KEY" ]]; then
@@ -539,7 +542,8 @@ sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${ME
   s|^MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__$|MIN_J=${PARTAGE_PRIVE_JOURS} RATIO=${PARTAGE_PRIVE_RATIO} MAX_J=${PARTAGE_PRIVE_JOURS_MAX} FL=${_fl} FL_GO=${FREELEECH_GO} SEUIL=${CLEANUP_THRESHOLD_PERCENT}|;
   s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H} ZEN=${_zen_on}|;
   s#^ZEN_RE=\"__ZENRE__\"#ZEN_RE=\"${_zen_re}\"#;
-  s|^ARCH_GO=__ARCH__ PRIO=\"__PRIO__\"$|ARCH_GO=${PARTAGE_ARCHIVE_GO} PRIO=\"${PARTAGE_PRIORITAIRES}\"|" \
+  s|^ARCH_GO=__ARCH__ PRIO=\"__PRIO__\"$|ARCH_GO=${PARTAGE_ARCHIVE_GO} PRIO=\"${PARTAGE_PRIORITAIRES}\"|;
+  s|^VARIE=__VARIE__ FL_JOUR=__FLJOUR__ FL_TAILLE=__FLTAILLE__ ADULTE=__ADULTE__|VARIE=${C411_GRATUITS_VARIES} FL_JOUR=${FREELEECH_PAR_JOUR} FL_TAILLE=${FREELEECH_TAILLE_MAX} ADULTE=$([[ "$CONTENU_ADULTE" == partout ]] && echo false || echo true)|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"
 cat > "${USER_SYSTEMD_DIR}/partage-ratio.service" <<EOF

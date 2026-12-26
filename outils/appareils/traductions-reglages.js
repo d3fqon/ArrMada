@@ -1675,6 +1675,14 @@ const TR = {
 "label": "Größe eines kostenlosen Torrents, höchstens",
 "unite": "GB"
 },
+"C411_GRATUITS_VARIES": {
+"label": "C411 komplett kostenlos: Kategorien abwechseln",
+"aide": "Wenn die ganze Seite kostenlos ist, kommen die Torrents des Tages aus den Kategorien, die Sie nicht ansehen (Spiele, Anwendungen, Sport, Presse, Shows ...), je eine, bevor eine wieder drankommt. Braucht den API-Schlüssel von C411 mit dem Recht „Profil (lecture)“. Sie dienen dem Teilen und werden danach entfernt: nicht starten, niemand hat sie geprüft.",
+"choix": {
+"false": "Nein: die zuerst erschienenen",
+"true": "Ja"
+}
+},
 "CONTENU_ADULTE": {
 "label": "Inhalte für Erwachsene",
 "aide": "Die Bibliothek nimmt nie Inhalte für Erwachsene (nur Filme, Serien, Musik und Bücher). Kostenlose Torrents nehmen aber, was der Tracker anbietet, Inhalte für Erwachsene inbegriffen: in den Apps unsichtbar, dienen sie nur der Ratio. „Überall“ hält sie auch von kostenlosen Torrents fern (Erwachsenenkategorie des Trackers und Namen mit XXX).",
@@ -3604,6 +3612,14 @@ const TR = {
 "FREELEECH_TAILLE_MAX": {
 "label": "Tamaño de un torrent gratuito, como máximo",
 "unite": "GB"
+},
+"C411_GRATUITS_VARIES": {
+"label": "C411 todo gratis: variar las categorías",
+"aide": "Cuando todo el sitio es gratis, toma los torrents del día de las categorías que usted no ve (juegos, aplicaciones, deporte, prensa, espectáculos...), una de cada antes de repetir. Necesita la clave API de C411 con el permiso «Profil (lecture)». Sirven para compartir y luego se retiran: no los ejecute, nadie los ha comprobado.",
+"choix": {
+"false": "No: los primeros en salir",
+"true": "Sí"
+}
 },
 "CONTENU_ADULTE": {
 "label": "Contenido para adultos",
@@ -5535,6 +5551,14 @@ const TR = {
 "label": "Dimensione di un torrent gratuito, al massimo",
 "unite": "GB"
 },
+"C411_GRATUITS_VARIES": {
+"label": "C411 tutto gratuito: variare le categorie",
+"aide": "Quando tutto il sito è gratuito, prende i torrent del giorno dalle categorie che non guardate (giochi, applicazioni, sport, stampa, spettacoli...), una per ciascuna prima di ripeterne una. Richiede la chiave API di C411 con il permesso «Profil (lecture)». Servono alla condivisione e poi vengono rimossi: non avviateli, nessuno li ha controllati.",
+"choix": {
+"false": "No: i primi usciti",
+"true": "Sì"
+}
+},
 "CONTENU_ADULTE": {
 "label": "Contenuti per adulti",
 "aide": "La libreria non prende mai contenuti per adulti (solo film, serie, musica e libri). I torrent gratuiti invece prendono ciò che il tracker offre, contenuti per adulti compresi: invisibili nelle app, servono solo al ratio. «Ovunque» li tiene lontani anche dai torrent gratuiti (categoria per adulti del tracker, e nomi con XXX).",
@@ -7464,6 +7488,14 @@ const TR = {
 "FREELEECH_TAILLE_MAX": {
 "label": "Tamanho de um torrent gratuito, no máximo",
 "unite": "GB"
+},
+"C411_GRATUITS_VARIES": {
+"label": "C411 todo gratuito: variar as categorias",
+"aide": "Quando o site inteiro está gratuito, pega os torrents do dia nas categorias que você não assiste (jogos, aplicativos, esporte, imprensa, espetáculos...), uma de cada antes de repetir. Precisa da chave de API do C411 com a permissão “Profil (lecture)”. Servem para compartilhar e são removidos depois: não os execute, ninguém os verificou.",
+"choix": {
+"false": "Não: os primeiros a sair",
+"true": "Sim"
+}
 },
 "CONTENU_ADULTE": {
 "label": "Conteúdo adulto",

@@ -1599,7 +1599,7 @@ autobrr_config() {
     [[ -n "$iid" ]] || continue
     jq -e --arg u "$url" 'any(.[]; "http://gluetun:9696/\(.id)/api" == $u)' <<<"$prowl" >/dev/null && continue
     ab -o /dev/null -X DELETE "${A}/indexer/${iid}" && log "autobrr : flux retiré (${url##*/9696/}, tracker absent de Prowlarr)." || true
-  done < <(jq -r '.[]? | select(.url | startswith("http://gluetun:9696/")) | "\(.url)\t\(.indexer_id)"' <<<"$flux")
+  done < <(jq -r '.[]? | select(.url | startswith("http://gluetun:9696/")) | "\(.url)\t\(.indexer.id // .indexer_id)"' <<<"$flux")
   # Filtre : gratuits seulement, plafonds, vers qBittorrent (catégorie freeleech)
   idx=$(ab "${A}/indexer" | jq -c '[.[]? | select(.implementation == "torznab") | {id, name, identifier}]') || idx="[]"
   filtre=$(ab "${A}/filters" | jq -c '[.[]? | select(.name == "ArrMada : freeleech")][0] // empty') || filtre=""
