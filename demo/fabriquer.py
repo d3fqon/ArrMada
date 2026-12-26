@@ -177,6 +177,7 @@ for f in ("logo.svg", "logo-anime.webp", "logo-anime.svg"):
 html = html.replace("/logos/", "logos/").replace('"/avatars/', '"../avatars/').replace("`/avatars/", "`../avatars/")
 html = html.replace("<head>", "<head>\n" + SHIM_A.replace("__API__", json.dumps(API_ASSISTANT, ensure_ascii=False).replace("</", "<\\/")), 1)
 html = html.replace("</body>", FIN.replace("__ETAPES__", json.dumps(ETAPES, ensure_ascii=False)) + "<script>(() => {\nconst EN = !/^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || \"\") && !/arrmada_lang=fr/.test(document.cookie);\n" + SHIM.split("document.addEventListener", 1)[1].join(["document.addEventListener", ""]) + "</body>", 1)
+html = html.replace("</body>", '<script src="visite.js"></script>\n</body>', 1)   # visite « Premiers pas » (demo/visite.js)
 if NOM in html: sys.exit("assistant : nom du vrai navire resté dans la page")
 open(os.path.join(ICI, "assistant.html"), "w", encoding="utf-8").write(html)
 print("assistant.html", len(html) // 1024, "Ko")

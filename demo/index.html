@@ -30,7 +30,13 @@ a.carte:hover,a.carte:focus-visible{transform:translateY(-3px);border-color:var(
 .carte.grande span{color:#dbe4ff}
 .carte .etape{color:#fff}
 .etape{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;font-size:13px;font-weight:700;padding:1px 10px;align-self:flex-start}
-.parcours{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.parcours .carte span:not(.etape){flex:1}.parcours img{aspect-ratio:3/2;object-fit:cover;object-position:top}
+.parcours{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.parcours .carte span:not(.etape){flex:1}
+.parcours .carte{align-items:center;text-align:center}.parcours .etape{align-self:center}
+a.visite{display:flex;align-items:center;gap:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1e3a8a,#6d28d9);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px 22px;margin-bottom:16px;transition:transform .15s,box-shadow .15s}
+a.visite:hover,a.visite:focus-visible{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.35);outline:none}
+a.visite .lecture{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;color:#4c1d95;display:grid;place-items:center;font-size:24px;padding-left:4px}
+a.visite b{display:block;font-size:20px}a.visite span{color:#dbe4ff;font-size:15px}
+.ou{color:var(--mut);margin:0 0 12px;font-size:14px}.parcours img{aspect-ratio:3/2;object-fit:cover;object-position:top}
 .carte img{width:100%;border-radius:10px;margin-top:6px;border:1px solid rgba(255,255,255,.15)}
 h2{margin:34px 0 12px;font-size:20px}
 footer{margin-top:40px;color:var(--mut);font-size:14px}footer a{color:#a9c1ff}
@@ -47,6 +53,12 @@ footer{margin-top:40px;color:var(--mut);font-size:14px}footer a{color:#a9c1ff}
   <p class="note" data-fr="🧪 Tout est fictif : ni films ni musique ici, seulement leurs affiches et leurs fiches (des parodies de grands films dessinées pour la démo, et les films libres de la Blender Foundation). Une famille imaginaire, une maison imaginaire. Cliquez partout : rien n'est enregistré."
      data-en="🧪 Everything is made up: no films or music here, only their posters and details (blockbuster parodies drawn for the demo, and free Blender Foundation films). An imaginary family, an imaginary home. Click anywhere: nothing is saved."></p>
   <h2 data-fr="🗺️ La visite, du début à la fin" data-en="🗺️ The tour, from start to finish"></h2>
+  <a class="visite" href="assistant.html?visite">
+    <div class="lecture" aria-hidden="true">▶</div>
+    <div><b data-fr="Les premiers pas" data-en="First steps"></b>
+    <span data-fr="La visite d'un seul tenant : l'installation par l'assistant, la connexion, puis Le Pont. Une petite barre en bas de l'écran guide d'une étape à l'autre." data-en="The whole tour in one go: the installation wizard, signing in, then the Deck. A small bar at the bottom of the screen guides you from one step to the next."></span></div>
+  </a>
+  <p class="ou" data-fr="… ou chapitre par chapitre :" data-en="… or chapter by chapter:"></p>
   <div class="grille parcours">
     <a class="carte" href="assistant.html">
       <span class="etape">1</span><div class="ico">🧙</div><b data-fr="L'installation" data-en="Installation"></b>
@@ -93,6 +105,7 @@ footer{margin-top:40px;color:var(--mut);font-size:14px}footer a{color:#a9c1ff}
 </div>
 <script>
 (() => {
+  try { sessionStorage.removeItem("arrmada_visite"); } catch (e) {}   // retour à l'accueil : fin de la visite « Premiers pas »
   const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
   const m = document.cookie.match(/(?:^|;\s*)arrmada_lang=([a-z]+)/);
   let l = m ? m[1] : /^fr/i.test(nav) ? "fr" : "en";
