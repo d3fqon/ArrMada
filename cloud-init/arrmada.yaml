@@ -12,7 +12,7 @@
 #   À la fin : page d'accueil sur http://<nom de la machine>.local ; le mot de passe du capitaine est inventé par
 #   le script, affiché à la fin du journal ci-dessus et dans le bandeau de la page d'accueil.
 #
-# Réglages : les mêmes clés que la page « Réglages » (liste complète dans Projet_ArrMada_deploy-stack.sh, en tête).
+# Réglages : les mêmes clés que la page « Réglages » (liste complète dans outils/reglages/schema.json).
 # Tout ce qui n'est pas écrit ici prend sa valeur par défaut, et se change ensuite sur la page Réglages.
 #
 # ⚠️ Ce fichier contient des mots de passe (VPN, Tailscale). L'outil qui le reçoit le garde : Proxmox dans ses

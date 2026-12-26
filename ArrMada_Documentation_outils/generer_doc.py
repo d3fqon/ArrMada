@@ -100,7 +100,7 @@ def slug(value, sep):
 # Liens de dons de l'auteur (ARRMADA_DON_* et ARRMADA_DEPOT, en tête du script) : posés à la place de @@DONS@@ dans les
 # chapitres « Soutenir le projet ». Sans lien : une phrase d'attente.
 def _var(n):
-    try: t = open(os.path.join(D, "Projet_ArrMada_deploy-stack.sh"), encoding="utf-8").read()
+    try: t = open(os.path.join(D, "etapes", "01-config.sh"), encoding="utf-8").read()
     except OSError: return ""
     m = re.search(r'^' + n + r'="\$\{' + n + r':-([^}"]*)\}"', t, re.M)
     return m.group(1).strip() if m else ""

@@ -100,7 +100,7 @@ pve=$(pveversion 2>/dev/null | sed -n 's#^pve-manager/\([0-9]*\).*#\1#p')
 ram_hote=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
 coeurs_hote=$(nproc)
 d_id="${VM_ID:-$(pvesh get /cluster/nextid)}"
-# Nom : un navire de la flotte tiré au sort (mêmes listes que Projet_ArrMada_deploy-stack.sh, NAVIRES_FR / NAVIRES_EN ;
+# Nom : un navire de la flotte tiré au sort (mêmes listes que etapes/01-config.sh, NAVIRES_FR / NAVIRES_EN ;
 # Albator pilote l'Atlantis en français, l'Arcadia ailleurs), modifiable en réglages avancés ou par VM_NOM.
 if ((FR)); then navires=(jollyroger blackpearl hollandaisvolant queenannesrevenge executor devastator atlantis belem hermione)
 else navires=(jollyroger blackpearl flyingdutchman queenannesrevenge executor devastator arcadia belem hermione); fi

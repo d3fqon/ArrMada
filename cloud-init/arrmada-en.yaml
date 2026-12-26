@@ -12,7 +12,7 @@
 #   At the end: home page at http://<machine name>.local; the captain's password is made up by the script, shown at
 #   the end of the log above and in the banner of the home page.
 #
-# Settings: the same keys as the "Settings" page (full list at the top of Projet_ArrMada_deploy-stack.sh).
+# Settings: the same keys as the "Settings" page (full list in outils/reglages/schema.json).
 # Anything not written here takes its default value, and can be changed later on the Settings page.
 #
 # ⚠️ This file holds passwords (VPN, Tailscale). The tool that receives it keeps it: Proxmox in its "snippets"

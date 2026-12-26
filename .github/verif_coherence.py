@@ -8,7 +8,12 @@
 4. Les liens relatifs des README mènent à un fichier du dépôt."""
 import json, re, sys
 
-src = open(sys.argv[1] if len(sys.argv) > 1 else "Projet_ArrMada_deploy-stack.sh", encoding="utf-8").read()
+import glob, os
+_principal = sys.argv[1] if len(sys.argv) > 1 else "Projet_ArrMada_deploy-stack.sh"
+_dossier = os.path.dirname(os.path.abspath(_principal))
+# Le script et ses étapes (lib/, etapes/), lus comme un seul texte ; le schéma des réglages est dans outils/reglages/.
+src = "\n".join(open(f, encoding="utf-8").read() for f in [_principal] + sorted(glob.glob(os.path.join(_dossier, "lib", "*.sh")))
+                + sorted(glob.glob(os.path.join(_dossier, "etapes", "*.sh"))))
 L = src.split("\n")
 erreurs = []
 
@@ -17,8 +22,8 @@ def heredoc(debut, fin):
     j = next(n for n in range(i + 1, len(L)) if L[n] == fin)
     return "\n".join(L[i + 1:j])
 
-fr = json.loads(heredoc(r"<<'REGLAGES_JSON'$", "REGLAGES_JSON"))
-en = json.loads(heredoc(r"<<'REGLAGES_EN_JSON'$", "REGLAGES_EN_JSON"))
+fr = json.load(open(os.path.join(_dossier, "outils", "reglages", "schema.json"), encoding="utf-8"))
+en = json.load(open(os.path.join(_dossier, "outils", "reglages", "en.json"), encoding="utf-8"))
 def options(x):
     if isinstance(x, dict):
         if "cle" in x and "type" in x: yield x
