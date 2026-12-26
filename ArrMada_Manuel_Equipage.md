@@ -73,7 +73,7 @@ D'ordinaire, monter un tel serveur prend des semaines à un passionné : install
 - **Une maison plus tranquille** : la pub bloquée sur tous les appareils, et des téléchargements qui passent par un tunnel discret (VPN).
 - **Un navire qui s'entretient seul** : mises à jour vérifiées avant d'être installées, ménage du disque, bilan de santé chaque matin, alerte au capitaine si quelque chose cloche.
 
-> **Un mot du bord.** Derrière chaque carte de l'accueil, il y a des heures d'essais et de pannes : un script de plusieurs dizaines de milliers de lignes, plus de 130 options, une trentaine de tests à chaque installation. Si vous n'avez rien à faire, c'est tout le travail du capitaine. Un merci, ou un verre de rhum, lui fera toujours plaisir.
+> **Un mot du bord.** Derrière chaque carte de l'accueil, il y a des heures d'essais et de pannes : un script d'installation devenu si gros qu'il a fallu le découper, comme on range une cale, en un court chef d'orchestre qui lit dans l'ordre dix-neuf étapes (réglages, système, disques, applis, comptes, tests…) et une cinquantaine d'outils posés sur le navire pour veiller sur lui au quotidien ; plus de 130 options, une trentaine de tests à chaque installation. Si vous n'avez rien à faire, c'est tout le travail du capitaine. Un merci, ou un verre de rhum, lui fera toujours plaisir.
 
 **Le navire en coupe.** Un navire, c'est comme un iceberg : on n'en voit que le dessus. Sur **le pont**, la famille : l'accueil, les films, la musique, les livres. Dans **la cale**, une petite troupe travaille jour et nuit sans jamais réclamer de pause ni de rhum.
 

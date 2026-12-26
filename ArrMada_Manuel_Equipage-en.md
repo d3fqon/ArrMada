@@ -77,7 +77,7 @@ Normally, setting up such a server takes an enthusiast weeks: installing each ap
 - **A quieter home**: ads blocked on every device, and downloads that go through a discreet tunnel (VPN).
 - **A ship that maintains itself**: updates checked before they are installed, disk clean-up, a health check every morning, an alert to the captain if something goes wrong.
 
-> **A word from the crew.** Behind each card of the home page lie hours of trial and error: a script of tens of thousands of lines, more than 130 options, some thirty tests at each installation. If you have nothing to do, that is all the captain's work. A thank-you, or a glass of rum, will always please them.
+> **A word from the crew.** Behind each card of the home page lie hours of trial and error: an install script that grew so big it had to be split up, the way you stow a hold, into a short conductor that reads nineteen steps in order (settings, system, disks, apps, accounts, tests…) and some fifty tools placed on the ship to look after it day to day; more than 130 options, some thirty tests at each installation. If you have nothing to do, that is all the captain's work. A thank-you, or a glass of rum, will always please them.
 
 **The ship in cross-section.** A ship is like an iceberg: you only see the top. On **the deck**, the family: the home page, the movies, the music, the books. In **the hold**, a small troop works day and night without ever asking for a break or for rum.
 

@@ -77,7 +77,7 @@ Normalmente, um entusiasta leva semanas para montar um servidor assim: instalar 
 - **Uma casa mais tranquila**: anúncios bloqueados em todos os aparelhos, e downloads que passam por um túnel discreto (VPN).
 - **Um navio que se cuida sozinho**: atualizações verificadas antes de instalar, faxina do disco, check-up toda manhã, alerta ao capitão se algo der errado.
 
-> **Uma palavra de bordo.** Por trás de cada cartão da página inicial há horas de testes e panes: um script de dezenas de milhares de linhas, mais de 130 opções, uns trinta testes a cada instalação. Se você não tem nada para fazer, é graças ao trabalho do capitão. Um obrigado ou um copo de rum sempre faz bem.
+> **Uma palavra de bordo.** Por trás de cada cartão da página inicial há horas de testes e panes: um script de instalação que ficou tão grande que foi preciso dividi-lo, como quem arruma um porão, em um maestro curto que lê em ordem dezenove etapas (configurações, sistema, discos, apps, contas, testes…) e umas cinquenta ferramentas a bordo que cuidam do navio todo dia; mais de 130 opções, uns trinta testes a cada instalação. Se você não tem nada para fazer, é graças ao trabalho do capitão. Um obrigado ou um copo de rum sempre faz bem.
 
 **O navio em corte.** Um navio é como um iceberg: só se vê a ponta. No **convés**, a família: página inicial, filmes, música, livros. No **porão**, uma pequena equipe trabalha dia e noite, sem nunca pedir folga nem rum.
 

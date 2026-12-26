@@ -77,7 +77,7 @@ Normalmente, un aficionado tarda semanas en montar un servidor así: instalar ca
 - **Una casa más tranquila**: anuncios bloqueados en todos los aparatos, y descargas que pasan por un túnel discreto (VPN).
 - **Un barco que se cuida solo**: actualizaciones comprobadas antes de instalarse, limpieza del disco, revisión de salud cada mañana, alerta al capitán si algo va mal.
 
-> **Unas palabras de a bordo.** Detrás de cada tarjeta de la página de inicio hay horas de pruebas y averías: un script de decenas de miles de líneas, más de 130 opciones, una treintena de pruebas en cada instalación. Si no tienes nada que hacer, es gracias al trabajo del capitán. Un gracias o un vaso de ron siempre le alegra.
+> **Unas palabras de a bordo.** Detrás de cada tarjeta de la página de inicio hay horas de pruebas y averías: un script de instalación que creció tanto que hubo que dividirlo, como quien ordena una bodega, en un breve director de orquesta que lee en orden diecinueve etapas (ajustes, sistema, discos, apps, cuentas, pruebas…) y una cincuentena de herramientas a bordo que cuidan del barco cada día; más de 130 opciones, una treintena de pruebas en cada instalación. Si no tienes nada que hacer, es gracias al trabajo del capitán. Un gracias o un vaso de ron siempre le alegra.
 
 **El barco en sección.** Un barco es como un iceberg: solo se ve la punta. En **cubierta**, la familia: inicio, películas, música, libros. En la **bodega**, una pequeña tripulación trabaja día y noche, sin pedir nunca descanso ni ron.
 

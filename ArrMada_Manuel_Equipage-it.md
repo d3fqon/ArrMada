@@ -77,7 +77,7 @@ Di solito un appassionato impiega settimane a montare un server così: installar
 - **Una casa più tranquilla**: pubblicità bloccata su tutti i dispositivi, e download che passano da un tunnel discreto (VPN).
 - **Una nave che si cura da sola**: aggiornamenti controllati prima di installarli, pulizia del disco, check-up ogni mattina, allerta al capitano se qualcosa non va.
 
-> **Una parola da bordo.** Dietro ogni scheda della pagina iniziale ci sono ore di prove e di guasti: uno script di decine di migliaia di righe, più di 130 opzioni, una trentina di test a ogni installazione. Se tu non hai niente da fare, è grazie al lavoro del capitano. Un grazie o un bicchiere di rum gli fa sempre piacere.
+> **Una parola da bordo.** Dietro ogni scheda della pagina iniziale ci sono ore di prove e di guasti: uno script d'installazione diventato così grande che è stato diviso, come si mette in ordine una stiva, in un breve direttore d'orchestra che legge in ordine diciannove tappe (impostazioni, sistema, dischi, app, account, test…) e una cinquantina di strumenti a bordo che si prendono cura della nave ogni giorno; più di 130 opzioni, una trentina di test a ogni installazione. Se tu non hai niente da fare, è grazie al lavoro del capitano. Un grazie o un bicchiere di rum gli fa sempre piacere.
 
 **La nave in sezione.** Una nave è come un iceberg: se ne vede solo la punta. Sul **ponte**, la famiglia: pagina iniziale, film, musica, libri. Nella **stiva**, una piccola ciurma lavora giorno e notte, senza mai chiedere pause né rum.
 
