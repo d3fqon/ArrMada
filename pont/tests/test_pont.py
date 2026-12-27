@@ -96,7 +96,9 @@ def f_jellyfin(h, m, p, b):
         return h.rep({"PlaySessionId": "sess1234abcd", "MediaSources": [{
             "Id": FILM, "SupportsDirectPlay": False, "SupportsDirectStream": False, "SupportsTranscoding": True,
             "TranscodingUrl": f"/videos/{FILM_TIRETS}/master.m3u8?DeviceId=x&MediaSourceId={FILM}&ApiKey=CLE-JF&PlaySessionId=sess1234abcd",
-            "MediaStreams": [{"Type": "Subtitle", "Index": 2, "Language": "fre", "DisplayTitle": "Français", "DeliveryMethod": "External",
+            "DefaultAudioStreamIndex": 1,
+            "MediaStreams": [{"Type": "Audio", "Index": 1, "Language": "fra", "DisplayTitle": "French"}, {"Type": "Audio", "Index": 3, "Language": "eng", "DisplayTitle": "English"},
+                             {"Type": "Subtitle", "Index": 2, "Language": "fre", "DisplayTitle": "Français", "DeliveryMethod": "External",
                               "DeliveryUrl": f"/Videos/{FILM_TIRETS}/{FILM}/Subtitles/2/0/Stream.vtt?api_key=CLE-JF"}]}]})
     if p.startswith(f"/Videos/{FILM}/master.m3u8"):
         return h.rep(b"#EXTM3U\nmain.m3u8?DeviceId=x&api_key=CLE-JF&PlaySessionId=s\n", ctype="application/vnd.apple.mpegurl")
@@ -635,6 +637,17 @@ class Lecture(Base):
         self.assertEqual(dernier, f"/Videos/{FILM}/hls1/main/0.ts?PlaySessionId=s")         # rien d'autre ne passe
         relais = [e for e in ENREG if e[2].startswith(f"/Videos/{FILM}/")]
         self.assertTrue(relais and all('Token="CLE-JF"' in e[3] for e in relais))   # la clé voyage seulement côté serveur
+
+    def test_bande_son(self):
+        c, r, _ = requete(self.base, f"/api/lecture?id={FILM}", identite=ALICE)
+        # bande son : les deux proposées ; l'autre redemandée à Jellyfin, au même endroit ; une piste inconnue est ignorée
+        self.assertEqual([(x["index"], x["actif"]) for x in r["sons"]], [(1, True), (3, False)])
+        c, r2, _ = requete(self.base, f"/api/lecture?id={FILM}&son=3&position=600", identite=ALICE)
+        self.assertEqual((c, r2["depart"], [x["index"] for x in r2["sons"] if x["actif"]]), (200, 600, [3]))
+        dem = [e for e in ENREG if "PlaybackInfo" in str(e[2])][-1]
+        self.assertEqual(json.loads(dem[-1])["AudioStreamIndex"], 3)
+        c, r2, _ = requete(self.base, f"/api/lecture?id={FILM}&son=77", identite=ALICE)
+        self.assertEqual([x["index"] for x in r2["sons"] if x["actif"]], [1])
 
     def test_refus(self):
         self.assertEqual(requete(self.base, f"/api/lecture?id={FILM}")[0], 403)            # anonyme : rien à lire

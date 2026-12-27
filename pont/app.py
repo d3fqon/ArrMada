@@ -300,7 +300,7 @@ def rel_jf(url, item):
     return reste + ("?" + urllib.parse.urlencode(q) if q else "")
 
 
-def lecture(moi, item, profondeur=0):
+def lecture(moi, item, profondeur=0, audio=None, reprise=None):
     uid = jf_uid(moi)
     if not uid:
         raise PermissionError("compte-jellyfin-introuvable")
@@ -313,7 +313,7 @@ def lecture(moi, item, profondeur=0):
         eps = (r or {}).get("Items") or (jf(f"/Shows/{item}/Episodes?UserId={uid}&Limit=1") or {}).get("Items") or []
         if not eps:
             raise ValueError("aucun-episode")
-        return lecture(moi, eps[0]["Id"], 1)
+        return lecture(moi, eps[0]["Id"], 1, audio, reprise)
     if genre not in ("Movie", "Episode", "Video", "MusicVideo"):
         raise ValueError("non-lisible")
     ud = i.get("UserData") or {}
@@ -321,16 +321,28 @@ def lecture(moi, item, profondeur=0):
     depart = (ud.get("PlaybackPositionTicks") or 0) / 1e7
     if not duree or depart > duree * 0.95 or moi.get("invite"):     # l'Invité repart toujours du début
         depart = 0
+    if reprise is not None:   # bande son changée en cours de route : même endroit
+        depart = min(reprise, duree)
     s = svc("jellyfin")
-    r = http("POST", f'{s["url"]}/Items/{item}/PlaybackInfo?userId={uid}', jf_entete(uid), timeout=30, body={
-        "UserId": uid, "DeviceProfile": PROFIL_NAVIGATEUR, "StartTimeTicks": int(depart * 1e7), "AutoOpenLiveStream": True,
-        "MaxStreamingBitrate": 40_000_000, "EnableDirectPlay": True, "EnableDirectStream": True, "EnableTranscoding": True,
-        "AllowVideoStreamCopy": True, "AllowAudioStreamCopy": True}) or {}
-    if r.get("ErrorCode"):
-        raise Upstream(str(r["ErrorCode"]))
-    ms = (r.get("MediaSources") or [None])[0]
-    if not ms:
-        raise Upstream("aucune source")
+    def demander(**plus):
+        r = http("POST", f'{s["url"]}/Items/{item}/PlaybackInfo?userId={uid}', jf_entete(uid), timeout=30, body={
+            "UserId": uid, "DeviceProfile": PROFIL_NAVIGATEUR, "StartTimeTicks": int(depart * 1e7), "AutoOpenLiveStream": True,
+            "MaxStreamingBitrate": 40_000_000, "EnableDirectPlay": True, "EnableDirectStream": True, "EnableTranscoding": True,
+            "AllowVideoStreamCopy": True, "AllowAudioStreamCopy": True, **plus}) or {}
+        if r.get("ErrorCode"):
+            raise Upstream(str(r["ErrorCode"]))
+        ms = (r.get("MediaSources") or [None])[0]
+        if not ms:
+            raise Upstream("aucune source")
+        return r, ms
+    r, ms = demander()
+    # Bande son : celle du profil (Jellyfin), ou celle choisie dans le lecteur. Un fichier lu tel quel par le navigateur
+    # joue toujours sa première piste : une autre passe par la conversion.
+    sons = [x for x in ms.get("MediaStreams") or [] if x.get("Type") == "Audio"]
+    voulu = audio if any(x.get("Index") == audio for x in sons) else ms.get("DefaultAudioStreamIndex")
+    premiere = not sons or voulu in (None, sons[0].get("Index"))
+    if voulu != ms.get("DefaultAudioStreamIndex") or (not premiere and (ms.get("SupportsDirectPlay") or not ms.get("TranscodingUrl"))):
+        r, ms = demander(MediaSourceId=ms.get("Id", ""), AudioStreamIndex=voulu, **({} if premiere else {"EnableDirectPlay": False, "EnableDirectStream": False}))
     session, base = r.get("PlaySessionId", ""), f"/lecture/{item}/"
     if ms.get("SupportsDirectPlay") or (ms.get("SupportsDirectStream") and not ms.get("TranscodingUrl")):
         mode, source = "direct", base + "stream?" + urllib.parse.urlencode({"static": "true", "mediaSourceId": ms.get("Id", ""),
@@ -340,16 +352,30 @@ def lecture(moi, item, profondeur=0):
         if rel is None:
             raise Upstream("lecture impossible dans le navigateur")
         mode, source = ("hls" if rel.split("?")[0].lower().endswith(".m3u8") else "progressif"), base + rel
+    # Sous-titres « si besoin » : Jellyfin les choisit d'après la langue du profil, pas d'après la bande son choisie ici
+    st_defaut = ms.get("DefaultSubtitleStreamIndex")
+    if audio is not None and sons:
+        try:
+            c = (jf(f"/Users/{uid}") or {}).get("Configuration") or {}
+        except Upstream:   # le choix de Jellyfin suffira
+            c = {}
+        if c.get("SubtitleMode") == "Smart":
+            norme = lambda v: {"fra": "fre", "deu": "ger"}.get(v or "", v or "")
+            veut, entend = norme(c.get("SubtitleLanguagePreference")), norme(next((x.get("Language") for x in sons if x.get("Index") == voulu), ""))
+            st_defaut = None if veut == entend else next((x.get("Index") for x in ms["MediaStreams"] if x.get("Type") == "Subtitle"
+                                                          and norme(x.get("Language")) == veut and not x.get("IsForced")), None)
     pistes = []
     for st in ms.get("MediaStreams") or []:
         if st.get("Type") == "Subtitle" and st.get("DeliveryMethod") == "External" and st.get("DeliveryUrl"):
             rel = rel_jf(st["DeliveryUrl"], item)
             if rel:
                 pistes.append({"src": base + rel, "langue": st.get("Language") or "", "nom": st.get("DisplayTitle") or st.get("Language") or "?",
-                               "defaut": st.get("Index") == ms.get("DefaultSubtitleStreamIndex")})
+                               "defaut": st.get("Index") == st_defaut})
     f = jf_item(i)
     return {"id": item, "titre": f["titre"], "sous": f["sous"], "type": f["type"], "mode": mode, "source": source,
             "depart": round(depart, 1) if mode != "progressif" else 0, "duree": round(duree, 1), "session": session,
+            "sons": [{"index": x.get("Index"), "langue": x.get("Language") or "", "nom": x.get("DisplayTitle") or x.get("Language") or "?",
+                      "titre": x.get("Title") or "", "actif": x.get("Index") == voulu} for x in sons],
             "pistes": pistes, "fiche": f["lien"]}
 
 
@@ -1579,7 +1605,9 @@ class H(BaseHTTPRequestHandler):
             if not RE_ID.match(item) or not svc("jellyfin"):
                 return self.envoyer(400, {"erreur": "identifiant invalide"})
             try:
-                return self.envoyer(200, lecture(moi, item))
+                son, reprise = (q.get("son") or [""])[0], (q.get("position") or [""])[0]
+                return self.envoyer(200, lecture(moi, item, audio=int(son) if re.fullmatch(r"\d{1,3}", son) else None,
+                                                 reprise=float(reprise) if re.fullmatch(r"\d{1,6}", reprise) else None))
             except PermissionError as e:
                 return self.envoyer(403, {"erreur": str(e)})
             except ValueError as e:

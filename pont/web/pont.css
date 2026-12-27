@@ -383,6 +383,9 @@ body.en-lecture { overflow: hidden; }
 .lecteur .titre { min-width: 0; display: grid; line-height: 1.25; }
 .lecteur .titre b { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lecteur .titre small { color: rgba(255,255,255,.75); font-size: 14px; }
+.lecteur .sons { margin-left: auto; flex: none; max-width: 45%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.55); color: #fff; font: inherit; font-size: 14px; }
+.lecteur .sons[hidden] { display: none; }
+.lecteur .sons option { color: #111; background: #fff; }
 .lecteur.calme .barre { opacity: 0; }
 .lecteur iframe { width: 100%; height: 100%; border: 0; grid-area: 1 / 1; background: #000; }
 .lecteur.demo .barre { padding-right: 70px; }

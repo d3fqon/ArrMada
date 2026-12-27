@@ -1439,6 +1439,7 @@ function eqCarte(m) {
         m.sourd ? el("span", {class: "eq-badge", title: L("Sous-titres toujours affichés", "Subtitles always shown")}, "🦻") : null),
       el("div", {class: "det"}, `${t[0]} ${t[1]} `, iconeNoeud(t[3]), ` · ${L("identifiant", "user name")} `, el("code", {}, m.identifiant),
         prepare ? L(" · profil préparé, pas encore activé", " · prepared profile, not activated yet") : !m.actif ? L(" · désactivé", " · deactivated") : ""),
+      m.langues && m.actif && (m.langues.audio !== "navire" || m.langues.st_langue !== "navire" || m.langues.st === "jamais") ? el("div", {class: "det"}, "🌍 " + eqLangues(m.langues)) : null,
       m.temps && m.actif ? el("div", {class: "det"}, `⏱️ ${L("aujourd'hui", "today")} : ${eqDuree(m.temps_vu || 0)} / ${eqDuree(m.temps + (m.temps_bonus || 0))}`
         + (m.temps_bonus ? L(` (dont ${m.temps_bonus} min en plus)`, ` (incl. ${m.temps_bonus} extra min)`) : "")
         + ((m.temps_vu || 0) >= m.temps + (m.temps_bonus || 0) ? L(" · écoulé", " · used up") : "")) : null,
@@ -1464,6 +1465,14 @@ function eqListe(c) {
 // suit tout seul les anniversaires (arrmada-equipage recalculer, chaque nuit). Mêmes seuils que PALIER() d'arrmada-equipage.
 const eqAnnee = () => new Date().getFullYear();
 const eqDuree = mn => mn >= 60 ? `${Math.floor(mn / 60)} h${mn % 60 ? ` ${String(mn % 60).padStart(2, "0")}` : ""}` : `${mn} min`;
+const eqLangueNavire = () => eqData().langue || {fr: "fre", en: "eng", de: "ger", es: "spa", it: "ita", "pt-BR": "por"}[valeur("LANGUE")] || "fre";
+// Nom d'une langue (code Jellyfin à 3 lettres) dans la langue de la page
+const eqNomLangue = c => { c = c === "navire" ? eqLangueNavire() : c;
+  const n = new Intl.DisplayNames([LANGUE], {type: "language"}).of({fre: "fr", eng: "en", ger: "de", spa: "es", ita: "it", por: "pt", jpn: "ja"}[c] || c) || c;
+  return n.charAt(0).toLocaleUpperCase(LANGUE) + n.slice(1); };
+const eqLangues = g => [g.audio === "navire" ? eqNomLangue("navire") : g.audio === "origine" ? L("version originale", "original version") : eqNomLangue(g.audio),
+  g.st === "jamais" ? L("sans sous-titres", "no subtitles") : g.st === "toujours" ? L(`sous-titres toujours affichés (${eqNomLangue(g.st_langue)})`, `subtitles always shown (${eqNomLangue(g.st_langue)})`)
+    : L(`sous-titres si besoin (${eqNomLangue(g.st_langue)})`, `subtitles when needed (${eqNomLangue(g.st_langue)})`)].join(" · ");
 const eqPalier = an => sigPalier(eqPays(), an);
 const eqSeuils = () => sigTypes(eqPays()).reverse().slice(1).map(k => SIGNALETIQUE[eqPays()].types[k].age).join(", ");
 // Assistant : étapes selon le geste. creer/activer : qui, âge, mot de passe, récap ; modifier : qui, âge, (mot de passe), récap ;
@@ -1471,10 +1480,10 @@ const eqSeuils = () => sigTypes(eqPays()).reverse().slice(1).map(k => SIGNALETIQ
 function eqAssistant(geste, m) {
   const ancien = m ? m.identifiant : "";
   EQ.b = {geste, ancien, nom: m ? (m.nom || m.identifiant) : "", identifiant: m ? m.identifiant.toLowerCase() : "", identAuto: !m || geste === "activer",
-    type: m ? m.type : "adulte", temps: m ? m.temps || 0 : 0, tempsFin: m && m.temps_fin === "couper" ? "couper" : "finir", naissance: m && m.naissance ? String(m.naissance) : "", sourd: !!(m && m.sourd), mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: "",
+    type: m ? m.type : "adulte", temps: m ? m.temps || 0 : 0, tempsFin: m && m.temps_fin === "couper" ? "couper" : "finir", naissance: m && m.naissance ? String(m.naissance) : "", langues: {audio: "navire", st: "auto", st_langue: "navire", ...((m && m.langues) || {})}, languesTouche: !m || geste === "activer", mdp: "", mdp2: "", changerMdp: geste !== "modifier", voir: false, erreur: "",
     avatar: null, avatarTag: m && m.avatar ? m.avatar : ""};
   if (geste === "activer" && /^(profil|profile|perfil|profilo)\d*$/i.test(EQ.b.nom)) { EQ.b.nom = ""; EQ.b.identifiant = ""; }   // Profil1 → un vrai prénom
-  EQ.b.etapes = {creer: ["qui", "avatar", "age", "mdp", "recap"], activer: ["qui", "avatar", "age", "mdp", "recap"], modifier: ["qui", "avatar", "age", "mdp", "recap"],
+  EQ.b.etapes = {creer: ["qui", "avatar", "age", "langues", "mdp", "recap"], activer: ["qui", "avatar", "age", "langues", "mdp", "recap"], modifier: ["qui", "avatar", "age", "langues", "mdp", "recap"],
     mdp: ["mdp", "recap"], reactiver: ["mdp", "recap"]}[geste];
   EQ.etape = 0; EQ.ecran = "assistant"; eqRendre();
 }
@@ -1501,7 +1510,7 @@ function eqAssistantRendre(c) {
   const titres = {creer: L("➕ Nouveau membre", "➕ New member"), activer: L("✨ Activer un profil", "✨ Activate a profile"), modifier: L(`✏️ ${b.nom}`, `✏️ ${b.nom}`),
     mdp: L(`🔑 Mot de passe de ${b.nom}`, `🔑 ${b.nom}'s password`), reactiver: L(`▶️ Réactiver ${b.nom}`, `▶️ Reactivate ${b.nom}`)};
   $("#eq-titre").textContent = titres[b.geste];
-  const noms = {qui: L("Qui", "Who"), avatar: L("Avatar", "Avatar"), age: L("Âge", "Age"), mdp: L("Mot de passe", "Password"), recap: L("Vérifier", "Check")};
+  const noms = {qui: L("Qui", "Who"), avatar: L("Avatar", "Avatar"), age: L("Âge", "Age"), langues: L("Langues", "Languages"), mdp: L("Mot de passe", "Password"), recap: L("Vérifier", "Check")};
   c.append(el("ol", {class: "eq-etapes"}, ...b.etapes.map((e, i) => el("li", {class: i < EQ.etape ? "fait" : i === EQ.etape ? "ici" : ""}, noms[e]))));
   const zone = el("div", {class: "eq-etape"});
   const champ = (lib, props, aide) => el("label", {class: "eq-champ"}, el("span", {}, lib), el("input", props), aide ? el("small", {}, aide) : null);
@@ -1555,12 +1564,33 @@ function eqAssistantRendre(c) {
             ["couper", L("⏹️ Couper tout de suite", "⏹️ Stop right away"), L("La lecture s'arrête dès que le temps est écoulé, avec un message à l'écran.", "Playback stops as soon as time is up, with a message on screen.")]]
           .map(([v, lib, aide]) => el("label", {class: "eq-coche"}, el("input", {type: "radio", name: "eq-fin", checked: b.tempsFin === v, onchange: () => { b.tempsFin = v; }}),
             el("span", {}, el("b", {}, " " + lib), el("small", {}, " " + aide))))) : null));
-    // Sourd ou malentendant : réglé pour ce membre seul (sous-titres toujours affichés dans Jellyfin), pas pour toute la famille
-    zone.append(el("label", {class: "eq-sourd"}, el("input", {type: "checkbox", checked: b.sourd, onchange: e => { b.sourd = e.target.checked; eqRendre(); }}),
-      el("span", {}, el("b", {}, L("🦻 Sous-titres toujours affichés", "🦻 Subtitles always shown")),
-        el("small", {}, L("Pour un membre sourd ou malentendant : ses films et épisodes s'ouvrent avec les sous-titres, même dans sa langue. Les autres membres ne sont pas concernés.",
-          "For a deaf or hard-of-hearing member: their movies and episodes open with subtitles, even in their own language. Other members are not affected.")))));
-    if (b.sourd && eqData().sous_titres_cherches === false) zone.append(el("div", {class: "det"},
+  } else if (etape === "langues") {
+    // Réglées pour ce membre seul, dans son compte Jellyfin (télé, téléphone et Le Pont)
+    const g = b.langues, nav = eqNomLangue("navire"), autres = v => [...new Set(["eng", "fre", "ger", "spa", "ita", "por", "jpn", v])].filter(x => /^[a-z]{3}$/.test(x) && x !== eqLangueNavire());
+    const maj = () => { b.languesTouche = true; eqRendre(); };
+    zone.append(el("label", {class: "eq-champ"}, el("span", {}, L("🔊 Langue des films et des séries", "🔊 Language of movies and shows")),
+      el("select", {id: "eq-audio", onchange: e => { g.audio = e.target.value; maj(); }},
+        el("option", {value: "navire", selected: g.audio === "navire"}, L(`${nav} (langue du navire)`, `${nav} (the ship's language)`)),
+        el("option", {value: "origine", selected: g.audio === "origine"}, L("Version originale : la langue du tournage", "Original version: the language it was shot in")),
+        ...autres(g.audio).map(x => el("option", {value: x, selected: g.audio === x}, eqNomLangue(x)))),
+      el("small", {}, L("La bande son lancée d'office. Si le film ne l'a pas, il joue celle qu'il a. L'autre reste à portée de main pendant la lecture (menu Audio).",
+        "The soundtrack played by default. If the movie doesn't have it, it plays the one it has. The other stays within reach during playback (Audio menu)."))));
+    zone.append(el("div", {class: "eq-choix-fin"}, el("b", {}, L("💬 Sous-titres", "💬 Subtitles")),
+      ...[["auto", L("Seulement si besoin (conseillé)", "Only when needed (recommended)"), L("Affichés quand on entend une autre langue que celle des sous-titres.", "Shown when the audio is in another language than the subtitles.")],
+          ["toujours", L("🦻 Toujours affichés", "🦻 Always shown"), L("Pour un membre sourd ou malentendant, ou pour apprendre une langue.", "For a deaf or hard-of-hearing member, or to learn a language.")],
+          ["jamais", L("Jamais", "Never"), L("Le bouton CC permet de les afficher au cas par cas.", "The CC button shows them case by case.")]]
+        .map(([v, lib, aide]) => el("label", {class: "eq-coche"}, el("input", {type: "radio", name: "eq-st", value: v, checked: g.st === v, onchange: () => { g.st = v; maj(); }}),
+          el("span", {}, el("b", {}, " " + lib), el("small", {}, " " + aide))))));
+    if (g.st !== "jamais") zone.append(el("label", {class: "eq-champ"}, el("span", {}, L("Langue des sous-titres", "Subtitle language")),
+      el("select", {id: "eq-st-langue", onchange: e => { g.st_langue = e.target.value; maj(); }},
+        el("option", {value: "navire", selected: g.st_langue === "navire"}, L(`${nav} (langue du navire)`, `${nav} (the ship's language)`)),
+        ...autres(g.st_langue).map(x => el("option", {value: x, selected: g.st_langue === x}, eqNomLangue(x))))));
+    if (g.audio !== "navire" && valeur("TELECHARGEMENTS") === "true" && valeur("LANGUE") !== "en") zone.append(el("div", {class: "det"}, valeur("DEUX_LANGUES") === "false"
+      ? L("⚠️ Le réglage « Films et séries avec deux bandes son » (rubrique Films et séries) est coupé : beaucoup de films n'auront que la langue du navire.",
+          "⚠️ The « Movies and shows with two soundtracks » setting (Movies and shows section) is off: many movies will only have the ship's language.")
+      : L("Les prochains films et épisodes sont pris de préférence avec deux bandes son (langue du navire et version originale). Ceux déjà là gardent les leurs.",
+          "Upcoming movies and episodes are preferably taken with two soundtracks (the ship's language and the original version). Those already here keep theirs.")));
+    if (g.st === "toujours" && eqData().sous_titres_cherches === false) zone.append(el("div", {class: "det"},
       L("Le « Mode sourds et malentendants » n'est pas activé : seuls les sous-titres fournis avec le film s'afficheront. Il s'active en un clic à la fin de l'assistant (un sous-titre est alors cherché pour chaque film).",
         "The « Deaf and hard-of-hearing mode » is off: only subtitles shipped with the movie will be shown. It can be turned on in one click at the end of the assistant (a subtitle is then fetched for every movie).")));
   } else if (etape === "mdp") {
@@ -1586,7 +1616,7 @@ function eqAssistantRendre(c) {
         : b.avatarTag ? L("inchangé", "unchanged") : L("🎲 tiré au sort", "🎲 picked at random")) : null,
       b.etapes.includes("age") ? ligne(L("Âge", "Age"), `${t[0]} ${t[1]} (${sigLogo(eqPays(), b.type)})` + (b.naissance ? L(` (né·e en ${b.naissance}, suit les anniversaires)`, ` (born ${b.naissance}, follows birthdays)`) : "")) : null,
       b.etapes.includes("age") ? ligne(L("Temps d'écran", "Screen time"), b.temps ? `${eqDuree(b.temps)} ${L("par jour", "a day")} · ${b.tempsFin === "couper" ? L("coupé tout de suite", "stopped right away") : L("le film en cours se finit", "the current movie finishes")}` : L("sans limite", "no limit")) : null,
-      b.etapes.includes("age") ? ligne(L("Sous-titres", "Subtitles"), b.sourd ? L("🦻 toujours affichés", "🦻 always shown") : L("comme d'habitude", "as usual")) : null,
+      b.etapes.includes("langues") ? ligne(L("Langues", "Languages"), eqLangues(b.langues)) : null,
       ligne(L("Mot de passe", "Password"), b.changerMdp ? (b.voir ? b.mdp : "•".repeat(Math.min(b.mdp.length, 16))) : L("inchangé", "unchanged"))),
       el("div", {class: "det"}, L("Fait dans les trois applis : connexion (Authentik), films (Jellyfin) et musique (Navidrome). Quelques secondes.",
         "Done in all three apps: login (Authentik), movies (Jellyfin) and music (Navidrome). A few seconds.")));
@@ -1598,7 +1628,7 @@ function eqAssistantRendre(c) {
     if (!dernier) { EQ.etape++; return eqRendre(); }
     EQ.mdpMontre = b.changerMdp ? b.mdp : "";
     eqDemander({action: "enregistrer", identifiant: b.identifiant, ancien: b.ancien || "", nom: (b.etapes.includes("qui") ? b.nom : b.nom || b.identifiant).trim(),
-      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : "", ...(b.avatar ? {avatar: b.avatar.image} : {}), ...(b.etapes.includes("age") ? {sourd: b.sourd, naissance: b.naissance ? +b.naissance : null, temps: b.temps, temps_fin: b.tempsFin} : {})});
+      type: b.type, mot_de_passe: b.changerMdp ? b.mdp : "", ...(b.avatar ? {avatar: b.avatar.image} : {}), ...(b.etapes.includes("age") ? {...(b.languesTouche ? {langues: b.langues} : {}), naissance: b.naissance ? +b.naissance : null, temps: b.temps, temps_fin: b.tempsFin} : {})});
   };
   zone.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); suivant(); } });
   c.append(el("div", {class: "eq-nav"},
@@ -1624,7 +1654,7 @@ function eqFin(c) {
     }
   } else if (ok) c.append(el("p", {}, L("Comptes mis à jour : ", "Accounts updated: ") + r.message + "."));
   // Membre sourd alors que le mode est coupé : le proposer (Bazarr installé, sous-titres cherchés), pour les seuls membres cochés
-  if (ok && b.sourd && eqData().sous_titres_cherches === false && valeur("SOURDS_MALENTENDANTS") !== "true" && valeur("TELECHARGEMENTS") === "true")
+  if (ok && b.langues && b.etapes.includes("langues") && b.langues.st === "toujours" && eqData().sous_titres_cherches === false && valeur("SOURDS_MALENTENDANTS") !== "true" && valeur("TELECHARGEMENTS") === "true")
     c.append(el("div", {class: "eq-sourd"}, el("span", {},
       el("b", {}, L("🦻 Chercher aussi un sous-titre pour chaque film ?", "🦻 Also fetch a subtitle for every movie?")),
       el("small", {}, L("Le « Mode sourds et malentendants » installe l'appli Bazarr : elle trouve un sous-titre pour chaque film et épisode, de préférence adapté (bruits, musique, qui parle). Seuls les membres cochés 🦻 les voient d'office. La page Réglages se relance pour l'installer (quelques minutes).",

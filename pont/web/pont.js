@@ -239,7 +239,7 @@ it: {
 /* Textes de la vue « salle de projection » (accueil centré sur la lecture, bibliothèque, applis, météo). */
 const TXT_PLUS = {
 fr: { ouvrir_jf: "Voir la fiche", nav_livres: "Livres", tri_auteur: "Auteur", n_albums: n => n > 1 ? `${n} albums` : `${n} album`, tous_artistes: "Tous les artistes",
-  lecture_prep: "Préparation de la lecture…", lecture_err: "Lecture impossible dans le navigateur. « Voir la fiche » ouvre Jellyfin.", demo_yt: "Démo : la vidéo vient de YouTube (œuvre du domaine public ou sous licence libre), pour imiter au plus près une vraie installation. Sur votre serveur, le film vient de votre propre bibliothèque.", demo_lecture: "Démo : sur votre serveur, le film démarre ici, en plein écran.", sous_titres: "Sous-titres", ss_aucun: "Aucun", retour: "Retour", plein_ecran: "Plein écran",
+  bande_son: "Bande son", lecture_prep: "Préparation de la lecture…", lecture_err: "Lecture impossible dans le navigateur. « Voir la fiche » ouvre Jellyfin.", demo_yt: "Démo : la vidéo vient de YouTube (œuvre du domaine public ou sous licence libre), pour imiter au plus près une vraie installation. Sur votre serveur, le film vient de votre propre bibliothèque.", demo_lecture: "Démo : sur votre serveur, le film démarre ici, en plein écran.", sous_titres: "Sous-titres", ss_aucun: "Aucun", retour: "Retour", plein_ecran: "Plein écran",
   nav_films: "Films", nav_series: "Séries", nav_musique: "Musique", plus: "Plus", suivi: "Suivi du serveur",
   films_recents: "Films ajoutés récemment", series_recentes: "Séries ajoutées récemment", albums_recents: "Albums ajoutés récemment", vos_applis: "Regarder, écouter, lire",
   lecture: "Lecture", reprendre_btn: "Reprendre", a_la_une: "À la une", a_reprendre: "À reprendre",
@@ -249,7 +249,7 @@ fr: { ouvrir_jf: "Voir la fiche", nav_livres: "Livres", tri_auteur: "Auteur", n_
   n_titres: n => `${n} titre${n > 1 ? "s" : ""}`, bibli_vide: "Rien ici pour l'instant.", bibli_vide_d: "Ce qui est ajouté au serveur apparaît ici.",
   m_0: "Ciel dégagé", m_1: "Éclaircies", m_3: "Couvert", m_45: "Brouillard", m_51: "Bruine", m_61: "Pluie", m_71: "Neige", m_95: "Orage" },
 en: { ouvrir_jf: "View details", nav_livres: "Books", tri_auteur: "Author", n_albums: n => n > 1 ? `${n} albums` : `${n} album`, tous_artistes: "All artists",
-  lecture_prep: "Getting the video ready…", lecture_err: "This can't play in the browser. “View details” opens Jellyfin.", demo_yt: "Demo: the video comes from YouTube (a public-domain or openly licensed work) to mimic a real install as closely as possible. On your server, the movie comes from your own library.", demo_lecture: "Demo: on your server, the movie starts right here, full screen.", sous_titres: "Subtitles", ss_aucun: "Off", retour: "Back", plein_ecran: "Full screen",
+  bande_son: "Soundtrack", lecture_prep: "Getting the video ready…", lecture_err: "This can't play in the browser. “View details” opens Jellyfin.", demo_yt: "Demo: the video comes from YouTube (a public-domain or openly licensed work) to mimic a real install as closely as possible. On your server, the movie comes from your own library.", demo_lecture: "Demo: on your server, the movie starts right here, full screen.", sous_titres: "Subtitles", ss_aucun: "Off", retour: "Back", plein_ecran: "Full screen",
   nav_films: "Movies", nav_series: "Shows", nav_musique: "Music", plus: "More", suivi: "Server tracking",
   films_recents: "Recently added movies", series_recentes: "Recently added shows", albums_recents: "Recently added albums", vos_applis: "Watch, listen, read",
   lecture: "Play", reprendre_btn: "Resume", a_la_une: "Featured", a_reprendre: "Continue watching",
@@ -259,7 +259,7 @@ en: { ouvrir_jf: "View details", nav_livres: "Books", tri_auteur: "Author", n_al
   n_titres: n => `${n} title${n > 1 ? "s" : ""}`, bibli_vide: "Nothing here yet.", bibli_vide_d: "What is added to the server shows up here.",
   m_0: "Clear sky", m_1: "Sunny spells", m_3: "Overcast", m_45: "Fog", m_51: "Drizzle", m_61: "Rain", m_71: "Snow", m_95: "Thunderstorm" },
 de: { ouvrir_jf: "Details ansehen", nav_livres: "Bücher", tri_auteur: "Autor", n_albums: n => n > 1 ? `${n} Alben` : `${n} Album`, tous_artistes: "Alle Künstler",
-  lecture_prep: "Wiedergabe wird vorbereitet…", lecture_err: "Im Browser nicht abspielbar. „Details ansehen“ öffnet Jellyfin.", demo_yt: "Demo: Das Video kommt von YouTube (gemeinfrei oder unter freier Lizenz), um eine echte Installation möglichst genau nachzubilden. Auf Ihrem Server kommt der Film aus Ihrer eigenen Bibliothek.", demo_lecture: "Demo: Auf Ihrem Server startet der Film hier im Vollbild.", sous_titres: "Untertitel", ss_aucun: "Aus", retour: "Zurück", plein_ecran: "Vollbild",
+  bande_son: "Tonspur", lecture_prep: "Wiedergabe wird vorbereitet…", lecture_err: "Im Browser nicht abspielbar. „Details ansehen“ öffnet Jellyfin.", demo_yt: "Demo: Das Video kommt von YouTube (gemeinfrei oder unter freier Lizenz), um eine echte Installation möglichst genau nachzubilden. Auf Ihrem Server kommt der Film aus Ihrer eigenen Bibliothek.", demo_lecture: "Demo: Auf Ihrem Server startet der Film hier im Vollbild.", sous_titres: "Untertitel", ss_aucun: "Aus", retour: "Zurück", plein_ecran: "Vollbild",
   nav_films: "Filme", nav_series: "Serien", nav_musique: "Musik", plus: "Mehr", suivi: "Server-Überblick",
   films_recents: "Neu hinzugefügte Filme", series_recentes: "Neu hinzugefügte Serien", albums_recents: "Neu hinzugefügte Alben", vos_applis: "Schauen, hören, lesen",
   lecture: "Abspielen", reprendre_btn: "Fortsetzen", a_la_une: "Empfohlen", a_reprendre: "Weiterschauen",
@@ -269,7 +269,7 @@ de: { ouvrir_jf: "Details ansehen", nav_livres: "Bücher", tri_auteur: "Autor", 
   n_titres: n => `${n} Titel`, bibli_vide: "Hier ist noch nichts.", bibli_vide_d: "Was auf den Server kommt, erscheint hier.",
   m_0: "Klarer Himmel", m_1: "Heiter", m_3: "Bedeckt", m_45: "Nebel", m_51: "Nieselregen", m_61: "Regen", m_71: "Schnee", m_95: "Gewitter" },
 es: { ouvrir_jf: "Ver ficha", nav_livres: "Libros", tri_auteur: "Autor", n_albums: n => n > 1 ? `${n} álbumes` : `${n} álbum`, tous_artistes: "Todos los artistas",
-  lecture_prep: "Preparando la reproducción…", lecture_err: "No se puede reproducir en el navegador. «Ver ficha» abre Jellyfin.", demo_yt: "Demo: el vídeo viene de YouTube (dominio público o licencia libre) para imitar lo más posible una instalación real. En su servidor, la película viene de su propia biblioteca.", demo_lecture: "Demo: en su servidor, la película empieza aquí, a pantalla completa.", sous_titres: "Subtítulos", ss_aucun: "No", retour: "Volver", plein_ecran: "Pantalla completa",
+  bande_son: "Pista de audio", lecture_prep: "Preparando la reproducción…", lecture_err: "No se puede reproducir en el navegador. «Ver ficha» abre Jellyfin.", demo_yt: "Demo: el vídeo viene de YouTube (dominio público o licencia libre) para imitar lo más posible una instalación real. En su servidor, la película viene de su propia biblioteca.", demo_lecture: "Demo: en su servidor, la película empieza aquí, a pantalla completa.", sous_titres: "Subtítulos", ss_aucun: "No", retour: "Volver", plein_ecran: "Pantalla completa",
   nav_films: "Películas", nav_series: "Series", nav_musique: "Música", plus: "Más", suivi: "Seguimiento del servidor",
   films_recents: "Películas añadidas recientemente", series_recentes: "Series añadidas recientemente", albums_recents: "Álbumes añadidos recientemente", vos_applis: "Ver, escuchar, leer",
   lecture: "Reproducir", reprendre_btn: "Continuar", a_la_une: "Destacado", a_reprendre: "Seguir viendo",
@@ -279,7 +279,7 @@ es: { ouvrir_jf: "Ver ficha", nav_livres: "Libros", tri_auteur: "Autor", n_album
   n_titres: n => `${n} título${n > 1 ? "s" : ""}`, bibli_vide: "Aún no hay nada aquí.", bibli_vide_d: "Lo que se añade al servidor aparece aquí.",
   m_0: "Despejado", m_1: "Claros", m_3: "Cubierto", m_45: "Niebla", m_51: "Llovizna", m_61: "Lluvia", m_71: "Nieve", m_95: "Tormenta" },
 it: { ouvrir_jf: "Vedi scheda", nav_livres: "Libri", tri_auteur: "Autore", n_albums: n => `${n} album`, tous_artistes: "Tutti gli artisti",
-  lecture_prep: "Preparazione della riproduzione…", lecture_err: "Impossibile riprodurre nel browser. «Vedi scheda» apre Jellyfin.", demo_yt: "Demo: il video arriva da YouTube (pubblico dominio o licenza libera) per imitare il più possibile un'installazione reale. Sul vostro server il film arriva dalla vostra libreria.", demo_lecture: "Demo: sul vostro server il film parte qui, a schermo intero.", sous_titres: "Sottotitoli", ss_aucun: "No", retour: "Indietro", plein_ecran: "Schermo intero",
+  bande_son: "Traccia audio", lecture_prep: "Preparazione della riproduzione…", lecture_err: "Impossibile riprodurre nel browser. «Vedi scheda» apre Jellyfin.", demo_yt: "Demo: il video arriva da YouTube (pubblico dominio o licenza libera) per imitare il più possibile un'installazione reale. Sul vostro server il film arriva dalla vostra libreria.", demo_lecture: "Demo: sul vostro server il film parte qui, a schermo intero.", sous_titres: "Sottotitoli", ss_aucun: "No", retour: "Indietro", plein_ecran: "Schermo intero",
   nav_films: "Film", nav_series: "Serie", nav_musique: "Musica", plus: "Altro", suivi: "Monitoraggio del server",
   films_recents: "Film aggiunti di recente", series_recentes: "Serie aggiunte di recente", albums_recents: "Album aggiunti di recente", vos_applis: "Guardare, ascoltare, leggere",
   lecture: "Riproduci", reprendre_btn: "Riprendi", a_la_une: "In primo piano", a_reprendre: "Continua a guardare",
@@ -289,7 +289,7 @@ it: { ouvrir_jf: "Vedi scheda", nav_livres: "Libri", tri_auteur: "Autore", n_alb
   n_titres: n => `${n} titol${n > 1 ? "i" : "o"}`, bibli_vide: "Ancora niente qui.", bibli_vide_d: "Ciò che arriva sul server compare qui.",
   m_0: "Sereno", m_1: "Schiarite", m_3: "Coperto", m_45: "Nebbia", m_51: "Pioviggine", m_61: "Pioggia", m_71: "Neve", m_95: "Temporale" },
 "pt-BR": { ouvrir_jf: "Ver detalhes", nav_livres: "Livros", tri_auteur: "Autor", n_albums: n => n > 1 ? `${n} álbuns` : `${n} álbum`, tous_artistes: "Todos os artistas",
-  lecture_prep: "Preparando a reprodução…", lecture_err: "Não dá para reproduzir no navegador. “Ver detalhes” abre o Jellyfin.", demo_yt: "Demo: o vídeo vem do YouTube (domínio público ou licença livre) para imitar ao máximo uma instalação real. No seu servidor, o filme vem da sua própria biblioteca.", demo_lecture: "Demo: no seu servidor, o filme começa aqui, em tela cheia.", sous_titres: "Legendas", ss_aucun: "Desligadas", retour: "Voltar", plein_ecran: "Tela cheia",
+  bande_son: "Faixa de áudio", lecture_prep: "Preparando a reprodução…", lecture_err: "Não dá para reproduzir no navegador. “Ver detalhes” abre o Jellyfin.", demo_yt: "Demo: o vídeo vem do YouTube (domínio público ou licença livre) para imitar ao máximo uma instalação real. No seu servidor, o filme vem da sua própria biblioteca.", demo_lecture: "Demo: no seu servidor, o filme começa aqui, em tela cheia.", sous_titres: "Legendas", ss_aucun: "Desligadas", retour: "Voltar", plein_ecran: "Tela cheia",
   nav_films: "Filmes", nav_series: "Séries", nav_musique: "Música", plus: "Mais", suivi: "Acompanhamento do servidor",
   films_recents: "Filmes adicionados recentemente", series_recentes: "Séries adicionadas recentemente", albums_recents: "Álbuns adicionados recentemente", vos_applis: "Assistir, ouvir, ler",
   lecture: "Assistir", reprendre_btn: "Continuar", a_la_une: "Em destaque", a_reprendre: "Continuar assistindo",
@@ -998,6 +998,14 @@ function jouerDemo(it) {
   document.body.append(lecteur); document.body.classList.add("en-lecture");
   if (lecteur.requestFullscreen) lecteur.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
 }
+/* Bande son : nom de la langue dans celle de la page (« Coréen ») ; deux pistes de même langue : leur titre en plus (VFF, VFQ, commentaires) */
+function nomSon(x, sons) {
+  let n = "";
+  try { n = x.langue && x.langue !== "und" ? new Intl.DisplayNames([document.documentElement.lang || "fr"], { type: "language" }).of(x.langue) || "" : ""; } catch { /* code inconnu */ }
+  if (!n || n === x.langue) return x.nom;
+  n = n.charAt(0).toUpperCase() + n.slice(1);
+  return sons.filter(y => y.langue === x.langue).length > 1 ? `${n} · ${x.titre || x.nom}` : n;
+}
 function jouer(it) {
   musique.pause();
   if (DEMO) return it.yt ? jouerDemo(it) : toast(t("demo_lecture"));
@@ -1011,7 +1019,7 @@ function jouer(it) {
   video.play().catch(() => {});   // appelé pendant le clic : iPhone et iPad autorisent ensuite la lecture avec le son
   // plein écran tout de suite (le geste « clic » ne vaut que quelques secondes) ; refusé (iPhone) : le lecteur couvre la page
   if (lecteur.requestFullscreen) lecteur.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
-  let info = null, hls = null, fini = false, envoye = 0, cacheBarre = 0;
+  let info = null, info0 = "", hls = null, fini = false, envoye = 0, cacheBarre = 0;   // info0 : épisode retenu pour une série
   const position = () => (info && info.mode === "progressif" ? info.depart : 0) + (video.currentTime || 0);
   const enregistrer = (force) => {
     if (!info || (!force && Date.now() - envoye < 15000)) return;
@@ -1040,12 +1048,26 @@ function jouer(it) {
   video.addEventListener("ended", () => { enregistrer(true); fermer(); });
   const echec = e => { if (fini) return; console.warn(e); toast(t("lecture_err"), true); fermer(); };
   video.addEventListener("error", () => echec(new Error(video.error ? "code " + video.error.code : "vidéo")));
-  api("/api/lecture?id=" + encodeURIComponent(it.id)).then(async r => {
+  // Bande son : la même œuvre reprend au même endroit avec une autre piste
+  const sons = h("select", { class: "sons", "aria-label": t("bande_son"), title: t("bande_son"), hidden: true, onchange: () => {
+    const ici = Math.floor(position()), avant = info;
+    enregistrer(true); info = null;
+    if (hls) { hls.destroy(); hls = null; }
+    video.pause(); video.replaceChildren(); sons.disabled = true; lecteur.append(attente);
+    api("/api/lecture/fin", { session: avant.session }).catch(() => {});
+    charger(`&son=${sons.value}&position=${ici}`);
+  } });
+  barre.append(sons);
+  const charger = (plus = "") => api("/api/lecture?id=" + encodeURIComponent(info0 || it.id) + plus).then(async r => {
     if (fini) return;
-    info = r;
+    info = r; info0 = r.id;
+    sons.replaceChildren(...(r.sons || []).map(x => h("option", { value: x.index, selected: x.actif }, nomSon(x, r.sons))));
+    sons.hidden = (r.sons || []).length < 2; sons.disabled = false;
     titre.firstChild.textContent = r.type === "episode" && r.sous ? r.sous.split(" · ")[0] : r.titre;
     if (r.type === "episode") titre.lastChild.textContent = [r.sous.split(" · ")[1], r.titre].filter(Boolean).join(" · ");
     for (const pi of r.pistes || []) video.append(h("track", { kind: "subtitles", src: pi.src, srclang: (pi.langue || "").slice(0, 3), label: pi.nom, default: pi.defaut }));
+    // Autre bande son : le navigateur rallumerait de lui-même les sous-titres affichés juste avant
+    if (plus) video.addEventListener("loadedmetadata", () => { [...video.textTracks].forEach((x, i) => { x.mode = (r.pistes[i] || {}).defaut ? "showing" : "disabled"; }); }, { once: true });
     if (r.mode === "hls" && !video.canPlayType("application/vnd.apple.mpegurl")) {
       const Hls = await chargerHls();
       if (!Hls.isSupported()) throw new Error("HLS");
@@ -1058,6 +1080,7 @@ function jouer(it) {
     }
     video.play().catch(() => attente.remove());   // lecture auto refusée : le bouton ▶ du lecteur reste là
   }).catch(echec);
+  charger();
 }
 /* ───────── musique : l'album se joue ici ; une petite barre en bas suit la navigation (et l'écran de verrouillage) ───────── */
 const minSec = s => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };

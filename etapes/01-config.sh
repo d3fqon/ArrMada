@@ -711,6 +711,11 @@ QUALITE_SECOURS_1080P="${QUALITE_SECOURS_1080P:-true}"
 # Langue : VF_ONLY="${VF_ONLY:-true}" = uniquement des versions françaises (FRENCH, TRUEFRENCH, VFF, VFQ, VF2, MULTi...) ; VOSTFR
 # refusé. VFF/TRUEFRENCH préférées à la VFQ (doublage québécois), qui reste acceptée faute de mieux.
 VF_ONLY="${VF_ONLY:-true}"
+# DEUX_LANGUES : à qualité égale, préférer les versions à deux bandes son (doublée + originale : « MULTi », « DUAL »…).
+#   auto (défaut) = dès qu'un membre de l'équipage écoute la VO ou une autre langue (fenêtre Équipage, étape Langues ; suivi
+#   aussitôt par arrmada-equipage, avec un bonus de plus pour sa langue) ; true = toujours ; false = jamais. Jamais devant la qualité ni
+#   la langue du navire ; ce qui est déjà là n'est pas retéléchargé. Sans effet quand la langue du navire est l'anglais.
+DEUX_LANGUES="${DEUX_LANGUES:-auto}"; [[ "$DEUX_LANGUES" =~ ^(true|false)$ ]] || DEUX_LANGUES=auto
 ARR_PROFILE_NAME="ArrMada VF"
 # LANGUE=en : pas de VF à chercher. Profil « ArrMada » (qualité seule, toute langue), ni VF obligatoire, ni séries
 # repassées en VO (elles y sont déjà).

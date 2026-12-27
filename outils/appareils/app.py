@@ -505,18 +505,19 @@ class H(BaseHTTPRequestHandler):
                 return self.send(400, {"erreur": "identifiant invalide"})
             req["identifiant"] = i
         if d["action"] == "enregistrer":
-            nom, ty, m, an, sd, nai = d.get("nom"), d.get("type"), d.get("mot_de_passe"), d.get("ancien"), d.get("sourd"), d.get("naissance")
+            nom, ty, m, an, lg, nai = d.get("nom"), d.get("type"), d.get("mot_de_passe"), d.get("ancien"), d.get("langues"), d.get("naissance")
             if not (isinstance(nom, str) and 0 < len(nom.strip()) <= 40 and not re.search(r"[\x00-\x1f<>]", nom)) or ty not in ("adulte", "grand_ado", "ado", "enfant", "petit") \
                     or not (nai is None or (type(nai) is int and 1900 <= nai <= time.localtime().tm_year)) \
                     or not (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip())) \
                     or not (an in (None, "") or (isinstance(an, str) and ident.fullmatch(an.lower()) and an.lower() not in ("admin", "akadmin", "pont"))) \
-                    or sd not in (None, True, False) \
+                    or not (lg is None or (isinstance(lg, dict) and set(lg) == {"audio", "st", "st_langue"} and lg["st"] in ("auto", "toujours", "jamais")
+                                           and all(isinstance(lg[k], str) and re.fullmatch(r"navire|origine|[a-z]{3}", lg[k]) for k in ("audio", "st_langue")))) \
                     or not (d.get("temps") is None or (type(d["temps"]) is int and 0 <= d["temps"] <= 720)) \
                     or d.get("temps_fin") not in (None, "finir", "couper"):
                 return self.send(400, {"erreur": "demande invalide"})
             req.update(nom=nom.strip(), type=ty, mot_de_passe=m or "", ancien=an or "")
-            if sd is not None:
-                req["sourd"] = sd
+            if lg is not None:
+                req["langues"] = lg
             for k in ("naissance", "temps", "temps_fin"):
                 if k in d: req[k] = d[k]
             av = d.get("avatar")   # JPEG ou PNG en base64 (dessin de la galerie ou photo, préparé par le navigateur)

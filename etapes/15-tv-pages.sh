@@ -1223,7 +1223,7 @@ equipage_installer() {
   fi
   install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 700 "${BASE_DIR}/reglages/equipage"
   cat "${SCRIPT_DIR}/outils/sbin/arrmada-equipage" > /usr/local/sbin/arrmada-equipage
-  sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@PROFILS@|${JELLYFIN_PROFILES}|; s|@MEMBRES@|${FAMILLE_MEMBRES:-}|; s|@LANG3@|${L_ISO3}|; s|@SOURDS@|${SOURDS_MALENTENDANTS}|" /usr/local/sbin/arrmada-equipage
+  sed -i "s|@SCRIPT_NAME@|${SCRIPT_NAME}|; s|@BASE_DIR@|${BASE_DIR}|; s|@USER@|${TARGET_USER}|; s|@PROFILS@|${JELLYFIN_PROFILES}|; s|@MEMBRES@|${FAMILLE_MEMBRES:-}|; s|@LANG3@|${L_ISO3}|; s|@SOURDS@|${SOURDS_MALENTENDANTS}|; s|@DEUX_LANGUES@|${DEUX_LANGUES}|; s|@PROFILS_ARR@|${ARR_PROFILE_NAME};${ARR_PROFILE_VO}|" /usr/local/sbin/arrmada-equipage
   chmod 750 /usr/local/sbin/arrmada-equipage
   cat > /etc/systemd/system/arrmada-equipage.path <<UNIT_EOF
 [Unit]
@@ -1315,6 +1315,8 @@ else
   authentik_provision_sso
   theme_saison_installer
   equipage_installer
+  # Langues choisies par les membres -> Radarr, Sonarr (deux bandes son) et Bazarr (langues de sous-titres), remis ci-dessus
+  while IFS= read -r _l; do [[ -z "$_l" ]] || log "Équipage : ${_l}"; done < <(timeout 180 /usr/local/sbin/arrmada-equipage langues 2>&1)
 fi
 if (( ${#ADMIN_PW_OLDS[@]} )); then
   if (( PW_ROTATE_FAIL )); then

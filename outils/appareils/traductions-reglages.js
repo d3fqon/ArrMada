@@ -834,7 +834,26 @@ const TR = {
 "8 à 16 To": "8 bis 16 TB",
 "16 à 32 To": "16 bis 32 TB",
 "32 To et plus": "32 TB und mehr",
-"{0} Go au plus": "höchstens {0} GB"
+"{0} Go au plus": "höchstens {0} GB",
+"🔊 Langue des films et des séries": "🔊 Sprache der Filme und Serien",
+"{0} (langue du navire)": "{0} (Sprache des Schiffs)",
+"Version originale : la langue du tournage": "Originalfassung: die Sprache, in der gedreht wurde",
+"La bande son lancée d'office. Si le film ne l'a pas, il joue celle qu'il a. L'autre reste à portée de main pendant la lecture (menu Audio).": "Die Tonspur, die von selbst startet. Hat der Film sie nicht, läuft die vorhandene. Die andere bleibt während der Wiedergabe griffbereit (Menü „Audio“).",
+"💬 Sous-titres": "💬 Untertitel",
+"Seulement si besoin (conseillé)": "Nur bei Bedarf (empfohlen)",
+"Affichés quand on entend une autre langue que celle des sous-titres.": "Erscheinen, wenn eine andere Sprache als die der Untertitel zu hören ist.",
+"🦻 Toujours affichés": "🦻 Immer eingeblendet",
+"Pour un membre sourd ou malentendant, ou pour apprendre une langue.": "Für ein gehörloses oder schwerhöriges Mitglied, oder um eine Sprache zu lernen.",
+"Jamais": "Nie",
+"Le bouton CC permet de les afficher au cas par cas.": "Mit der CC-Taste lassen sie sich im Einzelfall einblenden.",
+"Langue des sous-titres": "Sprache der Untertitel",
+"⚠️ Le réglage « Films et séries avec deux bandes son » (rubrique Films et séries) est coupé : beaucoup de films n'auront que la langue du navire.": "⚠️ Die Einstellung „Filme und Serien mit zwei Tonspuren“ (Rubrik Filme und Serien) ist aus: Viele Filme haben dann nur die Sprache des Schiffs.",
+"Les prochains films et épisodes sont pris de préférence avec deux bandes son (langue du navire et version originale). Ceux déjà là gardent les leurs.": "Neue Filme und Folgen werden bevorzugt mit zwei Tonspuren geholt (Sprache des Schiffs und Originalfassung). Vorhandene behalten ihre.",
+"Langues": "Sprachen",
+"version originale": "Originalfassung",
+"sans sous-titres": "ohne Untertitel",
+"sous-titres toujours affichés ({0})": "Untertitel immer eingeblendet ({0})",
+"sous-titres si besoin ({0})": "Untertitel bei Bedarf ({0})"
 },
 "msg": [
 "alle $1 laufen",
@@ -1149,6 +1168,15 @@ const TR = {
 "non": "Keine Grenze: bis ~12 GB für einen Film"
 },
 "aide": "Automatisch: kleine Festplatte, kleine Dateien. In Mini ist ein 2-Stunden-Film höchstens ~2,6 GB groß und eine Folge ~1 GB; in Sparsam ~4,2 GB pro Film; darüber keine Grenze. Schon vorhandene Dateien bleiben."
+},
+"DEUX_LANGUES": {
+"label": "Filme und Serien mit zwei Tonspuren",
+"choix": {
+"auto": "Automatisch: sobald ein Mitglied die Originalfassung oder eine andere Sprache hört (empfohlen)",
+"true": "Immer",
+"false": "Nie"
+},
+"aide": "Bei gleicher Qualität werden Fassungen bevorzugt, die die Sprache des Schiffs und die Originalfassung enthalten: Jeder wählt seine eigene (👥 Mannschaft, Schritt Sprachen, oder das Menü „Audio“ während der Wiedergabe). Etwas größere Dateien. Was schon da ist, wird nicht neu heruntergeladen."
 },
 "QUALITE_SECOURS_1080P": {
 "label": "1080p, wenn in der gewählten Qualität nicht gefunden",
@@ -2932,7 +2960,26 @@ const TR = {
 "8 à 16 To": "de 8 a 16 TB",
 "16 à 32 To": "de 16 a 32 TB",
 "32 To et plus": "32 TB o más",
-"{0} Go au plus": "{0} GB como máximo"
+"{0} Go au plus": "{0} GB como máximo",
+"🔊 Langue des films et des séries": "🔊 Idioma de las películas y series",
+"{0} (langue du navire)": "{0} (idioma del barco)",
+"Version originale : la langue du tournage": "Versión original: el idioma del rodaje",
+"La bande son lancée d'office. Si le film ne l'a pas, il joue celle qu'il a. L'autre reste à portée de main pendant la lecture (menu Audio).": "La pista de audio que arranca sola. Si la película no la tiene, suena la que tenga. La otra queda a mano durante la reproducción (menú Audio).",
+"💬 Sous-titres": "💬 Subtítulos",
+"Seulement si besoin (conseillé)": "Solo si hace falta (recomendado)",
+"Affichés quand on entend une autre langue que celle des sous-titres.": "Aparecen cuando se oye un idioma distinto del de los subtítulos.",
+"🦻 Toujours affichés": "🦻 Siempre visibles",
+"Pour un membre sourd ou malentendant, ou pour apprendre une langue.": "Para un miembro sordo o con dificultades auditivas, o para aprender un idioma.",
+"Jamais": "Nunca",
+"Le bouton CC permet de les afficher au cas par cas.": "El botón CC permite mostrarlos caso por caso.",
+"Langue des sous-titres": "Idioma de los subtítulos",
+"⚠️ Le réglage « Films et séries avec deux bandes son » (rubrique Films et séries) est coupé : beaucoup de films n'auront que la langue du navire.": "⚠️ El ajuste «Películas y series con dos pistas de audio» (sección Películas y series) está desactivado: muchas películas solo tendrán el idioma del barco.",
+"Les prochains films et épisodes sont pris de préférence avec deux bandes son (langue du navire et version originale). Ceux déjà là gardent les leurs.": "Las próximas películas y episodios se toman de preferencia con dos pistas de audio (idioma del barco y versión original). Los que ya están conservan las suyas.",
+"Langues": "Idiomas",
+"version originale": "versión original",
+"sans sous-titres": "sin subtítulos",
+"sous-titres toujours affichés ({0})": "subtítulos siempre visibles ({0})",
+"sous-titres si besoin ({0})": "subtítulos si hace falta ({0})"
 },
 "msg": [
 "las $1 funcionan",
@@ -3247,6 +3294,15 @@ const TR = {
 "non": "Sin límite: hasta ~12 GB por película"
 },
 "aide": "Automático: disco pequeño, archivos pequeños. En Mini, una película de 2 horas ocupa como mucho ~2,6 GB y un episodio ~1 GB; en Ahorrador, ~4,2 GB por película; por encima, sin límite. Los archivos que ya están se quedan."
+},
+"DEUX_LANGUES": {
+"label": "Películas y series con dos pistas de audio",
+"choix": {
+"auto": "Automático: en cuanto un miembro escucha la versión original u otro idioma (recomendado)",
+"true": "Siempre",
+"false": "Nunca"
+},
+"aide": "A igual calidad, prefiere las versiones que contienen el idioma del barco y la versión original: cada uno elige la suya (👥 Tripulación, paso Idiomas, o el menú Audio durante la reproducción). Archivos un poco más grandes. Lo que ya está no se vuelve a descargar."
 },
 "QUALITE_SECOURS_1080P": {
 "label": "1080p si no se encuentra en la calidad elegida",
@@ -5030,7 +5086,26 @@ const TR = {
 "8 à 16 To": "da 8 a 16 TB",
 "16 à 32 To": "da 16 a 32 TB",
 "32 To et plus": "32 TB e oltre",
-"{0} Go au plus": "al massimo {0} GB"
+"{0} Go au plus": "al massimo {0} GB",
+"🔊 Langue des films et des séries": "🔊 Lingua dei film e delle serie",
+"{0} (langue du navire)": "{0} (lingua della nave)",
+"Version originale : la langue du tournage": "Versione originale: la lingua delle riprese",
+"La bande son lancée d'office. Si le film ne l'a pas, il joue celle qu'il a. L'autre reste à portée de main pendant la lecture (menu Audio).": "La traccia audio che parte da sola. Se il film non ce l'ha, parte quella che ha. L'altra resta a portata di mano durante la visione (menu Audio).",
+"💬 Sous-titres": "💬 Sottotitoli",
+"Seulement si besoin (conseillé)": "Solo se serve (consigliato)",
+"Affichés quand on entend une autre langue que celle des sous-titres.": "Appaiono quando si sente una lingua diversa da quella dei sottotitoli.",
+"🦻 Toujours affichés": "🦻 Sempre visibili",
+"Pour un membre sourd ou malentendant, ou pour apprendre une langue.": "Per un membro sordo o con problemi di udito, o per imparare una lingua.",
+"Jamais": "Mai",
+"Le bouton CC permet de les afficher au cas par cas.": "Il pulsante CC permette di mostrarli caso per caso.",
+"Langue des sous-titres": "Lingua dei sottotitoli",
+"⚠️ Le réglage « Films et séries avec deux bandes son » (rubrique Films et séries) est coupé : beaucoup de films n'auront que la langue du navire.": "⚠️ L'impostazione «Film e serie con due tracce audio» (sezione Film e serie) è disattivata: molti film avranno solo la lingua della nave.",
+"Les prochains films et épisodes sont pris de préférence avec deux bandes son (langue du navire et version originale). Ceux déjà là gardent les leurs.": "I prossimi film ed episodi vengono presi di preferenza con due tracce audio (lingua della nave e versione originale). Quelli già presenti mantengono le loro.",
+"Langues": "Lingue",
+"version originale": "versione originale",
+"sans sous-titres": "senza sottotitoli",
+"sous-titres toujours affichés ({0})": "sottotitoli sempre visibili ({0})",
+"sous-titres si besoin ({0})": "sottotitoli se serve ({0})"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -5345,6 +5420,15 @@ const TR = {
 "non": "Nessun limite: fino a ~12 GB per un film"
 },
 "aide": "Automatica: disco piccolo, file piccoli. In Mini, un film di 2 ore pesa al massimo ~2,6 GB e un episodio ~1 GB; in Parsimoniosa, ~4,2 GB per film; oltre, nessun limite. I file già presenti restano."
+},
+"DEUX_LANGUES": {
+"label": "Film e serie con due tracce audio",
+"choix": {
+"auto": "Automatico: appena un membro ascolta la versione originale o un'altra lingua (consigliato)",
+"true": "Sempre",
+"false": "Mai"
+},
+"aide": "A parità di qualità, preferisce le versioni che contengono la lingua della nave e la versione originale: ognuno sceglie la sua (👥 Equipaggio, passo Lingue, o il menu Audio durante la visione). File un po' più grandi. Ciò che è già presente non viene riscaricato."
 },
 "QUALITE_SECOURS_1080P": {
 "label": "1080p se non trovato nella qualità scelta",
@@ -7128,7 +7212,26 @@ const TR = {
 "8 à 16 To": "de 8 a 16 TB",
 "16 à 32 To": "de 16 a 32 TB",
 "32 To et plus": "32 TB ou mais",
-"{0} Go au plus": "no máximo {0} GB"
+"{0} Go au plus": "no máximo {0} GB",
+"🔊 Langue des films et des séries": "🔊 Idioma dos filmes e séries",
+"{0} (langue du navire)": "{0} (idioma do navio)",
+"Version originale : la langue du tournage": "Versão original: o idioma da filmagem",
+"La bande son lancée d'office. Si le film ne l'a pas, il joue celle qu'il a. L'autre reste à portée de main pendant la lecture (menu Audio).": "A faixa de áudio que toca automaticamente. Se o filme não a tiver, toca a que houver. A outra fica à mão durante a reprodução (menu Áudio).",
+"💬 Sous-titres": "💬 Legendas",
+"Seulement si besoin (conseillé)": "Só se necessário (recomendado)",
+"Affichés quand on entend une autre langue que celle des sous-titres.": "Aparecem quando se ouve um idioma diferente do das legendas.",
+"🦻 Toujours affichés": "🦻 Sempre visíveis",
+"Pour un membre sourd ou malentendant, ou pour apprendre une langue.": "Para um membro surdo ou com deficiência auditiva, ou para aprender um idioma.",
+"Jamais": "Nunca",
+"Le bouton CC permet de les afficher au cas par cas.": "O botão CC permite exibi-las caso a caso.",
+"Langue des sous-titres": "Idioma das legendas",
+"⚠️ Le réglage « Films et séries avec deux bandes son » (rubrique Films et séries) est coupé : beaucoup de films n'auront que la langue du navire.": "⚠️ A opção «Filmes e séries com duas faixas de áudio» (seção Filmes e séries) está desligada: muitos filmes terão só o idioma do navio.",
+"Les prochains films et épisodes sont pris de préférence avec deux bandes son (langue du navire et version originale). Ceux déjà là gardent les leurs.": "Os próximos filmes e episódios são pegos de preferência com duas faixas de áudio (idioma do navio e versão original). Os que já estão aqui ficam com as suas.",
+"Langues": "Idiomas",
+"version originale": "versão original",
+"sans sous-titres": "sem legendas",
+"sous-titres toujours affichés ({0})": "legendas sempre visíveis ({0})",
+"sous-titres si besoin ({0})": "legendas se necessário ({0})"
 },
 "msg": [
 "todos os $1 rodando",
@@ -7443,6 +7546,15 @@ const TR = {
 "non": "Sem limite: até ~12 GB por filme"
 },
 "aide": "Automático: disco pequeno, arquivos pequenos. No Mini, um filme de 2 horas pesa no máximo ~2,6 GB e um episódio ~1 GB; no Econômica, ~4,2 GB por filme; acima disso, sem limite. Os arquivos já presentes ficam."
+},
+"DEUX_LANGUES": {
+"label": "Filmes e séries com duas faixas de áudio",
+"choix": {
+"auto": "Automático: assim que um membro ouve a versão original ou outro idioma (recomendado)",
+"true": "Sempre",
+"false": "Nunca"
+},
+"aide": "Com a mesma qualidade, prefere as versões que contêm o idioma do navio e a versão original: cada um escolhe a sua (👥 Tripulação, etapa Idiomas, ou o menu Áudio durante a reprodução). Arquivos um pouco maiores. O que já está aqui não é baixado de novo."
 },
 "QUALITE_SECOURS_1080P": {
 "label": "1080p se não houver na qualidade escolhida",
@@ -8567,6 +8679,9 @@ const TR = {
 "{0} : nouvelle version disponible": "{0}: new version available",
 "Installée : {0}": "Installed: {0}",
 "Installer la nouvelle version de {0} ?\n\nElle attendait votre accord : {1}.\n\nL'appli redémarre pendant 1 à 2 minutes. Si elle ne repart pas, l'ancienne version revient toute seule, avec ses réglages.": "Install the new version of {0}?\n\nIt was awaiting your approval: {1}.\n\nThe app restarts for 1 to 2 minutes. If it does not come back, the old version returns on its own, with its settings.",
-"{0} Go au plus": "{0} GB at most"
+"{0} Go au plus": "{0} GB at most",
+"{0} (langue du navire)": "{0} (the ship's language)",
+"sous-titres toujours affichés ({0})": "subtitles always shown ({0})",
+"sous-titres si besoin ({0})": "subtitles when needed ({0})"
 }
 };

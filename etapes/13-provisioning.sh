@@ -1660,7 +1660,7 @@ arr_quality_vf_profile() {
   #  - langue (VF_ONLY) : format "VF" obligatoire (score mini), "VOSTFR" exclu, VFF/TRUEFRENCH préférées à la VFQ.
   # Les autres formats (AV1, voir arr_block_av1) gardent leur score.
   local port="$1" key="$2" name="$3" base="http://127.0.0.1:$1/api/v3"
-  local vf vost vfq prof pid newp modele
+  local vf vost vfq duo prof pid newp modele
   wait_for_port "$port" "$name" || return 0
   # Regex insensibles à la casse (Sonarr/Radarr). "VF" seul compte (VF, VFF, VFQ, VFI, VF2), comme MULTi (multi-pistes
   # avec VF sur les trackers FR) ; SUBFRENCH/VOSTFR ne contiennent pas "FRENCH" en mot entier.
@@ -1687,6 +1687,18 @@ arr_quality_vf_profile() {
         {name:"Sous-titrée seulement", implementation:"ReleaseTitleSpecification", negate:false, required:true, fields:[{name:"value", value:$s}]}]}')")
     vfq=-1
   fi
+  # Deux bandes son (DEUX_LANGUES ; en auto, arrmada-equipage pose et retire ces points, gardés ici tels quels) : +150, de quoi départager deux versions de même qualité et de même langue (HEVC : +100),
+  # jamais passer devant la langue (1000) ; la limite du profil (1000) étant déjà atteinte par une VF, rien n'est repris.
+  # MULTi seulement en français : ailleurs, c'est presque toujours français + anglais.
+  local re_duo='\bDUAL([ ._-]?AUDIO)?\b'
+  case "$LANGUE" in
+    de) re_duo+='|\bGERMAN[ ._-]+(DL|ML)\b' ;;
+    es) re_duo+='|\bESP?[ ._+-]+(EN|ENG|ING)\b' ;;
+    it) re_duo+='|\bITA[ ._+-]+ENG\b|\bENG[ ._+-]+ITA\b' ;;
+    fr) re_duo+='|\bMULTI(VF[FQI2]?)?\b|\bVF[FQI2]?[ ._+-]+VO\b' ;;
+  esac
+  duo=$(arr_cf_upsert "$base" "$key" "$(jq -nc --arg t "$re_duo" '{name:"Deux bandes son", includeCustomFormatWhenRenaming:false, specifications:[
+    {name:"Titre", implementation:"ReleaseTitleSpecification", negate:false, required:true, fields:[{name:"value", value:$t}]}]}')")
   [[ -n "$vf" && -n "$vost" && -n "$vfq" ]] || { warn "${name}: formats VF/VOSTFR non créés — profil ${ARR_PROFILE_NAME} non configuré."; return 0; }
 
   # Profil existant (relance) ou modèle vierge de l'appli : la liste des qualités et des formats vient de l'appli
@@ -1696,7 +1708,7 @@ arr_quality_vf_profile() {
     || { warn "${name}: modèle de profil illisible — profil ${ARR_PROFILE_NAME} non configuré."; return 0; }
   [[ -n "$prof" ]] || prof="$modele"
   newp=$(jq -c --arg n "$ARR_PROFILE_NAME" --argjson hd "$ARR_ALLOW_1080P" --argjson sd "$ARR_SD" --argjson leger "${ARR_LEGER:-false}" --argjson secours "$ARR_SECOURS" --argjson modele "$modele" --argjson vfonly "$( [[ "$VF_ONLY" == true ]] && echo true || echo false )" \
-      --argjson vf "$vf" --argjson vost "$vost" --argjson vfq "$vfq" --argjson vo "${PROFIL_VO:-false}" --argjson en "$( [[ "$LANGUE" == en ]] && echo true || echo false )" '
+      --argjson vf "$vf" --argjson vost "$vost" --argjson vfq "$vfq" --argjson duo "${duo:--2}" --arg deux "$DEUX_LANGUES" --argjson vo "${PROFIL_VO:-false}" --argjson en "$( [[ "$LANGUE" == en ]] && echo true || echo false )" '
     def cle: if .quality then "q\(.quality.id)" else "g\(.name)" end;
     def dvd(q): ($sd or $leger) and ((q.name // "") | test("^(DVD|WEBDL-480p|WEBRip-480p|Bluray-480p|Bluray-576p)$"));
     def ok(q): (dvd(q) or q.resolution == 720 or (($hd or $secours) and q.resolution == 1080)) and ((q.name // "") | test("remux|raw|br-disk"; "i") | not);
@@ -1704,6 +1716,7 @@ arr_quality_vf_profile() {
     def est_720: (if .quality then .quality.resolution else .items[0].quality.resolution end) == 720;
     def est_1080: (if .quality then .quality.resolution else .items[0].quality.resolution end) == 1080;
     def score(f): if $en then 0 elif f == $vf then 1000 elif f == $vfq then -300 elif f == $vost then (if $vo then 300 elif $vfonly then -10000 else 0 end) else null end;
+    ([(.formatItems // [])[] | select(.format == $duo) | .score][0] // 0) as $duo_avant |
     ($modele.items | to_entries | map({key: (.value | cle), value: .key}) | from_entries) as $rang |
     .name = $n | .upgradeAllowed = true
     | .items |= (sort_by($rang[cle] // 9999)
@@ -1714,9 +1727,10 @@ arr_quality_vf_profile() {
                        else (.items |= map(.allowed = ok(.quality))) | .allowed = any(.items[]; .allowed) end))
     | .cutoff = (if $sd then [.items[] | select(.allowed and est_dvd) | (.quality.id // .id)] | first
                  else [.items[] | select(.allowed) | (.quality.id // .id)] | last end)
-    | .formatItems = ([(.formatItems // [])[] | select(.format as $f | [$vf, $vost, $vfq] | index($f) | not)]
+    | .formatItems = ([(.formatItems // [])[] | select(.format as $f | [$vf, $vost, $vfq, $duo] | index($f) | not)]
                       + ([{format: $vf, name: "VF", score: score($vf)}, {format: $vost, name: "VOSTFR", score: score($vost)},
-                         {format: $vfq, name: "VFQ seule", score: score($vfq)}] | map(select(.format > 0))))
+                         {format: $vfq, name: "VFQ seule", score: score($vfq)},
+                         {format: $duo, name: "Deux bandes son", score: (if $en or $deux == "false" then 0 elif $deux == "true" then 150 else $duo_avant end)}] | map(select(.format > 0))))
     | .minFormatScore = (if $vfonly and ($vo | not) then 500 else 0 end)
     | .cutoffFormatScore = (if $en then 0 else 1000 end)   # LANGUE=en : formats VF neutres, pas de mise à niveau pour la langue
     | if has("language") then .language = {id: -1, name: "Any"} else . end   # Radarr : langue jugée par le format VF

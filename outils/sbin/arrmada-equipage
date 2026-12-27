@@ -4,7 +4,7 @@
 # au même identifiant et au même mot de passe ; pour un enfant, Jellyfin reste sans mot de passe, avec une limite d'âge.
 # La page dépose une demande (fichier 600, mot de passe compris, effacé à la lecture) ; l'état, sans aucun mot de passe,
 # est écrit dans reglages/equipage.json. Retirer quelqu'un le DÉSACTIVE (historique gardé) ; supprimer est un second geste.
-import base64, glob, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.request
+import base64, glob, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 os.environ["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"   # runuser, podman, logger : même lancé à la main
 B = "@BASE_DIR@"; U = "@USER@"; REGL = os.path.join(B, "reglages"); DEM = os.path.join(REGL, "equipage")
 ETAT = os.path.join(REGL, "equipage.json"); ENVF = os.path.join(B, ".env.generated")
@@ -80,10 +80,35 @@ def journee():
 def naissance_de(ua):
     v = ((ua or {}).get("attributes") or {}).get("arrmada_naissance")
     return v if type(v) is int and 1900 <= v <= time.localtime().tm_year else None
-# Sous-titres toujours affichés pour un membre sourd ou malentendant (case de l'assistant) ; langue du navire ; les
-# comptes ainsi réglés sont notés dans ST_FICHIER, et le script ne leur applique plus SOURDS_PROFILS_JELLYFIN
+# Langues d'un membre (assistant) : piste audio (langue du navire, version originale ou une autre langue), sous-titres
+# (auto : seulement quand l'audio est dans une autre langue ; toujours : sourds et malentendants, ou pour apprendre une
+# langue ; jamais) et leur langue. Réglées dans son compte Jellyfin, qui fait foi. Les comptes ainsi réglés sont notés
+# dans ST_FICHIER (le script ne leur applique plus SOURDS_PROFILS_JELLYFIN).
 LANG3 = "@LANG3@"; SOURDS_GLOBAL = "@SOURDS@" == "true"
 ST_FICHIER = os.path.join(B, "jellyfin", ".sous-titres-equipage")
+ORIGINE = "OriginalLanguage"   # valeur de Jellyfin (12 et plus) : langue du tournage de chaque film
+ISO_B = {"fra": "fre", "deu": "ger", "zho": "chi", "nld": "dut", "ces": "cze", "ell": "gre", "ron": "rum"}
+RE_LANGUE = re.compile(r"[a-z]{3}")
+# Pistes audio voulues par l'équipage -> Radarr et Sonarr (bandes_son) : réglage DEUX_LANGUES, profils du script, et façon
+# d'écrire chaque langue dans le nom d'une version
+DEUX = "@DEUX_LANGUES@"; PROFILS_ARR = "@PROFILS_ARR@".split(";")
+F_DUO, F_LANGUES = "Deux bandes son", "Langues de l'équipage"
+NOMS_VERSIONS = {"fre": r"\b(TRUE)?FRENCH\b|\bVF[FQI2]?\b", "eng": r"\bENG(LISH)?\b", "ger": r"\bGERMAN\b|\bDEUTSCH\b", "jpn": r"\bJAP(ANESE)?\b|\bJPN\b",
+                 "spa": r"\bSPANISH\b|\bCASTELLANO\b|\bESP\b|\bSPA\b", "ita": r"\bITA(LIAN)?\b", "por": r"\bPT[ ._-]?BR\b|\bPORTUGUESE\b|\bDUBLADO\b"}
+MODES_ST = {"auto": "Smart", "toujours": "Always", "jamais": "None"}
+
+
+def langues_de(uj):
+    """Langues d'un compte Jellyfin, comme l'assistant les présente ; None sans compte."""
+    if not uj:
+        return None
+    c = uj.get("Configuration") or {}
+    def code(v):
+        v = ISO_B.get(v or "", v or "")
+        return "navire" if v in ("", LANG3) else "origine" if v == ORIGINE else v if RE_LANGUE.fullmatch(v) else "navire"
+    st = code(c.get("SubtitleLanguagePreference"))
+    return {"audio": code(c.get("AudioLanguagePreference")), "st": {"Always": "toujours", "None": "jamais"}.get(c.get("SubtitleMode"), "auto"),
+            "st_langue": "navire" if st == "origine" else st}
 
 
 class Erreur(Exception):
@@ -433,9 +458,10 @@ def etat_ecrire(operation=None):
             "musique": None if n is None else ("actif" if un else None),
             "actif": bool((ua and ua.get("is_active")) or (uj and not pol.get("IsDisabled"))),
             "sourd": ((uj or {}).get("Configuration") or {}).get("SubtitleMode") == "Always",
+            "langues": langues_de(uj),
             "avatar": (uj or {}).get("PrimaryImageTag") or "",
         })
-    d = {"maj": int(time.time()), "membres": membres, "navidrome": n is not None, "erreur": erreur, "sous_titres_cherches": SOURDS_GLOBAL}
+    d = {"maj": int(time.time()), "membres": membres, "navidrome": n is not None, "erreur": erreur, "sous_titres_cherches": SOURDS_GLOBAL, "langue": LANG3}
     if operation:
         d["operation"] = operation
     else:
@@ -467,20 +493,128 @@ def politique_jellyfin(uid, type_, actif):
     jf("POST", f"/Users/{uid}/Policy", p)
 
 
-def sous_titres_jellyfin(uid, sourd):
+def noter(fichier, uid, valeur):
+    d = lire_json(fichier)
+    d = d if isinstance(d, dict) else {}
+    if valeur is None:
+        d.pop(uid, None)
+    else:
+        d[uid] = valeur
+    os.makedirs(os.path.dirname(fichier), exist_ok=True)
+    with open(fichier + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(d, f)
+    os.replace(fichier + ".tmp", fichier)
+
+
+def langues_jellyfin(uid, lg):
     c = jf("GET", f"/Users/{uid}").get("Configuration") or {}
-    if sourd:
-        c.update(SubtitleMode="Always", SubtitleLanguagePreference=LANG3)
-    elif c.get("SubtitleMode") == "Always":
-        c.update(SubtitleMode="Default", SubtitleLanguagePreference="")
+    # PlayDefaultAudioTrack : sinon la piste marquée « par défaut » dans le fichier passe avant la langue choisie
+    st = LANG3 if lg["st_langue"] == "navire" else lg["st_langue"]
+    c.update(AudioLanguagePreference={"navire": LANG3, "origine": ORIGINE}.get(lg["audio"], lg["audio"]), PlayDefaultAudioTrack=False,
+             SubtitleMode=MODES_ST[lg["st"]], SubtitleLanguagePreference=st)
     jf("POST", f"/Users/{uid}/Configuration", c)
-    st = lire_json(ST_FICHIER)
-    st = st if isinstance(st, dict) else {}
-    st[uid] = bool(sourd)
-    os.makedirs(os.path.dirname(ST_FICHIER), exist_ok=True)
-    with open(ST_FICHIER + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(st, f)
-    os.replace(ST_FICHIER + ".tmp", ST_FICHIER)
+    noter(ST_FICHIER, uid, lg["st"] == "toujours")
+
+
+def langues_actives():
+    return [langues_de(u) for u in jf("GET", "/Users") if not (u.get("Policy") or {}).get("IsDisabled")]
+
+
+BAZARR_LANGUES = {"eng": "en", "fre": "fr", "ger": "de", "spa": "es", "ita": "it", "por": "pt", "jpn": "ja", "dut": "nl", "ara": "ar", "rus": "ru", "pol": "pl", "kor": "ko",
+                  "chi": "zh", "swe": "sv", "dan": "da", "nor": "no", "fin": "fi", "tur": "tr", "gre": "el", "rum": "ro", "cze": "cs", "hun": "hu", "ukr": "uk", "heb": "he"}
+
+
+def sous_titres_bazarr(voulues=None):
+    """Bazarr cherche aussi les langues de sous-titres choisies par des membres (films compris), en plus de celle du navire ;
+    il ne les cherche plus quand personne ne les demande."""
+    if voulues is None:
+        voulues = {x["st_langue"] for x in langues_actives() if x["st"] != "jamais"} - {"navire"}
+    voulues = sorted({BAZARR_LANGUES[x] for x in voulues if x in BAZARR_LANGUES})
+    try:
+        t = open(os.path.join(B, "bazarr", "config", "config.yaml"), encoding="utf-8").read()
+    except OSError:
+        return   # pas de Bazarr : les sous-titres fournis avec le film
+    m = re.search(r"^auth:\n(?:[ \t].*\n)*?[ \t]+apikey:[ \t]*['\"]?([A-Za-z0-9]+)", t, re.M)
+    if not m:
+        return
+    base, cle = "http://127.0.0.1:6767/api", {"X-API-KEY": m.group(1)}
+    def poster(chemin, champs):
+        r = urllib.request.Request(base + chemin, data=urllib.parse.urlencode(champs).encode(), headers=cle, method="POST")
+        try:
+            urllib.request.urlopen(r, timeout=120).close()
+        except (urllib.error.URLError, OSError) as e:
+            raise Erreur(f"Bazarr : {type(e).__name__}")
+    profs = http("GET", base + "/system/languages/profiles", cle)
+    p = next((x for x in profs if x["name"].endswith("(sourds et malentendants)" if SOURDS_GLOBAL else "(VO sous-titrée)")), None)
+    if not p or not p["items"]:
+        return
+    navire = p["items"][0]["language"]
+    voulues = [x for x in voulues if x != navire]
+    if voulues != sorted(i["language"] for i in p["items"] if i["language"] != navire):
+        p["items"] = [i for i in p["items"] if i["language"] == navire]
+        p["items"] += [{"id": 3 + n, "language": x, "hi": "False", "forced": "False", "audio_exclude": "False", "audio_only_include": "False"} for n, x in enumerate(voulues)]
+        p["cutoff"] = None if voulues else 1   # plusieurs langues : ne pas s'arrêter à la première trouvée
+        poster("/system/settings", [("languages-enabled", x) for x in sorted({i["language"] for q in profs for i in q["items"]})]
+               + [("languages-profiles", json.dumps(profs)), ("settings-general-movie_default_enabled", "true" if voulues or SOURDS_GLOBAL else "false")])
+        print("Bazarr : sous-titres cherchés " + (f"aussi en {', '.join(voulues)}" if voulues else "dans la langue du navire seulement"))
+    if voulues:   # films connus de Bazarr sans profil de langues (il n'en donne un qu'aux nouveaux)
+        sans = [x["radarrId"] for x in http("GET", base + "/movies?start=0&length=-1", cle, delai=60).get("data", []) if x.get("profileId") is None]
+        if sans:
+            poster("/movies", [c for i in sans for c in (("radarrid", i), ("profileid", p["profileId"]))])
+
+
+def suivre_langues():
+    for f in (bandes_son, sous_titres_bazarr):
+        try:
+            f()
+        except (Erreur, KeyError, TypeError, ValueError) as e:   # appli arrêtée : au prochain passage de la minuterie
+            print(f"langues : remis à plus tard ({type(e).__name__})")
+
+
+def bandes_son():
+    """Dès qu'un membre écoute la VO ou une autre langue : à qualité égale, Radarr et Sonarr préfèrent les versions à deux
+    bandes son, et celles qui annoncent sa langue. Points sous ceux de la langue du navire (1000) : jamais un film perdu
+    pour elle, et rien de ce qui est déjà là n'est repris. Appelé à chaque changement et par la minuterie des avatars (une
+    langue changée dans Jellyfin compte aussi)."""
+    voulues = {x["audio"] for x in langues_actives()} - {"navire"}
+    duo = 150 if LANG3 != "eng" and (DEUX == "true" or (DEUX == "auto" and voulues)) else 0
+    titres = "" if DEUX == "false" else "|".join(NOMS_VERSIONS[x] for x in sorted(voulues) if x in NOMS_VERSIONS)
+    change = False
+    for port, cle in ((7878, E.get("RADARR_API_KEY")), (8989, E.get("SONARR_API_KEY"))):
+        if not cle:
+            continue
+        api = lambda m, c, corps=None: http(m, f"http://127.0.0.1:{port}/api/v3{c}", {"X-Api-Key": cle}, corps)
+        try:
+            formats = {f["name"]: f for f in api("GET", "/customformat")}
+            if titres:
+                f = {"name": F_LANGUES, "includeCustomFormatWhenRenaming": False, "specifications": [
+                    {"name": "Titre", "implementation": "ReleaseTitleSpecification", "negate": False, "required": True, "fields": [{"name": "value", "value": titres}]}]}
+                la = formats.get(F_LANGUES)
+                if not la:
+                    formats[F_LANGUES] = api("POST", "/customformat", f)
+                elif [x.get("value") for s in la["specifications"] for x in s["fields"] if x["name"] == "value"] != [titres]:
+                    api("PUT", f"/customformat/{la['id']}", {**f, "id": la["id"]})
+            points = {formats[n]["id"]: p for n, p in ((F_DUO, duo), (F_LANGUES, 120 if titres else 0)) if n in formats}
+            for prof in api("GET", "/qualityprofile"):   # relus : un format créé y est ajouté par l'appli
+                if prof["name"] not in PROFILS_ARR:
+                    continue
+                a_poser = [i for i in prof["formatItems"] if i["format"] in points and i["score"] != points[i["format"]]]
+                for i in a_poser:
+                    i["score"] = points[i["format"]]
+                if a_poser:
+                    api("PUT", f"/qualityprofile/{prof['id']}", prof)
+                    change = True
+        except (Erreur, KeyError, TypeError) as e:   # appli absente ou arrêtée : au prochain passage
+            print(f"bandes son : port {port} remis à plus tard ({type(e).__name__})")
+    if change:
+        print("Films et séries : " + ("versions à deux bandes son préférées" if duo or titres else "plus de préférence pour deux bandes son")
+              + (f" (langues : {', '.join(sorted(voulues))})" if voulues else ""))
+
+
+def langues_valides(lg):
+    return (isinstance(lg, dict) and set(lg) == {"audio", "st", "st_langue"} and lg["st"] in tuple(MODES_ST)
+            and isinstance(lg["audio"], str) and (lg["audio"] in ("navire", "origine") or RE_LANGUE.fullmatch(lg["audio"]) is not None)
+            and isinstance(lg["st_langue"], str) and (lg["st_langue"] == "navire" or RE_LANGUE.fullmatch(lg["st_langue"]) is not None))
 def enregistrer(d):
     """Crée ou met à jour un membre dans les trois applis (renommage compris : « ancien » = identifiant actuel)."""
     ident, nom, type_, mdp, ancien = d["identifiant"], d["nom"], d["type"], d.get("mot_de_passe") or "", (d.get("ancien") or d["identifiant"]).lower()
@@ -501,8 +635,8 @@ def enregistrer(d):
     if "naissance" in d:   # année donnée (palier qui suit les anniversaires) ou retirée (null : palier choisi à la main)
         if type(d["naissance"]) is int: attrs["arrmada_naissance"] = d["naissance"]
         else: attrs.pop("arrmada_naissance", None)
-    if isinstance(d.get("sourd"), bool):
-        attrs["arrmada_sourd"] = d["sourd"]
+    if d.get("langues"):
+        attrs["arrmada_sourd"] = d["langues"]["st"] == "toujours"
     if ua:
         ak("PATCH", f"/core/users/{ua['pk']}/", {"username": ident, "name": nom, "is_active": True, "attributes": attrs})
         pk = ua["pk"]
@@ -523,8 +657,8 @@ def enregistrer(d):
     elif mdp:
         jf("POST", f"/Users/{uid}/Password", {"NewPw": mdp})
     politique_jellyfin(uid, type_, True)
-    if isinstance(d.get("sourd"), bool):
-        sous_titres_jellyfin(uid, d["sourd"])
+    if d.get("langues"):
+        langues_jellyfin(uid, d["langues"])
     if d.get("avatar"):
         avatar_poser(uid, d["avatar"])
     elif not uj:
@@ -568,6 +702,8 @@ def supprimer(ident):
         ak("DELETE", f"/core/users/{a[k]['pk']}/"); fait.append("connexion")
     if k in j:
         jf("DELETE", f"/Users/{j[k]['Id']}"); fait.append("films")
+        if j[k]["Id"] in (lire_json(ST_FICHIER) or {}):
+            noter(ST_FICHIER, j[k]["Id"], None)
     if n and k in n:
         nd("DELETE", f"/api/user/{n[k]['id']}"); fait.append("musique")
     return fait
@@ -589,7 +725,7 @@ def valide(d):
             and d.get("type") in TYPES and (d.get("naissance") is None or (type(d["naissance"]) is int and 1900 <= d["naissance"] <= time.localtime().tm_year))
             and (m in (None, "") or (isinstance(m, str) and 8 <= len(m) <= 128 and m == m.strip()))
             and (an in (None, "") or (isinstance(an, str) and IDENT.fullmatch(an.lower())))
-            and d.get("sourd") in (None, True, False)
+            and (d.get("langues") is None or langues_valides(d["langues"]))
             and (d.get("temps") is None or (type(d["temps"]) is int and 0 <= d["temps"] <= 720)) and d.get("temps_fin") in (None, "finir", "couper")
             and (d.get("avatar") is None or (isinstance(d["avatar"], str) and 100 < len(d["avatar"]) <= 900_000 and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", d["avatar"])
                                              and base64.b64decode(d["avatar"][:16])[:3] in (b"\xff\xd8\xff", b"\x89PN"))))
@@ -639,7 +775,9 @@ def main():
     if sys.argv[1:] == ["recalculer"]:
         recalculer(); return
     if sys.argv[1:] == ["avatars"]:   # minuterie : un avatar changé dans Le Pont ou Jellyfin suit dans Authentik et la page
-        etat_ecrire(); return
+        etat_ecrire(); suivre_langues(); return
+    if sys.argv[1:] == ["langues"]:
+        suivre_langues(); return
     demandes = []
     for f in sorted(glob.glob(os.path.join(DEM, "*.req")), key=os.path.getmtime):
         try:
@@ -669,6 +807,8 @@ def main():
         d.pop("mot_de_passe", None)
         op["maj"] = int(time.time())
         etat_ecrire(op)
+        if op["etat"] == "ok" and (d.get("langues") or d["action"] in ("desactiver", "supprimer")):
+            suivre_langues()
         subprocess.run(["logger", "-t", "arrmada-equipage", f"{op['action']} {op['identifiant']} : {op['etat']} ({op['message']})"])
 
 
