@@ -579,7 +579,7 @@ Table: What LANGUE changes
 | Movies and shows | « ArrMada VF » profile: French version preferred (or required, `VF_ONLY`), subtitled original as a fallback for shows | « ArrMada DE » profile (ES, IT, BR): dubbed version spotted by name (`GERMAN`, `CASTELLANO`, `ITA`, `DUBLADO`…), subtitled original as a fallback for shows. No `MULTi` (almost always French + English) | « ArrMada » profile: quality only |
 | Playback, subtitles | French | in the language | English |
 | Interfaces | Jellyfin, Seerr, Radarr, Calibre-Web, qBittorrent… in the language | same, plus Sonarr and Prowlarr | English |
-| Starting selection | French-speaking radios, channels, authors and classics | the country's radios (Deutschlandfunk, Cadena SER, Rai, Antena 1…), rest of the English selection | BBC, NPR, KEXP…, English selection |
+| Starting selection | French-speaking radios, TV channels, authors and classics | the country's radios and TV channels (Deutschlandfunk, Cadena SER, Rai, Antena 1…), authors and YouTube channels from the English selection | BBC, NPR, KEXP…, English selection |
 | Search sites | French and English public sites, French private trackers | English and the language's public sites, the language's private trackers | English public sites |
 | Accounts, weather | « famille », `Profil1`…, Paris | `Familie`, `familia`… | « family », weather to choose |
 

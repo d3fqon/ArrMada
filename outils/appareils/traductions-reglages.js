@@ -926,14 +926,14 @@ const TR = {
 },
 "LANGUE": {
 "label": "Sprache von Filmen, Serien und Apps",
-"aide": "Die Sprache von Filmen, Serien, Untertiteln und Apps sowie der Startauswahl (Radios, Sender, Bücher). Eine Änderung gilt ab jetzt: Was schon da ist, bleibt, wie es ist.",
+"aide": "Die Sprache von Filmen, Serien, Untertiteln und Apps sowie der Startauswahl. Jede Sprache hat eigene Radios und kostenlose TV-Sender (die des Landes; für Großbritannien sind keine bekannt). Verfolgte Autoren und YouTube-Kanäle: französische oder englische Auswahl; die anderen Sprachen bekommen die englische. Eine Änderung gilt ab jetzt: Was schon da ist, bleibt, wie es ist.",
 "choix": {
-"fr": "Français: französische Fassung, französischsprachige Radios, Autoren und Sender",
-"de": "Deutsch: deutsche Synchronfassung, sonst Original mit Untertiteln",
-"es": "Español: spanische Synchronfassung, sonst Original mit Untertiteln",
-"it": "Italiano: italienische Synchronfassung, sonst Original mit Untertiteln",
-"pt-BR": "Português (Brasil): brasilianische Synchronfassung, sonst Original mit Untertiteln",
-"en": "English: englische oder Originalfassung, englischsprachige Radios, Autoren und Sender"
+"fr": "Français: französische Fassung, Radios und TV-Sender aus Frankreich, französischsprachige Autoren",
+"de": "Deutsch: deutsche Synchronfassung (sonst Original mit Untertiteln), deutsche Radios und TV-Sender",
+"es": "Español: spanische Synchronfassung (sonst Original mit Untertiteln), spanische Radios und TV-Sender",
+"it": "Italiano: italienische Synchronfassung (sonst Original mit Untertiteln), italienische Radios und TV-Sender",
+"pt-BR": "Português (Brasil): brasilianische Synchronfassung (sonst Original mit Untertiteln), brasilianische Radios und TV-Sender",
+"en": "English: englische oder Originalfassung, englischsprachige Radios, TV-Sender und Autoren"
 }
 },
 "PLEX": {
@@ -2978,14 +2978,14 @@ const TR = {
 },
 "LANGUE": {
 "label": "Idioma de películas, series y aplicaciones",
-"aide": "El idioma de las películas, series, subtítulos y apps, y de la selección inicial (radios, cadenas, libros). Un cambio vale a partir de ahora: lo que ya está se queda como está.",
+"aide": "El idioma de las películas, series, subtítulos y apps, y de la selección inicial. Cada idioma tiene sus radios y sus canales de TV gratuitos (los del país; ninguno conocido para el Reino Unido). Autores seguidos y canales de YouTube: selección francesa o inglesa; los demás idiomas reciben la inglesa. Un cambio vale a partir de ahora: lo que ya está se queda como está.",
 "choix": {
-"fr": "Français: versión francesa, radios, autores y cadenas en francés",
-"de": "Deutsch: doblaje alemán, si no, original con subtítulos",
-"es": "Español: doblaje en español, si no, original con subtítulos",
-"it": "Italiano: doblaje italiano, si no, original con subtítulos",
-"pt-BR": "Português (Brasil): doblaje brasileño, si no, original con subtítulos",
-"en": "English: versión inglesa u original, radios, autores y cadenas en inglés"
+"fr": "Français: versión francesa, radios y canales de TV de Francia, autores en francés",
+"de": "Deutsch: doblaje alemán (si no, original con subtítulos), radios y canales de TV alemanes",
+"es": "Español: doblaje en español (si no, original con subtítulos), radios y canales de TV españoles",
+"it": "Italiano: doblaje italiano (si no, original con subtítulos), radios y canales de TV italianos",
+"pt-BR": "Português (Brasil): doblaje brasileño (si no, original con subtítulos), radios y canales de TV brasileños",
+"en": "English: versión inglesa u original, radios, canales de TV y autores en inglés"
 }
 },
 "PLEX": {
@@ -5030,14 +5030,14 @@ const TR = {
 },
 "LANGUE": {
 "label": "Lingua di film, serie e app",
-"aide": "La lingua di film, serie, sottotitoli e app, e della selezione iniziale (radio, canali, libri). Un cambio vale da adesso in poi: ciò che c'è già resta com'è.",
+"aide": "La lingua di film, serie, sottotitoli e app, e della selezione iniziale. Ogni lingua ha le sue radio e i suoi canali TV gratuiti (quelli del paese; nessuno noto per il Regno Unito). Autori seguiti e canali YouTube: selezione francese o inglese; le altre lingue ricevono quella inglese. Un cambio vale da adesso in poi: ciò che c'è già resta com'è.",
 "choix": {
-"fr": "Français: versione francese, radio, autori e canali in francese",
-"de": "Deutsch: doppiaggio tedesco, altrimenti originale con sottotitoli",
-"es": "Español: doppiaggio spagnolo, altrimenti originale con sottotitoli",
-"it": "Italiano: doppiaggio italiano, altrimenti originale con sottotitoli",
-"pt-BR": "Português (Brasil): doppiaggio brasiliano, altrimenti originale con sottotitoli",
-"en": "English: versione inglese o originale, radio, autori e canali in inglese"
+"fr": "Français: versione francese, radio e canali TV della Francia, autori in francese",
+"de": "Deutsch: doppiaggio tedesco (altrimenti originale con sottotitoli), radio e canali TV tedeschi",
+"es": "Español: doppiaggio spagnolo (altrimenti originale con sottotitoli), radio e canali TV spagnoli",
+"it": "Italiano: doppiaggio italiano (altrimenti originale con sottotitoli), radio e canali TV italiani",
+"pt-BR": "Português (Brasil): doppiaggio brasiliano (altrimenti originale con sottotitoli), radio e canali TV brasiliani",
+"en": "English: versione inglese o originale, radio, canali TV e autori in inglese"
 }
 },
 "PLEX": {
@@ -7082,14 +7082,14 @@ const TR = {
 },
 "LANGUE": {
 "label": "Idioma de filmes, séries e aplicativos",
-"aide": "O idioma dos filmes, séries, legendas e apps, e da seleção inicial (rádios, canais, livros). Uma mudança vale daqui para a frente: o que já está fica como está.",
+"aide": "O idioma dos filmes, séries, legendas e apps, e da seleção inicial. Cada idioma tem suas rádios e seus canais de TV gratuitos (os do país; nenhum conhecido para o Reino Unido). Autores seguidos e canais do YouTube: seleção francesa ou inglesa; os outros idiomas recebem a inglesa. Uma mudança vale daqui para a frente: o que já está fica como está.",
 "choix": {
-"fr": "Français: versão francesa, rádios, autores e canais em francês",
-"de": "Deutsch: dublagem alemã, senão original legendado",
-"es": "Español: dublagem espanhola, senão original legendado",
-"it": "Italiano: dublagem italiana, senão original legendado",
-"pt-BR": "Português (Brasil): dublagem brasileira, senão original legendado",
-"en": "English: versão em inglês ou original, rádios, autores e canais em inglês"
+"fr": "Français: versão francesa, rádios e canais de TV da França, autores em francês",
+"de": "Deutsch: dublagem alemã (senão original legendado), rádios e canais de TV alemães",
+"es": "Español: dublagem espanhola (senão original legendado), rádios e canais de TV espanhóis",
+"it": "Italiano: dublagem italiana (senão original legendado), rádios e canais de TV italianos",
+"pt-BR": "Português (Brasil): dublagem brasileira (senão original legendado), rádios e canais de TV brasileiros",
+"en": "English: versão em inglês ou original, rádios, canais de TV e autores em inglês"
 }
 },
 "PLEX": {

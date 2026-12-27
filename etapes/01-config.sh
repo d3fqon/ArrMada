@@ -841,7 +841,7 @@ NAVIDROME_RADIOS=(
   "BBC World Service|https://stream.live.vc.bbcmedia.co.uk/bbc_world_service|https://www.bbc.co.uk/worldserviceradio"
   "NPR News|https://npr-ice.streamguys1.com/live.mp3|https://www.npr.org/"
   "WNYC 93.9 FM|https://fm939.wnyc.org/wnycfm|https://www.wnyc.org/"
-  "KEXP 90.3 Seattle|https://kexp-mp3-128.streamguys1.com/kexp128.mp3|https://www.kexp.org/"
+  "KEXP 90.3 Seattle|https://kexp.streamguys1.com/kexp160.aac|https://www.kexp.org/"
   "Radio Paradise|https://stream.radioparadise.com/mp3-192|https://radioparadise.com/"
   "Classic FM|https://media-ice.musicradio.com/ClassicFMMP3|https://www.classicfm.com/"
   "Capital|https://media-ice.musicradio.com/CapitalMP3|https://www.capitalfm.com/"

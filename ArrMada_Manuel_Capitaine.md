@@ -575,7 +575,7 @@ Tableau : Ce que change LANGUE
 | Films et séries | profil « ArrMada VF » : VF préférée (ou obligatoire, `VF_ONLY`), VO sous-titrée en secours pour les séries | profil « ArrMada DE » (ES, IT, BR) : version doublée repérée au nom (`GERMAN`, `CASTELLANO`, `ITA`, `DUBLADO`…), VO sous-titrée en secours pour les séries. Pas de `MULTi` (presque toujours français + anglais) | profil « ArrMada » : qualité seule |
 | Lecture, sous-titres | français | dans la langue | anglais |
 | Interfaces | Jellyfin, Seerr, Radarr, Calibre-Web, qBittorrent… dans la langue | idem, plus Sonarr et Prowlarr | anglais |
-| Sélection de départ | radios, chaînes, auteurs et classiques francophones | radios du pays (Deutschlandfunk, Cadena SER, Rai, Antena 1…), reste de la sélection anglaise | BBC, NPR, KEXP…, sélection anglaise |
+| Sélection de départ | radios, chaînes TV, auteurs et classiques francophones | radios et chaînes TV du pays (Deutschlandfunk, Cadena SER, Rai, Antena 1…), auteurs et chaînes YouTube de la sélection anglaise | BBC, NPR, KEXP…, sélection anglaise |
 | Sites de recherche | publics français et anglais, trackers privés français | publics anglais et de la langue, trackers privés de la langue | publics anglais |
 | Comptes, météo | « famille », `Profil1`…, Paris | `Familie`, `familia`… | « family », météo à choisir |
 
