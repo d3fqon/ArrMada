@@ -293,6 +293,7 @@ details.versions .ver-notes li{margin:3px 0}
 .partage-act tr.ici td{font-weight:bold}
 .partage-act td.ko{color:var(--ko);font-weight:bold}
 .partage-act input.tr-perso{width:76px;padding:4px 6px}.rc-saisie{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.btn.lien{border-color:transparent;background:none;padding:2px 4px}.partage-act select.tr-perso{padding:4px 6px}
+#fetes>div{margin:0 0 10px;padding:10px 14px;border-radius:10px;border:1px solid var(--acc);font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#fetes span{flex:1 1 300px}#fetes .btn{margin:0;padding:6px 10px;min-height:36px;display:inline-flex;align-items:center;text-decoration:none;font-size:13px}
 .partage-act .fete{margin:6px 0;padding:8px 10px;border-radius:8px;border:1px solid var(--acc);font-size:13.5px}
 .partage-act .avert{margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn)}
 .partage-act .tw{overflow-x:auto}
@@ -446,6 +447,7 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 <div class="wrap">
   <header><h1 data-t>⚙️ Réglages du navire</h1><select id="langue" aria-label="Langue / Language" title="Langue / Language"></select><a class="back" href="http://__NODE__.local/" data-t>← Accueil</a></header>
   <nav class="vues" id="vues"></nav>
+  <div id="fetes" hidden></div>
   <p class="intro" data-t>Changer ce qu'on veut, puis « Appliquer » : le navire se met à jour tout seul en quelques minutes. Dans le doute, ne rien toucher : tout marche déjà.</p>
   <div class="mode"><div class="seg" role="group" aria-label="Mode des réglages">
     <button id="m-auto" aria-pressed="true" data-t>✨ Automatique</button><button id="m-expert" aria-pressed="false" data-t>🛠️ Expert</button></div>
@@ -801,6 +803,7 @@ function parent(grp, o) {
 }
 function rendre(tout = true) {
   if (!data) return;
+  rendreFetes();
   if (tout || !$("#groupes").dataset.ok) {
     const g = $("#groupes"); g.replaceChildren(); g.dataset.ok = "1";
     for (const grp of data.schema) {
@@ -2117,6 +2120,30 @@ async function ratioCompte(nom, v) {
   catch (err) { alert(t("Non envoyé : ") + err.message); }
 }
 // Compte C411 lu par son API (partage-ratio, point 0) : Zen, téléchargement permis ou bloqué, clé sans le bon droit
+// Calendriers de l'Avent des trackers privés du navire : un cadeau par jour, à ouvrir soi-même sur le site (rien ne le dit par
+// l'API). Une ligne par événement, dates « MM-JJ » comprises (elles peuvent passer le 1er janvier) ; « perdu » : règle lue sur le
+// site. Aucun rendez-vous connu pour Halloween ou le 1er avril : à ajouter ici le jour où un site en annonce un.
+const FETES = [
+  {nom: "C411", url: "https://c411.org", du: "12-01", au: "12-31"},
+  {nom: "TorrentLeech", url: "https://www.torrentleech.org", du: "12-15", au: "01-01", perdu: true},   // relevé en 2023 : Profile > Gifts
+];
+function rendreFetes() {
+  const d = new Date(), p2 = n => String(n).padStart(2, "0"), mj = `${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, jour = `${d.getFullYear()}-${mj}`;
+  const vu = n => { try { return localStorage.getItem("fete-" + n) || ""; } catch (e) { return ""; } };
+  const noter = (n, v) => { try { localStorage.setItem("fete-" + n, v); } catch (e) {} FETES_VUES[n] = v; rendreFetes(); };
+  const miens = new Set(((data.partage || {}).trackers || []).map(x => x.nom));
+  const saison = f => String(d.getFullYear() - (f.du > f.au && mj <= f.au ? 1 : 0));   // le 1er janvier est encore la saison d'avant
+  const box = $("#fetes"), l = FETES.filter(f => miens.has(f.nom) && (f.du <= f.au ? mj >= f.du && mj <= f.au : mj >= f.du || mj <= f.au)
+    && ![jour, "saison-" + saison(f)].includes(FETES_VUES[f.nom] || vu(f.nom)));
+  box.hidden = !l.length;
+  box.replaceChildren(...l.map(f => el("div", {}, el("span", {}, el("b", {}, L(`🎄 ${f.nom} : calendrier de l'Avent`, `🎄 ${f.nom}: Advent calendar`)), " ",
+      f.perdu ? L("Un cadeau par jour à ouvrir sur le site (Profile > Gifts) ; un jour manqué est perdu.", "One gift a day to open on the site (Profile > Gifts); a missed day is lost.")
+        : L("Pensez à ouvrir la case du jour sur le site.", "Remember to open today's door on the site.")),
+    el("a", {class: "btn petit p", href: f.url, target: "_blank", rel: "noopener"}, L("Ouvrir le site ↗", "Open the site ↗")),
+    el("button", {class: "btn petit", type: "button", onclick: () => noter(f.nom, jour)}, L("C'est fait pour aujourd'hui", "Done for today")),
+    el("button", {class: "btn petit", type: "button", onclick: () => noter(f.nom, "saison-" + saison(f))}, L("Plus cette année", "Not again this year")))));
+}
+const FETES_VUES = {};
 function c411Compte(a, r) {
   const out = [], nb = x => Number(x).toLocaleString(LOCALE), cle = L("Sur c411.org, page Intégrations API : créer une clé en cochant « Torznab/RSS » et « Profil (lecture) », puis la mettre dans le réglage « C411 : clé API » (rubrique Téléchargements) et « Appliquer ».",
     "On c411.org, API Integrations page: create a key ticking « Torznab/RSS » and « Profil (lecture) », then put it in the « C411: API key » setting (Downloads section) and « Apply ».");

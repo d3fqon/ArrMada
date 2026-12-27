@@ -767,7 +767,13 @@ const TR = {
 "📥 Vers Jellyfin": "📥 Nach Jellyfin",
 "— Ne pas le prendre —": "— Nicht nehmen —",
 "Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Fertiger kostenloser Torrent: Er kommt ohne zusätzlichen Platz hinein und wird weiter geteilt.",
-"🎁 gratuit": "🎁 kostenlos"
+"🎁 gratuit": "🎁 kostenlos",
+"🎄 {0} : calendrier de l'Avent": "🎄 {0}: Adventskalender",
+"Un cadeau par jour à ouvrir sur le site (Profile > Gifts) ; un jour manqué est perdu.": "Jeden Tag ein Geschenk auf der Website (Profile > Gifts); ein verpasster Tag ist verloren.",
+"Pensez à ouvrir la case du jour sur le site.": "Denken Sie daran, das heutige Türchen auf der Website zu öffnen.",
+"Ouvrir le site ↗": "Website öffnen ↗",
+"C'est fait pour aujourd'hui": "Für heute erledigt",
+"Plus cette année": "Dieses Jahr nicht mehr"
 },
 "msg": [
 "alle $1 laufen",
@@ -2764,7 +2770,13 @@ const TR = {
 "📥 Vers Jellyfin": "📥 A Jellyfin",
 "— Ne pas le prendre —": "— No tomarlo —",
 "Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito terminado: entra sin ocupar más espacio y se sigue compartiendo.",
-"🎁 gratuit": "🎁 gratis"
+"🎁 gratuit": "🎁 gratis",
+"🎄 {0} : calendrier de l'Avent": "🎄 {0}: calendario de Adviento",
+"Un cadeau par jour à ouvrir sur le site (Profile > Gifts) ; un jour manqué est perdu.": "Un regalo al día para abrir en el sitio (Profile > Gifts); un día perdido no se recupera.",
+"Pensez à ouvrir la case du jour sur le site.": "Recuerde abrir la casilla de hoy en el sitio.",
+"Ouvrir le site ↗": "Abrir el sitio ↗",
+"C'est fait pour aujourd'hui": "Hecho por hoy",
+"Plus cette année": "No más este año"
 },
 "msg": [
 "las $1 funcionan",
@@ -4761,7 +4773,13 @@ const TR = {
 "📥 Vers Jellyfin": "📥 In Jellyfin",
 "— Ne pas le prendre —": "— Non prenderlo —",
 "Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito completato: entra senza occupare altro spazio e resta in condivisione.",
-"🎁 gratuit": "🎁 gratuito"
+"🎁 gratuit": "🎁 gratuito",
+"🎄 {0} : calendrier de l'Avent": "🎄 {0}: calendario dell'Avvento",
+"Un cadeau par jour à ouvrir sur le site (Profile > Gifts) ; un jour manqué est perdu.": "Un regalo al giorno da aprire sul sito (Profile > Gifts); un giorno saltato è perso.",
+"Pensez à ouvrir la case du jour sur le site.": "Ricordarsi di aprire la casella di oggi sul sito.",
+"Ouvrir le site ↗": "Aprire il sito ↗",
+"C'est fait pour aujourd'hui": "Fatto per oggi",
+"Plus cette année": "Non più quest'anno"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -6758,7 +6776,13 @@ const TR = {
 "📥 Vers Jellyfin": "📥 Para o Jellyfin",
 "— Ne pas le prendre —": "— Não pegar —",
 "Torrent gratuit terminé : il entre sans prendre de place en plus, et reste en partage.": "Torrent gratuito concluído: entra sem ocupar mais espaço e continua compartilhado.",
-"🎁 gratuit": "🎁 gratuito"
+"🎁 gratuit": "🎁 gratuito",
+"🎄 {0} : calendrier de l'Avent": "🎄 {0}: calendário do Advento",
+"Un cadeau par jour à ouvrir sur le site (Profile > Gifts) ; un jour manqué est perdu.": "Um presente por dia para abrir no site (Profile > Gifts); um dia perdido não volta.",
+"Pensez à ouvrir la case du jour sur le site.": "Lembre-se de abrir a janelinha de hoje no site.",
+"Ouvrir le site ↗": "Abrir o site ↗",
+"C'est fait pour aujourd'hui": "Feito por hoje",
+"Plus cette année": "Não mais este ano"
 },
 "msg": [
 "todos os $1 rodando",
