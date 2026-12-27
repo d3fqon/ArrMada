@@ -246,16 +246,17 @@ prowlarr_trackers_prives() {
   # identifiants mis à jour s'ils ont changé. Partage minimum PARTAGE_PRIVE_JOURS (seedTime, ratio 100 : seul le temps compte),
   # transmis par Prowlarr à Radarr/Sonarr/Lidarr/Bindery, qui ne retirent le torrent qu'après. C411 aussi.
   local schema=$1 ap=${2:-1} P="http://127.0.0.1:9696/api/v1" H="X-Api-Key: ${PROWLARR_API_KEY}" CT="Content-Type: application/json"
-  local existants nom var champs val vals ij ix ajoutes=() majs=() refuses=()
+  local existants nom var champs var2 val vals ij ix ajoutes=() majs=() refuses=()
   existants=$(curl -sf -m 30 -H "$H" "${P}/indexer") || return 0
   # Priorité 40 (au lieu de 25) : à qualité égale, Radarr/Sonarr prennent d'abord un site public, sans entamer la marge du
   # tracker privé. Une priorité changée à la main dans Prowlarr est respectée.
   local partage="(.fields |= map(if .name == \"torrentBaseSettings.seedTime\" then .value = (\$jours * 1440) elif .name == \"torrentBaseSettings.seedRatio\" then .value = 100 else . end)) | (if (.priority // 25) == 25 then .priority = 40 else . end)"
-  while IFS='|' read -r nom var champs; do
+  while IFS='|' read -r nom var champs var2; do
     [[ -n "$nom" ]] || continue
     val=${!var-}; [[ -n "$val" ]] || continue
-    # Valeurs des champs : la valeur entière, ou découpée au premier « : » pour deux champs
-    if [[ "$champs" == *,* ]]; then vals=$(jq -nc --arg a "${champs%%,*}" --arg b "${champs#*,}" --arg x "${val%%:*}" --arg y "${val#*:}" '{($a): $x, ($b): $y}')
+    # Deux champs : le second a son propre réglage (var2)
+    if [[ -n "$var2" && -z "${!var2-}" ]]; then refuses+=("${nom} (second champ vide)"); continue; fi
+    if [[ "$champs" == *,* ]]; then vals=$(jq -nc --arg a "${champs%%,*}" --arg b "${champs#*,}" --arg x "$val" --arg y "${!var2}" '{($a): $x, ($b): $y}')
     else vals=$(jq -nc --arg a "$champs" --arg x "$val" '{($a): $x}'); fi
     # Double authentification de TorrentLeech : jeton fixe du profil, dans son propre champ (vide : rien n'est touché)
     [[ "$var" == TRACKER_TORRENTLEECH && -n "$TRACKER_TORRENTLEECH_2FA" ]] && vals=$(jq -c --arg t "$TRACKER_TORRENTLEECH_2FA" '. + {alt2fatoken: $t}' <<<"$vals")

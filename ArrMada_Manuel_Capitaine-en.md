@@ -881,12 +881,12 @@ Table: Supported private trackers
 | 🇮🇹 ShareIsland | Italian general, the biggest | API key | 7 d, ratio 0.4, bonus, no cross-seeding |
 | 🇮🇹 ItaTorrents | Italian general | API key | 7 d * |
 | 🇧🇷 Amigos Share Club, CapybaraBR | Brazilian general | API key | 7 d * |
-| 🌍 TorrentLeech | general, very fast, little French | `username:password` (and the profile's « Alt 2FA » token, if two-factor authentication is on) | 10 d (or ratio 1), ratio 1 |
-| 🌍 FileList | Romanian general, huge | `username:passkey` | 3 d |
+| 🌍 TorrentLeech | general, very fast, little French | username, password (and the profile's « Alt 2FA » token, if two-factor authentication is on) | 10 d (or ratio 1), ratio 1 |
+| 🌍 FileList | Romanian general, huge | username, passkey | 3 d |
 | 🌍 IPTorrents | huge catalogue | browser cookie | 3 d |
 | 🌍 Blutopia | HD/4K movies and shows, very demanding | API key | 8 d, bonus |
 | 🌍 Aither | HD general | API key | 7 d *, bonus |
-| 🌍 BeyondHD | HD and 4K, remux | `API key:RSS key` | 6 d (or ratio 1), ratio 0.1, bonus |
+| 🌍 BeyondHD | HD and 4K, remux | API key, RSS key | 6 d (or ratio 1), ratio 0.1, bonus |
 | 🌍 OnlyEncodes+ | light encodes (x265), small disks | API key | 7 d * |
 | 📚 MyAnonamouse | books and audiobooks, the best for Bindery | `mam_id` of an ASN-locked session | 4 d, ratio 1, bonus |
 | 🎵 Orpheus | FLAC music, the best for Lidarr | API key | 3 d |

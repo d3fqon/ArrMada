@@ -877,12 +877,12 @@ Tableau : Trackers privés pris en charge
 | 🇮🇹 ShareIsland | généraliste italien, le plus gros | clé API | 7 j, ratio 0,4, bonus, pas de partage croisé |
 | 🇮🇹 ItaTorrents | généraliste italien | clé API | 7 j * |
 | 🇧🇷 Amigos Share Club, CapybaraBR | généralistes brésiliens | clé API | 7 j * |
-| 🌍 TorrentLeech | généraliste, très rapide, peu de VF | `identifiant:mot de passe` (et le jeton « Alt 2FA » du profil, si la double authentification est activée) | 10 j (ou ratio 1), ratio 1 |
-| 🌍 FileList | généraliste roumain, énorme | `identifiant:passkey` | 3 j |
+| 🌍 TorrentLeech | généraliste, très rapide, peu de VF | identifiant, mot de passe (et le jeton « Alt 2FA » du profil, si la double authentification est activée) | 10 j (ou ratio 1), ratio 1 |
+| 🌍 FileList | généraliste roumain, énorme | identifiant, passkey | 3 j |
 | 🌍 IPTorrents | énorme catalogue | cookie du navigateur | 3 j |
 | 🌍 Blutopia | films et séries HD/4K, très exigeant | clé API | 8 j, bonus |
 | 🌍 Aither | généraliste HD | clé API | 7 j *, bonus |
-| 🌍 BeyondHD | HD et 4K, remux | `clé API:clé RSS` | 6 j (ou ratio 1), ratio 0,1, bonus |
+| 🌍 BeyondHD | HD et 4K, remux | clé API, clé RSS | 6 j (ou ratio 1), ratio 0,1, bonus |
 | 🌍 OnlyEncodes+ | encodages légers (x265), petits disques | clé API | 7 j * |
 | 📚 MyAnonamouse | livres et livres audio, le meilleur pour Bindery | `mam_id` d'une session verrouillée par ASN | 4 j, ratio 1, bonus |
 | 🎵 Orpheus | musique en FLAC, le meilleur pour Lidarr | clé API | 3 j |

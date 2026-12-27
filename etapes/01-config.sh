@@ -798,6 +798,18 @@ TV_INTERNET="${TV_INTERNET:-auto}"; [[ "$TV_INTERNET" =~ ^(auto|true|false)$ ]] 
 TV_INTERNET_TIERS="${TV_INTERNET_TIERS:-true}"
 # Valeurs montrées par la page Réglages : relevées ici, avant que les interrupteurs ne se coupent entre eux (ci-dessous) ;
 # les réglages définis plus bas (BOUTON_ACCUEIL, HOMER_LOGO, sites Prowlarr…) sont relevés après leur définition.
+# Trackers à deux champs (identifiant et mot de passe…) : jusqu'à la v1.23.0, un seul réglage « a:b ». Une ancienne valeur est
+# partagée ici, avant d'être montrée sur la page (l'identifiant s'y lit en clair, pas le mot de passe).
+trackers_deux_champs() {
+  local a b
+  for a in TRACKER_TORRENTLEECH:TRACKER_TORRENTLEECH_MDP TRACKER_FILELIST:TRACKER_FILELIST_PASSKEY TRACKER_BEYONDHD:TRACKER_BEYONDHD_RSS; do
+    b=${a#*:}; a=${a%%:*}
+    [[ "${!a-}" == *:* ]] || continue
+    if [[ -z "${!b-}" ]]; then printf -v "$b" '%s' "${!a#*:}"; REGLAGES_SOURCE[$b]="${REGLAGES_SOURCE[$a]:-}"; fi
+    printf -v "$a" '%s' "${!a%%:*}"
+  done
+}
+trackers_deux_champs
 declare -A REGLAGES_VALEUR=(); for _k in $REGLAGES_CLES; do [[ -v $_k ]] && REGLAGES_VALEUR[$_k]=${!_k}; done
 [[ "$AUTO_DOWNLOAD" == true ]] || { BLOCKBUSTERS_ENABLED=false; SERIES_POPULAIRES=false; LIDARR_ARTISTS=""; BINDERY_AUTEURS=""; DECOUVERTES_PAR_SEMAINE=0; }   # AUTO_DOWNLOAD=false coupe tout
 [[ "$MUSIQUE_QUALITE_SUIVIS" == mp3 ]] || MUSIQUE_QUALITE_SUIVIS=flac
@@ -943,7 +955,7 @@ C411_API_KEY="${C411_API_KEY-}"
 RUTRACKER_USER="${RUTRACKER_USER-}"
 RUTRACKER_PASSWORD="${RUTRACKER_PASSWORD-}"
 # Autres trackers privés (page Réglages, rubrique « Trackers privés » : modalités d'accès de chacun). Vides = non utilisés.
-# Une clé API seule, ou « identifiant:secret » (TorrentLeech, FileList, BeyondHD : clé API:clé RSS), cookie (IPTorrents),
+# Une clé API seule, deux champs (TorrentLeech, FileList : identifiant et secret ; BeyondHD : clé API et clé RSS), cookie (IPTorrents),
 # mam_id (MyAnonamouse). Ajoutés à Prowlarr avec PARTAGE_PRIVE_JOURS de partage minimum (règles anti « hit and run »).
 TRACKER_TOS="${TRACKER_TOS-}"
 TRACKER_GENFREE="${TRACKER_GENFREE-}"
@@ -959,17 +971,21 @@ TRACKER_ITATORRENTS="${TRACKER_ITATORRENTS-}"
 TRACKER_ASC="${TRACKER_ASC-}"
 TRACKER_CAPYBARA="${TRACKER_CAPYBARA-}"
 TRACKER_TORRENTLEECH="${TRACKER_TORRENTLEECH-}"
+TRACKER_TORRENTLEECH_MDP="${TRACKER_TORRENTLEECH_MDP-}"
 TRACKER_TORRENTLEECH_2FA="${TRACKER_TORRENTLEECH_2FA-}"   # jeton fixe « Alt 2FA Token » du profil, si la double authentification est activée
 TRACKER_FILELIST="${TRACKER_FILELIST-}"
+TRACKER_FILELIST_PASSKEY="${TRACKER_FILELIST_PASSKEY-}"
 TRACKER_IPTORRENTS="${TRACKER_IPTORRENTS-}"
 TRACKER_BLUTOPIA="${TRACKER_BLUTOPIA-}"
 TRACKER_AITHER="${TRACKER_AITHER-}"
 TRACKER_BEYONDHD="${TRACKER_BEYONDHD-}"
+TRACKER_BEYONDHD_RSS="${TRACKER_BEYONDHD_RSS-}"
 TRACKER_ONLYENCODES="${TRACKER_ONLYENCODES-}"
 TRACKER_MAM="${TRACKER_MAM-}"
 TRACKER_ORPHEUS="${TRACKER_ORPHEUS-}"
 TRACKER_REDACTED="${TRACKER_REDACTED-}"
 # Nom Prowlarr | réglage | champs remplis (le 2e reçoit ce qui suit le premier « : » de la valeur)
+trackers_deux_champs   # valeur « a:b » écrite dans le script
 TRACKERS_PRIVES='The Old School (API)|TRACKER_TOS|apikey
 Generation-Free (API)|TRACKER_GENFREE|apikey
 Abnormal (API)|TRACKER_ABN|apikey
@@ -983,12 +999,12 @@ Shareisland (API)|TRACKER_SHAREISLAND|apikey
 ItaTorrents|TRACKER_ITATORRENTS|apikey
 Amigos Share Club|TRACKER_ASC|apikey
 CapybaraBR (API)|TRACKER_CAPYBARA|apikey
-TorrentLeech|TRACKER_TORRENTLEECH|username,password
-FileList.io|TRACKER_FILELIST|username,passkey
+TorrentLeech|TRACKER_TORRENTLEECH|username,password|TRACKER_TORRENTLEECH_MDP
+FileList.io|TRACKER_FILELIST|username,passkey|TRACKER_FILELIST_PASSKEY
 IPTorrents|TRACKER_IPTORRENTS|cookie
 Blutopia (API)|TRACKER_BLUTOPIA|apikey
 Aither (API)|TRACKER_AITHER|apikey
-BeyondHD|TRACKER_BEYONDHD|apiKey,rssKey
+BeyondHD|TRACKER_BEYONDHD|apiKey,rssKey|TRACKER_BEYONDHD_RSS
 OnlyEncodes+ (API)|TRACKER_ONLYENCODES|apikey
 MyAnonamouse|TRACKER_MAM|mamId
 Orpheus|TRACKER_ORPHEUS|apikey

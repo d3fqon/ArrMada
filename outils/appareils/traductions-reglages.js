@@ -1570,16 +1570,23 @@ const TR = {
 "aide": "Brasilianisch, allgemein. Nur auf Einladung. Schlüssel: Profil > Settings > API."
 },
 "TRACKER_TORRENTLEECH": {
-"label": "🌍 TorrentLeech: Benutzername:Passwort",
-"aide": "International, allgemein, sehr schnell, wenig französischer Ton. Am 30.11.2026 Einladungscode erforderlich; öffnet manchmal Anmeldungen. Format: Benutzername:Passwort. Zwei-Faktor-Authentifizierung aktiv: auch das nächste Feld ausfüllen."
+"label": "🌍 TorrentLeech: Benutzername",
+"aide": "International, allgemein, sehr schnell, wenig französischer Ton. Am 30.11.2026 Einladungscode erforderlich; öffnet manchmal Anmeldungen. Benutzername und Passwort der Website (kein API-Schlüssel)."
+},
+"TRACKER_TORRENTLEECH_MDP": {
+"label": "🌍 TorrentLeech: Passwort"
 },
 "TRACKER_TORRENTLEECH_2FA": {
 "label": "🌍 TorrentLeech: Alt-2FA-Token (optional)",
 "aide": "Nur wenn die Zwei-Faktor-Authentifizierung für Ihr Konto aktiv ist. Es ist der feste Token aus Ihrem Profil auf der Website („Alt 2FA Token“), nicht der 6-stellige Code vom Handy."
 },
 "TRACKER_FILELIST": {
-"label": "🌍 FileList: Benutzername:Passkey",
-"aide": "Rumänisch, allgemein, riesig und schnell. Am 30.11.2026 Einladungscode erforderlich. Format: Benutzername:Passkey (Passkey: Profilseite)."
+"label": "🌍 FileList: Benutzername",
+"aide": "Rumänisch, allgemein, riesig und schnell. Am 30.11.2026 Einladungscode erforderlich."
+},
+"TRACKER_FILELIST_PASSKEY": {
+"label": "🌍 FileList: Passkey",
+"aide": "Auf der Website, Profilseite."
 },
 "TRACKER_IPTORRENTS": {
 "label": "🌍 IPTorrents: Anmelde-Cookie",
@@ -1594,8 +1601,11 @@ const TR = {
 "aide": "International, allgemein in HD, aktive Gemeinschaft. Am 30.11.2026 nur auf Einladung; gelegentliche Öffnungen. Schlüssel: Profil > Settings > API."
 },
 "TRACKER_BEYONDHD": {
-"label": "🌍 BeyondHD: API-Schlüssel:RSS-Schlüssel",
-"aide": "International, HD und 4K (Remuxe, Referenz-Encodes). Am 30.11.2026 nur auf Einladung. Format: API-Schlüssel:RSS-Schlüssel (Profil > Security)."
+"label": "🌍 BeyondHD: API-Schlüssel",
+"aide": "International, HD und 4K (Remuxe, Referenz-Encodes). Am 30.11.2026 nur auf Einladung. Beide Schlüssel: Profil > Security."
+},
+"TRACKER_BEYONDHD_RSS": {
+"label": "🌍 BeyondHD: RSS-Schlüssel"
 },
 "TRACKER_ONLYENCODES": {
 "label": "🌍 OnlyEncodes+: API-Schlüssel",
@@ -3579,16 +3589,23 @@ const TR = {
 "aide": "Brasileño, generalista. Solo con invitación. Clave: perfil > Settings > API."
 },
 "TRACKER_TORRENTLEECH": {
-"label": "🌍 TorrentLeech: usuario:contraseña",
-"aide": "Internacional, generalista, muy rápido, poco audio francés. Código de invitación obligatorio el 30/11/2026; a veces abre inscripciones. Formato: usuario:contraseña. Doble autenticación activada: rellene también el campo siguiente."
+"label": "🌍 TorrentLeech: usuario",
+"aide": "Internacional, generalista, muy rápido, poco audio francés. Código de invitación obligatorio el 30/11/2026; a veces abre inscripciones. El usuario y la contraseña del sitio (sin clave API)."
+},
+"TRACKER_TORRENTLEECH_MDP": {
+"label": "🌍 TorrentLeech: contraseña"
 },
 "TRACKER_TORRENTLEECH_2FA": {
 "label": "🌍 TorrentLeech: token Alt 2FA (opcional)",
 "aide": "Solo si la doble autenticación está activada en su cuenta. Es el token fijo de su perfil en el sitio («Alt 2FA Token»), no el código de 6 cifras del teléfono."
 },
 "TRACKER_FILELIST": {
-"label": "🌍 FileList: usuario:passkey",
-"aide": "Rumano, generalista, enorme y rápido. Código de invitación obligatorio el 30/11/2026. Formato: usuario:passkey (passkey: página de perfil)."
+"label": "🌍 FileList: usuario",
+"aide": "Rumano, generalista, enorme y rápido. Código de invitación obligatorio el 30/11/2026."
+},
+"TRACKER_FILELIST_PASSKEY": {
+"label": "🌍 FileList: passkey",
+"aide": "En el sitio, página de perfil."
 },
 "TRACKER_IPTORRENTS": {
 "label": "🌍 IPTorrents: cookie de sesión",
@@ -3603,8 +3620,11 @@ const TR = {
 "aide": "Internacional, generalista en HD, comunidad activa. Solo con invitación el 30/11/2026; aperturas puntuales. Clave: perfil > Settings > API."
 },
 "TRACKER_BEYONDHD": {
-"label": "🌍 BeyondHD: clave API:clave RSS",
-"aide": "Internacional, HD y 4K (remux, encodes de referencia). Solo con invitación el 30/11/2026. Formato: clave API:clave RSS (perfil > Security)."
+"label": "🌍 BeyondHD: clave API",
+"aide": "Internacional, HD y 4K (remux, encodes de referencia). Solo con invitación el 30/11/2026. Las dos claves: perfil > Security."
+},
+"TRACKER_BEYONDHD_RSS": {
+"label": "🌍 BeyondHD: clave RSS"
 },
 "TRACKER_ONLYENCODES": {
 "label": "🌍 OnlyEncodes+: clave API",
@@ -5588,16 +5608,23 @@ const TR = {
 "aide": "Brasiliano, generalista. Solo su invito. Chiave: profilo > Settings > API."
 },
 "TRACKER_TORRENTLEECH": {
-"label": "🌍 TorrentLeech: nomeutente:password",
-"aide": "Internazionale, generalista, molto veloce, poco audio francese. Codice d'invito obbligatorio al 30/11/2026; a volte apre le iscrizioni. Formato: nomeutente:password. Autenticazione a due fattori attiva: compilare anche il campo successivo."
+"label": "🌍 TorrentLeech: nome utente",
+"aide": "Internazionale, generalista, molto veloce, poco audio francese. Codice d'invito obbligatorio al 30/11/2026; a volte apre le iscrizioni. Il nome utente e la password del sito (nessuna chiave API)."
+},
+"TRACKER_TORRENTLEECH_MDP": {
+"label": "🌍 TorrentLeech: password"
 },
 "TRACKER_TORRENTLEECH_2FA": {
 "label": "🌍 TorrentLeech: token Alt 2FA (facoltativo)",
 "aide": "Solo se l'autenticazione a due fattori è attiva sul proprio account. È il token fisso del profilo sul sito («Alt 2FA Token»), non il codice a 6 cifre del telefono."
 },
 "TRACKER_FILELIST": {
-"label": "🌍 FileList: nomeutente:passkey",
-"aide": "Rumeno, generalista, enorme e veloce. Codice d'invito obbligatorio al 30/11/2026. Formato: nomeutente:passkey (passkey: pagina del profilo)."
+"label": "🌍 FileList: nome utente",
+"aide": "Rumeno, generalista, enorme e veloce. Codice d'invito obbligatorio al 30/11/2026."
+},
+"TRACKER_FILELIST_PASSKEY": {
+"label": "🌍 FileList: passkey",
+"aide": "Sul sito, pagina del profilo."
 },
 "TRACKER_IPTORRENTS": {
 "label": "🌍 IPTorrents: cookie di accesso",
@@ -5612,8 +5639,11 @@ const TR = {
 "aide": "Internazionale, generalista in HD, comunità attiva. Solo su invito al 30/11/2026; aperture occasionali. Chiave: profilo > Settings > API."
 },
 "TRACKER_BEYONDHD": {
-"label": "🌍 BeyondHD: chiave API:chiave RSS",
-"aide": "Internazionale, HD e 4K (remux, encode di riferimento). Solo su invito al 30/11/2026. Formato: chiave API:chiave RSS (profilo > Security)."
+"label": "🌍 BeyondHD: chiave API",
+"aide": "Internazionale, HD e 4K (remux, encode di riferimento). Solo su invito al 30/11/2026. Le due chiavi: profilo > Security."
+},
+"TRACKER_BEYONDHD_RSS": {
+"label": "🌍 BeyondHD: chiave RSS"
 },
 "TRACKER_ONLYENCODES": {
 "label": "🌍 OnlyEncodes+: chiave API",
@@ -7597,16 +7627,23 @@ const TR = {
 "aide": "Brasileiro, generalista. Só por convite. Chave: perfil > Settings > API."
 },
 "TRACKER_TORRENTLEECH": {
-"label": "🌍 TorrentLeech: usuário:senha",
-"aide": "Internacional, generalista, muito rápido, pouco áudio francês. Código de convite obrigatório em 30/11/2026; às vezes abre cadastros. Formato: usuário:senha. Autenticação em duas etapas ativa: preencha também o campo seguinte."
+"label": "🌍 TorrentLeech: nome de usuário",
+"aide": "Internacional, generalista, muito rápido, pouco áudio francês. Código de convite obrigatório em 30/11/2026; às vezes abre cadastros. O nome de usuário e a senha do site (sem chave de API)."
+},
+"TRACKER_TORRENTLEECH_MDP": {
+"label": "🌍 TorrentLeech: senha"
 },
 "TRACKER_TORRENTLEECH_2FA": {
 "label": "🌍 TorrentLeech: token Alt 2FA (opcional)",
 "aide": "Só se a autenticação em duas etapas estiver ativa na sua conta. É o token fixo do seu perfil no site (\"Alt 2FA Token\"), não o código de 6 dígitos do celular."
 },
 "TRACKER_FILELIST": {
-"label": "🌍 FileList: usuário:passkey",
-"aide": "Romeno, generalista, enorme e rápido. Código de convite obrigatório em 30/11/2026. Formato: usuário:passkey (passkey: página do perfil)."
+"label": "🌍 FileList: nome de usuário",
+"aide": "Romeno, generalista, enorme e rápido. Código de convite obrigatório em 30/11/2026."
+},
+"TRACKER_FILELIST_PASSKEY": {
+"label": "🌍 FileList: passkey",
+"aide": "No site, página do perfil."
 },
 "TRACKER_IPTORRENTS": {
 "label": "🌍 IPTorrents: cookie de login",
@@ -7621,8 +7658,11 @@ const TR = {
 "aide": "Internacional, generalista em HD, comunidade ativa. Só por convite em 30/11/2026; aberturas ocasionais. Chave: perfil > Settings > API."
 },
 "TRACKER_BEYONDHD": {
-"label": "🌍 BeyondHD: chave de API:chave RSS",
-"aide": "Internacional, HD e 4K (remux, encodes de referência). Só por convite em 30/11/2026. Formato: chave de API:chave RSS (perfil > Security)."
+"label": "🌍 BeyondHD: chave de API",
+"aide": "Internacional, HD e 4K (remux, encodes de referência). Só por convite em 30/11/2026. As duas chaves: perfil > Security."
+},
+"TRACKER_BEYONDHD_RSS": {
+"label": "🌍 BeyondHD: chave RSS"
 },
 "TRACKER_ONLYENCODES": {
 "label": "🌍 OnlyEncodes+: chave de API",
