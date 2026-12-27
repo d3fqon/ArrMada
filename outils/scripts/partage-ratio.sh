@@ -266,7 +266,7 @@ fi
 #    les torrents du jour dans les catégories que la bibliothèque ne prend pas, une de chaque ; le flux C411 d'autobrr
 #    (le premier sorti prend la place) est coupé pendant ce temps, puis remis (marque VARIE_M : jamais un flux coupé à la main).
 VARIE_M="__BASE__/debit/c411-varie.actif" varie=false
-[[ "$FL" == true && "$VARIE" == true ]] && jq -e '.etat == "ok" and .freeleech == true and .dl_permis == true' "$PROFIL_C411" >/dev/null 2>&1 && varie=true
+[[ "$FL" == true && "$VARIE" == true ]] && jq -e '(.etat == "ok" or ((.etat == "injoignable" or .etat == "erreur") and (.maj // 0) > now - 7200)) and .freeleech == true and .dl_permis == true' "$PROFIL_C411" >/dev/null 2>&1 && varie=true   # site muet un moment (moins de 2 h) : dernier état lu
 if [[ "$varie" == true && ! -e "$VARIE_M" ]] || [[ "$varie" == false && -e "$VARIE_M" ]]; then
   A="http://127.0.0.1:7474/api" J=$(mktemp) ok=false
   pw=$(awk -F= '$1=="AUTHENTIK_BOOTSTRAP_PASSWORD"{print substr($0, index($0, "=") + 1)}' "__ENV__")
