@@ -523,6 +523,17 @@ if [[ -n "$C411_API_KEY" ]]; then
 else
   rm -f "${BASE_DIR}/debit/c411.cle"
 fi
+# Compte TorrentLeech (le site n'a pas d'API : page du profil lue 4 fois par jour) : même rangement, lancé par partage-ratio
+cat "${SCRIPT_DIR}/outils/scripts/torrentleech-profil.py" > "${BASE_DIR}/scripts/torrentleech-profil.py"
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__BASE__|${BASE_DIR}|g" "${BASE_DIR}/scripts/torrentleech-profil.py"
+chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/torrentleech-profil.py"
+if [[ -n "$TRACKER_TORRENTLEECH" && -n "$TRACKER_TORRENTLEECH_MDP" ]]; then
+  mkdir -p "${BASE_DIR}/debit"; ( umask 077; TL_I="$TRACKER_TORRENTLEECH" TL_M="$TRACKER_TORRENTLEECH_MDP" TL_J="$TRACKER_TORRENTLEECH_2FA" \
+      jq -nc '{identifiant: env.TL_I, mdp: env.TL_M, jeton: env.TL_J}' > "${BASE_DIR}/debit/torrentleech.cle.tmp" ) \
+    && chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/debit/torrentleech.cle.tmp" && mv -f "${BASE_DIR}/debit/torrentleech.cle.tmp" "${BASE_DIR}/debit/torrentleech.cle"
+else
+  rm -f "${BASE_DIR}/debit/torrentleech.cle" "${BASE_DIR}/debit/torrentleech.session" "${BASE_DIR}/reglages/torrentleech-profil.json"
+fi
 _fl=false; [[ "$FREELEECH_ACTIF" == true ]] && _fl=true
 # Trackers au partage sans fin en bibliothèque (regex de morceaux d'adresse) et partage minimum de chaque tracker renseigné
 _zen_re=""

@@ -205,6 +205,7 @@ class H(BaseHTTPRequestHandler):
                 d["inscriptions"] = lire(os.path.join(REGL, "inscriptions.json"), {})
                 d["ratio_compte"] = lire(os.path.join(REGL, "ratio-compte.json"), {})
                 d["c411"] = lire(os.path.join(REGL, "c411-profil.json"), {})   # compte C411 lu par son API (partage-ratio)
+                d["torrentleech"] = lire(os.path.join(REGL, "torrentleech-profil.json"), {})   # compte TorrentLeech lu sur sa page de profil
                 d["miseajour"] = m = lire(os.path.join(REGL, "maj.json"), {})
                 # « en cours » écrit avant le dernier démarrage (coupure de courant) ou vieux de 12 h : la mise à jour est
                 # morte, sans cela le bouton « Installer » restait grisé jusqu'au dimanche suivant

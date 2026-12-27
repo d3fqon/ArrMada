@@ -2127,7 +2127,7 @@ async function ratioCompte(nom, v) {
 // site. Aucun rendez-vous connu pour Halloween ou le 1er avril : à ajouter ici le jour où un site en annonce un.
 const FETES = [
   {nom: "C411", url: "https://c411.org", du: "12-01", au: "12-31"},
-  {nom: "TorrentLeech", url: "https://www.torrentleech.org", du: "12-15", au: "01-01", perdu: true},   // relevé en 2023 : Profile > Gifts
+  {nom: "TorrentLeech", url: "https://www.torrentleech.org", du: "12-15", au: "01-01", perdu: true},   // relevé le 27/12/2026 : Profile > Gifts
 ];
 function rendreFetes() {
   const d = new Date(), p2 = n => String(n).padStart(2, "0"), mj = `${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, jour = `${d.getFullYear()}-${mj}`;
@@ -2135,17 +2135,38 @@ function rendreFetes() {
   const noter = (n, v) => { try { localStorage.setItem("fete-" + n, v); } catch (e) {} FETES_VUES[n] = v; rendreFetes(); };
   const miens = new Set(((data.partage || {}).trackers || []).map(x => x.nom));
   const saison = f => String(d.getFullYear() - (f.du > f.au && mj <= f.au ? 1 : 0));   // le 1er janvier est encore la saison d'avant
-  const box = $("#fetes"), l = FETES.filter(f => miens.has(f.nom) && (f.du <= f.au ? mj >= f.du && mj <= f.au : mj >= f.du || mj <= f.au)
+  // TorrentLeech : cadeau du jour (heure GMT) lu sur le site avec le compte ; déjà pris, pas de rappel
+  const cad = (data.torrentleech || {}).cadeau, pris = cad && cad.pris && cad.jour === d.toISOString().slice(0, 10);
+  const moi = (data.valeurs.TRACKER_TORRENTLEECH || {}).v, lienDe = f => f.nom === "TorrentLeech" && moi ? `${f.url}/profile/${encodeURIComponent(moi)}/gifts` : f.url;
+  const box = $("#fetes"), l = FETES.filter(f => miens.has(f.nom) && !(f.nom === "TorrentLeech" && pris) && (f.du <= f.au ? mj >= f.du && mj <= f.au : mj >= f.du || mj <= f.au)
     && ![jour, "saison-" + saison(f)].includes(FETES_VUES[f.nom] || vu(f.nom)));
   box.hidden = !l.length;
   box.replaceChildren(...l.map(f => el("div", {}, el("span", {}, el("b", {}, L(`🎄 ${f.nom} : calendrier de l'Avent`, `🎄 ${f.nom}: Advent calendar`)), " ",
       f.perdu ? L("Un cadeau par jour à ouvrir sur le site (Profile > Gifts) ; un jour manqué est perdu.", "One gift a day to open on the site (Profile > Gifts); a missed day is lost.")
         : L("Pensez à ouvrir la case du jour sur le site.", "Remember to open today's door on the site.")),
-    el("a", {class: "btn petit p", href: f.url, target: "_blank", rel: "noopener"}, L("Ouvrir le site ↗", "Open the site ↗")),
+    el("a", {class: "btn petit p", href: lienDe(f), target: "_blank", rel: "noopener"}, L("Ouvrir le site ↗", "Open the site ↗")),
     el("button", {class: "btn petit", type: "button", onclick: () => noter(f.nom, jour)}, L("C'est fait pour aujourd'hui", "Done for today")),
     el("button", {class: "btn petit", type: "button", onclick: () => noter(f.nom, "saison-" + saison(f))}, L("Plus cette année", "Not again this year")))));
 }
 const FETES_VUES = {};
+// Compte TorrentLeech, lu sur la page de profil du site (torrentleech-profil.py, toutes les 6 heures)
+function tlCompte(a, r) {
+  const out = [], avert = (b, t) => out.push(el("div", {class: "avert"}, el("b", {}, b), " ", t)), nb = x => Number(x).toLocaleString(LOCALE);
+  if (a.etat === "identifiants") avert(L("🔑 TorrentLeech refuse l'identifiant ou le mot de passe.", "🔑 TorrentLeech rejects the username or password."), L("À corriger dans « Trackers privés » ; prochain essai dans 24 heures sinon.", "To be fixed in « Private trackers »; otherwise next try in 24 hours."));
+  if (a.etat === "jeton") avert(L("🔑 TorrentLeech demande la double authentification.", "🔑 TorrentLeech asks for two-factor authentication."), L("Copier le jeton « Alt 2FA Token » de votre profil sur le site dans « Trackers privés ».", "Copy the « Alt 2FA Token » from your profile on the site into « Private trackers »."));
+  if (a.etat === "page") avert(L("🔎 La page de profil de TorrentLeech a changé : compte illisible.", "🔎 TorrentLeech's profile page has changed: account unreadable."), L("Les téléchargements ne sont pas touchés ; une mise à jour d'ArrMada réglera la lecture.", "Downloads are not affected; an ArrMada update will fix the reading."));
+  if (!a.maj) return out;
+  if (a.hnr > 0) avert(L(`⚠️ TorrentLeech : ${a.hnr} « hit and run » sur le compte.`, `⚠️ TorrentLeech: ${a.hnr} « hit and run » on the account.`), L("Des torrents retirés trop tôt : les remettre en partage (liste sur le site : Profile > H&R).", "Torrents removed too early: seed them again (list on the site: Profile > H&R)."));
+  const m = [a.ratio == null ? L(`rien reçu pour l'instant, ratio infini (${go(a.envoye)} envoyés)`, `nothing received yet, infinite ratio (${go(a.envoye)} sent)`)
+    : L(`ratio du compte ${r(a.ratio.toFixed(2))} (${go(a.envoye)} envoyés, ${go(a.recu)} reçus, crédit compris)`, `account ratio ${r(a.ratio.toFixed(2))} (${go(a.envoye)} sent, ${go(a.recu)} received, credit included)`)];
+  if (a.points != null) m.push(L(`${nb(a.points)} points TL`, `${nb(a.points)} TL points`));
+  if (a.hnr === 0) m.push(L("aucun « hit and run »", "no « hit and run »"));
+  if (a.classe) m.push(L(`classe ${a.classe}`, `${a.classe} class`));
+  if (a.cadeau && a.cadeau.pris && a.cadeau.jour === new Date().toISOString().slice(0, 10)) m.push(L(`🎁 cadeau du jour pris (${a.cadeau.texte})`, `🎁 today's gift claimed (${a.cadeau.texte})`));
+  const vieux = ["injoignable", "erreur"].includes(a.etat) && a.essai ? L(` ; TorrentLeech ne répond pas depuis ${quand(a.essai)}`, `; TorrentLeech not answering since ${quand(a.essai)}`) : "";
+  out.push(el("div", {class: "det"}, el("b", {}, L("🌍 Compte TorrentLeech : ", "🌍 TorrentLeech account: ")), m.join(" · ") + L(` (lu ${quand(a.maj)}`, ` (read ${quand(a.maj)}`) + vieux + ")."));
+  return out;
+}
 function c411Compte(a, r) {
   const out = [], nb = x => Number(x).toLocaleString(LOCALE), cle = L("Sur c411.org, page Intégrations API : créer une clé en cochant « Torznab/RSS » et « Profil (lecture) », puis la mettre dans le réglage « C411 : clé API » (rubrique Téléchargements) et « Appliquer ».",
     "On c411.org, API Integrations page: create a key ticking « Torznab/RSS » and « Profil (lecture) », then put it in the « C411: API key » setting (Downloads section) and « Apply ».");
@@ -2289,8 +2310,9 @@ function rendrePartage() {
     // Ratio réel du compte (lu sur le site, saisi ici, valable 30 jours) : il compte le crédit de départ, les bonus et les Zen
     // C411 : lu par son API toutes les 15 min (clé avec le droit « Profil ») ; dès une première lecture, il remplace la
     // saisie à la main (même ancienne : sa date est affichée, avec « C411 ne répond pas » dans la ligne du compte)
-    const rc = data.ratio_compte || {}, api = data.c411 || {}, compte = x => {
+    const rc = data.ratio_compte || {}, api = data.c411 || {}, tl = data.torrentleech || {}, compte = x => {
       if (x.nom === "C411" && api.ratio != null && api.maj) return {ratio: api.ratio, date: api.maj, api: true};
+      if (x.nom === "TorrentLeech" && tl.maj) return {ratio: tl.ratio == null ? Infinity : tl.ratio, date: tl.maj, api: true};   // rien reçu : ratio infini
       const c = rc[x.nom]; return c && Date.now() / 1000 - c.date < 30 * 86400 ? c : null; };
     const saisie = x => compte(x) && compte(x).api ? null : ratioSaisie === x.nom ? el("span", {class: "rc-saisie"},
         el("input", {type: "number", min: 0, max: 1000, step: 0.01, class: "tr-perso", "aria-label": L(`Ratio du compte ${x.nom}`, `${x.nom} account ratio`),
@@ -2328,6 +2350,7 @@ function rendrePartage() {
           : L("pas indiqué (seul celui des torrents du navire est connu) ", "not entered (only the ship's torrents' ratio is known) "), saisie(x), " ", effacer(x)));
     }
     if (api.etat && trs.some(x => x.nom === "C411")) kids.push(...c411Compte(api, r));
+    if (tl.etat && trs.some(x => x.nom === "TorrentLeech")) kids.push(...tlCompte(tl, r));
     kids.push(el("div", {class: "det"}, el("b", {}, L("Règles de vos trackers", "Your trackers' rules")),
       L(" (relevées le 20/12/2026 ; à vérifier sur chaque site, qui peut les changer)", " (noted on 20/12/2026; to be checked on each site, which may change them)")));
     kids.push(el("div", {class: "tw"}, el("table", {},

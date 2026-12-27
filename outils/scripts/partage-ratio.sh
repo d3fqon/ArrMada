@@ -63,6 +63,7 @@ c411_profil() {
   fi
 }
 touch "$REFUS"; c411_profil
+[[ -s "__BASE__/debit/torrentleech.cle" ]] && while IFS= read -r l; do log "$l"; done < <(timeout 240 python3 -I "__BASE__/scripts/torrentleech-profil.py" 2>&1 | tail -n 3)   # compte TorrentLeech (toutes les 6 h)
 # Partage minimum (.mn, secondes) et ratio visé (.rv) de chaque torrent : ceux de son tracker (réglés à la main, ou
 # communs ; jamais sous la règle du site), sinon MIN_J et RATIO ; .trk = nom de son tracker (trackers-regles.json :
 # nom, morceaux d'adresse, secondes, ratio ; écrit par le script depuis TRACKERS_REGLES et TRACKERS_PERSO)

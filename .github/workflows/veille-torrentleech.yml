@@ -1,0 +1,26 @@
+# Le lecteur du compte TorrentLeech (outils/scripts/torrentleech-profil.py) s'inspire de celui de tracker-tracker. Quand
+# leur fichier change, le site a peut-être changé aussi : cette vérification échoue (GitHub prévient par courriel). Rien
+# n'est repris tout seul : relire leur changement, adapter et tester le nôtre, puis mettre à jour VU ci-dessous.
+name: Veille TorrentLeech
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lecteur de tracker-tracker inchangé
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: jordanlambrecht/tracker-tracker
+          FICHIER: src/lib/tracker-platforms/adapters/torrentleech.ts
+          VU: 959fc7dd1c155ea7356fbf8ac1e93034079ccdb1
+        run: |
+          sha=$(gh api "repos/${DEPOT}/contents/${FICHIER}?ref=main" --jq .sha)
+          [[ "$sha" == "$VU" ]] || { echo "::error::Lecteur TorrentLeech modifié (${sha}) : https://github.com/${DEPOT}/commits/main/${FICHIER}"; exit 1; }
