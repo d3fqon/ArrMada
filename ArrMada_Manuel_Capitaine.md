@@ -891,6 +891,8 @@ Tableau : Trackers privés pris en charge
 
 \* règle prudente, faute de règle publiée.
 
+Dans la page Réglages, chaque site a sa carte (icône, communauté, état du compte) : la toucher pour l'ouvrir et saisir la clé, ou l'identifiant et le mot de passe. Vos comptes sont rangés en premier.
+
 **Comment y entrer.** Vérifié le 30 novembre 2026 : **tous sont fermés**, sur invitation, sauf **RuTracker** (compte gratuit) et l'entretien d'admission de **MyAnonamouse** (en anglais, ouvert à tous ; Orpheus en a un aussi) : les plus accessibles pour commencer. Les ouvertures ponctuelles (TorrentLeech, Blutopia, Aither, OnlyEncodes+, The Old School lors d'un recrutement…) s'annoncent sur leur page d'accueil et sur des calendriers comme [TrackerSignup](https://trackersignup.org/). Une invitation vient d'un membre qui se porte garant de vous : **ne jamais en acheter ni en échanger**, c'est interdit partout et souvent une arnaque. Un tracker refusé (identifiants faux, compte désactivé) est signalé à la fin du script et dans le bilan.
 
 > Un site de la liste, c'est un comptoir, pas une permission : vous restez responsable de ce que vous téléchargez.

@@ -895,6 +895,8 @@ Table: Supported private trackers
 
 \* cautious rule, for lack of a published one.
 
+On the Settings page, each site has its card (icon, community, account status): tap it to open it and enter the key, or the username and password. Your accounts come first.
+
 **How to get in.** Checked on 30 November 2026: **all are closed**, by invitation, except **RuTracker** (free account) and **MyAnonamouse**'s admission interview (in English, open to all; Orpheus has one too): the most accessible to start with. Occasional openings (TorrentLeech, Blutopia, Aither, OnlyEncodes+, The Old School during a recruitment…) are announced on their home page and on calendars like [TrackerSignup](https://trackersignup.org/). An invitation comes from a member who vouches for you: **never buy or trade one**, it's banned everywhere and often a scam. A refused tracker (wrong credentials, disabled account) is flagged at the end of the script and in the health check.
 
 > A site on the list is a trading post, not a permission: you remain responsible for what you download.
