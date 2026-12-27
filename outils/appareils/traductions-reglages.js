@@ -1595,6 +1595,10 @@ const TR = {
 "label": "🌍 TorrentLeech: Alt-2FA-Token (optional)",
 "aide": "Nur wenn die Zwei-Faktor-Authentifizierung für Ihr Konto aktiv ist. Es ist der feste Token aus Ihrem Profil auf der Website („Alt 2FA Token“), nicht der 6-stellige Code vom Handy."
 },
+"TORRENTLEECH_CADEAUX": {
+"label": "🎄 TorrentLeech: Tagesgeschenk automatisch öffnen",
+"aide": "Vom 15. Dezember bis 1. Januar schenkt die Website jeden Tag etwas (Upload-Guthaben, Punkte oder VIP-Tage); nicht geöffnet ist es verloren. Das Schiff öffnet es für Sie, einmal am Tag. Die Regeln der Website erwähnen es nicht (gelesen am 27.12.2026): Ihre Entscheidung."
+},
 "TRACKER_FILELIST": {
 "label": "🌍 FileList: Benutzername",
 "aide": "Rumänisch, allgemein, riesig und schnell. Am 30.11.2026 Einladungscode erforderlich."
@@ -3628,6 +3632,10 @@ const TR = {
 "TRACKER_TORRENTLEECH_2FA": {
 "label": "🌍 TorrentLeech: token Alt 2FA (opcional)",
 "aide": "Solo si la doble autenticación está activada en su cuenta. Es el token fijo de su perfil en el sitio («Alt 2FA Token»), no el código de 6 cifras del teléfono."
+},
+"TORRENTLEECH_CADEAUX": {
+"label": "🎄 TorrentLeech: abrir solo el regalo del día",
+"aide": "Del 15 de diciembre al 1 de enero, el sitio ofrece un regalo al día (crédito de envío, puntos o días VIP), perdido si no se abre. El barco lo abre por usted, una vez al día. Las normas del sitio no lo mencionan (leídas el 27/12/2026): usted decide."
 },
 "TRACKER_FILELIST": {
 "label": "🌍 FileList: usuario",
@@ -5663,6 +5671,10 @@ const TR = {
 "label": "🌍 TorrentLeech: token Alt 2FA (facoltativo)",
 "aide": "Solo se l'autenticazione a due fattori è attiva sul proprio account. È il token fisso del profilo sul sito («Alt 2FA Token»), non il codice a 6 cifre del telefono."
 },
+"TORRENTLEECH_CADEAUX": {
+"label": "🎄 TorrentLeech: aprire da solo il regalo del giorno",
+"aide": "Dal 15 dicembre al 1° gennaio il sito offre un regalo al giorno (credito di invio, punti o giorni VIP), perso se non viene aperto. La nave lo apre al posto suo, una volta al giorno. Il regolamento del sito non ne parla (letto il 27/12/2026): a lei la scelta."
+},
 "TRACKER_FILELIST": {
 "label": "🌍 FileList: nome utente",
 "aide": "Rumeno, generalista, enorme e veloce. Codice d'invito obbligatorio al 30/11/2026."
@@ -7696,6 +7708,10 @@ const TR = {
 "TRACKER_TORRENTLEECH_2FA": {
 "label": "🌍 TorrentLeech: token Alt 2FA (opcional)",
 "aide": "Só se a autenticação em duas etapas estiver ativa na sua conta. É o token fixo do seu perfil no site (\"Alt 2FA Token\"), não o código de 6 dígitos do celular."
+},
+"TORRENTLEECH_CADEAUX": {
+"label": "🎄 TorrentLeech: abrir sozinho o presente do dia",
+"aide": "De 15 de dezembro a 1º de janeiro, o site oferece um presente por dia (crédito de envio, pontos ou dias VIP), perdido se não for aberto. O navio o abre por você, uma vez por dia. As regras do site não falam disso (lidas em 27/12/2026): você decide."
 },
 "TRACKER_FILELIST": {
 "label": "🌍 FileList: nome de usuário",

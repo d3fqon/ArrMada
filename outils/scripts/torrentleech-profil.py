@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # Généré par __SCRIPT__ : compte TorrentLeech lu sur le site (il n'a pas d'API), appelé par partage-ratio.
 # Page du profil : envoyé, reçu, ratio, points, classe, hit and run ; page « Gifts » en décembre : cadeau du jour pris ou non.
-# Lecture seule : aucun cadeau n'est ouvert, rien n'est changé sur le compte. Une lecture toutes les 6 heures, session gardée ;
+# Rien n'est changé sur le compte, sauf si TORRENTLEECH_CADEAUX=true : le cadeau du jour est alors ouvert, par la même demande
+# que le bouton du site (3 essais par jour au plus, puis le rappel de la page Réglages revient). Une lecture toutes les 6 heures, session gardée ;
 # identifiants refusés : plus aucun essai avant 24 h (ou un changement du réglage), pour ne pas faire bloquer le compte.
 # Par le réseau du VPN (conteneur qbittorrent). Identifiants et session passent par l'entrée standard de curl.
 # Repères de la page inspirés de tracker-tracker (github.com/jordanlambrecht/tracker-tracker, GPL-3.0), vérifiés le 27/12/2026.
 import datetime, hashlib, html, json, os, re, subprocess, sys, time, urllib.parse
-CLE = "__BASE__/debit/torrentleech.cle"            # {"identifiant", "mdp", "jeton"} en 600, écrit par le script
+CLE = "__BASE__/debit/torrentleech.cle"            # {"identifiant", "mdp", "jeton", "cadeaux"} en 600, écrit par le script
 SESSION = "__BASE__/debit/torrentleech.session"    # témoins de connexion en 600
 SORTIE = "__BASE__/reglages/torrentleech-profil.json"
 SITE = "https://www.torrentleech.org"
@@ -28,12 +29,14 @@ def lire(chemin):
     except (OSError, ValueError):
         return {}
 
-def requete(page, temoins, corps=None):
+def requete(page, temoins, corps=None, clic=False):
     """Page demandée par curl dans le conteneur : (code, corps, témoins reçus)."""
     q = lambda s: '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
     conf = ["url = " + q(SITE + page), 'user-agent = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"']
     if temoins:
         conf.append("header = " + q("Cookie: " + "; ".join(f"{k}={v}" for k, v in temoins.items())))
+    if clic:   # demande envoyée par un bouton de la page
+        conf += ['header = "X-Requested-With: XMLHttpRequest"', 'header = "Accept: application/json"', "referer = " + q(SITE + "/")]
     if corps:
         conf.append("data = " + q(urllib.parse.urlencode(corps)))
     try:
@@ -114,6 +117,19 @@ def cadeau(t, jour):
     texte = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", m[2])).split())[:80]
     return {"jour": jour, "pris": "disabled" in m[1].split() and bool(texte), "texte": texte}
 
+def ouvrir(t, jour, etat):
+    """Cadeau du jour ouvert (bouton de la page Gifts) ; le résultat se lit ensuite sur la page."""
+    m = re.search(r"giftUserID\s*=\s*(\d+)", t)
+    if not m:
+        return "bouton introuvable"
+    code, texte, recus = requete("/user/account/claim.gift", etat["temoins"], {"date": jour, "userID": m[1]}, clic=True)
+    etat["temoins"].update(recus)
+    try:
+        rep = json.loads(texte)
+        return " ".join(str(rep.get("error") or rep.get("info") or rep.get("success") or "").split())[:120] if isinstance(rep, dict) else ""
+    except ValueError:
+        return f"HTTP {code}"
+
 def main():
     c = lire(CLE)
     if not c.get("identifiant") or not c.get("mdp"):
@@ -121,13 +137,15 @@ def main():
             if os.path.exists(f): os.remove(f)
         return
     avant, maintenant = lire(SORTIE), int(time.time())
-    empreinte = hashlib.sha256(json.dumps(c, sort_keys=True).encode()).hexdigest()[:16]
+    empreinte = hashlib.sha256(json.dumps([c["identifiant"], c["mdp"], c.get("jeton")]).encode()).hexdigest()[:16]
     jour = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     noel = "12-15" <= jour[5:] or jour[5:] == "01-01"
     s = lire(SESSION)
     if s.get("compte") == empreinte and "force" not in sys.argv:
         attente = PAUSE_REFUS if avant.get("etat") in ("identifiants", "jeton") else PAUSE
-        nouveau_jour = noel and avant.get("etat") == "ok" and (avant.get("cadeau") or {}).get("jour") != jour and maintenant - avant.get("essai", 0) > 3600
+        cad = avant.get("cadeau") or {}
+        a_ouvrir = c.get("cadeaux") is True and not cad.get("pris") and cad.get("essais", 0) < 3
+        nouveau_jour = noel and avant.get("etat") == "ok" and (cad.get("jour") != jour or a_ouvrir) and maintenant - avant.get("essai", 0) > 3600
         if maintenant - avant.get("essai", 0) < attente and not nouveau_jour:
             return
     etat = {"temoins": s.get("temoins") or {} if s.get("compte") == empreinte else {}}
@@ -135,7 +153,17 @@ def main():
     try:
         d = profil(page(chemin, c, etat))
         if noel:
-            d["cadeau"] = cadeau(page(chemin + "/gifts", c, etat), jour)
+            t = page(chemin + "/gifts", c, etat)
+            d["cadeau"] = k = cadeau(t, jour)
+            if k and c.get("cadeaux") is True and not k["pris"]:
+                vieux = avant.get("cadeau") or {}
+                n = vieux.get("essais", 0) if vieux.get("jour") == jour else 0
+                if n < 3:
+                    rep, n = ouvrir(t, jour, etat), n + 1
+                    k = d["cadeau"] = cadeau(page(chemin + "/gifts", c, etat), jour) or k
+                    print(f"TorrentLeech : cadeau du jour ouvert ({k['texte']})." if k["pris"] else f"TorrentLeech : cadeau du jour pas ouvert ({rep or 'sans réponse'}).")
+                    if not k["pris"]: k["raison"] = rep
+                k["essais"] = n
         d.update(etat="ok", maj=maintenant, essai=maintenant)
     except Erreur as e:
         d = {**(avant if s.get("compte") == empreinte else {}), "etat": str(e), "essai": maintenant}

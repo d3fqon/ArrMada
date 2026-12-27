@@ -2136,9 +2136,11 @@ function rendreFetes() {
   const miens = new Set(((data.partage || {}).trackers || []).map(x => x.nom));
   const saison = f => String(d.getFullYear() - (f.du > f.au && mj <= f.au ? 1 : 0));   // le 1er janvier est encore la saison d'avant
   // TorrentLeech : cadeau du jour (heure GMT) lu sur le site avec le compte ; déjà pris, pas de rappel
-  const cad = (data.torrentleech || {}).cadeau, pris = cad && cad.pris && cad.jour === d.toISOString().slice(0, 10);
+  const cad = (data.torrentleech || {}).cadeau, pris = cad && cad.pris && cad.jour === d.toISOString().slice(0, 10),
+    // ouverture automatique : pas de rappel, sauf après 3 essais ratés ou si le compte ne se lit plus
+    auto = (data.valeurs.TORRENTLEECH_CADEAUX || {}).v === "true" && (data.torrentleech || {}).etat === "ok" && !(cad && cad.jour === d.toISOString().slice(0, 10) && cad.essais >= 3);
   const moi = (data.valeurs.TRACKER_TORRENTLEECH || {}).v, lienDe = f => f.nom === "TorrentLeech" && moi ? `${f.url}/profile/${encodeURIComponent(moi)}/gifts` : f.url;
-  const box = $("#fetes"), l = FETES.filter(f => miens.has(f.nom) && !(f.nom === "TorrentLeech" && pris) && (f.du <= f.au ? mj >= f.du && mj <= f.au : mj >= f.du || mj <= f.au)
+  const box = $("#fetes"), l = FETES.filter(f => miens.has(f.nom) && !(f.nom === "TorrentLeech" && (pris || auto)) && (f.du <= f.au ? mj >= f.du && mj <= f.au : mj >= f.du || mj <= f.au)
     && ![jour, "saison-" + saison(f)].includes(FETES_VUES[f.nom] || vu(f.nom)));
   box.hidden = !l.length;
   box.replaceChildren(...l.map(f => el("div", {}, el("span", {}, el("b", {}, L(`🎄 ${f.nom} : calendrier de l'Avent`, `🎄 ${f.nom}: Advent calendar`)), " ",

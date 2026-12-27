@@ -985,6 +985,7 @@ TRACKER_MAM="${TRACKER_MAM-}"
 TRACKER_ORPHEUS="${TRACKER_ORPHEUS-}"
 TRACKER_REDACTED="${TRACKER_REDACTED-}"
 # Nom Prowlarr | réglage | champs remplis (le 2e reçoit ce qui suit le premier « : » de la valeur)
+TORRENTLEECH_CADEAUX="${TORRENTLEECH_CADEAUX:-false}"; [[ "$TORRENTLEECH_CADEAUX" == true ]] || TORRENTLEECH_CADEAUX=false   # calendrier de Noël : cadeau du jour ouvert tout seul
 trackers_deux_champs   # valeur « a:b » écrite dans le script
 TRACKERS_PRIVES='The Old School (API)|TRACKER_TOS|apikey
 Generation-Free (API)|TRACKER_GENFREE|apikey

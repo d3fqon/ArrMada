@@ -162,6 +162,7 @@
   "TRACKER_TORRENTLEECH": {"label": "🌍 TorrentLeech: username", "aide": "International, general, very fast, little French audio. Invitation code required on 30/11/2026; sometimes opens signups. Your username and password on the site (no API key)."},
   "TRACKER_TORRENTLEECH_MDP": {"label": "🌍 TorrentLeech: password"},
   "TRACKER_TORRENTLEECH_2FA": {"label": "🌍 TorrentLeech: Alt 2FA token (optional)", "aide": "Only if two-factor authentication is on for your account. It's the fixed token from your profile on the site (« Alt 2FA Token »), not the 6-digit code from your phone."},
+  "TORRENTLEECH_CADEAUX": {"label": "🎄 TorrentLeech: open the daily gift automatically", "aide": "From 15 December to 1 January, the site offers one gift a day (upload credit, points or VIP days), lost if not opened. The ship opens it for you, once a day. The site's rules don't mention it (read on 27/12/2026): your call."},
   "TRACKER_FILELIST": {"label": "🌍 FileList: username", "aide": "Romanian, general, huge and fast. Invitation code required on 30/11/2026."},
   "TRACKER_FILELIST_PASSKEY": {"label": "🌍 FileList: passkey", "aide": "On the site, profile page."},
   "TRACKER_IPTORRENTS": {"label": "🌍 IPTorrents: login cookie", "aide": "International, one of the biggest catalogues. Invitation only. Copy the cookie from the browser once logged in (uid=…; pass=…); copy it again if it expires."},
