@@ -877,7 +877,7 @@ Tableau : Trackers privés pris en charge
 | 🇮🇹 ShareIsland | généraliste italien, le plus gros | clé API | 7 j, ratio 0,4, bonus, pas de partage croisé |
 | 🇮🇹 ItaTorrents | généraliste italien | clé API | 7 j * |
 | 🇧🇷 Amigos Share Club, CapybaraBR | généralistes brésiliens | clé API | 7 j * |
-| 🌍 TorrentLeech | généraliste, très rapide, peu de VF | `identifiant:mot de passe` | 10 j (ou ratio 1), ratio 1 |
+| 🌍 TorrentLeech | généraliste, très rapide, peu de VF | `identifiant:mot de passe` (et le jeton « Alt 2FA » du profil, si la double authentification est activée) | 10 j (ou ratio 1), ratio 1 |
 | 🌍 FileList | généraliste roumain, énorme | `identifiant:passkey` | 3 j |
 | 🌍 IPTorrents | énorme catalogue | cookie du navigateur | 3 j |
 | 🌍 Blutopia | films et séries HD/4K, très exigeant | clé API | 8 j, bonus |

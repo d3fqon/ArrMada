@@ -257,6 +257,8 @@ prowlarr_trackers_prives() {
     # Valeurs des champs : la valeur entière, ou découpée au premier « : » pour deux champs
     if [[ "$champs" == *,* ]]; then vals=$(jq -nc --arg a "${champs%%,*}" --arg b "${champs#*,}" --arg x "${val%%:*}" --arg y "${val#*:}" '{($a): $x, ($b): $y}')
     else vals=$(jq -nc --arg a "$champs" --arg x "$val" '{($a): $x}'); fi
+    # Double authentification de TorrentLeech : jeton fixe du profil, dans son propre champ (vide : rien n'est touché)
+    [[ "$var" == TRACKER_TORRENTLEECH && -n "$TRACKER_TORRENTLEECH_2FA" ]] && vals=$(jq -c --arg t "$TRACKER_TORRENTLEECH_2FA" '. + {alt2fatoken: $t}' <<<"$vals")
     ix=$(jq -c --arg n "$nom" '[.[] | select(.name == $n)][0] // empty' <<<"$existants")
     if [[ -n "$ix" ]]; then
       # Déjà là : identifiants remis à jour (et partage minimum), seulement si quelque chose change

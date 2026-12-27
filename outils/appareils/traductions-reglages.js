@@ -1571,7 +1571,11 @@ const TR = {
 },
 "TRACKER_TORRENTLEECH": {
 "label": "🌍 TorrentLeech: Benutzername:Passwort",
-"aide": "International, allgemein, sehr schnell, wenig französischer Ton. Am 30.11.2026 Einladungscode erforderlich; öffnet manchmal Anmeldungen. Format: Benutzername:Passwort (ohne Zwei-Faktor-Authentifizierung)."
+"aide": "International, allgemein, sehr schnell, wenig französischer Ton. Am 30.11.2026 Einladungscode erforderlich; öffnet manchmal Anmeldungen. Format: Benutzername:Passwort. Zwei-Faktor-Authentifizierung aktiv: auch das nächste Feld ausfüllen."
+},
+"TRACKER_TORRENTLEECH_2FA": {
+"label": "🌍 TorrentLeech: Alt-2FA-Token (optional)",
+"aide": "Nur wenn die Zwei-Faktor-Authentifizierung für Ihr Konto aktiv ist. Es ist der feste Token aus Ihrem Profil auf der Website („Alt 2FA Token“), nicht der 6-stellige Code vom Handy."
 },
 "TRACKER_FILELIST": {
 "label": "🌍 FileList: Benutzername:Passkey",
@@ -3576,7 +3580,11 @@ const TR = {
 },
 "TRACKER_TORRENTLEECH": {
 "label": "🌍 TorrentLeech: usuario:contraseña",
-"aide": "Internacional, generalista, muy rápido, poco audio francés. Código de invitación obligatorio el 30/11/2026; a veces abre inscripciones. Formato: usuario:contraseña (sin verificación en dos pasos)."
+"aide": "Internacional, generalista, muy rápido, poco audio francés. Código de invitación obligatorio el 30/11/2026; a veces abre inscripciones. Formato: usuario:contraseña. Doble autenticación activada: rellene también el campo siguiente."
+},
+"TRACKER_TORRENTLEECH_2FA": {
+"label": "🌍 TorrentLeech: token Alt 2FA (opcional)",
+"aide": "Solo si la doble autenticación está activada en su cuenta. Es el token fijo de su perfil en el sitio («Alt 2FA Token»), no el código de 6 cifras del teléfono."
 },
 "TRACKER_FILELIST": {
 "label": "🌍 FileList: usuario:passkey",
@@ -5581,7 +5589,11 @@ const TR = {
 },
 "TRACKER_TORRENTLEECH": {
 "label": "🌍 TorrentLeech: nomeutente:password",
-"aide": "Internazionale, generalista, molto veloce, poco audio francese. Codice d'invito obbligatorio al 30/11/2026; a volte apre le iscrizioni. Formato: nomeutente:password (senza autenticazione a due fattori)."
+"aide": "Internazionale, generalista, molto veloce, poco audio francese. Codice d'invito obbligatorio al 30/11/2026; a volte apre le iscrizioni. Formato: nomeutente:password. Autenticazione a due fattori attiva: compilare anche il campo successivo."
+},
+"TRACKER_TORRENTLEECH_2FA": {
+"label": "🌍 TorrentLeech: token Alt 2FA (facoltativo)",
+"aide": "Solo se l'autenticazione a due fattori è attiva sul proprio account. È il token fisso del profilo sul sito («Alt 2FA Token»), non il codice a 6 cifre del telefono."
 },
 "TRACKER_FILELIST": {
 "label": "🌍 FileList: nomeutente:passkey",
@@ -7586,7 +7598,11 @@ const TR = {
 },
 "TRACKER_TORRENTLEECH": {
 "label": "🌍 TorrentLeech: usuário:senha",
-"aide": "Internacional, generalista, muito rápido, pouco áudio francês. Código de convite obrigatório em 30/11/2026; às vezes abre cadastros. Formato: usuário:senha (sem autenticação em dois fatores)."
+"aide": "Internacional, generalista, muito rápido, pouco áudio francês. Código de convite obrigatório em 30/11/2026; às vezes abre cadastros. Formato: usuário:senha. Autenticação em duas etapas ativa: preencha também o campo seguinte."
+},
+"TRACKER_TORRENTLEECH_2FA": {
+"label": "🌍 TorrentLeech: token Alt 2FA (opcional)",
+"aide": "Só se a autenticação em duas etapas estiver ativa na sua conta. É o token fixo do seu perfil no site (\"Alt 2FA Token\"), não o código de 6 dígitos do celular."
 },
 "TRACKER_FILELIST": {
 "label": "🌍 FileList: usuário:passkey",

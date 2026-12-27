@@ -881,7 +881,7 @@ Table: Supported private trackers
 | 🇮🇹 ShareIsland | Italian general, the biggest | API key | 7 d, ratio 0.4, bonus, no cross-seeding |
 | 🇮🇹 ItaTorrents | Italian general | API key | 7 d * |
 | 🇧🇷 Amigos Share Club, CapybaraBR | Brazilian general | API key | 7 d * |
-| 🌍 TorrentLeech | general, very fast, little French | `username:password` | 10 d (or ratio 1), ratio 1 |
+| 🌍 TorrentLeech | general, very fast, little French | `username:password` (and the profile's « Alt 2FA » token, if two-factor authentication is on) | 10 d (or ratio 1), ratio 1 |
 | 🌍 FileList | Romanian general, huge | `username:passkey` | 3 d |
 | 🌍 IPTorrents | huge catalogue | browser cookie | 3 d |
 | 🌍 Blutopia | HD/4K movies and shows, very demanding | API key | 8 d, bonus |
