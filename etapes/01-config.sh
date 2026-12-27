@@ -1065,6 +1065,11 @@ Redacted|flacsfor.me,redacted|3||oui|non
 #     bibliothèque, retirés après leur partage. Au plus FREELEECH_PAR_JOUR par jour, FREELEECH_TAILLE_MAX Go chacun,
 #     FREELEECH_GO Go en tout ; mis en pause aussi quand le disque approche du seuil du ménage. auto = s'il y a au
 #     moins un tracker privé.
+#   FREELEECH_PALIER : quantité de torrents gratuits (par jour, taille, place). auto (défaut) = palier de PARTAGE_PROFIL s'il
+#     est imposé, sinon selon la taille des disques : les mêmes que lui, plus intensif (16 To et plus, 20 par jour) et
+#     maximum (32 To et plus, 40 par jour) ; un palier = imposé, quelle que soit la taille ; sur_mesure = FREELEECH_GO,
+#     FREELEECH_PAR_JOUR et FREELEECH_TAILLE_MAX à la main (vide = valeur du palier automatique).
+#     Sans FREELEECH_PALIER, l'une des trois déjà réglée à la main vaut sur_mesure.
 #   FREELEECH_GARDE : combien de temps garder les torrents gratuits. auto (défaut) = règle commune (partage minimum, puis
 #     ratio visé ou durée du palier) ; 90 | 180 | 365 = au moins ce nombre de jours ; place = tant que FREELEECH_GO n'est
 #     pas plein, puis ceux qui n'échangent plus rien cèdent la place ; toujours = jamais retirés tout seuls (place pleine :
@@ -1077,18 +1082,23 @@ Redacted|flacsfor.me,redacted|3||oui|non
 #     limités aux catégories hors adulte, noms en XXX refusés).
 #   PARTAGE_PROFIL : politique de partage, selon la taille des disques (auto) ou un palier choisi : mini (< 450 Go), econome
 #     (450 Go-2 To), normal (2-4 To), genereux (4-8 To), archive (8 To et plus). Le palier fixe les valeurs ci-dessus et ci-dessous
-#     (partage minimum, ratio, durée, torrents gratuits) et PARTAGE_ARCHIVE_GO. sur_mesure = chaque valeur à la main
+#     (partage minimum, ratio, durée) et PARTAGE_ARCHIVE_GO, et FREELEECH_PALIER le suit. sur_mesure = chaque valeur à la main
 #     (vide = celle du palier conseillé). Sans PARTAGE_PROFIL, des valeurs déjà réglées à la main valent sur_mesure.
 #   PARTAGE_ARCHIVE_GO : réserve (Go) pour continuer à partager les copies sorties de la bibliothèque (film remplacé ou
 #     supprimé : elles seules prennent de la place), au lieu de la règle des 30 jours. Gardées d'abord celles des
 #     PARTAGE_PRIORITAIRES (morceaux de nom de tracker, virgules), puis les moins partagées par les autres (le moins
 #     de seeders). La réserve cède dès que le disque approche du seuil du ménage (CLEANUP_THRESHOLD_PERCENT - 5).
 _partage_perso=false
-for _k in PARTAGE_PRIVE_JOURS PARTAGE_PRIVE_RATIO PARTAGE_PRIVE_JOURS_MAX FREELEECH_GO FREELEECH_PAR_JOUR FREELEECH_TAILLE_MAX PARTAGE_ARCHIVE_GO; do
+for _k in PARTAGE_PRIVE_JOURS PARTAGE_PRIVE_RATIO PARTAGE_PRIVE_JOURS_MAX PARTAGE_ARCHIVE_GO; do
   [[ -n "${!_k-}" ]] && _partage_perso=true
 done
 PARTAGE_PROFIL="${PARTAGE_PROFIL:-$([[ "$_partage_perso" == true ]] && echo sur_mesure || echo auto)}"
 [[ "$PARTAGE_PROFIL" =~ ^(auto|mini|econome|normal|genereux|archive|sur_mesure)$ ]] || PARTAGE_PROFIL=auto
+if [[ ! "${FREELEECH_PALIER:-}" =~ ^(auto|mini|econome|normal|genereux|archive|intensif|maximum|sur_mesure)$ ]]; then
+  # Un PARTAGE_PROFIL imposé l'a toujours emporté sur ces trois valeurs
+  FREELEECH_PALIER=auto
+  [[ "$PARTAGE_PROFIL" =~ ^(auto|sur_mesure)$ && -n "${FREELEECH_GO:-}${FREELEECH_PAR_JOUR:-}${FREELEECH_TAILLE_MAX:-}" ]] && FREELEECH_PALIER=sur_mesure
+fi
 PARTAGE_PRIORITAIRES="${PARTAGE_PRIORITAIRES-c411}"
 # Taille des disques des médias (Go, 1 Go = 10^9 octets comme sur l'étiquette d'un disque ; groupement de disques
 # compris) : un « 4 To » du commerce affiche ~3,9 To une fois formaté, d'où les seuils 440 / 1750 / 3500 / 7000 Go.
@@ -1098,27 +1108,48 @@ elif (( PARTAGE_DISQUES_GO >= 3500 )); then PARTAGE_PALIER_CONSEILLE=genereux
 elif (( PARTAGE_DISQUES_GO >= 1750 )); then PARTAGE_PALIER_CONSEILLE=normal
 elif (( PARTAGE_DISQUES_GO >= 440 || PARTAGE_DISQUES_GO == 0 )); then PARTAGE_PALIER_CONSEILLE=econome
 else PARTAGE_PALIER_CONSEILLE=mini; fi
-# palier -> partage minimum (j), ratio, au plus (j, 0 = sans fin en bibliothèque), archive (% des disques),
-#           torrents gratuits (% des disques, au moins 20 Go ; 5 Go en mini), par jour, taille max (Go)
+# palier -> partage minimum (j), ratio, au plus (j, 0 = sans fin en bibliothèque), archive (% des disques)
 partage_palier() {
-  local j r x a f n t
+  local j r x a
   case "$1" in
-    mini)     j=14 r=1   x=21 a=0  f=5 n=2  t=4  ;;   # torrents gratuits : au moins 5 Go (pas 20) ; 4 Go au plus chacun
-    econome)  j=14 r=2   x=30 a=0  f=2 n=3  t=10 ;;
-    normal)   j=14 r=2   x=0  a=5  f=3 n=4  t=15 ;;
-    genereux) j=21 r=3   x=0  a=10 f=4 n=6  t=30 ;;
-    archive)  j=30 r=5   x=0  a=15 f=5 n=10 t=60 ;;
+    mini)     j=14 r=1   x=21 a=0  ;;
+    econome)  j=14 r=2   x=30 a=0  ;;
+    normal)   j=14 r=2   x=0  a=5  ;;
+    genereux) j=21 r=3   x=0  a=10 ;;
+    archive)  j=30 r=5   x=0  a=15 ;;
   esac
-  a=$(( PARTAGE_DISQUES_GO * a / 100 / 50 * 50 )) f=$(( PARTAGE_DISQUES_GO * f / 100 / 10 * 10 ))
-  if [[ "$1" == mini ]]; then f=$(( PARTAGE_DISQUES_GO * 5 / 100 )); (( f < 5 )) && f=5; else (( f < 20 )) && f=20; fi
-  echo "$j $r $x $a $f $n $t"
+  echo "$j $r $x $(( PARTAGE_DISQUES_GO * a / 100 / 50 * 50 ))"
+}
+# palier -> torrents gratuits : place (pour mille des disques, au moins 20 Go ; 5 Go en mini), par jour, taille max (Go)
+freeleech_palier() {
+  local f n t
+  case "$1" in
+    mini)     f=50 n=2  t=4  ;;
+    econome)  f=20 n=3  t=10 ;;
+    normal)   f=30 n=4  t=15 ;;
+    genereux) f=40 n=6  t=30 ;;
+    archive)  f=50 n=10 t=60 ;;
+    intensif) f=60 n=20 t=60 ;;   # C411 a une vingtaine de catégories hors bibliothèque : une de chaque par jour
+    maximum)  f=75 n=40 t=60 ;;
+  esac
+  f=$(( PARTAGE_DISQUES_GO * f / 1000 ))
+  if [[ "$1" == mini ]]; then (( f < 5 )) && f=5; else f=$(( f / 10 * 10 )); (( f < 20 )) && f=20; fi
+  (( t > f * 4 / 5 )) && t=$(( f * 4 / 5 ))   # gros palier imposé sur un petit disque : jamais un torrent plus gros que la place
+  echo "$f $n $t"
 }
 PARTAGE_PALIER=$PARTAGE_PROFIL; [[ "$PARTAGE_PROFIL" == auto || "$PARTAGE_PROFIL" == sur_mesure ]] && PARTAGE_PALIER=$PARTAGE_PALIER_CONSEILLE
-read -r _pj _pr _px _pa _pf _pn _pt <<<"$(partage_palier "$PARTAGE_PALIER")"
+read -r _pj _pr _px _pa <<<"$(partage_palier "$PARTAGE_PALIER")"
 if [[ "$PARTAGE_PROFIL" != sur_mesure ]]; then
   PARTAGE_PRIVE_JOURS=$_pj PARTAGE_PRIVE_RATIO=$_pr PARTAGE_PRIVE_JOURS_MAX=$_px PARTAGE_ARCHIVE_GO=$_pa
-  FREELEECH_GO=$_pf FREELEECH_PAR_JOUR=$_pn FREELEECH_TAILLE_MAX=$_pt
 fi
+FREELEECH_CONSEILLE=$PARTAGE_PALIER   # palier imposé : suivi ; sinon la taille des disques, avec deux paliers de plus
+if [[ "$PARTAGE_PROFIL" == auto || "$PARTAGE_PROFIL" == sur_mesure ]]; then
+  if (( PARTAGE_DISQUES_GO >= 28000 )); then FREELEECH_CONSEILLE=maximum
+  elif (( PARTAGE_DISQUES_GO >= 14000 )); then FREELEECH_CONSEILLE=intensif; fi
+fi
+_pal=$FREELEECH_PALIER; [[ "$_pal" == auto || "$_pal" == sur_mesure ]] && _pal=$FREELEECH_CONSEILLE
+read -r _pf _pn _pt <<<"$(freeleech_palier "$_pal")"
+[[ "$FREELEECH_PALIER" == sur_mesure ]] || FREELEECH_GO=$_pf FREELEECH_PAR_JOUR=$_pn FREELEECH_TAILLE_MAX=$_pt
 PARTAGE_PRIVE_JOURS="${PARTAGE_PRIVE_JOURS:-$_pj}"
 PARTAGE_PRIVE_RATIO="${PARTAGE_PRIVE_RATIO:-$_pr}"
 PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-$_px}"

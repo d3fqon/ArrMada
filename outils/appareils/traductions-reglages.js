@@ -823,7 +823,18 @@ const TR = {
 "le reste attend votre accord": "der Rest wartet auf Ihre Zustimmung",
 "retour à l'ancienne version pour certaines": "einige kehrten zur alten Version zurück",
 "❌ échec": "❌ Fehler",
-"Mise à jour en attente": "Update wartet"
+"Mise à jour en attente": "Update wartet",
+"🎁 Comparer les quantités de torrents gratuits": "🎁 Mengen der kostenlosen Torrents vergleichen",
+"Palier": "Stufe",
+"Par jour": "Pro Tag",
+"Taille de chacun": "Größe je Torrent",
+"Place sur vos disques": "Platz auf Ihren Festplatten",
+"Intensif": "Intensiv",
+"Maximum": "Maximum",
+"8 à 16 To": "8 bis 16 TB",
+"16 à 32 To": "16 bis 32 TB",
+"32 To et plus": "32 TB und mehr",
+"{0} Go au plus": "höchstens {0} GB"
 },
 "msg": [
 "alle $1 laufen",
@@ -1783,6 +1794,21 @@ const TR = {
 "true": "Immer",
 "false": "Nie"
 }
+},
+"FREELEECH_PALIER": {
+"label": "Menge der kostenlosen Torrents",
+"choix": {
+"auto": "Automatisch: nach Festplattengröße (empfohlen)",
+"mini": "Mini: 2 pro Tag",
+"econome": "Sparsam: 3 pro Tag",
+"normal": "Normal: 4 pro Tag",
+"genereux": "Großzügig: 6 pro Tag",
+"archive": "Archiv: 10 pro Tag",
+"intensif": "Intensiv: 20 pro Tag",
+"maximum": "Maximum: 40 pro Tag",
+"sur_mesure": "Eigene: jeder Wert von Hand (Expertenmodus)"
+},
+"aide": "Wie viele kostenlose Torrents geholt werden, wie groß sie sein dürfen und wie viel Platz sie belegen dürfen. Je mehr, desto vielfältiger die Kategorien und desto mehr wird hochgeladen. „Automatisch“ richtet sich nach der Festplattengröße (oder nach der Seeding-Strategie, falls Sie eine festgelegt haben). Einzelheiten jeder Stufe: „Mengen vergleichen“, weiter oben. Ist der Platz voll oder die Festplatte fast voll, kommt nichts mehr hinzu."
 },
 "FREELEECH_GO": {
 "label": "Platz für kostenlose Torrents",
@@ -2895,7 +2921,18 @@ const TR = {
 "le reste attend votre accord": "el resto espera su aprobación",
 "retour à l'ancienne version pour certaines": "algunas han vuelto a la versión antigua",
 "❌ échec": "❌ error",
-"Mise à jour en attente": "Actualización en espera"
+"Mise à jour en attente": "Actualización en espera",
+"🎁 Comparer les quantités de torrents gratuits": "🎁 Comparar las cantidades de torrents gratuitos",
+"Palier": "Nivel",
+"Par jour": "Al día",
+"Taille de chacun": "Tamaño de cada uno",
+"Place sur vos disques": "Espacio en sus discos",
+"Intensif": "Intensivo",
+"Maximum": "Máximo",
+"8 à 16 To": "de 8 a 16 TB",
+"16 à 32 To": "de 16 a 32 TB",
+"32 To et plus": "32 TB o más",
+"{0} Go au plus": "{0} GB como máximo"
 },
 "msg": [
 "las $1 funcionan",
@@ -3855,6 +3892,21 @@ const TR = {
 "true": "Siempre",
 "false": "Nunca"
 }
+},
+"FREELEECH_PALIER": {
+"label": "Cantidad de torrents gratuitos",
+"choix": {
+"auto": "Automática: según el tamaño del disco (recomendado)",
+"mini": "Mini: 2 al día",
+"econome": "Ahorrador: 3 al día",
+"normal": "Normal: 4 al día",
+"genereux": "Generoso: 6 al día",
+"archive": "Archivo: 10 al día",
+"intensif": "Intensivo: 20 al día",
+"maximum": "Máximo: 40 al día",
+"sur_mesure": "Personalizado: cada valor a mano (modo Experto)"
+},
+"aide": "Cuántos torrents gratuitos tomar, de qué tamaño, y el espacio que pueden ocupar. Cuantos más hay, más variadas son las categorías y más se envía. «Automática» sigue el tamaño del disco (o la política de siembra, si ha impuesto una). Detalle de cada nivel: «Comparar las cantidades», más arriba. Con el espacio lleno, o el disco casi lleno, no se añade nada más."
 },
 "FREELEECH_GO": {
 "label": "Espacio para los torrents gratuitos",
@@ -4967,7 +5019,18 @@ const TR = {
 "le reste attend votre accord": "il resto attende il suo consenso",
 "retour à l'ancienne version pour certaines": "alcune sono tornate alla vecchia versione",
 "❌ échec": "❌ errore",
-"Mise à jour en attente": "Aggiornamento in attesa"
+"Mise à jour en attente": "Aggiornamento in attesa",
+"🎁 Comparer les quantités de torrents gratuits": "🎁 Confrontare le quantità di torrent gratuiti",
+"Palier": "Livello",
+"Par jour": "Al giorno",
+"Taille de chacun": "Dimensione di ciascuno",
+"Place sur vos disques": "Spazio sui suoi dischi",
+"Intensif": "Intensivo",
+"Maximum": "Massimo",
+"8 à 16 To": "da 8 a 16 TB",
+"16 à 32 To": "da 16 a 32 TB",
+"32 To et plus": "32 TB e oltre",
+"{0} Go au plus": "al massimo {0} GB"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -5927,6 +5990,21 @@ const TR = {
 "true": "Sempre",
 "false": "Mai"
 }
+},
+"FREELEECH_PALIER": {
+"label": "Quantità di torrent gratuiti",
+"choix": {
+"auto": "Automatica: secondo la dimensione del disco (consigliato)",
+"mini": "Mini: 2 al giorno",
+"econome": "Parsimoniosa: 3 al giorno",
+"normal": "Normale: 4 al giorno",
+"genereux": "Generosa: 6 al giorno",
+"archive": "Archivio: 10 al giorno",
+"intensif": "Intensiva: 20 al giorno",
+"maximum": "Massima: 40 al giorno",
+"sur_mesure": "Personalizzata: ogni valore a mano (modalità Esperto)"
+},
+"aide": "Quanti torrent gratuiti prendere, di quale dimensione, e lo spazio che possono occupare. Più ce ne sono, più le categorie sono varie e più si invia. «Automatica» segue la dimensione del disco (o la politica di condivisione, se ne ha imposta una). Dettaglio di ogni livello: «Confrontare le quantità», più in alto. Con lo spazio pieno, o il disco quasi pieno, non si aggiunge più nulla."
 },
 "FREELEECH_GO": {
 "label": "Spazio per i torrent gratuiti",
@@ -7039,7 +7117,18 @@ const TR = {
 "le reste attend votre accord": "o resto aguarda sua aprovação",
 "retour à l'ancienne version pour certaines": "alguns voltaram à versão antiga",
 "❌ échec": "❌ falha",
-"Mise à jour en attente": "Atualização em espera"
+"Mise à jour en attente": "Atualização em espera",
+"🎁 Comparer les quantités de torrents gratuits": "🎁 Comparar as quantidades de torrents gratuitos",
+"Palier": "Nível",
+"Par jour": "Por dia",
+"Taille de chacun": "Tamanho de cada um",
+"Place sur vos disques": "Espaço nos seus discos",
+"Intensif": "Intensivo",
+"Maximum": "Máximo",
+"8 à 16 To": "de 8 a 16 TB",
+"16 à 32 To": "de 16 a 32 TB",
+"32 To et plus": "32 TB ou mais",
+"{0} Go au plus": "no máximo {0} GB"
 },
 "msg": [
 "todos os $1 rodando",
@@ -8000,6 +8089,21 @@ const TR = {
 "false": "Nunca"
 }
 },
+"FREELEECH_PALIER": {
+"label": "Quantidade de torrents gratuitos",
+"choix": {
+"auto": "Automática: conforme o tamanho do disco (recomendado)",
+"mini": "Mini: 2 por dia",
+"econome": "Econômica: 3 por dia",
+"normal": "Normal: 4 por dia",
+"genereux": "Generosa: 6 por dia",
+"archive": "Arquivo: 10 por dia",
+"intensif": "Intensiva: 20 por dia",
+"maximum": "Máxima: 40 por dia",
+"sur_mesure": "Sob medida: cada valor à mão (modo Especialista)"
+},
+"aide": "Quantos torrents gratuitos pegar, de que tamanho, e o espaço que podem ocupar. Quanto mais houver, mais variadas são as categorias e mais se envia. «Automática» segue o tamanho do disco (ou a política de compartilhamento, se você impôs uma). Detalhe de cada nível: «Comparar as quantidades», mais acima. Com o espaço cheio, ou o disco quase cheio, nada mais é adicionado."
+},
 "FREELEECH_GO": {
 "label": "Espaço para os torrents gratuitos",
 "aide": "Acima disso, nada novo é adicionado. Em pausa também quando o disco se aproxima do limite de limpeza.",
@@ -8462,6 +8566,7 @@ const TR = {
 "{0} : nouvelle version {1}": "{0}: new version {1}",
 "{0} : nouvelle version disponible": "{0}: new version available",
 "Installée : {0}": "Installed: {0}",
-"Installer la nouvelle version de {0} ?\n\nElle attendait votre accord : {1}.\n\nL'appli redémarre pendant 1 à 2 minutes. Si elle ne repart pas, l'ancienne version revient toute seule, avec ses réglages.": "Install the new version of {0}?\n\nIt was awaiting your approval: {1}.\n\nThe app restarts for 1 to 2 minutes. If it does not come back, the old version returns on its own, with its settings."
+"Installer la nouvelle version de {0} ?\n\nElle attendait votre accord : {1}.\n\nL'appli redémarre pendant 1 à 2 minutes. Si elle ne repart pas, l'ancienne version revient toute seule, avec ses réglages.": "Install the new version of {0}?\n\nIt was awaiting your approval: {1}.\n\nThe app restarts for 1 to 2 minutes. If it does not come back, the old version returns on its own, with its settings.",
+"{0} Go au plus": "{0} GB at most"
 }
 };

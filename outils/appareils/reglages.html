@@ -2392,8 +2392,14 @@ function rendrePartage() {
   const pal = prof === "auto" || sm ? p.conseille : prof, P = p.paliers[pal] || {};
   const NOMS = {mini: "Mini", econome: L("Économe", "Thrifty"), normal: "Normal", genereux: L("Généreux", "Generous"), archive: "Archive"};
   const num = (k, d) => { const x = val(k); return x === undefined || x === "" ? d : Number(x); };
-  const v = sm ? {jours: num("PARTAGE_PRIVE_JOURS", P.jours), ratio: val("PARTAGE_PRIVE_RATIO") || P.ratio, jours_max: num("PARTAGE_PRIVE_JOURS_MAX", P.jours_max),
-    archive_go: num("PARTAGE_ARCHIVE_GO", P.archive_go), fl_go: num("FREELEECH_GO", P.fl_go), fl_jour: num("FREELEECH_PAR_JOUR", P.fl_jour), fl_taille: num("FREELEECH_TAILLE_MAX", P.fl_taille)} : P;
+  // Torrents gratuits : leur palier à eux (auto = suit la politique imposée, sinon la taille des disques)
+  const G = p.gratuits || {}, gChoix = val("FREELEECH_PALIER") || G.choisi || "auto", gSm = gChoix === "sur_mesure";
+  const gAuto = prof === "auto" || sm ? (p.disques_go >= 28000 ? "maximum" : p.disques_go >= 14000 ? "intensif" : p.conseille) : prof;
+  const gPal = gChoix === "auto" || gSm ? gAuto : gChoix, GP = (G.paliers || {})[gPal] || p.valeurs || {};
+  const NOMSG = {...NOMS, intensif: L("Intensif", "Intensive"), maximum: L("Maximum", "Maximum")};
+  const v = {...(sm ? {jours: num("PARTAGE_PRIVE_JOURS", P.jours), ratio: val("PARTAGE_PRIVE_RATIO") || P.ratio, jours_max: num("PARTAGE_PRIVE_JOURS_MAX", P.jours_max),
+    archive_go: num("PARTAGE_ARCHIVE_GO", P.archive_go)} : P),
+    ...(gSm ? {fl_go: num("FREELEECH_GO", GP.fl_go), fl_jour: num("FREELEECH_PAR_JOUR", GP.fl_jour), fl_taille: num("FREELEECH_TAILLE_MAX", GP.fl_taille)} : GP)};
   const r = x => String(x).replace(".", LANGUE === "en" ? "." : ",");
   const duree = x => x.jours_max == 0 ? L("sans fin tant que le fichier est dans la bibliothèque", "endless while the file is in the library") : L(`${x.jours_max} jours au plus`, `${x.jours_max} days at most`);
   const arch = x => x.archive_go > 0 ? go(x.archive_go * 1e9) : L("aucune", "none");
@@ -2404,7 +2410,7 @@ function rendrePartage() {
       `minimum seeding ${v.jours} days, then ratio ${r(v.ratio)}, ${duree(v)}; archive reserve ${arch(v)}`)
     + (val("FREELEECH") === "false" ? "" : L(` ; torrents gratuits ${go(v.fl_go * 1e9)} (${v.fl_jour} par jour, ${v.fl_taille} Go chacun au plus)`,
       `; free torrents ${go(v.fl_go * 1e9)} (${v.fl_jour} a day, ${v.fl_taille} GB each at most)`))
-    + (prof !== p.profil ? L(" (après « Appliquer »)", " (after « Apply »)") : "") + "."));
+    + (prof !== p.profil || (G.choisi && gChoix !== G.choisi) ? L(" (après « Appliquer »)", " (after « Apply »)") : "") + "."));
   if (p.prioritaires && v.archive_go > 0)
     kids.push(el("div", {class: "det"}, L(`Gardés en premier dans l'archive : ${p.prioritaires.split(",").join(", ")}.`, `Kept first in the archive: ${p.prioritaires.split(",").join(", ")}.`)));
   if (e.maj) {   // tableau de bord : torrents en partage, envoyé, reçu, ratio (jauge : vert dès 1, orange dès 0,5)
@@ -2521,14 +2527,20 @@ function rendrePartage() {
           el("button", {class: "btn petit", type: "button", onclick: () => choisirMode(true)}, L("✏️ Régler chaque tracker", "✏️ Set each tracker")))));
   }
   const ligne = (k, x) => el("tr", {class: k === pal && !sm ? "ici" : ""}, el("td", {}, NOMS[k]), el("td", {}, TRANCHES()[k]), el("td", {}, L(`${x.jours} j`, `${x.jours} d`)), el("td", {}, r(x.ratio)),
-    el("td", {}, x.jours_max == 0 ? "∞" : L(`${x.jours_max} j`, `${x.jours_max} d`)), el("td", {}, arch(x)), el("td", {}, go(x.fl_go * 1e9)));
+    el("td", {}, x.jours_max == 0 ? "∞" : L(`${x.jours_max} j`, `${x.jours_max} d`)), el("td", {}, arch(x)));
   kids.push(comparer("cmp-partage", el("table", {},
-    el("tr", {}, ...[L("Politique", "Policy"), L("Disques", "Disks"), L("Minimum", "Minimum"), "Ratio", L("Au plus", "At most"), L("Archive", "Archive"), L("Gratuits", "Free")].map(x => el("th", {}, x))),
+    el("tr", {}, ...[L("Politique", "Policy"), L("Disques", "Disks"), L("Minimum", "Minimum"), "Ratio", L("Au plus", "At most"), L("Archive", "Archive")].map(x => el("th", {}, x))),
     ...["mini", "econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
+  if (G.paliers && val("FREELEECH") !== "false")
+    kids.push(el("details", {class: "cmp-pol", repli: "cmp-gratuits"}, el("summary", {}, L("🎁 Comparer les quantités de torrents gratuits", "🎁 Compare the amounts of free torrents")), el("div", {class: "tw"}, el("table", {},
+      el("tr", {}, ...[L("Palier", "Tier"), L("Disques", "Disks"), L("Par jour", "Per day"), L("Taille de chacun", "Size of each"), L("Place sur vos disques", "Space on your disks")].map(x => el("th", {}, x))),
+      ...Object.entries(G.paliers).map(([k, x]) => el("tr", {class: k === gPal && !gSm ? "ici" : ""}, el("td", {}, NOMSG[k] || k),
+        el("td", {}, {...TRANCHES(), archive: L("8 à 16 To", "8 to 16 TB"), intensif: L("16 à 32 To", "16 to 32 TB"), maximum: L("32 To et plus", "32 TB and more")}[k]),
+        el("td", {}, String(x.fl_jour)), el("td", {}, L(`${x.fl_taille} Go au plus`, `${x.fl_taille} GB at most`)), el("td", {}, go(x.fl_go * 1e9))))))));
   box.replaceChildren(...kids);
   // Sur mesure : valeurs du palier conseillé en grisé dans les champs vides
   const C = p.paliers[p.conseille] || {};
-  const ph = {PARTAGE_PRIVE_JOURS: C.jours, PARTAGE_PRIVE_JOURS_MAX: C.jours_max, PARTAGE_ARCHIVE_GO: C.archive_go, FREELEECH_GO: C.fl_go, FREELEECH_PAR_JOUR: C.fl_jour, FREELEECH_TAILLE_MAX: C.fl_taille};
+  const ph = {PARTAGE_PRIVE_JOURS: C.jours, PARTAGE_PRIVE_JOURS_MAX: C.jours_max, PARTAGE_ARCHIVE_GO: C.archive_go, FREELEECH_GO: GP.fl_go, FREELEECH_PAR_JOUR: GP.fl_jour, FREELEECH_TAILLE_MAX: GP.fl_taille};
   for (const [k, x] of Object.entries(ph)) { const i = grp.querySelector(`.opt[data-cle="${k}"] input`); if (i && x !== undefined) i.placeholder = x; }
 }
 // Nom lisible d'un fichier (« The.Dark.Knight.2008.MULTI.1080p… » → « The Dark Knight (2008) ») ; le nom brut reste en infobulle
