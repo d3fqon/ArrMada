@@ -592,8 +592,8 @@ cat > "${USER_SYSTEMD_DIR}/trackers-inscriptions.timer" <<'EOF'
 [Unit]
 Description=Inscriptions ouvertes sur les trackers privés (toutes les 6 h)
 [Timer]
-OnBootSec=15min
-OnUnitActiveSec=6h
+# (heures fixes : avec OnUnitActiveSec, la minuterie s'arrêtait si le navire redémarrait avant le premier passage)
+OnCalendar=*-*-* 00/6:10:00
 RandomizedDelaySec=30min
 Persistent=true
 [Install]
@@ -601,8 +601,14 @@ WantedBy=timers.target
 EOF
 chown -R "${TARGET_USER}:${TARGET_USER}" "$USER_SYSTEMD_DIR"
 user_systemctl daemon-reload || true
+# Clé ajoutée ou retirée : la dernière lecture suit tout de suite, sans attendre le prochain passage
+_insc="${BASE_DIR}/reglages/inscriptions.json"
+if [[ -s "$_insc" ]] && jq --arg c " ${_comptes# } " '.sites |= map(.id as $i | (($c | contains(" " + $i + " ")) as $a | .compte = $a | if $a then .signaler = false else . end))' "$_insc" > "${_insc}.tmp" 2>/dev/null; then
+  chmod 644 "${_insc}.tmp"; chown "${TARGET_USER}:${TARGET_USER}" "${_insc}.tmp"; mv -f "${_insc}.tmp" "$_insc"
+else rm -f "${_insc}.tmp"; fi
 if [[ "$TRACKERS_INSCRIPTIONS" == true && "$DL" == true ]]; then
   minuteries_dl trackers-inscriptions.timer
+  user_systemctl restart trackers-inscriptions.timer || true   # nouvel horaire pris en compte sur un navire déjà installé
   [[ -s "${BASE_DIR}/reglages/inscriptions.json" ]] || user_systemctl start --no-block trackers-inscriptions.service || true
 else
   user_systemctl disable --now trackers-inscriptions.timer >/dev/null 2>&1 || true

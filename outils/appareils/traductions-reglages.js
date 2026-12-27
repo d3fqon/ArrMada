@@ -367,7 +367,6 @@ const TR = {
 "⚠️ La box prête son adresse au serveur : elle peut changer.": "⚠️ Der Router leiht dem Server seine Adresse: Sie kann sich ändern.",
 "Après une coupure de courant, le serveur peut en recevoir une autre, et la maison ne le trouverait plus (applis des télés, adresses des services). Conseillé : une adresse fixe{0}, ou réserver {1} dans la box (manuel du capitaine, 3.5).": "Nach einem Stromausfall kann der Server eine andere bekommen, und das Haus fände ihn nicht mehr (Fernseh-Apps, Adressen der Dienste). Empfohlen: eine feste Adresse{0}, oder {1} im Router reservieren (Handbuch des Kapitäns, 3.5).",
 "🟢 Inscriptions ouvertes en ce moment : ": "🟢 Gerade offene Anmeldungen: ",
-" (vous y avez un compte)": " (Sie haben ein Konto)",
 "Souvent pour quelques jours seulement : s'inscrire vite, lire les règles du site (partage minimum, ratio), puis coller sa clé dans le champ du tracker ci-dessous.": "Oft nur für ein paar Tage: schnell anmelden, die Regeln der Seite lesen (Mindest-Seeding, Ratio), dann den Schlüssel unten ins Feld des Trackers einfügen.",
 "🔒 Aucune inscription ouverte en ce moment.": "🔒 Gerade keine offenen Anmeldungen.",
 "{0} trackers vérifiés {1} : {2} {3}, {4} sur invitation": "{0} Tracker geprüft {1}: {2} offen, {4} nur auf Einladung",
@@ -773,7 +772,10 @@ const TR = {
 "Pensez à ouvrir la case du jour sur le site.": "Denken Sie daran, das heutige Türchen auf der Website zu öffnen.",
 "Ouvrir le site ↗": "Website öffnen ↗",
 "C'est fait pour aujourd'hui": "Für heute erledigt",
-"Plus cette année": "Dieses Jahr nicht mehr"
+"Plus cette année": "Dieses Jahr nicht mehr",
+" (hors sites où vous êtes déjà)": " (außer den Seiten, auf denen Sie schon sind)",
+", {0} où vous êtes déjà": ", {0} mit Ihrem Konto",
+"déjà inscrit": "schon Mitglied"
 },
 "msg": [
 "alle $1 laufen",
@@ -2370,7 +2372,6 @@ const TR = {
 "⚠️ La box prête son adresse au serveur : elle peut changer.": "⚠️ El router le presta su dirección al servidor: puede cambiar.",
 "Après une coupure de courant, le serveur peut en recevoir une autre, et la maison ne le trouverait plus (applis des télés, adresses des services). Conseillé : une adresse fixe{0}, ou réserver {1} dans la box (manuel du capitaine, 3.5).": "Tras un corte de luz, el servidor puede recibir otra, y la casa ya no lo encontraría (apps de la tele, direcciones de los servicios). Recomendado: una dirección fija{0}, o reservar {1} en el router (manual del capitán, 3.5).",
 "🟢 Inscriptions ouvertes en ce moment : ": "🟢 Inscripciones abiertas ahora mismo: ",
-" (vous y avez un compte)": " (tiene una cuenta)",
 "Souvent pour quelques jours seulement : s'inscrire vite, lire les règles du site (partage minimum, ratio), puis coller sa clé dans le champ du tracker ci-dessous.": "A menudo solo unos días: inscríbase rápido, lea las reglas del sitio (siembra mínima, ratio) y luego pegue su clave en el campo del tracker, abajo.",
 "🔒 Aucune inscription ouverte en ce moment.": "🔒 Ninguna inscripción abierta ahora mismo.",
 "{0} trackers vérifiés {1} : {2} {3}, {4} sur invitation": "{0} trackers comprobados {1}: {2} abiertos, {4} solo con invitación",
@@ -2776,7 +2777,10 @@ const TR = {
 "Pensez à ouvrir la case du jour sur le site.": "Recuerde abrir la casilla de hoy en el sitio.",
 "Ouvrir le site ↗": "Abrir el sitio ↗",
 "C'est fait pour aujourd'hui": "Hecho por hoy",
-"Plus cette année": "No más este año"
+"Plus cette année": "No más este año",
+" (hors sites où vous êtes déjà)": " (aparte de los sitios donde ya está)",
+", {0} où vous êtes déjà": ", {0} donde ya está",
+"déjà inscrit": "ya inscrito"
 },
 "msg": [
 "las $1 funcionan",
@@ -4373,7 +4377,6 @@ const TR = {
 "⚠️ La box prête son adresse au serveur : elle peut changer.": "⚠️ Il router presta al server il suo indirizzo: può cambiare.",
 "Après une coupure de courant, le serveur peut en recevoir une autre, et la maison ne le trouverait plus (applis des télés, adresses des services). Conseillé : une adresse fixe{0}, ou réserver {1} dans la box (manuel du capitaine, 3.5).": "Dopo un'interruzione di corrente, il server può riceverne un altro, e la casa non lo troverebbe più (app della TV, indirizzi dei servizi). Consigliato: un indirizzo fisso{0}, oppure riservare {1} nel router (manuale del capitano, 3.5).",
 "🟢 Inscriptions ouvertes en ce moment : ": "🟢 Iscrizioni aperte in questo momento: ",
-" (vous y avez un compte)": " (ha un account)",
 "Souvent pour quelques jours seulement : s'inscrire vite, lire les règles du site (partage minimum, ratio), puis coller sa clé dans le champ du tracker ci-dessous.": "Spesso solo per qualche giorno: iscriversi in fretta, leggere le regole del sito (seeding minimo, ratio), poi incollare la propria chiave nel campo del tracker, qui sotto.",
 "🔒 Aucune inscription ouverte en ce moment.": "🔒 Nessuna iscrizione aperta in questo momento.",
 "{0} trackers vérifiés {1} : {2} {3}, {4} sur invitation": "{0} tracker controllati {1}: {2} aperti, {4} solo su invito",
@@ -4779,7 +4782,10 @@ const TR = {
 "Pensez à ouvrir la case du jour sur le site.": "Ricordarsi di aprire la casella di oggi sul sito.",
 "Ouvrir le site ↗": "Aprire il sito ↗",
 "C'est fait pour aujourd'hui": "Fatto per oggi",
-"Plus cette année": "Non più quest'anno"
+"Plus cette année": "Non più quest'anno",
+" (hors sites où vous êtes déjà)": " (esclusi i siti in cui è già iscritto)",
+", {0} où vous êtes déjà": ", {0} in cui è già iscritto",
+"déjà inscrit": "già iscritto"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -6376,7 +6382,6 @@ const TR = {
 "⚠️ La box prête son adresse au serveur : elle peut changer.": "⚠️ O roteador empresta o endereço ao servidor: ele pode mudar.",
 "Après une coupure de courant, le serveur peut en recevoir une autre, et la maison ne le trouverait plus (applis des télés, adresses des services). Conseillé : une adresse fixe{0}, ou réserver {1} dans la box (manuel du capitaine, 3.5).": "Depois de uma queda de energia, o servidor pode ganhar outro, e a casa não o encontraria mais (apps da TV, endereços dos serviços). Recomendado: um endereço fixo{0}, ou reservar {1} no roteador (manual do capitão, 3.5).",
 "🟢 Inscriptions ouvertes en ce moment : ": "🟢 Inscrições abertas agora: ",
-" (vous y avez un compte)": " (você tem uma conta)",
 "Souvent pour quelques jours seulement : s'inscrire vite, lire les règles du site (partage minimum, ratio), puis coller sa clé dans le champ du tracker ci-dessous.": "Muitas vezes só por alguns dias: inscreva-se rápido, leia as regras do site (semeadura mínima, ratio), depois cole a sua chave no campo do tracker, abaixo.",
 "🔒 Aucune inscription ouverte en ce moment.": "🔒 Nenhuma inscrição aberta agora.",
 "{0} trackers vérifiés {1} : {2} {3}, {4} sur invitation": "{0} trackers verificados {1}: {2} abertos, {4} só com convite",
@@ -6782,7 +6787,10 @@ const TR = {
 "Pensez à ouvrir la case du jour sur le site.": "Lembre-se de abrir a janelinha de hoje no site.",
 "Ouvrir le site ↗": "Abrir o site ↗",
 "C'est fait pour aujourd'hui": "Feito por hoje",
-"Plus cette année": "Não mais este ano"
+"Plus cette année": "Não mais este ano",
+" (hors sites où vous êtes déjà)": " (fora os sites em que você já está)",
+", {0} où vous êtes déjà": ", {0} em que você já está",
+"déjà inscrit": "já inscrito"
 },
 "msg": [
 "todos os $1 rodando",

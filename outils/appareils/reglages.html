@@ -2087,25 +2087,27 @@ function rendreInscriptions() {
   let box = grp.querySelector(".insc-act");
   if (!sites.length || valeur("TRACKERS_INSCRIPTIONS") === "false") { if (box) box.remove(); grp.querySelectorAll(".insc-puce").forEach(x => x.remove()); return; }
   if (!box) { box = el("div", {class: "insc-act"}); (grp.querySelector(".note") || grp.querySelector("summary")).after(box); }
-  const ouverts = sites.filter(x => x.etat === "ouvert"), fermes = sites.filter(x => x.etat === "ferme").length, flous = sites.filter(x => x.etat === "inconnu").length;
+  const cleDe = x => x.id === "C411" ? "C411_API_KEY" : "TRACKER_" + x.id, inscrit = x => !!valeur(cleDe(x));   // clé renseignée : rien à annoncer
+  const ouverts = sites.filter(x => x.etat === "ouvert" && !inscrit(x)), nIns = sites.filter(inscrit).length, fermes = sites.filter(x => x.etat === "ferme" && !inscrit(x)).length, flous = sites.filter(x => x.etat === "inconnu" && !inscrit(x)).length;
   const lien = x => el("a", {href: x.url, target: "_blank", rel: "noopener"}, x.nom);
   const kids = [];
   if (ouverts.length) {
     kids.push(el("div", {class: "insc-ouv"}, el("b", {}, L("🟢 Inscriptions ouvertes en ce moment : ", "🟢 Signups open right now: ")),
-      ...ouverts.flatMap((x, i) => [i ? ", " : "", lien(x), x.compte ? L(" (vous y avez un compte)", " (you have an account)") : ""])));
+      ...ouverts.flatMap((x, i) => [i ? ", " : "", lien(x)])));
     kids.push(el("div", {class: "det"}, L("Souvent pour quelques jours seulement : s'inscrire vite, lire les règles du site (partage minimum, ratio), puis coller sa clé dans le champ du tracker ci-dessous.",
       "Often for a few days only: sign up quickly, read the site's rules (minimum seeding, ratio), then paste your key in the tracker's field below.")));
-  } else kids.push(el("div", {}, el("b", {}, L("🔒 Aucune inscription ouverte en ce moment.", "🔒 No signups open right now."))));
+  } else kids.push(el("div", {}, el("b", {}, L("🔒 Aucune inscription ouverte en ce moment.", "🔒 No signups open right now.")), nIns ? L(" (hors sites où vous êtes déjà)", " (besides the sites you are already on)") : ""));
   kids.push(el("div", {class: "det"}, L(`${sites.length} trackers vérifiés ${quand(ins.maj)} : ${ouverts.length} ${ouverts.length > 1 ? "ouverts" : "ouvert"}, ${fermes} sur invitation`, `${sites.length} trackers checked ${quand(ins.maj)}: ${ouverts.length} open, ${fermes} invite-only`)
-    + (flous ? L(`, ${flous} sans réponse claire`, `, ${flous} unclear`) : "") + L(". Nouvelle vérification toutes les 6 heures ; une ouverture envoie une alerte.", ". Checked again every 6 hours; an opening sends an alert.")));
+    + (flous ? L(`, ${flous} sans réponse claire`, `, ${flous} unclear`) : "") + (nIns ? L(`, ${nIns} où vous êtes déjà`, `, ${nIns} you are already on`) : "") + L(". Nouvelle vérification toutes les 6 heures ; une ouverture envoie une alerte.", ". Checked again every 6 hours; an opening sends an alert.")));
   box.replaceChildren(...kids);
   for (const x of sites) {   // pastille à côté du nom de chaque tracker
-    const row = grp.querySelector(`.opt[data-cle="${x.id === "C411" ? "C411_API_KEY" : "TRACKER_" + x.id}"]`), lab = row && row.querySelector(".lab");
+    const row = grp.querySelector(`.opt[data-cle="${cleDe(x)}"]`), lab = row && row.querySelector(".lab");
     if (!lab) continue;
-    const [cls, txt, titre] = x.etat === "ouvert" ? ["ok", L("inscriptions ouvertes ↗", "signups open ↗"), L(`Ouvertes ${quand(x.depuis)}`, `Open ${quand(x.depuis)}`)]
+    const [cls, txt, titre] = inscrit(x) ? ["ok", L("déjà inscrit", "already a member"), ""]
+      : x.etat === "ouvert" ? ["ok", L("inscriptions ouvertes ↗", "signups open ↗"), L(`Ouvertes ${quand(x.depuis)}`, `Open ${quand(x.depuis)}`)]
       : x.etat === "ferme" ? ["", L("sur invitation", "invite-only"), L(`Fermées ${quand(x.depuis)}`, `Closed ${quand(x.depuis)}`)]
       : ["", L("état inconnu", "status unknown"), x.detail || ""];
-    const p = x.etat === "ouvert" ? el("a", {class: "insc-puce puce " + cls, href: x.url, target: "_blank", rel: "noopener", title: titre}, txt)
+    const p = x.etat === "ouvert" && !inscrit(x) ? el("a", {class: "insc-puce puce " + cls, href: x.url, target: "_blank", rel: "noopener", title: titre}, txt)
       : el("span", {class: "insc-puce puce " + cls, title: titre}, txt);
     const vieux = lab.querySelector(".insc-puce"); vieux ? vieux.replaceWith(p) : lab.append(" ", p);
   }
