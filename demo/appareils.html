@@ -32,7 +32,7 @@ window.fetch = (url, opt = {}) => {
 };
 document.addEventListener("DOMContentLoaded", () => {
   const b = document.createElement("div");
-  b.setAttribute("style", "position:sticky;top:0;z-index:40;background:linear-gradient(90deg,#1d4ed8,#7c3aed);color:#fff;text-align:center;font:600 14px/1.4 system-ui,sans-serif;padding:8px 12px");
+  b.setAttribute("style", "position:sticky;top:0;z-index:40;background:linear-gradient(90deg,#1d4ed8,#0369a1);color:#fff;text-align:center;font:600 14px/1.4 system-ui,sans-serif;padding:8px 12px");
   b.innerHTML = (EN ? "🧪 Live demo: made-up data, nothing is saved. " : "🧪 Démo en ligne : données fictives, rien n'est enregistré. ")
     + `<a href="index.html" style="color:#fff;text-decoration:underline;display:inline-block;padding:4px 0">${EN ? "All demo pages" : "Toutes les pages de la démo"}</a>`;
   document.body.prepend(b);

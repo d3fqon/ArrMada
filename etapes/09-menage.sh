@@ -260,7 +260,7 @@ done <<<"\$(jq -c '.[] | select(.plays==0)' <<<"\$table")"
 # jamais le remplissage du NAS entier (photos, documents de la famille). Sans place accordée : jamais « plein ».
 NAS_SEUL="${STOCKAGE_NAS_SEUL}"; NAS_PLACE_GO="${STOCKAGE_NAS_PLACE:-0}"; NAS_DOSSIER="/srv/arrmada-disques/nas"
 # Quotas du disque : d'abord les séries et la musique qui dépassent leur quota (quotas.py), puis les films seulement
-# s'ils dépassent la leur (ou disque critique). Mesure et parts : reglages/quotas.json (carte Disques).
+# s'ils dépassent la leur (ou disque critique). Mesure et parts : reglages/quotas.json (onglet Stockage).
 films_quota=""
 if [[ "\${QUOTAS_ACTIFS:-true}" == "true" ]]; then
   qargs=(--menage --candidats "\$candidats" --deja "\$libere")

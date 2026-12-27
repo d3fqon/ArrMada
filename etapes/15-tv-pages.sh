@@ -32,6 +32,16 @@ tv_freebox() {
   fi
   command -v ffmpeg >/dev/null || paquets_installer ffmpeg >/dev/null 2>&1 \
     || { warn "TV en direct : ffmpeg non installé (apt) — TV non activée."; return 0; }
+  # Mode sourds et malentendants (pour tous, ou au moins un membre) : chaque chaîne sous-titrée existe aussi en version
+  # « … sous-titrée » (télétexte de la box, incrusté dans l'image par le relais)
+  local st=0 grp="" g f_n="${BASE_DIR}/jellyfin/.tv-freebox-chaines" avant=""
+  [[ "$SOURDS_MALENTENDANTS" == true ]] && st=1
+  jq -e '[.[]? | select(. == true)] | length > 0' "${BASE_DIR}/jellyfin/.sous-titres-equipage" >/dev/null 2>&1 && st=1
+  if (( st )); then
+    { python3 -c 'import PIL.ImageFont' 2>/dev/null && [[ -e /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]]; } \
+      || paquets_installer python3-pil fonts-dejavu-core >/dev/null 2>&1 || warn "TV en direct : python3-pil non installé (apt) — pas de chaînes sous-titrées."
+    for g in render video; do getent group "$g" >/dev/null && grp+="${grp:+ }$g"; done   # encodage par la carte graphique
+  fi
   cat "${SCRIPT_DIR}/outils/sbin/tv-freebox" > /usr/local/sbin/tv-freebox
   chmod 755 /usr/local/sbin/tv-freebox
   cat > /etc/systemd/system/tv-freebox.service <<EOF
@@ -40,8 +50,9 @@ Description=ArrMada : relais des chaînes TV de la Freebox vers Jellyfin
 After=network-online.target
 Wants=network-online.target
 [Service]
-Environment=TV_PORT=${TV_PORT}
+Environment=TV_PORT=${TV_PORT} TV_SOUS_TITRES=${st}
 ExecStart=/usr/local/sbin/tv-freebox
+${grp:+SupplementaryGroups=${grp}}
 DynamicUser=yes
 ProtectSystem=strict
 ProtectHome=yes
@@ -55,7 +66,8 @@ EOF
   systemctl daemon-reload; systemctl enable tv-freebox.service >/dev/null 2>&1 || true
   systemctl restart tv-freebox.service || { warn "TV en direct : relais tv-freebox non démarré (journalctl -u tv-freebox)."; return 0; }
   for i in {1..10}; do
-    n=$(curl -sf -m 15 "http://127.0.0.1:${TV_PORT}/playlist.m3u" | grep -c '^http') || n=0
+    # Sous-titres : le relais essaie chaque chaîne avant de donner sa liste (~25 s)
+    n=$(curl -sf -m 180 "http://127.0.0.1:${TV_PORT}/playlist.m3u" | grep -c '^http') || n=0
     (( n > 0 )) && break; sleep 2
   done
   (( n > 0 )) || { warn "TV en direct : la Freebox ne donne aucune chaîne (option TV du forfait, Freebox Player branché ?)."; return 0; }
@@ -73,7 +85,8 @@ EOF
       && ajout=1 || warn "TV en direct : guide des programmes non ajouté à Jellyfin."
   fi
   chans=$(curl -sf -m 15 -H "$A" "${JF}/LiveTv/Channels?Limit=1" | jq -r '.TotalRecordCount // 0') || chans=0
-  if (( ajout || chans == 0 )); then   # première fois : chaînes et programmes chargés tout de suite (sinon : chaque jour)
+  avant=$(cat "$f_n" 2>/dev/null) || avant=""
+  if (( ajout || chans == 0 )) || [[ "$avant" != "$n" && ( -n "$avant" || $st == 1 ) ]]; then   # première fois, ou liste changée : chaînes et programmes chargés tout de suite (sinon : chaque jour)
     t=$(curl -sf -m 15 -H "$A" "${JF}/ScheduledTasks" | jq -r '.[] | select(.Key == "RefreshGuide") | .Id') || t=""
     if [[ -n "$t" ]]; then
       curl -sf -m 15 -o /dev/null -X POST -H "$A" "${JF}/ScheduledTasks/Running/${t}" || true
@@ -84,7 +97,8 @@ EOF
     fi
     chans=$(curl -sf -m 15 -H "$A" "${JF}/LiveTv/Channels?Limit=1" | jq -r '.TotalRecordCount // 0') || chans=0
   fi
-  log "TV en direct : ${chans} chaîne(s) de la Freebox dans Jellyfin (menu « TV en direct »), avec le guide des programmes."
+  echo "$n" > "$f_n" 2>/dev/null || true
+  log "TV en direct : ${chans} chaîne(s) de la Freebox dans Jellyfin$( (( st )) && echo ", version sous-titrée comprise" ) (menu « TV en direct »), avec le guide des programmes."
   return 0
 }
 step "TV en direct (chaînes de la Freebox, si la machine est derrière une Freebox)..."

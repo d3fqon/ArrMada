@@ -594,7 +594,7 @@ CLEANUP_UNWATCHED_DAYS="${CLEANUP_UNWATCHED_DAYS:-$_mi_jamais}"   # intensité :
 #   - quand le disque dépasse CLEANUP_THRESHOLD_PERCENT, le ménage retire d'abord dans les sortes qui dépassent leur
 #     part (QUOTA_MENAGE_*) : séries jamais commencées puis saisons entièrement vues, albums jamais écoutés d'artistes non
 #     suivis, films selon les règles du ménage. Une sorte sous son quota n'est jamais touchée (sauf disque critique).
-#   Les livres pèsent trop peu pour être supprimés : leur quota ne sert qu'à l'affichage (carte Disques).
+#   Les livres pèsent trop peu pour être supprimés : leur quota ne sert qu'à l'affichage (onglet Stockage).
 # Défauts : films 35 %, séries 35 % (une série complète pèse vite 40-60 Go), musique 13 % (~300-400 Mo par album FLAC),
 # livres 2 % = 85 %, le seuil du ménage. Le reste : téléchargements en
 # cours, œuvres libres, marge. Script : scripts/quotas.py (lancé par le ménage, toutes les 2 h ; « quotas.py etat »).
@@ -1125,7 +1125,7 @@ PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-$_px}"
 PARTAGE_ARCHIVE_GO="${PARTAGE_ARCHIVE_GO:-$_pa}"
 RATIO_GARDE="${RATIO_GARDE:-auto}"
 C411_ZEN="${C411_ZEN:-auto}"
-# TRACKERS_PERSO : réglages d'un tracker à part (page Réglages, onglet Trackers et ratio, tableau en mode Expert) :
+# TRACKERS_PERSO : réglages d'un tracker à part (page Réglages, onglet Peer-to-Peer, tableau en mode Expert) :
 # « Nom=jours/ratio/sans fin » séparés par des virgules (nom de TRACKERS_REGLES sans « (API) », espaces en « _ » :
 # une valeur sans espace se relit telle quelle dans reglages.conf ; champ vide = valeur
 # commune ; sans fin = auto|oui|non). Le partage minimum ne descend jamais sous la règle du site.

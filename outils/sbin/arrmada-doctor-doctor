@@ -241,9 +241,11 @@ fi
 # 7. Mises à jour des applis (stack-maj) et du système
 mj="$BASE/reglages/maj.json"
 if [[ -r "$mj" ]]; then
-  while IFS='|' read -r cts de vers raison; do
-    att "Mode dégradé" "${cts} reste en ${de}, la ${vers} attend votre accord (${raison})" "lire ses notes de version, puis : page Réglages (Santé du navire) > Installer, ou arrmada-maj accepter ${cts%% *}" MAJ-ATTENTE
-  done < <(jq -r '.figees[] | "\(.conteneurs)|\(.de)|\(.vers)|\(.raisons[0] // "")"' "$mj" 2>/dev/null)
+  while IFS='|' read -r cts vers raison; do
+    if [[ "$vers" == "?" ]]; then
+      att "Mise à jour en attente" "${cts} : une nouvelle version attend votre accord (${raison})" "bouton « ⬆️ Installer » de la page Réglages, onglet Santé ; ou, dans un terminal sur le serveur : arrmada-maj accepter ${cts%% *}" MAJ-ATTENTE
+    else att "Mise à jour en attente" "${cts} : la version ${vers} attend votre accord (${raison})" "bouton « ⬆️ Installer » de la page Réglages, onglet Santé ; ou, dans un terminal sur le serveur : arrmada-maj accepter ${cts%% *}" MAJ-ATTENTE; fi
+  done < <(jq -r '.figees[] | "\(.conteneurs)|\(.vers)|\(.raisons[0] // "" | sub(" \\([\\[{].*$"; ""))"' "$mj" 2>/dev/null)
   [[ "$(jq '.figees | length' "$mj" 2>/dev/null)" == 0 ]] && ok "Mode des applis" "dernière version automatique, pour toutes"
   case "$(jq -r '.derniere.resultat // ""' "$mj")" in
     echec) ko "Dernière mise à jour" "$(jq -r .derniere.message "$mj")" "arrmada-maj etat ; sauvegardes des réglages dans ${BASE}/scripts/maj/sauvegardes" MAJ-ECHEC ;;

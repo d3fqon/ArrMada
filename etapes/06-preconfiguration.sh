@@ -254,12 +254,12 @@ Admin:Pilotage|appareils-web|Appareils|appareils|fas fa-network-wired|${SCHEMA}:
 Admin:Pilotage|authentik-server authentik-worker postgresql authentik-redis|Authentik|authentik|fas fa-key|${SCHEMA}://auth.${SSO_DOMAIN}/if/admin/|SSO|Un seul compte pour tous les services
 Admin:Pilotage|pihole|Pi-hole|pi-hole|fas fa-shield-alt|${SCHEMA}://pihole.${SSO_DOMAIN}/admin/|DNS|Bloque les pubs pour toute la maison
 Admin:Surveillance|@bilan|Santé du navire|bilan|fas fa-stethoscope|${SCHEMA}://reglages.${SSO_DOMAIN}|Bilan du matin|Bilan refait chaque matin, mises à jour, sauvegarde, arrêt du serveur
-Admin:Surveillance|@disques|Disques|disques|fas fa-hdd|${SCHEMA}://reglages.${SSO_DOMAIN}|Stockage|Place libre, part de chaque sorte de média, ménage, disques USB et NAS
+Admin:Surveillance|@disques|Stockage|disques|fas fa-hdd|${SCHEMA}://reglages.${SSO_DOMAIN}|Disques|Place libre, part de chaque sorte de média, ménage, disques USB et NAS
 Admin:Surveillance|uptimekuma|Uptime Kuma|uptime-kuma|fas fa-heartbeat|${SCHEMA}://kuma.${SSO_DOMAIN}|Supervision|Teste chaque service toutes les minutes
 Admin:Surveillance|portainer|Portainer|portainer|fas fa-ship|${SCHEMA}://portainer.${SSO_DOMAIN}|Conteneurs|Redémarrer, voir les journaux
 Admin:Coulisses des téléchargements|prowlarr flaresolverr gluetun|Prowlarr|prowlarr|fas fa-search|${SCHEMA}://prowlarr.${SSO_DOMAIN}|Indexeurs|Les sites où chercher films, séries et musique
 Admin:Coulisses des téléchargements|qbittorrent gluetun$([[ "$CROSS_SEED_ACTIF" == true ]] && echo " crossseed")|qBittorrent|qbittorrent|fas fa-magnet|${SCHEMA}://qbittorrent.${SSO_DOMAIN}|Torrents|Téléchargements, toujours via le VPN
-Admin:Coulisses des téléchargements|qbittorrent|Trackers et ratio|ratio|fas fa-balance-scale|${SCHEMA}://reglages.${SSO_DOMAIN}|Partage|Trackers privés, partage, ratio de chaque site
+Admin:Coulisses des téléchargements|qbittorrent|Peer-to-Peer|ratio|fas fa-balance-scale|${SCHEMA}://reglages.${SSO_DOMAIN}|Partage|Trackers privés, partage, ratio de chaque site
 Admin:Coulisses des téléchargements|autobrr|autobrr|autobrr|fas fa-bolt|${SCHEMA}://autobrr.${SSO_DOMAIN}|Ratio|Torrents gratuits des trackers privés
 Admin:Coulisses des téléchargements|bazarr|Bazarr|bazarr|fas fa-closed-captioning|${SCHEMA}://bazarr.${SSO_DOMAIN}|Sous-titres|Sous-titres français, réglés d'office
 EOF
@@ -374,9 +374,9 @@ homer_cartes() {
     # Adresse de secours connue : la carte passe par la page relais (choix fait par le navigateur de chaque appareil)
     [[ "$url" =~ ^https?://([a-z0-9-]+)\. ]] && n=${BASH_REMATCH[1]} || n=""
     [[ -n "$n" && -n "${SECOURS_URL[$n]:-}" ]] && url="assets/relais.html?s=${n}"
-    [[ "$slug" == disques ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=disques#disques"   # vue « Disques » de la page Réglages (voyant à part)
-    [[ "$slug" == bilan ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=bilan#sante"  # vue « Santé du navire » de la page Réglages
-    [[ "$slug" == ratio ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=ratio#ratio"  # vue « Trackers et ratio » de la page Réglages
+    [[ "$slug" == disques ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=disques#disques"   # vue « Stockage » de la page Réglages (voyant à part)
+    [[ "$slug" == bilan ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=bilan#sante"  # vue « Santé » de la page Réglages
+    [[ "$slug" == ratio ]] && url+=$([[ "$url" == *\?* ]] && echo "&" || echo "?")"v=ratio#ratio"  # vue « Peer-to-Peer » de la page Réglages
     if [[ "$grp" == Admin:* ]]; then [[ "$1" == admin ]] || continue; grp=${grp#Admin:}; else [[ "$1" == accueil ]] || continue; fi
     if [[ "$grp" != "$prev" ]]; then
       printf '  - name: "%s"\n    icon: "%s"\n    items:\n' "$grp" "${HOMER_GROUP_ICON[$grp]}"; prev="$grp"

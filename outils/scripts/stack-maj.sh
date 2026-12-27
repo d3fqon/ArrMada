@@ -96,6 +96,20 @@ sante() {
   (( $(date +%s) - t < 90 )) && echo demarre || echo ok
 }
 
+# Version d'une image : son étiquette, sinon la variable NOM_VERSION de l'appli (METUBE_VERSION…), sinon sa date
+version() {
+  podman image inspect "$1" 2>/dev/null | jq -r '.[0] as $i | (($i.RepoTags // $i.NamesHistory // [""])[0] | split("/") | last | split(":")[0]
+      | ascii_upcase | gsub("[^A-Z0-9]"; "_")) as $n
+    | ($i.Config.Labels // {})["org.opencontainers.image.version"] as $l
+    | if ($l // "") != "" and $l != "latest" then $l
+      else ([$i.Config.Env[]? | select($n != "" and startswith($n + "_VERSION=")) | split("=")[1]][0] // "") as $v
+      | if $v != "" then $v else "du " + ($i.Created[0:10] | split("-") | reverse | join("/")) end end' 2>/dev/null
+}
+# Commande de démarrage, sans le lanceur (tini, dumb-init) ni ses options : lui seul qui change ne change rien pour l'appli
+demarrage() {
+  podman image inspect "$1" 2>/dev/null | jq -c '(.[0].Config.Entrypoint // []) | if (.[0] // "" | test("(^|/)(tini|dumb-init|catatonit)$"))
+    then .[1:] | until(length == 0 or (.[0] | startswith("-") | not); .[1:]) else . end' 2>/dev/null
+}
 # Version « majeure » : premier nombre de l'étiquette (v7.0.3 -> 7). Les versions datées (2026.11.0) n'en ont pas.
 majeure() { local v=${1#v}; v=${v%%[!0-9]*}; [[ -n "$v" ]] && (( ${#v} < 4 )) && echo "$((10#$v))"; }
 # Dépôt où lire les notes de version : celui de l'appli (les images linuxserver pointent vers leur emballage)
@@ -113,15 +127,17 @@ depot() {
 # Raisons de retenir une nouvelle version (une par ligne ; rien = feu vert). $1 = ancienne image, $2 = nouvelle
 verifier() {
   local a=$1 n=$2 va vn ma mn champ x y repo cree notes
-  va=$(podman image inspect "$a" --format '{{index .Config.Labels "org.opencontainers.image.version"}}' 2>/dev/null)
-  vn=$(podman image inspect "$n" --format '{{index .Config.Labels "org.opencontainers.image.version"}}' 2>/dev/null)
+  va=$(version "$a")
+  vn=$(version "$n")
   ma=$(majeure "$va"); mn=$(majeure "$vn")
   [[ -n "$ma" && -n "$mn" ]] && (( mn > ma )) && echo "nouvelle version majeure (${va} → ${vn}) : souvent des réglages qui changent"
-  for champ in "ExposedPorts:ports réseau" "Volumes:dossiers de données" "User:compte utilisateur" "Entrypoint:commande de démarrage"; do
+  for champ in "ExposedPorts:ports réseau" "Volumes:dossiers de données" "User:compte utilisateur"; do
     x=$(podman image inspect "$a" --format "{{json .Config.${champ%%:*}}}" 2>/dev/null)
     y=$(podman image inspect "$n" --format "{{json .Config.${champ%%:*}}}" 2>/dev/null)
     [[ "$x" != "$y" ]] && echo "l'image change de ${champ#*:} (${x:-rien} → ${y:-rien})" | cut -c1-200
   done
+  x=$(demarrage "$a"); y=$(demarrage "$n")
+  [[ "$x" != "$y" ]] && echo "l'appli ne se lance plus de la même façon (${x:-rien} → ${y:-rien})" | cut -c1-200
   repo=$(depot "$n")
   if [[ -n "$repo" ]]; then
     cree=$(podman image inspect "$a" --format '{{.Created.UTC.Format "2006-01-02T15:04:05Z"}}' 2>/dev/null)
@@ -155,8 +171,8 @@ for ref in "${!REF_CTS[@]}"; do
     $ESSAI || { [[ "$(jq -r --arg r "$ref" '.[$r] // empty' "$FIG")" ]] && fig_del "$ref"; }
     continue
   fi
-  vn=$(podman image inspect "$nouveau" --format '{{index .Config.Labels "org.opencontainers.image.version"}}' 2>/dev/null)
-  va=$(podman image inspect "$ancien" --format '{{index .Config.Labels "org.opencontainers.image.version"}}' 2>/dev/null)
+  vn=$(version "$nouveau")
+  va=$(version "$ancien")
   raisons=""
   if grep -qxF -e "$ref" -e tout "$ACCEPT" 2>/dev/null; then note "${ref} : acceptée à la main, installée sans vérification."
   elif [[ "$(jq -r --arg r "$ref" '.[$r] | select(.echec) | .id_nouveau // empty' "$FIG")" == "$nouveau" ]]; then
@@ -174,7 +190,7 @@ for ref in "${!REF_CTS[@]}"; do
         --argjson e "$(jq --arg r "$ref" --arg i "$nouveau" '(.[$r].echec // false) and (.[$r].id_nouveau == $i)' "$FIG")" \
         '{conteneurs:$c, de:$a, vers:$n, id_garde:$g, id_nouveau:$i, raisons:($rs | split("\n") | map(select(length > 0))), depuis:$d, echec:$e}')"
       [[ "$deja" != "$nouveau" ]] && alerte "${REF_CTS[$ref]%% *} en mode dégradé" \
-        "${REF_CTS[$ref]} reste en version ${va:-?} : la ${vn:-?} attend votre accord ($(paste -sd';' <<<"$raisons")). Lire ses notes de version, puis repasser en dernière version automatique : page Réglages (Santé du navire) > Installer, ou arrmada-maj accepter ${REF_CTS[$ref]%% *}" 3
+        "${REF_CTS[$ref]} reste en version ${va:-?} : la ${vn:-?} attend votre accord ($(paste -sd';' <<<"$raisons")). Lire ses notes de version, puis repasser en dernière version automatique : page Réglages (Santé du navire) > Installer, ou, dans un terminal du serveur : arrmada-maj accepter ${REF_CTS[$ref]%% *}" 3
     fi
   else
     A_INSTALLER+=("$ref"); VERS[$ref]=${vn:-?}; NOUV[$ref]=$nouveau; NOUVELLES+=("${REF_CTS[$ref]} ${va:-?} → ${vn:-?}")
@@ -263,7 +279,7 @@ if (( ${#KO[@]} )); then
         podman unshare tar -xzf "$SAUV/$f" -C "$src" 2>/dev/null || note "⚠ ${c} : réglages non restaurés depuis ${SAUV}/${f}"
       done < "$SAUV/liste"
     done
-    va=$(podman image inspect "${REF_ANCIEN[$ref]}" --format '{{index .Config.Labels "org.opencontainers.image.version"}}' 2>/dev/null)
+    va=$(version "${REF_ANCIEN[$ref]}")
     fig_set "$ref" "$(jq -n --arg c "${REF_CTS[$ref]}" --arg a "${va:-?}" --arg n "${VERS[$ref]:-?}" \
       --arg g "${REF_ANCIEN[$ref]}" --arg i "${NOUV[$ref]}" \
       '{conteneurs:$c, de:$a, vers:$n, id_garde:$g, id_nouveau:$i, raisons:["la nouvelle version ne redémarrait pas : revenue à la version d'"'"'avant, avec ses réglages d'"'"'avant"], depuis:(now|floor), echec:true}')"

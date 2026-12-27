@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Réglages du navire</title>
+<title>Réglages</title>
 <link rel="icon" type="image/svg+xml" href="favicon-reglages.svg">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#596171;--line:#e3e6eb;--ok:#15803d;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--accbg:#e8effd;--shadow:0 1px 3px rgba(0,0,0,.06);--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s0:#94a3b8}
@@ -11,7 +11,20 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 110px}
-@media (min-width:1500px){.wrap{max-width:1680px;padding-inline:28px}#groupes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}#groupes>.vide{grid-column:1/-1}}
+/* Grand écran : sommaire à gauche, une seule rubrique à la fois à droite (.hors = les autres). Ailleurs : rubriques repliables l'une sous l'autre */
+#menu{display:none}
+@media (min-width:1100px){.wrap{max-width:1360px;padding-inline:28px}.corps{display:grid;grid-template-columns:290px minmax(0,1fr);gap:22px;align-items:start}
+  .hors{display:none!important}
+  #menu{display:flex;flex-direction:column;gap:4px;position:sticky;top:56px;max-height:calc(100vh - 150px);overflow:auto;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+  #menu button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 11px;align-items:center;text-align:left;font:inherit;color:var(--txt);background:none;border:0;border-radius:11px;padding:9px 11px;cursor:pointer}
+  #menu button:hover{background:var(--bg)}
+  #menu button[aria-current=true]{background:hsl(var(--h) 80% 50% / .14);box-shadow:inset 4px 0 0 hsl(var(--h) 65% 52%)}
+  #menu button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+  #menu .g-ico{grid-row:1/3}#menu b{font-size:15px;line-height:1.25}#menu b:only-of-type:last-of-type{align-self:center}
+  #menu small{grid-column:2;color:var(--mut);font-size:12.5px;line-height:1.3}
+  #menu .nmod{font-size:12px;font-weight:600;border-radius:6px;padding:0 7px;background:var(--acc);color:#fff}
+  .panneaux details.grp>summary{pointer-events:none}.panneaux details.grp>summary::after{display:none}
+  .panneaux .raz-tout{text-align:left}body:not(.vue-reglages) .raz-tout{display:none}}
 header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 header h1{font-size:22px;margin:0;flex:1}
 @media (max-width:480px){header{flex-wrap:wrap;gap:8px 12px}header h1{flex-basis:100%}header #langue{margin-right:auto}}
@@ -383,14 +396,14 @@ body.eq-ouvert{overflow:hidden}
 @media (max-width:600px){.eq-carte{grid-template-columns:40px 1fr}.eq-act{grid-column:1/-1}.eq-choix{grid-template-columns:1fr}.eq-fond{padding:0}.eq-boite{border-radius:0;min-height:100%}}
 /* ── Habillage : une couleur par rubrique (--h), onglets colorés, tuiles teintées, anneau du disque, tableau de bord du ratio ── */
 header h1{font-size:24px;letter-spacing:-.2px}
-body.vue-reglages{--vh:220}body.vue-sante{--vh:150}body.vue-disques{--vh:268}body.vue-ratio{--vh:25}
+body.vue-reglages{--vh:220}body.vue-sante{--vh:150}body.vue-disques{--vh:192}body.vue-ratio{--vh:25}
 header{padding-bottom:10px;border-bottom:3px solid hsl(var(--vh) 75% 55% / .35)}
 .vues{margin-top:12px}
 .vues a{font-weight:500;transition:transform .12s,box-shadow .12s}
 .vues a:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.vues a[data-v=reglages]{--th:220}.vues a[data-v=sante]{--th:150}.vues a[data-v=disques]{--th:268}.vues a[data-v=ratio]{--th:25}
+.vues a[data-v=reglages]{--th:220}.vues a[data-v=sante]{--th:150}.vues a[data-v=disques]{--th:192}.vues a[data-v=ratio]{--th:25}
 .vues a:not(.on){border-color:hsl(var(--th) 60% 80%)}
-.vues a.on{background:linear-gradient(135deg,hsl(var(--th) 75% 50%),hsl(calc(var(--th) + 25) 70% 45%));border-color:transparent;box-shadow:0 2px 8px hsl(var(--th) 70% 45% / .35)}
+.vues a.on{background:linear-gradient(135deg,hsl(var(--th) 75% 50%),hsl(calc(var(--th) - 12) 75% 42%));border-color:transparent;box-shadow:0 2px 8px hsl(var(--th) 70% 45% / .35)}
 /* Les quatre vues : grands boutons sur toute la largeur (4 colonnes, 2 × 2 au téléphone), grande icône au-dessus du texte, fond teinté */
 .vues{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 20px}
 .vues a{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:8px;min-height:128px;padding:16px 10px;font-size:20px;font-weight:700;line-height:1.2;border-width:2px;border-radius:18px}
@@ -406,11 +419,11 @@ details.grp>summary h2{display:flex;align-items:center;gap:10px}
 .partage-act .grat-garde td{white-space:normal}
 details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transform .15s}
 .opt.modif{box-shadow:inset 3px 0 0 var(--acc)}
-.mode .seg button[aria-pressed=true]{background:linear-gradient(135deg,#2563eb,#7c3aed)}
-.btn.p{background:linear-gradient(135deg,#2563eb,#4f46e5);border-color:transparent;box-shadow:0 2px 6px rgba(37,99,235,.3)}
+.mode .seg button[aria-pressed=true]{background:linear-gradient(135deg,#2563eb,#0284c7)}
+.btn.p{background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:transparent;box-shadow:0 2px 6px rgba(37,99,235,.3)}
 .btn.p:disabled{box-shadow:none}
 .btn:not(:disabled):hover{filter:brightness(1.04);border-color:hsl(220 60% 75%)}
-.bar.show{background:linear-gradient(90deg,var(--accbg),hsl(260 80% 96%))}
+.bar.show{background:linear-gradient(90deg,var(--accbg),hsl(200 80% 96%))}
 /* Santé du navire */
 .hero{background:linear-gradient(120deg,var(--okbg),var(--card))}
 .hero.attention{background:linear-gradient(120deg,var(--warnbg),var(--card))}.hero.panne{background:linear-gradient(120deg,var(--kobg),var(--card))}
@@ -423,7 +436,7 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 .tuile .jauge{height:6px}.tuile .jauge i{background:var(--acc)}.tuile .jauge i.plein{background:var(--ko)}
 .geste{background:var(--card);border-top:4px solid hsl(var(--gh,215) 65% 60%);transition:transform .12s,box-shadow .12s}
 .geste:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
-.geste:nth-child(1){--gh:215}.geste:nth-child(2){--gh:28}.geste:nth-child(3){--gh:150}.geste:nth-child(4){--gh:268}
+.geste:nth-child(1){--gh:215}.geste:nth-child(2){--gh:28}.geste:nth-child(3){--gh:150}.geste:nth-child(4){--gh:192}
 .geste b{font-size:15px}
 #serveur{border-left:4px solid hsl(0 65% 60%)}
 .btn.d{color:var(--ko);border-color:hsl(0 70% 80%)}
@@ -466,7 +479,7 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
 </head>
 <body>
 <div class="wrap">
-  <header><h1 data-t>⚙️ Réglages du navire</h1><select id="langue" aria-label="Langue / Language" title="Langue / Language"></select><a class="back" href="http://__NODE__.local/" data-t>← Accueil</a></header>
+  <header><h1 data-t>⚙️ Réglages</h1><select id="langue" aria-label="Langue / Language" title="Langue / Language"></select><a class="back" href="http://__NODE__.local/" data-t>← Accueil</a></header>
   <nav class="vues" id="vues"></nav>
   <div id="fetes" hidden></div>
   <p class="intro" data-t>Changer ce qu'on veut, puis « Appliquer » : le navire se met à jour tout seul en quelques minutes. Dans le doute, ne rien toucher : tout marche déjà.</p>
@@ -474,6 +487,7 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
     <button id="m-auto" aria-pressed="true" data-t>✨ Automatique</button><button id="m-expert" aria-pressed="false" data-t>🛠️ Expert</button></div>
     <span id="mode-aide"></span></div>
   <div id="etat" class="etat" hidden></div>
+  <div class="corps"><nav id="menu"></nav><div class="panneaux">
   <section id="sante" class="grp" hidden></section>
   <section id="disques" class="grp" hidden></section>
   <div id="groupes"><div class="vide" data-t>Chargement…</div></div>
@@ -482,6 +496,7 @@ details.grp>summary:hover .g-ico{transform:scale(1.06)}.g-ico{transition:transfo
     <div class="srv"><p data-t>Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.</p>
       <button class="btn" id="redemarrer" data-t>🔄 Redémarrer</button><button class="btn d" id="eteindre" data-t>🔌 Éteindre</button></div>
   </section>
+  </div></div>
 </div>
 <div id="bar" class="bar"><div class="in">
   <div class="n"><b id="nb"></b><small id="nbaide" data-t>Le script se relance pour les appliquer.</small></div>
@@ -523,7 +538,7 @@ function tr(f, e) {
   }
   return e ?? f;
 }
-const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.": "Server disk only. For more space: « More space » section below.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Mise à jour en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "détails réglés tout seuls, rappelés en gris. Mode Expert pour les changer.": "details set on their own, recalled in grey. Expert mode to change them.", "Réglé tout seul :": "Set on its own:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Réglés tout seuls en mode Automatique. Mode Expert pour les changer.": "Set on their own in Automatic mode. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Changer ce qu'on veut, puis « Appliquer » : le navire se met à jour tout seul en quelques minutes. Dans le doute, ne rien toucher : tout marche déjà.": "Change what you want, then « Apply »: the ship updates itself in a few minutes. When in doubt, touch nothing: everything already works.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "vide": "empty", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » lance la mise à jour du navire (quelques minutes).": "« Apply » saves, then the ship updates itself (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "⚠️ Erreur d'affichage de la page": "⚠️ Page display error", " — recharger la page ; si elle revient, la signaler (ArrMada, GitHub).": " — reload the page; if it comes back, report it (ArrMada, GitHub).", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "🔌 Demande d'extinction envoyée…": "🔌 Shutdown request sent…", "🔌 Serveur": "🔌 Server", "🔌 Éteindre": "🔌 Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🗄️ Disques": "🗄️ Disks", "🔁 Trackers et ratio": "🔁 Trackers and ratio", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
+const UI = {en: {"Annuler": "Cancel", "Appliquer": "Apply", "Appliquer ou annuler les modifications en attente, puis changer de langue.": "Apply or cancel the pending changes, then change the language.", "Aucune modification en attente": "No pending changes", "Bilan en cours…": "Check-up running…", "Caractères non permis.": "Characters not allowed.", "Changer une option ci-dessus, puis « Appliquer ».": "Change an option above, then « Apply ».", "Changé sur cette page": "Changed on this page", "Chargement…": "Loading…", "Demande envoyée : vérification puis relance du script…": "Request sent: checking, then running the script again…", "Dernière mise à jour,": "Last update,", "Disque USB": "USB disk", "Disque interne": "Internal disk", "Disque du serveur seul. Pour plus de place : rubrique « Plus de place ».": "Server disk only. For more space: « More space » section.", "Entre": "Between", "et": "and", "Format attendu : début-fin en heures, ex. 18-24.": "Expected format: start-end in hours, e.g. 18-24.", "Mise à jour en cours…": "Installation running…", "Installer la": "Install", "La page se reconnecte toute seule.": "The page reconnects on its own.", "Le bilan se refait chaque matin. Les mises à jour passent le dimanche à 4 h. En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "The check-up runs again every morning. Updates come on Sunday at 4 am. From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "Le script se relance pour les appliquer.": "The script runs again to apply them.", "Le serveur tourne sans écran ni clavier : l'éteindre d'ici avant de le débrancher, de le déplacer ou de partir longtemps. Pour le rallumer : un appui sur le bouton marche du PC, tout redémarre seul en 3 minutes environ.": "The server runs without a screen or keyboard: shut it down from here before unplugging it, moving it or leaving for a long time. To turn it back on: press the PC's power button, everything restarts on its own in about 3 minutes.", "Les réglages avancés sont choisis automatiquement.": "Advanced settings are chosen automatically.", "détails réglés tout seuls, rappelés en gris. Mode Expert pour les changer.": "details set on their own, recalled in grey. Expert mode to change them.", "Réglé tout seul :": "Set on its own:", "réglage avancé": "advanced setting", "réglages avancés": "advanced settings", "Réglés tout seuls en mode Automatique. Mode Expert pour les changer.": "Set on their own in Automatic mode. Expert mode to change them.", "oui": "yes", "non": "no", "aucun": "none", "NAS d'appoint": "Extra NAS", "Non envoyé : ": "Not sent: ", "Changer ce qu'on veut, puis « Appliquer » : le navire se met à jour tout seul en quelques minutes. Dans le doute, ne rien toucher : tout marche déjà.": "Change what you want, then « Apply »: the ship updates itself in a few minutes. When in doubt, touch nothing: everything already works.", "Page indisponible : ": "Page unavailable: ", "Redémarrer le serveur ? Tout est coupé environ 3 minutes, puis revient seul.": "Restart the server? Everything is down for about 3 minutes, then comes back on its own.", "Revenir à la valeur par défaut (celle écrite dans le script)": "Go back to the default value (the one written in the script)", "Réessayer": "Try again", "Réglage avancé : masqué en mode Automatique": "Advanced setting: hidden in Automatic mode", "Réglages du navire": "Ship's settings", "Réservé aux administrateurs.": "Administrators only.", "Tous les réglages sont visibles ; les réglages avancés sont marqués « avancé ».": "Every setting is visible; advanced settings are marked « advanced ».", "Valeur imposée au dernier lancement du script (ligne de commande) : elle l'emporte sur cette page": "Value forced at the last script run (command line): it overrides this page", "a été personnalisé à la main :": "was customised by hand:", "ont été personnalisés à la main :": "were customised by hand:", "annuler": "cancel", "avancé": "advanced", "bilan du": "check-up of", "démarrage…": "starting…", "imposé au lancement": "forced at launch", "lecture seule": "read-only", "modification en attente": "pending change", "modifications en attente": "pending changes", "modifié ici": "changed here", "modifiée": "changed", "modifiées": "changed", "vide": "empty", "point en ordre": "item in order", "points en ordre": "items in order", "remettre par défaut": "reset to default", "retour à la valeur par défaut": "back to the default value", "réglage avancé personnalisé": "customised advanced setting", "réglages avancés personnalisés": "customised advanced settings", "tout remettre en automatique": "set everything back to automatic", "« Appliquer » lance la mise à jour du navire (quelques minutes).": "« Apply » saves, then the ship updates itself (a few minutes).", "Étape": "Step", "Éteindre le serveur ? Films, musique, livres et pages d'administration seront coupés pour toute la maison.\n\nPour le rallumer : appuyer sur le bouton marche du PC.": "Shut the server down? Movies, music, books and admin pages will be off for the whole house.\n\nTo turn it back on: press the PC's power button.", "à corriger": "to fix", "•••••• (inchangé)": "•••••• (unchanged)", "← Accueil": "← Home", "⏏️ Éjecter": "⏏️ Eject", "⏳ Application en cours": "⏳ Applying", "⏳ En attente": "⏳ Waiting", "⏳ Le serveur redémarre des services": "⏳ The server is restarting services", "En ligne de commande : arrmada-doctor-doctor, arrmada-maj, arrmada-navire.": "From the command line: arrmada-doctor-doctor, arrmada-maj, arrmada-navire.", "⚠️ Erreur d'affichage de la page": "⚠️ Page display error", " — recharger la page ; si elle revient, la signaler (ArrMada, GitHub).": " — reload the page; if it comes back, report it (ArrMada, GitHub).", "⏳ Mise à jour en cours : ": "⏳ Update running: ", "🔌 Demande d'extinction envoyée…": "🔌 Shutdown request sent…", "🔌 Serveur": "🔌 Server", "🔌 Éteindre": "🔌 Shut down", "⚙️ Réglages du navire": "⚙️ Ship's settings", "⚠️ Rien n'a été appliqué": "⚠️ Nothing was applied", "⚠️ Toujours « Éjecter » un disque USB avant de le débrancher, et ne jamais toucher à son dossier ArrMada depuis un autre ordinateur : les applis perdraient la trace des films.": "⚠️ Always « Eject » a USB disk before unplugging it, and never touch its ArrMada folder from another computer: the apps would lose track of the movies.", "✅ Réglages appliqués": "✅ Settings applied", "✨ Automatique": "✨ Automatic", "🛠️ Expert": "🛠️ Expert", "❌ Échec": "❌ Failed", "🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).": "🔄 Apps in degraded mode: they keep their version, the new one waits for your go-ahead. Read its release notes, then « Install »: the app goes back to the latest version automatically (and returns to the old one on its own if anything goes wrong).", "🔄 Demande de redémarrage envoyée…": "🔄 Restart request sent…", "🔄 Mode dernière version automatique, pour toutes les applis.": "🔄 Latest version automatically, for every app.", "🔄 Redémarrer": "🔄 Restart", "🩺 Refaire le bilan": "🩺 Run the check-up again", "🩺 Santé du navire": "🩺 Ship's health", "disque du serveur d'abord": "server disk first", "disques ajoutés d'abord": "added disks first", "NAS d'abord": "NAS first", "le disque le plus libre d'abord": "the freest disk first", "tout sur le NAS": "everything on the NAS", "✅ branché": "✅ plugged in", "⚪ débranché": "⚪ unplugged", "⏏️ éjecté : peut être débranché": "⏏️ ejected: can be unplugged", "❌ injoignable (NAS éteint, adresse ou réseau)": "❌ unreachable (NAS off, address or network)", "⛔ écriture refusée : le compte du NAS n'a pas le droit d'écrire dans ce dossier": "⛔ write refused: the NAS account may not write to this folder", "⛔ pas un dossier dédié : il contient autre chose que des médias d'ArrMada (indiquer un dossier vide)": "⛔ not a dedicated folder: it holds more than ArrMada media (give an empty folder)"}};
 const t = s => tr(s, UI.en[s]);
 const nb = (n, un, plusieurs) => `${n} ${t(n > 1 ? plusieurs : un)}`;
 let modifs = {}, retraits = new Set();
@@ -556,13 +571,13 @@ function traduireSchema(d) {
 }
 document.documentElement.lang = LANGUE;
 if (LANGUE !== "fr") { document.title = t(document.title); for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.textContent.trim()); }
-// Quatre vues de la même page, chacune avec sa carte sur l'accueil : réglages (par défaut), santé du navire, disques, trackers et ratio
+// Quatre vues de la même page, chacune avec sa carte sur l'accueil : santé, stockage, peer-to-peer, réglages (par défaut)
 function vue() {
   // #sante / #disques ; à défaut ?v=bilan / ?v=disques (l'ancre se perd parfois en passant par la connexion Authentik)
   const q = {bilan: "sante", disques: "disques", ratio: "ratio"}[new URLSearchParams(location.search).get("v")] || "";
   const h = location.hash.slice(1), v = ["sante", "disques", "ratio"].includes(h) ? h : !h && q ? q : "reglages";
   document.body.className = "vue-" + v;
-  const T = {reglages: t("⚙️ Réglages du navire"), sante: t("🩺 Santé du navire"), disques: t("🗄️ Disques"), ratio: t("🔁 Trackers et ratio")};
+  const T = {sante: tr("🩺 Santé", "🩺 Health"), disques: tr("🗄️ Stockage", "🗄️ Storage"), ratio: "🔁 Peer-to-Peer", reglages: tr("⚙️ Réglages", "⚙️ Settings")};
   $("header h1").textContent = T[v];
   document.title = T[v].replace(/^\S+ /, "");
   $("#vues").replaceChildren(...Object.keys(T).map(k => {
@@ -572,10 +587,10 @@ function vue() {
 }
 // Teinte de chaque rubrique (pastille de l'icône, liseré, en-tête ouvert) : une couleur par famille de réglages
 const TEINTE = {"Modes": 220, "Famille": 28, "Films et séries": 352, "Musique": 318, "Livres": 38, "Sous-titres": 190, "Alertes": 46, "Entretien": 165,
-  "Quotas du disque": 268, "Ménage du disque": 135, "Plus de place": 205, "NAS": 245, "VPN des téléchargements": 200, "Sites de recherche": 212,
-  "Trackers privés": 335, "Partage et ratio": 150, "Connexion Internet": 182, "Réseau": 12, "Accès à distance": 258};
+  "Quotas du disque": 192, "Ménage du disque": 135, "Plus de place": 205, "NAS": 222, "VPN des téléchargements": 200, "Sites de recherche": 212,
+  "Trackers privés": 335, "Partage et ratio": 150, "Connexion Internet": 182, "Réseau": 12, "Accès à distance": 232};
 let aOuvrir = null;   // rubrique à ouvrir après un changement de vue (bouton « Régler » de la santé du navire)
-addEventListener("hashchange", () => { vue(); scrollTo(0, 0); if (aOuvrir) { ouvrirRubrique(aOuvrir); aOuvrir = null; } });
+addEventListener("hashchange", () => { vue(); majMenu(); scrollTo(0, 0); if (aOuvrir) { ouvrirRubrique(aOuvrir); aOuvrir = null; } });
 vue();
 let data = null, timer = null, envoi = false;
 // Mode « Automatique » (par défaut) : les réglages avancés sont masqués, le script les choisit (valeurs adaptées à
@@ -763,7 +778,7 @@ function controle(o, cur) {
   return el("span", {}, i, o.unite ? el("span", {class: "unite"}, o.unite) : null);
 }
 
-const ouverts = new Set(["Quotas du disque", "Ménage du disque", "Partage et ratio"]);   // ouverts d'emblée (vues Disques, Trackers et ratio)
+const ouverts = new Set(["Quotas du disque", "Ménage du disque", "Partage et ratio"]);   // ouverts d'emblée (vues Stockage et Peer-to-Peer)
 // Sites publics en service dans Prowlarr, avec leur drapeau ; ceux d'une autre langue que celle des préréglages
 // (anglais à part, la base de tous) portent « surtout en … », comme les trackers privés.
 // Rubrique « Trackers privés » : une carte par site (icône, nom, communauté, état du compte), ses champs dedans.
@@ -1023,6 +1038,7 @@ function rendre(tout = true) {
   $("#appliquer").textContent = occupe ? t("Mise à jour en cours…") : t("Appliquer");
   $("#bar").classList.toggle("show", n > 0);
   rendreNas(); rendreReseau(); rendreInscriptions(); rendrePartage(); rendrePolitique(); rendreIntensite();
+  majMenu();
 }
 
 function rendreEtat() {
@@ -1074,7 +1090,7 @@ function rendreDisques(st) {
   kids.push(el("div", {class: "resume"}, st.pool
     ? L(`Place totale ${go(st.taille)}, dont ${go(st.libre)} libres · nouveaux fichiers : ${PRIO[st.priorite] || st.priorite} · ${st.marge} Go gardés libres par disque`,
         `Total space ${go(st.taille)}, ${go(st.libre)} free · new files: ${PRIO[st.priorite] || st.priorite} · ${st.marge} GB kept free per disk`)
-    : t("Disque du serveur seul. Pour plus de place : rubrique « Plus de place » ci-dessous.")));
+    : t("Disque du serveur seul. Pour plus de place : rubrique « Plus de place ».")));
   const anneau = anneauDisque(); if (anneau) kids.push(anneau);
   const enCours = (st.message || "").startsWith("Éjection");
   if (st.message) kids.push(el("div", {class: "msg"}, st.message));   // déjà limité à 10 min par arrmada-stockage
@@ -1107,7 +1123,7 @@ const ICONE_SUJET = {"Applis": "📦", "Tâches de fond": "⏱️", "VPN": "🔒
   "Adresse du serveur": "📍", "DNS (Pi-hole)": "🧭", "Page d'accueil": "🏠", "Santé des disques": "💽", "Système": "🐧", "Heure": "🕒",
   "Mémoire": "🧠", "Alertes": "🔔", "Podman": "🐳"};
 const SUJET_EN = {"Applis": "Apps", "Tâches de fond": "Background tasks", "Adresse du serveur": "Server address", "Page d'accueil": "Home page",
-  "Santé des disques": "Disk health", "Système": "System", "Heure": "Clock", "Mémoire": "Memory", "Alertes": "Alerts"};
+  "Santé des disques": "Disk health", "Système": "System", "Heure": "Clock", "Mise à jour en attente": "Update waiting", "Mémoire": "Memory", "Alertes": "Alerts"};
 // Noms affichés : « Place (/) » → Stockage (un autre disque garde son chemin), Mémoire (RAM), Adresse IP
 const NOM_SUJET = {"Mémoire": ["Mémoire (RAM)", "Memory (RAM)"], "Adresse du serveur": ["Adresse IP", "IP address"]};
 function nomSujet(x) {
@@ -1175,8 +1191,9 @@ const BILAN_EN = {
   "{0} : les films et séries qui y sont ont disparu des applis": "{0}: the movies and shows stored there have vanished from the apps",
   "vérifier que le NAS est allumé ; arrmada-stockage etat": "check that the NAS is on ; arrmada-stockage etat",
   "vérifier que le NAS est allumé ; arrmada-nas etat": "check that the NAS is on ; arrmada-nas etat",
-  "{0} reste en {1}, la {2} attend votre accord ({3})": "{0} stays on {1}, {2} awaits your approval ({3})",
-  "lire ses notes de version, puis : page Réglages (Santé du navire) > Installer, ou arrmada-maj accepter {0}": "read its release notes, then: Settings page (Ship's health) > Install, or arrmada-maj accepter {0}",
+  "{0} : la version {1} attend votre accord ({2})": "{0}: version {1} awaits your approval ({2})",
+  "{0} : une nouvelle version attend votre accord ({1})": "{0}: a new version awaits your approval ({1})",
+  "bouton « ⬆️ Installer » de la page Réglages, onglet Santé ; ou, dans un terminal sur le serveur : arrmada-maj accepter {0}": "« ⬆️ Install » button on the Settings page, Health tab ; or, in a terminal on the server: arrmada-maj accepter {0}",
   "dernière version automatique, pour toutes": "latest version automatically, for all",
   "arrmada-maj etat ; sauvegardes des réglages dans {0}/scripts/maj/sauvegardes": "arrmada-maj etat ; settings backups in {0}/scripts/maj/sauvegardes",
   "{0} à {1} h {2} : {3}": "{0} at {1}:{2}: {3}",
@@ -1640,7 +1657,34 @@ function rubriqueDe(l) {
   const g = (data.schema || []).find(g => g.groupe === nom || g.groupe.startsWith(nom + " ") || nom.startsWith(g.groupe));
   return g ? g.groupe : null;
 }
+// Sommaire des grands écrans : les rubriques de la vue, et celle qui est affichée (choisie par vue)
+const PANNEAU = {sante: "#sante", disques: "#disques", ratio: "Partage et ratio", reglages: "Modes"};
+const GRAND = matchMedia("(min-width:1100px)");
+GRAND.addEventListener("change", () => majMenu());
+function majMenu() {
+  if (!data) return;
+  const v = document.body.className.replace("vue-", ""), menu = $("#menu");
+  const fixe = (sel, ico, nom, res, h) => ({cle: sel, box: $(sel), ico, nom, res, h, n: ""});
+  const l = [...document.querySelectorAll("#groupes .grp")].filter(b => (VUE_GROUPE[b.dataset.groupe] || "reglages") === v).map(b => {
+    const g = data.schema.find(x => x.groupe === b.dataset.groupe), n = b.querySelector(".nmod");
+    return {cle: g.groupe, box: b, ico: g.icone, nom: g.nom || g.groupe, res: g.resume || "", h: TEINTE[g.groupe] ?? 215, n: n.hidden ? "" : n.textContent.replace(/\D+/g, "")}; });
+  if (v === "sante") { l.unshift(fixe("#sante", "🩺", L("Bilan", "Check-up"), L("état, mises à jour, sauvegarde", "status, updates, backup"), 150));
+    l.push(fixe("#serveur", "🔌", L("Serveur", "Server"), L("redémarrer, éteindre", "restart, shut down"), 0)); }
+  if (v === "disques") l.unshift(fixe("#disques", "📊", L("Place", "Space"), L("ce qui est pris, ce qui reste", "what is used, what is left"), 205));
+  const vus = l.filter(x => !x.box.hidden); if (!vus.length) { menu.replaceChildren(); return; }
+  const choisi = vus.find(x => x.cle === PANNEAU[v]) || vus[0];
+  for (const x of l) x.box.classList.toggle("hors", x !== choisi);
+  if (GRAND.matches && choisi.box.tagName === "DETAILS") { choisi.box.open = true; mesurerAides(choisi.box); }
+  const signe = v + JSON.stringify(vus.map(x => [x.cle, x.nom, x.n]));
+  if (menu.dataset.signe !== signe) {   // refait seulement s'il change : le focus du clavier reste en place
+    menu.dataset.signe = signe; menu.setAttribute("aria-label", L("Rubriques", "Sections"));
+    menu.replaceChildren(...vus.map(x => el("button", {type: "button", "data-cle": x.cle, title: x.res, style: `--h:${x.h}`, onclick: () => { PANNEAU[v] = x.cle; majMenu(); menu.scrollIntoView({block: "nearest"}); if ($(".corps").getBoundingClientRect().top < 0) $(".corps").scrollIntoView(); }},
+      el("span", {class: "g-ico", "aria-hidden": "true"}, x.ico), el("b", {}, x.nom), x.n ? el("span", {class: "nmod"}, x.n) : null, el("small", {}, x.res))));
+  }
+  for (const b of menu.children) b.setAttribute("aria-current", String(b.dataset.cle === choisi.cle));
+}
 function ouvrirRubrique(g) {
+  PANNEAU[g.startsWith("#") ? (g === "#disques" ? "disques" : "sante") : VUE_GROUPE[g] || "reglages"] = g; majMenu();
   const box = g.startsWith("#") ? $(g) : [...document.querySelectorAll("#groupes .grp")].find(x => x.dataset.groupe === g);
   if (!box) return;
   if (box.tagName === "DETAILS") box.open = true;
@@ -1674,12 +1718,13 @@ function rendreSante(b, m) {
       kids.push(el("div", {class: "resume"}, (x.etat === "en_cours" ? "⏳ " : x.etat === "echec" ? "❌ " : "✅ ") + msgL(x)
         + (x.maj && x.etat !== "en_cours" ? ` · ${quand(x.maj)}` : "")));
     if (b.lignes.some(l => l.niveau !== "ok" && l.remede && CMD_RE().test(msgB(l.remede))))
-      kids.push(el("div", {class: "resume"}, L("Les passages en gris sont des commandes à taper sur le serveur, pour le capitaine (manuel du capitaine, 6) ; le bouton « 🔧 Réparer », quand il est là, s'en charge tout seul.", "The grey parts are commands to type on the server, for the captain (captain's manual, 6); the « 🔧 Repair » button, when present, does it on its own.")));
+      kids.push(el("div", {class: "resume"}, L("Un bouton est proposé ? Il suffit. Sinon, les passages en gris sont des commandes à lancer dans un terminal, sur le serveur (manuel du capitaine, 6).", "Is there a button? It is enough. Otherwise, the grey parts are commands to run in a terminal, on the server (captain's manual, 6).")));
     for (const l of b.lignes.filter(l => l.niveau !== "ok")) {
       kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {title: l.code || ""}, `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}`),
-        el("div", {class: "det"}, msgB(l.message)), l.remede ? remede(l.remede) : null),
+        el("div", {class: "det"}, msgB(l.code === "MAJ-ATTENTE" ? l.message.replace(/\((.*)\)$/, (_, r) => `(${raisonMaj(r)})`) : l.message)), l.remede ? remede(l.remede) : null),
         el("div", {class: "boutons"}, rubriqueDe(l) ? el("button", {class: "btn", title: L("Ouvrir la rubrique des réglages concernée", "Open the related settings section"),
           onclick: () => allerRubrique(rubriqueDe(l))}, L("⚙️ Régler", "⚙️ Settings")) : null,
+        ...(l.code === "MAJ-ATTENTE" ? (m.figees || []).filter(f => l.message.startsWith(f.conteneurs + " ")).map(f => btnInstaller(f, m)) : []),
         l.reparation ? el("button", {class: "btn", disabled: occ, title: L("Réparation automatique : ", "Automatic repair: ") + l.reparation,
           onclick: () => reparer(l)}, occ && x.action === "reparer" && x.etat === "en_cours" ? L("Réparation…", "Repairing…") : L("🔧 Réparer", "🔧 Repair")) : null,
         IGNORABLES.has(l.code) ? el("button", {class: "btn", "aria-expanded": String(ignorerOuvert === l.code), title: L("Ne plus signaler cet avertissement, pour un temps ou pour toujours", "Stop reporting this warning, for a while or for good"),
@@ -1706,13 +1751,25 @@ function rendreSante(b, m) {
   return !!(bilanDemande || majDemande || m.en_cours || gesteEnCours() || navireEnCours());
 }
 // Mises à jour des applis : une ligne de résumé, le tableau détaillé replié ; applis en mode dégradé à part
+const btnInstaller = (f, m) => el("button", {class: "btn", disabled: !!(m.en_cours || majDemande), onclick: () => accepterMaj(f.conteneurs.split(" ")[0], f)}, f.echec ? t("Réessayer") : L("⬆️ Installer", "⬆️ Install"));
+// Raison de l'attente, en mots simples (le texte complet de stack-maj reste en infobulle)
+function raisonMaj(r) {
+  if (/commande de démarrage|ne se lance plus/.test(r)) return L("sa façon de démarrer a changé", "the way it starts has changed");
+  if (/ports réseau/.test(r)) return L("ses ports réseau ont changé", "its network ports have changed");
+  if (/dossiers de données/.test(r)) return L("ses dossiers de données ont changé", "its data folders have changed");
+  if (/compte utilisateur/.test(r)) return L("son compte utilisateur a changé", "its user account has changed");
+  if (/version majeure/.test(r)) return L("c'est une version majeure, avec souvent des réglages qui changent", "it is a major version, often with settings that change");
+  if (/notes de version/.test(r)) return L("ses notes de version annoncent un changement à surveiller", "its release notes announce a change to watch");
+  if (/ne redémarrait pas/.test(r)) return L("la nouvelle version ne démarrait pas : l'ancienne est revenue, avec ses réglages", "the new version would not start: the old one is back, with its settings");
+  return r;
+}
 function rendreMajApplis(m) {
   const out = [el("h2", {}, L("🔄 Mises à jour des applis", "🔄 App updates"))], figees = m.figees || [];
   if (figees.length) {
-    out.push(el("div", {class: "resume"}, t("🔄 Applis en mode dégradé : elles gardent leur version, la nouvelle attend votre accord. Lire ses notes de version, puis « Installer » : l'appli repasse en dernière version automatique (et revient seule à l'ancienne en cas de pépin).")));
+    out.push(el("div", {class: "resume"}, L("Une nouvelle version attend votre accord : un changement important a été repéré, l'appli reste donc comme elle est. « Installer » s'occupe de tout ; si la nouvelle version ne démarre pas, l'ancienne revient toute seule.", "A new version awaits your approval: an important change was spotted, so the app stays as it is. « Install » takes care of everything; if the new version does not start, the old one comes back on its own.")));
     for (const f of figees)
-      out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, L(`${f.conteneurs} : reste en ${f.de}, la ${f.vers} attend`, `${f.conteneurs}: stays on ${f.de}, ${f.vers} is waiting`)), el("div", {class: "det"}, (f.raisons || []).join(" · "))),
-        el("button", {class: "btn", disabled: !!(m.en_cours || majDemande), onclick: () => accepterMaj(f.conteneurs.split(" ")[0], f)}, f.echec ? t("Réessayer") : `${t("Installer la")} ${f.vers}`)));
+      out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, f.vers && f.vers !== "?" ? L(`${f.conteneurs} : nouvelle version ${f.vers}`, `${f.conteneurs}: new version ${f.vers}`) : L(`${f.conteneurs} : nouvelle version disponible`, `${f.conteneurs}: new version available`)),
+        el("div", {class: "det", title: (f.raisons || []).join(" · ")}, (f.de && f.de !== "?" ? L(`Installée : ${f.de}`, `Installed: ${f.de}`) + " · " : "") + (f.raisons || []).map(raisonMaj).join(" · "))), btnInstaller(f, m)));
   }
   if (m.en_cours || majDemande)
     out.push(el("div", {class: "dsq"}, el("div", {class: "det"}, t("⏳ Mise à jour en cours : ") + (majDemande && !m.en_cours ? t("démarrage…") : (m.derniere || {}).message || "")), el("span")));
@@ -1870,16 +1927,16 @@ async function navire(action, n) {
 }
 // Dernière mise à jour des applis : « Installées : appli v1 → v2 ; … » en tableau (Appli, Avant, Après) ; sinon le texte
 function tableauMaj(d, auto) {
-  const msg = d.message || "", i = msg.indexOf(" : ");
-  const lignes = i > 0 ? msg.slice(i + 3).split(" ; ").map(x => x.match(/^(\S+) (.+?) → (.+)$/)) : [];
+  const msg = d.message || "", i = msg.startsWith("Installées : ") ? 10 : -1;
+  const lignes = i > 0 ? msg.slice(i + 3).replace(/\. En mode dégradé .*$/, "").split(" ; ").map(x => x.match(/^(.+?) (\S+|du \S+) → (.+)$/)) : [];
   const tete = (auto ? L("Automatiques, le dimanche à 4 h. ", "Automatic, on Sundays at 4 am. ") : "") + `${t("Dernière mise à jour,")} ${quand(d.debut)}`;
   if (!lignes.length || lignes.some(x => !x))
-    return el("div", {class: "dsq"}, el("div", {class: "det"}, `${tete} : ${msg}`), el("span"));
+    return el("div", {class: "dsq"}, el("div", {class: "det"}, `${tete} : ${msgB(msg)}`), el("span"));
   const sansNum = v => v === "?" || v === "latest";
   const ver = (a, b) => sansNum(a) && sansNum(b) ? [L("nouvelle image", "new image"), ""] : [a, b];
   const rows = lignes.map(([, nom, a, b]) => { const [x, y] = ver(a, b);
     return el("tr", {}, el("td", {}, nom), el("td", {class: "mut"}, x), el("td", {}, y ? "→ " + y : "")); });
-  const n = lignes.length, res = d.resultat && d.resultat !== "ok" ? ` · ${d.resultat}` : "";
+  const n = lignes.length, res = d.resultat && d.resultat !== "ok" ? " · " + ({degrade: L("le reste attend votre accord", "the rest awaits your approval"), retour: L("retour à l'ancienne version pour certaines", "some went back to the old version"), echec: L("❌ échec", "❌ failed")}[d.resultat] || d.resultat) : "";
   const det = el("details", {class: "dsq", repli: "maj-applis"}, el("summary", {}, `${tete} · ` + L(`${n} appli${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour`, `${n} app${n > 1 ? "s" : ""} updated`) + res),
     el("table", {class: "tmaj"}, el("thead", {}, el("tr", {}, el("th", {}, L("Appli", "App")), el("th", {}, L("Avant", "Before")), el("th", {}, L("Après", "After")))),
       el("tbody", {}, ...rows)));
@@ -1942,7 +1999,7 @@ function rendreGestes() {
   out.push(el("div", {class: "gestes"}, ...cartes));
   return out;
 }
-// Rubrique « Ménage du disque » (vue Disques) : en tête, l'aperçu (ce qui partirait, place gagnée) et le lancement à la
+// Rubrique « Ménage du disque » (vue Stockage) : en tête, l'aperçu (ce qui partirait, place gagnée) et le lancement à la
 // main ; en dessous, les règles. Remplie à chaque rafraîchissement de la page.
 // ── Politique de stockage (taille des disques -> quotas, qualité, films à succès, ménage) et curseurs des quotas.
 // En %, les quatre curseurs sont liés : en bouger un répartit le reste entre les trois autres au prorata, total constant.
@@ -2684,9 +2741,9 @@ async function refaireBilan() {
   relancer(3000);
 }
 async function accepterMaj(nom, f) {
-  const raisons = (f.raisons || []).join(LANGUE === "fr" ? " ; " : "; ");
-  if (!confirm(L(`Installer ${f.conteneurs} ${f.vers} et repasser en dernière version automatique ?\n\nEn mode dégradé parce que : ${raisons}.\n\nLes applis redémarrent pendant 1 à 2 minutes. Si ${nom} ne repart pas, il revient tout seul à la version ${f.de}.`,
-    `Install ${f.conteneurs} ${f.vers} and go back to the latest version automatically?\n\nIn degraded mode because: ${raisons}.\n\nThe apps restart for 1 to 2 minutes. If ${nom} does not come back, it returns to version ${f.de} on its own.`))) return;
+  const raisons = (f.raisons || []).map(raisonMaj).join(LANGUE === "fr" ? " ; " : "; ");
+  if (!confirm(L(`Installer la nouvelle version de ${nom} ?\n\nElle attendait votre accord : ${raisons}.\n\nL'appli redémarre pendant 1 à 2 minutes. Si elle ne repart pas, l'ancienne version revient toute seule, avec ses réglages.`,
+    `Install the new version of ${nom}?\n\nIt was awaiting your approval: ${raisons}.\n\nThe app restarts for 1 to 2 minutes. If it does not come back, the old version returns on its own, with its settings.`))) return;
   try { await entretien({accepter: nom}); majDemande = Date.now() / 1000; rendreSante(data.bilan, data.miseajour); }
   catch (err) { alert(t("Non envoyé : ") + err.message); }
   relancer(3000);
@@ -2725,6 +2782,7 @@ async function charger() {
     occupe = d.etat && ["en_cours", "attente"].includes(d.etat.etat);
     if (rendreDisques(d.stockage)) occupe = true;
     if (rendreSante(d.bilan, d.miseajour)) occupe = true;
+    majMenu();
     rendreMenage(); rendreQuotas(); rendreArrivages(); rendreReprise();
     rendreAlim(d.alimentation);
   } catch (err) {

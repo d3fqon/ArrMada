@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Généré par __SCRIPT__ : partage de la place entre films, séries, musique et livres (QUOTAS_ACTIFS).
-# Lancé par cleanup-by-space.sh (toutes les 2 h, et boutons « Aperçu » / « Lancer le ménage » de la carte Disques).
+# Lancé par cleanup-by-space.sh (toutes les 2 h, et boutons « Aperçu » / « Lancer le ménage » de l'onglet Stockage).
 #   1. mesure la place de chaque sorte (Radarr, Sonarr, dossiers musique et livres) et son quota permis : reglages/quotas.json ;
 #   2. QUOTA_ECONOME : à 90 % de son quota, ce qui n'est pas encore téléchargé passe en qualité légère (films, séries :
 #      profil « __ECO__ » ; musique : profil MP3) ; retour à la normale sous 75 %, seulement pour ce que ce script a changé ;
@@ -303,7 +303,7 @@ if MENAGE and oui("QUOTAS_ACTIFS") and usage >= SEUIL:
             open(rappel, "w").close()
             noms = " et ".join({"series": "les séries", "musique": "la musique"}[t] for t in sans_issue)
             os.system(f'"{ALERTE}" "disque presque plein" "Disque à {usage} % : {noms} dépasse(nt) leur quota, mais rien n\'est à retirer '
-                      f'(tout est regardé ou récent). Agrandir la place ou faire le tri à la main (page Réglages, onglet Disques)." 4 >/dev/null 2>&1')
+                      f'(tout est regardé ou récent). Agrandir la place ou faire le tri à la main (page Réglages, onglet Stockage)." 4 >/dev/null 2>&1')
 
 # ── Sorties ──────────────────────────────────────────────────────────────────────────────────────────────────────
 if CANDIDATS and partis:
