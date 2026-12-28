@@ -54,17 +54,20 @@
 - 📜 **Modo libre de derechos**, por defecto: sin VPN ni cuenta, 100 % legal (películas de dominio público, música libre, clásicos). Las descargas son opcionales, desactivadas por defecto, requieren **tu propia suscripción VPN de pago** (no incluida) y pasan **siempre** por ella;
 - 🔧 **Una página de ajustes** en el navegador, actualizaciones comprobadas, copia de seguridad cada noche, revisión de salud cada mañana (con botón de reparación), actualización en un clic.
 
-<p align="center">
-  <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
-</p>
+### 🧭 Dos interfaces, cada uno elige la suya
+
+<table>
+<tr>
+<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-es.png" alt="La Cubierta, la interfaz unificada (recomendada): películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los invitados entran sin contraseña"><br><b>🧭 La Cubierta, la interfaz unificada (recomendada)</b><br><sub>películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los invitados entran sin contraseña</sub></td>
+<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="La interfaz clásica: una tarjeta por app, para quien prefiere elegir la suya"><br><b>🏠 La interfaz clásica</b><br><sub>una tarjeta por app, para quien prefiere elegir la suya</sub></td>
+</tr>
+</table>
 
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-es.png" alt="La Cubierta: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo" width="780"><br>
-  <sub>🧭 La Cubierta: películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los álbumes suenan y los libros se abren también aquí, y los invitados entran sin contraseña, sin que se guarde nada</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Probar la demo en línea</b></a><br>
-  <sub><i>Demo: datos ficticios, sin servidor, para imitar lo más posible una instalación real. Las películas son obras libres (dominio público o licencia libre) reproducidas desde YouTube, con carteles y retratos de época de Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); en su casa vienen de su propia biblioteca.</i></sub>
+  <sub><i>Demo: datos ficticios, sin servidor, para imitar lo más posible una instalación real. Las películas son obras libres (dominio público o licencia libre) reproducidas desde YouTube, con carteles y retratos de época de Wikimedia Commons (<a href="pont/demo/img/CREDITS.md">créditos</a>); en su casa vienen de su propia biblioteca.</i></sub>
 </p>
 
 <table>

@@ -937,7 +937,8 @@ for _f in "$_lg"/*.tmp; do
   [[ -e "$_f" ]] || continue
   if grep -q '<svg' "$_f" && ! grep -qiE '<script|javascript:|[[:space:]]on[a-z]+=' "$_f"; then mv -f "$_f" "${_f%.tmp}.svg"; else rm -f "$_f"; fi
 done
-chmod 644 "$_lg"/*.svg 2>/dev/null || true
+cp -f "${SCRIPT_DIR}/outils/logos/logo-anime.webp" "$_lg/"   # carte ArrMada de l'onglet Santé
+chmod 644 "$_lg"/*.{svg,webp} 2>/dev/null || true
 # Fond de la page de connexion (Authentik) : vieille carte au trésor, une île par service avec son icône Homer
 # (icônes intégrées à l'image : un fond d'écran ne charge rien d'autre). Servie par l'accueil : assets/icons/carte-tresor.svg.
 cat "${SCRIPT_DIR}/outils/scripts/carte-tresor.py" > "${BASE_DIR}/scripts/carte-tresor.py"

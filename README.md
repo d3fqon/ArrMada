@@ -64,22 +64,25 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 - 📜 **Copyright-free mode**, the default: no VPN, no account, 100% legal. Every night, the ship takes free works aboard: public-domain movies (Chaplin, Keaton…), freely licensed music, great literary classics;
 - 🏴‍☠️ **Downloads**, off by default, optional and combinable with copyright-free mode: they need **your own paid VPN subscription** (not provided) and **always** go through it, never in the open. If the VPN drops, they stop;
 - 🔧 **A settings page** in the browser, watched updates, backups, a health check: **no need to touch the terminal** after installation;
-- 🌍 **Presets in six languages**: French, English, German, Spanish, Italian and Brazilian Portuguese. One wizard question sets audio and subtitles, radios, TV channels, book genres (ArrMada's own pages speak English and French: [details](#-french-by-default-five-more-languages-on-request));
+- 🌍 **Presets in six languages**: French, English, German, Spanish, Italian and Brazilian Portuguese. One wizard question sets audio and subtitles, radios, TV channels, book genres (most of ArrMada's own pages speak all six: [details](#-french-by-default-five-more-languages-on-request));
 - ⛵ **ArrMada updates itself in one click**: backup first, checked download, and back to the previous version on its own if the new one fails.
 
-<p align="center">
-  <img src="ArrMada_Documentation_images/accueil-en.png" alt="The ArrMada home page" width="780">
-</p>
+### 🧭 Two interfaces, everyone picks their own
+
+<table>
+<tr>
+<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-en.png" alt="The Deck, the unified interface (recommended): movies, shows, music and books in one place; “Play” starts the movie right there"><br><b>🧭 The Deck, the unified interface (recommended)</b><br><sub>movies, shows, music and books in one place; “Play” starts the movie right there</sub></td>
+<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="The classic interface: one card per app, for those who prefer to pick theirs"><br><b>🏠 The classic interface</b><br><sub>one card per app, for those who prefer to pick theirs</sub></td>
+</tr>
+</table>
 
 Everything is installed and configured by **a single Bash script**, with nothing to edit inside it: a wizard opens in the browser on first run.
 
 ### 📸 On board
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-en.png" alt="The Deck: movies, shows, music and books in one place; “Play” starts the movie right there" width="780"><br>
-  <sub>🧭 The Deck: movies, shows, music and books in one place; “Play” starts the movie right there</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Try the online demo</b> (the Deck, Settings, Devices)</a><br>
-  <sub><i>Demo: made-up data, no server, built to mimic a real install as closely as possible. The movies are free works (public domain or open licence) played from YouTube, with period posters and portraits from Wikimedia Commons ([credits](pont/demo/img/CREDITS.md)); at home they come from your own library.</i></sub>
+  <sub><i>Demo: made-up data, no server, built to mimic a real install as closely as possible. The movies are free works (public domain or open licence) played from YouTube, with period posters and portraits from Wikimedia Commons (<a href="pont/demo/img/CREDITS.md">credits</a>); at home they come from your own library.</i></sub>
 </p>
 
 <table>
@@ -144,7 +147,7 @@ ArrMada was born in France and is aimed first at French-speaking households. The
 - that language's radios (BBC, Deutschlandfunk, Cadena SER, Rai Radio, Antena 1…), live TV channels, YouTube channels, followed authors, book genres, free classics (Project Gutenberg) and search sites;
 - the country (Seerr and Invidious regions, Jellyfin metadata) is worked out from the machine's time zone.
 
-**The Deck**, the family's home page, speaks all six languages, and so does the crew manual; the classic home page (cards), the settings page, the wizard and the captain's manual speak English and French. The script's own messages, comments and commands stay in French.
+**The Deck** (the family's home page), the wizard, the settings page and the crew manual speak all six languages; the classic home page (cards) and the captain's manual speak English and French. The script's own messages, comments and commands stay in French.
 
 ### 🏠 Home-made, with a French accent
 

@@ -28,7 +28,7 @@ ICONES["/favicon-reglages.svg"] = (b'<svg xmlns="http://www.w3.org/2000/svg" vie
 REGL = "/reglages"
 AVATARS = os.path.join(os.path.dirname(__file__), "avatars")
 LOGOS = os.path.join(os.path.dirname(__file__), "logos")   # icônes des applis (onglet Santé), posées par le script
-RE_LOGO = re.compile(r"^/logos/([a-z0-9-]{1,40}\.svg)$")
+RE_LOGO = re.compile(r"^/logos/([a-z0-9-]{1,40}\.(?:svg|webp))$")
 RE_AVATAR = re.compile(r"^/(?:avatars/([a-z0-9-]{1,40}\.svg|catalogue\.json|galerie\.js)|avatar-membre/([a-z0-9][a-z0-9._-]{0,31}))$")
 RE_B64 = re.compile(r"^[A-Za-z0-9+/]+={0,2}$")
 PAGE_REGLAGES = open(os.path.join(os.path.dirname(__file__), "reglages.html"), "rb").read()
@@ -181,7 +181,7 @@ class H(BaseHTTPRequestHandler):
             m = RE_LOGO.match(self.path)
             if m:
                 try:
-                    return self.send(200, open(os.path.join(LOGOS, m.group(1)), "rb").read(), "image/svg+xml", "private, max-age=86400")
+                    return self.send(200, open(os.path.join(LOGOS, m.group(1)), "rb").read(), "image/webp" if m.group(1).endswith("webp") else "image/svg+xml", "private, max-age=86400")
                 except OSError:
                     return self.send(404, {"erreur": "introuvable"})
             m = RE_AVATAR.match(self.path)   # galerie des avatars, et vignette de l'avatar d'un membre (tirée de Jellyfin)

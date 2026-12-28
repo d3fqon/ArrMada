@@ -120,6 +120,7 @@ input.curseur[hidden]{display:none}
 .quotas-act .barre i.att{background:#d39b1f}.quotas-act .barre i.ko{background:#c94a3c}
 .tmaj{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 .tmaj th,.tmaj td{padding:3px 10px 3px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.nom-appli{display:flex;align-items:flex-start}.nom-appli .logo-appli{flex:none}.nom-appli span:last-child{overflow-wrap:break-word}
 .logo-appli{display:inline-flex;gap:3px;vertical-align:-4px;margin-right:7px;min-width:20px;justify-content:center;font-style:normal}.logo-appli img{width:20px;height:20px;object-fit:contain}
 .tmaj th{color:var(--mut);font-weight:600}.tmaj .mut{color:var(--mut)}
 .mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
@@ -264,6 +265,7 @@ details.dsq .det{padding:3px 0 0 20px}
 .nav-carte{margin:0 16px 14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .nav-carte>*{padding:12px 16px}.nav-carte>*+*{border-top:1px solid var(--line)}
 .nav-tete{display:flex;align-items:center;gap:14px}
+.logo-arr{display:inline-flex;vertical-align:-4px}.logo-arr img{width:22px;height:22px;object-fit:contain}.nav-ico .logo-arr img{width:42px;height:42px}
 .nav-ico{font-size:30px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--accbg);flex:none}
 .nav-qui{flex:1;min-width:0}.nav-qui .det .puce{margin-left:0}
 .nav-v{font-size:17px;font-weight:700}.nav-nom{font-weight:500;color:var(--mut)}
@@ -286,7 +288,7 @@ details.dsq .det{padding:3px 0 0 20px}
 .nav-carte details.versions summary{cursor:pointer;color:var(--mut);font-size:13.5px}
 .nav-carte details.versions .ver-choix{padding:10px 0 4px}.nav-carte details.versions .ver-notes{padding-left:20px;font-size:13.5px}
 .nav-carte details.versions>.det{color:var(--mut);font-size:13px}
-@media (max-width:600px){.nav-carte{margin:0 10px 12px}.nav-ico{width:42px;height:42px;font-size:24px}.nav-tete{flex-wrap:wrap}}
+@media (max-width:600px){.nav-carte{margin:0 10px 12px}.nav-ico{width:42px;height:42px;font-size:24px}.nav-ico .logo-arr img{width:34px;height:34px}.nav-tete{flex-wrap:wrap}}
 details.versions .ver-choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 4px 20px}
 details.versions .ver-sel{flex:1 1 320px;min-width:0;max-width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
 details.versions .ver-notes{margin:6px 0 4px;padding-left:40px;font-size:14px}
@@ -661,7 +663,7 @@ const ICONE_CLE_R = {CATALOGUE_LIBRE: "copyleft", TELECHARGEMENTS: "copyright", 
 // Titre d'un réglage : [icône, texte], l'icône toujours dans une case de même largeur (textes alignés). Un « … au bout de » suit
 // le réglage du dessus : pas d'icône.
 function titreReglage(o) {
-  const m = /^(\p{Extended_Pictographic}\uFE0F?)\s+(.+)$/su.exec(o.label), signe = ICONE_CLE_R[o.cle] ? iconeNoeud(icone(ICONE_CLE_R[o.cle])) : o.icone || (m && m[1]);
+  const m = /^(\p{Extended_Pictographic}\uFE0F?)\s+(.+)$/su.exec(o.label), signe = o.cle === "ARRMADA_MAJ_AUTO" ? logoArrMada() : ICONE_CLE_R[o.cle] ? iconeNoeud(icone(ICONE_CLE_R[o.cle])) : o.icone || (m && m[1]);
   return signe ? [el("span", {class: "o-ico", "aria-hidden": "true"}, signe), m ? m[2] : o.label] : [o.label];
 }
 // Nom du navire : un navire de la flotte (icône de son thème) ou tout autre nom. Vide = le nom actuel, inchangé.
@@ -1801,12 +1803,15 @@ function raisonMaj(r) {
   if (/ne redémarrait pas/.test(r)) return L("la nouvelle version ne démarrait pas : l'ancienne est revenue, avec ses réglages", "the new version would not start: the old one is back, with its settings");
   return r;
 }
+// Logo d'ArrMada, animé (fixe pour qui a demandé moins d'animations dans son système)
+const logoArrMada = () => el("picture", {class: "logo-arr", "aria-hidden": "true"}, el("source", {srcset: `/logos/logo.svg`, media: "(prefers-reduced-motion: reduce)"}),
+  el("img", {src: `/logos/logo-anime.webp`, alt: ""}));
 // Icône des applis à côté de leur nom (« conteneurs » : un ou plusieurs noms séparés par des espaces) ; 📦 si elle n'en a pas
 const LOGO_APPLI = {calibreweb: "calibre-web", seerr: "jellyseerr", pihole: "pi-hole", uptimekuma: "uptime-kuma", "authentik-redis": "redis",
   "invidious-db": "postgresql", "audiomuse-db": "postgresql", "appareils-web": "logo", "pont-web": "logo"};
 function logosAppli(conteneurs) {
   const la = data.logos || [], noms = [...new Set(String(conteneurs).split(" ").map(c => LOGO_APPLI[c] || c.replace(/-(server|worker|companion)$/, "")))].filter(n => la.includes(n));
-  return el("span", {class: "logo-appli", "aria-hidden": "true"}, ...(noms.length ? noms.map(n => el("img", {src: `/logos/${n}.svg`, alt: "", width: 20, height: 20})) : ["📦"]));
+  return el("span", {class: "logo-appli", "aria-hidden": "true"}, ...(noms.length ? noms.map(n => n === "logo" ? logoArrMada() : el("img", {src: `/logos/${n}.svg`, alt: "", width: 20, height: 20})) : ["📦"]));
 }
 function rendreMajApplis(m) {
   const out = [el("h2", {}, L("🔄 Mises à jour des applis", "🔄 App updates"))], figees = m.figees || [];
@@ -1842,7 +1847,7 @@ function rendreNavire(n) {
     : n.derniere ? el("span", {class: "puce ok"}, L("✅ à jour", "✅ up to date")) : el("span", {class: "puce"}, L("pas encore vérifié", "not checked yet"));
   const verif = el("button", {class: "btn petit", type: "button", disabled: occupe, title: L("Demander tout de suite à GitHub s'il y a une nouvelle version", "Ask GitHub right now whether there is a new version"),
     onclick: () => navire("navire-verifier", n)}, navireDemande && navireAction === "navire-verifier" ? L("Recherche…", "Checking…") : L("🔎 Vérifier", "🔎 Check"));
-  const kids = [el("div", {class: "nav-tete"}, el("div", {class: "nav-ico", "aria-hidden": "true"}, "⛵"),
+  const kids = [el("div", {class: "nav-tete"}, el("div", {class: "nav-ico", "aria-hidden": "true"}, logoArrMada()),
     el("div", {class: "nav-qui"}, el("div", {class: "nav-v"}, L(`Version ${n.installee}`, `Version ${n.installee}`), titre(vi) ? el("span", {class: "nav-nom"}, ` « ${titre(vi)} »`) : null),
       el("div", {class: "det"}, etatPuce, n.verifie ? ` ${L(`vérifié ${quand(n.verifie)}`, `checked ${quand(n.verifie)}`)}` : "", n.erreur ? ` · ⚠️ ${n.erreur}` : "")),
     verif)];
@@ -1872,7 +1877,7 @@ function rendreNavire(n) {
   }
   }
   kids.push(...rendreAuto(n, enCours ? null : vd), ...rendreVersions(n, occupe));
-  return [el("h2", {}, "⛵ ArrMada"), el("div", {class: "nav-carte"}, ...kids)];
+  return [el("h2", {}, logoArrMada(), " ArrMada"), el("div", {class: "nav-carte"}, ...kids)];
 }
 let navireAction = "", navireChoix = "", pauseOuverte = false;
 // Installation automatique d'ArrMada (ARRMADA_MAJ_AUTO, arrmada-navire auto) : quand, et « ⏸️ Suspendre » pour un temps
@@ -1980,7 +1985,7 @@ function tableauMaj(d, auto) {
   const sansNum = v => v === "?" || v === "latest";
   const ver = (a, b) => sansNum(a) && sansNum(b) ? [L("nouvelle image", "new image"), ""] : [a, b];
   const rows = lignes.map(([, nom, a, b]) => { const [x, y] = ver(a, b);
-    return el("tr", {}, el("td", {}, logosAppli(nom), nom), el("td", {class: "mut"}, x), el("td", {}, y ? "→ " + y : "")); });
+    return el("tr", {}, el("td", {}, el("div", {class: "nom-appli"}, logosAppli(nom), el("span", {}, nom))), el("td", {class: "mut"}, x), el("td", {}, y ? "→ " + y : "")); });
   const n = lignes.length, res = d.resultat && d.resultat !== "ok" ? " · " + ({degrade: L("le reste attend votre accord", "the rest awaits your approval"), retour: L("retour à l'ancienne version pour certaines", "some went back to the old version"), echec: L("❌ échec", "❌ failed")}[d.resultat] || d.resultat) : "";
   const det = el("details", {class: "dsq", repli: "maj-applis"}, el("summary", {}, `${tete} · ` + L(`${n} appli${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour`, `${n} app${n > 1 ? "s" : ""} updated`) + res),
     el("table", {class: "tmaj"}, el("thead", {}, el("tr", {}, el("th", {}, L("Appli", "App")), el("th", {}, L("Avant", "Before")), el("th", {}, L("Après", "After")))),

@@ -63,22 +63,25 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 - 📜 **Le mode libre de droits**, par défaut : sans VPN ni compte, 100 % légal. Chaque nuit, le navire embarque des œuvres libres : films du domaine public (Chaplin, Keaton…), musique sous licence libre, grands classiques de la littérature ;
 - 🏴‍☠️ **Les téléchargements**, désactivés par défaut, facultatifs et cumulables avec le mode libre : ils exigent **votre propre abonnement VPN payant** (non fourni) et passent **toujours** par lui, jamais à découvert. Si le VPN tombe, ils s'arrêtent ;
 - 🔧 **Une page Réglages** dans le navigateur, des mises à jour surveillées, une sauvegarde, un bilan de santé : **pas besoin de toucher au terminal** après l'installation ;
-- 🌍 **Préréglages en six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle audio et sous-titres, radios, chaînes TV, genres des livres (**Le Pont**, l'accueil de la famille, et le manuel de l'équipage parlent les six langues ; l'accueil classique, la page Réglages et le manuel du capitaine, français et anglais) ;
+- 🌍 **Préréglages en six langues** : français, anglais, allemand, espagnol, italien et portugais du Brésil. Une question de l'assistant règle audio et sous-titres, radios, chaînes TV, genres des livres (**Le Pont**, l'assistant, la page Réglages et le manuel de l'équipage parlent les six langues ; l'accueil classique et le manuel du capitaine, français et anglais) ;
 - ⛵ **ArrMada se met à jour en un clic** : sauvegarde d'abord, téléchargement vérifié, et retour tout seul à la version d'avant si la nouvelle échoue.
 
-<p align="center">
-  <img src="ArrMada_Documentation_images/accueil.png" alt="La page d'accueil d'ArrMada" width="780">
-</p>
+### 🧭 Deux interfaces, au choix de chacun
+
+<table>
+<tr>
+<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont, l'interface unifiée (conseillée) : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place"><br><b>🧭 Le Pont, l'interface unifiée (conseillée)</b><br><sub>films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place</sub></td>
+<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil.png" alt="L'interface classique : une carte par application, pour qui préfère choisir la sienne"><br><b>🏠 L'interface classique</b><br><sub>une carte par application, pour qui préfère choisir la sienne</sub></td>
+</tr>
+</table>
 
 Tout est installé et configuré par **un seul script Bash**, sans rien à modifier dedans : un assistant s'ouvre dans le navigateur au premier lancement.
 
 ### 📸 À bord
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place" width="780"><br>
-  <sub>🧭 Le Pont : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Essayer la démo en ligne</b> (Le Pont, Réglages, Appareils)</a><br>
-  <sub><i>Démo : données fictives, sans serveur, pour imiter au plus près une vraie installation. Les films sont des œuvres libres (domaine public ou licence libre) lues depuis YouTube, avec les affiches et portraits d'époque de Wikimedia Commons ([crédits](pont/demo/img/CREDITS.md)) ; chez vous, ils viennent de votre propre bibliothèque.</i></sub>
+  <sub><i>Démo : données fictives, sans serveur, pour imiter au plus près une vraie installation. Les films sont des œuvres libres (domaine public ou licence libre) lues depuis YouTube, avec les affiches et portraits d'époque de Wikimedia Commons (<a href="pont/demo/img/CREDITS.md">crédits</a>) ; chez vous, ils viennent de votre propre bibliothèque.</i></sub>
 </p>
 
 <table>

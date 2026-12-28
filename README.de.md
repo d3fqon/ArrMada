@@ -54,17 +54,20 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 - 📜 **Lizenzfreier Modus**, voreingestellt: ohne VPN und ohne Konto, 100 % legal (gemeinfreie Filme, freie Musik, Klassiker). Downloads sind freiwillig, ab Werk aus, brauchen **Ihr eigenes kostenpflichtiges VPN-Abo** (nicht enthalten) und laufen **immer** darüber;
 - 🔧 **Eine Einstellungsseite** im Browser, geprüfte Updates, nächtliches Backup, Gesundheitscheck jeden Morgen (mit Reparatur-Knopf), Update mit einem Klick.
 
-<p align="center">
-  <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
-</p>
+### 🧭 Zwei Oberflächen, jeder wählt seine
+
+<table>
+<tr>
+<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-de.png" alt="Das Deck, die einheitliche Oberfläche (empfohlen): Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Gäste kommen ohne Passwort hinein"><br><b>🧭 Das Deck, die einheitliche Oberfläche (empfohlen)</b><br><sub>Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Gäste kommen ohne Passwort hinein</sub></td>
+<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="Die klassische Oberfläche: eine Karte pro App, für alle, die ihre App lieber selbst wählen"><br><b>🏠 Die klassische Oberfläche</b><br><sub>eine Karte pro App, für alle, die ihre App lieber selbst wählen</sub></td>
+</tr>
+</table>
 
 ### 📸 An Bord
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-de.png" alt="Das Deck: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort" width="780"><br>
-  <sub>🧭 Das Deck: Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Alben laufen und Bücher öffnen sich ebenfalls hier, und Gäste kommen ohne Passwort hinein, ohne dass etwas gespeichert wird</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Online-Demo ausprobieren</b></a><br>
-  <sub><i>Demo: erfundene Daten, ohne Server, so nah wie möglich an einer echten Installation. Die Filme sind freie Werke (gemeinfrei oder unter freier Lizenz), abgespielt von YouTube, mit zeitgenössischen Plakaten und Porträts von Wikimedia Commons ([Nachweise](pont/demo/img/CREDITS.md)); bei Ihnen kommen sie aus Ihrer eigenen Bibliothek.</i></sub>
+  <sub><i>Demo: erfundene Daten, ohne Server, so nah wie möglich an einer echten Installation. Die Filme sind freie Werke (gemeinfrei oder unter freier Lizenz), abgespielt von YouTube, mit zeitgenössischen Plakaten und Porträts von Wikimedia Commons (<a href="pont/demo/img/CREDITS.md">Nachweise</a>); bei Ihnen kommen sie aus Ihrer eigenen Bibliothek.</i></sub>
 </p>
 
 <table>

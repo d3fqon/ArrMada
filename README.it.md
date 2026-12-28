@@ -54,17 +54,20 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 - 📜 **Modalità libera da diritti**, predefinita: senza VPN né account, 100% legale (film di pubblico dominio, musica libera, classici). I download sono facoltativi, disattivati di default, richiedono **il tuo abbonamento VPN a pagamento** (non incluso) e passano **sempre** da lì;
 - 🔧 **Una pagina di impostazioni** nel browser, aggiornamenti verificati, backup ogni notte, check-up ogni mattina (con pulsante di riparazione), aggiornamento con un clic.
 
-<p align="center">
-  <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
-</p>
+### 🧭 Due interfacce, ognuno sceglie la sua
+
+<table>
+<tr>
+<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-it.png" alt="Il Ponte, l'interfaccia unificata (consigliata): film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; gli ospiti entrano senza password"><br><b>🧭 Il Ponte, l'interfaccia unificata (consigliata)</b><br><sub>film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; gli ospiti entrano senza password</sub></td>
+<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="L'interfaccia classica: una scheda per app, per chi preferisce scegliere la propria"><br><b>🏠 L'interfaccia classica</b><br><sub>una scheda per app, per chi preferisce scegliere la propria</sub></td>
+</tr>
+</table>
 
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-it.png" alt="Il Ponte: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso" width="780"><br>
-  <sub>🧭 Il Ponte: film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; anche gli album suonano e i libri si aprono qui, e gli ospiti entrano senza password, senza che nulla venga conservato</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Prova la demo online</b></a><br>
-  <sub><i>Demo: dati fittizi, senza server, per imitare il più possibile un'installazione reale. I film sono opere libere (pubblico dominio o licenza libera) riprodotte da YouTube, con manifesti e ritratti d'epoca da Wikimedia Commons ([crediti](pont/demo/img/CREDITS.md)); a casa vostra arrivano dalla vostra libreria.</i></sub>
+  <sub><i>Demo: dati fittizi, senza server, per imitare il più possibile un'installazione reale. I film sono opere libere (pubblico dominio o licenza libera) riprodotte da YouTube, con manifesti e ritratti d'epoca da Wikimedia Commons (<a href="pont/demo/img/CREDITS.md">crediti</a>); a casa vostra arrivano dalla vostra libreria.</i></sub>
 </p>
 
 <table>

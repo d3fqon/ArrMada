@@ -54,17 +54,20 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 - 📜 **Modo livre de direitos**, padrão: sem VPN nem conta, 100% legal (filmes de domínio público, música livre, clássicos). Os downloads são opcionais, desligados por padrão, exigem **sua própria assinatura de VPN paga** (não incluída) e passam **sempre** por ela;
 - 🔧 **Uma página de ajustes** no navegador, atualizações verificadas, backup toda noite, check-up toda manhã (com botão de reparo), atualização com um clique.
 
-<p align="center">
-  <img src="ArrMada_Documentation_images/accueil-en.png" alt="ArrMada" width="780">
-</p>
+### 🧭 Duas interfaces, cada um escolhe a sua
+
+<table>
+<tr>
+<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="O Convés, a interface unificada (recomendada): filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; convidados entram sem senha"><br><b>🧭 O Convés, a interface unificada (recomendada)</b><br><sub>filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; convidados entram sem senha</sub></td>
+<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="A interface clássica: um cartão por app, para quem prefere escolher o seu"><br><b>🏠 A interface clássica</b><br><sub>um cartão por app, para quem prefere escolher o seu</sub></td>
+</tr>
+</table>
 
 ### 📸 A bordo
 
 <p align="center">
-  <img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="O Convés: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo" width="780"><br>
-  <sub>🧭 O Convés: filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; os álbuns tocam e os livros abrem aqui também, e convidados entram sem senha, sem que nada fique guardado</sub><br><br>
   <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Experimentar a demo online</b></a><br>
-  <sub><i>Demo: dados fictícios, sem servidor, para imitar ao máximo uma instalação real. Os filmes são obras livres (domínio público ou licença livre) tocadas do YouTube, com cartazes e retratos de época do Wikimedia Commons ([créditos](pont/demo/img/CREDITS.md)); na sua casa, eles vêm da sua própria biblioteca.</i></sub>
+  <sub><i>Demo: dados fictícios, sem servidor, para imitar ao máximo uma instalação real. Os filmes são obras livres (domínio público ou licença livre) tocadas do YouTube, com cartazes e retratos de época do Wikimedia Commons (<a href="pont/demo/img/CREDITS.md">créditos</a>); na sua casa, eles vêm da sua própria biblioteca.</i></sub>
 </p>
 
 <table>
