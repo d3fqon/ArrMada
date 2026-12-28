@@ -496,7 +496,7 @@ ORCHESTRATION="${ARRMADA_ORCHESTRATION:-${ORCHESTRATION:-quadlet}}"; [[ "$ORCHES
 # TAILSCALE_ENABLED=false pour ne pas l'installer.
 TAILSCALE_ENABLED="${TAILSCALE_ENABLED:-true}"
 TAILSCALE_AUTHKEY="${TAILSCALE_AUTHKEY-}"
-# Prêter le NAS de la maison à un autre navire (ArrMageddOn sur un serveur loué, ArrMada d'une autre maison) : du
+# Ouvrir le NAS de la maison à un second ArrMada installé ailleurs (ArrMageddOn sur un serveur loué, ArrMada d'une autre maison) : du
 # disque pas cher, celui du NAS, plutôt que du stockage en ligne. Adresses des NAS (séparées par des espaces), joignables
 # par Tailscale à travers ce serveur : ports de partage seulement (SMB, NFS v4, SFTP), rien d'autre du réseau. Routes à
 # approuver une fois dans la console Tailscale (doc 3.7). L'autre navire n'a rien à régler de plus : il met l'adresse

@@ -1960,8 +1960,8 @@ const TR = {
 "aide": "Die Seiten des Servers außer Haus öffnen, von den Geräten Ihres Tailscale-Kontos aus (kostenlose App auf jedem Gerät), ohne etwas am Router zu öffnen."
 },
 "TAILSCALE_PASSERELLE_NAS": {
-"label": "Das NAS einem anderen Schiff leihen (Adressen)",
-"aide": "Adressen des NAS im Haus (z. B. 192.168.1.20). Ein ArrMageddOn auf einem gemieteten Server oder das ArrMada eines anderen Hauses speichert seine Filme dann dort über Tailscale: die Festplatte des NAS statt Online-Speicher. Nur die Freigabe-Ports gehen durch (SMB, NFS, SFTP). Route einmal in der Tailscale-Konsole bestätigen (Handbuch des Kapitäns, 3.7). Leer = nichts verliehen."
+"label": "Mein NAS für ein zweites ArrMada an einem anderen Ort öffnen",
+"aide": "Wozu das dient: Ein anderes ArrMada, bei Verwandten oder auf einem gemieteten Server, speichert seine Filme über Tailscale auf dem NAS dieses Hauses. Nur ein ArrMada? Leer lassen. Sonst die Adresse des NAS eintragen (z. B. 192.168.1.20). Das andere ArrMada muss mit demselben Tailscale-Konto verbunden sein; nur die Dateifreigaben des NAS werden geöffnet (SMB, NFS, SFTP), sonst nichts im Haus. Route einmal in der Tailscale-Konsole bestätigen, außer mit dauerhaftem Schlüssel. Schritt für Schritt: Handbuch des Kapitäns, 3.7."
 },
 "TAILSCALE_AUTHKEY": {
 "label": "Tailscale-Schlüssel",
@@ -4091,8 +4091,8 @@ const TR = {
 "aide": "Abrir las páginas del servidor fuera de casa, desde los aparatos de su cuenta Tailscale (app gratuita en cada aparato), sin abrir nada en el router."
 },
 "TAILSCALE_PASSERELLE_NAS": {
-"label": "Prestar el NAS a otro barco (direcciones)",
-"aide": "Direcciones del NAS de casa (p. ej. 192.168.1.20). Un ArrMageddOn en un servidor alquilado, o el ArrMada de otra casa, guarda entonces allí sus películas a través de Tailscale: el disco del NAS en lugar de un almacenamiento en línea. Solo pasan los puertos de compartición (SMB, NFS, SFTP). Ruta que aprobar una vez en la consola de Tailscale (manual del capitán, 3.7). Vacío = nada prestado."
+"label": "Abrir mi NAS a un segundo ArrMada, instalado en otro lugar",
+"aide": "Para qué sirve: otro ArrMada, en casa de un familiar o en un servidor alquilado, guarda sus películas en el NAS de esta casa, a través de Tailscale. ¿Un solo ArrMada? Dejar vacío. Si no, indicar la dirección del NAS (p. ej. 192.168.1.20). El otro ArrMada debe estar conectado a la misma cuenta de Tailscale; solo se abren las carpetas compartidas del NAS (SMB, NFS, SFTP), nada más de la casa. Ruta que aprobar una vez en la consola de Tailscale, salvo con una clave permanente. Paso a paso: manual del capitán, 3.7."
 },
 "TAILSCALE_AUTHKEY": {
 "label": "Clave de Tailscale",
@@ -6222,8 +6222,8 @@ const TR = {
 "aide": "Aprire le pagine del server fuori casa, dai dispositivi del suo account Tailscale (app gratuita su ogni dispositivo), senza aprire nulla sul router."
 },
 "TAILSCALE_PASSERELLE_NAS": {
-"label": "Prestare il NAS a un'altra nave (indirizzi)",
-"aide": "Indirizzi del NAS di casa (es. 192.168.1.20). Un ArrMageddOn su un server a noleggio, o l'ArrMada di un'altra casa, vi salva allora i suoi film via Tailscale: il disco del NAS invece di uno spazio online. Passano solo le porte di condivisione (SMB, NFS, SFTP). Percorso da approvare una volta nella console Tailscale (manuale del capitano, 3.7). Vuoto = nulla prestato."
+"label": "Aprire il mio NAS a un secondo ArrMada, installato altrove",
+"aide": "A cosa serve: un altro ArrMada, a casa di un parente o su un server a noleggio, salva i suoi film sul NAS di questa casa, via Tailscale. Un solo ArrMada? Lasciare vuoto. Altrimenti, indicare l'indirizzo del NAS (es. 192.168.1.20). L'altro ArrMada deve essere collegato allo stesso account Tailscale; si aprono solo le condivisioni di file del NAS (SMB, NFS, SFTP), nient'altro della casa. Percorso da approvare una volta nella console Tailscale, salvo con una chiave permanente. Passo per passo: manuale del capitano, 3.7."
 },
 "TAILSCALE_AUTHKEY": {
 "label": "Chiave Tailscale",
@@ -8353,8 +8353,8 @@ const TR = {
 "aide": "Abrir as páginas do servidor fora de casa, pelos aparelhos da sua conta Tailscale (app gratuito em cada aparelho), sem abrir nada no roteador."
 },
 "TAILSCALE_PASSERELLE_NAS": {
-"label": "Emprestar o NAS a outro navio (endereços)",
-"aide": "Endereços do NAS da casa (ex. 192.168.1.20). Um ArrMageddOn num servidor alugado, ou o ArrMada de outra casa, grava então seus filmes nele via Tailscale: o disco do NAS em vez de um espaço online. Só passam as portas de compartilhamento (SMB, NFS, SFTP). Rota a aprovar uma vez no console do Tailscale (manual do capitão, 3.7). Vazio = nada emprestado."
+"label": "Abrir meu NAS para um segundo ArrMada, instalado em outro lugar",
+"aide": "Para que serve: outro ArrMada, na casa de um parente ou num servidor alugado, grava seus filmes no NAS desta casa, via Tailscale. Um só ArrMada? Deixar vazio. Caso contrário, informar o endereço do NAS (ex. 192.168.1.20). O outro ArrMada precisa estar ligado à mesma conta do Tailscale; só se abrem os compartilhamentos de arquivos do NAS (SMB, NFS, SFTP), nada mais da casa. Rota a aprovar uma vez no console do Tailscale, exceto com uma chave permanente. Passo a passo: manual do capitão, 3.7."
 },
 "TAILSCALE_AUTHKEY": {
 "label": "Chave do Tailscale",
