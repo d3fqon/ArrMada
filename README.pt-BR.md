@@ -11,7 +11,7 @@
   Filmes, séries, música, livros, TV ao vivo e YouTube sem anúncios, com uma só conta.
 </p>
 
-<p align="center"><sub>ℹ️ Não confundir com <a href="https://github.com/tristenlammi/Arrmada">tristenlammi/Arrmada</a>, um app único que substitui os apps « *Arr »: o ArrMada instala e cuida de todo o servidor da casa em volta deles.</sub></p>
+<p align="center"><sub>ℹ️ Sei que outros projetos podem parecer semelhantes, alguns com um nome quase idêntico. O ArrMada é bem diferente e não oferece as mesmas funções: ele instala e cuida de todo o servidor da casa (filmes, música, livros, VPN, contas da família, atualizações…), e provavelmente vai mais longe nesse terreno.</sub></p>
 
 <p align="center">
   <a href="https://github.com/d3fqon/ArrMada/releases/latest"><b>⬇️ Baixar a última versão</b></a> ·

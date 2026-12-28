@@ -12,7 +12,7 @@
   <i>Arr + armada : la flotte des applications « *Arr », sous pavillon pirate.</i>
 </p>
 
-<p align="center"><sub>ℹ️ À ne pas confondre avec <a href="https://github.com/tristenlammi/Arrmada">tristenlammi/Arrmada</a>, une appli unique qui remplace les applis « *Arr » : ArrMada installe et entretient tout le serveur de la maison autour d'elles.</sub></p>
+<p align="center"><sub>ℹ️ Je sais que d'autres projets peuvent sembler proches, certains sous un nom presque identique. ArrMada en est assez différent et n'offre pas les mêmes fonctions : il installe et entretient tout le serveur de la maison (films, musique, livres, VPN, comptes de la famille, mises à jour…), et va sans doute plus loin sur ce terrain.</sub></p>
 
 > 🧭 **Le Pont**, une interface unifiée par-dessus les applications (films, séries, musique et applis de la maison au même endroit, façon plateforme de streaming), installée par défaut. Les albums s'y écoutent et les livres s'y ouvrent sur place, et un bouton **Invité** sans mot de passe, sur la page de connexion, laisse les amis regarder, écouter et lire sans que rien ne soit retenu (`INVITE`, à la maison seulement). L'accueil classique reste à un clic, et le réglage `INTERFACE` le rend à tout le monde. Chacun choisit son avatar parmi 136 dessins rangés par thème (ou une photo), repris par Jellyfin, Authentik et Airsonic ; livres et musique peuvent être masqués (`PONT_LIVRES`, `PONT_MUSIQUE`). Voir [`pont/README.md`](pont/README.md) et le chapitre 1.3 du manuel du capitaine.
 

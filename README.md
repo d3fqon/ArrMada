@@ -13,7 +13,7 @@
   <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
 
-<p align="center"><sub>ℹ️ Not to be confused with <a href="https://github.com/tristenlammi/Arrmada">tristenlammi/Arrmada</a>, a single app that replaces the « *Arr » apps: ArrMada installs and looks after the whole home server around them.</sub></p>
+<p align="center"><sub>ℹ️ I know other projects may look similar, some under a nearly identical name. ArrMada is quite different and does not offer the same features: it installs and looks after the whole home server (movies, music, books, VPN, family accounts, updates…), and probably goes further in that area.</sub></p>
 
 > 🧭 **The Deck ("Le Pont" in French)**, a unified interface on top of the apps (movies, shows, music and the household apps in one place, streaming-platform style), on by default. Albums play and books open right there, and a password-free **guest** button on the sign-in page lets friends watch, listen and read without anything being kept (`INVITE`, home only). The classic home page is one click away, and the `INTERFACE` setting brings it back for everyone. Everyone picks an avatar from 136 drawings sorted by theme (or a photo), picked up by Jellyfin, Authentik and Airsonic; books and music can be hidden (`PONT_LIVRES`, `PONT_MUSIQUE`). See [`pont/README.md`](pont/README.md) (French) and chapter 1.3 of the captain's manual.
 
