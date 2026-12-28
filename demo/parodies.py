@@ -2,8 +2,8 @@
 """Catalogue parodique de la démo : faux blockbusters, séries, albums et livres, avec titre, résumé (fr, en) et une jaquette
 dessinée ici même (formes, dégradés, typographie ; aucune image reprise d'une œuvre). Clins d'œil assumés, rien de copié.
 
-    python3 -I demo/parodies.py        → demo/affiches/*.webp et demo/parodies.json"""
-import json, math, os, random
+    python3 -I demo/parodies.py [deadpoule …]   → demo/affiches/*.webp et demo/parodies.json"""
+import json, math, os, random, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -106,6 +106,13 @@ SERIES = [
   "Le roi Arthur et ses chevaliers cherchent le Graal. Ils trouvent surtout le beurre, et c'est déjà pas mal.",
   "King Arthur and his knights seek the Grail. Mostly they find butter, which is not bad either."),
 ]
+# Ajouts : après les séries, pour ne pas décaler les accroches tirées dans l'ordre ; accroche propre (fr, en) dans ACCROCHES
+AJOUTS = [
+ ("deadpoule", "movie", "Deadpoule", "Dead Poultry", 2016, 8.0, ("Comédie d'action", "Action comedy"), "poule", ("#2a0508", "#a3121c", "#ffffff"), "noir",
+  "Une poule masquée, bavarde et increvable, traque le renard qui a ruiné son poulailler. Elle parle au public, casse des œufs et marche sur les pieds de tout le monde. Vous allez prendre votre pied.",
+  "A masked, chatty, unkillable hen hunts the fox who wrecked her coop. She talks to the audience, breaks eggs and treads on everyone's toes. You'll get a real kick out of it."),
+]
+ACCROCHES = {"deadpoule": ("Vous allez prendre votre pied", "You'll get a real kick out of it")}
 ALBUMS = [
  ("daft-pink", "Random Access Mammouths", "Daft Pink", 2013, "disque", ("#0d0d0d", "#e0b0ff", "#ffffff"), "noir"),
  ("queen-mary", "Une Nuit à l'Opéra de Quatre Sous", "Queen Mary", 1975, "couronne", ("#1a0033", "#c0a060", "#ffffff"), "serif"),
@@ -268,6 +275,24 @@ def motif(d, nom, w, h, acc, sombre, rnd):
     elif nom == "masque":
         ell(-80, -100, 80, 90, (245, 240, 230)); poly([(-50, -30), (-15, -25), (-20, -10), (-50, -15)], S); poly([(50, -30), (15, -25), (20, -10), (50, -15)], S)
         d.arc([cx - 40 * s, cy + 10 * s, cx + 40 * s, cy + 60 * s], 20, 160, fill=S, width=int(5 * s)); poly([(-40, 0), (-10, 15), (-40, 12)], S); poly([(40, 0), (10, 15), (40, 12)], S)
+    elif nom == "poule":   # poule masquée, deux cuillères en bois croisées dans le dos, patte tendue vers le spectateur
+        s *= .84; cx += 14 * s; cy += 16 * s   # tout tient dans l'affiche, sous l'accroche
+        bois, rouge, fonce, noir, jaune = (176, 120, 62), (208, 28, 40), (150, 14, 26), (22, 18, 20), (255, 183, 40)
+        for c in (-1, 1):
+            d.line([(cx - 70 * c * s, cy + 70 * s), (cx + 92 * c * s, cy - 118 * s)], fill=bois, width=int(9 * s)); ell(92 * c - 17, -142, 92 * c + 17, -98, bois); ell(92 * c - 9, -134, 92 * c + 9, -108, (140, 90, 42))
+        poly([(48, 30), (128, -28), (120, 6), (142, 14), (118, 36), (132, 56), (60, 78)], fonce)                    # queue
+        ell(-72, -22, 78, 112, rouge); poly([(30, 0), (84, 14), (70, 26), (80, 36), (62, 40), (34, 34)], fonce)                       # corps, aile
+        for x, y in ((-24, -112), (0, -122), (24, -110)): ell(x - 15, y - 15, x + 15, y + 17, (255, 70, 60))         # crête
+        ell(-50, -104, 50, 0, rouge)                                                                               # tête
+        poly([(-50, -66), (50, -66), (62, -78), (56, -56), (50, -38), (0, -44), (-50, -38), (-56, -56), (-62, -78)], noir)   # loup de bandit
+        poly([(-36, -52), (-10, -48), (-14, -60), (-32, -64)], (255, 255, 255)); poly([(36, -52), (10, -48), (14, -60), (32, -64)], (255, 255, 255))
+        poly([(-13, -38), (13, -38), (0, -16)], jaune); ell(-8, -20, 8, 6, (255, 70, 60))                           # bec, barbillon
+        poly([(-60, 58), (72, 46), (74, 58), (-58, 71)], noir); ell(-12, 48, 12, 72, jaune); ell(-6, 54, 6, 66, noir)        # ceinture
+        d.line([(cx + 34 * s, cy + 104 * s), (cx + 40 * s, cy + 150 * s)], fill=jaune, width=int(9 * s))              # patte d'appui
+        for x in (18, 42, 64): d.line([(cx + 40 * s, cy + 146 * s), (cx + x * s, cy + 160 * s)], fill=jaune, width=int(7 * s))
+        d.line([(cx - 40 * s, cy + 92 * s), (cx - 92 * s, cy + 62 * s)], fill=jaune, width=int(13 * s))              # le pied, en gros plan
+        for x, y in ((-146, 44), (-128, 4), (-92, -6)): d.line([(cx - 96 * s, cy + 60 * s), (cx + x * s, cy + y * s)], fill=jaune, width=int(17 * s)); ell(x - 9, y - 9, x + 9, y + 9, jaune)
+        d.line([(cx - 96 * s, cy + 60 * s), (cx - 100 * s, cy + 88 * s)], fill=jaune, width=int(13 * s)); ell(-116, 40, -76, 80, jaune)
     elif nom == "agrafeuse":
         rect(-120, 40, 120, 52, mix(A, S, .4))
         poly([(-90, 30), (80, 0), (95, 10), (95, 30)], A); poly([(-90, 30), (95, 30), (95, 40), (-90, 40)], mix(A, (0, 0, 0), .3))
@@ -367,25 +392,28 @@ def affiche(w, h, titre, sous, motif_nom, pal, pol, graine, credits=True, carre=
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    """Sans argument : tout. Avec des identifiants : seulement ces affiches-là (le grain des autres n'est pas retiré au sort)."""
+    seuls = set(sys.argv[1:]); os.makedirs(OUT, exist_ok=True)
+    def enreg(im, nom, q):
+        if not seuls or nom.removesuffix("-en").removesuffix("-fond") in seuls: im.save(os.path.join(OUT, nom + ".webp"), quality=q)
     cat = {"films": [], "series": [], "albums": [], "livres": []}
     accroches = {"fr": ["Le film événement", "Ils n'auraient jamais dû", "Une aventure plus grande que nature", "D'après une histoire presque vraie",
                         "Le retour qu'on n'attendait plus", "Prix du jury de mamie"], "en": ["The event movie", "They never should have", "An adventure bigger than life",
                         "Based on an almost true story", "The comeback nobody expected", "Grandma's jury prize"]}
-    for i, (ident, typ, fr, en, an, note, genre, mot, pal, pol, rfr, ren) in enumerate(FILMS + SERIES):
-        sous = accroches["fr"][i % 6]
-        affiche(300, 450, fr, sous, mot, pal, pol, ident).save(os.path.join(OUT, ident + ".webp"), quality=82)
+    for i, (ident, typ, fr, en, an, note, genre, mot, pal, pol, rfr, ren) in enumerate(FILMS + SERIES + AJOUTS):
+        sous, sous_en = ACCROCHES.get(ident, (accroches["fr"][i % 6], accroches["en"][i % 6]))
+        enreg(affiche(300, 450, fr, sous, mot, pal, pol, ident), ident, 82)
         if en != fr:   # une affiche par langue quand le titre change (le visiteur anglophone voit « Back to the Futon »)
-            affiche(300, 450, en, accroches["en"][i % 6], mot, pal, pol, ident).save(os.path.join(OUT, ident + "-en.webp"), quality=82)
+            enreg(affiche(300, 450, en, sous_en, mot, pal, pol, ident), ident + "-en", 82)
         fond = affiche(1280, 720, "", "", mot, pal, pol, ident, credits=False)
-        fond.save(os.path.join(OUT, ident + "-fond.webp"), quality=78)
+        enreg(fond, ident + "-fond", 78)
         (cat["films"] if typ == "movie" else cat["series"]).append({"id": ident, "type": typ, "titre": {"fr": fr, "en": en}, "annee": an, "note": note,
             "genre": {"fr": genre[0], "en": genre[1]}, "resume": {"fr": rfr, "en": ren}, "image": f"affiches/{ident}.webp", "image_en": f"affiches/{ident}{'-en' if en != fr else ''}.webp", "fond": f"affiches/{ident}-fond.webp"})
     for ident, titre, groupe, an, mot, pal, pol in ALBUMS:
-        affiche(300, 300, titre, groupe, mot, pal, pol, ident, credits=False, carre=True).save(os.path.join(OUT, ident + ".webp"), quality=82)
+        enreg(affiche(300, 300, titre, groupe, mot, pal, pol, ident, credits=False, carre=True), ident, 82)
         cat["albums"].append({"id": ident, "titre": titre, "artiste": groupe, "annee": an, "image": f"affiches/{ident}.webp"})
     for ident, titre, auteur, mot, pal, pol in LIVRES:
-        affiche(300, 450, titre, auteur, mot, pal, pol, ident, credits=False).save(os.path.join(OUT, ident + ".webp"), quality=82)
+        enreg(affiche(300, 450, titre, auteur, mot, pal, pol, ident, credits=False), ident, 82)
         cat["livres"].append({"id": ident, "titre": titre, "auteur": auteur, "image": f"affiches/{ident}.webp"})
     json.dump(cat, open(os.path.join(ICI, "parodies.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print({k: len(v) for k, v in cat.items()}, sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024, "Ko")

@@ -174,13 +174,13 @@ def seerr():
       const [f, g2] = arguments, p = document.querySelector('.media-page'), q = s => p.querySelector(s);
       const im = [...p.querySelectorAll('img')].filter(g => /tmdb/.test(g.src)); im.forEach(g => { g.srcset = ''; g.src = g.closest('.media-poster') ? f.affiche : g.closest('.media-page-bg-image') ? f.fond : g2.fond; });
       const h = q('h1'); h.innerHTML = ''; h.append(f.titre + ' '); const s = document.createElement('span'); s.className = 'media-year'; s.textContent = `(${f.annee})`; h.append(s);
-      const at = q('.media-attributes'); const li = at.querySelectorAll('a'); li.forEach((a, i) => a.textContent = ['Aventure', 'Sport'][i] || ''); 
-      q('.tagline').textContent = 'Tirer ou pointer, il faut choisir.'; q('.media-overview-left p').textContent = f.resume.replace(/ ([?!])/g, '\\u00a0$1');
-      const noms = ['Marius Cochonnet', 'Fanny Lacarreau', 'Marius Cochonnet', 'Honoré Pastaga', 'César Mistral', 'Fanny Lacarreau']; p.querySelectorAll('.crew-name').forEach((a, i) => a.textContent = noms[i % noms.length]);
-      const saga = [...p.querySelectorAll('.media-overview-right a')].find(a => a.querySelector('img')); if (saga) { const w = document.createTreeWalker(saga, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) if (/saga|collection|mort|dead/i.test(n.nodeValue)) n.nodeValue = 'La Saga du Boulodrome'; }
+      const at = q('.media-attributes'); const li = at.querySelectorAll('a'); li.forEach((a, i) => a.textContent = ['Action', 'Comédie'][i] || ''); 
+      q('.tagline').textContent = 'Vous allez prendre votre pied.'; q('.media-overview-left p').textContent = f.resume.replace(' Vous allez prendre votre pied.', '').replace(/ ([?!])/g, '\\u00a0$1');
+      const noms = ['Colette Duplumage', 'Gaspard Lergot', 'Colette Duplumage', 'Honoré Coquelet', 'Aimé Lomelette', 'Gaspard Lergot']; p.querySelectorAll('.crew-name').forEach((a, i) => a.textContent = noms[i % noms.length]);
+      const saga = [...p.querySelectorAll('.media-overview-right a')].find(a => a.querySelector('img')); if (saga) { const w = document.createTreeWalker(saga, NodeFilter.SHOW_TEXT); let n; while (n = w.nextNode()) if (/saga|collection|mort|dead/i.test(n.nodeValue)) n.nodeValue = 'La Saga du Poulailler'; }
       p.querySelectorAll('.media-fact').forEach(x => { const l = x.children[0]?.textContent || '', v = x.children[1]; if (!v) return;
-        if (/titre original|original title/i.test(l)) v.textContent = f.titre_en; if (/date/i.test(l)) v.textContent = '18 juin 2000'; if (/studio/i.test(l)) v.textContent = 'Boulodrome Pictures'; });
-    """, fiche("gladiateur-petanque"), fiche("roi-lionel"), attente=1.5)
+        if (/titre original|original title/i.test(l)) v.textContent = f.titre_en; if (/date/i.test(l)) v.textContent = '10 février 2016'; if (/studio/i.test(l)) v.textContent = 'Cocorico Pictures'; });
+    """, fiche("deadpoule"), fiche("deadpoule"), attente=1.5)
 
 
 VIDEOS = [("La potion qui fait des bulles (sans rien brûler)", "Le Labo du Mardi", "top-gourde"), ("On a traversé le bassin en pédalo", "Cap sur la Mare", "titanouille"), ("Concert de triangle, intégrale", "Orchestre de Poche", "napception"),

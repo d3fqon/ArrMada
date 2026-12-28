@@ -503,6 +503,27 @@
    "image": "affiches/oppenhamster.webp",
    "image_en": "affiches/oppenhamster.webp",
    "fond": "affiches/oppenhamster-fond.webp"
+  },
+  {
+   "id": "deadpoule",
+   "type": "movie",
+   "titre": {
+    "fr": "Deadpoule",
+    "en": "Dead Poultry"
+   },
+   "annee": 2016,
+   "note": 8.0,
+   "genre": {
+    "fr": "Comédie d'action",
+    "en": "Action comedy"
+   },
+   "resume": {
+    "fr": "Une poule masquée, bavarde et increvable, traque le renard qui a ruiné son poulailler. Elle parle au public, casse des œufs et marche sur les pieds de tout le monde. Vous allez prendre votre pied.",
+    "en": "A masked, chatty, unkillable hen hunts the fox who wrecked her coop. She talks to the audience, breaks eggs and treads on everyone's toes. You'll get a real kick out of it."
+   },
+   "image": "affiches/deadpoule.webp",
+   "image_en": "affiches/deadpoule-en.webp",
+   "fond": "affiches/deadpoule-fond.webp"
   }
  ],
  "series": [

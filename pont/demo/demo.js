@@ -113,6 +113,8 @@ if (P) {
   const stat = ["dispo", "demande", "aucun", "partiel", "dispo", "aucun"];
   D.decouvrir = P.films.concat(P.series).map((x, i) => ({ type: x.type, id: i + 1, titre: x.titre[lg], annee: String(x.annee), note: x.note, resume: x.resume[lg],
     image: AFF(lg === "fr" ? x.image : x.image_en || x.image), statut: stat[i % stat.length], lien: "#" }));
+  const vedette = D.decouvrir.findIndex(x => /deadpoule/.test(x.image));   // en tête, à demander d'un clic (scène de la vidéo de présentation)
+  if (vedette > 0) D.decouvrir.unshift({ ...D.decouvrir.splice(vedette, 1)[0], statut: "aucun" });
   const nom = id => trouve(id).titre[lg], img = id => { const x = trouve(id); return AFF(lg === "fr" ? x.image : x.image_en || x.image); };
   D.demandes = [{ id: 1, type: "movie", titre: nom("gladiateur-petanque"), image: img("gladiateur-petanque"), etat: "encours", par: "Camille", date: jour(-1) },
     { id: 2, type: "movie", titre: nom("top-gourde"), image: img("top-gourde"), etat: "attente", par: "Jack", date: jour(-2) },
