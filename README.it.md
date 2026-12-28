@@ -58,8 +58,8 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 
 <table>
 <tr>
-<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-it.png" alt="Il Ponte, l'interfaccia unificata (consigliata): film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; gli ospiti entrano senza password"><br><b>🧭 Il Ponte, l'interfaccia unificata (consigliata)</b><br><sub>film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; gli ospiti entrano senza password</sub></td>
-<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="L'interfaccia classica: una scheda per app, per chi preferisce scegliere la propria"><br><b>🏠 L'interfaccia classica</b><br><sub>una scheda per app, per chi preferisce scegliere la propria</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-it.png" alt="Il Ponte, l'interfaccia unificata (consigliata): film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; gli ospiti entrano senza password"><br><b>🧭 Il Ponte, l'interfaccia unificata (consigliata)</b><br><sub>film, serie, musica e libri in un unico posto; «Riproduci» avvia il film lì stesso; gli ospiti entrano senza password</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="L'interfaccia classica: una scheda per app, per chi preferisce scegliere la propria"><br><b>🏠 L'interfaccia classica</b><br><sub>una scheda per app, per chi preferisce scegliere la propria</sub></td>
 </tr>
 </table>
 

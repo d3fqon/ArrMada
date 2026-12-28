@@ -58,8 +58,8 @@ Tem um PC encostado no quartinho? O ArrMada o transforma numa **central de mídi
 
 <table>
 <tr>
-<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="O Convés, a interface unificada (recomendada): filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; convidados entram sem senha"><br><b>🧭 O Convés, a interface unificada (recomendada)</b><br><sub>filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; convidados entram sem senha</sub></td>
-<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="A interface clássica: um cartão por app, para quem prefere escolher o seu"><br><b>🏠 A interface clássica</b><br><sub>um cartão por app, para quem prefere escolher o seu</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-pt-BR.png" alt="O Convés, a interface unificada (recomendada): filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; convidados entram sem senha"><br><b>🧭 O Convés, a interface unificada (recomendada)</b><br><sub>filmes, séries, música e livros num só lugar; “Assistir” começa o filme ali mesmo; convidados entram sem senha</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="A interface clássica: um cartão por app, para quem prefere escolher o seu"><br><b>🏠 A interface clássica</b><br><sub>um cartão por app, para quem prefere escolher o seu</sub></td>
 </tr>
 </table>
 

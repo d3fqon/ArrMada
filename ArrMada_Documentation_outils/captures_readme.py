@@ -60,7 +60,7 @@ def shot(nom, attente=3):
         print("  ATTENTION : la ville apparaît encore dans le code de", nom)
 
 
-def homer(langue, page="", nom=None, taille=(1170, 787)):
+def homer(langue, page="", nom=None, taille=(1170, 737)):
     entetes(False); vue(*taille)
     d.get(f"http://{NOM}.local/"); d.add_cookie({"name": "arrmada_lang", "value": langue, "path": "/"})
     d.get(f"http://{NOM}.local/{page}"); time.sleep(5)

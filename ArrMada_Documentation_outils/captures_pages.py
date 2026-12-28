@@ -56,13 +56,13 @@ def homer(page, langue="fr"):
 
 
 def accueil():
-    vue(1170, 787); homer("")
+    vue(1170, 737); homer("")
     shot("accueil.png")
 
 
 def accueil_en():
     # Accueil en anglais, pour la page principale du dépôt (README.md, en anglais)
-    vue(1170, 787); homer("", "en")
+    vue(1170, 737); homer("", "en")
     shot("accueil-en.png")
 
 

@@ -58,8 +58,8 @@
 
 <table>
 <tr>
-<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-es.png" alt="La Cubierta, la interfaz unificada (recomendada): películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los invitados entran sin contraseña"><br><b>🧭 La Cubierta, la interfaz unificada (recomendada)</b><br><sub>películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los invitados entran sin contraseña</sub></td>
-<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="La interfaz clásica: una tarjeta por app, para quien prefiere elegir la suya"><br><b>🏠 La interfaz clásica</b><br><sub>una tarjeta por app, para quien prefiere elegir la suya</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-es.png" alt="La Cubierta, la interfaz unificada (recomendada): películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los invitados entran sin contraseña"><br><b>🧭 La Cubierta, la interfaz unificada (recomendada)</b><br><sub>películas, series, música y libros en un solo lugar; «Reproducir» inicia la película ahí mismo; los invitados entran sin contraseña</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="La interfaz clásica: una tarjeta por app, para quien prefiere elegir la suya"><br><b>🏠 La interfaz clásica</b><br><sub>una tarjeta por app, para quien prefiere elegir la suya</sub></td>
 </tr>
 </table>
 

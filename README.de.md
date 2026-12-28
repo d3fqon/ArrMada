@@ -58,8 +58,8 @@ Ein alter PC verstaubt auf dem Dachboden? ArrMada macht daraus ein **selbststän
 
 <table>
 <tr>
-<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-de.png" alt="Das Deck, die einheitliche Oberfläche (empfohlen): Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Gäste kommen ohne Passwort hinein"><br><b>🧭 Das Deck, die einheitliche Oberfläche (empfohlen)</b><br><sub>Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Gäste kommen ohne Passwort hinein</sub></td>
-<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="Die klassische Oberfläche: eine Karte pro App, für alle, die ihre App lieber selbst wählen"><br><b>🏠 Die klassische Oberfläche</b><br><sub>eine Karte pro App, für alle, die ihre App lieber selbst wählen</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-de.png" alt="Das Deck, die einheitliche Oberfläche (empfohlen): Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Gäste kommen ohne Passwort hinein"><br><b>🧭 Das Deck, die einheitliche Oberfläche (empfohlen)</b><br><sub>Filme, Serien, Musik und Bücher an einem Ort; „Abspielen“ startet den Film direkt dort; Gäste kommen ohne Passwort hinein</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="Die klassische Oberfläche: eine Karte pro App, für alle, die ihre App lieber selbst wählen"><br><b>🏠 Die klassische Oberfläche</b><br><sub>eine Karte pro App, für alle, die ihre App lieber selbst wählen</sub></td>
 </tr>
 </table>
 

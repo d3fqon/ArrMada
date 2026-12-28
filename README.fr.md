@@ -70,8 +70,8 @@ Vous avez un PC qui dort au grenier ? ArrMada en fait un **media center autonome
 
 <table>
 <tr>
-<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont, l'interface unifiée (conseillée) : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place"><br><b>🧭 Le Pont, l'interface unifiée (conseillée)</b><br><sub>films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place</sub></td>
-<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil.png" alt="L'interface classique : une carte par application, pour qui préfère choisir la sienne"><br><b>🏠 L'interface classique</b><br><sub>une carte par application, pour qui préfère choisir la sienne</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont.png" alt="Le Pont, l'interface unifiée (conseillée) : films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place"><br><b>🧭 Le Pont, l'interface unifiée (conseillée)</b><br><sub>films, séries, musique et livres au même endroit ; « Lecture » lance le film sur place</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil.png" alt="L'interface classique : une carte par application, pour qui préfère choisir la sienne"><br><b>🏠 L'interface classique</b><br><sub>une carte par application, pour qui préfère choisir la sienne</sub></td>
 </tr>
 </table>
 

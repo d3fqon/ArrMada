@@ -71,8 +71,8 @@ Got a PC gathering dust in the attic? ArrMada turns it into a **self-contained m
 
 <table>
 <tr>
-<td width="64%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-en.png" alt="The Deck, the unified interface (recommended): movies, shows, music and books in one place; “Play” starts the movie right there"><br><b>🧭 The Deck, the unified interface (recommended)</b><br><sub>movies, shows, music and books in one place; “Play” starts the movie right there</sub></td>
-<td width="36%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="The classic interface: one card per app, for those who prefer to pick theirs"><br><b>🏠 The classic interface</b><br><sub>one card per app, for those who prefer to pick theirs</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/le-pont-en.png" alt="The Deck, the unified interface (recommended): movies, shows, music and books in one place; “Play” starts the movie right there"><br><b>🧭 The Deck, the unified interface (recommended)</b><br><sub>movies, shows, music and books in one place; “Play” starts the movie right there</sub></td>
+<td width="50%" align="center" valign="top"><img src="ArrMada_Documentation_images/accueil-en.png" alt="The classic interface: one card per app, for those who prefer to pick theirs"><br><b>🏠 The classic interface</b><br><sub>one card per app, for those who prefer to pick theirs</sub></td>
 </tr>
 </table>
 
