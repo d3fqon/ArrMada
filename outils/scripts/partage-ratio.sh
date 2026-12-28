@@ -180,7 +180,8 @@ jq -n --argjson an "$arch_n" --argjson ao "$arch_o" --argjson on "$orph_n" --arg
   --argjson dn "$(jq '[.[] | select(.private == true) | .downloaded] | add // 0' <<<"$list")" \
   --argjson pt "$(jq -c '[.[] | select(.private == true and (.trk // "") != "")] | group_by(.trk)
       | map({key: .[0].trk, value: {n: length, envoye: (map(.uploaded) | add), recu: (map(.downloaded) | add)}}) | from_entries' <<<"$list")" \
-  '{maj:(now|floor), prives:$np, en_partage:$ns, envoye:$up, recu:$dn, par_tracker:$pt, archive:{n:$an, octets:$ao, budget:$b, cede:$c, hors_n:($on - $an), hors_octets:($oo - $ao)}}' \
+  --argjson au "$(jq -c '[.[] | select(.private == true and (.trk // "") == "")] | {n: length, envoye: (map(.uploaded) | add // 0), recu: (map(.downloaded) | add // 0)}' <<<"$list")" \
+  '{maj:(now|floor), prives:$np, en_partage:$ns, envoye:$up, recu:$dn, par_tracker:$pt, autres:$au, archive:{n:$an, octets:$ao, budget:$b, cede:$c, hors_n:($on - $an), hors_octets:($oo - $ao)}}' \
   > "${ETAT_P}.tmp" 2>/dev/null && mv -f "${ETAT_P}.tmp" "$ETAT_P"
 if (( ARCH_GO > 0 )) && [[ "$avant" != "$arch_n $cede" ]]; then
   log "Réserve d'archive : ${arch_n} copie(s), $(( arch_o / 1000000000 )) Go sur ${ARCH_GO} Go$( (( orph_n > arch_n )) && echo " ; $(( orph_n - arch_n )) autre(s) hors réserve, règle commune")$( [[ $cede == true ]] && echo " (réserve réduite : disque proche du seuil du ménage, ${SEUIL} %)")."

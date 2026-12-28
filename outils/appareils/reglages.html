@@ -2443,29 +2443,47 @@ function rendrePartage() {
     + (prof !== p.profil || (G.choisi && gChoix !== G.choisi) ? L(" (après « Appliquer »)", " (after « Apply »)") : "") + "."));
   if (p.prioritaires && v.archive_go > 0)
     kids.push(el("div", {class: "det"}, L(`Gardés en premier dans l'archive : ${p.prioritaires.split(",").join(", ")}.`, `Kept first in the archive: ${p.prioritaires.split(",").join(", ")}.`)));
-  if (e.maj) {   // tableau de bord : torrents en partage, envoyé, reçu, ratio (jauge : vert dès 1, orange dès 0,5)
-    const a = e.archive || {}, q = e.recu > 0 ? e.envoye / e.recu : null, ratio = q === null ? "–" : r(q.toFixed(2));
-    const coul = q === null ? "" : q >= 1 ? "ok" : q >= .5 ? "warn" : "ko";
-    const kpi = (ico, titre, val, sous, cls, jauge) => el("div", {class: "kpi " + (cls || "")}, el("div", {class: "kpi-t"}, el("span", {"aria-hidden": "true"}, ico), titre),
-      el("div", {class: "kpi-v"}, val), sous ? el("div", {class: "kpi-s"}, sous) : null,
+  // Règles de chaque tracker renseigné : partage minimum appliqué (le plus long du réglage et de la règle du site)
+  const trs = p.trackers || [], pt = e.par_tracker || {};
+  // Réglages par tracker (TRACKERS_PERSO « Nom=jours/ratio/sans fin », virgules) : lus, et réécrits par le tableau en mode Expert
+  const lirePerso = () => Object.fromEntries((val("TRACKERS_PERSO") || "").split(",").filter(Boolean).map(x => {
+    const [n, rest = ""] = x.split("="), [pj = "", pr = "", pp = ""] = rest.split("/"); return [n.replace(/_/g, " "), {j: pj, r: pr, p: pp}]; }));
+  const perso = lirePerso();
+  const rat = x => { const s = pt[x.nom]; return s && s.recu > 0 ? s.envoye / s.recu : null; };
+  // Ratio réel du compte (lu sur le site, saisi ici, valable 30 jours) : il compte le crédit de départ, les bonus et les Zen
+  // C411 : lu par son API toutes les 15 min (clé avec le droit « Profil ») ; dès une première lecture, il remplace la
+  // saisie à la main (même ancienne : sa date est affichée, avec « C411 ne répond pas » dans la ligne du compte)
+  const rc = data.ratio_compte || {}, api = data.c411 || {}, tl = data.torrentleech || {}, compte = x => {
+    if (x.nom === "C411" && api.ratio != null && api.maj) return {ratio: api.ratio, date: api.maj, api: true};
+    if (x.nom === "TorrentLeech" && tl.maj) return {ratio: tl.ratio == null ? Infinity : tl.ratio, date: tl.maj, api: true};   // rien reçu : ratio infini
+    const c = rc[x.nom]; return c && Date.now() / 1000 - c.date < 30 * 86400 ? c : null; };
+  const compteOk = x => { const c = compte(x); return !!c && c.ratio >= (Number(x.ratio_min) || 1); };   // compte au-dessus du minimum du site : pas de rouge
+  if (e.maj) {   // tableau de bord : torrents en partage, envoyé, reçu ; puis le ratio de chaque tracker
+    const a = e.archive || {};
+    const kpi = (ico, titre, val, sous, cls, jauge, ...plus) => el("div", {class: "kpi " + (cls || "")}, el("div", {class: "kpi-t"}, el("span", {"aria-hidden": "true"}, ico), titre),
+      el("div", {class: "kpi-v"}, val), sous ? el("div", {class: "kpi-s"}, sous) : null, ...plus.map(x => el("div", {class: "kpi-s"}, x)),
       jauge != null ? el("div", {class: "kpi-j"}, el("i", {style: `width:${Math.max(3, Math.min(100, jauge))}%`})) : null);
     kids.push(el("div", {class: "kpis"},
       kpi("🌱", L("En partage", "Seeding"), `${e.en_partage} / ${e.prives}`, L("torrents privés", "private torrents"), "ok", e.prives ? 100 * e.en_partage / e.prives : 0),
       kpi("⬆️", L("Envoyé", "Sent"), go(e.envoye), L("aux autres membres", "to other members"), "acc"),
-      kpi("⬇️", L("Reçu", "Received"), go(e.recu), L("téléchargé", "downloaded"), "mut"),
-      kpi("⚖️", L("Ratio des torrents", "Torrents' ratio"), ratio, L(`visé : ${r(v.ratio)}`, `target: ${r(v.ratio)}`), coul, q === null ? null : 100 * q / Math.max(1, Number(v.ratio) || 1))));
+      kpi("⬇️", L("Reçu", "Received"), go(e.recu), L("téléchargé", "downloaded"), "mut")));
+    // Un ratio par tracker (chaque site compte à part) : celui des torrents du navire face au ratio visé, puis celui du compte.
+    // Jauge verte dès 1, orange dès 0,5 ; pas d'alerte quand le compte est au-dessus du minimum du site.
+    const vol = s => L(`${s.n} torrent(s) · ⬆️ ${go(s.envoye)} · ⬇️ ${go(s.recu)}`, `${s.n} torrent(s) · ⬆️ ${go(s.envoye)} · ⬇️ ${go(s.recu)}`);
+    const autres = e.autres || {}, tuiles = trs.map(x => {
+      const s = pt[x.nom], q = rat(x), c = compte(x), vise = Number((perso[x.nom] || {}).r || v.ratio) || 1, sur = compteOk(x);
+      return kpi("⚖️", x.nom, q === null ? "–" : r(q.toFixed(2)), s ? L(`ratio des torrents, visé : ${r(vise)}`, `torrents' ratio, target: ${r(vise)}`) : L("aucun torrent pour l'instant", "no torrent yet"),
+        q === null ? "" : q >= 1 ? "ok" : sur ? "acc" : q >= .5 ? "warn" : "ko", q === null ? null : 100 * q / Math.max(1, vise),
+        ...(c ? [L(`ratio du compte : ${c.ratio === Infinity ? "∞" : r(c.ratio)}`, `account ratio: ${c.ratio === Infinity ? "∞" : r(c.ratio)}`)] : []), ...(s ? [vol(s)] : [])); });
+    if (autres.n > 0) tuiles.push(kpi("🌐", L("Autres sources", "Other sources"), autres.recu > 0 ? r((autres.envoye / autres.recu).toFixed(2)) : "–",
+      L("sans effet sur vos trackers", "no effect on your trackers"), "mut", null, vol(autres)));
+    if (tuiles.length) kids.push(el("div", {class: "det"}, el("b", {}, L("Ratio de chaque tracker", "Ratio of each tracker"))), el("div", {class: "kpis"}, ...tuiles));
     if (a.budget > 0) kids.push(el("div", {class: "det"}, L(`🗃️ Réserve d'archive : ${a.n} copie(s), ${go(a.octets)} sur ${go(a.budget)}`, `🗃️ Archive reserve: ${a.n} cop(ies), ${go(a.octets)} of ${go(a.budget)}`)
       + (a.hors_n > 0 ? L(`, ${a.hors_n} hors réserve (règle commune)`, `, ${a.hors_n} outside the reserve (common rule)`) : "")
       + (a.cede ? L(" — réduite : disque proche du seuil du ménage", " — shrunk: disk near the clean-up threshold") : "") + "."));
   }
 
   if (val("FREELEECH") !== "false") kids.push(...gratuits(v, val("FREELEECH_GARDE") || "auto"));
-  // Règles de chaque tracker renseigné : partage minimum appliqué (le plus long du réglage et de la règle du site)
-  const trs = p.trackers || [];
-  // Réglages par tracker (TRACKERS_PERSO « Nom=jours/ratio/sans fin », virgules) : lus, et réécrits par le tableau en mode Expert
-  const lirePerso = () => Object.fromEntries((val("TRACKERS_PERSO") || "").split(",").filter(Boolean).map(x => {
-    const [n, rest = ""] = x.split("="), [pj = "", pr = "", pp = ""] = rest.split("/"); return [n.replace(/_/g, " "), {j: pj, r: pr, p: pp}]; }));
-  const perso = lirePerso();
   const ecrire = P => {
     const txt = Object.entries(P).filter(([, y]) => y.j || y.r || (y.p && y.p !== "auto")).map(([n, y]) => `${n.replace(/ /g, "_")}=${y.j}/${y.r}/${y.p}`).join(",");
     const cur = (data.valeurs.TRACKERS_PERSO || {}).v || "";
@@ -2477,15 +2495,7 @@ function rendrePartage() {
   };
   const remettre = nom => { const P = lirePerso(); delete P[nom]; ecrire(P); };   // « ↺ » : le tracker revient aux valeurs communes
   if (trs.length) {
-    const jmin = Number(v.jours) || 0, j = n => L(`${n} j`, `${n} d`), pt = e.par_tracker || {};
-    const rat = x => { const s = pt[x.nom]; return s && s.recu > 0 ? s.envoye / s.recu : null; };
-    // Ratio réel du compte (lu sur le site, saisi ici, valable 30 jours) : il compte le crédit de départ, les bonus et les Zen
-    // C411 : lu par son API toutes les 15 min (clé avec le droit « Profil ») ; dès une première lecture, il remplace la
-    // saisie à la main (même ancienne : sa date est affichée, avec « C411 ne répond pas » dans la ligne du compte)
-    const rc = data.ratio_compte || {}, api = data.c411 || {}, tl = data.torrentleech || {}, compte = x => {
-      if (x.nom === "C411" && api.ratio != null && api.maj) return {ratio: api.ratio, date: api.maj, api: true};
-      if (x.nom === "TorrentLeech" && tl.maj) return {ratio: tl.ratio == null ? Infinity : tl.ratio, date: tl.maj, api: true};   // rien reçu : ratio infini
-      const c = rc[x.nom]; return c && Date.now() / 1000 - c.date < 30 * 86400 ? c : null; };
+    const jmin = Number(v.jours) || 0, j = n => L(`${n} j`, `${n} d`);
     const saisie = x => compte(x) && compte(x).api ? null : ratioSaisie === x.nom ? el("span", {class: "rc-saisie"},
         el("input", {type: "number", min: 0, max: 1000, step: 0.01, class: "tr-perso", "aria-label": L(`Ratio du compte ${x.nom}`, `${x.nom} account ratio`),
           value: compte(x) ? compte(x).ratio : "", onkeydown: ev => { if (ev.key === "Enter") ev.target.nextSibling.click(); }}),
@@ -2544,9 +2554,9 @@ function rendrePartage() {
               .map(([k, lib]) => el("option", {value: k, selected: (P.p || "auto") === k}, lib)))
           : (perm ? L("oui", "yes") : L("non", "no")) + (P.p && P.p !== "auto" ? " ✎" : "")),
         el("td", {}, x.ratio_min ? r(x.ratio_min) : "–"),
-        el("td", {class: rat(x) !== null && x.ratio_min && rat(x) < Number(x.ratio_min) ? "ko" : ""}, rat(x) === null ? "–"
+        el("td", {class: rat(x) !== null && x.ratio_min && rat(x) < Number(x.ratio_min) && !compteOk(x) ? "ko" : ""}, rat(x) === null ? "–"
           : el("div", {}, L(`ratio ${r(rat(x).toFixed(2))} (${pt[x.nom].n})`, `ratio ${r(rat(x).toFixed(2))} (${pt[x.nom].n})`),
-             el("div", {class: "mini-j " + (x.ratio_min && rat(x) < Number(x.ratio_min) ? "ko" : rat(x) >= 1 ? "ok" : "warn")}, el("i", {style: `width:${Math.max(4, Math.min(100, 100 * rat(x)))}%`})))),
+             el("div", {class: "mini-j " + (rat(x) >= 1 ? "ok" : compteOk(x) ? "" : x.ratio_min && rat(x) < Number(x.ratio_min) ? "ko" : "warn")}, el("i", {style: `width:${Math.max(4, Math.min(100, 100 * rat(x)))}%`})))),
         el("td", {}, [x.cross_seed ? "" : L("partage croisé interdit : pas fait", "cross-seeding forbidden: not done"),
           x.bonus === "zen" ? L("Zen", "Zen") : x.bonus === "oui" ? L("points de bonus", "bonus points") : "",
           ].filter(Boolean).join(" · ") || "–")); }))));

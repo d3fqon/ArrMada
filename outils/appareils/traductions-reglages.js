@@ -390,8 +390,6 @@ const TR = {
 "aux autres membres": "an andere Mitglieder",
 "Reçu": "Empfangen",
 "téléchargé": "heruntergeladen",
-"Ratio des torrents": "Ratio der Torrents",
-"visé : {0}": "Ziel: {0}",
 "🗃️ Réserve d'archive : {0} copie(s), {1} sur {2}": "🗃️ Archivreserve: {0} Kopie(n), {1} von {2}",
 ", {0} hors réserve (règle commune)": ", {0} außerhalb der Reserve (gemeinsame Regel)",
 " — réduite : disque proche du seuil du ménage": " — verkleinert: Festplatte nahe der Aufräumschwelle",
@@ -853,7 +851,14 @@ const TR = {
 "version originale": "Originalfassung",
 "sans sous-titres": "ohne Untertitel",
 "sous-titres toujours affichés ({0})": "Untertitel immer eingeblendet ({0})",
-"sous-titres si besoin ({0})": "Untertitel bei Bedarf ({0})"
+"sous-titres si besoin ({0})": "Untertitel bei Bedarf ({0})",
+"Ratio de chaque tracker": "Ratio jedes Trackers",
+"Autres sources": "Andere Quellen",
+"sans effet sur vos trackers": "ohne Einfluss auf Ihre Tracker",
+"aucun torrent pour l'instant": "noch kein Torrent",
+"ratio des torrents, visé : {0}": "Ratio der Torrents, Ziel: {0}",
+"ratio du compte : {0}": "Ratio des Kontos: {0}",
+"{0} torrent(s) · ⬆️ {1} · ⬇️ {2}": "{0} torrent(s) · ⬆️ {1} · ⬇️ {2}"
 },
 "msg": [
 "alle $1 laufen",
@@ -2516,8 +2521,6 @@ const TR = {
 "aux autres membres": "a otros miembros",
 "Reçu": "Recibido",
 "téléchargé": "descargado",
-"Ratio des torrents": "Ratio de los torrents",
-"visé : {0}": "objetivo: {0}",
 "🗃️ Réserve d'archive : {0} copie(s), {1} sur {2}": "🗃️ Reserva de archivo: {0} copia(s), {1} de {2}",
 ", {0} hors réserve (règle commune)": ", {0} fuera de la reserva (regla común)",
 " — réduite : disque proche du seuil du ménage": " — reducida: disco cerca del umbral de limpieza",
@@ -2979,7 +2982,14 @@ const TR = {
 "version originale": "versión original",
 "sans sous-titres": "sin subtítulos",
 "sous-titres toujours affichés ({0})": "subtítulos siempre visibles ({0})",
-"sous-titres si besoin ({0})": "subtítulos si hace falta ({0})"
+"sous-titres si besoin ({0})": "subtítulos si hace falta ({0})",
+"Ratio de chaque tracker": "Ratio de cada tracker",
+"Autres sources": "Otras fuentes",
+"sans effet sur vos trackers": "sin efecto en sus trackers",
+"aucun torrent pour l'instant": "ningún torrent por ahora",
+"ratio des torrents, visé : {0}": "ratio de los torrents, objetivo: {0}",
+"ratio du compte : {0}": "ratio de la cuenta: {0}",
+"{0} torrent(s) · ⬆️ {1} · ⬇️ {2}": "{0} torrent(s) · ⬆️ {1} · ⬇️ {2}"
 },
 "msg": [
 "las $1 funcionan",
@@ -4642,8 +4652,6 @@ const TR = {
 "aux autres membres": "agli altri membri",
 "Reçu": "Ricevuto",
 "téléchargé": "scaricato",
-"Ratio des torrents": "Ratio dei torrent",
-"visé : {0}": "obiettivo: {0}",
 "🗃️ Réserve d'archive : {0} copie(s), {1} sur {2}": "🗃️ Riserva d'archivio: {0} copia/e, {1} su {2}",
 ", {0} hors réserve (règle commune)": ", {0} fuori dalla riserva (regola comune)",
 " — réduite : disque proche du seuil du ménage": " — ridotta: disco vicino alla soglia di pulizia",
@@ -5105,7 +5113,14 @@ const TR = {
 "version originale": "versione originale",
 "sans sous-titres": "senza sottotitoli",
 "sous-titres toujours affichés ({0})": "sottotitoli sempre visibili ({0})",
-"sous-titres si besoin ({0})": "sottotitoli se serve ({0})"
+"sous-titres si besoin ({0})": "sottotitoli se serve ({0})",
+"Ratio de chaque tracker": "Ratio di ogni tracker",
+"Autres sources": "Altre fonti",
+"sans effet sur vos trackers": "senza effetto sui vostri tracker",
+"aucun torrent pour l'instant": "ancora nessun torrent",
+"ratio des torrents, visé : {0}": "ratio dei torrent, obiettivo: {0}",
+"ratio du compte : {0}": "ratio dell'account: {0}",
+"{0} torrent(s) · ⬆️ {1} · ⬇️ {2}": "{0} torrent(s) · ⬆️ {1} · ⬇️ {2}"
 },
 "msg": [
 "tutte e $1 in funzione",
@@ -6768,8 +6783,6 @@ const TR = {
 "aux autres membres": "a outros membros",
 "Reçu": "Recebido",
 "téléchargé": "baixado",
-"Ratio des torrents": "Ratio dos torrents",
-"visé : {0}": "meta: {0}",
 "🗃️ Réserve d'archive : {0} copie(s), {1} sur {2}": "🗃️ Reserva de arquivo: {0} cópia(s), {1} de {2}",
 ", {0} hors réserve (règle commune)": ", {0} fora da reserva (regra comum)",
 " — réduite : disque proche du seuil du ménage": " — reduzida: disco perto do limite de limpeza",
@@ -7231,7 +7244,14 @@ const TR = {
 "version originale": "versão original",
 "sans sous-titres": "sem legendas",
 "sous-titres toujours affichés ({0})": "legendas sempre visíveis ({0})",
-"sous-titres si besoin ({0})": "legendas se necessário ({0})"
+"sous-titres si besoin ({0})": "legendas se necessário ({0})",
+"Ratio de chaque tracker": "Ratio de cada tracker",
+"Autres sources": "Outras fontes",
+"sans effet sur vos trackers": "sem efeito nos seus trackers",
+"aucun torrent pour l'instant": "nenhum torrent por enquanto",
+"ratio des torrents, visé : {0}": "ratio dos torrents, meta: {0}",
+"ratio du compte : {0}": "ratio da conta: {0}",
+"{0} torrent(s) · ⬆️ {1} · ⬇️ {2}": "{0} torrent(s) · ⬆️ {1} · ⬇️ {2}"
 },
 "msg": [
 "todos os $1 rodando",
@@ -8626,7 +8646,6 @@ const TR = {
 "partage minimum {0} jours, puis ratio {1}, {2} ; réserve d'archive {3}": "minimum seeding {0} days, then ratio {1}, {2}; archive reserve {3}",
 " ; torrents gratuits {0} ({1} par jour, {2} Go chacun au plus)": "; free torrents {0} ({1} a day, {2} GB each at most)",
 "Gardés en premier dans l'archive : {0}.": "Kept first in the archive: {0}.",
-"visé : {0}": "target: {0}",
 "🗃️ Réserve d'archive : {0} copie(s), {1} sur {2}": "🗃️ Archive reserve: {0} cop(ies), {1} of {2}",
 ", {0} hors réserve (règle commune)": ", {0} outside the reserve (common rule)",
 "{0} j": "{0} d",
@@ -8682,6 +8701,9 @@ const TR = {
 "{0} Go au plus": "{0} GB at most",
 "{0} (langue du navire)": "{0} (the ship's language)",
 "sous-titres toujours affichés ({0})": "subtitles always shown ({0})",
-"sous-titres si besoin ({0})": "subtitles when needed ({0})"
+"sous-titres si besoin ({0})": "subtitles when needed ({0})",
+"ratio des torrents, visé : {0}": "torrents' ratio, target: {0}",
+"ratio du compte : {0}": "account ratio: {0}",
+"{0} torrent(s) · ⬆️ {1} · ⬇️ {2}": "{0} torrent(s) · ⬆️ {1} · ⬇️ {2}"
 }
 };
