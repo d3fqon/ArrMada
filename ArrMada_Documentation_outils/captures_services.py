@@ -27,22 +27,15 @@ def shot(nom, attente=3):
 def etape(f):
     try: f()
     except Exception as e: print("ECHEC", f.__name__, type(e).__name__, str(e)[:200])
-quoi = sys.argv[2:] or ["navidrome","invidious","calibre","bindery"]
+quoi = sys.argv[2:] or ["navidrome","calibre"]
 def navidrome():
     vue(1050, 640); d.get(f"http://{IP}:8102/app/#/login"); time.sleep(3)
     d.find_element(By.NAME, "username").send_keys("profil1"); p = d.find_element(By.NAME, "password"); p.send_keys("profil1"); p.send_keys(Keys.ENTER)
-    time.sleep(4); d.refresh(); time.sleep(4); d.get(f"http://{IP}:8102/app/#/album/all?sort=random"); shot("navidrome-albums.png", 6)
+    time.sleep(4); d.refresh(); time.sleep(4);
     d.get(f"http://{IP}:8102/app/#/radio"); shot("navidrome-radios.png", 5)
-def invidious():
-    vue(1050, 640); d.get(f"http://{IP}:8104/feed/popular"); shot("invidious.png", 5)
 def calibre():
     vue(1050, 640); d.get(f"http://{IP}:8103/login"); time.sleep(3)
     d.find_element(By.ID, "username").send_keys("admin"); p = d.find_element(By.ID, "password"); p.send_keys(PW); p.send_keys(Keys.ENTER)
     time.sleep(3); d.get(f"http://{IP}:8103/"); shot("calibreweb.png", 4)
-def bindery():
-    vue(1050, 640)
-    d.execute_cdp_cmd("Network.enable", {})
-    d.execute_cdp_cmd("Network.setExtraHTTPHeaders", {"headers": {"Authorization": "Basic " + base64.b64encode(f"admin:{PW}".encode()).decode()}})
-    d.get(f"http://{IP}:8110/"); time.sleep(8); print("bindery:", d.find_element(By.TAG_NAME,"body").text[:200].replace(chr(10)," | ")); shot("bindery.png", 1)
 for q in quoi: etape(globals()[q])
 d.quit()

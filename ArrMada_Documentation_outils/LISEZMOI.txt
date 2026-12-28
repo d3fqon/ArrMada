@@ -21,6 +21,6 @@ Logos animés de l'accueil (HOMER_LOGO : anime, fixe, anime-svg), intégrés tel
 
 Captures d'écran des manuels (root, sur le serveur ; nom du navire, adresses IP et identifiants remplacés) :
     python3 -I ArrMada_Documentation_outils/captures_pages.py ArrMada_Documentation_images      (accueil, Administration, Aide, Réglages, Réglages VPN)
-    python3 -I ArrMada_Documentation_outils/captures_services.py ArrMada_Documentation_images  (Navidrome, Invidious, Calibre-Web, Bindery)
-    python3 -I ArrMada_Documentation_outils/captures_jellyfin.py ArrMada_Documentation_images  et  captures_pavillon.py
+    python3 -I ArrMada_Documentation_outils/captures_services.py ArrMada_Documentation_images  (radios de Navidrome, Calibre-Web)
+    python3 -I ArrMada_Documentation_outils/captures_parodies.py ArrMada_Documentation_images  (Le Pont, Jellyfin, Seerr, Navidrome, Invidious, Bindery : affiches, titres et résumés remplacés par les parodies de la démo)
   Toujours relire les images avant de publier : aucune ne doit montrer un vrai identifiant, une vraie adresse ou un mot de passe.

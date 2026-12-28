@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Captures de la vitrine (README GitHub) et des manuels, avec les VRAIES données du navire, en thème sombre :
-accueil classique, Le Pont (une par langue), page Réglages, Seerr (« Découvrir »). Rien n'est flouté ; seuls sont remplacés le nom du
+accueil classique, page Réglages. Les pages qui montrent des œuvres : captures_parodies.py. Rien n'est flouté ; seuls sont remplacés le nom du
 navire et ses adresses (jollyroger01, 192.168.1.10), toute autre adresse IP (203.0.113.25), la ville de la météo (Paris) et le nom du tracker privé.
 
-Usage (root, sur le serveur) : python3 -I captures_readme.py DOSSIER_IMAGES [accueil accueil-en le-pont le-pont-en … reglages seerr]
-Le Pont et Réglages sont ouverts par leur adresse de secours (ports 8120 et 8112, compte admin lu dans .env.generated).
+Usage (root, sur le serveur) : python3 -I captures_readme.py DOSSIER_IMAGES [accueil accueil-en administration aide reglages reglages-vpn]
+La page Réglages est ouverte par son adresse de secours (port 8112, compte admin lu dans .env.generated).
 """
 import base64, json, os, sys, time
 from selenium import webdriver
@@ -67,16 +67,6 @@ def homer(langue, page="", nom=None, taille=(1170, 737)):
     shot(nom or ("accueil.png" if langue == "fr" else f"accueil-{langue}.png"))
 
 
-def pont(langue):
-    # Le vrai Pont, compte admin : reprises, affiches et fonds de la bibliothèque Jellyfin, bandeau d'état
-    entetes(True); vue(1366, 860)
-    d.get(f"http://{IP}:8120/")
-    d.execute_script("localStorage.setItem('pont_lang', arguments[0]); localStorage.setItem('pont_theme', 'sombre')", langue)
-    d.get(f"http://{IP}:8120/#/accueil"); time.sleep(8)
-    d.execute_script("""document.querySelectorAll('img').forEach(i => i.loading = 'eager')""")
-    shot("le-pont.png" if langue == "fr" else f"le-pont-{langue}.png", 4)
-
-
 def reglages(groupe="Films et séries", nom="reglages.png"):
     entetes(True); vue(1000, 737)
     d.get(f"http://{IP}:8112/"); d.execute_script("localStorage.setItem('reglages-mode', 'auto')")
@@ -86,23 +76,9 @@ def reglages(groupe="Films et séries", nom="reglages.png"):
     shot(nom, 1)
 
 
-def seerr():
-    # Seerr par son adresse de secours (8105) : session ouverte par l'API avec le compte Jellyfin admin, puis « Découvrir »
-    import urllib.request, http.cookiejar
-    jar = http.cookiejar.CookieJar(); op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-    op.open(urllib.request.Request(f"http://{IP}:8105/api/v1/auth/jellyfin", json.dumps({"username": "admin", "password": PW}).encode(),
-                                   {"Content-Type": "application/json"}), timeout=30)
-    entetes(False); vue(1400, 760)
-    d.get(f"http://{IP}:8105/login")
-    for c in jar: d.add_cookie({"name": c.name, "value": c.value, "path": "/"})
-    d.get(f"http://{IP}:8105/"); time.sleep(10)
-    shot("seerr-decouvrir.png", 3)
-
-
 PAGES = {"accueil": lambda: homer("fr"), "accueil-en": lambda: homer("en"),
          "administration": lambda: homer("fr", "#admin", "administration.png", (1440, 557)),
-         "aide": lambda: homer("fr", "#aide", "aide.png", (1170, 880)), "reglages": reglages, "reglages-vpn": lambda: reglages("VPN des téléchargements", "reglages-vpn.png"), "seerr": seerr,
-         **{("le-pont" if l == "fr" else f"le-pont-{l}"): (lambda l=l: pont(l)) for l in ("fr", "en", "de", "es", "it", "pt-BR")}}
+         "aide": lambda: homer("fr", "#aide", "aide.png", (1170, 880)), "reglages": reglages, "reglages-vpn": lambda: reglages("VPN des téléchargements", "reglages-vpn.png")}
 for nom in sys.argv[2:] or PAGES:
     try: PAGES[nom]()
     except Exception as e: print("ECHEC", nom, type(e).__name__, str(e)[:200])

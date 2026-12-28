@@ -192,7 +192,7 @@ Jellyfin and Invidious do not need this login from home. Navidrome, Calibre-Web,
 2. Search for the title → **Request**.
 3. The request is accepted right away. The movie is searched for, then downloaded, and it appears in Jellyfin on its own, usually within a few minutes to a few hours: time to make the popcorn, or to let it cool down.
 
-![Seerr, Discover page: trends and popular movies, or the search bar at the top (posters blurred in this screenshot).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: Discover page")
+![Seerr, Discover page: trends and popular movies, or the search bar at the top (spoof movies, made up for the screenshots).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: Discover page")
 
 ![A movie's page: the « Request » button at the top right is all it takes.](ArrMada_Documentation_images/seerr-film.png "Seerr: a movie's page")
 

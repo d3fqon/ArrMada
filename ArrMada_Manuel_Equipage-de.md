@@ -192,7 +192,7 @@ Jellyfin und Invidious brauchen diese Anmeldung zu Hause nicht. Navidrome, Calib
 2. Den Titel suchen → **Anfragen**.
 3. Der Wunsch wird von selbst angenommen. Der Film wird gesucht, dann heruntergeladen, und er erscheint von selbst in Jellyfin, meist nach einigen Minuten bis einigen Stunden: Zeit genug, Popcorn zu machen, oder es abkühlen zu lassen.
 
-![Seerr, Seite Entdecken: Trends und beliebte Filme, oder oben die Suchleiste (Plakate auf diesem Bild unscharf).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: Seite Entdecken")
+![Seerr, Seite Entdecken: Trends und beliebte Filme, oder oben die Suchleiste (Parodien, für die Bilder erfunden).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: Seite Entdecken")
 
 ![Die Seite eines Films: Die Schaltfläche „Anfragen“ oben rechts genügt.](ArrMada_Documentation_images/seerr-film.png "Seerr: Seite eines Films")
 

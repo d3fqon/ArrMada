@@ -192,7 +192,7 @@ Jellyfin e Invidious non hanno bisogno di questo accesso in casa. Navidrome, Cal
 2. Cerca il titolo → **Richiedi**.
 3. La richiesta è accettata da sola. Il film viene cercato, poi scaricato, e compare da solo in Jellyfin, di solito tra qualche minuto e qualche ora: il tempo di fare i popcorn, o di lasciarli raffreddare.
 
-![Seerr, pagina Scopri: tendenze e film popolari, oppure in alto la barra di ricerca (locandine sfocate in questa immagine).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: pagina Scopri")
+![Seerr, pagina Scopri: tendenze e film popolari, oppure in alto la barra di ricerca (parodie inventate per le immagini).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: pagina Scopri")
 
 ![La scheda di un film: basta il pulsante «Richiedi» in alto a destra.](ArrMada_Documentation_images/seerr-film.png "Seerr: scheda di un film")
 

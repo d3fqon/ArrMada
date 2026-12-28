@@ -188,7 +188,7 @@ Jellyfin et Invidious n'ont pas besoin de ce login depuis la maison. Navidrome, 
 2. Chercher le titre → **Demander**.
 3. La demande est acceptée d'office. Le film est cherché puis téléchargé, et il apparaît seul dans Jellyfin, en général en quelques minutes à quelques heures : le temps de faire le pop-corn, ou de le laisser refroidir.
 
-![Seerr, page Découvrir : tendances et films populaires, ou la barre de recherche en haut (affiches floutées sur cette capture).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr : page Découvrir")
+![Seerr, page Découvrir : tendances et films populaires, ou la barre de recherche en haut (films parodiques, inventés pour les captures).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr : page Découvrir")
 
 ![La fiche d'un film : le bouton « Demander » en haut à droite suffit.](ArrMada_Documentation_images/seerr-film.png "Seerr : fiche d'un film")
 

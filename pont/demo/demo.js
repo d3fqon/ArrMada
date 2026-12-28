@@ -130,7 +130,12 @@ if (P) {
     { id: "d4".repeat(10), nom: "Daft.Pink-Random.Access.Mammouths.FLAC", etat: "partage", progres: 1, taille: 3.2e8, bas: 0, haut: 4.2e5, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Daft Pink, Random Access Mammouths" } },
     { id: "e5".repeat(10), nom: "Oppenhamster.2023.MULTi.2160p.x265", etat: "pause", progres: 0.33, taille: 2.6e9, bas: 0, haut: 0, eta: null, categorie: "radarr", arr: { appli: "radarr", libelle: nom("oppenhamster") + " (2023)" } },
     { id: "f6".repeat(10), nom: "Nirvanille-Nevermind.the.Biscuits.MP3.320", etat: "attente", progres: 0, taille: 1.1e8, bas: 0, haut: 0, eta: null, categorie: "lidarr", arr: { appli: "lidarr", libelle: "Nirvanille, Nevermind the Biscuits" } });
-  for (const k of Object.keys(RESUME_HEROS)) RESUME_HEROS[k] = D.reprise[0].resume;
+  const futon = trouve("futon").resume;   // grande affiche : résumé dans les six langues
+  Object.assign(RESUME_HEROS, { fr: futon.fr, en: futon.en,
+    de: "Ein Teenager reist auf einem umgebauten Schlafsofa durch die Zeit. Er muss dafür sorgen, dass sich seine Eltern kennenlernen … in einem Möbelhaus.",
+    es: "Un adolescente viaja en el tiempo a bordo de un sofá cama trucado. Tiene que lograr que sus padres se conozcan… en una tienda de muebles.",
+    it: "Un adolescente torna indietro nel tempo a bordo di un divano letto truccato. Deve far incontrare i suoi genitori… in un negozio di mobili.",
+    "pt-BR": "Um adolescente volta no tempo a bordo de um sofá-cama turbinado. Ele precisa fazer os pais se conhecerem… numa loja de móveis." });
 }
 window.PONT_DEMO_API = async (chemin, corps) => {
   await sleep(110);

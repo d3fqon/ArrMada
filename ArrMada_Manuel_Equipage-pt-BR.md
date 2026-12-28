@@ -192,7 +192,7 @@ Jellyfin e Invidious não precisam desse login em casa. Navidrome, Calibre-Web, 
 2. Procure o título → **Solicitar**.
 3. O pedido é aceito sozinho. O filme é procurado, baixado, e aparece sozinho no Jellyfin, normalmente entre alguns minutos e algumas horas: tempo de fazer a pipoca, ou de deixá-la esfriar.
 
-![Seerr, página Descobrir: tendências e filmes populares, ou em cima a barra de busca (cartazes desfocados nesta imagem).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: página Descobrir")
+![Seerr, página Descobrir: tendências e filmes populares, ou em cima a barra de busca (paródias inventadas para as imagens).](ArrMada_Documentation_images/seerr-decouvrir.png "Seerr: página Descobrir")
 
 ![A página de um filme: basta o botão «Solicitar», no alto à direita.](ArrMada_Documentation_images/seerr-film.png "Seerr: página de um filme")
 
