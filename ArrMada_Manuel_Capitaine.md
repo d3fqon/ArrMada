@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 26 décembre 2026 (v1.23.0)
+version: 28 décembre 2026 (v1.24.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · Podman rootless
@@ -689,7 +689,7 @@ La page **Réglages** (http://reglages.jollyrogerNN.home, ou les cartes du menu 
 
 La petite liste en haut à droite passe la page en anglais ; les messages du serveur restent en français.
 
-![La page Réglages en mode Automatique, rubrique « Films et séries » ouverte : sous les options, en gris, les valeurs que le script règle lui-même ; dans le titre, le nombre de réglages avancés réservés au mode Expert.](ArrMada_Documentation_images/reglages.png "La page Réglages")
+![La page Réglages en mode Automatique, rubrique « Films et séries » : le sommaire à gauche, une icône par réglage et, en gris sous les options, les valeurs que le navire règle lui-même.](ArrMada_Documentation_images/reglages.png "La page Réglages")
 
 **Quatre vues, quatre onglets**, chacune avec sa carte sur la page Administration :
 

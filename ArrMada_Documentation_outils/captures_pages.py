@@ -85,16 +85,15 @@ def reglages_ouvrir():
 
 def reglages():
     # Mode Automatique, rubrique « Films et séries » ouverte : les valeurs réglées par le script, en gris sous les options
-    vue(1000, 737); reglages_ouvrir()
-    g = d.find_element(By.CSS_SELECTOR, 'details.grp[data-groupe="Films et séries"]')
-    d.execute_script("arguments[0].open = true; arguments[0].scrollIntoView({block: 'start'}); scrollBy(0, -12)", g)
+    vue(1200, 884); reglages_ouvrir()
+    d.execute_script("allerRubrique('Films et séries')"); time.sleep(1)
+    d.execute_script("document.querySelector('.opt[data-cle=\"QUALITY_ALLOW_1080P\"]').scrollIntoView({block: 'start'}); scrollBy(0, -14)")
     shot("reglages.png", 1)
 
 
 def reglages_vpn():
-    vue(1000, 737); reglages_ouvrir()
-    g = d.find_element(By.CSS_SELECTOR, 'details.grp[data-groupe="VPN des téléchargements"]')
-    d.execute_script("arguments[0].open = true; arguments[0].scrollIntoView({block: 'start'}); scrollBy(0, -12)", g)
+    vue(1200, 884); reglages_ouvrir()
+    d.execute_script("allerRubrique('VPN des téléchargements')"); time.sleep(1)
     shot("reglages-vpn.png", 1)
 
 

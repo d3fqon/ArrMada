@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manual de la tripulación
 description: "Películas, series, música, libros: la guía para toda la familia"
-version: 26 de diciembre de 2026 (v1.23.0)
+version: 28 de diciembre de 2026 (v1.24.0)
 contexte: Un PC convertido en centro multimedia autónomo
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · Podman rootless

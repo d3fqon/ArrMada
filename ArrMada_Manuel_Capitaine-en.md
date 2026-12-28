@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Captain's manual
 description: Installing, running and maintaining the ship
-version: 26 December 2026 (v1.23.0)
+version: 28 December 2026 (v1.24.0)
 contexte: Turning a PC into a self-running media centre
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · rootless Podman
@@ -693,7 +693,7 @@ The **Settings** page (« Réglages », http://reglages.jollyrogerNN.home, or th
 
 The small list at the top right switches the page to English; the server's own messages stay in French.
 
-![The Settings page in Automatic mode, « Films et séries » (movies and shows) section open: under the options, in grey, the values the script sets by itself; in the title, the number of advanced settings kept for Expert mode.](ArrMada_Documentation_images/reglages.png "The Settings page")
+![The Settings page in Automatic mode, « Films et séries » (movies and shows) section: the list of sections on the left, one icon per setting and, in grey under the options, the values the ship sets by itself.](ArrMada_Documentation_images/reglages.png "The Settings page")
 
 **Four views, four tabs**, each with its card on the Administration page:
 
