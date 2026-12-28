@@ -306,7 +306,7 @@ ArrMada would be nothing without them. It contains **not a single line of their 
 | Project | On board | Licence |
 |---|---|---|
 | [Homer](https://github.com/bastienwirtz/homer) | the home page | Apache-2.0 |
-| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | the home page icons | Apache-2.0 |
+| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | the home page icons and those of the Health tab | Apache-2.0 |
 | [Jellyfin](https://github.com/jellyfin/jellyfin) | movies, shows, TV | GPL-2.0 |
 | [Plex Media Server](https://www.plex.tv/media-server-downloads/) *(optional)* | movies and shows, alternative player | proprietary (free) |
 | [Seerr](https://github.com/seerr-team/seerr) | movie and show requests | MIT |

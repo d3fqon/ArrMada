@@ -923,6 +923,21 @@ _cssv=$(md5sum "${BASE_DIR}/homer/custom.css" | cut -c1-8)
 sed -i "s|\"assets/custom.css[^\"]*\"|\"assets/custom.css?v=${_cssv}\"|" "${BASE_DIR}/homer/config.yml"
 # Valeur initiale, remplacée dès le 1er passage de stack-status.timer
 [[ -f "${BASE_DIR}/homer/status.json" ]] || echo '{"content":"Statut en cours de calcul…"}' > "${BASE_DIR}/homer/status.json"
+# Icônes des applis pour la page Réglages (mises à jour, onglet Santé) : celles de l'accueil, plus celles des services
+# sans carte ; téléchargées une fois, ensemble. Une icône absente ou contenant un script est ignorée (📦 à la place).
+_lg="${BASE_DIR}/appareils/app/logos" _lp=(); install -d -m 755 "$_lg"
+for _s in logo authentik autobrr bazarr bindery calibre-web invidious jellyfin jellyseerr lidarr metube navidrome pi-hole portainer prowlarr \
+          qbittorrent radarr sonarr uptime-kuma gluetun traefik postgresql redis flaresolverr homer plex airsonic; do
+  [[ "$_s" != logo && -s "${_lg}/${_s}.svg" ]] && continue
+  if [[ -s "${BASE_DIR}/homer/icons/${_s}.svg" ]]; then cp -f "${BASE_DIR}/homer/icons/${_s}.svg" "${_lg}/${_s}.tmp"
+  else curl -sfL -m 20 -o "${_lg}/${_s}.tmp" "${HOMER_ICONS_URL}/${_s}.svg" & _lp+=($!); fi
+done
+for _p in "${_lp[@]}"; do wait "$_p" || true; done
+for _f in "$_lg"/*.tmp; do
+  [[ -e "$_f" ]] || continue
+  if grep -q '<svg' "$_f" && ! grep -qiE '<script|javascript:|[[:space:]]on[a-z]+=' "$_f"; then mv -f "$_f" "${_f%.tmp}.svg"; else rm -f "$_f"; fi
+done
+chmod 644 "$_lg"/*.svg 2>/dev/null || true
 # Fond de la page de connexion (Authentik) : vieille carte au trésor, une île par service avec son icône Homer
 # (icônes intégrées à l'image : un fond d'écran ne charge rien d'autre). Servie par l'accueil : assets/icons/carte-tresor.svg.
 cat "${SCRIPT_DIR}/outils/scripts/carte-tresor.py" > "${BASE_DIR}/scripts/carte-tresor.py"

@@ -38,6 +38,12 @@ for o in opts:
         erreurs.append(f"schéma : {o['cle']} ({o['type']}) sans motif")
     if cles_en and o["cle"] not in cles_en:
         erreurs.append(f"schéma : {o['cle']} sans traduction anglaise")
+# Page Réglages : chaque réglage a son icône (« icone », ou au début du libellé), sauf les suites « … » et les comptes de trackers
+page_reglages = open(os.path.join(_dossier, "outils", "appareils", "reglages.html"), encoding="utf-8").read()
+dessinees = set(re.findall(r"([A-Z0-9_]+): ", re.search(r"ICONE_CLE_R = \{(.*?)\}", page_reglages).group(1)))
+for o in opts:
+    if not o.get("icone") and o["cle"] not in dessinees and re.match(r"\w", o["label"]) and not re.match(r"(RU)?TRACKER_", o["cle"]):
+        erreurs.append(f"schéma : {o['cle']} sans icône")
 
 compose = heredoc(r"docker-compose\.yml\" <<'COMPOSE'$", "COMPOSE")
 env = heredoc(r'^cat > "(\$ENV_FILE|\$\{ENV_FILE\}\.tmp)" <<EOF$', "EOF")

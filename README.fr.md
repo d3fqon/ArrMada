@@ -297,7 +297,7 @@ ArrMada ne serait rien sans eux. Il ne contient **aucune ligne de leur code** : 
 | Projet | À bord | Licence |
 |---|---|---|
 | [Homer](https://github.com/bastienwirtz/homer) | l'accueil | Apache-2.0 |
-| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | les icônes de l'accueil | Apache-2.0 |
+| [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) | les icônes de l'accueil et de l'onglet Santé | Apache-2.0 |
 | [Jellyfin](https://github.com/jellyfin/jellyfin) | films, séries, TV | GPL-2.0 |
 | [Plex Media Server](https://www.plex.tv/media-server-downloads/) *(facultatif)* | films et séries, autre lecteur | propriétaire (gratuit) |
 | [Seerr](https://github.com/seerr-team/seerr) | demandes de films et séries | MIT |

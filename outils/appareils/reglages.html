@@ -60,6 +60,7 @@ details.grp>summary .nmod{font-size:12px;font-weight:600;border-radius:6px;paddi
 .opt+.opt{border-top:1px solid var(--line)}
 .opt.modif{background:var(--accbg)}
 .lab{font-weight:600}
+.o-ico{display:inline-block;min-width:24px;margin-right:7px;text-align:center;font-weight:400}.o-ico .ico{margin:0}
 .aide{grid-column:1/-1;color:var(--mut);font-size:13px;margin-top:-2px}
 .aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:2px}
 .qr-ntfy[hidden]{display:none}
@@ -119,6 +120,7 @@ input.curseur[hidden]{display:none}
 .quotas-act .barre i.att{background:#d39b1f}.quotas-act .barre i.ko{background:#c94a3c}
 .tmaj{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 .tmaj th,.tmaj td{padding:3px 10px 3px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.logo-appli{display:inline-flex;gap:3px;vertical-align:-4px;margin-right:7px;min-width:20px;justify-content:center;font-style:normal}.logo-appli img{width:20px;height:20px;object-fit:contain}
 .tmaj th{color:var(--mut);font-weight:600}.tmaj .mut{color:var(--mut)}
 .mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
 .mode .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
@@ -655,7 +657,13 @@ function couperChoix(lib) {
   if (i > 0) return [lib.slice(0, i), lib.slice(i + (lib[i] === " " ? 3 : 2))];
   const m = lib.match(/^(.+?) \((.+)\)$/); return m ? [m[1], m[2]] : [lib, ""];
 }
-const ICONE_CLE_R = {CATALOGUE_LIBRE: "copyleft", TELECHARGEMENTS: "copyright"};   // œuvres libres / protégées
+const ICONE_CLE_R = {CATALOGUE_LIBRE: "copyleft", TELECHARGEMENTS: "copyright", PLEX: "plex", AIRSONIC: "airsonic"};   // icônes dessinées ; les autres : « icone » du schéma
+// Titre d'un réglage : [icône, texte], l'icône toujours dans une case de même largeur (textes alignés). Un « … au bout de » suit
+// le réglage du dessus : pas d'icône.
+function titreReglage(o) {
+  const m = /^(\p{Extended_Pictographic}\uFE0F?)\s+(.+)$/su.exec(o.label), signe = ICONE_CLE_R[o.cle] ? iconeNoeud(icone(ICONE_CLE_R[o.cle])) : o.icone || (m && m[1]);
+  return signe ? [el("span", {class: "o-ico", "aria-hidden": "true"}, signe), m ? m[2] : o.label] : [o.label];
+}
 // Nom du navire : un navire de la flotte (icône de son thème) ou tout autre nom. Vide = le nom actuel, inchangé.
 function navireInfo(n) {   // [nom affiché, à qui il appartient, thème]
   const m = /^(.*?)-?(\d*)$/.exec(n || ""), tous = [...(LANGUE === "fr" ? FLOTTE.fr : FLOTTE.autres), ...FLOTTE.fr, ...FLOTTE.autres];
@@ -813,8 +821,8 @@ function carteSite(box, grp, o) {
   const plein = grp.options.some(x => siteDe(x.cle) === id && !enPlus(x.cle) && ((data.valeurs[x.cle] || {}).defini || (data.valeurs[x.cle] || {}).v));
   let zone = box.querySelector(plein ? ".sites-miens" : ".sites-autres");
   if (!zone) {
-    box.append(el("div", {class: "sites sites-miens"}, el("h3", {}, L("Vos comptes", "Your accounts"))),
-      el("div", {class: "sites sites-autres"}, el("h3", {}, L("Autres sites : toucher une carte pour ajouter son compte", "Other sites: tap a card to add your account"))));
+    box.append(el("div", {class: "sites sites-miens"}, el("h3", {}, "👤 ", L("Vos comptes", "Your accounts"))),
+      el("div", {class: "sites sites-autres"}, el("h3", {}, "🌍 ", L("Autres sites : toucher une carte pour ajouter son compte", "Other sites: tap a card to add your account"))));
     zone = box.querySelector(plein ? ".sites-miens" : ".sites-autres");
   }
   zone.append(c);
@@ -911,7 +919,7 @@ function rendre(tout = true) {
         const cur = data.valeurs[o.cle] || {v: "", source: "script"};
         const site = grp.groupe === "Trackers privés" ? siteDe(o.cle) : "", champ = site ? morceaux(o.label).champ : "";
         const row = el("div", {class: "opt", "data-cle": o.cle, "data-champ": champ || null});
-        const lab = el("div", {class: "lab"}, ICONE_CLE_R[o.cle] ? iconeNoeud(icone(ICONE_CLE_R[o.cle])) : "", site ? (o.cle === "TORRENTLEECH_CADEAUX" ? "🎄 " : "") + champ : o.label);
+        const lab = el("div", {class: "lab"}, ...(site ? [(o.cle === "TORRENTLEECH_CADEAUX" ? "🎄 " : "") + champ] : titreReglage(o)));
         const drap = Object.entries(LANGUES_SITES).filter(([k]) => k !== "en").map(([k, g]) => [k, g[1], g[2], g[0]]).find(g => o.label.startsWith(g[3]));
         if (o.type === "secret" && !site && drap && drap[0] !== valeur("LANGUE"))
           lab.append(el("span", {class: "src langue-site", title: L(`Tracker fait pour le ${L(drap[1], drap[2])} : surtout des versions en ${L(drap[1], drap[2])}`, `Tracker made for ${L(drap[1], drap[2])}: mostly ${L(drap[1], drap[2])} versions`)}, L(`surtout en ${L(drap[1], drap[2])}`, `mostly ${L(drap[1], drap[2])}`)));
@@ -1751,7 +1759,7 @@ function rendreSante(b, m) {
       kids.push(el("div", {class: "resume"}, L("Un bouton est proposé ? Il suffit. Sinon, les passages en gris sont des commandes à lancer dans un terminal, sur le serveur (manuel du capitaine, 6).", "Is there a button? It is enough. Otherwise, the grey parts are commands to run in a terminal, on the server (captain's manual, 6).")));
     for (const l of b.lignes.filter(l => l.niveau !== "ok")) {
       kids.push(el("div", {class: "dsq pb " + l.niveau}, el("div", {}, el("b", {title: l.code || ""}, `${NIV[l.niveau] || ""} ${nomSujet(l.sujet)}`),
-        el("div", {class: "det"}, msgB(l.code === "MAJ-ATTENTE" ? l.message.replace(/\((.*)\)$/, (_, r) => `(${raisonMaj(r)})`) : l.message)), l.remede ? remede(l.remede) : null),
+        el("div", {class: "det"}, ...(l.code === "MAJ-ATTENTE" ? (m.figees || []).filter(f => l.message.startsWith(f.conteneurs + " ")).map(f => logosAppli(f.conteneurs)) : []), msgB(l.code === "MAJ-ATTENTE" ? l.message.replace(/\((.*)\)$/, (_, r) => `(${raisonMaj(r)})`) : l.message)), l.remede ? remede(l.remede) : null),
         el("div", {class: "boutons"}, rubriqueDe(l) ? el("button", {class: "btn", title: L("Ouvrir la rubrique des réglages concernée", "Open the related settings section"),
           onclick: () => allerRubrique(rubriqueDe(l))}, L("⚙️ Régler", "⚙️ Settings")) : null,
         ...(l.code === "MAJ-ATTENTE" ? (m.figees || []).filter(f => l.message.startsWith(f.conteneurs + " ")).map(f => btnInstaller(f, m)) : []),
@@ -1793,12 +1801,19 @@ function raisonMaj(r) {
   if (/ne redémarrait pas/.test(r)) return L("la nouvelle version ne démarrait pas : l'ancienne est revenue, avec ses réglages", "the new version would not start: the old one is back, with its settings");
   return r;
 }
+// Icône des applis à côté de leur nom (« conteneurs » : un ou plusieurs noms séparés par des espaces) ; 📦 si elle n'en a pas
+const LOGO_APPLI = {calibreweb: "calibre-web", seerr: "jellyseerr", pihole: "pi-hole", uptimekuma: "uptime-kuma", "authentik-redis": "redis",
+  "invidious-db": "postgresql", "audiomuse-db": "postgresql", "appareils-web": "logo", "pont-web": "logo"};
+function logosAppli(conteneurs) {
+  const la = data.logos || [], noms = [...new Set(String(conteneurs).split(" ").map(c => LOGO_APPLI[c] || c.replace(/-(server|worker|companion)$/, "")))].filter(n => la.includes(n));
+  return el("span", {class: "logo-appli", "aria-hidden": "true"}, ...(noms.length ? noms.map(n => el("img", {src: `/logos/${n}.svg`, alt: "", width: 20, height: 20})) : ["📦"]));
+}
 function rendreMajApplis(m) {
   const out = [el("h2", {}, L("🔄 Mises à jour des applis", "🔄 App updates"))], figees = m.figees || [];
   if (figees.length) {
     out.push(el("div", {class: "resume"}, L("Une nouvelle version attend votre accord : un changement important a été repéré, l'appli reste donc comme elle est. « Installer » s'occupe de tout ; si la nouvelle version ne démarre pas, l'ancienne revient toute seule.", "A new version awaits your approval: an important change was spotted, so the app stays as it is. « Install » takes care of everything; if the new version does not start, the old one comes back on its own.")));
     for (const f of figees)
-      out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, f.vers && f.vers !== "?" ? L(`${f.conteneurs} : nouvelle version ${f.vers}`, `${f.conteneurs}: new version ${f.vers}`) : L(`${f.conteneurs} : nouvelle version disponible`, `${f.conteneurs}: new version available`)),
+      out.push(el("div", {class: "dsq"}, el("div", {}, el("b", {}, logosAppli(f.conteneurs), f.vers && f.vers !== "?" ? L(`${f.conteneurs} : nouvelle version ${f.vers}`, `${f.conteneurs}: new version ${f.vers}`) : L(`${f.conteneurs} : nouvelle version disponible`, `${f.conteneurs}: new version available`)),
         el("div", {class: "det", title: (f.raisons || []).join(" · ")}, (f.de && f.de !== "?" ? L(`Installée : ${f.de}`, `Installed: ${f.de}`) + " · " : "") + (f.raisons || []).map(raisonMaj).join(" · "))), btnInstaller(f, m)));
   }
   if (m.en_cours || majDemande)
@@ -1965,7 +1980,7 @@ function tableauMaj(d, auto) {
   const sansNum = v => v === "?" || v === "latest";
   const ver = (a, b) => sansNum(a) && sansNum(b) ? [L("nouvelle image", "new image"), ""] : [a, b];
   const rows = lignes.map(([, nom, a, b]) => { const [x, y] = ver(a, b);
-    return el("tr", {}, el("td", {}, nom), el("td", {class: "mut"}, x), el("td", {}, y ? "→ " + y : "")); });
+    return el("tr", {}, el("td", {}, logosAppli(nom), nom), el("td", {class: "mut"}, x), el("td", {}, y ? "→ " + y : "")); });
   const n = lignes.length, res = d.resultat && d.resultat !== "ok" ? " · " + ({degrade: L("le reste attend votre accord", "the rest awaits your approval"), retour: L("retour à l'ancienne version pour certaines", "some went back to the old version"), echec: L("❌ échec", "❌ failed")}[d.resultat] || d.resultat) : "";
   const det = el("details", {class: "dsq", repli: "maj-applis"}, el("summary", {}, `${tete} · ` + L(`${n} appli${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour`, `${n} app${n > 1 ? "s" : ""} updated`) + res),
     el("table", {class: "tmaj"}, el("thead", {}, el("tr", {}, el("th", {}, L("Appli", "App")), el("th", {}, L("Avant", "Before")), el("th", {}, L("Après", "After")))),
@@ -2190,7 +2205,7 @@ function rendreQuotas() {
       el("td", {}, el("div", {class: "barre"}, el("i", {class: cls, style: `width:${Math.min(100, Math.round(r * 100))}%`}))),
       el("td", {}, etat + (x.econome ? L(" · qualité légère", " · lighter quality") : "")));
   });
-  box.replaceChildren(el("div", {class: "det"}, el("b", {}, L("Place de chaque sorte", "Space of each kind")), " · "
+  box.replaceChildren(el("div", {class: "det"}, el("b", {}, "📦 ", L("Place de chaque sorte", "Space of each kind")), " · "
       + L(`disque à ${q.usage}\u00a0% (ménage au-delà de ${q.seuil}\u00a0%), mesuré ${quand(q.date)}`, `disk at ${q.usage}% (clean-up above ${q.seuil}%), measured ${quand(q.date)}`)),
     el("table", {}, el("tr", {}, ...[L("Type de média", "Media type"), L("Occupé", "Used"), L("Quota", "Quota"), "", L("État", "State")].map(h => el("th", {}, h))), ...lignes));
 }
@@ -2477,7 +2492,7 @@ function rendrePartage() {
         ...(c ? [L(`ratio du compte : ${c.ratio === Infinity ? "∞" : r(c.ratio)}`, `account ratio: ${c.ratio === Infinity ? "∞" : r(c.ratio)}`)] : []), ...(s ? [vol(s)] : [])); });
     if (autres.n > 0) tuiles.push(kpi("🌐", L("Autres sources", "Other sources"), autres.recu > 0 ? r((autres.envoye / autres.recu).toFixed(2)) : "–",
       L("sans effet sur vos trackers", "no effect on your trackers"), "mut", null, vol(autres)));
-    if (tuiles.length) kids.push(el("div", {class: "det"}, el("b", {}, L("Ratio de chaque tracker", "Ratio of each tracker"))), el("div", {class: "kpis"}, ...tuiles));
+    if (tuiles.length) kids.push(el("div", {class: "det"}, el("b", {}, "⚖️ ", L("Ratio de chaque tracker", "Ratio of each tracker"))), el("div", {class: "kpis"}, ...tuiles));
     if (a.budget > 0) kids.push(el("div", {class: "det"}, L(`🗃️ Réserve d'archive : ${a.n} copie(s), ${go(a.octets)} sur ${go(a.budget)}`, `🗃️ Archive reserve: ${a.n} cop(ies), ${go(a.octets)} of ${go(a.budget)}`)
       + (a.hors_n > 0 ? L(`, ${a.hors_n} hors réserve (règle commune)`, `, ${a.hors_n} outside the reserve (common rule)`) : "")
       + (a.cede ? L(" — réduite : disque proche du seuil du ménage", " — shrunk: disk near the clean-up threshold") : "") + "."));
@@ -2533,7 +2548,7 @@ function rendrePartage() {
     }
     if (api.etat && trs.some(x => x.nom === "C411")) kids.push(...c411Compte(api, r));
     if (tl.etat && trs.some(x => x.nom === "TorrentLeech")) kids.push(...tlCompte(tl, r));
-    kids.push(el("div", {class: "det"}, el("b", {}, L("Règles de vos trackers", "Your trackers' rules")),
+    kids.push(el("div", {class: "det"}, el("b", {}, "📜 ", L("Règles de vos trackers", "Your trackers' rules")),
       L(" (relevées le 20/12/2026 ; à vérifier sur chaque site, qui peut les changer)", " (noted on 20/12/2026; to be checked on each site, which may change them)")));
     kids.push(el("div", {class: "tw"}, el("table", {},
       el("tr", {}, ...[L("Tracker", "Tracker"), L("Partage minimum", "Minimum seeding"), L("Exigé par le site", "Required by the site"), L("Puis jusqu'au ratio", "Then up to ratio"),

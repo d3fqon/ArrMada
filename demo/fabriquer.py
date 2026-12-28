@@ -73,6 +73,7 @@ def page(src, sortie, donnees_js):
     h = h.replace(f"http://{NOM}.local/", "index.html").replace("http://__NODE__.local/", "index.html").replace(NOM, "blackpearl")
     h = h.replace('"/avatars/', '"../avatars/').replace("`/avatars/", "`../avatars/")
     h = h.replace("`/avatar-membre/${encodeURIComponent(String(ident).toLowerCase())}?v=${encodeURIComponent(tag)}`", "`../avatars/${encodeURIComponent(tag)}.svg`")
+    h = h.replace("`/logos/", "`logos/")
     h = h.replace("`apercu/", "`../ArrMada_Documentation_images/themes/")
     h = re.sub(r'<link rel="icon"[^>]*>', '<link rel="icon" href="../pont/web/favicon.svg" type="image/svg+xml">', h)
     h = h.replace('h.split(".").length < 3 ? ""', 'true ? ""')   # github.io : pas de cookie pour tout le domaine (refusé)
