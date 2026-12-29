@@ -76,7 +76,7 @@ vus, dernier = {}, {}
 try:
     utilisateurs = [u["Id"] for u in jellyfin("/Users")]
     tvdb_de = {}
-    for u in utilisateurs[:1]:
+    for u in utilisateurs:   # tous : un profil limité (enfant) ne voit pas toutes les bibliothèques
         for it in jellyfin("/Items", userId=u, IncludeItemTypes="Series", Recursive="true", Fields="ProviderIds").get("Items", []):
             t = (it.get("ProviderIds") or {}).get("Tvdb")
             if t: tvdb_de[it["Id"]] = int(t)
@@ -85,17 +85,20 @@ try:
             t = tvdb_de.get(ep.get("SeriesId"))
             if t is None: continue
             vus[t] = vus.get(t, 0) + 1
-            d = date((ep.get("UserData") or {}).get("LastPlayedDate"))
+            d = date((ep.get("UserData") or {}).get("LastPlayedDate")) or maintenant   # vu, sans date connue : on garde
             if d and (t not in dernier or d > dernier[t]): dernier[t] = d
 except Exception as e:
     dire(f"Jellyfin injoignable ({e}) : ménage reporté (sans savoir ce qui a été vu, rien n'est supprimé)"); sys.exit(0)
 
+# Inconnue de Jellyfin (pas encore scannée, mal identifiée) : impossible de savoir si elle est regardée, jamais retirée
+connues = set(tvdb_de.values())
 for s in series:
+    s["_connue"] = s["tvdbId"] in connues
     s["_vus"], s["_dernier"], s["_age"] = vus.get(s["tvdbId"], 0), dernier.get(s["tvdbId"]), jours(date(s.get("added")))
     s["_taille"] = (s.get("statistics") or {}).get("sizeOnDisk", 0)
 if sys.argv[1:] == ["etat"]:
     for s in sorted(series, key=lambda s: -s["_taille"]):
-        vu = f"{s['_vus']} épisode(s) vu(s), le dernier il y a {jours(s['_dernier'])} j" if s["_vus"] else "jamais commencée"
+        vu = f"{s['_vus']} épisode(s) vu(s), le dernier il y a {jours(s['_dernier'])} j" if s["_vus"] else "jamais commencée" if s["_connue"] else "inconnue de Jellyfin (gardée)"
         print(f"  {s['title']} : {s['_taille'] / GO:.1f} Go, arrivée il y a {s['_age']} j, {vu}")
     sys.exit(0)
 
@@ -118,12 +121,12 @@ def retirer(s, raison):
 
 # 1. Jamais commencées au bout de JOURS jours
 for s in sorted(series, key=lambda s: -s["_age"]):
-    if s["_vus"] == 0 and s["_age"] >= JOURS:
+    if s["_connue"] and s["_vus"] == 0 and s["_age"] >= JOURS:
         retirer(s, f"jamais commencée, arrivée il y a {s['_age']} j")
 
 # 2. Au-delà du plafond : les moins regardées, jusqu'à 90 % du plafond
 if place > limite:
-    candidates = [s for s in series if s["id"] not in partis and s["_taille"] > 0 and s["_age"] >= PROTEGE_ARRIVEE
+    candidates = [s for s in series if s["id"] not in partis and s["_connue"] and s["_taille"] > 0 and s["_age"] >= PROTEGE_ARRIVEE
                   and (s["_vus"] == 0 or jours(s["_dernier"]) >= PROTEGE_VUE)]
     candidates.sort(key=lambda s: (s["_vus"] > 0, -s["_age"] if s["_vus"] == 0 else -jours(s["_dernier"])))
     n = 0

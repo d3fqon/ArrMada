@@ -68,6 +68,7 @@ touch "$REFUS"; c411_profil
 # communs ; jamais sous la règle du site), sinon MIN_J et RATIO ; .trk = nom de son tracker (trackers-regles.json :
 # nom, morceaux d'adresse, secondes, ratio ; écrit par le script depuis TRACKERS_REGLES et TRACKERS_PERSO)
 REGLES=$(cat "__BASE__/scripts/trackers-regles.json" 2>/dev/null) || REGLES='[]'
+jq -e 'type == "array"' <<<"${REGLES:-x}" >/dev/null 2>&1 || { log "règles des trackers illisibles (trackers-regles.json) : règle commune pour tous, relancer le script."; REGLES='[]'; }
 list=$(jq -c --argjson m "$min" --argjson r "$RATIO" --argjson R "${REGLES:-[]}" 'map(. + ((((.tracker // "") + " " + (.magnet_uri // "")) | ascii_downcase) as $t
   | [$R[] | select(any(.m[]; . as $x | $t | contains($x)))] as $ok | {mn: ($ok[0].s // $m), rv: ($ok[0].r // $r), trk: ($ok[0].n // "")}))' <<<"$list") || exit 0
 # MAX_J=0 : partage sans fin des torrents privés dont le fichier est encore dans la bibliothèque (lien physique : il ne
@@ -75,9 +76,10 @@ list=$(jq -c --argjson m "$min" --argjson r "$RATIO" --argjson R "${REGLES:-[]}"
 declare -A LIE=()
 lie() {   # $1 = chemin vu par qBittorrent : vrai si le plus gros fichier a un autre lien (la bibliothèque)
   [[ -n "${LIE[$1]:-}" ]] && return "${LIE[$1]}"
-  local p="__DL__${1#/data/downloads}" f r=1
-  if [[ -d "$p" ]]; then f=$(find "$p" -type f -printf '%s\t%p\n' 2>/dev/null | sort -rn 2>/dev/null | head -1 | cut -f2-); else f=$p; fi
-  [[ -n "$f" ]] && (( $(stat -c %h "$f" 2>/dev/null || echo 1) > 1 )) && r=0
+  local p="__DL__${1#/data/downloads}" n r=1
+  # nombre de liens du plus gros fichier (sans passer par son nom, qui peut contenir n'importe quoi)
+  n=$(find "$p" -type f -printf '%s\t%n\n' 2>/dev/null | sort -rn 2>/dev/null | head -1 | cut -f2)
+  (( ${n:-1} > 1 )) && r=0
   LIE[$1]=$r; return "$r"
 }
 sf="|"
@@ -134,7 +136,8 @@ demarrer() { qb -o /dev/null --data "hashes=$1" "${QB}/torrents/start" || qb -o 
 # Protection du ratio (RATIO_GARDE) : trackers qui refusent le téléchargement (relevés au point 5 d'un passage
 # précédent). Tout torrent fini venant d'eux reste en partage sans limite, démarré de force, même arrêté : c'est
 # l'envoi qui rend la marge. « tronc » = nom du site sans sous-domaine ni extension (tk.c411.tw et c411.org : c411).
-tronc() { awk -F. '{print (NF >= 2 ? $(NF-1) : $1)}' <<<"$1"; }
+# (et « exemple » pour tracker.exemple.co.uk : « co » se retrouverait dans presque toutes les adresses)
+tronc() { awk -F. '{ i = NF - 1; if (NF >= 3 && $i ~ /^(co|com|org|net|ac|gov|edu)$/) i--; print (NF >= 2 ? $i : $1) }' <<<"$1"; }
 troncs=""
 if [[ "$GARDE" == true && -s "$REFUS" ]]; then
   troncs=$(cut -f1 "$REFUS" | while IFS= read -r x; do [[ -n "$x" ]] && tronc "$x"; done | sort -u | paste -sd'|')

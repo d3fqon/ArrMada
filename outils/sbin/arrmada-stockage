@@ -747,6 +747,7 @@ migrer() {
       log "Tout sur le NAS : copie de ${d}/ interrompue (code rsync ${rc} : NAS débranché, plein ?) — reprise au prochain passage."
       rm -f "$RUN/migration"; etat_json; return 1
     fi
+    monte "$nas" || { log "Tout sur le NAS : NAS débranché pendant la copie, rien n'est effacé ici."; rm -f "$RUN/migration"; etat_json; return 1; }
     while IFS= read -r -d '' f; do
       r=${f#"$src/"}
       # même taille ET même date (rsync -t la recopie) : un fichier réécrit pendant la copie n'est pas effacé

@@ -56,6 +56,12 @@ def api(app, chemin, donnees=None, methode=None):
         return json.loads(b) if b.strip() else None
 
 
+def installee(app):
+    """L'appli fait-elle partie du navire ? (compose) Une appli installée mais injoignable peut attendre ce fichier."""
+    try: return re.search(rf"^  {app}:\s*$", open(os.path.join(BASE, "docker-compose.yml")).read(), re.M) is not None
+    except OSError: return True
+
+
 def joignable(app):
     try: api(app, "/system/status"); return True
     except Exception: return False
@@ -96,7 +102,7 @@ def plus_gros(p):
 def lie(p):
     f = plus_gros(p)
     try: return f is not None and os.stat(f).st_nlink > 1
-    except OSError: return False
+    except OSError: return True   # illisible en ce moment : dans le doute, pas une copie orpheline
 
 
 def taille(p):
@@ -151,6 +157,10 @@ def copies(e, bilan):
     tent = e.setdefault("tentatives", {})
     try: torrents = qb("torrents/info") or []
     except OSError as x: log(f"{x} : copies orphelines non vérifiées."); return 0
+    try: vide = not os.listdir(DL)
+    except OSError: vide = True
+    if torrents and vide:   # disque des téléchargements pas monté : tout paraîtrait orphelin
+        log("dossier des téléchargements vide ou illisible alors que qBittorrent a des torrents : rien n'est examiné."); return 0
     garder = {}
     try:
         for l in open(TSV):
@@ -185,19 +195,23 @@ def copies(e, bilan):
         p = os.path.join(DL, n)
         if n in vus or n.startswith(".") or os.path.islink(p) or recent(p, DELAI_LIBRE) or lie(p): continue
         if not any(os.path.splitext(f)[1].lower() in EXT_V | EXT_A for f in fichiers(p)) and taille(p) < 50e6: continue
-        cands.append(("f:" + n, n, p, [a for a in nature(p) if ok[a]], None, None, False))
+        applis = [a for a in nature(p) if installee(a)]
+        if not all(ok[a] for a in applis): continue   # appli attendue mais injoignable : elle le reprendra peut-être
+        cands.append(("f:" + n, n, p, applis, None, None, False))
     for cle, nom, p, applis, h, fq, garde in cands:
         o = taille(p)
         if tent.get(cle, 0) < 2:
-            n = None
+            n, panne = None, False
             for a in applis:
                 n = importer(a, {"downloadId": h.upper()} if fq else {"folder": appli(p)})
                 if n: break
+                panne = panne or n is None
             if n:
                 tent[cle] = tent.get(cle, 0) + 1
                 bilan["repris"].append({"nom": nom, "appli": a, "octets": o})
                 log(f"remonté dans la bibliothèque ({a}) : {nom}" + (" [essai]" if ESSAI else ""))
                 continue
+            if panne: continue   # l'appli n'a pas répondu (elle n'a pas dit non) : rien n'est retiré, nouvel essai plus tard
         if garde:
             bilan["attente"].append({"nom": nom, "octets": o, "raison": "partage minimum du tracker en cours"})
             continue
@@ -232,14 +246,16 @@ def lisible(f):
     def lance(cmd):
         try: return subprocess.run(cmd, capture_output=True, text=True, timeout=180)
         except (OSError, subprocess.TimeoutExpired): return None   # pas de ffmpeg ou disque lent : pas de verdict
+    # Disque ou NAS qui décroche : ce n'est pas la faute du fichier, pas de verdict
+    def acces(r): return re.search(r"Input/output error|Permission denied|Stale file handle|No such file|not connected|timed out", r.stderr, re.I)
     r = lance(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", f])
-    if r is None: return True
+    if r is None or acces(r): return True
     try: duree = float(r.stdout.strip().splitlines()[0])
-    except (ValueError, IndexError): return False
+    except (ValueError, IndexError): return r.returncode == 0   # lu, mais sans durée annoncée : pas une preuve de casse
     if r.returncode or duree < 1: return False
     if ext in EXT_A:   # audio (quelques Mo) : lu en entier, sans décoder ; la durée lue doit valoir celle annoncée
-        r = lance(["ffmpeg", "-nostdin", "-v", "quiet", "-stats", "-i", f, "-map", "0:a", "-c", "copy", "-f", "null", "-"])
-        if r is None: return True
+        r = lance(["ffmpeg", "-nostdin", "-v", "error", "-stats", "-i", f, "-map", "0:a", "-c", "copy", "-f", "null", "-"])
+        if r is None or acces(r): return True
         t = re.findall(r"time=(\d+):(\d+):([\d.]+)", r.stderr)
         if not t: return False
         h, m, sec = t[-1]

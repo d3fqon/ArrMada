@@ -183,7 +183,7 @@ EOF
 
 scan() {  # classe les appareils jamais vus ; recharge le pare-feu seulement si besoin
   local change=0 ip mac nom r presents; presents=$(voisins); presents_cache=$presents
-  oublier_absents && change=1
+  [[ -n $presents ]] && oublier_absents && change=1   # personne de visible : c'est la recherche qui a échoué
   while read -r ip mac; do
     [[ -z $ip ]] && continue
     mac=${mac,,}; [[ -n $(ligne "$mac") ]] && continue

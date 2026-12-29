@@ -30,7 +30,7 @@ dev() { [[ -e "$DIR/.git" || "$(basename -- "$DIR")" != ArrMada ]]; }   # pas un
 # État pour la page Réglages (carte Santé du navire) et le bilan : filtre jq appliqué à l'état précédent
 etat() {
   local f=$1; shift
-  jq "$@" "$f | . + {maj: (now | floor)}" <<<"$(cat "$ETAT" 2>/dev/null || echo '{}')" > "$ETAT.tmp" && mv -f "$ETAT.tmp" "$ETAT"
+  jq "$@" "$f | . + {maj: (now | floor)}" <<<"$( if [[ -s "$ETAT" ]]; then cat "$ETAT"; else echo '{}'; fi )" > "$ETAT.tmp" && mv -f "$ETAT.tmp" "$ETAT"
   install -m 644 -o "$U" -g "$U" "$ETAT" "$B/reglages/navire.json" 2>/dev/null || true
 }
 dire() { echo "$*"; logger -t arrmada-navire -- "$*" 2>/dev/null || true; }

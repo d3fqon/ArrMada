@@ -30,7 +30,7 @@ for l in open(ENV, encoding="utf-8"):
     if s: cles[k] = v
 oui = lambda k, d="true": cles.get(k, d) == "true"
 def nombre(k, d):
-    try: return int(float(cles.get(k, d)))
+    try: return int(float(str(cles.get(k, d)).replace(",", ".")))
     except ValueError: return d
 
 args, CANDIDATS, DEJA = sys.argv[1:], None, 0
@@ -193,9 +193,11 @@ def noter(t, titre, raison, taille):
 def candidats_series():
     utilisateurs = [u["Id"] for u in jellyfin("/Users")]
     tvdb_de, saisons = {}, {}
-    for it in jellyfin("/Items", userId=utilisateurs[0], IncludeItemTypes="Series", Recursive="true", Fields="ProviderIds").get("Items", []):
-        t = (it.get("ProviderIds") or {}).get("Tvdb")
-        if t and str(t).isdigit(): tvdb_de[it["Id"]] = int(t)
+    for u in utilisateurs:   # tous : un profil limité (enfant) ne voit pas toutes les bibliothèques
+        for it in jellyfin("/Items", userId=u, IncludeItemTypes="Series", Recursive="true", Fields="ProviderIds").get("Items", []):
+            t = (it.get("ProviderIds") or {}).get("Tvdb")
+            if t and str(t).isdigit(): tvdb_de[it["Id"]] = int(t)
+    connues = set(tvdb_de.values())
     for u in utilisateurs:
         for ep in jellyfin("/Items", userId=u, IncludeItemTypes="Episode", Recursive="true").get("Items", []):
             t, n = tvdb_de.get(ep.get("SeriesId")), ep.get("ParentIndexNumber")
@@ -204,13 +206,14 @@ def candidats_series():
             x["eps"].add(ep["Id"])
             ud = ep.get("UserData") or {}
             if ud.get("Played") or ud.get("PlayCount", 0) > 0:
-                x["vus"].add(ep["Id"]); d = date(ud.get("LastPlayedDate"))
+                x["vus"].add(ep["Id"]); d = date(ud.get("LastPlayedDate")) or maintenant   # vu, sans date connue : on garde
                 if d and (x["dernier"] is None or d > x["dernier"]): x["dernier"] = d
     classique = next((g["id"] for g in sonarr("/tag") if g["label"] == "classique"), None)
     out = []
     for s in series:
         taille = (s.get("statistics") or {}).get("sizeOnDisk", 0)
         if not taille or (classique is not None and classique in s.get("tags", [])): continue
+        if s.get("tvdbId") not in connues: continue   # inconnue de Jellyfin : impossible de savoir si elle est regardée
         siennes = {n: v for (t, n), v in saisons.items() if t == s.get("tvdbId")}
         if not any(v["vus"] for v in siennes.values()):
             age = jours(date(s.get("added")))
