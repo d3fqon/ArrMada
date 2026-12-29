@@ -347,7 +347,7 @@ class H(BaseHTTPRequestHandler):
             dossier, ligne = "navire", ("mettre-a-jour" if d["action"] == "navire-maj" else "retour") + "\n"
         elif d.get("action") == "navire-pause":
             # « ⏸️ Suspendre » l'installation automatique d'ArrMada : durée en secondes (au plus un an), -1 = reprendre.
-            # arrmada-navire auto (root) relit ce fichier comme un simple nombre ; rien d'autre à lancer.
+            # arrmada-navire auto (root) lit « jusqu » dans ce fichier ; rien d'autre à lancer.
             duree = d.get("duree")
             if type(duree) is not int or not (duree == -1 or 0 < duree <= 366 * 86400):
                 return self.send(400, {"erreur": "durée non permise"})

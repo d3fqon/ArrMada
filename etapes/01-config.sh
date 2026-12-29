@@ -166,7 +166,7 @@ ND_AGENTS="$( [[ "$AUDIOMUSE_ACTIF" == true ]] && echo "audiomuseai," || true )a
 #     le reste du temps                          : DEBIT_PART_NORMALES % de la ligne.
 #   auto (défaut) = seulement si la connexion est petite (ADSL, 4G, petite fibre) ; true = toujours ; false = jamais.
 #   Plages d'heures « début-fin », fin exclue, passage de minuit possible (ex. 23-7).
-DEBIT_PRIORITE="${DEBIT_PRIORITE:-auto}"
+DEBIT_PRIORITE="${DEBIT_PRIORITE:-auto}"; [[ "$DEBIT_PRIORITE" =~ ^(auto|true|false)$ ]] || DEBIT_PRIORITE=auto
 DEBIT_SEUIL_DESCENTE="${DEBIT_SEUIL_DESCENTE:-50}" # Mb/s : en dessous, connexion « petite »
 DEBIT_SEUIL_MONTEE="${DEBIT_SEUIL_MONTEE:-10}" # Mb/s : idem pour la montée (souvent le vrai goulot : ADSL, 4G)
 DEBIT_HEURES_CREUSES="${DEBIT_HEURES_CREUSES:-1-8}"
@@ -342,7 +342,7 @@ STOCKAGE_DISQUES_INTERNES="${STOCKAGE_DISQUES_INTERNES:-true}"
 STOCKAGE_NAS="${STOCKAGE_NAS-}"
 STOCKAGE_NAS_UTILISATEUR="${STOCKAGE_NAS_UTILISATEUR-}"
 STOCKAGE_NAS_MOT_DE_PASSE="${STOCKAGE_NAS_MOT_DE_PASSE-}"
-STOCKAGE_PRIORITE="${STOCKAGE_PRIORITE:-interne}"
+STOCKAGE_PRIORITE="${STOCKAGE_PRIORITE:-interne}"; [[ "$STOCKAGE_PRIORITE" =~ ^(interne|usb|nas|equilibre)$ ]] || STOCKAGE_PRIORITE=interne
 STOCKAGE_MARGE="${STOCKAGE_MARGE:-30}"
 # Tout sur le NAS (avec STOCKAGE_NAS) : films, séries, musique et vidéos YouTube vont sur le dossier d'appoint du NAS.
 #   Le disque du serveur ne garde que la configuration, les livres (base Calibre : jamais sur un partage réseau) et les
@@ -703,7 +703,7 @@ WEATHER_CITY="${WEATHER_CITY-$([[ "$LANGUE" == fr ]] && echo Paris)}"   # hors f
 #   true           : 720p à 1080p, 1080p préféré (~4-10 Go par film).
 #   auto (défaut)  : selon la politique de stockage (STOCKAGE_PROFIL) : 720p léger sous 450 Go, 720p sous 2 To,
 #                    720p à 1080p au-delà.
-QUALITY_ALLOW_1080P="${QUALITY_ALLOW_1080P:-auto}"
+QUALITY_ALLOW_1080P="${QUALITY_ALLOW_1080P:-auto}"; [[ "$QUALITY_ALLOW_1080P" =~ ^(sd|leger|false|true|auto)$ ]] || QUALITY_ALLOW_1080P=auto
 # Qualité supérieure à défaut (sd et false) : un film ou une série introuvable dans la qualité choisie est pris en 1080p
 # (dernier recours, ~4-10 Go), puis remplacé une fois par la qualité choisie si elle sort ensuite (place gagnée sur
 # le disque). false = attendre la qualité choisie, quitte à ne jamais rien télécharger.
@@ -715,7 +715,7 @@ VF_ONLY="${VF_ONLY:-true}"
 #   auto (défaut) = dès qu'un membre de l'équipage écoute la VO ou une autre langue (fenêtre Équipage, étape Langues ; suivi
 #   aussitôt par arrmada-equipage, avec un bonus de plus pour sa langue) ; true = toujours ; false = jamais. Jamais devant la qualité ni
 #   la langue du navire ; ce qui est déjà là n'est pas retéléchargé. Sans effet quand la langue du navire est l'anglais.
-DEUX_LANGUES="${DEUX_LANGUES:-auto}"; [[ "$DEUX_LANGUES" =~ ^(true|false)$ ]] || DEUX_LANGUES=auto
+DEUX_LANGUES="${DEUX_LANGUES:-auto}"; [[ "$DEUX_LANGUES" =~ ^(auto|true|false)$ ]] || DEUX_LANGUES=auto
 ARR_PROFILE_NAME="ArrMada VF"
 # LANGUE=en : pas de VF à chercher. Profil « ArrMada » (qualité seule, toute langue), ni VF obligatoire, ni séries
 # repassées en VO (elles y sont déjà).
@@ -1160,7 +1160,7 @@ PARTAGE_PRIVE_RATIO="${PARTAGE_PRIVE_RATIO:-$_pr}"
 PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-$_px}"
 PARTAGE_ARCHIVE_GO="${PARTAGE_ARCHIVE_GO:-$_pa}"
 RATIO_GARDE="${RATIO_GARDE:-auto}"
-C411_ZEN="${C411_ZEN:-auto}"
+C411_ZEN="${C411_ZEN:-auto}"; [[ "$C411_ZEN" =~ ^(auto|true|false)$ ]] || C411_ZEN=auto
 # TRACKERS_PERSO : réglages d'un tracker à part (page Réglages, onglet Peer-to-Peer, tableau en mode Expert) :
 # « Nom=jours/ratio/sans fin » séparés par des virgules (nom de TRACKERS_REGLES sans « (API) », espaces en « _ » :
 # une valeur sans espace se relit telle quelle dans reglages.conf ; champ vide = valeur

@@ -249,7 +249,7 @@ e2e_jellyfin() {
     else
       e2e_ko "Jellyfin : film non identifié sur TMDb après 3 min (accès Internet du conteneur, langue/pays des métadonnées ?)."
     fi
-    (( ours )) && curl -s -m 15 -o /dev/null -X DELETE -H "$A" "${JF}/Items/${id}"
+    (( ours )) && curl -s -m 15 -o /dev/null -X DELETE -H "$A" "${JF}/Items/${id}" || true
   else
     e2e_ko "Jellyfin : film « ${title} » posé dans ${MEDIA_ROOT}/films mais pas trouvé après 4 min de scan."
   fi

@@ -17,10 +17,10 @@ install -d -o "$TARGET_USER" -g "$TARGET_USER" -m 755 "${BASE_DIR}/journaux"   #
 ORCH=compose _partis=""
 if [[ "$ORCHESTRATION" == quadlet && -x /usr/libexec/podman/quadlet && -f "${SCRIPT_DIR}/machinerie/quadlet.py" ]]; then
   _sain=(); (( $(podman --version 2>/dev/null | grep -oE '[0-9]+' | head -1 || echo 0) >= 5 )) && _sain=(--sain)   # Notify=healthy compris
-  if _partis=$(python3 -I "${SCRIPT_DIR}/machinerie/quadlet.py" "${BASE_DIR}/docker-compose.yml" "$ENV_FILE" "$QUADLET_DIR" --reprise "${_sain[@]}" 2>&1); then
+  if _partis=$(python3 -I "${SCRIPT_DIR}/machinerie/quadlet.py" "${BASE_DIR}/docker-compose.yml" "$ENV_FILE" "$QUADLET_DIR" --reprise "${_sain[@]}" 2>"${BASE_DIR}/journaux/quadlet.err"); then
     ORCH=quadlet
   else
-    warn "Quadlet : traduction du compose impossible (${_partis}) — les applis restent lancées par podman-compose."; _partis=""
+    warn "Quadlet : traduction du compose impossible (${_partis} $(tail -n 2 "${BASE_DIR}/journaux/quadlet.err" 2>/dev/null)) — les applis restent lancées par podman-compose."; _partis=""
   fi
 fi
 [[ "$ORCHESTRATION" == quadlet && -x /usr/libexec/podman/quadlet && ! -f "${SCRIPT_DIR}/machinerie/quadlet.py" ]] \

@@ -80,7 +80,7 @@ if [[ "$MAJ_SURVEILLEES" == true ]]; then
       || warn "Image ${_img} non téléchargée (registre indisponible ?) — 'up -d' réessaiera."
   done
   (( ${#_manquantes[@]} )) && log "Images ajoutées : ${#_manquantes[@]} (les autres gardent leur version ; nouvelles versions : dimanche, vérifiées)."
-  [[ -x "${BASE_DIR}/scripts/stack-maj.sh" ]] && su - "$TARGET_USER" -c "XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER") ${BASE_DIR}/scripts/stack-maj.sh refiger" >/dev/null 2>&1
+  [[ -x "${BASE_DIR}/scripts/stack-maj.sh" ]] && { su - "$TARGET_USER" -c "XDG_RUNTIME_DIR=/run/user/$(id -u "$TARGET_USER") ${BASE_DIR}/scripts/stack-maj.sh refiger" >/dev/null 2>&1 || warn "Images : versions en service non notées (stack-maj.sh refiger) ; refait au prochain passage."; }
 else
   tirer_images || {
     warn "Pré-téléchargement partiellement échoué (souvent un registre distant temporairement indisponible) — nouvelle tentative dans 15s..."

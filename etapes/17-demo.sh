@@ -103,7 +103,7 @@ shutil.copyfileobj(z.open(m), open(sys.argv[2], "wb"), 1 << 20); print(m.filenam
   # 2. Musique → Navidrome
   dir="musique/Kevin MacLeod - Démo ArrMada"
   # Créé autrefois par le root du conteneur (= ${TARGET_USER} sur l'hôte) : rendu aux applis.
-  [[ -d "${MEDIA_ROOT}/${dir}" ]] && chown -R "${CT_UID}:${CT_GID}" "${MEDIA_ROOT}/${dir}" 2>/dev/null
+  [[ -d "${MEDIA_ROOT}/${dir}" ]] && chown -R "${CT_UID}:${CT_GID}" "${MEDIA_ROOT}/${dir}" 2>/dev/null || true
   user_podman exec --user 1000:1000 jellyfin sh -c 'mkdir -p "$1" && touch "$1/$2"' _ "/media/${dir}" "$DEMO_MARK" \
     || warn "  Démo : dossier ${MEDIA_ROOT}/${dir} impossible à créer (droits ?) — musique de démo ignorée."
   for title in "${DEMO_MUSIQUES[@]}"; do
