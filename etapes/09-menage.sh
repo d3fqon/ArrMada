@@ -35,7 +35,7 @@ JELLYFIN_URL="http://127.0.0.1:8096"
 log()  { echo "[cleanup-by-space] \$(date '+%F %T') \$*"; }
 LISTES_PAUSE="${BASE_DIR}/reglages/listes-en-pause"   # ids des listes Radarr mises en pause par le ménage (lui seul les relance)
 listes_films() {   # \$1 = pause | reprise : ajout automatique des listes « Blockbusters » coupé quand la place manque
-  local l id ids=""
+  local l id ids="" rates=""
   if [[ "\$1" == reprise ]]; then
     [[ -s "\$LISTES_PAUSE" ]] || return 0
     ids=\$(cat "\$LISTES_PAUSE")
@@ -46,14 +46,20 @@ listes_films() {   # \$1 = pause | reprise : ajout automatique des listes « Blo
   fi
   [[ "\${CLEANUP_DRY_RUN}" == "true" || "\$MANUEL" == apercu ]] && { log "[essai] Listes de films : \$1 (ids \$(echo \$ids))."; return 0; }
   for id in \$ids; do
-    l=\$(curl -sf -m 15 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/importlist/\${id}") || continue
+    l=\$(curl -sf -m 15 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/importlist/\${id}") || { rates+="\${id}"\$'\\n'; continue; }
     jq -c --argjson a "\$( [[ "\$1" == reprise ]] && echo true || echo false )" '.enableAuto = \$a' <<<"\$l" \\
       | curl -sf -m 15 -X PUT -H "X-Api-Key: \${RADARR_API_KEY}" -H "Content-Type: application/json" -d @- \\
-        "\${RADARR_URL}/importlist/\${id}?forceSave=true" >/dev/null || { log "Liste \${id} : \$1 refusée par Radarr, nouvel essai au prochain passage."; continue; }
+        "\${RADARR_URL}/importlist/\${id}?forceSave=true" >/dev/null || { log "Liste \${id} : \$1 refusée par Radarr, nouvel essai au prochain passage."; rates+="\${id}"\$'\\n'; continue; }
     if [[ "\$1" == pause ]]; then echo "\$id" >> "\$LISTES_PAUSE"; log "Liste « \$(jq -r .name <<<"\$l") » en pause : plus de place pour de nouveaux films."
     else log "Liste « \$(jq -r .name <<<"\$l") » relancée : la place est revenue."; fi
   done
-  [[ "\$1" == reprise ]] && rm -f "\$LISTES_PAUSE"
+  # reprise : seules les listes vraiment relancées sortent de la liste (une liste effacée de Radarr en sort aussi)
+  if [[ "\$1" == reprise ]]; then
+    if [[ -n "\$rates" ]] && ids=\$(curl -sf -m 15 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/importlist" | jq -r '.[].id'); then
+      rates=\$(grep -xF -- "\$ids" <<<"\$rates" || true)
+    fi
+    if [[ -n "\${rates//[[:space:]]/}" ]]; then sed '/^\$/d' <<<"\$rates" > "\$LISTES_PAUSE"; else rm -f "\$LISTES_PAUSE"; fi
+  fi
   return 0
 }
 
@@ -118,6 +124,12 @@ radarr_tags=\$(curl -sf -m 120 -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL
   && jq -e 'type == "array"' <<<"\$radarr_tags" >/dev/null 2>&1 \\
   || { log "Radarr : étiquettes illisibles (protection « classique »), ménage remis au prochain passage."; exit 0; }
 classic_tag_id=\$(jq -r '.[] | select(.label=="classique") | .id' <<<"\$radarr_tags")
+# Étiquette effacée dans Radarr : recréée (la phase 0 la repose sur les films bien notés) ; sans elle, rien n'est protégé
+if [[ -z "\$classic_tag_id" ]]; then
+  classic_tag_id=\$(curl -sf -m 30 -X POST -H "X-Api-Key: \${RADARR_API_KEY}" -H "Content-Type: application/json" -d '{"label":"classique"}' "\${RADARR_URL}/tag" | jq -r '.id // empty') || classic_tag_id=""
+  [[ -n "\$classic_tag_id" ]] || { log "Radarr : étiquette « classique » absente et impossible à recréer, ménage remis au prochain passage."; exit 0; }
+  log "Étiquette « classique » absente de Radarr : recréée. Les films protégés à la main sont à étiqueter de nouveau."
+fi
 # Films ajoutés par les listes automatiques (blockbusters) : jamais auto-protégés par la note (presque tous ont une
 # bonne note : le disque se remplirait de films protégés que personne ne regarde). Le tag "classique" posé à la main
 # les protège quand même.
@@ -162,7 +174,8 @@ jf_table() {
   tmp=\$(mktemp)
   for uid in \$users; do
     curl -sf -m 120 -H "Authorization: MediaBrowser Token=\"\${JELLYFIN_API_KEY}\"" -G "\${JELLYFIN_URL}/Items" --data-urlencode "userId=\${uid}" --data-urlencode "IncludeItemTypes=Movie" --data-urlencode "Recursive=true" --data-urlencode "Fields=ProviderIds" \\
-      | jq -c '[.Items[]? | select(.ProviderIds.Tmdb != null) | {tmdb: (.ProviderIds.Tmdb|tonumber), name: .Name, plays: (.UserData.PlayCount // 0)}]' >> "\$tmp" || true
+      | jq -c '[.Items[]? | select(.ProviderIds.Tmdb != null) | {tmdb: (.ProviderIds.Tmdb|tonumber), name: .Name, plays: (.UserData.PlayCount // 0)}]' >> "\$tmp" \\
+      || { rm -f "\$tmp"; return 1; }   # un seul profil illisible : ses films passeraient pour jamais vus, donc pas de ménage
   done
   jq -s 'add // [] | group_by(.tmdb) | map({tmdb: .[0].tmdb, name: .[0].name, plays: (map(.plays)|add)}) | sort_by(.plays)' "\$tmp"
   rm -f "\$tmp"
@@ -213,7 +226,8 @@ remove_movie() {
       log "Gardé (\${2}) : \${mtitle} — qBittorrent a refusé de retirer son torrent."; return 0
     fi
     curl -sf -m 120 -X DELETE -H "X-Api-Key: \${RADARR_API_KEY}" "\${RADARR_URL}/movie/\${mid}?deleteFiles=true&addImportExclusion=true" >/dev/null \\
-      && log "Supprimé (\${2}) : \${mtitle}\$( [[ -n "\$th" ]] && echo ", avec son torrent")" || log "Échec suppression : \${mtitle}"
+      || { log "Échec suppression : \${mtitle} (Radarr a refusé ; place non comptée)"; return 0; }
+    log "Supprimé (\${2}) : \${mtitle}\$( [[ -n "\$th" ]] && echo ", avec son torrent")"
   fi
   # Place gagnée, comptée aussi en mode essai (l'occupation simulée en tient compte, voir occupation)
   libere=\$(( libere + \$(jq -r '.sizeOnDisk // 0' <<<"\$1") )); films_libere=\$(( films_libere + \$(jq -r '.sizeOnDisk // 0' <<<"\$1") ))
@@ -224,7 +238,7 @@ remove_movie() {
 
 table=\$(jf_table) || table="[]"
 if [[ "\$table" == "[]" ]]; then
-  log "Jellyfin injoignable ou aucun film indexé : phases 1 et 2 sautées pour ce passage."
+  log "Jellyfin injoignable ou aucun film indexé : phases 1 et 2 sautées pour ce passage (aucun film supprimé)."
 else
 
 ###############################################################################

@@ -99,7 +99,11 @@ for a in "${actions[@]}"; do
       [[ "$a" == menage ]] && v=FORCER=1 || v=APERCU=1
       if [[ "$a" == menage ]]; then etat "$a" en_cours "Ménage en cours…" "Clean-up running…"
       else etat "$a" en_cours "Aperçu du ménage en cours (une à deux minutes)…" "Clean-up preview running (one or two minutes)…"; fi
+      avant=$(stat -c %Y.%i "$DIR/menage.json" 2>/dev/null)
       if uenv env "$v" "$B/scripts/cleanup-by-space.sh" >/dev/null 2>&1; then
+        if [[ "$(stat -c %Y.%i "$DIR/menage.json" 2>/dev/null)" == "$avant" ]]; then   # passage sans résultat : ne pas montrer celui d'avant
+          etat "$a" echec "Ménage remis à plus tard : Radarr ou Jellyfin ne répond pas, un disque manque ou un autre ménage tourne. Rien n'a été supprimé ; réessayer dans quelques minutes." "Clean-up postponed: Radarr or Jellyfin is not answering, a disk is missing or another clean-up is running. Nothing was deleted; try again in a few minutes."; continue
+        fi
         n=$(jq -r '.films | length' "$DIR/menage.json" 2>/dev/null) go=$(jq -r '(.total / 1e9) | round' "$DIR/menage.json" 2>/dev/null); n=${n:-0} go=${go:-0}
         r="${n} titre$( ((n > 1)) && echo s), ${go} Go" ren="${n} title$( ((n > 1)) && echo s), ${go} GB"
         if [[ "$n" == 0 && "$a" == menage ]]; then etat "$a" ok "Ménage fait : rien à enlever, le disque a assez de place." "Clean-up done: nothing to remove, the disk has enough room."

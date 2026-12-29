@@ -115,7 +115,7 @@ def main():
         except PermissionError:
             log("%s : mot de passe changé, compte sauté." % u); continue
         except Exception as e:
-            log("Navidrome injoignable (%s)." % e); return
+            log("Navidrome injoignable (%s)." % e); break   # ce qui est déjà ajouté reste noté
         moi = etat["personnes"].setdefault(u, {"dernier": 0, "artistes": []})
         # 1. Nouvelles suggestions, une fois par semaine
         if PAR_SEMAINE > 0 and maintenant - moi["dernier"] >= 6 * 86400 and manque:

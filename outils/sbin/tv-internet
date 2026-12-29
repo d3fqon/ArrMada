@@ -247,6 +247,8 @@ def main():
         return None
     with ThreadPoolExecutor(8) as ex:
         bons = [x for x in ex.map(premier, retenus) if x]
+    if not bons and os.path.getsize(os.path.join(dest, "playlist.m3u") if os.path.exists(os.path.join(dest, "playlist.m3u")) else os.devnull) > 10:
+        sys.exit("tv-internet : aucun flux ne répond (connexion coupée ?), liste précédente gardée.")
     fd, tmpx = tempfile.mkstemp(dir=dest, suffix=".xml")
     os.close(fd)
     corr = guides(pays, [(c, [], l) for c, _, l in bons], tmpx)

@@ -4,7 +4,7 @@
 # au même identifiant et au même mot de passe ; pour un enfant, Jellyfin reste sans mot de passe, avec une limite d'âge.
 # La page dépose une demande (fichier 600, mot de passe compris, effacé à la lecture) ; l'état, sans aucun mot de passe,
 # est écrit dans reglages/equipage.json. Retirer quelqu'un le DÉSACTIVE (historique gardé) ; supprimer est un second geste.
-import base64, glob, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, fcntl, glob, hashlib, json, os, pwd, re, secrets, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 os.environ["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"   # runuser, podman, logger : même lancé à la main
 B = "@BASE_DIR@"; U = "@USER@"; REGL = os.path.join(B, "reglages"); DEM = os.path.join(REGL, "equipage")
 ETAT = os.path.join(REGL, "equipage.json"); ENVF = os.path.join(B, ".env.generated")
@@ -439,9 +439,10 @@ def etat_ecrire(operation=None):
         if t and uj and ua.get("is_active"):
             regles[cle] = {"minutes": t, "fin": fin, "id": uj["Id"], "nom": ua.get("name") or cle}
     os.makedirs(os.path.dirname(TEMPS_REGLES), exist_ok=True)
-    with open(TEMPS_REGLES + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(regles, f, ensure_ascii=False)
-    os.replace(TEMPS_REGLES + ".tmp", TEMPS_REGLES)
+    if not erreur:   # comptes illisibles (Authentik redémarre) : les règles d'avant restent, le temps d'écran aussi
+        with open(TEMPS_REGLES + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(regles, f, ensure_ascii=False)
+        os.replace(TEMPS_REGLES + ".tmp", TEMPS_REGLES)
     for cle in sorted(set(a) | set(j) | set(n or {})):
         ua, uj, un = a.get(cle), j.get(cle), (n or {}).get(cle)
         pol = (uj or {}).get("Policy") or {}
@@ -466,11 +467,12 @@ def etat_ecrire(operation=None):
         d["operation"] = operation
     else:
         d["operation"] = (lire_json(ETAT).get("operation") or {})
-    tmp = ETAT + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
+    # nom tiré au sort : dossier du compte, root n'y suit jamais un lien posé sous un nom prévisible
+    fd, tmp = tempfile.mkstemp(dir=REGL, prefix=".equipage.")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False)
-    os.chmod(tmp, 0o644)
-    subprocess.run(["chown", f"{U}:{U}", tmp])
+        os.fchmod(f.fileno(), 0o644)
+        os.fchown(f.fileno(), pwd.getpwnam(U).pw_uid, pwd.getpwnam(U).pw_gid)
     os.replace(tmp, ETAT)
 
 
@@ -737,14 +739,16 @@ LIBELLE = {"connexion": "connexion", "films": "films", "musique": "musique", "te
 def temps_bonus(d):
     """« ➕ 30 min » de la fenêtre Équipage : du temps en plus, pour aujourd'hui seulement."""
     cle = d["identifiant"].lower()
-    te = lire_json(TEMPS_ETAT)
-    if te.get("jour") != journee():
-        te = {"jour": journee()}
-    te.setdefault("bonus", {})[cle] = te.get("bonus", {}).get(cle, 0) + d["minutes"]
     os.makedirs(os.path.dirname(TEMPS_ETAT), exist_ok=True)
-    with open(TEMPS_ETAT + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(te, f, ensure_ascii=False)
-    os.replace(TEMPS_ETAT + ".tmp", TEMPS_ETAT)   # arrmada-temps-ecran relit le fichier à chaque tour (20 s)
+    with open(TEMPS_ETAT + ".verrou", "w") as v:   # arrmada-temps-ecran écrit le même fichier : chacun son tour
+        fcntl.flock(v, fcntl.LOCK_EX)
+        te = lire_json(TEMPS_ETAT)
+        if te.get("jour") != journee():
+            te = {"jour": journee(), "fermes": te.get("fermes", {})}   # à rouvrir au prochain tour
+        te.setdefault("bonus", {})[cle] = te.get("bonus", {}).get(cle, 0) + d["minutes"]
+        with open(TEMPS_ETAT + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(te, f, ensure_ascii=False)
+        os.replace(TEMPS_ETAT + ".tmp", TEMPS_ETAT)   # arrmada-temps-ecran relit le fichier à chaque tour (20 s)
     return ["temps"]
 
 

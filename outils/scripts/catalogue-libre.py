@@ -164,6 +164,7 @@ def ajouter_films(e):
         dossier = os.path.join(FILMS, nom + (f" [tmdbid-{f['tmdb']}]" if f["tmdb"] else ""))
         ext = os.path.splitext(urllib.parse.urlparse(url).path)[1].lower() or ".mp4"
         if ESSAI: log(f"Essai : film « {nom} » ({octets / 1e9:.1f} Go, {hote})"); n += 1; continue
+        neuf = not os.path.isdir(dossier)   # dossier déjà là (déposé à la main) : jamais effacé
         try:
             os.makedirs(dossier, exist_ok=True)
             telecharger(url, os.path.join(dossier, nom + ext), FILM_MAX)
@@ -171,7 +172,8 @@ def ajouter_films(e):
                 m.write(f"Œuvre du domaine public (Wikidata {f['q']}, https://www.wikidata.org/wiki/{f['q']}).\nSource : {page}\n")
             e["films"][f["q"]] = "ok"; n += 1; log(f"Film ajouté : « {nom} » ({octets / 1e9:.1f} Go, {hote})")
         except Exception as x:
-            shutil.rmtree(dossier, ignore_errors=True); log(f"Films : « {nom} » non téléchargé ({x})")
+            if neuf: shutil.rmtree(dossier, ignore_errors=True)
+            log(f"Films : « {nom} » non téléchargé ({x})")
             if definitif(x): e["films"][f["q"]] = "échec"
             else: return   # source en panne : la suite une autre nuit
         sauver(e)
@@ -208,6 +210,7 @@ def ajouter_albums(e):
             alb = nom_sur(str(un(d.get("title")) or i))
             dossier = os.path.join(MUSIQUE, art, alb)
             if ESSAI: log(f"Essai : album « {alb} » de {art} ({len(uniques)} pistes, {octets / 1e6:.0f} Mo)"); n += 1; e["albums"][i] = "essai"; continue
+            neuf = not os.path.isdir(dossier)
             try:
                 os.makedirs(dossier, exist_ok=True)
                 for p in uniques:
@@ -222,7 +225,8 @@ def ajouter_albums(e):
                     f.write(f"Licence : {d.get('licenseurl', '?')}\nSource : https://archive.org/details/{i}\nArtiste : {art}\n")
                 e["albums"][i] = "ok"; n += 1; log(f"Album ajouté : « {alb} » de {art} ({len(uniques)} pistes)")
             except Exception as x:
-                shutil.rmtree(dossier, ignore_errors=True); log(f"Musique : « {alb} » non téléchargé ({x})")
+                if neuf: shutil.rmtree(dossier, ignore_errors=True)
+                log(f"Musique : « {alb} » non téléchargé ({x})")
                 if definitif(x): e["albums"][i] = "échec"
                 else: return
             sauver(e)

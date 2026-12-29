@@ -210,11 +210,15 @@ def netplan_poser(dev, cidr, gw, dns, mac):
          f"# « arrmada-adresse dhcp », ou page Réglages > Réseau.\nnetwork:\n  version: 2\n  ethernets:\n    {json.dumps(i)}:\n"
          f"      dhcp4: false\n      addresses: [{json.dumps(cidr)}]\n      routes:\n        - to: default\n          via: {json.dumps(gw)}\n")
     if dns: y += f"      nameservers:\n        addresses: [{', '.join(json.dumps(d) for d in dns)}]\n"
-    if os.path.exists(NETPLAN): sauver(NETPLAN)
+    ancien = None
+    if os.path.exists(NETPLAN):
+        sauver(NETPLAN); ancien = open(NETPLAN, encoding="utf-8").read()
     ecrire(NETPLAN, y, 0o600)
     r = run("netplan", "generate", timeout=60)   # vérifie la configuration entière, sans rien appliquer
-    if r.returncode:
-        os.remove(NETPLAN); run("netplan", "generate", timeout=60)
+    if r.returncode:   # refusé : l'adresse fixe d'avant est remise, s'il y en avait une
+        if ancien is None: os.remove(NETPLAN)
+        else: ecrire(NETPLAN, ancien, 0o600)
+        run("netplan", "generate", timeout=60)
         raise RuntimeError("netplan refuse la configuration : " + (r.stderr.strip().splitlines() or ["?"])[-1][:200])
     return {"fichier": NETPLAN}
 

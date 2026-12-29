@@ -7,7 +7,7 @@
 # Films et séries des torrents gratuits terminés (liste écrite par partage-ratio.sh) : proposés aussi, jamais retenus
 # d'office. Ils entrent par un lien physique : aucune place en plus, le torrent garde son fichier et reste en partage.
 # Ce qui n'est pas retenu, ou que Radarr/Sonarr refusent, reste dans « Arrivages », intact.
-import hashlib, json, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
+import hashlib, json, os, re, shutil, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 ENV, MEDIA, PROFIL, REGL = "__ENV__", "__MEDIA__", "__PROFIL__", "__REGL__"
 ARR = os.path.join(MEDIA, "arrivages")
@@ -39,8 +39,9 @@ def api(genre, chemin, methode="GET", corps=None, delai=60):
 
 
 def ecrire(chemin, d):
-    tmp = chemin + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
+    # nom tiré au sort : dossier du compte, root n'y suit jamais un lien posé sous un nom prévisible
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(chemin), prefix=".arrivages.")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False)
     os.chmod(tmp, 0o644)
     os.replace(tmp, chemin)
@@ -244,6 +245,9 @@ def importer():
                         os.link(v, os.path.join(hote, os.path.basename(v)))
                 else:
                     hote = os.path.join(racine, x["chemin"])
+                    # la liste vient d'un fichier que le compte des applis peut écrire : jamais hors d'« Arrivages »
+                    if not os.path.realpath(hote).startswith(os.path.realpath(racine) + os.sep):
+                        raise LookupError("hors du dossier Arrivages")
                 if not os.path.exists(hote):
                     raise LookupError("plus dans Arrivages")
                 if os.path.isfile(hote):   # fichier seul : rangé dans un dossier à son nom (Radarr importe un dossier)

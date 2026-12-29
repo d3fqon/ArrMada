@@ -7,7 +7,7 @@
 #               fermée (Jellyfin : EnableMediaPlayback) jusqu'au lendemain 4 h ;
 #   « couper » : arrêt tout de suite, message à l'écran, lecture fermée jusqu'au lendemain.
 # « ➕ 30 min » (fenêtre Équipage) ajoute du temps pour la journée ; une règle retirée rouvre la lecture aussitôt.
-import json, os, time, urllib.request
+import fcntl, json, os, time, urllib.request
 JF = "http://127.0.0.1:8096"; ENVF = "@ENVF@"
 REGLES = "/var/lib/arrmada/temps-regles.json"; ETAT = "/var/lib/arrmada/temps-ecran.json"
 TOUR = 20
@@ -111,7 +111,9 @@ def main():
     os.makedirs("/var/lib/arrmada", exist_ok=True)
     dernier = time.time()
     while True:
-        try: tour(dernier)
+        try:
+            with open(ETAT + ".verrou", "w") as v:   # « ➕ 30 min » (arrmada-equipage) écrit le même fichier : chacun son tour
+                fcntl.flock(v, fcntl.LOCK_EX); tour(dernier)
         except Exception: pass   # Jellyfin redémarre, réseau : nouvel essai au tour suivant
         dernier = time.time()
         time.sleep(TOUR)

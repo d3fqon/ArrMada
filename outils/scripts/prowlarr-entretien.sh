@@ -19,8 +19,11 @@ tag=$(api tag | jq -r '.[]? | select(.label == "flaresolverr") | .id' 2>/dev/nul
 removed=0; limite=$(date -u -d "-${MAX_JOURS} days" +%s)
 # 0. Sites dont Prowlarr n'a plus la définition (retirés de son catalogue) : inutilisables, retirés
 defs=$(jq -r '.[].definitionName // empty' <<<"$schema" | sort -u)
+# Catalogue vide ou tronqué (Prowlarr qui démarre) : on ne conclut rien, sinon tous les sites partiraient avec leurs clés
+(( $(grep -c . <<<"$defs") >= 100 )) || { log "Catalogue de Prowlarr incomplet : entretien reporté à la semaine prochaine."; exit 0; }
 while IFS=$'\t' read -r id dn name; do
-  [[ -n "$id" && -n "$dn" ]] || continue
+  [[ -n "$id" && -n "$dn" && -n "$name" ]] || continue
+  tr ',' '\n' <<<"$PROTEGES" | grep -qxF -- "$name" && continue
   grep -qxF -- "$dn" <<<"$defs" && continue
   curl -sf -m 30 -X DELETE -H "X-Api-Key: ${K}" "${P}/indexer/${id}" >/dev/null \
     && { removed=$((removed+1)); log "retiré : ${name} (plus dans le catalogue de Prowlarr)"; existing=$(grep -vxF -- "$name" <<<"$existing"); }
@@ -36,6 +39,7 @@ while IFS=$'\t' read -r id since; do
   [[ -n "$id" && -n "$since" ]] || continue
   (( $(date -u -d "$since" +%s 2>/dev/null || echo "$limite") < limite )) || continue
   name=$(api "indexer/${id}" | jq -r '.name // empty' 2>/dev/null)
+  [[ -n "$name" ]] || continue   # nom illisible : peut-être un site protégé
   tr ',' '\n' <<<"$PROTEGES" | grep -qxF -- "$name" && continue
   if curl -sf -m 30 -X DELETE -H "X-Api-Key: ${K}" "${P}/indexer/${id}" >/dev/null; then
     removed=$((removed+1)); log "retiré : ${name:-#$id} (en échec depuis le ${since%%T*})"
