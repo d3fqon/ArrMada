@@ -1403,6 +1403,8 @@ Table: End-to-end tests and free works used
 | Invidious | *Big Buck Bunny* on Blender's YouTube channel | CC-BY | 1080p stream offered and downloaded at a good speed |
 | MeTube | *Big Buck Bunny* on Blender's YouTube channel | CC-BY | MP3 download, title, artist and cover in the file, arrival in Navidrome |
 
+**YouTube is spared.** Asked too often, it takes the home's address for a bot and cuts off Invidious and MeTube for the whole crew. These two tests therefore run once a day at most, successful or not, even with the « Full tests » button; after a successful run, they only run again if MeTube or Invidious changes version. To force a new run: `sudo rm /var/lib/arrmada/essai-youtube`.
+
 Other checks are added, with no work to send on a voyage:
 
 - **the NAS collection**, if there is one: each folder is mounted, read-only, and visible in Jellyfin or Navidrome;

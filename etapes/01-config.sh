@@ -479,7 +479,7 @@ CLEANUP_MIN_AGE_DAYS="${CLEANUP_MIN_AGE_DAYS:-$_mi_min}"        # ne touche jama
 # Tests de bout en bout en fin de script (~5 min), avec de vraies œuvres libres (rien de simulé) : VPN et torrent
 # (Big Buck Bunny), film « Elephants Dream » dans Jellyfin, morceau de Kevin MacLeod dans Navidrome, Jules Verne dans
 # Calibre-Web (métadonnées vérifiées à chaque fois), lecture HD dans Invidious.
-# Tout est supprimé ensuite. E2E_TESTS=false pour les sauter.
+# Tout est supprimé ensuite. E2E_TESTS=false pour les sauter. YouTube (Invidious, MeTube) : un essai par jour au plus.
 E2E_TESTS="${E2E_TESTS:-true}"
 # Façon de lancer les applis : quadlet = un service systemd par appli (machinerie/quadlet.py), compose = podman-compose
 # comme avant. Sans Quadlet (Debian 12), compose dans tous les cas. ARRMADA_ORCHESTRATION (dépannage) passe devant.

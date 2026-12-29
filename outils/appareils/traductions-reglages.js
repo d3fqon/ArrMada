@@ -2007,7 +2007,7 @@ const TR = {
 },
 "E2E_TESTS": {
 "label": "Vollständige Tests bei jeder Installation (~5 Min.)",
-"aide": "Prüft das VPN, einen Torrent, Jellyfin, Navidrome, Calibre-Web und Invidious mit echten freien Werken, danach gelöscht. Auf Abruf: Schaltfläche „Vollständige Tests“ der Karte Gesundheit des Schiffs."
+"aide": "Prüft das VPN, einen Torrent, Jellyfin, Navidrome, Calibre-Web und Invidious mit echten freien Werken, danach gelöscht. YouTube: höchstens ein Versuch pro Tag, und nach einem erfolgreichen keiner mehr, bis sich MeTube oder Invidious ändert. Auf Abruf: Schaltfläche „Vollständige Tests“ der Karte Gesundheit des Schiffs."
 },
 "ORCHESTRATION": {
 "label": "Wie die Apps gestartet werden",
@@ -4138,7 +4138,7 @@ const TR = {
 },
 "E2E_TESTS": {
 "label": "Pruebas completas en cada instalación (~5 min)",
-"aide": "Comprueba la VPN, un torrent, Jellyfin, Navidrome, Calibre-Web e Invidious con obras libres reales, borradas después. A demanda: botón «Pruebas completas» de la tarjeta Salud del barco."
+"aide": "Comprueba la VPN, un torrent, Jellyfin, Navidrome, Calibre-Web e Invidious con obras libres reales, borradas después. YouTube: un intento al día como máximo, y ninguno más tras uno correcto hasta que cambie MeTube o Invidious. A demanda: botón «Pruebas completas» de la tarjeta Salud del barco."
 },
 "ORCHESTRATION": {
 "label": "Cómo se arrancan las apps",
@@ -6269,7 +6269,7 @@ const TR = {
 },
 "E2E_TESTS": {
 "label": "Test completi a ogni installazione (~5 min)",
-"aide": "Verifica la VPN, un torrent, Jellyfin, Navidrome, Calibre-Web e Invidious con vere opere libere, cancellate dopo. Su richiesta: pulsante «Test completi» della scheda Salute della nave."
+"aide": "Verifica la VPN, un torrent, Jellyfin, Navidrome, Calibre-Web e Invidious con vere opere libere, cancellate dopo. YouTube: al massimo un tentativo al giorno, e nessun altro dopo uno riuscito finché MeTube o Invidious non cambia. Su richiesta: pulsante «Test completi» della scheda Salute della nave."
 },
 "ORCHESTRATION": {
 "label": "Come vengono avviate le app",
@@ -8400,7 +8400,7 @@ const TR = {
 },
 "E2E_TESTS": {
 "label": "Testes completos a cada instalação (~5 min)",
-"aide": "Verifica a VPN, um torrent, Jellyfin, Navidrome, Calibre-Web e Invidious com obras livres de verdade, apagadas depois. Sob demanda: botão “Testes completos” da aba Saúde do navio."
+"aide": "Verifica a VPN, um torrent, Jellyfin, Navidrome, Calibre-Web e Invidious com obras livres de verdade, apagadas depois. YouTube: no máximo uma tentativa por dia, e nenhuma depois de uma bem-sucedida até que o MeTube ou o Invidious mude. Sob demanda: botão “Testes completos” da aba Saúde do navio."
 },
 "ORCHESTRATION": {
 "label": "Como os apps são iniciados",

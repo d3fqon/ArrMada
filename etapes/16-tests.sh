@@ -562,7 +562,8 @@ e2e_invidious() {
   inv=$(ct_ip invidious) || inv=""; comp=$(ct_ip invidious-companion) || comp=""
   [[ -n "$inv" && -n "$comp" ]] || { e2e_ko "Invidious : conteneur introuvable → podman ps -a | grep invidious"; return 0; }
   # Au 1er démarrage, le companion met ~1 min à obtenir son jeton PoToken ; un raté ponctuel côté YouTube arrive aussi :
-  # on réessaie tout (URL fraîche + téléchargement) pendant 3 min avant de conclure.
+  # quatre essais au plus (URL fraîche + téléchargement), à une minute d'écart. Insister davantage ferait passer
+  # l'adresse de la maison pour un robot.
   e2e_inv_play() {
     itag=$(netns_curl -s -m 60 "http://${inv}:3000/api/v1/videos/${vid}?local=true" 2>/dev/null \
       | jq -r '[.adaptiveFormats[]? | select((.qualityLabel // "") | test("^1080"))][0].itag // empty' 2>/dev/null)
@@ -572,13 +573,47 @@ e2e_invidious() {
     read -r code size speed <<<"$res"; speed=${speed%.*}
     [[ "$code" =~ ^20[06]$ ]] && (( ${size:-0} > 0 && ${speed:-0} >= 1048576 ))
   }
-  if e2e_wait 180 e2e_inv_play; then
+  local essai joue=false
+  for essai in 1 2 3 4; do
+    (( essai == 1 )) || sleep 60
+    if e2e_inv_play; then joue=true; break; fi
+  done
+  if [[ "$joue" == true ]]; then
     e2e_ok "Invidious : Big Buck Bunny en 1080p, téléchargé à $(( speed / 1048576 )) Mo/s."
   elif [[ -z "$itag" ]]; then
     e2e_ko "Invidious : YouTube ne renvoie aucun flux 1080p (IP bloquée par YouTube ?) → podman logs invidious-companion"
   else
     e2e_ko "Invidious : flux 1080p trop lent ou refusé (HTTP ${code:-000}, $(( ${speed:-0} / 1024 )) Ko/s) → podman logs invidious-companion"
   fi
+}
+
+# YouTube bloque les adresses qui l'interrogent trop souvent (« Sign in to confirm you're not a bot »), et la maison entière
+# perd alors Invidious et MeTube. Donc un essai par jour au plus, réussi ou non ; et après un essai réussi, plus aucun tant
+# que les images de MeTube et d'Invidious n'ont pas changé. Dernier essai : « date OK|KO empreinte-des-images ».
+E2E_YOUTUBE_ETAT=/var/lib/arrmada/essai-youtube
+e2e_youtube() {
+  local noms=(metube) images date="" res="" vues="" maintenant avant r bilan=OK
+  [[ "$LIGHT" == true ]] || noms+=(invidious invidious-companion)   # version légère : pas d'Invidious
+  images=$(user_podman inspect --format '{{.Image}}' "${noms[@]}" 2>/dev/null | sha256sum | cut -c1-16) || images=inconnues
+  maintenant=$(date +%s)
+  if [[ -r "$E2E_YOUTUBE_ETAT" ]]; then read -r date res vues < "$E2E_YOUTUBE_ETAT" || true; fi
+  if [[ "$date" =~ ^[0-9]{1,11}$ ]] && (( date <= maintenant )); then
+    if [[ "$res" == OK && "$vues" == "$images" && "$images" != inconnues ]]; then
+      log "  ⏭️  YouTube (Invidious, MeTube) : essai réussi le $(date -d "@${date}" '+%d/%m à %H:%M'), toujours valable : rien n'a changé depuis."
+      return 0
+    elif (( maintenant - date < 86400 )); then
+      log "  ⏭️  YouTube (Invidious, MeTube) : déjà essayé le $(date -d "@${date}" '+%d/%m à %H:%M') ($( [[ "$res" == OK ]] && echo réussi || echo échoué )). Un essai par jour au plus, sinon YouTube bloque l'adresse de la maison."
+      return 0
+    fi
+  fi
+  # Noté AVANT d'interroger YouTube : une installation interrompue compte aussi.
+  echo "${maintenant} KO ${images}" | ecrire_fichier "$E2E_YOUTUBE_ETAT" || true
+  avant=${#E2E_RESULTS[@]}
+  [[ "$LIGHT" == true ]] || e2e_invidious
+  e2e_metube
+  for r in "${E2E_RESULTS[@]:avant}"; do [[ "$r" == KO ]] && bilan=KO; done
+  echo "${maintenant} ${bilan} ${images}" | ecrire_fichier "$E2E_YOUTUBE_ETAT" || true
+  return 0
 }
 
 e2e_reglages() {
@@ -623,8 +658,7 @@ e2e_tests() {
   e2e_partage_livres
   e2e_nas
   e2e_stockage
-  [[ "$LIGHT" == true ]] || e2e_invidious   # version légère : pas d'Invidious
-  e2e_metube
+  e2e_youtube
   e2e_reglages
   (( torrent )) && e2e_torrent_check
   local saute=0 joues
