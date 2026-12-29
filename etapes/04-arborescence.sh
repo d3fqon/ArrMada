@@ -355,8 +355,9 @@ kuma_fenetre() {   # $1 = on | off
   [[ "$(user_podman container inspect -f '{{.State.Running}}' uptimekuma 2>/dev/null)" == true ]] || return 0
   local out essai
   for essai in 1 2; do   # second essai si Kuma, occupé, n'a pas répondu à temps
-  out=$(user_podman exec -i -e KUMA_PW="$AUTHENTIK_BOOTSTRAP_PASSWORD" -e KUMA_ACTION="$1" \
-      -e KUMA_OLDS="$(jq -cn '$ARGS.positional' --args "${ADMIN_PW_OLDS[@]}")" uptimekuma node - <<'JS' 2>&1
+  # mot de passe transmis par l'environnement : jamais sur la ligne de commande (visible dans la liste des processus)
+  out=$(KUMA_PW="$AUTHENTIK_BOOTSTRAP_PASSWORD" KUMA_OLDS="$(printf '%s\n' "${ADMIN_PW_OLDS[@]}" | jq -Rnc '[inputs | select(length > 0)]')" user_podman exec -i -e KUMA_PW -e KUMA_ACTION="$1" \
+      -e KUMA_OLDS uptimekuma node - <<'JS' 2>&1
 const { io } = require("/app/node_modules/socket.io-client");
 const s = io("http://localhost:3001", { transports: ["websocket"], reconnection: false });
 const emit = (ev, ...a) => new Promise(r => s.emit(ev, ...a, r));

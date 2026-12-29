@@ -1308,9 +1308,10 @@ kuma_provision() {
     | map({name:.[0], url:.[1], headers:(if .[2] then (.[2]|tojson) else null end)})')   # Pi-hole n'accepte que son nom
   local out try
   for try in 1 2 3 4 5 6; do   # au 1er démarrage Kuma migre sa base pendant ~1 min : on réessaie tant qu'il ne répond pas
-  out=$(user_podman exec -i -e KUMA_PW="$AUTHENTIK_BOOTSTRAP_PASSWORD" -e KUMA_MONS="$mons" -e KUMA_RETIRES="$retires" \
-      -e KUMA_TZ="$(timedatectl show -p Timezone --value 2>/dev/null || echo Europe/Paris)" -e KUMA_NTFY="$( [[ -n "$NTFY_SUJET" ]] && jq -nc --arg s "$NTFY_SERVEUR" --arg t "$NTFY_SUJET" '{server:$s, topic:$t}' )" -e KUMA_APPRISE="$APPRISE_URLS" -e KUMA_NUIT="$( [[ "$REDEMARRAGE_AUTO" == true ]] && echo "$REDEMARRAGE_HEURE" )" \
-      -e KUMA_OLDS="$(jq -cn '$ARGS.positional' --args "${ADMIN_PW_OLDS[@]}")" uptimekuma node - <<'JS' 2>&1
+  # mot de passe transmis par l'environnement : jamais sur la ligne de commande (visible dans la liste des processus)
+  out=$(KUMA_APPRISE="$APPRISE_URLS" KUMA_PW="$AUTHENTIK_BOOTSTRAP_PASSWORD" KUMA_OLDS="$(printf '%s\n' "${ADMIN_PW_OLDS[@]}" | jq -Rnc '[inputs | select(length > 0)]')" user_podman exec -i -e KUMA_PW -e KUMA_MONS="$mons" -e KUMA_RETIRES="$retires" \
+      -e KUMA_TZ="$(timedatectl show -p Timezone --value 2>/dev/null || echo Europe/Paris)" -e KUMA_NTFY="$( [[ -n "$NTFY_SUJET" ]] && jq -nc --arg s "$NTFY_SERVEUR" --arg t "$NTFY_SUJET" '{server:$s, topic:$t}' )" -e KUMA_APPRISE -e KUMA_NUIT="$( [[ "$REDEMARRAGE_AUTO" == true ]] && echo "$REDEMARRAGE_HEURE" )" \
+      -e KUMA_OLDS uptimekuma node - <<'JS' 2>&1
 const { io } = require("/app/node_modules/socket.io-client");
 const s = io("http://localhost:3001", { transports: ["websocket"], reconnection: false });
 const emit = (ev, ...a) => new Promise(r => s.emit(ev, ...a, r));

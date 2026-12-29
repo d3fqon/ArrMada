@@ -1381,7 +1381,7 @@ final_check() {
     [[ "$hote" == "$SSO_DOMAIN" ]] && sub=$hote
     read -r code redir < <(curl -s -o /dev/null -m 10 -w '%{http_code} %{redirect_url}\n' -H "Host: ${hote}" http://127.0.0.1/ 2>/dev/null || echo "000")
     if [[ "$LIGHT" == true ]]; then
-      code2=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -u "admin:${AUTHENTIK_BOOTSTRAP_PASSWORD}" -H "Host: ${hote}" http://127.0.0.1/ 2>/dev/null) || code2=000
+      code2=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -K <(printf 'user = "admin:%s"\n' "$AUTHENTIK_BOOTSTRAP_PASSWORD") -H "Host: ${hote}" http://127.0.0.1/ 2>/dev/null) || code2=000
       if [[ "$code" == "401" && "$code2" != "401" && "$code2" != "000" ]]; then ok_routes+=("$sub"); else bad_routes+=("${sub}:${code}/${code2}"); fi
     elif [[ "$code" == "302" && "$redir" == *"auth.${SSO_DOMAIN}"* ]]; then ok_routes+=("$sub"); else bad_routes+=("${sub}:${code}"); fi
   done < <(grep -oP "routers\.\K[a-z0-9-]+(?=\.middlewares: ${mw}@docker)" "${BASE_DIR}/docker-compose.yml" | sort -u)

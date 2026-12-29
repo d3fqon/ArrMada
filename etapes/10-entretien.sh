@@ -545,7 +545,8 @@ while IFS='|' read -r _n _m _j _ _ _b; do
 done <<<"$TRACKERS_REGLES"
 _zen_on=false; [[ -n "$_zen_re" ]] && _zen_on=true
 while IFS='|' read -r _n _m _; do
-  [[ -n "$_n" ]] && printf '%s\t%s\t%s\t%s\n' "$_n" "$_m" "$(( $(tracker_jours "$_n") * 86400 ))" "$(tracker_ratio "$_n")"
+  [[ -n "$_n" ]] || continue   # (un « && » ici ferait échouer toute la chaîne sur une dernière ligne vide)
+  printf '%s\t%s\t%s\t%s\n' "$_n" "$_m" "$(( $(tracker_jours "$_n") * 86400 ))" "$(tracker_ratio "$_n")"
 done <<<"$TRACKERS_REGLES" \
   | jq -R -s -c 'split("\n") | map(select(length > 0) | split("\t") | {n: (.[0] | sub(" \\(API\\)$"; "")), m: (.[1] | split(",")), s: (.[2] | tonumber), r: (.[3] | tonumber)})' \
   | ecrire_fichier "${BASE_DIR}/scripts/trackers-regles.json"

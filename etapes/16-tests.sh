@@ -399,7 +399,7 @@ print(json.dumps({"authors":a,"languages":g}))' "${new%% *}" 2>/dev/null) || met
       e2e_ko "Calibre-Web : livre importé mais métadonnées inattendues (${meta})."
     fi
   fi
-  res=$(curl -s -m 20 -u "admin:${AUTHENTIK_BOOTSTRAP_PASSWORD}" -H "Host: calibreweb.${SSO_DOMAIN}" \
+  res=$(curl -s -m 20 -K <(printf 'user = "admin:%s"\n' "$AUTHENTIK_BOOTSTRAP_PASSWORD") -H "Host: calibreweb.${SSO_DOMAIN}" \
     "http://127.0.0.1/opds/search/$(jq -r .opds <<<"$E2E_BOOK")" 2>/dev/null)
   grep -qF "$title" <<<"$res" \
     && e2e_ok "Calibre-Web : livre visible dans le catalogue OPDS des liseuses (route hors SSO)." \
