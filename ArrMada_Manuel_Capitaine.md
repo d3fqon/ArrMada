@@ -1040,7 +1040,7 @@ Tableau : La commande arrmada-navire (root)
 
   Les sauvegardes de la maison y sont recopiées chaque nuit, **chiffrées**, puisqu'elles sortent de chez soi.
 
-- **Contrôles.** Le bilan affiche la date de la dernière sauvegarde et alerte après un échec. Le 1er du mois, une partie des données est relue pour vérifier le dépôt.
+- **Contrôles.** Le bilan affiche la date de la dernière sauvegarde et alerte après un échec. Le 1er du mois, une partie des données est relue pour vérifier le dépôt, et un fichier de réglages en est vraiment ressorti : une sauvegarde qu'on ne sait pas relire se voit tout de suite.
 
 > **Pas de clé à retenir.** Les sauvegardes de la maison ne sont pas chiffrées : une clé rangée à côté ne protégerait rien, et on restaure sans avoir rien noté. En contrepartie, le disque d'appoint contient tous les mots de passe des applis : **il se garde comme un trousseau de clés**. Seule la copie hors de la maison est chiffrée. Sa clé (`arrmada-sauvegarde cle`, en root) est elle-même dans les sauvegardes de la maison ; on la note à part seulement si l'on veut pouvoir tout relire après un incendie.
 

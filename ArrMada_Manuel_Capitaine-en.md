@@ -1044,7 +1044,7 @@ Table: The arrmada-navire command (root)
 
   The home backups are copied there every night, **encrypted**, since they leave the house.
 
-- **Checks.** The health check shows the date of the last backup and warns after a failure. On the 1st of the month, part of the data is read back to check the repository.
+- **Checks.** The health check shows the date of the last backup and warns after a failure. On the 1st of the month, part of the data is read back to check the repository, and a settings file is actually restored from it: a backup that cannot be read shows up right away.
 
 > **No key to remember.** The home backups are not encrypted: a key stored next to them would protect nothing, and you can restore without having written anything down. In return, the extra disk holds every app password: **keep it like a bunch of keys**. Only the copy away from home is encrypted. Its key (`arrmada-sauvegarde cle`, as root) is itself inside the home backups; write it down elsewhere only if you want to read everything back after a fire.
 

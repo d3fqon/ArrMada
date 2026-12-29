@@ -1263,8 +1263,13 @@ UNIT_EOF
 [Unit]
 Description=${DISPLAY_NAME} : paliers d'âge de l'équipage (année de naissance)
 After=network-online.target
+StartLimitIntervalSec=1h
+StartLimitBurst=15
 [Service]
 Type=oneshot
+# Rattrapée au démarrage de la machine, avant qu'Authentik ne réponde : nouvel essai toutes les 2 minutes
+Restart=on-failure
+RestartSec=2min
 ExecStart=/usr/local/sbin/arrmada-equipage recalculer
 TimeoutStartSec=10min
 UNIT_EOF
