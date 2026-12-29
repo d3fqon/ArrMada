@@ -284,7 +284,7 @@ def jf_acces(uid, item):
         if str(i.get("Id", "")).replace("-", "").lower() != item.lower():   # Jellyfin répond « dossier racine » à l'id nul
             raise Upstream("introuvable")
         return i
-    return en_cache(f"acc-{uid}-{item}", 1800, lire)
+    return en_cache(f"acc-{uid}-{item}", 300, lire)   # 5 min : un contrôle parental resserré ne tarde pas à s'appliquer
 
 
 def rel_jf(url, item):
@@ -477,7 +477,7 @@ def demander(identite, corps):
             raise ValueError("saisons invalides")
         envoi["seasons"] = saisons
     sr("/api/v1/request", "POST", envoi, uid)
-    _cache.pop("sr-req", None)
+    _cache.pop(f"sr-req-{uid}", None)
     return {"ok": True}
 
 
@@ -493,11 +493,14 @@ def titre_tmdb(t, tid):
 
 
 def mes_demandes(identite):
-    r = en_cache("sr-req", 20, lambda: sr("/api/v1/request?take=40&skip=0&sort=added&filter=all")) or {}
     moi = sr_utilisateur(identite["nom"])
+    if moi is None:
+        return []
+    # Filtré par Seerr : dans un équipage nombreux, les 40 dernières demandes de tout le monde cacheraient les siennes
+    r = en_cache(f"sr-req-{moi}", 20, lambda: sr(f"/api/v1/request?take=40&skip=0&sort=added&filter=all&requestedBy={moi}")) or {}
     sortie = []
     for q in r.get("results", []):
-        if moi is None or (q.get("requestedBy") or {}).get("id") != moi:
+        if (q.get("requestedBy") or {}).get("id") != moi:
             continue
         m = q.get("media") or {}
         t = m.get("mediaType")
@@ -587,8 +590,9 @@ def signal_candidats(moi, corps):
     res = uniques[:12]
     if len(_signal_choix) > 300:
         _signal_choix.clear()
-    _signal_choix[(moi.get("nom", ""), i["Id"])] = (time.time(), res)
-    return {"id": i["Id"], "titre": i.get("Name", ""), "annee": i.get("ProductionYear") or "", "type": i["Type"].lower(),
+    liste = secrets.token_hex(6)   # deux recherches de suite : le numéro choisi vaut pour la liste affichée, pas pour l'autre
+    _signal_choix[(moi.get("nom", ""), i["Id"])] = (time.time(), res, liste)
+    return {"id": i["Id"], "liste": liste, "titre": i.get("Name", ""), "annee": i.get("ProductionYear") or "", "type": i["Type"].lower(),
             "candidats": [{"n": n, "titre": r.get("Name", ""), "annee": r.get("ProductionYear") or "",
                            "resume": (r.get("Overview") or "")[:280], "image": _image_candidat(r.get("ImageUrl")),
                            "actuel": any((k.lower(), str(v)) in actuels for k, v in r["ProviderIds"].items() if v)}
@@ -600,8 +604,8 @@ def signal_corriger(moi, corps):
     if not RE_ID.match(ident) or not isinstance(n, int):
         raise ValueError("choix invalide")
     # Le droit de voir l'élément a été vérifié en proposant les fiches ; on n'applique que l'une d'elles, à cette personne.
-    quand, res = _signal_choix.get((moi.get("nom", ""), ident), (0, []))
-    if time.time() - quand > 1800 or not 0 <= n < len(res):
+    quand, res, liste = _signal_choix.get((moi.get("nom", ""), ident), (0, [], ""))
+    if time.time() - quand > 1800 or not 0 <= n < len(res) or corps.get("liste") != liste:
         raise PermissionError("choix-expire")
     s = svc("jellyfin")
     http("POST", f'{s["url"]}/Items/RemoteSearch/Apply/{ident}?ReplaceAllImages=true',
@@ -611,17 +615,22 @@ def signal_corriger(moi, corps):
     return {"ok": True, "titre": res[n].get("Name", "")}
 
 
-def _meme_fichier(a, b):
-    return bool(a) and bool(b) and os.path.basename(a.replace("\\", "/")) == os.path.basename(b.replace("\\", "/"))
+def _meme_fichier(f, element):
+    """Le fichier de Radarr/Sonarr est-il celui que lit Jellyfin ? Même nom, et même taille quand les deux la donnent
+    (« 01.mkv » ou « movie.mkv » existe dans plusieurs dossiers : on n'efface pas celui d'un autre titre)."""
+    a, b = (f or {}).get("path") or "", element.get("Path") or ""
+    if not a or not b or os.path.basename(a.replace("\\", "/")) != os.path.basename(b.replace("\\", "/")):
+        return False
+    ta, tb = (f or {}).get("size"), ((element.get("MediaSources") or [{}])[0] or {}).get("Size")
+    return not ta or not tb or ta == tb
 
 
 def signal_fichier(moi, corps):
     """Autre version : celle-ci part sur la liste noire de Radarr/Sonarr (elle ne reviendra pas), le fichier est effacé et une
-    nouvelle recherche part. Retrouvé par le nom du fichier (les dossiers ne portent pas le même nom dans chaque conteneur)."""
+    nouvelle recherche part. Retrouvé par le nom et la taille du fichier (les dossiers ne portent pas le même nom dans chaque conteneur)."""
     uid, i = _signal_element(moi, str(corps.get("id", "")))
-    chemin = i.get("Path") or ""
     if i["Type"] == "Movie":
-        film = next((m for m in arr("radarr", "/api/v3/movie") or [] if _meme_fichier((m.get("movieFile") or {}).get("path"), chemin)), None)
+        film = next((m for m in arr("radarr", "/api/v3/movie") or [] if _meme_fichier(m.get("movieFile"), i)), None)
         if not film:
             raise LookupError("introuvable")
         _signal_frein(moi, i["Id"], "fichier")
@@ -636,7 +645,7 @@ def signal_fichier(moi, corps):
         tvdb = str((serie.get("ProviderIds") or {}).get("Tvdb") or "")
         series = arr("sonarr", f"/api/v3/series?tvdbId={tvdb}") if tvdb.isdigit() else arr("sonarr", "/api/v3/series")
         for se in series or []:
-            fichier = next((f for f in arr("sonarr", f'/api/v3/episodefile?seriesId={se["id"]}') or [] if _meme_fichier(f.get("path"), chemin)), None)
+            fichier = next((f for f in arr("sonarr", f'/api/v3/episodefile?seriesId={se["id"]}') or [] if _meme_fichier(f, i)), None)
             if not fichier:
                 continue
             _signal_frein(moi, i["Id"], "fichier")
@@ -700,6 +709,14 @@ def file_arr():
     return sortie
 
 
+def jour_local(utc):
+    """« 2026-12-30T01:00:00Z » → la date d'ici : diffusé à 1 h en UTC, c'est encore la veille à New York."""
+    try:
+        return datetime.fromisoformat(str(utc).replace("Z", "+00:00")).astimezone().date().isoformat()
+    except ValueError:
+        return ""
+
+
 def calendrier(jours=14):
     debut = date.today()
     fin = debut + timedelta(days=jours)
@@ -716,7 +733,7 @@ def calendrier(jours=14):
                     quand = x.get("digitalRelease") or x.get("physicalRelease") or x.get("inCinemas") or ""
                     titre, sous, ok = x.get("title", ""), "", x.get("hasFile", False)
                 elif nom == "sonarr":
-                    quand = x.get("airDateUtc") or x.get("airDate") or ""
+                    quand = jour_local(x.get("airDateUtc")) or x.get("airDate") or ""
                     titre = (x.get("series") or {}).get("title", "")
                     sous = f'S{int(x.get("seasonNumber") or 0):02d}E{int(x.get("episodeNumber") or 0):02d} · {x.get("title", "")}'
                     ok = x.get("hasFile", False)
@@ -1019,7 +1036,7 @@ class Transmission(Torrents):
             if essai and "409" in str(e):     # Transmission demande d'abord un identifiant de session
                 req = urllib.request.Request(self.rpc_url, data=b"{}", method="POST", headers=h)
                 try:
-                    _SANS_PROXY.open(req, timeout=6)
+                    _SANS_PROXY.open(req, timeout=6).close()
                 except urllib.error.HTTPError as e2:
                     self.session = e2.headers.get("X-Transmission-Session-Id", "")
                 except (urllib.error.URLError, OSError):
@@ -1228,7 +1245,7 @@ def sante(admin=False):
 
     def un(nom):
         s = svc(nom)
-        nom_aff = NOMS.get(nom) or (CLIENTS[s.get("kind", "qbittorrent")].nom if nom == "torrent" and s else nom)
+        nom_aff = NOMS.get(nom) or (CLIENTS.get(s.get("kind"), CLIENTS["qbittorrent"]).nom if nom == "torrent" and s else nom)
         r = en_cache(f"sonde-{nom}", 15, lambda: sonde(nom)) if nom in SONDES and s.get("url") else par_conteneur(CONTENEUR.get(nom, nom))
         return {"id": nom, "nom": nom_aff, "role": ROLES.get(nom, ""), "ouvrir": s.get("public", ""), **r}
     services = list(CFG.get("services") or {})
@@ -1471,20 +1488,30 @@ API_INVITE = {"/api/me", "/api/home", "/api/films", "/api/series", "/api/albums"
 
 def invite_ouvert():
     return bool((CFG.get("invite") or {}).get("actif"))
-_images = {}
+_images, _images_poids = {}, 0
+IMAGES_MAX = 64_000_000   # octets gardés en mémoire (vieux PC, 4 Go)
 
 
 def image(cle, charge):
+    global _images_poids
     v = _images.get(cle)
     if v is None:
-        if len(_images) > 400:
+        v = charge()
+        if _images_poids + len(v[2]) > IMAGES_MAX:
             _images.clear()
-        v = _images[cle] = charge()
+            _images_poids = 0
+        _images[cle] = v
+        _images_poids += len(v[2])
     return v
 
 
 class H(BaseHTTPRequestHandler):
     server_version = "pont"
+    timeout = 30   # demande jamais terminée : lâchée (les flux, eux, attendent plus longtemps : attendre_lecteur)
+
+    def attendre_lecteur(self):
+        """Film ou musique en pause : le navigateur ne lit plus rien, parfois longtemps ; ce n'est pas une panne."""
+        self.connection.settimeout(3 * 3600)
 
     def log_message(self, *a):
         pass
@@ -1570,6 +1597,8 @@ class H(BaseHTTPRequestHandler):
         moi = self.identite()
         if moi.get("invite") and chemin not in API_INVITE:
             return self.envoyer(403, {"erreur": "invite"})
+        if TOKEN and not moi["authentifie"] and not moi.get("invite") and chemin != "/api/me":   # demande qui n'est pas passée par Traefik
+            return self.envoyer(401, {"erreur": "connexion-requise"})
         if chemin == "/api/me":
             return self.envoyer(200, self.moi(moi))
         if chemin == "/api/avatar":
@@ -1735,6 +1764,7 @@ class H(BaseHTTPRequestHandler):
             return self.envoyer(404, b"", "text/plain")
         dispo = "inline" if fmt in ("PDF", "TXT") else "attachment"
         ascii_ = re.sub(r'[^A-Za-z0-9._ -]', "_", nom) or f"livre.{fmt.lower()}"
+        self.attendre_lecteur()
         try:
             with open(f, "rb") as fh:
                 taille = os.fstat(fh.fileno()).st_size
@@ -1757,6 +1787,7 @@ class H(BaseHTTPRequestHandler):
 
     def transmettre(self, r, entetes):
         """Recopie une réponse en flux (son, vidéo) : la personne peut fermer ou sauter plus loin à tout moment."""
+        self.attendre_lecteur()
         try:
             self.send_response(r.status)
             for k in entetes:
@@ -1804,6 +1835,7 @@ class H(BaseHTTPRequestHandler):
                 liste = r.read(4_000_000).decode("utf-8", "replace")
                 liste = re.sub(r"(?i)([?&])(api_key|apikey)=[^&\s\"#]*&?", r"\1", liste).replace("?\n", "\n").replace("&\n", "\n")
                 return self.envoyer(200, liste, "application/vnd.apple.mpegurl")
+            self.attendre_lecteur()
             try:
                 self.send_response(r.status)
                 for k in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"):
@@ -1821,6 +1853,8 @@ class H(BaseHTTPRequestHandler):
                 pass        # la personne a fermé le lecteur ou sauté plus loin
 
     def route_image(self, chemin):
+        if TOKEN and not self.peut_lire():
+            return self.envoyer(403, b"", "text/plain")
         parts = chemin.split("/")      # ['', 'img', type, ...]
         try:
             if len(parts) == 4 and parts[2] == "jellyfin" and RE_ID.match(parts[3]):
@@ -1875,6 +1909,8 @@ class H(BaseHTTPRequestHandler):
             n = max(0, int(self.headers.get("Content-Length", "0")))
             corps = json.loads(self.rfile.read(min(n, 1_000_000 if self.path == "/api/avatar" else 20000)) or b"{}")
         except ValueError:
+            return self.envoyer(400, {"erreur": "corps invalide"})
+        if not isinstance(corps, dict):
             return self.envoyer(400, {"erreur": "corps invalide"})
         try:
             if self.path == "/api/lecture/progres":

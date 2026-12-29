@@ -492,7 +492,7 @@ it: { nav_aide: "Aiuto", nav_admin: "Amministrazione", chercher_court: "Cerca",
 for (const [k, v] of Object.entries(TXT_AIDE)) Object.assign(TXT[k], v);
 /* Invité (sans compte, rien n'est retenu), lecteur de musique et livres du Pont */
 const TXT_INVITE = {
-fr: { invite_nom: "Invité", mode_invite: "Mode invité", invite_bandeau: (m, l) => { const x = ["films", "séries", "musique", "livres"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Mode invité : " + x.slice(0, -1).join(", ") + " et " + x.at(-1) + ", sans rien retenir de ce qui est regardé."; }, se_connecter: "Se connecter",
+fr: { invite_nom: "Invité", mode_invite: "Mode invité", invite_bandeau: (m, l) => { const x = ["films", "séries", "musique", "livres"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Mode invité : " + x.slice(0, -1).join(", ") + " et " + x[x.length - 1] + ", sans rien retenir de ce qui est regardé."; }, se_connecter: "Se connecter",
   ecouter_album: "Écouter l'album", n_pistes: n => n > 1 ? `${n} morceaux` : `${n} morceau`, piste_prec: "Morceau précédent", piste_suiv: "Morceau suivant", jouer: "Lecture", pause_t: "Pause",
   musique_err: "Ce morceau ne passe pas dans le navigateur : on passe au suivant.", lecteur_fermer: "Fermer le lecteur",
   livre_lire: "Lire", livre_telecharger: f => `Télécharger (${f})`, livre_rien: "Aucun format lisible ici.",
@@ -509,7 +509,7 @@ fr: { invite_nom: "Invité", mode_invite: "Mode invité", invite_bandeau: (m, l)
   lis_e_attente: "Le serveur n'a pas encore répondu : le livre partira sans doute un peu plus tard.",
   lis_pas_mail: "Envoi sur liseuse (Kindle, PocketBook) : il s'active en donnant l'e-mail du capitaine et son mot de passe d'envoi (page Réglages, Alertes).",
   demo_musique: "Démo : sur votre serveur, l'album se joue ici, même écran éteint.", demo_livre: "Démo : sur votre serveur, le livre s'ouvre ou se télécharge ici." },
-en: { invite_nom: "Guest", mode_invite: "Guest mode", invite_bandeau: (m, l) => { const x = ["movies", "shows", "music", "books"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Guest mode: " + x.slice(0, -1).join(", ") + " and " + x.at(-1) + ", with nothing kept of what is watched."; }, se_connecter: "Sign in",
+en: { invite_nom: "Guest", mode_invite: "Guest mode", invite_bandeau: (m, l) => { const x = ["movies", "shows", "music", "books"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Guest mode: " + x.slice(0, -1).join(", ") + " and " + x[x.length - 1] + ", with nothing kept of what is watched."; }, se_connecter: "Sign in",
   ecouter_album: "Play the album", n_pistes: n => n > 1 ? `${n} tracks` : `${n} track`, piste_prec: "Previous track", piste_suiv: "Next track", jouer: "Play", pause_t: "Pause",
   musique_err: "This track does not play in the browser: skipping to the next one.", lecteur_fermer: "Close the player",
   livre_lire: "Read", livre_telecharger: f => `Download (${f})`, livre_rien: "No readable format here.",
@@ -526,7 +526,7 @@ en: { invite_nom: "Guest", mode_invite: "Guest mode", invite_bandeau: (m, l) => 
   lis_e_attente: "The server has not answered yet: the book will probably leave a bit later.",
   lis_pas_mail: "Sending to e-readers (Kindle, PocketBook): turns on once the captain's e-mail and its sending password are given (Settings page, Alerts).",
   demo_musique: "Demo: on your server, the album plays here, even with the screen off.", demo_livre: "Demo: on your server, the book opens or downloads here." },
-de: { invite_nom: "Gast", mode_invite: "Gastmodus", invite_bandeau: (m, l) => { const x = ["Filme", "Serien", "Musik", "Bücher"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Gastmodus: " + x.slice(0, -1).join(", ") + " und " + x.at(-1) + ", ohne dass etwas vom Angesehenen gespeichert wird."; }, se_connecter: "Anmelden",
+de: { invite_nom: "Gast", mode_invite: "Gastmodus", invite_bandeau: (m, l) => { const x = ["Filme", "Serien", "Musik", "Bücher"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Gastmodus: " + x.slice(0, -1).join(", ") + " und " + x[x.length - 1] + ", ohne dass etwas vom Angesehenen gespeichert wird."; }, se_connecter: "Anmelden",
   ecouter_album: "Album abspielen", n_pistes: n => n > 1 ? `${n} Titel` : `${n} Titel`, piste_prec: "Vorheriger Titel", piste_suiv: "Nächster Titel", jouer: "Abspielen", pause_t: "Pause",
   musique_err: "Dieser Titel läuft nicht im Browser: weiter zum nächsten.", lecteur_fermer: "Player schließen",
   livre_lire: "Lesen", livre_telecharger: f => `Herunterladen (${f})`, livre_rien: "Hier ist kein lesbares Format vorhanden.",
@@ -543,7 +543,7 @@ de: { invite_nom: "Gast", mode_invite: "Gastmodus", invite_bandeau: (m, l) => { 
   lis_e_attente: "Der Server hat noch nicht geantwortet: Das Buch geht wohl etwas später raus.",
   lis_pas_mail: "Versand an E-Reader (Kindle, PocketBook): wird aktiv, sobald die E-Mail des Kapitäns und ihr Versandpasswort angegeben sind (Seite Einstellungen, Alarme).",
   demo_musique: "Demo: Auf deinem Server läuft das Album hier, auch bei ausgeschaltetem Bildschirm.", demo_livre: "Demo: Auf deinem Server öffnet sich das Buch hier oder wird heruntergeladen." },
-es: { invite_nom: "Invitado", mode_invite: "Modo invitado", invite_bandeau: (m, l) => { const x = ["películas", "series", "música", "libros"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modo invitado: " + x.slice(0, -1).join(", ") + " y " + x.at(-1) + ", sin guardar nada de lo que se ve."; }, se_connecter: "Iniciar sesión",
+es: { invite_nom: "Invitado", mode_invite: "Modo invitado", invite_bandeau: (m, l) => { const x = ["películas", "series", "música", "libros"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modo invitado: " + x.slice(0, -1).join(", ") + " y " + x[x.length - 1] + ", sin guardar nada de lo que se ve."; }, se_connecter: "Iniciar sesión",
   ecouter_album: "Escuchar el álbum", n_pistes: n => n > 1 ? `${n} canciones` : `${n} canción`, piste_prec: "Canción anterior", piste_suiv: "Canción siguiente", jouer: "Reproducir", pause_t: "Pausa",
   musique_err: "Esta canción no se reproduce en el navegador: pasamos a la siguiente.", lecteur_fermer: "Cerrar el reproductor",
   livre_lire: "Leer", livre_telecharger: f => `Descargar (${f})`, livre_rien: "Ningún formato legible aquí.",
@@ -560,7 +560,7 @@ es: { invite_nom: "Invitado", mode_invite: "Modo invitado", invite_bandeau: (m, 
   lis_e_attente: "El servidor aún no ha respondido: el libro saldrá seguramente un poco más tarde.",
   lis_pas_mail: "Envío a lectores (Kindle, PocketBook): se activa al dar el correo del capitán y su contraseña de envío (página Ajustes, Alertas).",
   demo_musique: "Demo: en tu servidor, el álbum suena aquí, incluso con la pantalla apagada.", demo_livre: "Demo: en tu servidor, el libro se abre o se descarga aquí." },
-it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: (m, l) => { const x = ["film", "serie", "musica", "libri"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modalità ospite: " + x.slice(0, -1).join(", ") + " e " + x.at(-1) + ", senza conservare nulla di ciò che si guarda."; }, se_connecter: "Accedi",
+it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: (m, l) => { const x = ["film", "serie", "musica", "libri"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modalità ospite: " + x.slice(0, -1).join(", ") + " e " + x[x.length - 1] + ", senza conservare nulla di ciò che si guarda."; }, se_connecter: "Accedi",
   ecouter_album: "Ascolta l'album", n_pistes: n => n > 1 ? `${n} brani` : `${n} brano`, piste_prec: "Brano precedente", piste_suiv: "Brano successivo", jouer: "Riproduci", pause_t: "Pausa",
   musique_err: "Questo brano non si riproduce nel browser: si passa al successivo.", lecteur_fermer: "Chiudi il lettore",
   livre_lire: "Leggi", livre_telecharger: f => `Scarica (${f})`, livre_rien: "Nessun formato leggibile qui.",
@@ -577,7 +577,7 @@ it: { invite_nom: "Ospite", mode_invite: "Modalità ospite", invite_bandeau: (m,
   lis_e_attente: "Il server non ha ancora risposto: il libro partirà probabilmente un po' più tardi.",
   lis_pas_mail: "Invio agli e-reader (Kindle, PocketBook): si attiva indicando l'e-mail del capitano e la sua password di invio (pagina Impostazioni, Avvisi).",
   demo_musique: "Demo: sul tuo server, l'album suona qui, anche a schermo spento.", demo_livre: "Demo: sul tuo server, il libro si apre o si scarica qui." },
-"pt-BR": { invite_nom: "Convidado", mode_invite: "Modo convidado", invite_bandeau: (m, l) => { const x = ["filmes", "séries", "música", "livros"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modo convidado: " + x.slice(0, -1).join(", ") + " e " + x.at(-1) + ", sem guardar nada do que é assistido."; }, se_connecter: "Entrar",
+"pt-BR": { invite_nom: "Convidado", mode_invite: "Modo convidado", invite_bandeau: (m, l) => { const x = ["filmes", "séries", "música", "livros"].filter((_, i) => i < 2 || (i === 2 ? m : l)); return "Modo convidado: " + x.slice(0, -1).join(", ") + " e " + x[x.length - 1] + ", sem guardar nada do que é assistido."; }, se_connecter: "Entrar",
   ecouter_album: "Ouvir o álbum", n_pistes: n => n > 1 ? `${n} faixas` : `${n} faixa`, piste_prec: "Faixa anterior", piste_suiv: "Próxima faixa", jouer: "Tocar", pause_t: "Pausar",
   musique_err: "Esta faixa não toca no navegador: indo para a próxima.", lecteur_fermer: "Fechar o player",
   livre_lire: "Ler", livre_telecharger: f => `Baixar (${f})`, livre_rien: "Nenhum formato legível aqui.",
@@ -793,7 +793,7 @@ function coque() {
     ROUTES_PLUS.map(r => lien(...r)), h("hr"), lien("aide", "help", "nav_aide"), me.admin ? lien("admin", "tool", "nav_admin") : null, lien("reglages", "sliders", "nav_reglages"),
     me.classique || DEMO ? h("a", { href: "#/reglages", onclick: e => { e.preventDefault(); allerClassique(); } }, ico("external"), h("span", {}, t("classique_lien"))) : null,
     me.soutien ? h("a", { href: me.soutien, target: "_blank", rel: "noopener" }, h("span", { class: "ico-texte", "aria-hidden": "true" }, "☕"), h("span", {}, t("soutien_t"))) : null);
-  const bouton = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-plus", onclick: e => { e.stopPropagation(); basculerMenu(); } },
+  const bouton = h("button", { type: "button", "aria-label": t("plus"), "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-plus", onclick: e => { e.stopPropagation(); basculerMenu(); } },
     h("span", {}, t("plus")), ico("more"));
   const fermerMenu = () => { menu.hidden = true; bouton.setAttribute("aria-expanded", "false"); };
   const basculerMenu = () => { menu.hidden = !menu.hidden; bouton.setAttribute("aria-expanded", String(!menu.hidden)); };
@@ -862,7 +862,8 @@ async function naviguer() {
   marquerNav(VUES[route] ? route : "accueil");
   const titre = me.navire || nomPont();
   document.title = route !== "accueil" && TITRES[route] ? `${t(TITRES[route])} · ${titre}` : titre;
-  const conteneur = $("#vue"); conteneur.replaceChildren(); window.scrollTo(0, 0);
+  // Zone neuve à chaque page : une réponse lente de la page quittée (ou son erreur) n'écrase plus celle qu'on regarde
+  const ancienne = $("#vue"), conteneur = ancienne.cloneNode(false); ancienne.replaceWith(conteneur); window.scrollTo(0, 0);
   conteneur.classList.toggle("avec-heros", route === "accueil" || !VUES[route]);
   conteneur.classList.toggle("page-texte", ["encours", "calendrier", "etat", "reglages", "aide", "admin"].includes(route));
   if (q && $("#q")) $("#q").value = q;
@@ -957,7 +958,7 @@ function signaler(it) {
         c.actuel ? h("span", { class: "puce" }, t("sig_actuelle"))
           : h("button", { type: "button", class: "btn petit", onclick: async e => {
               e.currentTarget.disabled = true;
-              try { const x = await api("/api/signaler/corriger", { id: r.id, n: c.n }); toast(t("sig_corrige", x.titre)); fermer(); naviguer(); }
+              try { const x = await api("/api/signaler/corriger", { id: r.id, n: c.n, liste: r.liste }); toast(t("sig_corrige", x.titre)); fermer(); naviguer(); }
               catch (err) { e.target.disabled = false; erreurSignal(err); } } }, t("sig_celle")))));
     }
     function video() {
@@ -1058,8 +1059,9 @@ function jouer(it) {
     charger(`&son=${sons.value}&position=${ici}`);
   } });
   barre.append(sons);
-  const charger = (plus = "") => api("/api/lecture?id=" + encodeURIComponent(info0 || it.id) + plus).then(async r => {
-    if (fini) return;
+  let essai = 0;
+  const charger = (plus = "", moi = ++essai) => api("/api/lecture?id=" + encodeURIComponent(info0 || it.id) + plus).then(async r => {
+    if (fini || moi !== essai) return;   // lecteur fermé, ou autre bande son choisie entre-temps
     info = r; info0 = r.id;
     sons.replaceChildren(...(r.sons || []).map(x => h("option", { value: x.index, selected: x.actif }, nomSon(x, r.sons))));
     sons.hidden = (r.sons || []).length < 2; sons.disabled = false;
@@ -1070,6 +1072,7 @@ function jouer(it) {
     if (plus) video.addEventListener("loadedmetadata", () => { [...video.textTracks].forEach((x, i) => { x.mode = (r.pistes[i] || {}).defaut ? "showing" : "disabled"; }); }, { once: true });
     if (r.mode === "hls" && !video.canPlayType("application/vnd.apple.mpegurl")) {
       const Hls = await chargerHls();
+      if (fini || moi !== essai) return;
       if (!Hls.isSupported()) throw new Error("HLS");
       hls = new Hls({ startPosition: r.depart || -1, maxBufferLength: 40 });
       hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) echec(new Error(d.details)); });
@@ -1337,24 +1340,30 @@ function vueBibliotheque(sorte) {
     const h1 = h("h1", {}, t(titre)), retour = h("div", { class: "fil" });
     c.append(h("div", { class: "tete-page" }, h("div", {}, retour, h1, compte), h("div", { class: "outils-page" }, seg, ouvrirAppli(appli[1], (me.liens || {})[appli[0]]))), grille, plus);
     // un artiste : ses albums (« Tous les artistes » ramène à la liste)
+    let seq = 0, vus = new Set();   // seq : seule la dernière demande s'affiche ; vus : « au hasard » peut redonner les mêmes titres
     const voirArtiste = async a => {
+      const moi = ++seq;
       retour.replaceChildren(h("button", { type: "button", class: "lien-retour", onclick: () => charger(0) }, "← ", t("tous_artistes")));
       h1.textContent = a.titre; compte.textContent = ""; grille.classList.remove("ronds"); plus.replaceChildren(); window.scrollTo(0, 0);
       grille.replaceChildren(...Array.from({ length: 6 }, () => h("div", {}, h("div", { class: "squelette affiche carre" }))));
       const r = await api("/api/artiste?id=" + encodeURIComponent(a.id));
+      if (moi !== seq) return;
       if (r.erreur) return grille.replaceChildren(h("div", { style: "grid-column:1/-1" }, panne(appli[1], r)));
       compte.textContent = t("n_albums", r.elements.length);
       grille.replaceChildren(...r.elements.map(i => carte({ ...i, type: "album" }, { carre: true })));
     };
     const charger = async d => {
+      const moi = ++seq;
       debut = d;
+      if (!d) vus = new Set();
       const artistes = sorte === "albums" && tri === "artiste", carre = sorte === "albums";
       if (!d) { retour.replaceChildren(); h1.textContent = t(titre); grille.classList.toggle("ronds", artistes);
         grille.replaceChildren(...Array.from({ length: 12 }, () => h("div", {}, h("div", { class: "squelette affiche" + (carre ? " carre" : "") })))); }
       const r = await api(artistes ? `/api/artistes?tri=titre&debut=${d}` : `/api/${sorte}?tri=${tri}&debut=${d}`);
+      if (moi !== seq) return;
       if (r.erreur) { grille.replaceChildren(h("div", { style: "grid-column:1/-1" }, panne(appli[1], r))); plus.replaceChildren(); return; }
       if (r.lie === false) { grille.replaceChildren(h("div", { class: "vide", style: "grid-column:1/-1" }, h("b", {}, t("sans_lien_t")), t("sans_lien", me.nom || "?"))); return; }
-      const cartes = r.elements.map(i => {
+      const cartes = r.elements.filter(i => !i.id || (!vus.has(i.id) && vus.add(i.id))).map(i => {
         if (artistes) return carte({ ...i, sous: t("n_albums", i.sous) }, { carre: true, onclick: voirArtiste });
         const k = carte(sorte === "albums" ? { ...i, type: "album" } : sorte === "livres" ? { ...i, type: "livre" } : i, { carre });
         if (i.vu) $(".affiche", k).append(h("span", { class: "vu", title: "✓" }, ico("check"))); return k; });
@@ -1519,7 +1528,7 @@ VUES.encours = async c => {
   };
   VUES._rafraichir = charger;
   await charger();
-  minuteurs.push(setInterval(() => charger().catch(() => {}), 5000));
+  if (c.isConnected) minuteurs.push(setInterval(() => charger().catch(() => {}), 5000));   // page déjà quittée : rien à suivre
 };
 
 /* — Calendrier — */

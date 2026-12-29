@@ -6,8 +6,9 @@
 <title>ArrMada — premier lancement</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏴‍☠️</text></svg>">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#555c6b;--line:#e3e6eb;--ok:#15803d;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--accbg:#e8effd;--shadow:0 1px 3px rgba(0,0,0,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#a7afbd;--ok:#4ade80;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--accbg:#1a2740;--shadow:none}}
+:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#555c6b;--line:#e3e6eb;--ok:#15803d;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--lien:#2563eb;--kot:#dc2626;--accbg:#e8effd;--shadow:0 1px 3px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--lien:#8ab4ff;--kot:#fb8585;--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#a7afbd;--ok:#4ade80;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--accbg:#1a2740;--shadow:none}}
+:where(a){color:var(--lien)}   /* --lien, --kot : bleu et rouge des textes, éclaircis en mode sombre (--acc, --ko : fonds et bordures) */
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:24px 16px 40px}
@@ -49,7 +50,7 @@ svg.drapeau-cap{width:42px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .qr-ntfy .indice{font-size:12px;opacity:.75;white-space:nowrap}
 @media (max-width:560px){.duel,.choix.duo{grid-template-columns:1fr}}
 .opt .aide.avert{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;margin-top:8px}
-.opt .err{color:var(--ko);font-size:13px;margin-top:4px}
+.opt .err{color:var(--kot);font-size:13px;margin-top:4px}
 .nav-l{display:flex;gap:8px;align-items:center}.nav-l input{flex:1;min-width:0}.nav-l .btn{padding:8px 12px}
 .nav-puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .nav-p{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:4px 10px;cursor:pointer}
@@ -79,7 +80,7 @@ input.bad{border-color:var(--ko)}
 .encadre{border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:14px}
 .encadre.info{background:var(--accbg)}
 .encadre.att{background:var(--warnbg)}
-.encadre.ko{background:var(--kobg);color:var(--ko)}
+.encadre.ko{background:var(--kobg);color:var(--kot)}
 .encadre.ok{background:var(--okbg)}
 .encadre[hidden]{display:none}
 ul.liste{margin:8px 0 0;padding-left:20px}
@@ -101,13 +102,13 @@ table.recap tr.grp td{font-weight:600;color:var(--txt);padding-top:14px;border-t
 .gros{font-size:44px;line-height:1;margin:6px 0 10px}
 code{font-family:ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px}
-#e-accord,#e-accord-vpn{color:var(--ko);font-size:13px;margin-top:4px}
+#e-accord,#e-accord-vpn{color:var(--kot);font-size:13px;margin-top:4px}
 .accord{display:flex;gap:.6em;align-items:flex-start;margin-top:.8em;font-weight:600;cursor:pointer}.accord input{margin-top:.25em;width:1.1em;height:1.1em;flex:none}
 #langue{margin-left:auto;width:auto;padding:5px 8px;font-size:13.5px;background:var(--card)}
 /* Écran tactile : de quoi viser au doigt (44 px), cases à cocher plus grandes */
 @media (pointer:coarse){#langue,.btn,select{min-height:44px}input[type=checkbox]:not(.sw input){width:22px;height:22px;flex:none}.info-nom{width:28px;height:28px}}
 .pas-txt{font-size:13px;color:var(--mut);margin:4px 0 0;text-align:right}
-.plie>summary{cursor:pointer;color:var(--acc);font-size:13.5px;margin:4px 0}
+.plie>summary{cursor:pointer;color:var(--lien);font-size:13.5px;margin:4px 0}
 /* Easter egg : la musique de l'abordage (VPN activé), avec son petit panneau de volume */
 #musique{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
   background:rgba(20,26,36,.92);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px}

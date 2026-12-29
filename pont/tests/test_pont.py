@@ -317,6 +317,11 @@ class TestIdentite(Base):
         self.assertFalse(moi["admin"])
         self.assertEqual(moi["nom"], "")
 
+    def test_anonyme_ne_lit_rien(self):   # demande arrivée sans passer par Traefik (autre conteneur)
+        for ch in ("/api/home", "/api/downloads", "/api/systeme", "/api/health", "/api/catalog", "/api/livres", "/api/discover", "/api/calendar"):
+            self.assertEqual(requete(self.base, ch)[0], 401, ch)
+        self.assertEqual(requete(self.base, f"/img/jellyfin/{'f' * 32}")[0], 403)
+
     def test_avec_jeton(self):
         _, moi, _ = requete(self.base, "/api/me", identite=ADMIN)
         self.assertTrue(moi["admin"])
@@ -431,10 +436,12 @@ class TestDecouvrir(Base):
     def test_signaler_corriger_seulement_une_fiche_proposee(self):
         c, r, _ = requete(self.base, "/api/signaler/corriger", "POST", {"id": SIG, "n": 0}, ALICE, {"X-Pont": "1"})
         self.assertEqual((c, r["erreur"]), (409, "choix-expire"))                         # rien proposé : rien appliqué
-        requete(self.base, "/api/signaler/candidats", "POST", {"id": SIG}, ALICE, {"X-Pont": "1"})
-        c, r, _ = requete(self.base, "/api/signaler/corriger", "POST", {"id": SIG, "n": 5}, ALICE, {"X-Pont": "1"})
-        self.assertEqual(c, 409)
-        c, r, _ = requete(self.base, "/api/signaler/corriger", "POST", {"id": SIG, "n": 0}, ALICE, {"X-Pont": "1"})
+        vieille = requete(self.base, "/api/signaler/candidats", "POST", {"id": SIG}, ALICE, {"X-Pont": "1"})[1]["liste"]
+        liste = requete(self.base, "/api/signaler/candidats", "POST", {"id": SIG}, ALICE, {"X-Pont": "1"})[1]["liste"]
+        for mauvais in ({"n": 5, "liste": liste}, {"n": 0, "liste": vieille}, {"n": 0}):   # hors liste ; liste d'une recherche précédente
+            c, r, _ = requete(self.base, "/api/signaler/corriger", "POST", {"id": SIG, **mauvais}, ALICE, {"X-Pont": "1"})
+            self.assertEqual(c, 409, mauvais)
+        c, r, _ = requete(self.base, "/api/signaler/corriger", "POST", {"id": SIG, "n": 0, "liste": liste}, ALICE, {"X-Pont": "1"})
         self.assertEqual((c, r["titre"]), (200, "Blanche-Neige et les Sept Nains"))
         envoi = [e for e in ENREG if e[0] == "jf" and "/RemoteSearch/Apply/" in e[2]][0]
         self.assertIn("ReplaceAllImages=true", envoi[2])
@@ -448,6 +455,17 @@ class TestDecouvrir(Base):
         self.assertEqual(json.loads([e for e in ENREG if e[2] == "/api/v3/command"][0][4]), {"name": "MoviesSearch", "movieIds": [7]})
         c, r, _ = requete(self.base, "/api/signaler/fichier", "POST", {"id": SIG}, ALICE, {"X-Pont": "1"})
         self.assertEqual((c, r["erreur"]), (409, "deja-demande"))                         # pas de rafale
+
+    def test_meme_nom_autre_film(self):   # « movie.mkv » d'un autre dossier : jamais effacé à sa place
+        jf = {"Path": "/media/films/A/movie.mkv", "MediaSources": [{"Size": 1000}]}
+        self.assertTrue(APP._meme_fichier({"path": "/movies/A/movie.mkv", "size": 1000}, jf))
+        self.assertTrue(APP._meme_fichier({"path": "/movies/A/movie.mkv"}, jf))
+        self.assertFalse(APP._meme_fichier({"path": "/movies/B/movie.mkv", "size": 2000}, jf))
+        self.assertFalse(APP._meme_fichier(None, jf))
+
+    def test_corps_inattendu(self):
+        for corps in ([], "x", 3):
+            self.assertEqual(requete(self.base, "/api/request", "POST", corps, ALICE, {"X-Pont": "1"})[0], 400, corps)
 
     def test_signaler_message_sans_alertes(self):
         c, r, _ = requete(self.base, "/api/signaler/note", "POST", {"id": SIG, "texte": "pas de son"}, ALICE, {"X-Pont": "1"})
@@ -478,17 +496,17 @@ class TestDecouvrir(Base):
 
 class TestImages(Base):
     def test_jellyfin_cle_cote_serveur(self):
-        c, corps, h = requete(self.base, f"/img/jellyfin/{'f' * 32}")
+        c, corps, h = requete(self.base, f"/img/jellyfin/{'f' * 32}", identite=ALICE)
         self.assertEqual((c, h["Content-Type"]), (200, "image/jpeg"))
         self.assertTrue(any(e[3] == 'MediaBrowser Token="CLE-JF"' for e in ENREG))
 
     def test_identifiants_non_conformes_refuses(self):
         for ch in ("/img/jellyfin/../../etc/passwd", "/img/jellyfin/zz", "/img/tmdb/w9999/abcde.jpg", "/img/tmdb/w342/..%2Fx.jpg",
                    "/img/musique/a%2Fb", "/img/inconnu/x"):
-            self.assertEqual(requete(self.base, ch)[0], 404, ch)
+            self.assertEqual(requete(self.base, ch, identite=ALICE)[0], 404, ch)
 
     def test_pochette_musique(self):
-        c, _, h = requete(self.base, "/img/musique/al-1")
+        c, _, h = requete(self.base, "/img/musique/al-1", identite=ALICE)
         self.assertEqual((c, h["Content-Type"]), (200, "image/png"))
 
 
@@ -650,7 +668,7 @@ class Lecture(Base):
         self.assertEqual([x["index"] for x in r2["sons"] if x["actif"]], [1])
 
     def test_refus(self):
-        self.assertEqual(requete(self.base, f"/api/lecture?id={FILM}")[0], 403)            # anonyme : rien à lire
+        self.assertEqual(requete(self.base, f"/api/lecture?id={FILM}")[0], 401)            # anonyme : rien à lire
         for qui in (None, ("enfant", False), ("inconnu", False)):     # anonyme, compte sans droit sur ce titre, compte sans Jellyfin
             c, _, _ = requete(self.base, f"/lecture/{FILM}/master.m3u8", identite=qui)
             self.assertIn(c, (403, 404), qui)

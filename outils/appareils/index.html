@@ -6,8 +6,9 @@
 <title>Appareils du réseau</title>
 <link rel="icon" id="favicon" type="image/svg+xml" href="favicon/6.svg">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#596171;--line:#e3e6eb;--ok:#15803d;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--shadow:0 1px 3px rgba(0,0,0,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#a7afbd;--ok:#4ade80;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--shadow:none}}
+:root{--bg:#f4f5f7;--card:#fff;--txt:#1d2330;--mut:#596171;--line:#e3e6eb;--ok:#15803d;--okbg:#e7f6ec;--ko:#dc2626;--kobg:#fdecec;--warn:#b45309;--warnbg:#fdf3e1;--acc:#2563eb;--lien:#2563eb;--kot:#dc2626;--shadow:0 1px 3px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--lien:#8ab4ff;--kot:#fb8585;--bg:#111418;--card:#1b1f26;--txt:#e7e9ee;--mut:#a7afbd;--ok:#4ade80;--line:#2b313b;--okbg:#12301d;--kobg:#3a1818;--warnbg:#3a2a10;--warn:#f0b354;--shadow:none}}
+:where(a){color:var(--lien)}   /* --lien, --kot : bleu et rouge des textes, éclaircis en mode sombre (--acc, --ko : fonds et bordures) */
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
@@ -15,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-ap
 header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 header h1{font-size:22px;margin:0;flex:1}
 #langue{font:inherit;font-size:13.5px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 6px;cursor:pointer}
-a.back{color:var(--acc);text-decoration:none;font-size:14px;white-space:nowrap}
+a.back{color:var(--lien);text-decoration:none;font-size:14px;white-space:nowrap}
 .intro{color:var(--mut);margin:0 0 16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;box-shadow:var(--shadow)}
@@ -32,7 +33,7 @@ a.back{color:var(--acc);text-decoration:none;font-size:14px;white-space:nowrap}
 .name button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;padding:2px}
 .meta{color:var(--mut);font-size:13px}
 .why{font-size:12.5px;color:var(--mut);margin-top:3px}
-.why a{color:var(--acc);cursor:pointer;text-decoration:underline}
+.why a{color:var(--lien);cursor:pointer;text-decoration:underline}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:4px;vertical-align:1px}
 .dot.on{background:var(--ok)}
 .badge{font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px}
@@ -41,7 +42,7 @@ a.back{color:var(--acc);text-decoration:none;font-size:14px;white-space:nowrap}
 .seg button{border:0;background:var(--card);color:var(--mut);font:inherit;font-size:14px;padding:9px 12px;cursor:pointer;min-width:92px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg .y.sel{background:var(--okbg);color:var(--ok);font-weight:600}
-.seg .n.sel{background:var(--kobg);color:var(--ko);font-weight:600}
+.seg .n.sel{background:var(--kobg);color:var(--kot);font-weight:600}
 .seg button:disabled{cursor:not-allowed}
 .empty{text-align:center;color:var(--mut);padding:30px}
 .help{margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--mut)}
@@ -75,7 +76,7 @@ details.absents>.dev{margin-top:10px}
     L'appareil d'administration du capitaine <span class="badge b-lock">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.
   </details>
   <div class="chips" id="chips"></div>
-  <input class="search" id="q" type="search" placeholder="Rechercher un appareil (nom, adresse IP, fabricant)…" autocomplete="off">
+  <input class="search" id="q" type="search" placeholder="Rechercher un appareil (nom, adresse IP, fabricant)…" aria-label="Rechercher un appareil" autocomplete="off">
   <div class="list" id="list"><div class="empty">Chargement…</div></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -126,6 +127,7 @@ if (LANGUE !== "fr") {
   $(".intro").textContent = L("Choisissez qui peut utiliser le serveur. Les appareils bloqués (objets connectés…) gardent Internet, mais ne voient ni l'accueil, ni les services. Chaque nouvel appareil est accepté ou bloqué tout seul en moins d'une minute.", "Choose who may use the server. Blocked devices (smart objects…) keep Internet access, but see neither the home page nor the services. Each new device is allowed or blocked on its own in under a minute.");
   $("#aide").innerHTML = L("    <summary>Comment le tri automatique décide ?</summary>\n    <ol>\n      <li><b>Votre choix</b> (boutons ✅ / ⛔ de chaque appareil) passe toujours en premier.</li>\n      <li><b>Le nom de l'appareil</b> : « iphone », « laptop », « galaxy »… sont autorisés ; « tv », « nas », « epson », « ring »… sont bloqués.</li>\n      <li><b>Adresse privée</b> : téléphones, tablettes et PC récents utilisent une adresse aléatoire, les objets connectés presque jamais.</li>\n      <li><b>Le fabricant</b> : Apple, Intel, Lenovo… autorisés ; Espressif, Tuya, Ring, Epson… bloqués.</li>\n      <li><b>Inconnu</b> : autorisé pour ne pas gêner un nouveau téléphone, mais marqué <span class=\"badge b-warn\">À vérifier</span>.</li>\n      <li><b>💤 Ménage tout seul</b> : un appareil absent depuis une semaine passe dans « 💤 Absents », puis s'efface de la liste au bout d'un mois (réglable : page Réglages, rubrique Réseau) ; s'il revient, il est trié comme un nouveau. Ceux que vous avez bloqués restent bloqués.</li>\n    </ol>\n    L'appareil d'administration <span class=\"badge b-lock\">🔒 Protégé</span> ne peut pas être bloqué d'ici, pour ne jamais perdre l'accès au serveur.", "<summary>How does the automatic sorting decide?</summary>\n    <ol>\n      <li><b>Your choice</b> (✅ / ⛔ buttons of each device) always comes first.</li>\n      <li><b>The device's name</b>: « iphone », « laptop », « galaxy »… are allowed; « tv », « nas », « epson », « ring »… are blocked.</li>\n      <li><b>Private address</b>: recent phones, tablets and PCs use a random address, smart objects almost never do.</li>\n      <li><b>The manufacturer</b>: Apple, Intel, Lenovo… allowed; Espressif, Tuya, Ring, Epson… blocked.</li>\n      <li><b>Unknown</b>: allowed so as not to bother a new phone, but marked <span class=\"badge b-warn\">To check</span>.</li>\n      <li><b>💤 Tidies up on its own</b>: a device away for a week moves to « 💤 Away », then disappears from the list after a month (adjustable: Settings page, Network section); if it comes back, it is sorted like a newcomer. Those you blocked stay blocked.</li>\n    </ol>\n    The captain's admin device <span class=\"badge b-lock\">🔒 Protected</span> cannot be blocked from here, so access to the server is never lost.");
   $("#q").placeholder = L("Rechercher un appareil (nom, adresse IP, fabricant)…", "Search a device (name, IP, manufacturer)…");
+  $("#q").setAttribute("aria-label", $("#q").placeholder);
   $("#list").firstElementChild.textContent = L("Chargement…", "Loading…");
 }
 // Raison du tri, écrite en français par le serveur (« auto: fabricant Apple »…), redite en mots simples dans les deux langues
