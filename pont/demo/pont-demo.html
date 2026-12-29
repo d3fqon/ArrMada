@@ -1605,7 +1605,7 @@ function coque() {
     ROUTES_PLUS.map(r => lien(...r)), h("hr"), lien("aide", "help", "nav_aide"), me.admin ? lien("admin", "tool", "nav_admin") : null, lien("reglages", "sliders", "nav_reglages"),
     me.classique || DEMO ? h("a", { href: "#/reglages", onclick: e => { e.preventDefault(); allerClassique(); } }, ico("external"), h("span", {}, t("classique_lien"))) : null,
     me.soutien ? h("a", { href: me.soutien, target: "_blank", rel: "noopener" }, h("span", { class: "ico-texte", "aria-hidden": "true" }, "☕"), h("span", {}, t("soutien_t"))) : null);
-  const bouton = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-plus", onclick: e => { e.stopPropagation(); basculerMenu(); } },
+  const bouton = h("button", { type: "button", "aria-label": t("plus"), "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-plus", onclick: e => { e.stopPropagation(); basculerMenu(); } },
     h("span", {}, t("plus")), ico("more"));
   const fermerMenu = () => { menu.hidden = true; bouton.setAttribute("aria-expanded", "false"); };
   const basculerMenu = () => { menu.hidden = !menu.hidden; bouton.setAttribute("aria-expanded", String(!menu.hidden)); };

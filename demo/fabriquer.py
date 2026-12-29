@@ -66,7 +66,7 @@ tableau = lambda nom: [l.strip().strip('"').split("|") for l in re.search(r"^" +
 def page(src, sortie, donnees_js):
     h = lire(APP, src)
     tr = os.path.join(ICI, "..", "outils", "appareils", "traductions-" + ("appareils" if src == "index.html" else "reglages") + ".js")
-    h = h.replace("/*@PAGES_TR@*/", lire(tr).rstrip("\n"))   # appli déployée avant ces traductions : repère encore là
+    h = re.sub(r"(?m)^/\*@PAGES_TR@\*/$", lambda _: lire(tr).rstrip("\n"), h)   # appli déployée avant ces traductions : repère encore là
     h = h.replace("/*@QR_JS@*/", outil("web/qr.js").rstrip("\n")).replace("/*@ICONES_JS@*/", outil("web/icones.js").rstrip("\n"))
     flotte = {"fr": tableau("NAVIRES_FR"), "autres": tableau("NAVIRES_EN"), "machine": "blackpearl"}
     h = h.replace("/*@FLOTTE_JS@*/", "const FLOTTE = " + json.dumps(flotte, ensure_ascii=False) + ";")
