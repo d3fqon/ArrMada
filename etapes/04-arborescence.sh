@@ -217,7 +217,7 @@ VPN_CUSTOM_OVPN=""
 [[ "$VPN_PROVIDER" == "vpn unlimited" || "$VPN_PROVIDER" == "custom" ]] && [[ -s "$BASE_DIR/gluetun/custom.ovpn" ]] && VPN_CUSTOM_OVPN="yes"
 if [[ "$DL" == true && "$VPN_PROVIDER" == "vpn unlimited" && -z "$VPN_CUSTOM_OVPN" ]]; then
   if [[ ! -s "$BASE_DIR/gluetun/client.crt" || ! -s "$BASE_DIR/gluetun/client.key" ]]; then
-    die "VPN Unlimited : il manque $BASE_DIR/gluetun/client.crt et/ou client.key. Dans ton espace KeepSolid (User Office > Manual configuration > OpenVPN), génère une config pour un appareil et télécharge le .ovpn : copie le bloc <cert>...</cert> dans client.crt et le bloc <key>...</key> dans client.key (lignes BEGIN/END incluses, sans les balises <cert>/<key>). Puis relance le script."
+    die "VPN Unlimited : il manque $BASE_DIR/gluetun/client.crt et/ou client.key. Dans votre espace KeepSolid (User Office > Manual configuration > OpenVPN), générez une config pour un appareil et téléchargez le .ovpn : copiez le bloc <cert>...</cert> dans client.crt et le bloc <key>...</key> dans client.key (lignes BEGIN/END incluses, sans les balises <cert>/<key>), puis relancez le script."
   fi
   chmod 600 "$BASE_DIR/gluetun/client.crt" "$BASE_DIR/gluetun/client.key"
 fi
@@ -328,7 +328,7 @@ _pw_auto_known=0; [[ -f "$ENV_FILE" ]] && grep -q '^ADMIN_PASSWORD_AUTO=' "$ENV_
 if [[ -n "$ADMIN_PASSWORD" ]]; then
   _pw_bad='[[:space:]'\''"`\\&<>{}]'   # espaces, guillemets, ` \ & < > { } : cassent le HTML de l'accueil ou la config
   [[ ${#ADMIN_PASSWORD} -ge 12 && ! "$ADMIN_PASSWORD" =~ $_pw_bad ]] \
-    || die "ADMIN_PASSWORD : 12 caractères minimum, sans espace ni ' \" \` \\ & < > { }"
+    || die "Mot de passe d'administration refusé (ADMIN_PASSWORD) : 12 caractères minimum, sans espace ni ' \" \` \\ & < > { }"
   AUTHENTIK_BOOTSTRAP_PASSWORD="$ADMIN_PASSWORD"
   ADMIN_PASSWORD_AUTO=""   # choisi par l'utilisateur : jamais remplacé automatiquement
 elif [[ -z "$_pw_stored" || "$_pw_stored" =~ ^[0-9a-f]{24}$ || "$_pw_stored" =~ ^([A-Z][a-z]{5}-){3}[2-9]{3}$ \
@@ -424,7 +424,7 @@ JELLYFIN_API_KEY=$(load_or_gen JELLYFIN_API_KEY 'true')   # créée automatiquem
 
 # IP LAN de la machine, pour le DNS wildcard Pi-hole (*.${SSO_DOMAIN} -> cette IP)
 NODE_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '/src/{for(i=1;i<=NF;i++) if ($i=="src") print $(i+1)}' || true)
-[[ -z "$NODE_IP" ]] && die "Impossible de détecter l'IP LAN de la machine (nécessaire pour le SSO)."
+[[ -z "$NODE_IP" ]] && die "Adresse du serveur dans la maison introuvable : vérifier que le câble réseau (ou le Wi-Fi) est branché, puis relancer le script."
 # Adresse fixe posée par ArrMada : c'est elle qui compte, même si l'ancienne (prêtée par la box) sert encore de source
 # jusqu'au prochain redémarrage
 [[ -n "${ADRESSE_FIXE:-}" ]] && NODE_IP=$ADRESSE_FIXE
@@ -496,7 +496,7 @@ if [[ "$TAILSCALE_ENABLED" == "true" ]]; then
       tailscale up --auth-key="file:${_ts_f}" "${_ts_tags[@]}" "${_ts_opts[@]}" --timeout=60s \
         || warn "Tailscale : clé refusée (expirée, déjà utilisée, ou étiquette ${TS_TAG} manquante ?) — voir doc 3.7, corriger la clé (page Réglages) et relancer."
     elif [[ -t 1 ]]; then
-      log "Tailscale : ouvre le lien ci-dessous et connecte-toi à ton compte (5 min max, sinon relance le script) :"
+      log "Tailscale : ouvrir le lien ci-dessous et se connecter à son compte (5 min max, sinon relancer le script) :"
       tailscale up "${_ts_opts[@]}" --timeout=300s || warn "Tailscale : connexion non faite — relancer le script pour réessayer."
     else
       # Sans terminal (page Réglages, installation sans surveillance) : personne pour ouvrir le lien, on n'attend pas 5 min.

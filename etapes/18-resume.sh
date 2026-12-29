@@ -20,7 +20,7 @@ ${NRL}  Navire : ${NAVIRE_NOM} (${NAVIRE_REF})
     (outils d'administration et page Réglages : menu « Administration » de l'accueil)
 
 ${XL}  SSO Authentik : ${SCHEMA}://auth.${SSO_DOMAIN}
-${OL}  Version légère (LIGHT_MODE=${LIGHT_MODE}) : sans Authentik, Invidious ni Uptime Kuma (~940 Mo de RAM en moins).
+${OL}  Version légère (LIGHT_MODE=${LIGHT_MODE}) : sans Authentik, Invidious ni Uptime Kuma (environ 1 Go de mémoire en moins).
 ${DO}  Sans téléchargements (TELECHARGEMENTS=false) : ni VPN ni torrents ; films, musique et livres = vos fichiers, le NAS et les œuvres libres.
 ${OL}  Connexion : fenêtre « identifiant / mot de passe » du navigateur sur chaque page d'administration
     Identifiant : admin   (le même sur tous les services)
@@ -30,12 +30,12 @@ ${OL}  Connexion : fenêtre « identifiant / mot de passe » du navigateur sur c
 
 ${XL}  Tous les services ci-dessous (sauf Jellyfin et Invidious, en accès libre
 ${XL}  depuis le LAN autorisé et Tailscale) passent par ce login, UNE fois par session
-${XL}  (cookie partagé sur tout ${SSO_DOMAIN}). Ne fonctionne que si tes
+${XL}  (cookie partagé sur tout ${SSO_DOMAIN}). Ne fonctionne que si vos
 ${OL}  Tous les services ci-dessous (sauf Jellyfin, en accès libre depuis le LAN
 ${OL}  autorisé et Tailscale) demandent cet identifiant, une fois par adresse :
-${OL}  laisse le navigateur l'enregistrer. Ne fonctionne que si tes
+${OL}  laisse le navigateur l'enregistrer. Ne fonctionne que si vos
   appareils utilisent Pi-hole comme DNS (déjà le cas si configuré pour le
-  blocage de pub — sinon, réglage à faire dans ton routeur, hors de portée
+  blocage de pub — sinon, réglage à faire dans votre routeur, hors de portée
   de ce script).
 
   Portainer     : ${SCHEMA}://portainer.${SSO_DOMAIN}
@@ -44,7 +44,7 @@ ${OL}  laisse le navigateur l'enregistrer. Ne fonctionne que si tes
 $( [[ "$PONT_ACTIF" == true ]] && echo "  Le Pont       : ${SCHEMA}://pont.${SSO_DOMAIN}$( [[ "$INTERFACE" == unifie ]] && echo " et ${SCHEMA}://${SSO_DOMAIN}/ (à la place d'Homer, resté sur ${SCHEMA}://${NODE_IP}/)")   (interface unifiée ; mode ${INTERFACE}, à changer dans Réglages)" || echo "@@-@@" )
   Réglages      : ${SCHEMA}://reglages.${SSO_DOMAIN}   (modes et options en ligne, sans toucher au script)
 ${XL}  Uptime Kuma   : ${SCHEMA}://kuma.${SSO_DOMAIN}
-  Jellyfin      : ${SCHEMA}://jellyfin.${SSO_DOMAIN}   (hors SSO ; ton profil puis « Se connecter », mot de passe vide)
+  Jellyfin      : ${SCHEMA}://jellyfin.${SSO_DOMAIN}   (hors SSO ; votre profil puis « Se connecter », mot de passe vide)
                   secours sans Pi-hole : http://${NODE_NAME}.local:8096 (plus lent : résolution mDNS sur Windows/Android)
 $( (( ${#MEMBRES[@]} )) && echo "                  comptes de la famille (préparés, DÉSACTIVÉS : à activer par les parents, doc 4.8) : ${MEMBRES[*]}" || echo "@@-@@" )
 ${DX}  Seerr         : ${SCHEMA}://seerr.${SSO_DOMAIN}
@@ -67,7 +67,7 @@ ${DX}  Bindery       : ${SCHEMA}://bindery.${SSO_DOMAIN}      (livres ; zéro fr
 ${DX}  Prowlarr      : ${SCHEMA}://prowlarr.${SSO_DOMAIN}     (zéro friction après ${CX})
 
   https:// tapé par erreur : renvoyé vers http:// (Homer et *.${SSO_DOMAIN}) ;
-  avertissement de certificat possible si tu tapes https:// à la main.
+  avertissement de certificat possible si vous tapez https:// à la main.
 
 ${DX}  Téléchargements auto : profil « ${ARR_PROFILE_NAME} » (Radarr, Sonarr, Seerr) =
 ${DX}    ${ARR_QUALITE_TXT} (page Réglages, Films et séries)$( [[ "$VF_ONLY" == true ]] && echo ", VF uniquement" )
@@ -93,7 +93,7 @@ ${XL}  IMPORTANT — à savoir sur le SSO, pas un bug, une vraie limite techniqu
 ${XL}  qBittorrent et les apps *Arr n'ont RIEN à demander après le login
 ${XL}  Authentik (leur propre authentification est désactivée). En revanche,
 ${XL}  Portainer, Uptime Kuma, Navidrome, Calibre-Web et Seerr
-${XL}  n'ont aucun moyen de déléguer leur propre compte à Authentik — tu passeras
+${XL}  n'ont aucun moyen de déléguer leur propre compte à Authentik — vous passerez
 ${XL}  par Authentik UNE fois, PUIS par leur propre écran de connexion. Leur
 ${XL}  compte "admin" est déjà créé avec le même mot de passe qu'Authentik.
 ${OL}  IMPORTANT — à savoir sur la connexion (version légère) :
@@ -114,7 +114,7 @@ $( if [[ -n "${ADRESSE_FIXE:-}" ]]; then echo "    0. Adresse fixe du serveur : 
      else printf '%s\n' "    0. Réserver l'adresse IP ${NODE_IP} du serveur dans la box (DHCP → réservation / bail statique), puis taper" \
        "       « ip-reservee », ou passer en adresse fixe (page Réglages, rubrique Réseau) : sinon, après une coupure," \
        "       Pi-hole et les adresses *.${SSO_DOMAIN} peuvent tomber."; fi )
-    1. Vérifier que tes appareils utilisent Pi-hole comme DNS (sinon les
+    1. Vérifier que vos appareils utilisent Pi-hole comme DNS (sinon les
        sous-domaines ${SSO_DOMAIN} ne résoudront pas).
 ${XL}    2. Se connecter une fois à ${SCHEMA}://auth.${SSO_DOMAIN} (admin /
 ${XL}       mot de passe ci-dessus) pour vérifier que le SSO répond. Si la
@@ -143,14 +143,14 @@ fi )
 ${XL}    6. Uptime Kuma surveille déjà chaque service : il ne reste qu'à
 ${XL}       choisir où recevoir les alertes (Paramètres > Notifications).
 ${OL}    6. L'état de chaque service est sur l'accueil (voyants, rafraîchis chaque minute).
-${DX}    7. Ménage automatique ACTIF (toutes les 2h) : nanars, films jamais vus
-${DX}       depuis 90 jours, puis les moins regardés si le disque dépasse 85 %.
+${DX}    7. Ménage automatique $( [[ "$CLEANUP_ENABLED" == true ]] && echo ACTIF || echo "ÉTEINT ; allumé, il retire" ) (toutes les 2h) : nanars, films jamais vus
+${DX}       depuis ${CLEANUP_UNWATCHED_DAYS} jours, puis les moins regardés si le disque dépasse ${CLEANUP_THRESHOLD_PERCENT} %.
 ${DX}       Les films tagués "classique" sont protégés (pas les blockbusters
 ${DX}       ajoutés automatiquement, sauf tag manuel) ; un film supprimé n'est
 ${DX}       jamais ré-ajouté par les listes. Voir ce qu'il fait :
 ${DX}       (en root) "journalctl _SYSTEMD_USER_UNIT=cleanup-by-space.service". Pour simuler sans
 ${DX}       rien supprimer : page Réglages, Ménage, « mode essai ».
-${DX}    8. Vérifier la connexion VPN : podman logs gluetun | grep -i "connected"
+${DX}    8. Vérifier la connexion VPN : page Réglages, Santé du navire (ou « arrmada-doctor »), ligne VPN
 ${XL}    9. Invidious : compte "admin" (mot de passe Authentik) créé et abonné aux
 ${XL}       chaînes INVIDIOUS_CHANNELS (haut du script) : leur dernière vidéo fait la
 ${XL}       page d'accueil « Populaire ». Chacun peut créer son compte (en haut à
@@ -166,7 +166,7 @@ $( [[ "$TV_FREEBOX" != false && "$TV_BOX" != freebox ]] && printf '%s\n' "" \
 "  Box trop bridée ? Un routeur du commerce branché derrière elle devrait" \
 "  contourner ses limites." \
 " " )
-  Déjà fait pour toi, rien à vérifier sauf curiosité :
+  Déjà fait pour vous, rien à vérifier sauf curiosité :
 ${DX}    - Indexeurs publics FR/EN activés dans Prowlarr et poussés vers
 ${DX}      Sonarr/Radarr/Lidarr et Bindery (trackers privés : un champ chacun dans
 ${DX}      Réglages > Trackers privés, ce sont eux les meilleurs).
@@ -221,9 +221,9 @@ fi )
     3. DNS > Nameservers > Add nameserver > Custom : ${NODE_IP}, cocher
        "Restrict to domain" : ${SSO_DOMAIN}. Les adresses *.${SSO_DOMAIN}
        marchent alors partout, avec le même $( [[ "$LIGHT" == true ]] && echo "identifiant (admin)" || echo "login Authentik" ).
-  Ensuite, de n'importe où (appli Tailscale allumée sur ton téléphone/PC) :
+  Ensuite, de n'importe où (appli Tailscale allumée sur votre téléphone/PC) :
     - Terminal sans rien installer : console Tailscale > ${NODE_NAME} > "SSH"
-    - Ou : ssh root@${NODE_NAME}   (connexion validée par ton compte Tailscale)
+    - Ou : ssh root@${NODE_NAME}   (connexion validée par votre compte Tailscale)
     - Pages web : accueil Homer sur ${SCHEMA}://accueil.${SSO_DOMAIN}, puis
       ${SCHEMA}://portainer.${SSO_DOMAIN}, ${SCHEMA}://jellyfin.${SSO_DOMAIN}, etc.
       (${NODE_NAME}.local ne marche qu'à la maison).

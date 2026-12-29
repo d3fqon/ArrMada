@@ -209,7 +209,7 @@ fi
 
 if (( ${#A_INSTALLER[@]} == 0 )); then
   podman image prune -f >/dev/null 2>&1
-  r=ok; m="Rien de nouveau."; ((${#DEGRADES[@]})) && { r=degrade; m="Rien d'installé. En mode dégradé (nouvelle version en attente de ton accord) : ${DEGRADES[*]}."; }
+  r=ok; m="Rien de nouveau."; ((${#DEGRADES[@]})) && { r=degrade; m="Rien d'installé. En mode dégradé (nouvelle version en attente de votre accord) : ${DEGRADES[*]}."; }
   note "$m"; ecrire_etat false "$r" "$m"; exit 0
 fi
 
@@ -297,7 +297,7 @@ if (( ${#KO[@]} )); then
   fi
 else
   m="Installées : $(printf '%s ; ' "${NOUVELLES[@]}")"; m=${m%' ; '}
-  ((${#DEGRADES[@]})) && m+=". En mode dégradé (nouvelle version en attente de ton accord) : ${DEGRADES[*]}."
+  ((${#DEGRADES[@]})) && m+=". En mode dégradé (nouvelle version en attente de votre accord) : ${DEGRADES[*]}."
   note "✓ $m"; ecrire_etat false "$( ((${#DEGRADES[@]})) && echo degrade || echo ok )" "$m"
 fi
 # Anciennes versions effacées (celles des applis en mode dégradé restent : elles sont en service). Sous Quadlet, une

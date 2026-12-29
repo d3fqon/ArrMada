@@ -64,15 +64,15 @@ exec ssh -o BatchMode=yes "$@"
 NASSSH_EOF
   chmod 755 /usr/local/sbin/arrmada-nas-ssh
   ln -sf arrmada-nas-ssh /usr/local/sbin/arrmada-nas-ssh-appoint
-  [[ "$NAS_FILMS$NAS_SERIES$NAS_MUSIQUE$NAS_LIVRES" != *sftp://* || -n "$NAS_UTILISATEUR" ]] || warn "NAS en SFTP : NAS_UTILISATEUR (identifiant du NAS) est obligatoire — dossier(s) SFTP de la collection non montés."
-  [[ "$STOCKAGE_NAS" != sftp://* || -n "$STOCKAGE_NAS_UTILISATEUR$NAS_UTILISATEUR" ]] || warn "Dossier d'appoint en SFTP : un identifiant est obligatoire (Réglages, Plus de place) — non monté."
+  [[ "$NAS_FILMS$NAS_SERIES$NAS_MUSIQUE$NAS_LIVRES" != *sftp://* || -n "$NAS_UTILISATEUR" ]] || warn "NAS en SFTP : un identifiant est obligatoire (page Réglages, rubrique NAS) — dossier(s) SFTP de la collection non montés."
+  [[ "$STOCKAGE_NAS" != sftp://* || -n "$STOCKAGE_NAS_UTILISATEUR$NAS_UTILISATEUR" ]] || warn "Dossier d'appoint en SFTP : un identifiant est obligatoire (page Réglages, rubrique NAS) — non monté."
   [[ -n "$NAS_MOT_DE_PASSE$STOCKAGE_NAS_MOT_DE_PASSE" ]] || log "NAS en SFTP sans mot de passe : clé du serveur à autoriser sur le NAS → $(cat /etc/arrmada/nas_ssh_ed25519.pub)"
 fi
 # ── Disques d'appoint : disque du serveur + disques USB marqués ArrMada + dossier d'appoint du NAS, réunis par mergerfs
 #    sur ${MEDIA_ROOT}. Rien ne change pour les applis (mêmes chemins) ; brancher ou éjecter un disque se fait à chaud.
 mkdir -p /etc/arrmada /var/lib/arrmada
 if [[ "$STOCKAGE_NAS_SEUL" == true && -z "$STOCKAGE_NAS" ]]; then
-  warn "Tout sur le NAS (STOCKAGE_NAS_SEUL) demandé sans dossier d'appoint du NAS (STOCKAGE_NAS) : ignoré, tout reste sur le serveur."
+  warn "« Tout sur le NAS » demandé sans dossier d'appoint : ignoré, tout reste sur le serveur (page Réglages, rubrique NAS : indiquer le dossier)."
   STOCKAGE_NAS_SEUL=false
 fi
 _prio=$STOCKAGE_PRIORITE; [[ "$STOCKAGE_NAS_SEUL" == true ]] && _prio=nas_seul   # remplace l'ordre de remplissage

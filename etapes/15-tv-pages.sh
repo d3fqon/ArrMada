@@ -1363,7 +1363,7 @@ final_check() {
     bad=1
   done < <(awk '$1=="container_name:"{print $2}' "${BASE_DIR}/docker-compose.yml")
   if [[ "$(dig +short +time=3 +tries=1 "@${NODE_IP}" "test.${SSO_DOMAIN}" 2>/dev/null | head -1)" == "$NODE_IP" ]]; then
-    log "  DNS Pi-hole : *.${SSO_DOMAIN} → ${NODE_IP} OK (pense à mettre ${NODE_IP} comme DNS de tes appareils)."
+    log "  DNS Pi-hole : *.${SSO_DOMAIN} → ${NODE_IP} OK (pensez à mettre ${NODE_IP} comme DNS de vos appareils)."
   else
     warn "  DNS Pi-hole : *.${SSO_DOMAIN} ne résout pas via ${NODE_IP}. Test : dig @${NODE_IP} test.${SSO_DOMAIN}  | logs : podman logs pihole"
     bad=1

@@ -408,7 +408,7 @@ const TR = {
    },
    "LIGHT_MODE": {
     "label": "Version des Servers: vollständig oder leicht",
-    "aide": "Vollständig: ein Passwort für alles, die Brücke, YouTube ohne Werbung und Überwachung der Apps. Leicht: für einen alten PC (~1,3 GB weniger Arbeitsspeicher), aber ein Passwort pro App, keine Brücke und kein YouTube ohne Werbung.",
+    "aide": "Vollständig: ein Passwort für alles, die Brücke, YouTube ohne Werbung und Überwachung der Apps. Leicht: für einen alten PC (etwa 1 GB weniger Arbeitsspeicher), aber ein Passwort pro App, keine Brücke und kein YouTube ohne Werbung.",
     "choix": {
      "auto": "Automatisch: leicht unter 5,5 GB Arbeitsspeicher, sonst vollständig (empfohlen)",
      "false": "Vollständig (8 GB empfohlen)",
@@ -846,7 +846,7 @@ const TR = {
    },
    "LIGHT_MODE": {
     "label": "Versión del servidor: completa o ligera",
-    "aide": "Completa: una sola contraseña para todo, El Puente, YouTube sin anuncios y vigilancia de las apps. Ligera: para un PC antiguo (~1,3 GB de memoria menos), pero una contraseña por app, sin El Puente y sin YouTube sin anuncios.",
+    "aide": "Completa: una sola contraseña para todo, El Puente, YouTube sin anuncios y vigilancia de las apps. Ligera: para un PC antiguo (alrededor de 1 GB de memoria menos), pero una contraseña por app, sin El Puente y sin YouTube sin anuncios.",
     "choix": {
      "auto": "Automática: ligera por debajo de 5,5 GB de memoria, si no, completa (recomendado)",
      "false": "Completa (se recomiendan 8 GB)",
@@ -1284,7 +1284,7 @@ const TR = {
    },
    "LIGHT_MODE": {
     "label": "Versione del server: completa o leggera",
-    "aide": "Completa: una sola password per tutto, il Ponte, YouTube senza pubblicità e sorveglianza delle app. Leggera: per un vecchio PC (~1,3 GB di memoria in meno), ma una password per app, niente Ponte e niente YouTube senza pubblicità.",
+    "aide": "Completa: una sola password per tutto, il Ponte, YouTube senza pubblicità e sorveglianza delle app. Leggera: per un vecchio PC (circa 1 GB di memoria in meno), ma una password per app, niente Ponte e niente YouTube senza pubblicità.",
     "choix": {
      "auto": "Automatica: leggera sotto i 5,5 GB di memoria, altrimenti completa (consigliato)",
      "false": "Completa (8 GB consigliati)",
@@ -1722,7 +1722,7 @@ const TR = {
    },
    "LIGHT_MODE": {
     "label": "Versão do servidor: completa ou leve",
-    "aide": "Completa: uma senha só para tudo, a Ponte, YouTube sem anúncios e monitoramento dos apps. Leve: para um PC antigo (~1,3 GB de memória a menos), mas uma senha por app, sem Ponte e sem YouTube sem anúncios.",
+    "aide": "Completa: uma senha só para tudo, a Ponte, YouTube sem anúncios e monitoramento dos apps. Leve: para um PC antigo (cerca de 1 GB de memória a menos), mas uma senha por app, sem Ponte e sem YouTube sem anúncios.",
     "choix": {
      "auto": "Automática: leve abaixo de 5,5 GB de memória, senão completa (recomendado)",
      "false": "Completa (8 GB recomendados)",

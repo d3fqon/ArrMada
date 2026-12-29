@@ -157,7 +157,7 @@ nas_monter() {
   mkdir -p "$p"
   if [[ "$s" == sftp://* ]]; then
     local r=${s#sftp://} hp nu; hp=${r%%/*}; nu=$(sed -n 's/^username=//p' "$CRED" 2>/dev/null)
-    if [[ -z "$nu" ]]; then log "NAS d'appoint ${s} : SFTP sans identifiant (Réglages, Plus de place) — non utilisé."; rmdir "$p" 2>/dev/null; return 0; fi
+    if [[ -z "$nu" ]]; then log "NAS d'appoint ${s} : SFTP sans identifiant (Réglages, rubrique NAS) — non utilisé."; rmdir "$p" 2>/dev/null; return 0; fi
     o="rw,allow_other,idmap=none,uid=${CUID},gid=${CGID},umask=0002,reconnect,ssh_command=/usr/local/sbin/arrmada-nas-ssh-appoint"
     [[ "$hp" == *:* ]] && o+=",port=${hp##*:}"
     timeout 20 sshfs "${nu}@${hp%%:*}:/${r#*/}" "$p" -o "$o" 2>"$RUN/err-nas" 9>&-

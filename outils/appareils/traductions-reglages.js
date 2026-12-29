@@ -907,7 +907,7 @@ const TR = {
 "Entretien": {
 "groupe": "Wartung",
 "resume": "Updates, nächtlicher Neustart, Sicherung, Tests",
-"note": "Die Aktionen auf Abruf (jetzt sichern, vollständige Tests, VPN-Server wechseln) stehen gleich darüber; das Aufräumen der Festplatten im Reiter Festplatten."
+"note": "Die Aktionen auf Abruf (jetzt sichern, vollständige Tests, VPN-Server wechseln) stehen gleich darüber; das Aufräumen der Festplatten im Reiter Speicher."
 },
 "Quotas du disque": {
 "groupe": "Festplatten-Kontingente",
@@ -1230,7 +1230,7 @@ const TR = {
 },
 "SERIES_POPULAIRES_PLACE": {
 "label": "Beliebte Serien: maximaler Platz",
-"aide": "In % der Medienfestplatte oder in GB, je nach Einheit unten (in %: höchstens 90). Eigene Obergrenze für von selbst hinzugefügte Serien, innerhalb des Anteils der Serien (Reiter Festplatten). Obergrenze erreicht: keine neue Serie, und das Aufräumen entfernt die am wenigsten geschauten."
+"aide": "In % der Medienfestplatte oder in GB, je nach Einheit unten (in %: höchstens 90). Eigene Obergrenze für von selbst hinzugefügte Serien, innerhalb des Anteils der Serien (Reiter Speicher). Obergrenze erreicht: keine neue Serie, und das Aufräumen entfernt die am wenigsten geschauten."
 },
 "SERIES_POPULAIRES_PLACE_UNITE": {
 "label": "… Einheit",
@@ -1973,7 +1973,7 @@ const TR = {
 },
 "LIGHT_MODE": {
 "label": "Version des Servers: vollständig oder leicht",
-"aide": "Vollständig: ein Passwort für alles, das Deck, YouTube ohne Werbung und Überwachung der Apps. Leicht: für einen alten PC (~1,3 GB weniger Arbeitsspeicher), aber ein Passwort pro App, keine Brücke und kein YouTube ohne Werbung.",
+"aide": "Vollständig: ein Passwort für alles, das Deck, YouTube ohne Werbung und Überwachung der Apps. Leicht: für einen alten PC (etwa 1 GB weniger Arbeitsspeicher), aber ein Passwort pro App, keine Brücke und kein YouTube ohne Werbung.",
 "choix": {
 "auto": "Automatisch: leicht unter 5,5 GB Arbeitsspeicher, sonst vollständig (empfohlen)",
 "false": "Vollständig (8 GB empfohlen)",
@@ -2079,8 +2079,8 @@ const TR = {
 "aucune depuis {0} jours": "keine seit {0} Tagen",
 "su - {0} -c 'systemctl --user status stack-update.timer'": "su - {0} -c 'systemctl --user status stack-update.timer'",
 "Rien de nouveau.": "Nichts Neues.",
-"Rien d'installé. En mode dégradé (nouvelle version en attente de ton accord) : {0}.": "Nichts installiert. Im eingeschränkten Modus (neue Version wartet auf Ihre Zustimmung): {0}.",
-"Installées : {0}. En mode dégradé (nouvelle version en attente de ton accord) : {1}.": "Installiert: {0}. Im eingeschränkten Modus (neue Version wartet auf Ihre Zustimmung): {1}.",
+"Rien d'installé. En mode dégradé (nouvelle version en attente de votre accord) : {0}.": "Nichts installiert. Im eingeschränkten Modus (neue Version wartet auf Ihre Zustimmung): {0}.",
+"Installées : {0}. En mode dégradé (nouvelle version en attente de votre accord) : {1}.": "Installiert: {0}. Im eingeschränkten Modus (neue Version wartet auf Ihre Zustimmung): {1}.",
 "Installées : {0}": "Installiert: {0}",
 "Installation : {0}": "Installation: {0}",
 "Recherche des nouvelles versions…": "Suche nach neuen Versionen…",
@@ -3038,7 +3038,7 @@ const TR = {
 "Entretien": {
 "groupe": "Mantenimiento",
 "resume": "actualizaciones, reinicio nocturno, copia de seguridad, pruebas",
-"note": "Las acciones a demanda (hacer copia ahora, pruebas completas, cambiar de servidor VPN) están justo encima; la limpieza de los discos, en la pestaña Discos."
+"note": "Las acciones a demanda (hacer copia ahora, pruebas completas, cambiar de servidor VPN) están justo encima; la limpieza de los discos, en la pestaña Almacenamiento."
 },
 "Quotas du disque": {
 "groupe": "Cuotas de disco",
@@ -3361,7 +3361,7 @@ const TR = {
 },
 "SERIES_POPULAIRES_PLACE": {
 "label": "Series populares: espacio máximo",
-"aide": "En % del disco de medios o en GB, según la unidad de abajo (en %: 90 como máximo). Tope propio para las series añadidas solas, dentro de la parte de las series (pestaña Discos). Tope alcanzado: ninguna serie nueva, y la limpieza quita las menos vistas."
+"aide": "En % del disco de medios o en GB, según la unidad de abajo (en %: 90 como máximo). Tope propio para las series añadidas solas, dentro de la parte de las series (pestaña Almacenamiento). Tope alcanzado: ninguna serie nueva, y la limpieza quita las menos vistas."
 },
 "SERIES_POPULAIRES_PLACE_UNITE": {
 "label": "… unidad",
@@ -4104,7 +4104,7 @@ const TR = {
 },
 "LIGHT_MODE": {
 "label": "Versión del servidor: completa o ligera",
-"aide": "Completa: una sola contraseña para todo, La Cubierta, YouTube sin anuncios y vigilancia de las apps. Ligera: para un PC antiguo (~1,3 GB de memoria menos), pero una contraseña por app, sin La Cubierta y sin YouTube sin anuncios.",
+"aide": "Completa: una sola contraseña para todo, La Cubierta, YouTube sin anuncios y vigilancia de las apps. Ligera: para un PC antiguo (alrededor de 1 GB de memoria menos), pero una contraseña por app, sin La Cubierta y sin YouTube sin anuncios.",
 "choix": {
 "auto": "Automática: ligera por debajo de 5,5 GB de memoria, si no, completa (recomendado)",
 "false": "Completa (se recomiendan 8 GB)",
@@ -4210,8 +4210,8 @@ const TR = {
 "aucune depuis {0} jours": "ninguna desde hace {0} días",
 "su - {0} -c 'systemctl --user status stack-update.timer'": "su - {0} -c 'systemctl --user status stack-update.timer'",
 "Rien de nouveau.": "Nada nuevo.",
-"Rien d'installé. En mode dégradé (nouvelle version en attente de ton accord) : {0}.": "Nada instalado. En modo degradado (nueva versión pendiente de su aprobación): {0}.",
-"Installées : {0}. En mode dégradé (nouvelle version en attente de ton accord) : {1}.": "Instaladas: {0}. En modo degradado (nueva versión pendiente de su aprobación): {1}.",
+"Rien d'installé. En mode dégradé (nouvelle version en attente de votre accord) : {0}.": "Nada instalado. En modo degradado (nueva versión pendiente de su aprobación): {0}.",
+"Installées : {0}. En mode dégradé (nouvelle version en attente de votre accord) : {1}.": "Instaladas: {0}. En modo degradado (nueva versión pendiente de su aprobación): {1}.",
 "Installées : {0}": "Instaladas: {0}",
 "Installation : {0}": "Instalando: {0}",
 "Recherche des nouvelles versions…": "Buscando nuevas versiones…",
@@ -5169,7 +5169,7 @@ const TR = {
 "Entretien": {
 "groupe": "Manutenzione",
 "resume": "aggiornamenti, riavvio notturno, backup, test",
-"note": "Le azioni su richiesta (backup ora, test completi, cambio di server VPN) sono appena sopra; la pulizia dei dischi, nella scheda Dischi."
+"note": "Le azioni su richiesta (backup ora, test completi, cambio di server VPN) sono appena sopra; la pulizia dei dischi, nella scheda Archiviazione."
 },
 "Quotas du disque": {
 "groupe": "Quote del disco",
@@ -5492,7 +5492,7 @@ const TR = {
 },
 "SERIES_POPULAIRES_PLACE": {
 "label": "Serie popolari: spazio massimo",
-"aide": "In % del disco dei media o in GB, secondo l'unità qui sotto (in %: al massimo 90). Tetto proprio per le serie aggiunte da sole, dentro la parte delle serie (scheda Dischi). Tetto raggiunto: nessuna nuova serie, e la pulizia toglie le meno viste."
+"aide": "In % del disco dei media o in GB, secondo l'unità qui sotto (in %: al massimo 90). Tetto proprio per le serie aggiunte da sole, dentro la parte delle serie (scheda Archiviazione). Tetto raggiunto: nessuna nuova serie, e la pulizia toglie le meno viste."
 },
 "SERIES_POPULAIRES_PLACE_UNITE": {
 "label": "… unità",
@@ -5739,7 +5739,7 @@ const TR = {
 },
 "STOCKAGE_USB": {
 "label": "Dischi USB aggiuntivi",
-"aide": "Dischi rigidi o SSD esterni (niente chiavette USB: si consumerebbero in fretta). Prima creare sul disco una cartella chiamata ArrMada, proprio in cima (non dentro un'altra cartella). ⚠️ Sempre «Espellere» prima di staccarlo (scheda Dischi, in alto), e non toccare la sua cartella ArrMada da un altro computer."
+"aide": "Dischi rigidi o SSD esterni (niente chiavette USB: si consumerebbero in fretta). Prima creare sul disco una cartella chiamata ArrMada, proprio in cima (non dentro un'altra cartella). ⚠️ Sempre «Espellere» prima di staccarlo (scheda Archiviazione, in alto), e non toccare la sua cartella ArrMada da un altro computer."
 },
 "STOCKAGE_NAS": {
 "label": "Cartella extra (scrivibile): più spazio",
@@ -6235,7 +6235,7 @@ const TR = {
 },
 "LIGHT_MODE": {
 "label": "Versione del server: completa o leggera",
-"aide": "Completa: una sola password per tutto, il Ponte, YouTube senza pubblicità e sorveglianza delle app. Leggera: per un vecchio PC (~1,3 GB di memoria in meno), ma una password per app, niente Ponte e niente YouTube senza pubblicità.",
+"aide": "Completa: una sola password per tutto, il Ponte, YouTube senza pubblicità e sorveglianza delle app. Leggera: per un vecchio PC (circa 1 GB di memoria in meno), ma una password per app, niente Ponte e niente YouTube senza pubblicità.",
 "choix": {
 "auto": "Automatica: leggera sotto i 5,5 GB di memoria, altrimenti completa (consigliato)",
 "false": "Completa (8 GB consigliati)",
@@ -6341,8 +6341,8 @@ const TR = {
 "aucune depuis {0} jours": "nessuno da {0} giorni",
 "su - {0} -c 'systemctl --user status stack-update.timer'": "su - {0} -c 'systemctl --user status stack-update.timer'",
 "Rien de nouveau.": "Niente di nuovo.",
-"Rien d'installé. En mode dégradé (nouvelle version en attente de ton accord) : {0}.": "Nulla installato. In modalità ridotta (nuova versione in attesa del suo consenso): {0}.",
-"Installées : {0}. En mode dégradé (nouvelle version en attente de ton accord) : {1}.": "Installate: {0}. In modalità ridotta (nuova versione in attesa del suo consenso): {1}.",
+"Rien d'installé. En mode dégradé (nouvelle version en attente de votre accord) : {0}.": "Nulla installato. In modalità ridotta (nuova versione in attesa del suo consenso): {0}.",
+"Installées : {0}. En mode dégradé (nouvelle version en attente de votre accord) : {1}.": "Installate: {0}. In modalità ridotta (nuova versione in attesa del suo consenso): {1}.",
 "Installées : {0}": "Installate: {0}",
 "Installation : {0}": "Installazione: {0}",
 "Recherche des nouvelles versions…": "Ricerca di nuove versioni…",
@@ -7300,7 +7300,7 @@ const TR = {
 "Entretien": {
 "groupe": "Manutenção",
 "resume": "atualizações, reinicialização noturna, backup, testes",
-"note": "As ações sob demanda (backup agora, testes completos, trocar de servidor VPN) ficam logo acima; a limpeza dos discos, na aba Discos."
+"note": "As ações sob demanda (backup agora, testes completos, trocar de servidor VPN) ficam logo acima; a limpeza dos discos, na aba Armazenamento."
 },
 "Quotas du disque": {
 "groupe": "Cotas de disco",
@@ -7623,7 +7623,7 @@ const TR = {
 },
 "SERIES_POPULAIRES_PLACE": {
 "label": "Séries populares: espaço máximo",
-"aide": "Em % do disco de mídia ou em GB, conforme a unidade abaixo (em %: no máximo 90). Teto próprio das séries adicionadas sozinhas, dentro da parte das séries (aba Discos). Teto atingido: nenhuma série nova, e a limpeza remove as menos vistas."
+"aide": "Em % do disco de mídia ou em GB, conforme a unidade abaixo (em %: no máximo 90). Teto próprio das séries adicionadas sozinhas, dentro da parte das séries (aba Armazenamento). Teto atingido: nenhuma série nova, e a limpeza remove as menos vistas."
 },
 "SERIES_POPULAIRES_PLACE_UNITE": {
 "label": "… unidade",
@@ -7870,7 +7870,7 @@ const TR = {
 },
 "STOCKAGE_USB": {
 "label": "Discos USB extras",
-"aide": "Discos rígidos ou SSD externos (nada de pendrives: se desgastariam rápido). Antes crie no disco uma pasta chamada ArrMada, bem no topo (não dentro de outra pasta). ⚠️ Sempre «Ejetar» antes de desconectar (aba Discos, no alto), e não mexa na pasta ArrMada dele a partir de outro computador."
+"aide": "Discos rígidos ou SSD externos (nada de pendrives: se desgastariam rápido). Antes crie no disco uma pasta chamada ArrMada, bem no topo (não dentro de outra pasta). ⚠️ Sempre «Ejetar» antes de desconectar (aba Armazenamento, no alto), e não mexa na pasta ArrMada dele a partir de outro computador."
 },
 "STOCKAGE_NAS": {
 "label": "Pasta extra (gravável): mais espaço",
@@ -8366,7 +8366,7 @@ const TR = {
 },
 "LIGHT_MODE": {
 "label": "Versão do servidor: completa ou leve",
-"aide": "Completa: uma senha só para tudo, o Convés, YouTube sem anúncios e monitoramento dos apps. Leve: para um PC antigo (~1,3 GB de memória a menos), mas uma senha por app, sem Convés e sem YouTube sem anúncios.",
+"aide": "Completa: uma senha só para tudo, o Convés, YouTube sem anúncios e monitoramento dos apps. Leve: para um PC antigo (cerca de 1 GB de memória a menos), mas uma senha por app, sem Convés e sem YouTube sem anúncios.",
 "choix": {
 "auto": "Automática: leve abaixo de 5,5 GB de memória, senão completa (recomendado)",
 "false": "Completa (8 GB recomendados)",
@@ -8472,8 +8472,8 @@ const TR = {
 "aucune depuis {0} jours": "nenhuma há {0} dias",
 "su - {0} -c 'systemctl --user status stack-update.timer'": "su - {0} -c 'systemctl --user status stack-update.timer'",
 "Rien de nouveau.": "Nada de novo.",
-"Rien d'installé. En mode dégradé (nouvelle version en attente de ton accord) : {0}.": "Nada instalado. Em modo degradado (nova versão aguardando sua aprovação): {0}.",
-"Installées : {0}. En mode dégradé (nouvelle version en attente de ton accord) : {1}.": "Instaladas: {0}. Em modo degradado (nova versão aguardando sua aprovação): {1}.",
+"Rien d'installé. En mode dégradé (nouvelle version en attente de votre accord) : {0}.": "Nada instalado. Em modo degradado (nova versão aguardando sua aprovação): {0}.",
+"Installées : {0}. En mode dégradé (nouvelle version en attente de votre accord) : {1}.": "Instaladas: {0}. Em modo degradado (nova versão aguardando sua aprovação): {1}.",
 "Installées : {0}": "Instaladas: {0}",
 "Installation : {0}": "Instalando: {0}",
 "Recherche des nouvelles versions…": "Procurando novas versões…",
