@@ -6,7 +6,7 @@
 #               rapprochés par leur nom, et ce que chacun a vu marqué « vu » ici
 #   vus       : « vu » reposé sur ce qui est arrivé depuis (lancé chaque heure tant qu'il en reste en attente)
 # Rien n'est modifié sur l'ancienne machine (lecture seule). Les clés ne sont lues que dans la demande, effacée aussitôt.
-import json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import json, os, re, sys, tempfile, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 ENV, PROFIL, REGL = "__ENV__", "__PROFIL__", "__REGL__"
 DEMANDE, SORTIE = os.path.join(REGL, "reprise-demande.json"), os.path.join(REGL, "reprise.json")
@@ -49,8 +49,9 @@ def la_bas(appli, d, chemin):
 
 
 def ecrire(chemin, d, mode=0o644):
-    tmp = chemin + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
+    # temporaire unique : dossier du compte, root n'y suit jamais un lien posé sous un nom prévisible
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(chemin), prefix=".reprise.")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False)
     os.chmod(tmp, mode)
     os.replace(tmp, chemin)

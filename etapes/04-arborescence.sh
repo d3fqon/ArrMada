@@ -69,8 +69,7 @@ _secrets=" $(jq -r '[.. | objects | select(.type? == "secret") | .cle] | join(" 
     printf '%s\t%s\t%s\t%s\n' "$_k" "$_v" "${REGLAGES_SOURCE[$_k]:-script}" "$_d"
   done; } | jq -R -s --argjson s "$REGLAGES_SCHEMA" --argjson en "$REGLAGES_EN" --arg tz "${HOTE_TZ:-}" '{maj: (now | floor), fuseau: $tz, schema: $s, en: $en, valeurs: (split("\n") | map(select(length > 0)
       | split("\t") | {key: .[0], value: {v: .[1], source: .[2], defini: (.[3] == "true")}}) | from_entries)}' \
-  > "${BASE_DIR}/reglages/reglages.json" || warn "Page Réglages : valeurs non exportées."
-chmod 644 "${BASE_DIR}/reglages/reglages.json" 2>/dev/null || true
+  | ecrire_fichier "${BASE_DIR}/reglages/reglages.json" || warn "Page Réglages : valeurs non exportées."
 # Règles des trackers renseignés (tableau de la rubrique Partage et ratio)
 _trackers_json=$(while IFS='|' read -r _n _ _j _r _c _b; do
     [[ -n "$_n" ]] && tracker_renseigne "$_n" || continue

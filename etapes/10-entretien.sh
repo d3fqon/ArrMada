@@ -548,7 +548,7 @@ while IFS='|' read -r _n _m _; do
   [[ -n "$_n" ]] && printf '%s\t%s\t%s\t%s\n' "$_n" "$_m" "$(( $(tracker_jours "$_n") * 86400 ))" "$(tracker_ratio "$_n")"
 done <<<"$TRACKERS_REGLES" \
   | jq -R -s -c 'split("\n") | map(select(length > 0) | split("\t") | {n: (.[0] | sub(" \\(API\\)$"; "")), m: (.[1] | split(",")), s: (.[2] | tonumber), r: (.[3] | tonumber)})' \
-  > "${BASE_DIR}/scripts/trackers-regles.json" && chmod 644 "${BASE_DIR}/scripts/trackers-regles.json"
+  | ecrire_fichier "${BASE_DIR}/scripts/trackers-regles.json"
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${MEDIA_ROOT}/downloads|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|g;
   s|^MIN_J=__MIN__ RATIO=__RATIO__ MAX_J=__MAX__ FL=__FL__ FL_GO=__FLGO__ SEUIL=__SEUIL__$|MIN_J=${PARTAGE_PRIVE_JOURS} RATIO=${PARTAGE_PRIVE_RATIO} MAX_J=${PARTAGE_PRIVE_JOURS_MAX} FL=${_fl} FL_GO=${FREELEECH_GO} SEUIL=${CLEANUP_THRESHOLD_PERCENT}|;
   s|^GARDE=__GARDE__ ABANDON_H=__ABANDON__ REPRISE_H=__REPRISE__ ZEN=__ZEN__$|GARDE=${RATIO_GARDE_ACTIF} ABANDON_H=${RATIO_GARDE_ABANDON_H} REPRISE_H=${RATIO_GARDE_REPRISE_H} ZEN=${_zen_on}|;
@@ -614,9 +614,9 @@ chown -R "${TARGET_USER}:${TARGET_USER}" "$USER_SYSTEMD_DIR"
 user_systemctl daemon-reload || true
 # Clé ajoutée ou retirée : la dernière lecture suit tout de suite, sans attendre le prochain passage
 _insc="${BASE_DIR}/reglages/inscriptions.json"
-if [[ -s "$_insc" ]] && jq --arg c " ${_comptes# } " '.sites |= map(.id as $i | (($c | contains(" " + $i + " ")) as $a | .compte = $a | if $a then .signaler = false else . end))' "$_insc" > "${_insc}.tmp" 2>/dev/null; then
-  chmod 644 "${_insc}.tmp"; chown "${TARGET_USER}:${TARGET_USER}" "${_insc}.tmp"; mv -f "${_insc}.tmp" "$_insc"
-else rm -f "${_insc}.tmp"; fi
+if [[ -s "$_insc" ]] && _insc_t=$(mktemp "${_insc}.XXXXXX") && jq --arg c " ${_comptes# } " '.sites |= map(.id as $i | (($c | contains(" " + $i + " ")) as $a | .compte = $a | if $a then .signaler = false else . end))' "$_insc" > "$_insc_t" 2>/dev/null; then
+  chmod 644 "$_insc_t"; chown "${TARGET_USER}:${TARGET_USER}" "$_insc_t"; mv -f "$_insc_t" "$_insc"
+elif [[ -n "${_insc_t:-}" ]]; then rm -f "$_insc_t"; fi
 if [[ "$TRACKERS_INSCRIPTIONS" == true && "$DL" == true ]]; then
   minuteries_dl trackers-inscriptions.timer
   user_systemctl restart trackers-inscriptions.timer || true   # nouvel horaire pris en compte sur un navire déjà installé

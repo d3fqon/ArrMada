@@ -140,7 +140,7 @@ mettre_a_jour() {
   [[ "$(version_de "$N/Projet_ArrMada_deploy-stack.sh")" == "$cible" ]] || echec "l'archive ne contient pas la version ${cible} : rien n'a changé."
   # Copie de la version en place (dossier + /etc/arrmada) : de quoi revenir en arrière sans rien télécharger
   etat '. + {message: "Copie de la version en place…"}'
-  rm -rf "$V/precedente.tmp" && cp -a "$DIR" "$V/precedente.tmp" && tar czf "$V/precedente.tmp/.etc-arrmada.tar.gz" -C / etc/arrmada \
+  rm -rf "$V/precedente.tmp" && cp -a "$DIR" "$V/precedente.tmp" && ( umask 077; tar czf "$V/precedente.tmp/.etc-arrmada.tar.gz" -C / etc/arrmada ) \
     || echec "copie de la version en place impossible (place sur le disque ?) : rien n'a changé."
   # l'ancienne copie n'est effacée qu'une fois la nouvelle en place : jamais sans version de secours
   rm -rf "$V/precedente.old"; { [[ ! -e "$V/precedente" ]] || mv "$V/precedente" "$V/precedente.old"; } && mv "$V/precedente.tmp" "$V/precedente" \

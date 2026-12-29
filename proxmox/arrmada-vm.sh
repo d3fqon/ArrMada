@@ -248,7 +248,7 @@ install -m 600 "$ci" "$SNIPPET_CHEMIN"; rm -f "$ci"
 ok "$(t "Fichier cloud-init : ${SNIPPETS}:snippets/${SNIPPET_NOM}" "cloud-init file: ${SNIPPETS}:snippets/${SNIPPET_NOM}")"
 
 # ── Image Debian 13, vérifiée ────────────────────────────────────────────────────────────────────────────────────
-mkdir -p "$CACHE"
+install -d -m 700 -o root -g root "$CACHE"
 IMG_NOM=debian-13-genericcloud-amd64.qcow2
 info "$(t "Image Debian 13 (cloud)…" "Debian 13 cloud image…")"
 curl -fsSL --retry 3 -o "$CACHE/SHA512SUMS" "$IMAGE_DOSSIER/SHA512SUMS" || meurt "$(t "Empreintes de Debian injoignables." "Debian checksums unreachable.")"

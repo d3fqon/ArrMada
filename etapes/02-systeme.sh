@@ -563,7 +563,7 @@ for _mp in "${_pts[@]}"; do
   [[ "$(findmnt -no FSTYPE --target "$_mp")" == ext4 ]] || continue
   if awk -v m="$_mp" '$1 !~ /^#/ && $2 == m && $3 == "ext4" && $4 !~ /(^|,)commit=/ {t=1} END {exit !t}' /etc/fstab; then
     awk -v m="$_mp" 'BEGIN{OFS="\t"} $1 !~ /^#/ && $2 == m && $3 == "ext4" && $4 !~ /(^|,)commit=/ {$4 = $4 ",commit=60"} {print}' /etc/fstab > /etc/fstab.arrmada \
-      && cat /etc/fstab.arrmada > /etc/fstab && rm -f /etc/fstab.arrmada && systemctl daemon-reload
+      && mv -f /etc/fstab.arrmada /etc/fstab && systemctl daemon-reload
   fi
   _c=$(awk -v m="$_mp" '$1 !~ /^#/ && $2 == m {n = split($4, o, ","); for (i = 1; i <= n; i++) if (o[i] ~ /^commit=/) print substr(o[i], 8)}' /etc/fstab)
   [[ -z "$_c" ]] || findmnt -no OPTIONS --target "$_mp" | grep -q "commit=${_c}\b" \

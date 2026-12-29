@@ -344,8 +344,10 @@ prowlarr_add_public_indexers() {
   curl -sf -m 60 -X POST -H "X-Api-Key: ${PROWLARR_API_KEY}" -H "Content-Type: application/json" \
     -d '{"name":"ApplicationIndexerSync"}' "${P}/command" >/dev/null \
     || warn "Prowlarr: échec du déclenchement du sync vers les apps."
-  curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -c -f "${BASE_DIR}/scripts/prowlarr-sites.jq" > "${BASE_DIR}/reglages/sites.json.tmp" 2>/dev/null \
-    && chmod 644 "${BASE_DIR}/reglages/sites.json.tmp" && mv -f "${BASE_DIR}/reglages/sites.json.tmp" "${BASE_DIR}/reglages/sites.json" || true
+  local _sites
+  if _sites=$(curl -sf -m 60 -H "X-Api-Key: ${PROWLARR_API_KEY}" "${P}/indexer" 2>/dev/null | jq -c -f "${BASE_DIR}/scripts/prowlarr-sites.jq" 2>/dev/null) && [[ -n "$_sites" ]]; then
+    ecrire_fichier "${BASE_DIR}/reglages/sites.json" <<<"$_sites" || true
+  fi
   return 0
 }
 

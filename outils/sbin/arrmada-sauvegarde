@@ -186,13 +186,25 @@ lect=$(curl -sf -m 10 -H "Authorization: MediaBrowser Token=\"${cle_jf}\"" "http
 mapfile -t figes < <(up ps --filter status=running --format '{{.Names}}' 2>/dev/null | { if (( ${lect:-0} > 0 )); then grep -vx jellyfin; else cat; fi; })
 degele() { (( ${#figes[@]} )) && up unpause "${figes[@]}" >/dev/null 2>&1; figes=(); }
 trap degele EXIT
+copie() {
 (( ${#figes[@]} )) && up pause "${figes[@]}" >/dev/null 2>&1
+debut_copie=$(date +%s)
 # Garde-fou : jamais plus de 20 minutes figées, même si la copie traîne (première copie sur un NAS lent…)
 # (sans le verrou 9, et le « sleep » arrêté avec lui : sinon il garderait le verrou 20 min après la sauvegarde)
 ( exec 9>&-; trap 'kill "$s" 2>/dev/null; exit 0' TERM; sleep 1200 & s=$!; wait "$s"; up unpause "${figes[@]}" >/dev/null 2>&1 ) & veille=$!
 sortie=$(nice -n 10 ionice -c3 restic -r "$R" --insecure-no-password backup --tag arrmada --host "$(hostname)" \
   "${exclus[@]}" "${chemins[@]}" 2>&1); rc=$?
-degele; kill "$veille" 2>/dev/null
+(( ${#figes[@]} )) && up unpause "${figes[@]}" >/dev/null 2>&1
+kill "$veille" 2>/dev/null
+}
+copie
+# Copie de plus de 20 minutes : les applis ont repris avant la fin, leurs bases ont pu changer pendant la lecture. Une
+# seconde passe, courte (seul ce qui a changé est relu), donne une sauvegarde cohérente.
+if (( (rc == 0 || rc == 3) && $(date +%s) - debut_copie >= 1200 )); then
+  log "Copie longue (plus de 20 min) : seconde passe, courte, applis figées, pour des bases cohérentes."
+  copie
+fi
+degele
 # rc 3 = quelques fichiers illisibles (fichier qui disparaît pendant la copie…) : sauvegarde faite quand même
 if (( rc != 0 && rc != 3 )); then
   etat_ecrit echec "$(grep -iv '^\(open\|no parent\|repository\)' <<<"$sortie" | tail -n1 | cut -c1-200)" "$OUL" "$(( $(date +%s) - debut ))"
@@ -204,6 +216,14 @@ rd "$R" "${garde[@]}" >/dev/null 2>&1 \
   || log "Tri des anciennes sauvegardes impossible (nouvel essai demain)."
 if [[ $(date +%d) == 01 ]] && ! rd "$R" check --read-data-subset=5% >/dev/null 2>&1; then
   etat_ecrit echec "contrôle mensuel : dépôt abîmé (${R}) → restic -r ${R} check" "$OUL" "$(( $(date +%s) - debut ))"; exit 1
+fi
+# Le 1er du mois aussi : un vrai essai de restauration (les réglages du navire ressortis du dépôt, lisibles ou non)
+if [[ $(date +%d) == 01 && -s /etc/arrmada/reglages.conf ]]; then
+  if rd "$R" dump --tag arrmada latest /etc/arrmada/reglages.conf 2>/dev/null | grep -q '^[A-Z0-9_]*='; then
+    log "Essai mensuel de restauration : réussi."
+  else
+    etat_ecrit echec "essai mensuel de restauration raté (${R})" "$OUL" "$(( $(date +%s) - debut ))"; log "Essai mensuel de restauration raté."; exit 1
+  fi
 fi
 taille=$(du -sh "$R" 2>/dev/null | cut -f1 || true)
 # Disque USB ou NAS choisi mais absent : faite quand même, sur le disque du serveur, et dit (sinon on croyait la copie à l'abri)
