@@ -1063,9 +1063,10 @@ authentik_provision_sso() {
       warn "Authentik : bouton de l'Invité non posé sur la page de connexion (l'Invité peut entrer par ${SCHEMA}://pont.${SSO_DOMAIN}/invite)."
     fi
   elif [[ -n "$src_pk" ]]; then
+    # user_fields est renvoyé tel quel : Authentik refuse (400) une liste de sources vide envoyée seule
     [[ -n "$ident_pk" ]] && curl -sf -X PATCH -H "$AUTH" -H "Content-Type: application/json" \
-      -d "$(curl -sf -H "$AUTH" "${AK}/stages/identification/${ident_pk}/" | jq -c --arg s "$src_pk" '{sources: [(.sources // [])[] | select(. != $s)]}')" \
-      "${AK}/stages/identification/${ident_pk}/" >/dev/null 2>&1
+      -d "$(curl -sf -H "$AUTH" "${AK}/stages/identification/${ident_pk}/" | jq -c --arg s "$src_pk" '{user_fields, sources: [(.sources // [])[] | select(. != $s)]}')" \
+      "${AK}/stages/identification/${ident_pk}/" >/dev/null 2>&1 || true
     curl -sf -X DELETE -H "$AUTH" "${AK}/sources/saml/arrmada-invite/" >/dev/null 2>&1 \
       && log "Authentik : bouton de l'Invité retiré de la page de connexion." || warn "Authentik : bouton de l'Invité non retiré (Répertoire > Fédération et connexion sociale)."
   fi
