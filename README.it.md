@@ -67,7 +67,7 @@ Hai un PC che dorme in soffitta? ArrMada lo trasforma in un **media center auton
 
 <p align="center">
   <a href="https://d3fqon.github.io/ArrMada/demo/"><b>▶ Prova la demo online</b></a><br>
-  <sub><i>Demo: dati fittizi, senza server, per imitare il più possibile un'installazione reale. I film sono opere libere (pubblico dominio o licenza libera) riprodotte da YouTube, con manifesti e ritratti d'epoca da Wikimedia Commons (<a href="pont/demo/img/CREDITS.md">crediti</a>); a casa vostra arrivano dalla vostra libreria.</i></sub>
+  <sub><i>Demo: dati fittizi, senza server, per imitare il più possibile un'installazione reale. I film sono opere libere (pubblico dominio o licenza libera) riprodotte da YouTube, con manifesti e ritratti d'epoca da Wikimedia Commons (<a href="pont/demo/img/CREDITS.md">crediti</a>); a casa tua arrivano dalla tua libreria.</i></sub>
 </p>
 
 <table>
@@ -91,7 +91,7 @@ In una frase, per gli esperti: **una seedbox e uno stack *arr con Jellyfin, inst
 
 ## 🌍 Lingua
 
-ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone. La **prima domanda dell'assistente** porta le preimpostazioni in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. **Il Ponte**, la pagina iniziale della famiglia, parla italiano, come il manuale dell'equipaggio; la pagina iniziale classica (schede) e quella delle impostazioni sono in inglese; i messaggi dello script restano in francese.
+ArrMada è nata in Francia e si rivolge prima di tutto alle famiglie francofone. La **prima domanda dell'assistente** porta le preimpostazioni in **italiano**: film doppiati, sottotitoli in italiano, radio e canali TV italiani, generi dei libri, siti di ricerca. **Il Ponte**, la pagina iniziale della famiglia, parla italiano, come il manuale dell'equipaggio; la pagina iniziale classica (schede) è in inglese; le impostazioni sono in italiano; i messaggi dello script restano in francese.
 
 ## 🧭 Cosa serve
 
@@ -135,8 +135,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/d3fqon/ArrMada/main/prox
 
 ArrMada non è un programma di download: è uno **script di installazione e configurazione**. Non contiene, ospita né indicizza **alcuna opera**, e non inventa alcun software: installa componenti liberi e legali, pubblicati da anni dai loro autori (Jellyfin, Navidrome, Sonarr, Radarr, Prowlarr, qBittorrent, Calibre…), li preconfigura e li fa lavorare insieme. Come un coltellino svizzero, tutto dipende dall'uso che se ne fa.
 
-- ✅ **Legale fin da subito**: la **modalità libera da diritti** (senza VPN né torrent) imbarca solo opere di pubblico dominio o con licenza libera (WikiFlix, Creative Commons, Progetto Gutenberg…), oltre ai vostri dischi e file.
-- 🏴‍☠️ **Sotto la vostra responsabilità**: i **download via torrent** sono un'opzione, spuntata o no all'installazione. Attivi, scaricano ciò che la famiglia chiede e, con i download automatici, novità che la nave va a cercare da sola (film di successo, artisti e autori seguiti): sta a voi lasciarvi solo ciò che avete il diritto di scaricare.
+- ✅ **Legale fin da subito**: la **modalità libera da diritti** (senza VPN né torrent) imbarca solo opere di pubblico dominio o con licenza libera (WikiFlix, Creative Commons, Progetto Gutenberg…), oltre ai tuoi dischi e file.
+- 🏴‍☠️ **Sotto la tua responsabilità**: i **download via torrent** sono un'opzione, spuntata o no all'installazione. Attivi, scaricano ciò che la famiglia chiede e, con i download automatici, novità che la nave va a cercare da sola (film di successo, artisti e autori seguiti): sta a te lasciare solo ciò che hai il diritto di scaricare.
 - ⚖️ **Cosa dice la legge**: scaricare o condividere un'opera protetta senza il permesso dei titolari dei diritti è illegale in Francia come nella maggior parte dei paesi. Un torrent condivide anche ciò che riceve, e questo conta come messa a disposizione. La copia privata non copre una fonte illecita, e una VPN protegge la privacy: non rende legale ciò che non lo è.
 
 Il software è fornito «così com'è», senza garanzia.

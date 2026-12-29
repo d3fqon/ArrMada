@@ -88,7 +88,7 @@ const TR = {
 "Refusé : c'est l'appareil d'administration protégé (il ne se débloque que sur le serveur lui-même : manuel du capitaine).": "Abgelehnt: das ist das geschützte Admin-Gerät (entsperrbar nur auf dem Server selbst: Handbuch des Kapitäns).",
 "{0} : autorisé.": "{0}: erlaubt.",
 "{0} : bloqué.": "{0}: gesperrt.",
-"Renommé en « {0} ».": "Umbenannt in « {0} ».",
+"Renommé en « {0} ».": "Umbenannt in „{0}“.",
 "{0} : retour au tri automatique.": "{0}: zurück zur automatischen Einordnung.",
 "C'est fait.": "Erledigt."
 }
@@ -255,8 +255,8 @@ const TR = {
 "valeur non permise": "valore non consentito",
 "version non installable": "versione non installabile",
 "🔎 Détails techniques": "🔎 Dettagli tecnici",
-"🆕 {0} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, cliquez « ⛔ Bloqué » sur chacun.": "🆕 {0} dispositivi sconosciuti: hanno accesso nel frattempo. Sono suoi? Confermi con un clic. Altrimenti, cliccate «⛔ Bloccato» su ognuno.",
-"🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, cliquez « ⛔ Bloqué » sur lui.": "🆕 1 dispositivo sconosciuto: ha accesso nel frattempo. È suo? Confermi con un clic. Altrimenti, cliccate «⛔ Bloccato».",
+"🆕 {0} appareils inconnus : ils ont accès en attendant. À vous ? Confirmez d'un clic. Sinon, cliquez « ⛔ Bloqué » sur chacun.": "🆕 {0} dispositivi sconosciuti: hanno accesso nel frattempo. Sono suoi? Confermi con un clic. Altrimenti, clicchi «⛔ Bloccato» su ognuno.",
+"🆕 1 appareil inconnu : il a accès en attendant. À vous ? Confirmez d'un clic. Sinon, cliquez « ⛔ Bloqué » sur lui.": "🆕 1 dispositivo sconosciuto: ha accesso nel frattempo. È suo? Confermi con un clic. Altrimenti, clicchi «⛔ Bloccato».",
 "✅ Ils sont tous à moi": "✅ Sono tutti miei",
 "✅ Il est à moi": "✅ È mio",
 "Aucun appareil dans ce filtre.": "Nessun dispositivo in questo filtro.",
@@ -266,7 +266,7 @@ const TR = {
 "Refusé : c'est l'appareil d'administration protégé (il ne se débloque que sur le serveur lui-même : manuel du capitaine).": "Rifiutato: è il dispositivo di amministrazione protetto (si sblocca solo sul server stesso: manuale del capitano).",
 "{0} : autorisé.": "{0}: consentito.",
 "{0} : bloqué.": "{0}: bloccato.",
-"Renommé en « {0} ».": "Rinominato in « {0} ».",
+"Renommé en « {0} ».": "Rinominato in «{0}».",
 "{0} : retour au tri automatique.": "{0}: ritorno alla classificazione automatica.",
 "C'est fait.": "Fatto."
 }

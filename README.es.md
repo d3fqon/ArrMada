@@ -91,7 +91,7 @@ En una frase, para entendidos: **una seedbox y un stack *arr con Jellyfin, monta
 
 ## 🌍 Idioma
 
-ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **primera pregunta del asistente** pasa los ajustes predefinidos al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. **La Cubierta**, la página de inicio de la familia, habla español, igual que el manual de la tripulación; la página de inicio clásica (tarjetas) y la de ajustes están en inglés; los mensajes del script siguen en francés.
+ArrMada nació en Francia y se dirige ante todo a hogares francófonos. La **primera pregunta del asistente** pasa los ajustes predefinidos al **español**: películas dobladas, subtítulos en español, radios y cadenas de TV españolas, géneros de los libros, sitios de búsqueda. **La Cubierta**, la página de inicio de la familia, habla español, igual que el manual de la tripulación; el asistente y la página de ajustes también; la página de inicio clásica (tarjetas) está en inglés; los mensajes del script siguen en francés.
 
 ## 🧭 Qué hace falta
 

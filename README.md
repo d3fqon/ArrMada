@@ -9,7 +9,7 @@
   <sub>Self-hosted · Jellyfin / Plex · Sonarr · Radarr · Lidarr · Prowlarr · qBittorrent + VPN · Seerr · Navidrome · Authentik SSO · Pi-hole · Homelab: Proxmox, TrueNAS, Unraid</sub><br>
   On a simple PC, even an old one.<br>
   Movies, shows, music, books, live TV and ad-free YouTube, with a single account.<br>
-  Six languages: French first, the others translated with AI (<a href="#-french-by-default-five-more-languages-on-request">details</a>).<br>
+  Six languages: French first, the others translated with a machine translation tool (<a href="#-french-by-default-five-more-languages-on-request">details</a>).<br>
   <i>Arr + armada: the fleet of « *Arr » apps, under a pirate flag.</i>
 </p>
 

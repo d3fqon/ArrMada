@@ -91,7 +91,7 @@ In einem Satz, für Kenner: **eine Seedbox und ein *arr-Stack mit Jellyfin, mit 
 
 ## 🌍 Sprache
 
-ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige Haushalte. Die **erste Frage des Assistenten** stellt die Voreinstellungen auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. **Das Deck**, die Startseite der Familie, spricht Deutsch, ebenso das Handbuch der Crew; die klassische Startseite (Karten) und die Einstellungsseite sind auf Englisch; die Meldungen des Skripts bleiben auf Französisch.
+ArrMada stammt aus Frankreich und richtet sich zuerst an französischsprachige Haushalte. Die **erste Frage des Assistenten** stellt die Voreinstellungen auf **Deutsch** um: deutsche Fassung der Filme, deutsche Untertitel, deutsche Radiosender und TV-Sender, Buchgenres, Suchseiten. **Das Deck**, die Startseite der Familie, spricht Deutsch, ebenso das Handbuch der Crew; ebenso der Assistent und die Einstellungsseite; die klassische Startseite (Karten) ist auf Englisch; die Meldungen des Skripts bleiben auf Französisch.
 
 ## 🧭 Was man braucht
 

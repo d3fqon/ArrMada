@@ -91,7 +91,7 @@ Numa frase, para quem entende: **uma seedbox e uma stack *arr com Jellyfin, mont
 
 ## 🌍 Idioma
 
-O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **primeira pergunta do assistente** passa as predefinições para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. **O Convés**, a página inicial da família, fala português, assim como o manual da tripulação; a página inicial clássica (cartões) e a de ajustes estão em inglês; as mensagens do script continuam em francês.
+O ArrMada nasceu na França e se dirige antes de tudo a lares francófonos. A **primeira pergunta do assistente** passa as predefinições para o **português do Brasil**: filmes dublados, legendas em português, rádios e canais de TV brasileiros, gêneros dos livros, sites de busca. **O Convés**, a página inicial da família, fala português, assim como o manual da tripulação; o assistente e a página de configurações também; a página inicial clássica (cartões) está em inglês; as mensagens do script continuam em francês.
 
 ## 🧭 O que é preciso
 
