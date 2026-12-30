@@ -161,15 +161,21 @@ def main():
     if adulte:   # les catégories adultes comptent pour une seule
         cats[6000] = "Adulte"
     noms = {t["name"].lower() for t in torrents}
-    libre, pris, but = place, 0, min(reste, 100 if essai else PAR_PASSAGE)
+    libre, pris, rates, but = place, 0, 0, min(reste, 100 if essai else PAR_PASSAGE)
     for cat in sorted(cats, key=lambda c: (servies.get(str(c), [0, 0]), c < 100000, c)):   # moins servie, puis servie il y a le plus longtemps ; adulte en dernier
         if pris >= but:
+            break
+        if rates >= 3:   # site injoignable : on n'insiste pas sur les autres catégories
+            log("C411 injoignable : nouvel essai au prochain passage.")
             break
         try:
             choix = [o for o in offres(site["id"], cat) if o[6] not in vus and o[3].lower() not in noms and o[4] <= libre]
         except (OSError, ET.ParseError, ValueError) as e:
             log(f"{cats[cat]} : recherche ratée ({type(e).__name__}).")
+            rates += 1
+            time.sleep(1)
             continue
+        rates = 0
         for _, attendent, sources, titre, taille, lien, ident in choix[:3]:
             if essai:
                 log(f"essai : {cats[cat]} : {titre[:70]} ({taille / 1e9:.1f} Go, {attendent} en attente, {sources} source(s))")
