@@ -2447,7 +2447,7 @@ function rendrePartage() {
   const G = p.gratuits || {}, gChoix = val("FREELEECH_PALIER") || G.choisi || "auto", gSm = gChoix === "sur_mesure";
   const gAuto = prof === "auto" || sm ? (p.disques_go >= 28000 ? "maximum" : p.disques_go >= 14000 ? "intensif" : p.conseille) : prof;
   const gPal = gChoix === "auto" || gSm ? gAuto : gChoix, GP = (G.paliers || {})[gPal] || p.valeurs || {};
-  const NOMSG = {...NOMS, intensif: L("Intensif", "Intensive"), maximum: L("Maximum", "Maximum")};
+  const NOMSG = {...NOMS, intensif: L("Intensif", "Intensive"), maximum: L("Maximum", "Maximum"), turbo: "Turbo"};
   const v = {...(sm ? {jours: num("PARTAGE_PRIVE_JOURS", P.jours), ratio: val("PARTAGE_PRIVE_RATIO") || P.ratio, jours_max: num("PARTAGE_PRIVE_JOURS_MAX", P.jours_max),
     archive_go: num("PARTAGE_ARCHIVE_GO", P.archive_go)} : P),
     ...(gSm ? {fl_go: num("FREELEECH_GO", GP.fl_go), fl_jour: num("FREELEECH_PAR_JOUR", GP.fl_jour), fl_taille: num("FREELEECH_TAILLE_MAX", GP.fl_taille)} : GP)};
@@ -2504,6 +2504,12 @@ function rendrePartage() {
       + (a.cede ? L(" — réduite : disque proche du seuil du ménage", " — shrunk: disk near the clean-up threshold") : "") + "."));
   }
 
+  const turbo = gChoix === "turbo" || val("QBIT_PALIER") === "turbo", c4 = data.c411 || {};
+  if (val("FREELEECH") !== "false" && c4.freeleech && gChoix !== "turbo")
+    kids.push(el("div", {class: "det"}, el("b", {}, L("🚀 C411 est entièrement gratuit : le palier Turbo peut valoir le coup.", "🚀 C411 is entirely free: the Turbo tier may be worth it.")),
+      " ", L("Il fait sauter les limites et le bridage qui préserve la bande passante aux heures de pointe (réglage « Quantité de torrents gratuits », puis « Appliquer »).", "It removes the limits and the throttling that keeps bandwidth free at peak hours (setting « Amount of free torrents », then « Apply »).")));
+  else if (turbo && c4.etat === "ok" && !c4.freeleech)
+    kids.push(el("div", {class: "det"}, el("b", {}, L("⚠️ Freeleech terminé, Turbo encore actif : la bande passante n'est plus préservée aux heures de pointe.", "⚠️ Freeleech over, Turbo still on: bandwidth is no longer kept free at peak hours."))));
   if (val("FREELEECH") !== "false") kids.push(...gratuits(v, val("FREELEECH_GARDE") || "auto"));
   const ecrire = P => {
     const txt = Object.entries(P).filter(([, y]) => y.j || y.r || (y.p && y.p !== "auto")).map(([n, y]) => `${n.replace(/ /g, "_")}=${y.j}/${y.r}/${y.p}`).join(",");
@@ -2594,10 +2600,11 @@ function rendrePartage() {
     ...["mini", "econome", "normal", "genereux", "archive"].map(k => ligne(k, p.paliers[k])))));
   if (G.paliers && val("FREELEECH") !== "false")
     kids.push(el("details", {class: "cmp-pol", repli: "cmp-gratuits"}, el("summary", {}, L("🎁 Comparer les quantités de torrents gratuits", "🎁 Compare the amounts of free torrents")), el("div", {class: "tw"}, el("table", {},
-      el("tr", {}, ...[L("Palier", "Tier"), L("Disques", "Disks"), L("Par jour", "Per day"), L("Taille de chacun", "Size of each"), L("Place sur vos disques", "Space on your disks")].map(x => el("th", {}, x))),
+      el("tr", {}, ...[L("Palier", "Tier"), L("Disques", "Disks"), L("Par jour", "Per day"), L("Taille de chacun", "Size of each"), L("Place sur vos disques", "Space on your disks"), L("qBittorrent : reçus, envoyés, personnes servies", "qBittorrent: downloading, uploading, peers served")].map(x => el("th", {}, x))),
       ...Object.entries(G.paliers).map(([k, x]) => el("tr", {class: k === gPal && !gSm ? "ici" : ""}, el("td", {}, NOMSG[k] || k),
-        el("td", {}, {...TRANCHES(), archive: L("8 à 16 To", "8 to 16 TB"), intensif: L("16 à 32 To", "16 to 32 TB"), maximum: L("32 To et plus", "32 TB and more")}[k]),
-        el("td", {}, String(x.fl_jour)), el("td", {}, L(`${x.fl_taille} Go au plus`, `${x.fl_taille} GB at most`)), el("td", {}, go(x.fl_go * 1e9))))))));
+        el("td", {}, {...TRANCHES(), archive: L("8 à 16 To", "8 to 16 TB"), intensif: L("16 à 32 To", "16 to 32 TB"), maximum: L("32 To et plus", "32 TB and more"), turbo: L("pendant un freeleech", "during a freeleech")}[k]),
+        el("td", {}, String(x.fl_jour)), el("td", {}, L(`${x.fl_taille} Go au plus`, `${x.fl_taille} GB at most`)), el("td", {}, go(x.fl_go * 1e9)),
+        el("td", {}, x.dl ? `${x.dl} · ${x.envois} · ${x.servis}` : "–")))))));
   box.replaceChildren(...kids);
   // Sur mesure : valeurs du palier conseillé en grisé dans les champs vides
   const C = p.paliers[p.conseille] || {};

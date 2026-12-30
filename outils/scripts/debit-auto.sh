@@ -9,6 +9,8 @@ MODE="__MODE__"
 SEUIL_DOWN=__SEUIL_DOWN__ SEUIL_UP=__SEUIL_UP__
 CREUSES="__CREUSES__" CH_SEM="__CH_SEM__" CH_WE="__CH_WE__"
 PART_CH=__PART_CH__ PART_NO=__PART_NO__
+PALIER="__PALIER__" QBIT="__QBIT__"   # palier de qBittorrent (page Réglages) et ses limites
+NUIT="__NUIT__" QBIT_NUIT="__QBIT_TURBO__"   # turbo pendant les heures creuses (auto : connexion rapide seulement)
 DIR="__BASE__/debit" HIST="__BASE__/debit/mesures.txt"
 log() { echo "[debit-auto] $*"; }
 ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null)
@@ -60,7 +62,9 @@ read -r cap_d cap_u < <(awk '{if ($3 > d) d = $3; if ($4 > u) u = $4} END{printf
 cap_d=${cap_d:-0} cap_u=${cap_u:-0}
 petite=$(awk -v d="$cap_d" -v u="$cap_u" -v sd="$SEUIL_DOWN" -v su="$SEUIL_UP" 'BEGIN{print (d > 0 && (d < sd || u < su)) ? 1 : 0}')
 h=$((10#$(date +%H))); jour=$(date +%u)
-if [[ "$MODE" == false ]] || [[ "$MODE" != true && "$petite" == 0 ]] || awk -v d="$cap_d" 'BEGIN{exit !(d == 0)}'; then
+if [[ "$PALIER" == turbo ]]; then   # débridage demandé : aucune limite, même aux heures de pointe
+  periode="turbo"; part_d=100; part_u=100; raison="mode turbo : aucun bridage"
+elif [[ "$MODE" == false ]] || [[ "$MODE" != true && "$petite" == 0 ]] || awk -v d="$cap_d" 'BEGIN{exit !(d == 0)}'; then
   periode="libre"; part_d=100; part_u=100
   [[ "$MODE" == false ]] && raison="priorité désactivée (DEBIT_PRIORITE=false)" || raison="connexion assez rapide (${cap_d} / ${cap_u} Mb/s)"
   awk -v d="$cap_d" 'BEGIN{exit !(d == 0)}' && raison="débit pas encore mesuré"
@@ -85,25 +89,72 @@ if limites "$lim_d" "$lim_u"; then
 else
   log "qBittorrent injoignable (VPN en cours de connexion ?) : limites réappliquées au prochain passage."
 fi
-# File d'attente de qBittorrent selon la ligne : 3 téléchargements à la fois conviennent à une petite connexion, mais
-# brident la fibre. Les torrents au point mort (moins de 2 Ko/s pendant 1 min : sans source, ou terminés que personne
-# ne réclame) ne comptent plus dans les limites de téléchargements et de partages, mais libtorrent les compte toujours
-# dans le plafond global de torrents actifs : ce plafond est donc large (sinon une poignée de torrents sans source
-# occupe toutes les places et la file entière attend, y compris les partages utiles au ratio). Une limite changée à la main dans
-# qBittorrent est ensuite respectée (seules les valeurs posées ici, ou d'usine, sont ajustées).
+# Limites de qBittorrent selon son palier (page Réglages ; automatique : celui des torrents gratuits) : téléchargements, envois et torrents
+# actifs, connexions et personnes servies à la fois. Sur une petite ligne, elles sont rabaissées (sauf en turbo). Les
+# torrents au point mort (moins de 2 Ko/s pendant 1 min : sans source, ou terminés que personne ne réclame) ne comptent
+# plus dans les limites de téléchargements et de partages, mais libtorrent les compte toujours dans le plafond global de
+# torrents actifs : ce plafond est donc large (sinon une poignée de torrents sans source occupe toutes les places).
+# Une limite changée à la main dans qBittorrent est respectée ; choisir un autre palier la remplace.
 file_attente() {
-  local cur d u t lent ref ad=3 au=6 at=15
-  if   awk -v c="$cap_d" 'BEGIN{exit !(c >= 300)}'; then ad=8 au=15 at=40
-  elif awk -v c="$cap_d" 'BEGIN{exit !(c >= 100)}'; then ad=5 au=10 at=25
-  elif awk -v c="$cap_d" 'BEGIN{exit !(c > 0 && c < 30)}'; then ad=2 au=4 at=10; fi
+  local cur ad au at mc mct mu mut actif lien ref_p="" ref_a="" ref_l="" vise_a vise_l
+  read -r ad au at mc mct mu mut <<<"$QBIT"
+  [[ -n "${mut:-}" ]] || return 0
+  if [[ "$PALIER" != turbo && "$PALIER" != sur_mesure ]]; then
+    if   awk -v c="$cap_d" 'BEGIN{exit !(c > 0 && c < 30)}'; then (( ad > 2 )) && ad=2
+    elif awk -v c="$cap_d" 'BEGIN{exit !(c > 0 && c < 100)}'; then (( ad > 3 )) && ad=3; fi
+    if   awk -v c="$cap_u" 'BEGIN{exit !(c > 0 && c < 20)}'; then (( mu > 10 )) && mu=10; (( mut > 4 )) && mut=4
+    elif awk -v c="$cap_u" 'BEGIN{exit !(c > 0 && c < 100)}'; then (( mu > 40 )) && mu=40; fi
+  fi
   cur=$(qb "${QB}/app/preferences") || return 0
-  read -r d u t lent < <(jq -r '"\(.max_active_downloads) \(.max_active_uploads) \(.max_active_torrents) \(.dont_count_slow_torrents)"' <<<"$cur")
-  ref=$(cat "$DIR/file-attente.txt" 2>/dev/null) || ref="3 3 5"   # 3 3 5 = valeurs d'usine (et des petites configs)
-  [[ "$d $u $t" == "$ref" ]] || return 0
-  [[ "$d $u $t $lent" == "$ad $au $at true" ]] && return 0
-  qb -o /dev/null --data-urlencode "json={\"max_active_downloads\":${ad},\"max_active_uploads\":${au},\"max_active_torrents\":${at},\"dont_count_slow_torrents\":true}" \
-    "${QB}/app/setPreferences" || return 0
-  echo "$ad $au $at" > "$DIR/file-attente.txt"
-  log "File d'attente de qBittorrent : ${ad} téléchargements, ${au} partages et ${at} torrents actifs à la fois (ligne : ${cap_d} Mb/s) ; les torrents au point mort n'y comptent plus."
+  read -r actif lien < <(jq -r '"\(.max_active_downloads),\(.max_active_uploads),\(.max_active_torrents) \(.max_connec),\(.max_connec_per_torrent),\(.max_uploads),\(.max_uploads_per_torrent)"' <<<"$cur")
+  [[ -n "${lien:-}" ]] || return 0
+  vise_a="$ad,$au,$at" vise_l="$mc,$mct,$mu,$mut"
+  if [[ -r "$DIR/qbit-limites.txt" ]]; then read -r ref_p ref_a ref_l < "$DIR/qbit-limites.txt" || true
+  else
+    # Première fois : seules les valeurs posées par ArrMada, ou d'usine, sont remplacées.
+    ref_a=$(tr ' ' ',' < "$DIR/file-attente.txt" 2>/dev/null) || ref_a="3,3,5"
+    ref_l="$lien"; [[ "$lien" == 200,50,20,4 || "$lien" == 500,100,20,4 ]] || ref_l=à-la-main
+    ref_p="$PALIER"
+  fi
+  # Palier changé : ses valeurs remplacent tout. Sinon, seul ce qui n'a pas été retouché à la main suit.
+  if [[ "$ref_p" == "$PALIER" ]]; then
+    [[ "$actif" == "$ref_a" ]] || vise_a="$actif"
+    [[ "$lien" == "$ref_l" ]] || vise_l="$lien"
+  fi
+  if [[ "$actif $lien" != "$vise_a $vise_l" ]]; then
+    IFS=, read -r ad au at <<<"$vise_a"; IFS=, read -r mc mct mu mut <<<"$vise_l"
+    qb -o /dev/null --data-urlencode "json={\"max_active_downloads\":${ad},\"max_active_uploads\":${au},\"max_active_torrents\":${at},\"max_connec\":${mc},\"max_connec_per_torrent\":${mct},\"max_uploads\":${mu},\"max_uploads_per_torrent\":${mut},\"dont_count_slow_torrents\":true}" \
+      "${QB}/app/setPreferences" || return 0
+    log "qBittorrent, palier ${PALIER} : ${ad} téléchargements, ${au} envois et ${at} torrents actifs, ${mc} connexions, ${mu} personnes servies à la fois."
+  fi
+  # Retenu : les valeurs posées (ce qui a été gardé à la main reste différent de la référence).
+  [[ "$vise_a" == "$actif" && "$ref_p" == "$PALIER" && "$actif" != "$ref_a" ]] && vise_a="$ref_a"
+  [[ "$vise_l" == "$lien" && "$ref_p" == "$PALIER" && "$lien" != "$ref_l" ]] && vise_l="$ref_l"
+  echo "$PALIER $vise_a $vise_l" > "$DIR/qbit-limites.txt"
 }
-file_attente
+# Turbo la nuit (réglage « Turbo la nuit ») : pendant les heures creuses, qBittorrent prend les limites Turbo. Celles du
+# jour (retouches à la main comprises) sont mises de côté puis remises au matin ; qbit-limites.txt n'est pas touché.
+nuit_turbo() {
+  [[ "$PALIER" != turbo ]] && dans_plage "$CREUSES" "$h" || return 1
+  [[ "$NUIT" == true ]] && return 0
+  [[ "$NUIT" == auto && "$petite" == 0 ]] && awk -v d="$cap_d" 'BEGIN{exit !(d > 0)}'
+}
+turbo_de_nuit() {   # vrai tant que la nuit tient qBittorrent : les limites du jour attendront
+  local cur ad au at mc mct mu mut jour_f="$DIR/qbit-jour.json"
+  if nuit_turbo; then
+    [[ -e "$jour_f" ]] && return 0
+    cur=$(qb "${QB}/app/preferences") || return 0
+    jq -ce '{max_active_downloads, max_active_uploads, max_active_torrents, max_connec, max_connec_per_torrent, max_uploads, max_uploads_per_torrent}
+      | select(.max_connec != null)' <<<"$cur" > "$jour_f.tmp" && mv -f "$jour_f.tmp" "$jour_f" || return 0
+    read -r ad au at mc mct mu mut <<<"$QBIT_NUIT"
+    qb -o /dev/null --data-urlencode "json={\"max_active_downloads\":${ad},\"max_active_uploads\":${au},\"max_active_torrents\":${at},\"max_connec\":${mc},\"max_connec_per_torrent\":${mct},\"max_uploads\":${mu},\"max_uploads_per_torrent\":${mut},\"dont_count_slow_torrents\":true}" \
+      "${QB}/app/setPreferences" || { rm -f "$jour_f"; return 0; }
+    log "qBittorrent, turbo de nuit : ${ad} téléchargements et ${au} envois à la fois, ${mc} connexions, ${mu} personnes servies."
+    return 0
+  fi
+  [[ -e "$jour_f" ]] || return 1
+  qb -o /dev/null --data-urlencode "json=$(< "$jour_f")" "${QB}/app/setPreferences" || return 0
+  rm -f "$jour_f"; log "Fin de la nuit : limites du jour de qBittorrent remises."
+  return 1
+}
+turbo_de_nuit || file_attente

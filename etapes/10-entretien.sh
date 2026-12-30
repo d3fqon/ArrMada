@@ -556,6 +556,7 @@ sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${ME
   s#^ZEN_RE=\"__ZENRE__\"#ZEN_RE=\"${_zen_re}\"#;
   s|^ARCH_GO=__ARCH__ PRIO=\"__PRIO__\"$|ARCH_GO=${PARTAGE_ARCHIVE_GO} PRIO=\"${PARTAGE_PRIORITAIRES}\"|;
   s|^FL_GARDE=__FLGARDE__|FL_GARDE=${FREELEECH_GARDE}|;
+  s|^TURBO=__TURBO__$|TURBO=$([[ "$FREELEECH_PALIER" == turbo ]] && echo true || echo false)|;
   s|^VARIE=__VARIE__ FL_JOUR=__FLJOUR__ FL_TAILLE=__FLTAILLE__ ADULTE=__ADULTE__|VARIE=${C411_GRATUITS_VARIES} FL_JOUR=${FREELEECH_PAR_JOUR} FL_TAILLE=${FREELEECH_TAILLE_MAX} ADULTE=$([[ "$CONTENU_ADULTE" == partout ]] && echo false || echo true)|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"
@@ -637,7 +638,8 @@ cat "${SCRIPT_DIR}/outils/scripts/debit-auto.sh" > "${BASE_DIR}/scripts/debit-au
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__BASE__|${BASE_DIR}|g; s|__MODE__|${DEBIT_PRIORITE,,}|;
   s|__SEUIL_DOWN__|${DEBIT_SEUIL_DESCENTE}|; s|__SEUIL_UP__|${DEBIT_SEUIL_MONTEE}|; s|__CREUSES__|${DEBIT_HEURES_CREUSES}|;
   s|__CH_SEM__|${DEBIT_HEURES_CHARGEES_SEMAINE}|; s|__CH_WE__|${DEBIT_HEURES_CHARGEES_WEEKEND}|;
-  s|__PART_CH__|${DEBIT_PART_CHARGEES}|; s|__PART_NO__|${DEBIT_PART_NORMALES}|" "${BASE_DIR}/scripts/debit-auto.sh"
+  s|__PART_CH__|${DEBIT_PART_CHARGEES}|; s|__PART_NO__|${DEBIT_PART_NORMALES}|;
+  s|__PALIER__|${QBIT_EFFECTIF}|; s|__QBIT__|${QBIT_VALEURS}|; s|__NUIT__|${QBIT_NUIT_EFFECTIF}|; s|__QBIT_TURBO__|$(qbit_palier turbo)|" "${BASE_DIR}/scripts/debit-auto.sh"
 chmod +x "${BASE_DIR}/scripts/debit-auto.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/debit-auto.sh" "${BASE_DIR}/debit"
 cat > "${USER_SYSTEMD_DIR}/debit-auto.service" <<EOF
 [Unit]

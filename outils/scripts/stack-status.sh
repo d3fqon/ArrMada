@@ -174,15 +174,24 @@ content="<style>${css}</style>"
 # Identifiants (homer-creds.html) : la 1re ligne (« Se connecter ») partage la ligne des métriques, à gauche
 creds=$(cat "${BASE_DIR}/scripts/homer-creds.html" 2>/dev/null) || creds=""
 login=${creds%%$'\n'*}; rest=""; [[ "$creds" == *$'\n'* ]] && rest=${creds#*$'\n'}
+# Turbo : conseillé quand C411 est entièrement gratuit ; signalé s'il reste actif ensuite (bande passante des heures de
+# pointe non préservée). Même information pour le Pont (systeme.json) et le bandeau.
+TURBO_ACTIF=__TURBO_ACTIF__ turbo=""
+# shellcheck disable=SC2050   # repère remplacé à l'installation
+if [[ "__FREELEECH__" != false ]]; then
+  c4=$(jq -r 'if .etat == "ok" then (.freeleech == true) else empty end' "${BASE_DIR}/reglages/c411-profil.json" 2>/dev/null) || c4=""
+  if [[ "$c4" == true && "$TURBO_ACTIF" != true ]]; then turbo=proposer
+  elif [[ "$c4" == false && "$TURBO_ACTIF" == true ]]; then turbo=encore; fi
+fi
 # Mêmes mesures pour le Pont (accueil unifié) : pont/data/systeme.json, lu par /api/systeme (hors invités)
 if [[ -d "${BASE_DIR}/pont/data" ]]; then
   if [[ -z "$vpn" ]]; then vetat=""; elif [[ "$vpn" == *st-alert* ]]; then vetat=coupe; else vetat=ok; fi
   dlibre=$(timeout 10 df -P -h "$MEDIA_ROOT" 2>/dev/null | awk 'NR==2{print $4}' || true)
   nav=$(jq -c '{installee, derniere, disponible: (.disponible == true and (.dev | not))}' "${BASE_DIR}/reglages/navire.json" 2>/dev/null) || nav=null
   [[ -n "$nav" ]] || nav=null
-  jq -n --argjson arrmada "$nav" --argjson inscriptions "${insc_json:-[]}" --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
+  jq -n --argjson arrmada "$nav" --argjson inscriptions "${insc_json:-[]}" --arg turbo "$turbo" --arg vpn "$vetat" --argjson dpct "${dpct:-0}" --arg dlibre "${dlibre:-}" --arg dsante "${dsante:-}" --argjson cpu "${cpu:-0}" \
     --arg load "$load" --argjson mpct "${mpct:-0}" --arg mem "$mem" --argjson maj "$(date +%s)" --arg applis "$applis" \
-    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj, arrmada:$arrmada, inscriptions:$inscriptions,
+    '{vpn:$vpn, disque:{pct:$dpct, libre:$dlibre, sante:$dsante}, cpu:$cpu, charge:$load, ram:{pct:$mpct, detail:$mem}, maj:$maj, arrmada:$arrmada, inscriptions:$inscriptions, turbo:$turbo,
       applis:[$applis | split("\n")[] | select(length > 0) | split("\t") | {id:.[0], etat:.[1], statut:.[2]}]}' \
     > "${BASE_DIR}/pont/data/systeme.json.tmp" 2>/dev/null && mv -f "${BASE_DIR}/pont/data/systeme.json.tmp" "${BASE_DIR}/pont/data/systeme.json" \
     || rm -f "${BASE_DIR}/pont/data/systeme.json.tmp"
@@ -190,6 +199,8 @@ fi
 content+="<div class=\"st-line st-split\">${login}<div class=\"st-metrics\">${vpn:+<span>${vpn}</span>}<span class=\"${dcls}\" title=\"Disque : ${disk:-?}${dsante_txt:+ — santé : ${dsante_txt}}\">${dicon}${dlib}</span><span class=\"${ccls}\" title=\"Processeur (charge moyenne 1/5/15 min : ${load})\">${cicon}<span class=\"st-mot\">CPU </span>${cpu} %</span><span class=\"${mcls}\" title=\"Mémoire : ${mem}\">${micon}<span class=\"st-mot\">RAM </span>${mpct} %</span></div></div>"
 [[ -n "$dots" ]] && content+="<div class=\"st-line\">${dots}</div>"
 [[ -n "$insc_html" ]] && content+="<div class=\"st-line st-insc\">🎟️ Inscriptions ouvertes : ${insc_html} <span class=\"st-mot\">(page Réglages, Trackers privés)</span></div>"
+[[ "$turbo" == proposer ]] && content+="<div class=\"st-line st-insc\">🚀 C411 est entièrement gratuit : le Turbo peut valoir le coup <span class=\"st-mot\">(il fait sauter les limites et le bridage des heures de pointe ; page Réglages, Partage et ratio)</span></div>"
+[[ "$turbo" == encore ]] && content+="<div class=\"st-line st-insc\">⚠️ Freeleech terminé, Turbo encore actif <span class=\"st-mot\">(bande passante non préservée aux heures de pointe ; page Réglages, Partage et ratio)</span></div>"
 content+="${rest}"
 
 tmp=$(mktemp "${out}.XXXXXX") || exit 1

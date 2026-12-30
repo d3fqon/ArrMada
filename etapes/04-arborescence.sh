@@ -78,9 +78,9 @@ _trackers_json=$(while IFS='|' read -r _n _ _j _r _c _b; do
       '{nom:$n, jours_site:$s, jours:$a, ratio_min:$r, cross_seed:($c != "non"), bonus:$b, permanent:$p}'
   done <<<"$TRACKERS_REGLES" | jq -s -c '.') || _trackers_json='[]'
 # Rubrique Partage et ratio : taille des disques, palier conseillé, valeurs en vigueur et de chaque palier
-_grat=$(for _pal in mini econome normal genereux archive intensif maximum; do printf '%s ' "$_pal"; freeleech_palier "$_pal"; done \
+_grat=$(for _pal in mini econome normal genereux archive intensif maximum turbo; do printf '%s ' "$_pal"; echo "$(freeleech_palier "$_pal") $(qbit_palier "$_pal")"; done \
   | jq -R -s -c --arg c "$FREELEECH_CONSEILLE" --arg p "$FREELEECH_PALIER" '{conseille:$c, choisi:$p, paliers:(split("\n") | map(select(length > 0) | split(" ")
-      | {key:.[0], value:{fl_go:(.[1]|tonumber), fl_jour:(.[2]|tonumber), fl_taille:(.[3]|tonumber)}}) | from_entries)}') || _grat='{}'
+      | {key:.[0], value:{fl_go:(.[1]|tonumber), fl_jour:(.[2]|tonumber), fl_taille:(.[3]|tonumber), dl:(.[4]|tonumber), envois:(.[5]|tonumber), servis:(.[9]|tonumber)}}) | from_entries)}') || _grat='{}'
 { for _pal in mini econome normal genereux archive; do printf '%s ' "$_pal"; partage_palier "$_pal"; done; } \
   | jq -R -s --argjson gratuits "$_grat" --argjson go "$PARTAGE_DISQUES_GO" --arg c "$PARTAGE_PALIER_CONSEILLE" --arg pr "$PARTAGE_PROFIL" --arg pal "$PARTAGE_PALIER" \
       --arg prio "$PARTAGE_PRIORITAIRES" --arg zen "$C411_ZEN_ACTIF" --argjson trackers "${_trackers_json:-[]}" \

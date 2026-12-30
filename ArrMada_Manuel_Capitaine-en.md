@@ -869,8 +869,28 @@ Table: Amount of free torrents, by disk size
 | Archive | 8 to 16 TB | 10 | 60 GB | 5% |
 | Intensive | 16 to 32 TB | 20 | 60 GB | 6% |
 | Maximum | 32 TB and more | 40 | 60 GB | 7.5% |
+| Turbo | your choice, during a freeleech | 100 | 200 GB | 30% (20 TB at most) |
 
 **Amount of free torrents** setting, on *Automatic* by default: it follows the disk size, or the sharing policy if you have imposed one. You can pick another tier (about twenty a day is enough to touch every C411 category), or *Custom* (Expert) to set the number, size and space by hand. These numbers are the ship's own, not a tracker limit: check each site's rules before going higher.
+
+**qBittorrent follows the same tier**, and **Turbo** removes everything. **qBittorrent limits** setting: *Automatic* (follows the free torrents, lowered on a small line and, on a machine with less than 8 GB of memory, no higher than *Normal*), a chosen tier, or *Custom* (Expert mode). A limit changed in qBittorrent is kept as long as the tier does not change.
+
+**At night**, during off-peak hours (*Internet connection* section, 1 am to 8 am by default), qBittorrent switches to the Turbo limits by itself, then gets the daytime ones back in the morning, hand changes included. **Turbo at night** setting: *Automatic* (automatic qBittorrent limits, a fast connection, at least 8 GB of memory), *Every night* or *Never*.
+
+Table: qBittorrent limits by tier
+
+| Tier | Downloads | Torrents uploading | Connections | People served |
+|---|---|---|---|---|
+| Mini | 2 | 4 | 150 | 15 |
+| Économe | 3 | 6 | 200 | 20 |
+| Normal | 5 | 10 | 300 | 40 |
+| Généreux | 8 | 15 | 400 | 60 |
+| Archive | 8 | 30 | 500 | 80 |
+| Intensive | 12 | 60 | 600 | 100 |
+| Maximum | 15 | 100 | 800 | 150 |
+| Turbo | 40 | 200 | 2000 | 500 |
+
+**Turbo** removes the limits and the throttling that keeps bandwidth free at peak hours (*Internet connection* section): the household no longer comes first. Chosen for the free torrents (100 a day, up to 200 GB each, 30% of the disks, 20 TB at most), it also keeps C411's new releases coming alongside the varied categories. When C411 is entirely free, the home pages (The Deck and the classic one) and the Settings page suggest it to the captain, then warn if it stays on after the freeleech.
 
 **Free torrents (autobrr).** *Freeleech* torrents don't count as downloaded, but the upload does. autobrr (card in the **Administration** menu, `admin` and the administration password) grabs them as soon as they're out, when there are the most people to upload to, within their tier's limits (table above), filed apart outside the library (`downloads/freeleech`) and removed after seeding. It pauses when their space is full or the disk nears the clean-up threshold, hence a sometimes empty list. **C411 all free: vary the categories** setting: when the whole of C411 is free (read with its API key), the day's torrents come from the categories the library doesn't take (games, applications, sport, press, shows, audiobooks...), one of each before taking another, most wanted and most popular first (nothing if nobody wants it); the daily number, size and space stay those of the tier. Nobody has checked them: don't run any game or application. **Keep the free torrents** setting: the tier's common rule, at least 3 months, 6 months or 1 year, until the space is full (the least active then make way), or always. The **Seeding and ratio** section shows the space used by category (films, games, press…), the space needed for each duration, and cleans up everything or a single category (minimum seeding always respected). **📥 To Jellyfin** button for films, series, shows and TV programmes: the list opens in « Bring in your collection », nothing ticked in advance; what you choose joins the library with no extra space, and the torrent keeps seeding. Without the varied categories setting, free torrents take whatever the tracker offers, adult content included (never in the library, invisible in the apps); set **Adult content** to « Kept out everywhere » to keep it out of here too (tracker's adult category and names with XXX). What is already there stays until it has finished seeding. In December, the Settings page reminds you of the **Advent calendar** of C411 and TorrentLeech, if they are among your trackers: the day's gift is opened by hand, on the site; for TorrentLeech, the reminder goes away once the gift is claimed, and the « open the daily gift automatically » setting does it for you (on C411, the ship can do many things, but not open a little cardboard door). **TorrentLeech account:** the site has no API, so the ship reads your profile page four times a day (ratio, points, « hit and run ») and shows it in « Sharing and ratio ». Nothing is changed there, except opening the daily gift if you turn it on; if the site changes its page, you are told, and no wrong figure is shown.
 

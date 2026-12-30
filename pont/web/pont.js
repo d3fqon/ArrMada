@@ -11,7 +11,7 @@ fr: {
   nav_accueil: "Accueil", nav_decouvrir: "Découvrir", nav_encours: "En cours", nav_calendrier: "Calendrier", nav_etat: "État des applications", nav_reglages: "Mes préférences", compte_t: "Mon compte et mot de passe", deconnexion: "Se déconnecter", profil_menu: "Mon profil",
   chercher: "Chercher un film ou une série", invite: "Invité", classique_lien: "Ouvrir l'accueil classique",
   bonjour: "Bonjour", bonsoir: "Bonsoir", tout_ok: "Tout est en ordre", pannes: n => `${n} application${n > 1 ? "s ne répondent" : " ne répond"} pas`,
-  sys_vpn_ok: "Téléchargements protégés", sys_vpn_ko: "Téléchargements à l'arrêt (VPN coupé)", sys_disque: "Disque", sys_libres: "libres", sys_disque_att: "Disque à surveiller", sys_arrmada: v => `ArrMada ${v} disponible`, sys_insc: n => `Inscriptions ouvertes : ${n}`, sys_disque_panne: "Disque en panne", sys_cpu: "Processeur", sys_ram: "Mémoire",
+  sys_vpn_ok: "Téléchargements protégés", sys_vpn_ko: "Téléchargements à l'arrêt (VPN coupé)", sys_disque: "Disque", sys_libres: "libres", sys_disque_att: "Disque à surveiller", sys_turbo: "Freeleech C411 : pensez au Turbo", sys_turbo_d: "Le Turbo fait sauter les limites et le bridage des heures de pointe", sys_turbo_encore: "Turbo encore actif", sys_turbo_encore_d: "Freeleech terminé : la bande passante n'est plus préservée aux heures de pointe", sys_arrmada: v => `ArrMada ${v} disponible`, sys_insc: n => `Inscriptions ouvertes : ${n}`, sys_disque_panne: "Disque en panne", sys_cpu: "Processeur", sys_ram: "Mémoire",
   reprendre: "Reprendre", recents: "Ajouts récents", musique: "Musique récente", prochainement: "Prochainement", demandes: "Mes demandes",
   en_cours_titre: "En cours", en_cours_sous: "Ce qui arrive sur le serveur", via: "via", tout_voir: "Tout voir", tout_afficher: "Voir plus +", moins_afficher: "Voir moins −", ouvrir: n => `Ouvrir ${n}`,
   sans_lien_t: "Aucun compte Jellyfin à votre nom", sans_lien: n => `Demandez au capitaine de créer le compte « ${n} » dans Jellyfin : vos reprises et les nouveautés apparaîtront ici.`,
@@ -49,7 +49,7 @@ en: {
   nav_accueil: "Home", nav_decouvrir: "Discover", nav_encours: "In progress", nav_calendrier: "Calendar", nav_etat: "App status", nav_reglages: "My preferences", compte_t: "My account and password", deconnexion: "Sign out", profil_menu: "My profile",
   chercher: "Search movies and shows", invite: "Guest", classique_lien: "Open the classic home page",
   bonjour: "Good morning", bonsoir: "Good evening", tout_ok: "Everything is running", pannes: n => `${n} app${n > 1 ? "s are" : " is"} not responding`,
-  sys_vpn_ok: "Downloads protected", sys_vpn_ko: "Downloads stopped (VPN down)", sys_disque: "Disk", sys_libres: "free", sys_disque_att: "Disk needs attention", sys_arrmada: v => `ArrMada ${v} available`, sys_insc: n => `Open signups: ${n}`, sys_disque_panne: "Disk failing", sys_cpu: "Processor", sys_ram: "Memory",
+  sys_vpn_ok: "Downloads protected", sys_vpn_ko: "Downloads stopped (VPN down)", sys_disque: "Disk", sys_libres: "free", sys_disque_att: "Disk needs attention", sys_turbo: "C411 freeleech: consider Turbo", sys_turbo_d: "Turbo removes the limits and the peak-hour throttling", sys_turbo_encore: "Turbo still on", sys_turbo_encore_d: "Freeleech over: bandwidth is no longer kept free at peak hours", sys_arrmada: v => `ArrMada ${v} available`, sys_insc: n => `Open signups: ${n}`, sys_disque_panne: "Disk failing", sys_cpu: "Processor", sys_ram: "Memory",
   reprendre: "Continue watching", recents: "Recently added", musique: "New music", prochainement: "Coming up", demandes: "My requests",
   en_cours_titre: "In progress", en_cours_sous: "What is arriving on the server", via: "via", tout_voir: "See all", tout_afficher: "Show more +", moins_afficher: "Show less −", ouvrir: n => `Open ${n}`,
   sans_lien_t: "No Jellyfin account in your name", sans_lien: n => `Ask the administrator to create the account “${n}” in Jellyfin: your resume list and new releases will show up here.`,
@@ -87,7 +87,7 @@ de: {
   nav_accueil: "Start", nav_decouvrir: "Entdecken", nav_encours: "Unterwegs", nav_calendrier: "Kalender", nav_etat: "Zustand der Apps", nav_reglages: "Meine Einstellungen", compte_t: "Mein Konto und Passwort", deconnexion: "Abmelden", profil_menu: "Mein Profil",
   chercher: "Film oder Serie suchen", invite: "Gast", classique_lien: "Klassische Startseite öffnen",
   bonjour: "Guten Tag", bonsoir: "Guten Abend", tout_ok: "Alles läuft", pannes: n => `${n} App${n > 1 ? "s antworten" : " antwortet"} nicht`,
-  sys_vpn_ok: "Downloads geschützt", sys_vpn_ko: "Downloads angehalten (VPN getrennt)", sys_disque: "Festplatte", sys_libres: "frei", sys_disque_att: "Festplatte prüfen", sys_arrmada: v => `ArrMada ${v} verfügbar`, sys_insc: n => `Anmeldung offen: ${n}`, sys_disque_panne: "Festplatte defekt", sys_cpu: "Prozessor", sys_ram: "Arbeitsspeicher",
+  sys_vpn_ok: "Downloads geschützt", sys_vpn_ko: "Downloads angehalten (VPN getrennt)", sys_disque: "Festplatte", sys_libres: "frei", sys_disque_att: "Festplatte prüfen", sys_turbo: "C411-Freeleech: Turbo lohnt sich", sys_turbo_d: "Turbo hebt die Grenzen und die Drosselung in Stoßzeiten auf", sys_turbo_encore: "Turbo noch aktiv", sys_turbo_encore_d: "Freeleech vorbei: In Stoßzeiten wird keine Bandbreite mehr freigehalten", sys_arrmada: v => `ArrMada ${v} verfügbar`, sys_insc: n => `Anmeldung offen: ${n}`, sys_disque_panne: "Festplatte defekt", sys_cpu: "Prozessor", sys_ram: "Arbeitsspeicher",
   reprendre: "Weiterschauen", recents: "Neu hinzugefügt", musique: "Neue Musik", prochainement: "Demnächst", demandes: "Meine Wünsche",
   en_cours_titre: "Unterwegs", en_cours_sous: "Was gerade auf den Server kommt", via: "über", tout_voir: "Alle anzeigen", tout_afficher: "Mehr zeigen +", moins_afficher: "Weniger zeigen −", ouvrir: n => `${n} öffnen`,
   sans_lien_t: "Kein Jellyfin-Konto auf deinen Namen", sans_lien: n => `Bitte den Kapitän, das Konto „${n}“ in Jellyfin anzulegen: Weiterschauen und Neuheiten erscheinen dann hier.`,
@@ -125,7 +125,7 @@ es: {
   nav_accueil: "Inicio", nav_decouvrir: "Descubrir", nav_encours: "En curso", nav_calendrier: "Calendario", nav_etat: "Estado de las aplicaciones", nav_reglages: "Mis preferencias", compte_t: "Mi cuenta y contraseña", deconnexion: "Cerrar sesión", profil_menu: "Mi perfil",
   chercher: "Buscar una película o una serie", invite: "Invitado", classique_lien: "Abrir el inicio clásico",
   bonjour: "Buenos días", bonsoir: "Buenas noches", tout_ok: "Todo en orden", pannes: n => `${n} aplicaci${n > 1 ? "ones no responden" : "ón no responde"}`,
-  sys_vpn_ok: "Descargas protegidas", sys_vpn_ko: "Descargas paradas (VPN caída)", sys_disque: "Disco", sys_libres: "libres", sys_disque_att: "Disco a vigilar", sys_arrmada: v => `ArrMada ${v} disponible`, sys_insc: n => `Inscripciones abiertas: ${n}`, sys_disque_panne: "Disco averiado", sys_cpu: "Procesador", sys_ram: "Memoria",
+  sys_vpn_ok: "Descargas protegidas", sys_vpn_ko: "Descargas paradas (VPN caída)", sys_disque: "Disco", sys_libres: "libres", sys_disque_att: "Disco a vigilar", sys_turbo: "Freeleech en C411: piense en Turbo", sys_turbo_d: "Turbo quita los límites y el frenado de las horas punta", sys_turbo_encore: "Turbo aún activo", sys_turbo_encore_d: "Freeleech terminado: ya no se reserva ancho de banda en las horas punta", sys_arrmada: v => `ArrMada ${v} disponible`, sys_insc: n => `Inscripciones abiertas: ${n}`, sys_disque_panne: "Disco averiado", sys_cpu: "Procesador", sys_ram: "Memoria",
   reprendre: "Seguir viendo", recents: "Añadidos recientemente", musique: "Música reciente", prochainement: "Próximamente", demandes: "Mis peticiones",
   en_cours_titre: "En curso", en_cours_sous: "Lo que está llegando al servidor", via: "vía", tout_voir: "Ver todo", tout_afficher: "Ver más +", moins_afficher: "Ver menos −", ouvrir: n => `Abrir ${n}`,
   sans_lien_t: "No hay ninguna cuenta de Jellyfin a tu nombre", sans_lien: n => `Pide al administrador que cree la cuenta «${n}» en Jellyfin: lo que estés viendo y las novedades aparecerán aquí.`,
@@ -163,7 +163,7 @@ it: {
   nav_accueil: "Home", nav_decouvrir: "Scopri", nav_encours: "In corso", nav_calendrier: "Calendario", nav_etat: "Stato delle app", nav_reglages: "Le mie preferenze", compte_t: "Il mio account e password", deconnexion: "Esci", profil_menu: "Il mio profilo",
   chercher: "Cerca un film o una serie", invite: "Ospite", classique_lien: "Apri la home classica",
   bonjour: "Buongiorno", bonsoir: "Buonasera", tout_ok: "Tutto in ordine", pannes: n => `${n} app non ${n > 1 ? "rispondono" : "risponde"}`,
-  sys_vpn_ok: "Download protetti", sys_vpn_ko: "Download fermi (VPN interrotta)", sys_disque: "Disco", sys_libres: "liberi", sys_disque_att: "Disco da controllare", sys_arrmada: v => `ArrMada ${v} disponibile`, sys_insc: n => `Iscrizioni aperte: ${n}`, sys_disque_panne: "Disco guasto", sys_cpu: "Processore", sys_ram: "Memoria",
+  sys_vpn_ok: "Download protetti", sys_vpn_ko: "Download fermi (VPN interrotta)", sys_disque: "Disco", sys_libres: "liberi", sys_disque_att: "Disco da controllare", sys_turbo: "Freeleech su C411: valuta il Turbo", sys_turbo_d: "Il Turbo toglie i limiti e il freno delle ore di punta", sys_turbo_encore: "Turbo ancora attivo", sys_turbo_encore_d: "Freeleech finito: la banda non è più tenuta libera nelle ore di punta", sys_arrmada: v => `ArrMada ${v} disponibile`, sys_insc: n => `Iscrizioni aperte: ${n}`, sys_disque_panne: "Disco guasto", sys_cpu: "Processore", sys_ram: "Memoria",
   reprendre: "Continua a guardare", recents: "Aggiunti di recente", musique: "Musica recente", prochainement: "Prossimamente", demandes: "Le mie richieste",
   en_cours_titre: "In corso", en_cours_sous: "Quello che sta arrivando sul server", via: "tramite", tout_voir: "Vedi tutto", tout_afficher: "Mostra altro +", moins_afficher: "Mostra meno −", ouvrir: n => `Apri ${n}`,
   sans_lien_t: "Nessun account Jellyfin a tuo nome", sans_lien: n => `Chiedi all'amministratore di creare l'account «${n}» in Jellyfin: quello che stai guardando e le novità compariranno qui.`,
@@ -201,7 +201,7 @@ it: {
   nav_accueil: "Início", nav_decouvrir: "Descobrir", nav_encours: "Em andamento", nav_calendrier: "Calendário", nav_etat: "Estado dos aplicativos", nav_reglages: "Minhas preferências", compte_t: "Minha conta e senha", deconnexion: "Sair", profil_menu: "Meu perfil",
   chercher: "Buscar um filme ou uma série", invite: "Convidado", classique_lien: "Abrir o início clássico",
   bonjour: "Bom dia", bonsoir: "Boa noite", tout_ok: "Tudo em ordem", pannes: n => `${n} aplicativo${n > 1 ? "s não respondem" : " não responde"}`,
-  sys_vpn_ok: "Downloads protegidos", sys_vpn_ko: "Downloads parados (VPN caída)", sys_disque: "Disco", sys_libres: "livres", sys_disque_att: "Disco a vigiar", sys_arrmada: v => `ArrMada ${v} disponível`, sys_insc: n => `Inscrições abertas: ${n}`, sys_disque_panne: "Disco com defeito", sys_cpu: "Processador", sys_ram: "Memória",
+  sys_vpn_ok: "Downloads protegidos", sys_vpn_ko: "Downloads parados (VPN caída)", sys_disque: "Disco", sys_libres: "livres", sys_disque_att: "Disco a vigiar", sys_turbo: "Freeleech no C411: considere o Turbo", sys_turbo_d: "O Turbo tira os limites e o freio dos horários de pico", sys_turbo_encore: "Turbo ainda ativo", sys_turbo_encore_d: "Freeleech encerrado: a banda não é mais preservada nos horários de pico", sys_arrmada: v => `ArrMada ${v} disponível`, sys_insc: n => `Inscrições abertas: ${n}`, sys_disque_panne: "Disco com defeito", sys_cpu: "Processador", sys_ram: "Memória",
   reprendre: "Continuar assistindo", recents: "Adicionados recentemente", musique: "Música recente", prochainement: "Em breve", demandes: "Meus pedidos",
   en_cours_titre: "Em andamento", en_cours_sous: "O que está chegando ao servidor", via: "via", tout_voir: "Ver tudo", tout_afficher: "Ver mais +", moins_afficher: "Ver menos −", ouvrir: n => `Abrir ${n}`,
   sans_lien_t: "Nenhuma conta do Jellyfin no seu nome", sans_lien: n => `Peça ao administrador para criar a conta “${n}” no Jellyfin: o que você está assistindo e as novidades vão aparecer aqui.`,
@@ -1266,6 +1266,13 @@ function bandeauInfos(sante, sys) {
       p.className = "info bonne";
       infos.push(ins.length === 1 ? h("a", { class: p.className, href: ins[0].url, target: "_blank", rel: "noopener", title: p.title }, ...p.childNodes)
         : me.reglages ? h("a", { class: p.className, href: me.reglages.replace(/\/?$/, "/") + "#reglages", title: p.title }, ...p.childNodes) : p);
+    }
+    // Freeleech C411 (pour le capitaine) : Turbo conseillé, ou encore actif alors que le freeleech est fini
+    if (me.admin && (y.turbo === "proposer" || y.turbo === "encore")) {
+      const k = y.turbo === "encore" ? "sys_turbo_encore" : "sys_turbo";
+      const p = puce(true, t(k + "_d"), h("span", { "aria-hidden": "true" }, y.turbo === "encore" ? "⚠️" : "🚀"), t(k));
+      if (y.turbo === "proposer") p.className = "info bonne";
+      infos.push(me.reglages ? h("a", { class: p.className, href: me.reglages.replace(/\/?$/, "/") + "#reglages", title: p.title }, ...p.childNodes) : p);
     }
     infos.push(puce((y.ram || {}).pct >= 90, `${t("sys_ram")} : ${(y.ram || {}).detail || ""}`, icone("ram", "📊"), `RAM ${(y.ram || {}).pct} %`));
   }

@@ -16,7 +16,7 @@ if [[ -n "$WEATHER_CITY" ]]; then
     | jq -r '.results[0] | "\(.latitude) \(.longitude)"' 2>/dev/null) || true
   [[ "$WEATHER_LAT" =~ ^-?[0-9.]+$ ]] || { WEATHER_LAT="" WEATHER_LON=""; warn "Météo : ville « ${WEATHER_CITY} » introuvable (Open-Meteo) — météo masquée dans Homer."; }
 fi
-sed -i "s|__BASE_DIR__|${BASE_DIR}|; s|__MEDIA_ROOT__|${MEDIA_ROOT}|; s|__WEATHER_LAT__|${WEATHER_LAT}|; s|__WEATHER_LON__|${WEATHER_LON}|; s|__WEATHER_CITY__|${WEATHER_NAME}|" "${BASE_DIR}/scripts/stack-status.sh"
+sed -i "s|__BASE_DIR__|${BASE_DIR}|; s|__MEDIA_ROOT__|${MEDIA_ROOT}|; s|__WEATHER_LAT__|${WEATHER_LAT}|; s|__WEATHER_LON__|${WEATHER_LON}|; s|__WEATHER_CITY__|${WEATHER_NAME}|; s|__TURBO_ACTIF__|${TURBO_ACTIF}|; s|__FREELEECH__|${FREELEECH}|" "${BASE_DIR}/scripts/stack-status.sh"
 rm -f "${BASE_DIR}/scripts/.weather-cache.json"   # la ville a pu changer
 chmod +x "${BASE_DIR}/scripts/stack-status.sh"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/stack-status.sh"

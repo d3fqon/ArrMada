@@ -1099,7 +1099,7 @@ for _k in PARTAGE_PRIVE_JOURS PARTAGE_PRIVE_RATIO PARTAGE_PRIVE_JOURS_MAX PARTAG
 done
 PARTAGE_PROFIL="${PARTAGE_PROFIL:-$([[ "$_partage_perso" == true ]] && echo sur_mesure || echo auto)}"
 [[ "$PARTAGE_PROFIL" =~ ^(auto|mini|econome|normal|genereux|archive|sur_mesure)$ ]] || PARTAGE_PROFIL=auto
-if [[ ! "${FREELEECH_PALIER:-}" =~ ^(auto|mini|econome|normal|genereux|archive|intensif|maximum|sur_mesure)$ ]]; then
+if [[ ! "${FREELEECH_PALIER:-}" =~ ^(auto|mini|econome|normal|genereux|archive|intensif|maximum|turbo|sur_mesure)$ ]]; then
   # Un PARTAGE_PROFIL imposé l'a toujours emporté sur ces trois valeurs
   FREELEECH_PALIER=auto
   [[ "$PARTAGE_PROFIL" =~ ^(auto|sur_mesure)$ && -n "${FREELEECH_GO:-}${FREELEECH_PAR_JOUR:-}${FREELEECH_TAILLE_MAX:-}" ]] && FREELEECH_PALIER=sur_mesure
@@ -1136,11 +1136,28 @@ freeleech_palier() {
     archive)  f=50 n=10 t=60 ;;
     intensif) f=60 n=20 t=60 ;;   # C411 a une vingtaine de catégories hors bibliothèque : une de chaque par jour
     maximum)  f=75 n=40 t=60 ;;
+    turbo)    f=300 n=100 t=200 ;;  # tout débridé, pour un freeleech : les maxima de la page Réglages
   esac
   f=$(( PARTAGE_DISQUES_GO * f / 1000 ))
+  (( f > 20000 )) && f=20000
   if [[ "$1" == mini ]]; then (( f < 5 )) && f=5; else f=$(( f / 10 * 10 )); (( f < 20 )) && f=20; fi
   (( t > f * 4 / 5 )) && t=$(( f * 4 / 5 ))   # gros palier imposé sur un petit disque : jamais un torrent plus gros que la place
   echo "$f $n $t"
+}
+# palier -> limites de qBittorrent : téléchargements, envois et torrents actifs à la fois, connexions (en tout, par
+# torrent), personnes servies à la fois (en tout, par torrent). Mêmes noms que les paliers ci-dessus : celui des torrents
+# gratuits les fixe aussi (debit-auto.sh les applique et les rabaisse sur une petite ligne, sauf en turbo).
+qbit_palier() {
+  case "$1" in
+    mini)     echo "2 4 10 150 40 15 4" ;;
+    econome)  echo "3 6 15 200 50 20 4" ;;
+    normal)   echo "5 10 25 300 60 40 5" ;;
+    genereux) echo "8 15 40 400 80 60 6" ;;
+    archive)  echo "8 30 80 500 100 80 8" ;;
+    intensif) echo "12 60 150 600 100 100 8" ;;
+    maximum)  echo "15 100 250 800 100 150 10" ;;
+    turbo)    echo "40 200 1000 2000 200 500 20" ;;
+  esac
 }
 PARTAGE_PALIER=$PARTAGE_PROFIL; [[ "$PARTAGE_PROFIL" == auto || "$PARTAGE_PROFIL" == sur_mesure ]] && PARTAGE_PALIER=$PARTAGE_PALIER_CONSEILLE
 read -r _pj _pr _px _pa <<<"$(partage_palier "$PARTAGE_PALIER")"
@@ -1155,6 +1172,35 @@ fi
 _pal=$FREELEECH_PALIER; [[ "$_pal" == auto || "$_pal" == sur_mesure ]] && _pal=$FREELEECH_CONSEILLE
 read -r _pf _pn _pt <<<"$(freeleech_palier "$_pal")"
 [[ "$FREELEECH_PALIER" == sur_mesure ]] || FREELEECH_GO=$_pf FREELEECH_PAR_JOUR=$_pn FREELEECH_TAILLE_MAX=$_pt
+# QBIT_PALIER : limites de qBittorrent. auto = le palier des torrents gratuits (sans eux : celui du partage), pas au-delà
+# de « normal » sur une petite machine (moins de 8 Go de mémoire) ; un palier choisi ; ou sur_mesure (QBIT_TELECHARGEMENTS,
+# QBIT_ENVOIS, QBIT_CONNEXIONS, QBIT_SERVIS ; vide = valeur du palier automatique). turbo fait aussi sauter le bridage
+# qui préserve la bande passante aux heures de pointe (debit-auto.sh).
+QBIT_PALIER="${QBIT_PALIER:-auto}"
+QBIT_TELECHARGEMENTS="${QBIT_TELECHARGEMENTS-}" QBIT_ENVOIS="${QBIT_ENVOIS-}" QBIT_CONNEXIONS="${QBIT_CONNEXIONS-}" QBIT_SERVIS="${QBIT_SERVIS-}"
+[[ "$QBIT_PALIER" =~ ^(auto|mini|econome|normal|genereux|archive|intensif|maximum|turbo|sur_mesure)$ ]] || QBIT_PALIER=auto
+_qb=$_pal; [[ "${FREELEECH:-auto}" == false ]] && _qb=$PARTAGE_PALIER
+_qb_kb=$(awk '/^MemTotal:/{print $2}' /proc/meminfo 2>/dev/null) || _qb_kb=0
+[[ "$_qb" =~ ^(genereux|archive|intensif|maximum)$ ]] && (( ${_qb_kb:-0} > 0 && _qb_kb < 7500000 )) && _qb=normal
+[[ "$QBIT_PALIER" =~ ^(auto|sur_mesure)$ ]] || _qb=$QBIT_PALIER
+# Palier appliqué et ses sept valeurs (dans l'ordre de qbit_palier)
+read -r _qd _qu _qa _qc _qct _qs _qst <<<"$(qbit_palier "$_qb")"
+if [[ "$QBIT_PALIER" == sur_mesure ]]; then
+  _qb=sur_mesure
+  [[ "${QBIT_TELECHARGEMENTS:-}" =~ ^[1-9][0-9]{0,2}$ ]] && _qd=$QBIT_TELECHARGEMENTS
+  [[ "${QBIT_ENVOIS:-}" =~ ^[1-9][0-9]{0,3}$ ]] && _qu=$QBIT_ENVOIS
+  [[ "${QBIT_CONNEXIONS:-}" =~ ^[1-9][0-9]{1,3}$ ]] && _qc=$QBIT_CONNEXIONS
+  [[ "${QBIT_SERVIS:-}" =~ ^[1-9][0-9]{0,3}$ ]] && _qs=$QBIT_SERVIS
+  (( _qa < _qd + _qu )) && _qa=$(( _qd + _qu ))
+fi
+QBIT_EFFECTIF=$_qb QBIT_VALEURS="$_qd $_qu $_qa $_qc $_qct $_qs $_qst"
+# QBIT_NUIT : limites Turbo de qBittorrent pendant les heures creuses (DEBIT_HEURES_CREUSES), celles du jour remises au
+# matin. auto = limites automatiques, au moins 8 Go de mémoire et connexion rapide (vérifiée par debit-auto.sh) ; true ; false.
+QBIT_NUIT="${QBIT_NUIT:-auto}"; [[ "$QBIT_NUIT" =~ ^(auto|true|false)$ ]] || QBIT_NUIT=auto
+QBIT_NUIT_EFFECTIF=$QBIT_NUIT
+[[ "$QBIT_NUIT" == auto ]] && { [[ "$QBIT_PALIER" != auto ]] || (( ${_qb_kb:-0} < 7500000 )); } && QBIT_NUIT_EFFECTIF=false
+# Turbo quelque part (torrents gratuits ou qBittorrent) : les avis des accueils en tiennent compte
+TURBO_ACTIF=false; [[ "$FREELEECH_PALIER" == turbo || "$QBIT_EFFECTIF" == turbo ]] && TURBO_ACTIF=true
 PARTAGE_PRIVE_JOURS="${PARTAGE_PRIVE_JOURS:-$_pj}"
 PARTAGE_PRIVE_RATIO="${PARTAGE_PRIVE_RATIO:-$_pr}"
 PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-$_px}"

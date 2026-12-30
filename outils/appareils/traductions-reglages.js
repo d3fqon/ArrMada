@@ -828,6 +828,11 @@ const TR = {
 "Taille de chacun": "Größe je Torrent",
 "Place sur vos disques": "Platz auf Ihren Festplatten",
 "Intensif": "Intensiv",
+"🚀 C411 est entièrement gratuit : le palier Turbo peut valoir le coup.": "🚀 C411 ist komplett kostenlos: Die Turbo-Stufe könnte sich lohnen.",
+"Il fait sauter les limites et le bridage qui préserve la bande passante aux heures de pointe (réglage « Quantité de torrents gratuits », puis « Appliquer »).": "Sie hebt die Grenzen und die Drosselung auf, die in Stoßzeiten Bandbreite freihält (Einstellung „Menge der kostenlosen Torrents“, dann „Anwenden“).",
+"⚠️ Freeleech terminé, Turbo encore actif : la bande passante n'est plus préservée aux heures de pointe.": "⚠️ Freeleech vorbei, Turbo noch aktiv: In Stoßzeiten wird keine Bandbreite mehr freigehalten.",
+"qBittorrent : reçus, envoyés, personnes servies": "qBittorrent: lädt, sendet, bediente Personen",
+"pendant un freeleech": "während eines Freeleech",
 "Maximum": "Maximum",
 "8 à 16 To": "8 bis 16 TB",
 "16 à 32 To": "16 bis 32 TB",
@@ -1828,6 +1833,43 @@ const TR = {
 "false": "Nie"
 }
 },
+"QBIT_PALIER": {
+"label": "qBittorrent-Grenzen",
+"choix": {
+"auto": "Automatisch: folgt den kostenlosen Torrents (empfohlen)",
+"mini": "Mini",
+"econome": "Sparsam",
+"normal": "Normal",
+"genereux": "Großzügig",
+"archive": "Archiv",
+"intensif": "Intensiv",
+"maximum": "Maximum",
+"turbo": "Turbo: alles entfesselt, auch in Stoßzeiten",
+"sur_mesure": "Eigene: jeder Wert von Hand (Expertenmodus)"
+},
+"aide": "Wie viele Torrents qBittorrent gleichzeitig bearbeitet und an wie viele Personen es sendet. „Automatisch“ folgt der Stufe der kostenlosen Torrents, bei kleiner Leitung niedriger. „Turbo“ hebt diese Grenzen und die Drosselung auf, die in Stoßzeiten Bandbreite freihält: lohnt sich bei einem Freeleech. Eine in qBittorrent geänderte Grenze bleibt, solange die Stufe gleich bleibt."
+},
+"QBIT_TELECHARGEMENTS": {
+"label": "Downloads gleichzeitig"
+},
+"QBIT_ENVOIS": {
+"label": "Gleichzeitig hochladende Torrents"
+},
+"QBIT_CONNEXIONS": {
+"label": "Verbindungen insgesamt"
+},
+"QBIT_SERVIS": {
+"label": "Gleichzeitig bediente Personen"
+},
+"QBIT_NUIT": {
+"label": "Turbo bei Nacht",
+"choix": {
+"auto": "Automatisch",
+"true": "Jede Nacht",
+"false": "Nie"
+},
+"aide": "In den schwachen Stunden (Einstellung „Schwache Stunden (Schleusen offen)“) wechselt qBittorrent auf die Turbo-Grenzen und erhält morgens die Tageswerte zurück. „Automatisch“: nur bei automatischen qBittorrent-Grenzen, schneller Leitung und mindestens 8 GB Arbeitsspeicher."
+},
 "FREELEECH_PALIER": {
 "label": "Menge der kostenlosen Torrents",
 "choix": {
@@ -1839,9 +1881,10 @@ const TR = {
 "archive": "Archiv: 10 pro Tag",
 "intensif": "Intensiv: 20 pro Tag",
 "maximum": "Maximum: 40 pro Tag",
+"turbo": "Turbo: 100 pro Tag, alles entfesselt (Freeleech)",
 "sur_mesure": "Eigene: jeder Wert von Hand (Expertenmodus)"
 },
-"aide": "Wie viele kostenlose Torrents geholt werden, wie groß sie sein dürfen und wie viel Platz sie belegen dürfen. Je mehr, desto vielfältiger die Kategorien und desto mehr wird hochgeladen. „Automatisch“ richtet sich nach der Festplattengröße (oder nach der Seeding-Strategie, falls Sie eine festgelegt haben). Einzelheiten jeder Stufe: „Mengen vergleichen“, weiter oben. Ist der Platz voll oder die Festplatte fast voll, kommt nichts mehr hinzu."
+"aide": "Wie viele kostenlose Torrents geholt werden, wie groß sie sein dürfen und wie viel Platz sie belegen dürfen. Je mehr, desto vielfältiger die Kategorien und desto mehr wird hochgeladen. „Automatisch“ richtet sich nach der Festplattengröße (oder nach der Seeding-Strategie, falls Sie eine festgelegt haben). Einzelheiten jeder Stufe: „Mengen vergleichen“, weiter oben. Ist der Platz voll oder die Festplatte fast voll, kommt nichts mehr hinzu. „Turbo“ hebt die Grenzen auf, auch die Drosselung, die in Stoßzeiten Bandbreite freihält."
 },
 "FREELEECH_GO": {
 "label": "Platz für kostenlose Torrents",
@@ -2959,6 +3002,11 @@ const TR = {
 "Taille de chacun": "Tamaño de cada uno",
 "Place sur vos disques": "Espacio en sus discos",
 "Intensif": "Intensivo",
+"🚀 C411 est entièrement gratuit : le palier Turbo peut valoir le coup.": "🚀 C411 es totalmente gratuito: el nivel Turbo puede merecer la pena.",
+"Il fait sauter les limites et le bridage qui préserve la bande passante aux heures de pointe (réglage « Quantité de torrents gratuits », puis « Appliquer »).": "Quita los límites y el frenado que reserva ancho de banda en las horas punta (ajuste «Cantidad de torrents gratuitos», luego «Aplicar»).",
+"⚠️ Freeleech terminé, Turbo encore actif : la bande passante n'est plus préservée aux heures de pointe.": "⚠️ Freeleech terminado, Turbo aún activo: ya no se reserva ancho de banda en las horas punta.",
+"qBittorrent : reçus, envoyés, personnes servies": "qBittorrent: recibiendo, enviando, personas atendidas",
+"pendant un freeleech": "durante un freeleech",
 "Maximum": "Máximo",
 "8 à 16 To": "de 8 a 16 TB",
 "16 à 32 To": "de 16 a 32 TB",
@@ -3959,6 +4007,43 @@ const TR = {
 "false": "Nunca"
 }
 },
+"QBIT_PALIER": {
+"label": "Límites de qBittorrent",
+"choix": {
+"auto": "Automático: sigue a los torrents gratuitos (recomendado)",
+"mini": "Mini",
+"econome": "Ahorrador",
+"normal": "Normal",
+"genereux": "Generoso",
+"archive": "Archivo",
+"intensif": "Intensivo",
+"maximum": "Máximo",
+"turbo": "Turbo: todo desbloqueado, horas punta incluidas",
+"sur_mesure": "A medida: cada valor a mano (modo experto)"
+},
+"aide": "Cuántos torrents trata qBittorrent a la vez y a cuántas personas envía. «Automático» sigue el nivel de los torrents gratuitos, rebajado en una línea pequeña. «Turbo» quita estos límites y el frenado que reserva ancho de banda en las horas punta: merece la pena durante un freeleech. Un límite cambiado en qBittorrent se mantiene mientras no cambie el nivel."
+},
+"QBIT_TELECHARGEMENTS": {
+"label": "Descargas a la vez"
+},
+"QBIT_ENVOIS": {
+"label": "Torrents enviando a la vez"
+},
+"QBIT_CONNEXIONS": {
+"label": "Conexiones en total"
+},
+"QBIT_SERVIS": {
+"label": "Personas atendidas a la vez"
+},
+"QBIT_NUIT": {
+"label": "Turbo por la noche",
+"choix": {
+"auto": "Automático",
+"true": "Todas las noches",
+"false": "Nunca"
+},
+"aide": "En las horas valle (ajuste «Horas valle (compuertas abiertas)»), qBittorrent pasa a los límites Turbo y por la mañana recupera los del día. «Automático»: solo con límites de qBittorrent automáticos, conexión rápida y al menos 8 GB de memoria."
+},
 "FREELEECH_PALIER": {
 "label": "Cantidad de torrents gratuitos",
 "choix": {
@@ -3970,9 +4055,10 @@ const TR = {
 "archive": "Archivo: 10 al día",
 "intensif": "Intensivo: 20 al día",
 "maximum": "Máximo: 40 al día",
+"turbo": "Turbo: 100 al día, todo desbloqueado (freeleech)",
 "sur_mesure": "Personalizado: cada valor a mano (modo Experto)"
 },
-"aide": "Cuántos torrents gratuitos tomar, de qué tamaño, y el espacio que pueden ocupar. Cuantos más hay, más variadas son las categorías y más se envía. «Automática» sigue el tamaño del disco (o la política de siembra, si ha impuesto una). Detalle de cada nivel: «Comparar las cantidades», más arriba. Con el espacio lleno, o el disco casi lleno, no se añade nada más."
+"aide": "Cuántos torrents gratuitos tomar, de qué tamaño, y el espacio que pueden ocupar. Cuantos más hay, más variadas son las categorías y más se envía. «Automática» sigue el tamaño del disco (o la política de siembra, si ha impuesto una). Detalle de cada nivel: «Comparar las cantidades», más arriba. Con el espacio lleno, o el disco casi lleno, no se añade nada más. «Turbo» quita los límites, y también el frenado que reserva ancho de banda en las horas punta."
 },
 "FREELEECH_GO": {
 "label": "Espacio para los torrents gratuitos",
@@ -5090,6 +5176,11 @@ const TR = {
 "Taille de chacun": "Dimensione di ciascuno",
 "Place sur vos disques": "Spazio sui suoi dischi",
 "Intensif": "Intensivo",
+"🚀 C411 est entièrement gratuit : le palier Turbo peut valoir le coup.": "🚀 C411 è interamente gratuito: il livello Turbo può convenire.",
+"Il fait sauter les limites et le bridage qui préserve la bande passante aux heures de pointe (réglage « Quantité de torrents gratuits », puis « Appliquer »).": "Toglie i limiti e il freno che tiene libera la banda nelle ore di punta (impostazione «Quantità di torrent gratuiti», poi «Applica»).",
+"⚠️ Freeleech terminé, Turbo encore actif : la bande passante n'est plus préservée aux heures de pointe.": "⚠️ Freeleech finito, Turbo ancora attivo: la banda non è più tenuta libera nelle ore di punta.",
+"qBittorrent : reçus, envoyés, personnes servies": "qBittorrent: in arrivo, in invio, persone servite",
+"pendant un freeleech": "durante un freeleech",
 "Maximum": "Massimo",
 "8 à 16 To": "da 8 a 16 TB",
 "16 à 32 To": "da 16 a 32 TB",
@@ -6090,6 +6181,43 @@ const TR = {
 "false": "Mai"
 }
 },
+"QBIT_PALIER": {
+"label": "Limiti di qBittorrent",
+"choix": {
+"auto": "Automatico: segue i torrent gratuiti (consigliato)",
+"mini": "Mini",
+"econome": "Parsimonioso",
+"normal": "Normale",
+"genereux": "Generoso",
+"archive": "Archivio",
+"intensif": "Intensivo",
+"maximum": "Massimo",
+"turbo": "Turbo: tutto sbloccato, ore di punta comprese",
+"sur_mesure": "Su misura: ogni valore a mano (modalità Esperto)"
+},
+"aide": "Quanti torrent qBittorrent gestisce insieme e a quante persone invia. «Automatico» segue il livello dei torrent gratuiti, ridotto su una linea piccola. «Turbo» toglie questi limiti e il freno che tiene libera la banda nelle ore di punta: conviene durante un freeleech. Un limite cambiato in qBittorrent resta finché il livello non cambia."
+},
+"QBIT_TELECHARGEMENTS": {
+"label": "Download insieme"
+},
+"QBIT_ENVOIS": {
+"label": "Torrent in invio insieme"
+},
+"QBIT_CONNEXIONS": {
+"label": "Connessioni in tutto"
+},
+"QBIT_SERVIS": {
+"label": "Persone servite insieme"
+},
+"QBIT_NUIT": {
+"label": "Turbo di notte",
+"choix": {
+"auto": "Automatico",
+"true": "Tutte le notti",
+"false": "Mai"
+},
+"aide": "Nelle ore non di punta (impostazione «Ore non di punta (paratoie aperte)»), qBittorrent passa ai limiti Turbo e al mattino ritrova quelli del giorno. «Automatico»: solo con limiti di qBittorrent automatici, linea veloce e almeno 8 GB di memoria."
+},
 "FREELEECH_PALIER": {
 "label": "Quantità di torrent gratuiti",
 "choix": {
@@ -6101,9 +6229,10 @@ const TR = {
 "archive": "Archivio: 10 al giorno",
 "intensif": "Intensiva: 20 al giorno",
 "maximum": "Massima: 40 al giorno",
+"turbo": "Turbo: 100 al giorno, tutto sbloccato (freeleech)",
 "sur_mesure": "Personalizzata: ogni valore a mano (modalità Esperto)"
 },
-"aide": "Quanti torrent gratuiti prendere, di quale dimensione, e lo spazio che possono occupare. Più ce ne sono, più le categorie sono varie e più si invia. «Automatica» segue la dimensione del disco (o la politica di condivisione, se ne ha imposta una). Dettaglio di ogni livello: «Confrontare le quantità», più in alto. Con lo spazio pieno, o il disco quasi pieno, non si aggiunge più nulla."
+"aide": "Quanti torrent gratuiti prendere, di quale dimensione, e lo spazio che possono occupare. Più ce ne sono, più le categorie sono varie e più si invia. «Automatica» segue la dimensione del disco (o la politica di condivisione, se ne ha imposta una). Dettaglio di ogni livello: «Confrontare le quantità», più in alto. Con lo spazio pieno, o il disco quasi pieno, non si aggiunge più nulla. «Turbo» toglie i limiti, e anche il freno che tiene libera la banda nelle ore di punta."
 },
 "FREELEECH_GO": {
 "label": "Spazio per i torrent gratuiti",
@@ -7221,6 +7350,11 @@ const TR = {
 "Taille de chacun": "Tamanho de cada um",
 "Place sur vos disques": "Espaço nos seus discos",
 "Intensif": "Intensivo",
+"🚀 C411 est entièrement gratuit : le palier Turbo peut valoir le coup.": "🚀 O C411 está totalmente gratuito: o nível Turbo pode valer a pena.",
+"Il fait sauter les limites et le bridage qui préserve la bande passante aux heures de pointe (réglage « Quantité de torrents gratuits », puis « Appliquer »).": "Ele tira os limites e o freio que preserva a banda nos horários de pico (ajuste “Quantidade de torrents gratuitos”, depois “Aplicar”).",
+"⚠️ Freeleech terminé, Turbo encore actif : la bande passante n'est plus préservée aux heures de pointe.": "⚠️ Freeleech encerrado, Turbo ainda ativo: a banda não é mais preservada nos horários de pico.",
+"qBittorrent : reçus, envoyés, personnes servies": "qBittorrent: baixando, enviando, pessoas atendidas",
+"pendant un freeleech": "durante um freeleech",
 "Maximum": "Máximo",
 "8 à 16 To": "de 8 a 16 TB",
 "16 à 32 To": "de 16 a 32 TB",
@@ -8221,6 +8355,43 @@ const TR = {
 "false": "Nunca"
 }
 },
+"QBIT_PALIER": {
+"label": "Limites do qBittorrent",
+"choix": {
+"auto": "Automático: segue os torrents gratuitos (recomendado)",
+"mini": "Mini",
+"econome": "Econômico",
+"normal": "Normal",
+"genereux": "Generoso",
+"archive": "Arquivo",
+"intensif": "Intensivo",
+"maximum": "Máximo",
+"turbo": "Turbo: tudo liberado, inclusive nos horários de pico",
+"sur_mesure": "Sob medida: cada valor à mão (modo especialista)"
+},
+"aide": "Quantos torrents o qBittorrent trata de uma vez e para quantas pessoas envia. “Automático” segue o nível dos torrents gratuitos, reduzido numa linha pequena. “Turbo” tira esses limites e o freio que preserva a banda nos horários de pico: vale a pena durante um freeleech. Um limite alterado no qBittorrent é mantido enquanto o nível não mudar."
+},
+"QBIT_TELECHARGEMENTS": {
+"label": "Downloads de uma vez"
+},
+"QBIT_ENVOIS": {
+"label": "Torrents enviando de uma vez"
+},
+"QBIT_CONNEXIONS": {
+"label": "Conexões no total"
+},
+"QBIT_SERVIS": {
+"label": "Pessoas atendidas de uma vez"
+},
+"QBIT_NUIT": {
+"label": "Turbo à noite",
+"choix": {
+"auto": "Automático",
+"true": "Todas as noites",
+"false": "Nunca"
+},
+"aide": "Fora dos horários de pico (ajuste “Horas de baixo uso (comportas abertas)”), o qBittorrent passa aos limites Turbo e de manhã recupera os do dia. “Automático”: só com limites do qBittorrent automáticos, conexão rápida e pelo menos 8 GB de memória."
+},
 "FREELEECH_PALIER": {
 "label": "Quantidade de torrents gratuitos",
 "choix": {
@@ -8232,9 +8403,10 @@ const TR = {
 "archive": "Arquivo: 10 por dia",
 "intensif": "Intensiva: 20 por dia",
 "maximum": "Máxima: 40 por dia",
+"turbo": "Turbo: 100 por dia, tudo liberado (freeleech)",
 "sur_mesure": "Sob medida: cada valor à mão (modo Especialista)"
 },
-"aide": "Quantos torrents gratuitos pegar, de que tamanho, e o espaço que podem ocupar. Quanto mais houver, mais variadas são as categorias e mais se envia. “Automática” segue o tamanho do disco (ou a política de compartilhamento, se você impôs uma). Detalhe de cada nível: “Comparar as quantidades”, mais acima. Com o espaço cheio, ou o disco quase cheio, nada mais é adicionado."
+"aide": "Quantos torrents gratuitos pegar, de que tamanho, e o espaço que podem ocupar. Quanto mais houver, mais variadas são as categorias e mais se envia. “Automática” segue o tamanho do disco (ou a política de compartilhamento, se você impôs uma). Detalhe de cada nível: “Comparar as quantidades”, mais acima. Com o espaço cheio, ou o disco quase cheio, nada mais é adicionado. “Turbo” tira os limites, e também o freio que preserva a banda nos horários de pico."
 },
 "FREELEECH_GO": {
 "label": "Espaço para os torrents gratuitos",

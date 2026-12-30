@@ -865,8 +865,28 @@ Tableau : Quantité de torrents gratuits, selon la taille des disques
 | Archive | 8 à 16 To | 10 | 60 Go | 5 % |
 | Intensif | 16 à 32 To | 20 | 60 Go | 6 % |
 | Maximum | 32 To et plus | 40 | 60 Go | 7,5 % |
+| Turbo | au choix, pendant un freeleech | 100 | 200 Go | 30 % (20 To au plus) |
 
 Réglage **Quantité de torrents gratuits**, sur *Automatique* d'office : il suit la taille des disques, ou la politique de partage si vous en avez imposé une. On peut choisir un autre palier (une vingtaine par jour suffit pour toucher à toutes les catégories de C411), ou *Sur mesure* (Expert) pour fixer le nombre, la taille et la place à la main. Ces nombres sont ceux du navire, pas une limite des trackers : vérifiez les règles de chaque site avant de monter.
+
+**qBittorrent suit le même palier**, et le **Turbo** fait tout sauter. Réglage **Limites de qBittorrent** : *Automatique* (il suit les torrents gratuits, rabaissé sur une petite ligne et, sur une machine de moins de 8 Go de mémoire, pas au-delà de *Normal*), un palier choisi, ou *Sur mesure* (mode Expert). Une limite retouchée dans qBittorrent est gardée tant que le palier ne change pas.
+
+**La nuit**, pendant les heures creuses (rubrique *Connexion Internet*, de 1 h à 8 h d'origine), qBittorrent passe de lui-même aux limites Turbo, puis retrouve au matin celles du jour, retouches comprises. Réglage **Turbo la nuit** : *Automatique* (limites de qBittorrent automatiques, connexion rapide, au moins 8 Go de mémoire), *Toutes les nuits* ou *Jamais*.
+
+Tableau : Limites de qBittorrent, selon le palier
+
+| Palier | Téléchargements | Torrents envoyés | Connexions | Personnes servies |
+|---|---|---|---|---|
+| Mini | 2 | 4 | 150 | 15 |
+| Économe | 3 | 6 | 200 | 20 |
+| Normal | 5 | 10 | 300 | 40 |
+| Généreux | 8 | 15 | 400 | 60 |
+| Archive | 8 | 30 | 500 | 80 |
+| Intensif | 12 | 60 | 600 | 100 |
+| Maximum | 15 | 100 | 800 | 150 |
+| Turbo | 40 | 200 | 2000 | 500 |
+
+Le **Turbo** fait sauter les limites et le bridage qui préserve la bande passante aux heures de pointe (rubrique *Connexion Internet*) : la maison n'est plus prioritaire. Choisi pour les torrents gratuits, il garde aussi le flux des nouveautés de C411 à côté des catégories variées. Quand C411 est entièrement gratuit, les accueils (Le Pont et l'accueil classique) et la page Réglages le suggèrent au capitaine, puis préviennent s'il reste actif après le freeleech.
 
 **Torrents gratuits (autobrr).** Les *freeleech* ne comptent pas dans le reçu, mais l'envoi, si. autobrr (carte du menu **Administration**, `admin` et le mot de passe d'administration) les prend dès leur sortie, quand il y a le plus de monde à qui envoyer, dans les limites de leur palier (tableau ci-dessus), rangés à part hors bibliothèque (`downloads/freeleech`) et retirés après leur partage. Il se met en pause quand leur place est pleine ou que le disque approche du seuil du ménage, d'où une liste parfois vide. Réglage **C411 tout gratuit : varier les catégories** : quand tout C411 est gratuit (lu par sa clé API), les torrents du jour viennent des catégories que la bibliothèque ne prend pas (jeux, applications, sport, presse, spectacles, livres audio...), une de chaque avant d'en reprendre une, le plus demandé et le plus populaire d'abord (rien si personne n'en veut) ; le nombre par jour, la taille et la place restent ceux du palier. Personne ne les a vérifiés : ne lancez ni jeu ni application. Réglage **Garder les torrents gratuits** : règle commune du palier, au moins 3 mois, 6 mois ou 1 an, jusqu'à la place pleine (les plus inactifs cèdent alors la place), ou toujours. La rubrique **Partage et ratio** montre la place prise par catégorie (films, jeux, presse…), celle à prévoir pour chaque durée, et nettoie tout ou une seule catégorie (partage minimum toujours respecté). Bouton **📥 Vers Jellyfin** des films, séries, spectacles et émissions : la liste s'ouvre dans « Faire entrer sa collection », rien n'est coché d'avance ; ce qu'on choisit entre dans la bibliothèque sans place en plus, et le torrent reste en partage. Sans le réglage des catégories variées, les torrents gratuits prennent tout ce que le tracker offre, contenu pour adultes compris (jamais dans la bibliothèque, invisible dans les applis) ; réglage **Contenu pour adultes** sur « Écarté partout » pour l'écarter aussi d'ici (catégorie adulte du tracker et noms en XXX). Ce qui est déjà là reste jusqu'à la fin de son partage. En décembre, la page Réglages rappelle le **calendrier de l'Avent** de C411 et de TorrentLeech, s'ils sont dans vos trackers : le cadeau du jour s'ouvre à la main, sur le site ; pour TorrentLeech, le rappel disparaît une fois le cadeau pris, et le réglage « ouvrir le cadeau du jour tout seul » s'en charge pour vous (sur C411, le navire sait beaucoup de choses, mais pas ouvrir une petite porte en carton). **Compte TorrentLeech :** le site n'a pas d'API, le navire lit donc votre page de profil quatre fois par jour (ratio, points, « hit and run ») et l'affiche dans « Partage et ratio ». Rien n'y est changé, sauf l'ouverture du cadeau du jour si vous l'activez ; si le site change sa page, c'est dit, et aucun faux chiffre n'est montré.
 
