@@ -2531,7 +2531,7 @@ function champ(k) {
     h = `<label class="lab" for="f-${k}">${lab}</label><select id="f-${k}" data-k="${k}">` +
       o.choix.map(([c, l]) => `<option value="${esc(c)}" ${c === v ? "selected" : ""}>${esc(l)}</option>`).join("") + `</select>`;
   } else {
-    const ty = o.type === "secret" ? "password" : "text";
+    const ty = o.type === "secret" ? "password" : o.type === "dateheure" ? "datetime-local" : "text";
     const ph = o.type === "secret" && deja ? t("déjà renseigné (laisser vide pour le garder)") : (o.exemple ? t("ex. ") + o.exemple : "");
     h = `<label class="lab" for="f-${k}">${k === "FAMILLE_MEMBRES" ? t("Les comptes à préparer") : k === "SOURDS_PROFILS_JELLYFIN" ? t("Qui voit les sous-titres") : lab}</label><input type="${ty}" id="f-${k}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false">`;
   }
