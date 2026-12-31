@@ -877,7 +877,7 @@ Table: Amount of free torrents, by disk size
 
 **At night**, during off-peak hours (*Internet connection* section, 1 am to 8 am by default), qBittorrent switches to the Turbo limits by itself, then gets the daytime ones back in the morning, hand changes included. **Turbo at night** setting: *Automatic* (automatic qBittorrent limits, a fast connection, at least 8 GB of memory), *Every night* or *Never*.
 
-**Temporary Turbo** (during a freeleech or while away): **Turbo for** (3 hours to 1 week) or **Turbo until** (a date and time, which wins over the duration). Everything is unleashed until then without changing your settings; when it ends, the ship goes back to them by itself. The end date is shown in **Seeding and ratio**. Free torrents grabbed in the meantime then follow the usual keeping rule.
+**Temporary Turbo** (most useful on holiday or during a planned absence, when the connection is barely used for normal traffic): **Turbo for** (3 hours to 1 week) or **Turbo until** (a date and time, which wins over the duration). Everything is unleashed until then without changing your settings; when it ends, the ship goes back to them by itself. The end date is shown in **Seeding and ratio**. Free torrents grabbed in the meantime then follow the usual keeping rule.
 
 **Priority to freeleech trackers**: when a private tracker makes everything free (read through the API for C411; recognised from its latest torrents for the others), it comes first in searches, and if there are several, they all do. Other private trackers move back; under Turbo they are only queried by manual search (*Exclusive* choice: public ones too). Everything is put back when the freeleech ends, and nothing is set aside while the freeleech tracker is blocked or down.
 

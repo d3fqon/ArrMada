@@ -1895,11 +1895,11 @@ const TR = {
 "72": "3 Tage",
 "168": "1 Woche"
 },
-"aide": "Für die gewählte Dauer ist alles entfesselt (kostenlose Torrents, qBittorrent-Grenzen, Stoßzeiten), danach kehrt das Schiff von selbst zu Ihren Einstellungen zurück; diese bleiben unverändert. Eine andere Dauer beginnt ab jetzt neu. Ohne Wirkung, wenn bei „Turbo bis“ ein Datum gewählt ist."
+"aide": "Ideal im Urlaub oder bei geplanter Abwesenheit, wenn die Leitung sonst kaum gebraucht wird. Für die gewählte Dauer ist alles entfesselt (kostenlose Torrents, qBittorrent-Grenzen, Stoßzeiten), danach kehrt das Schiff von selbst zu Ihren Einstellungen zurück; diese bleiben unverändert. Eine andere Dauer beginnt ab jetzt neu. Ohne Wirkung, wenn bei „Turbo bis“ ein Datum gewählt ist."
 },
 "TURBO_JUSQUA": {
 "label": "Turbo bis",
-"aide": "Bis zu diesem Datum und dieser Uhrzeit (Uhr des Schiffs) ist alles entfesselt, danach kehrt das Schiff von selbst zu Ihren Einstellungen zurück. Feld leeren, um abzubrechen."
+"aide": "Ideal im Urlaub oder bei geplanter Abwesenheit, wenn die Leitung sonst kaum gebraucht wird. Bis zu diesem Datum und dieser Uhrzeit (Uhr des Schiffs) ist alles entfesselt, danach kehrt das Schiff von selbst zu Ihren Einstellungen zurück. Feld leeren, um abzubrechen."
 },
 "FREELEECH_PALIER": {
 "label": "Menge der kostenlosen Torrents",
@@ -4100,11 +4100,11 @@ const TR = {
 "72": "3 días",
 "168": "1 semana"
 },
-"aide": "Durante el tiempo elegido todo queda sin límites (torrents gratuitos, límites de qBittorrent, horas punta); después el barco vuelve solo a tus ajustes, que no cambian. Elegir otra duración empieza a contar desde ahora. Sin efecto si hay una fecha en «Turbo hasta el»."
+"aide": "Ideal en vacaciones o durante una ausencia prevista, cuando la conexión apenas se usa para otra cosa. Durante el tiempo elegido todo queda sin límites (torrents gratuitos, límites de qBittorrent, horas punta); después el barco vuelve solo a tus ajustes, que no cambian. Elegir otra duración empieza a contar desde ahora. Sin efecto si hay una fecha en «Turbo hasta el»."
 },
 "TURBO_JUSQUA": {
 "label": "Turbo hasta el",
-"aide": "Todo queda sin límites hasta esta fecha y hora (la del barco); después el barco vuelve solo a tus ajustes. Vacía el campo para parar."
+"aide": "Ideal en vacaciones o durante una ausencia prevista, cuando la conexión apenas se usa para otra cosa. Todo queda sin límites hasta esta fecha y hora (la del barco); después el barco vuelve solo a tus ajustes. Vacía el campo para parar."
 },
 "FREELEECH_PALIER": {
 "label": "Cantidad de torrents gratuitos",
@@ -6305,11 +6305,11 @@ const TR = {
 "72": "3 giorni",
 "168": "1 settimana"
 },
-"aide": "Per la durata scelta tutto è senza freni (torrent gratuiti, limiti di qBittorrent, ore di punta), poi la nave torna da sola alle tue impostazioni, che non cambiano. Scegliere un'altra durata riparte da adesso. Senza effetto se è scelta una data in «Turbo fino al»."
+"aide": "Ideale in vacanza o durante un'assenza prevista, quando la connessione serve poco ad altro. Per la durata scelta tutto è senza freni (torrent gratuiti, limiti di qBittorrent, ore di punta), poi la nave torna da sola alle tue impostazioni, che non cambiano. Scegliere un'altra durata riparte da adesso. Senza effetto se è scelta una data in «Turbo fino al»."
 },
 "TURBO_JUSQUA": {
 "label": "Turbo fino al",
-"aide": "Tutto è senza freni fino a questa data e ora (quella della nave), poi la nave torna da sola alle tue impostazioni. Svuota il campo per fermare."
+"aide": "Ideale in vacanza o durante un'assenza prevista, quando la connessione serve poco ad altro. Tutto è senza freni fino a questa data e ora (quella della nave), poi la nave torna da sola alle tue impostazioni. Svuota il campo per fermare."
 },
 "FREELEECH_PALIER": {
 "label": "Quantità di torrent gratuiti",
@@ -8510,11 +8510,11 @@ const TR = {
 "72": "3 dias",
 "168": "1 semana"
 },
-"aide": "Durante o tempo escolhido tudo fica liberado (torrents gratuitos, limites do qBittorrent, horários de pico); depois o navio volta sozinho aos seus ajustes, que não mudam. Escolher outra duração recomeça a contar de agora. Sem efeito se houver uma data em “Turbo até”."
+"aide": "Ideal nas férias ou numa ausência prevista, quando a conexão quase não é usada para outra coisa. Durante o tempo escolhido tudo fica liberado (torrents gratuitos, limites do qBittorrent, horários de pico); depois o navio volta sozinho aos seus ajustes, que não mudam. Escolher outra duração recomeça a contar de agora. Sem efeito se houver uma data em “Turbo até”."
 },
 "TURBO_JUSQUA": {
 "label": "Turbo até",
-"aide": "Tudo fica liberado até esta data e hora (a do navio); depois o navio volta sozinho aos seus ajustes. Esvazie o campo para parar."
+"aide": "Ideal nas férias ou numa ausência prevista, quando a conexão quase não é usada para outra coisa. Tudo fica liberado até esta data e hora (a do navio); depois o navio volta sozinho aos seus ajustes. Esvazie o campo para parar."
 },
 "FREELEECH_PALIER": {
 "label": "Quantidade de torrents gratuitos",
