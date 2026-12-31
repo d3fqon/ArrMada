@@ -1147,6 +1147,15 @@ freeleech_palier() {
 # palier -> limites de qBittorrent : téléchargements, envois et torrents actifs à la fois, connexions (en tout, par
 # torrent), personnes servies à la fois (en tout, par torrent). Mêmes noms que les paliers ci-dessus : celui des torrents
 # gratuits les fixe aussi (debit-auto.sh les applique et les rabaisse sur une petite ligne, sauf en turbo).
+turbo_echeance() {   # $1 = durée en heures (ou non), $2 = fichier d'état → échéance du Turbo temporaire, 0 = aucun
+  local d="" f=""
+  [[ "$1" == non ]] && { rm -f "$2"; echo 0; return 0; }
+  read -r d f 2>/dev/null < "$2" || true
+  if [[ "$d" != "$1" || ! "$f" =~ ^[0-9]+$ ]]; then   # autre durée choisie : elle compte à partir de maintenant
+    f=$(( $(date +%s) + $1 * 3600 )); mkdir -p "${2%/*}"; echo "$1 $f" > "$2"
+  fi
+  if (( f > $(date +%s) )); then echo "$f"; else echo 0; fi
+}
 qbit_palier() {
   case "$1" in
     mini)     echo "2 4 10 150 40 15 4" ;;
@@ -1201,6 +1210,18 @@ QBIT_NUIT_EFFECTIF=$QBIT_NUIT
 [[ "$QBIT_NUIT" == auto ]] && { [[ "$QBIT_PALIER" != auto ]] || (( ${_qb_kb:-0} < 7500000 )); } && QBIT_NUIT_EFFECTIF=false
 # Turbo quelque part (torrents gratuits ou qBittorrent) : les avis des accueils en tiennent compte
 TURBO_ACTIF=false; [[ "$FREELEECH_PALIER" == turbo || "$QBIT_EFFECTIF" == turbo ]] && TURBO_ACTIF=true
+TURBO_GRATUITS=false; [[ "$FREELEECH_PALIER" == turbo ]] && TURBO_GRATUITS=true
+# TURBO_DUREE : Turbo temporaire (page Réglages), en heures. Tout est débridé jusqu'à l'échéance sans toucher aux réglages
+# enregistrés ; ensuite debit-auto.sh dépose la demande qui retire TURBO_DUREE et relance le script.
+# FREELEECH_PRIORITE : trackers privés en freeleech devant les autres (freeleech-priorite.py) ; auto = prioritaires, et les
+# autres trackers privés mis de côté si le Turbo est actif ; prioritaire ; exclusif = tous les autres mis de côté ; false.
+FREELEECH_PRIORITE="${FREELEECH_PRIORITE:-auto}"; [[ "$FREELEECH_PRIORITE" =~ ^(auto|prioritaire|exclusif|false)$ ]] || FREELEECH_PRIORITE=auto
+TURBO_DUREE="${TURBO_DUREE:-non}"; [[ "$TURBO_DUREE" =~ ^(non|3|12|24|48|72|168)$ ]] || TURBO_DUREE=non
+TURBO_FIN=$(turbo_echeance "$TURBO_DUREE" /var/lib/arrmada/turbo-temporaire)
+if (( TURBO_FIN > 0 )); then
+  read -r FREELEECH_GO FREELEECH_PAR_JOUR FREELEECH_TAILLE_MAX <<<"$(freeleech_palier turbo)"
+  TURBO_ACTIF=true TURBO_GRATUITS=true
+fi
 PARTAGE_PRIVE_JOURS="${PARTAGE_PRIVE_JOURS:-$_pj}"
 PARTAGE_PRIVE_RATIO="${PARTAGE_PRIVE_RATIO:-$_pr}"
 PARTAGE_PRIVE_JOURS_MAX="${PARTAGE_PRIVE_JOURS_MAX:-$_px}"

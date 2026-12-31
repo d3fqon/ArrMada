@@ -213,6 +213,7 @@ class H(BaseHTTPRequestHandler):
                 d["inscriptions"] = lire(os.path.join(REGL, "inscriptions.json"), {})
                 d["ratio_compte"] = lire(os.path.join(REGL, "ratio-compte.json"), {})
                 d["c411"] = lire(os.path.join(REGL, "c411-profil.json"), {})   # compte C411 lu par son API (partage-ratio)
+                d["fl_priorite"] = lire(os.path.join(REGL, "freeleech-priorite.json"), {})   # trackers en freeleech et mis de côté
                 d["torrentleech"] = lire(os.path.join(REGL, "torrentleech-profil.json"), {})   # compte TorrentLeech lu sur sa page de profil
                 try: d["logos"] = sorted(f[:-4] for f in os.listdir(LOGOS) if f.endswith(".svg"))
                 except OSError: d["logos"] = []

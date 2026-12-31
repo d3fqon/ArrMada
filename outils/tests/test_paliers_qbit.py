@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paliers des torrents gratuits et de qBittorrent : valeurs, Turbo, petite ligne, réglages faits à la main respectés
 (qBittorrent est simulé)."""
-import json, os, subprocess, tempfile, unittest
+import json, os, subprocess, tempfile, time, unittest
 
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 USINE = {"max_active_downloads": 3, "max_active_uploads": 3, "max_active_torrents": 5,
@@ -30,13 +30,27 @@ file_attente
 NUIT = r'''
 set -uo pipefail
 eval "$(sed -n '/^file_attente()/,/^}/p; /^nuit_turbo()/,/^}/p; /^turbo_de_nuit()/,/^}/p; /^dans_plage()/,/^}/p' "$1/outils/scripts/debit-auto.sh")"
-DIR=$2 QB=http://qb cap_d=600 cap_u=600 PALIER=normal QBIT=$3 NUIT=$4 h=$5 petite=$6 CREUSES=1-8 QBIT_NUIT=$7
+DIR=$2 QB=http://qb cap_d=600 cap_u=600 PALIER=normal QBIT=$3 NUIT=$4 h=$5 petite=$6 CREUSES=1-8 QBIT_NUIT=$7 TURBO_FIN=${8:-0}
 log() { :; }
 qb() {
   local a; for a in "$@"; do [[ "$a" == json=* ]] && { jq -c -s '.[0] + .[1]' "$DIR/prefs" <(echo "${a#json=}") > "$DIR/n" && mv "$DIR/n" "$DIR/prefs"; return 0; }; done
   cat "$DIR/prefs"
 }
 turbo_de_nuit || file_attente
+'''
+
+ECHEANCE = r'''
+set -euo pipefail
+eval "$(sed -n '/^turbo_echeance()/,/^}/p' "$1/etapes/01-config.sh"; sed -n '/^turbo_echu()/,/^}/p' "$1/outils/scripts/debit-auto.sh")"
+e=$2/etat now=$(date +%s)
+a=$(turbo_echeance 48 "$e"); (( a >= now + 48 * 3600 )) && echo 48h
+sleep 1; [[ $(turbo_echeance 48 "$e") == "$a" ]] && echo gardée
+(( $(turbo_echeance 3 "$e") < a )) && echo nouvelle
+echo "3 $(( now - 5 ))" > "$e"; [[ $(turbo_echeance 3 "$e") == 0 ]] && echo échue
+turbo_echeance non "$e"
+DIR=$2 DEMANDES=$2 TURBO_FIN=$(( now - 5 )); log() { :; }
+turbo_echu; [[ $(cat "$2/turbo-fin.json") == '{"retirer":["TURBO_DUREE"]}' ]]; rm "$2/turbo-fin.json"
+turbo_echu; [[ -e "$2/turbo-fin.json" ]] || echo 1-demande
 '''
 
 
@@ -94,8 +108,8 @@ class LimitesQbittorrent(unittest.TestCase):
     def test_sur_mesure_pas_rabaisse(self):
         self.assertEqual(self.appliquer("sur_mesure", "9 9 18 250 60 70 6", cap=(20, 2))["max_uploads"], 70)
 
-    def heure(self, h, nuit="auto", petite=0):
-        r = subprocess.run(["bash", "-c", NUIT, "n", RACINE, self.d, paliers(8000, "normal")[1], nuit, str(h), str(petite), paliers(8000, "turbo")[1]], capture_output=True, text=True)
+    def heure(self, h, nuit="auto", petite=0, fin=0):
+        r = subprocess.run(["bash", "-c", NUIT, "n", RACINE, self.d, paliers(8000, "normal")[1], nuit, str(h), str(petite), paliers(8000, "turbo")[1], str(fin)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(os.path.join(self.d, "prefs")) as f: return json.load(f)
 
@@ -113,6 +127,17 @@ class LimitesQbittorrent(unittest.TestCase):
         self.assertEqual(self.heure(2, nuit="false")["max_uploads"], 40)
         self.assertEqual(self.heure(2, nuit="true", petite=1)["max_uploads"], 500)
         self.assertEqual(self.heure(2, nuit="false")["max_uploads"], 40)   # coupé en pleine nuit : limites du jour remises
+
+    def test_turbo_temporaire_puis_reglages_d_avant(self):
+        p = self.heure(14); p["max_uploads"] = 33; self.ecrire(p)
+        p = self.heure(14, nuit="false", petite=1, fin=int(time.time()) + 600)
+        self.assertEqual(p["max_uploads"], 500)   # à toute heure, même sur une petite ligne
+        self.assertEqual(self.heure(14, fin=int(time.time()) - 1)["max_uploads"], 33)
+
+    def test_echeance_et_demande_de_retour(self):
+        r = subprocess.run(["bash", "-c", ECHEANCE, "e", RACINE, self.d], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.split(), ["48h", "gardée", "nouvelle", "échue", "0", "1-demande"])
 
 
 if __name__ == "__main__": unittest.main()

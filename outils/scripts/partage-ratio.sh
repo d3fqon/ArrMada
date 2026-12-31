@@ -407,4 +407,6 @@ if [[ -n "$troncs" ]]; then
       && log "$(tr '|' '\n' <<<"$h" | wc -l) téléchargement(s) bloqué(s) sur ${tr} rendu(s) : Radarr, Sonarr… les chercheront ailleurs."
   done
 fi
+# 9. Freeleech sur un tracker privé : il passe devant les autres (freeleech-priorite.py ; priorités remises ensuite)
+python3 -I "__BASE__/scripts/freeleech-priorite.py" || true
 exit 0

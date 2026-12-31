@@ -2505,11 +2505,17 @@ function rendrePartage() {
   }
 
   const turbo = gChoix === "turbo" || val("QBIT_PALIER") === "turbo", c4 = data.c411 || {};
-  if (val("FREELEECH") !== "false" && c4.freeleech && gChoix !== "turbo")
+  const fin = ((data.partage || {}).turbo_fin || 0) * 1000, jusqua = fin > Date.now() ? new Date(fin).toLocaleString(LOCALE, {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"}) : "";
+  if (jusqua) kids.push(el("div", {class: "det"}, el("b", {}, L(`⏱️ Turbo temporaire jusqu'au ${jusqua}, puis retour à vos réglages.`, `⏱️ Temporary Turbo until ${jusqua}, then back to your settings.`))));
+  else if (val("FREELEECH") !== "false" && c4.freeleech && gChoix !== "turbo")
     kids.push(el("div", {class: "det"}, el("b", {}, L("🚀 C411 est entièrement gratuit : le palier Turbo peut valoir le coup.", "🚀 C411 is entirely free: the Turbo tier may be worth it.")),
       " ", L("Il fait sauter les limites et le bridage qui préserve la bande passante aux heures de pointe (réglage « Quantité de torrents gratuits », puis « Appliquer »).", "It removes the limits and the throttling that keeps bandwidth free at peak hours (setting « Amount of free torrents », then « Apply »).")));
   else if (turbo && c4.etat === "ok" && !c4.freeleech)
     kids.push(el("div", {class: "det"}, el("b", {}, L("⚠️ Freeleech terminé, Turbo encore actif : la bande passante n'est plus préservée aux heures de pointe.", "⚠️ Freeleech over, Turbo still on: bandwidth is no longer kept free at peak hours."))));
+  const fp = data.fl_priorite || {}, sur = (fp.freeleech || []).join(", "), cote = (fp.ecartes || []).join(", ");
+  if (sur) kids.push(el("div", {class: "det"}, cote
+    ? L(`🎯 Freeleech sur ${sur} : prioritaire. Mis de côté le temps du freeleech : ${cote}.`, `🎯 Freeleech on ${sur}: first in line. Set aside while it lasts: ${cote}.`)
+    : L(`🎯 Freeleech sur ${sur} : prioritaire.`, `🎯 Freeleech on ${sur}: first in line.`)));
   if (val("FREELEECH") !== "false") kids.push(...gratuits(v, val("FREELEECH_GARDE") || "auto"));
   const ecrire = P => {
     const txt = Object.entries(P).filter(([, y]) => y.j || y.r || (y.p && y.p !== "auto")).map(([n, y]) => `${n.replace(/ /g, "_")}=${y.j}/${y.r}/${y.p}`).join(",");

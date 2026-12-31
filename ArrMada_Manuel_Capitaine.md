@@ -873,6 +873,10 @@ Réglage **Quantité de torrents gratuits**, sur *Automatique* d'office : il sui
 
 **La nuit**, pendant les heures creuses (rubrique *Connexion Internet*, de 1 h à 8 h d'origine), qBittorrent passe de lui-même aux limites Turbo, puis retrouve au matin celles du jour, retouches comprises. Réglage **Turbo la nuit** : *Automatique* (limites de qBittorrent automatiques, connexion rapide, au moins 8 Go de mémoire), *Toutes les nuits* ou *Jamais*.
 
+**Turbo temporaire** (3 heures à 1 semaine, pendant un freeleech ou une absence) : tout est débridé pendant la durée choisie, sans changer vos réglages ; à l'échéance, le navire y revient de lui-même. La date de fin est affichée dans **Partage et ratio**. Les torrents gratuits pris entre-temps suivent ensuite la règle de conservation habituelle.
+
+**Priorité aux trackers en freeleech** : quand un tracker privé rend tout gratuit (lu par l'API pour C411 ; pour les autres, reconnu à ses derniers torrents), il passe devant dans les recherches, et s'il y en a plusieurs, tous passent devant. Les autres trackers privés reculent ; en Turbo, ils ne sont plus interrogés que par une recherche à la main (choix *Exclusif* : les publics aussi). Tout est remis à la fin du freeleech, et rien n'est écarté si le tracker en freeleech est bloqué ou en panne.
+
 Tableau : Limites de qBittorrent, selon le palier
 
 | Palier | Téléchargements | Torrents envoyés | Connexions | Personnes servies |

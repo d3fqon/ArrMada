@@ -8,6 +8,9 @@
 const TR = {
 "de": {
 "ui": {
+"🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech bei {0}: Vorrang. Solange zurückgestellt: {1}.",
+"🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech bei {0}: Vorrang.",
+"⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Turbo auf Zeit bis {0}, danach wieder Ihre Einstellungen.",
 "Remettre par défaut {0} réglage(s) {1} ?\n\n{2}\n\nGardés : comptes, mots de passe, noms et listes saisis, langue, VPN, réseau, disques et NAS. Rien ne change avant « Appliquer ».": "{0} Einstellung(en) {1} auf Standard zurücksetzen?\n\n{2}\n\nBehalten: Konten, Passwörter, eingegebene Namen und Listen, Sprache, VPN, Netzwerk, Festplatten und NAS. Nichts ändert sich vor „Anwenden“.",
 "Nom du navire": "Name des Schiffs",
 "Après « Appliquer », toutes les adresses changent : cette page se rouvrira sur <code>reglages.{0}.home<\/code>.": "Nach „Anwenden“ ändern sich alle Adressen: Diese Seite öffnet sich wieder unter <code>reglages.{0}.home<\/code>.",
@@ -1870,6 +1873,29 @@ const TR = {
 },
 "aide": "In den schwachen Stunden (Einstellung „Schwache Stunden (Schleusen offen)“) wechselt qBittorrent auf die Turbo-Grenzen und erhält morgens die Tageswerte zurück. „Automatisch“: nur bei automatischen qBittorrent-Grenzen, schneller Leitung und mindestens 8 GB Arbeitsspeicher."
 },
+"FREELEECH_PRIORITE": {
+"label": "Vorrang für Tracker mit Freeleech",
+"choix": {
+"auto": "Automatisch: Vorrang, andere private bei Turbo zurückgestellt (empfohlen)",
+"prioritaire": "Nur Vorrang",
+"exclusif": "Exklusiv: alle anderen zurückgestellt",
+"false": "Keine Änderung"
+},
+"aide": "Hat ein privater Tracker Freeleech, kommt er bei der Suche zuerst; bei mehreren alle. „Zurückgestellt“: keine automatische Suche bei den anderen, manuell geht sie weiter. Nach dem Freeleech ist alles wie vorher."
+},
+"TURBO_DUREE": {
+"label": "Turbo auf Zeit",
+"choix": {
+"non": "Aus",
+"3": "3 Stunden",
+"12": "12 Stunden",
+"24": "1 Tag",
+"48": "2 Tage",
+"72": "3 Tage",
+"168": "1 Woche"
+},
+"aide": "Für die gewählte Dauer ist alles entfesselt (kostenlose Torrents, qBittorrent-Grenzen, Stoßzeiten), danach kehrt das Schiff von selbst zu Ihren Einstellungen zurück; diese bleiben unverändert. Eine andere Dauer beginnt ab jetzt neu."
+},
 "FREELEECH_PALIER": {
 "label": "Menge der kostenlosen Torrents",
 "choix": {
@@ -2182,6 +2208,9 @@ const TR = {
 },
 "es": {
 "ui": {
+"🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech en {0}: prioridad. Apartados mientras dure: {1}.",
+"🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech en {0}: prioridad.",
+"⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Turbo temporal hasta el {0}; después, tus ajustes.",
 "Remettre par défaut {0} réglage(s) {1} ?\n\n{2}\n\nGardés : comptes, mots de passe, noms et listes saisis, langue, VPN, réseau, disques et NAS. Rien ne change avant « Appliquer ».": "¿Restablecer {0} ajuste(s) {1} a su valor por defecto?\n\n{2}\n\nSe conservan: cuentas, contraseñas, nombres y listas escritos, idioma, VPN, red, discos y NAS. Nada cambia antes de «Aplicar».",
 "Nom du navire": "Nombre del barco",
 "Après « Appliquer », toutes les adresses changent : cette page se rouvrira sur <code>reglages.{0}.home<\/code>.": "Tras «Aplicar», todas las direcciones cambian: esta página volverá a abrirse en <code>reglages.{0}.home<\/code>.",
@@ -4044,6 +4073,29 @@ const TR = {
 },
 "aide": "En las horas valle (ajuste «Horas valle (compuertas abiertas)»), qBittorrent pasa a los límites Turbo y por la mañana recupera los del día. «Automático»: solo con límites de qBittorrent automáticos, conexión rápida y al menos 8 GB de memoria."
 },
+"FREELEECH_PRIORITE": {
+"label": "Prioridad a los trackers en freeleech",
+"choix": {
+"auto": "Automático: prioridad, los demás privados apartados en Turbo (recomendado)",
+"prioritaire": "Solo prioridad",
+"exclusif": "Exclusivo: todos los demás apartados",
+"false": "Sin cambios"
+},
+"aide": "Cuando un tracker privado está en freeleech, va primero en las búsquedas; si son varios, todos. «Apartados»: sin búsqueda automática en los demás, la manual sigue disponible. Todo vuelve al terminar el freeleech."
+},
+"TURBO_DUREE": {
+"label": "Turbo temporal",
+"choix": {
+"non": "No",
+"3": "3 horas",
+"12": "12 horas",
+"24": "1 día",
+"48": "2 días",
+"72": "3 días",
+"168": "1 semana"
+},
+"aide": "Durante el tiempo elegido todo queda sin límites (torrents gratuitos, límites de qBittorrent, horas punta); después el barco vuelve solo a tus ajustes, que no cambian. Elegir otra duración empieza a contar desde ahora."
+},
 "FREELEECH_PALIER": {
 "label": "Cantidad de torrents gratuitos",
 "choix": {
@@ -4356,6 +4408,9 @@ const TR = {
 },
 "it": {
 "ui": {
+"🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech su {0}: priorità. Da parte finché dura: {1}.",
+"🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech su {0}: priorità.",
+"⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Turbo a tempo fino a {0}, poi le tue impostazioni.",
 "Remettre par défaut {0} réglage(s) {1} ?\n\n{2}\n\nGardés : comptes, mots de passe, noms et listes saisis, langue, VPN, réseau, disques et NAS. Rien ne change avant « Appliquer ».": "Ripristinare ai valori predefiniti {0} impostazione/i {1}?\n\n{2}\n\nRestano: account, password, nomi ed elenchi inseriti, lingua, VPN, rete, dischi e NAS. Nulla cambia prima di «Applica».",
 "Nom du navire": "Nome della nave",
 "Après « Appliquer », toutes les adresses changent : cette page se rouvrira sur <code>reglages.{0}.home<\/code>.": "Dopo «Applica», tutti gli indirizzi cambiano: questa pagina si riaprirà su <code>reglages.{0}.home<\/code>.",
@@ -6218,6 +6273,29 @@ const TR = {
 },
 "aide": "Nelle ore non di punta (impostazione «Ore non di punta (paratoie aperte)»), qBittorrent passa ai limiti Turbo e al mattino ritrova quelli del giorno. «Automatico»: solo con limiti di qBittorrent automatici, linea veloce e almeno 8 GB di memoria."
 },
+"FREELEECH_PRIORITE": {
+"label": "Priorità ai tracker in freeleech",
+"choix": {
+"auto": "Automatico: priorità, gli altri privati da parte in Turbo (consigliato)",
+"prioritaire": "Solo priorità",
+"exclusif": "Esclusivo: tutti gli altri da parte",
+"false": "Nessun cambiamento"
+},
+"aide": "Quando un tracker privato è in freeleech, passa davanti nelle ricerche; se sono diversi, tutti. «Da parte»: niente ricerca automatica sugli altri, quella manuale resta. Tutto torna alla fine del freeleech."
+},
+"TURBO_DUREE": {
+"label": "Turbo a tempo",
+"choix": {
+"non": "No",
+"3": "3 ore",
+"12": "12 ore",
+"24": "1 giorno",
+"48": "2 giorni",
+"72": "3 giorni",
+"168": "1 settimana"
+},
+"aide": "Per la durata scelta tutto è senza freni (torrent gratuiti, limiti di qBittorrent, ore di punta), poi la nave torna da sola alle tue impostazioni, che non cambiano. Scegliere un'altra durata riparte da adesso."
+},
 "FREELEECH_PALIER": {
 "label": "Quantità di torrent gratuiti",
 "choix": {
@@ -6530,6 +6608,9 @@ const TR = {
 },
 "pt-BR": {
 "ui": {
+"🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech em {0}: prioridade. De lado enquanto durar: {1}.",
+"🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech em {0}: prioridade.",
+"⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Turbo temporário até {0}, depois voltam os seus ajustes.",
 "Remettre par défaut {0} réglage(s) {1} ?\n\n{2}\n\nGardés : comptes, mots de passe, noms et listes saisis, langue, VPN, réseau, disques et NAS. Rien ne change avant « Appliquer ».": "Restaurar o padrão de {0} configuração(ões) {1}?\n\n{2}\n\nMantidos: contas, senhas, nomes e listas digitados, idioma, VPN, rede, discos e NAS. Nada muda antes de “Aplicar”.",
 "Nom du navire": "Nome do navio",
 "Après « Appliquer », toutes les adresses changent : cette page se rouvrira sur <code>reglages.{0}.home<\/code>.": "Depois de “Aplicar”, todos os endereços mudam: esta página vai reabrir em <code>reglages.{0}.home<\/code>.",
@@ -8392,6 +8473,29 @@ const TR = {
 },
 "aide": "Fora dos horários de pico (ajuste “Horas de baixo uso (comportas abertas)”), o qBittorrent passa aos limites Turbo e de manhã recupera os do dia. “Automático”: só com limites do qBittorrent automáticos, conexão rápida e pelo menos 8 GB de memória."
 },
+"FREELEECH_PRIORITE": {
+"label": "Prioridade aos trackers em freeleech",
+"choix": {
+"auto": "Automático: prioridade, outros privados de lado no Turbo (recomendado)",
+"prioritaire": "Só prioridade",
+"exclusif": "Exclusivo: todos os outros de lado",
+"false": "Sem mudança"
+},
+"aide": "Quando um tracker privado está em freeleech, ele vem primeiro nas buscas; se forem vários, todos. “De lado”: sem busca automática nos outros, a manual continua. Tudo volta ao fim do freeleech."
+},
+"TURBO_DUREE": {
+"label": "Turbo temporário",
+"choix": {
+"non": "Não",
+"3": "3 horas",
+"12": "12 horas",
+"24": "1 dia",
+"48": "2 dias",
+"72": "3 dias",
+"168": "1 semana"
+},
+"aide": "Durante o tempo escolhido tudo fica liberado (torrents gratuitos, limites do qBittorrent, horários de pico); depois o navio volta sozinho aos seus ajustes, que não mudam. Escolher outra duração recomeça a contar de agora."
+},
 "FREELEECH_PALIER": {
 "label": "Quantidade de torrents gratuitos",
 "choix": {
@@ -8731,6 +8835,9 @@ const TR = {
 }
 },
 "gabarits": {
+"🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech on {0}: first in line. Set aside while it lasts: {1}.",
+"🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech on {0}: first in line.",
+"⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Temporary Turbo until {0}, then back to your settings.",
 "Remettre par défaut {0} réglage(s) {1} ?\n\n{2}\n\nGardés : comptes, mots de passe, noms et listes saisis, langue, VPN, réseau, disques et NAS. Rien ne change avant « Appliquer ».": "Reset {0} setting(s) {1} to default?\n\n{2}\n\nKept: accounts, passwords, typed names and lists, language, VPN, network, disks and NAS. Nothing changes before « Apply ».",
 "Après « Appliquer », toutes les adresses changent : cette page se rouvrira sur <code>reglages.{0}.home<\/code>.": "After « Apply », every address changes: this page will reopen at <code>reglages.{0}.home<\/code>.",
 "Sites publics en service ({0}) : ": "Public sites in use ({0}): ",

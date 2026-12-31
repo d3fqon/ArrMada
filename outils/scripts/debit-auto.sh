@@ -11,6 +11,7 @@ CREUSES="__CREUSES__" CH_SEM="__CH_SEM__" CH_WE="__CH_WE__"
 PART_CH=__PART_CH__ PART_NO=__PART_NO__
 PALIER="__PALIER__" QBIT="__QBIT__"   # palier de qBittorrent (page Réglages) et ses limites
 NUIT="__NUIT__" QBIT_NUIT="__QBIT_TURBO__"   # turbo pendant les heures creuses (auto : connexion rapide seulement)
+TURBO_FIN=__TURBO_FIN__ DEMANDES="__BASE__/reglages/demandes"   # Turbo temporaire : échéance (0 = aucun)
 DIR="__BASE__/debit" HIST="__BASE__/debit/mesures.txt"
 log() { echo "[debit-auto] $*"; }
 ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gluetun 2>/dev/null)
@@ -62,7 +63,16 @@ read -r cap_d cap_u < <(awk '{if ($3 > d) d = $3; if ($4 > u) u = $4} END{printf
 cap_d=${cap_d:-0} cap_u=${cap_u:-0}
 petite=$(awk -v d="$cap_d" -v u="$cap_u" -v sd="$SEUIL_DOWN" -v su="$SEUIL_UP" 'BEGIN{print (d > 0 && (d < sd || u < su)) ? 1 : 0}')
 h=$((10#$(date +%H))); jour=$(date +%u)
-if [[ "$PALIER" == turbo ]]; then   # débridage demandé : aucune limite, même aux heures de pointe
+# Turbo temporaire échu : une demande comme celle de la page Réglages retire TURBO_DUREE et relance le script, qui reprend
+# les réglages enregistrés (les limites de qBittorrent, elles, sont remises tout de suite ci-dessous)
+turbo_echu() {
+  (( ${TURBO_FIN:-0} > 0 && $(date +%s) >= ${TURBO_FIN:-0} )) || return 0
+  [[ "$(cat "$DIR/turbo-fin" 2>/dev/null)" == "$TURBO_FIN" ]] && return 0
+  echo '{"retirer":["TURBO_DUREE"]}' > "$DEMANDES/.turbo-fin" && mv -f "$DEMANDES/.turbo-fin" "$DEMANDES/turbo-fin.json" \
+    && echo "$TURBO_FIN" > "$DIR/turbo-fin" && log "Turbo temporaire terminé : retour à vos réglages."
+}
+turbo_echu
+if [[ "$PALIER" == turbo ]] || (( ${TURBO_FIN:-0} > $(date +%s) )); then   # débridage demandé : aucune limite, même aux heures de pointe
   periode="turbo"; part_d=100; part_u=100; raison="mode turbo : aucun bridage"
 elif [[ "$MODE" == false ]] || [[ "$MODE" != true && "$petite" == 0 ]] || awk -v d="$cap_d" 'BEGIN{exit !(d == 0)}'; then
   periode="libre"; part_d=100; part_u=100
@@ -135,7 +145,9 @@ file_attente() {
 # Turbo la nuit (réglage « Turbo la nuit ») : pendant les heures creuses, qBittorrent prend les limites Turbo. Celles du
 # jour (retouches à la main comprises) sont mises de côté puis remises au matin ; qbit-limites.txt n'est pas touché.
 nuit_turbo() {
-  [[ "$PALIER" != turbo ]] && dans_plage "$CREUSES" "$h" || return 1
+  [[ "$PALIER" != turbo ]] || return 1
+  (( ${TURBO_FIN:-0} > $(date +%s) )) && return 0   # Turbo temporaire, à toute heure
+  dans_plage "$CREUSES" "$h" || return 1
   [[ "$NUIT" == true ]] && return 0
   [[ "$NUIT" == auto && "$petite" == 0 ]] && awk -v d="$cap_d" 'BEGIN{exit !(d > 0)}'
 }
@@ -149,12 +161,13 @@ turbo_de_nuit() {   # vrai tant que la nuit tient qBittorrent : les limites du j
     read -r ad au at mc mct mu mut <<<"$QBIT_NUIT"
     qb -o /dev/null --data-urlencode "json={\"max_active_downloads\":${ad},\"max_active_uploads\":${au},\"max_active_torrents\":${at},\"max_connec\":${mc},\"max_connec_per_torrent\":${mct},\"max_uploads\":${mu},\"max_uploads_per_torrent\":${mut},\"dont_count_slow_torrents\":true}" \
       "${QB}/app/setPreferences" || { rm -f "$jour_f"; return 0; }
-    log "qBittorrent, turbo de nuit : ${ad} téléchargements et ${au} envois à la fois, ${mc} connexions, ${mu} personnes servies."
+    local quoi="turbo de nuit"; (( ${TURBO_FIN:-0} > $(date +%s) )) && quoi="Turbo temporaire"
+    log "qBittorrent, ${quoi} : ${ad} téléchargements et ${au} envois à la fois, ${mc} connexions, ${mu} personnes servies."
     return 0
   fi
   [[ -e "$jour_f" ]] || return 1
   qb -o /dev/null --data-urlencode "json=$(< "$jour_f")" "${QB}/app/setPreferences" || return 0
-  rm -f "$jour_f"; log "Fin de la nuit : limites du jour de qBittorrent remises."
+  rm -f "$jour_f"; log "Fin du turbo : limites d'avant de qBittorrent remises."
   return 1
 }
 turbo_de_nuit || file_attente

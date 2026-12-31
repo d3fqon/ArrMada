@@ -82,11 +82,11 @@ _grat=$(for _pal in mini econome normal genereux archive intensif maximum turbo;
   | jq -R -s -c --arg c "$FREELEECH_CONSEILLE" --arg p "$FREELEECH_PALIER" '{conseille:$c, choisi:$p, paliers:(split("\n") | map(select(length > 0) | split(" ")
       | {key:.[0], value:{fl_go:(.[1]|tonumber), fl_jour:(.[2]|tonumber), fl_taille:(.[3]|tonumber), dl:(.[4]|tonumber), envois:(.[5]|tonumber), servis:(.[9]|tonumber)}}) | from_entries)}') || _grat='{}'
 { for _pal in mini econome normal genereux archive; do printf '%s ' "$_pal"; partage_palier "$_pal"; done; } \
-  | jq -R -s --argjson gratuits "$_grat" --argjson go "$PARTAGE_DISQUES_GO" --arg c "$PARTAGE_PALIER_CONSEILLE" --arg pr "$PARTAGE_PROFIL" --arg pal "$PARTAGE_PALIER" \
+  | jq -R -s --argjson tf "${TURBO_FIN:-0}" --argjson gratuits "$_grat" --argjson go "$PARTAGE_DISQUES_GO" --arg c "$PARTAGE_PALIER_CONSEILLE" --arg pr "$PARTAGE_PROFIL" --arg pal "$PARTAGE_PALIER" \
       --arg prio "$PARTAGE_PRIORITAIRES" --arg zen "$C411_ZEN_ACTIF" --argjson trackers "${_trackers_json:-[]}" \
       --argjson v "$(jq -nc --argjson j "$PARTAGE_PRIVE_JOURS" --arg r "$PARTAGE_PRIVE_RATIO" --argjson x "$PARTAGE_PRIVE_JOURS_MAX" --argjson a "$PARTAGE_ARCHIVE_GO" \
         --argjson f "$FREELEECH_GO" --argjson n "$FREELEECH_PAR_JOUR" --argjson t "$FREELEECH_TAILLE_MAX" '{jours:$j, ratio:$r, jours_max:$x, archive_go:$a, fl_go:$f, fl_jour:$n, fl_taille:$t}')" \
-      '{disques_go:$go, conseille:$c, profil:$pr, palier:$pal, prioritaires:$prio, zen:($zen == "true"), trackers:$trackers, valeurs:$v, gratuits:$gratuits, maj:(now|floor),
+      '{disques_go:$go, conseille:$c, profil:$pr, palier:$pal, prioritaires:$prio, zen:($zen == "true"), trackers:$trackers, valeurs:$v, gratuits:$gratuits, turbo_fin:$tf, maj:(now|floor),
         paliers:(split("\n") | map(select(length > 0) | split(" ") | {key:.[0], value:{jours:(.[1]|tonumber), ratio:.[2], jours_max:(.[3]|tonumber),
           archive_go:(.[4]|tonumber)}}) | from_entries)}' \
   | ecrire_fichier "${BASE_DIR}/reglages/partage.json" || warn "Page Réglages : politique de partage non exportée."

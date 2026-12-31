@@ -515,6 +515,9 @@ cat "${SCRIPT_DIR}/outils/scripts/partage-ratio.sh" > "${BASE_DIR}/scripts/parta
 cat "${SCRIPT_DIR}/outils/scripts/c411-varie.py" > "${BASE_DIR}/scripts/c411-varie.py"   # lancé par partage-ratio (point 4 bis)
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|g" "${BASE_DIR}/scripts/c411-varie.py"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/c411-varie.py"
+cat "${SCRIPT_DIR}/outils/scripts/freeleech-priorite.py" > "${BASE_DIR}/scripts/freeleech-priorite.py"   # lancé par partage-ratio (point 9)
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|\"__BASE__\"|\"${BASE_DIR}\"|; s|__MODE__|${FREELEECH_PRIORITE}|; s|__TURBO__|${TURBO_ACTIF}|" "${BASE_DIR}/scripts/freeleech-priorite.py"
+chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/freeleech-priorite.py"
 # Clé API de C411 pour la lecture du compte (point 0 de partage-ratio) : fichier à part, lisible du seul compte des
 # applis (jamais dans les arguments d'une commande) ; retirée avec le réglage.
 if [[ -n "$C411_API_KEY" ]]; then
@@ -556,7 +559,7 @@ sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${ME
   s#^ZEN_RE=\"__ZENRE__\"#ZEN_RE=\"${_zen_re}\"#;
   s|^ARCH_GO=__ARCH__ PRIO=\"__PRIO__\"$|ARCH_GO=${PARTAGE_ARCHIVE_GO} PRIO=\"${PARTAGE_PRIORITAIRES}\"|;
   s|^FL_GARDE=__FLGARDE__|FL_GARDE=${FREELEECH_GARDE}|;
-  s|^TURBO=__TURBO__$|TURBO=$([[ "$FREELEECH_PALIER" == turbo ]] && echo true || echo false)|;
+  s|^TURBO=__TURBO__$|TURBO=${TURBO_GRATUITS}|;
   s|^VARIE=__VARIE__ FL_JOUR=__FLJOUR__ FL_TAILLE=__FLTAILLE__ ADULTE=__ADULTE__|VARIE=${C411_GRATUITS_VARIES} FL_JOUR=${FREELEECH_PAR_JOUR} FL_TAILLE=${FREELEECH_TAILLE_MAX} ADULTE=$([[ "$CONTENU_ADULTE" == partout ]] && echo false || echo true)|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"
@@ -639,7 +642,7 @@ sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|; s|__BASE__|${B
   s|__SEUIL_DOWN__|${DEBIT_SEUIL_DESCENTE}|; s|__SEUIL_UP__|${DEBIT_SEUIL_MONTEE}|; s|__CREUSES__|${DEBIT_HEURES_CREUSES}|;
   s|__CH_SEM__|${DEBIT_HEURES_CHARGEES_SEMAINE}|; s|__CH_WE__|${DEBIT_HEURES_CHARGEES_WEEKEND}|;
   s|__PART_CH__|${DEBIT_PART_CHARGEES}|; s|__PART_NO__|${DEBIT_PART_NORMALES}|;
-  s|__PALIER__|${QBIT_EFFECTIF}|; s|__QBIT__|${QBIT_VALEURS}|; s|__NUIT__|${QBIT_NUIT_EFFECTIF}|; s|__QBIT_TURBO__|$(qbit_palier turbo)|" "${BASE_DIR}/scripts/debit-auto.sh"
+  s|__PALIER__|${QBIT_EFFECTIF}|; s|__QBIT__|${QBIT_VALEURS}|; s|__NUIT__|${QBIT_NUIT_EFFECTIF}|; s|__QBIT_TURBO__|$(qbit_palier turbo)|; s|__TURBO_FIN__|${TURBO_FIN}|" "${BASE_DIR}/scripts/debit-auto.sh"
 chmod +x "${BASE_DIR}/scripts/debit-auto.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/debit-auto.sh" "${BASE_DIR}/debit"
 cat > "${USER_SYSTEMD_DIR}/debit-auto.service" <<EOF
 [Unit]
