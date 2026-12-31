@@ -301,9 +301,11 @@ fi
 REFUS="__BASE__/debit/trackers-refus.txt"; mkdir -p "${REFUS%/*}"; touch "$REFUS"
 port=$(qb "${QB}/app/preferences" | jq -r '.listen_port // 6881') || port=6881
 declare -A vu=()
+RETIRES="${REFUS%/*}/torrents-retires.txt"   # torrents que leur site a retirés : ils ne disent rien du compte
 while IFS= read -r h; do
   tr_json=$(qb "${QB}/torrents/trackers?hash=${h}") || continue
   jq -e '[.[] | select(.url | test("^https?://")) | .status] | length > 0 and all(. != 2)' <<<"$tr_json" >/dev/null || continue
+  grep -qxF "$h" "$RETIRES" 2>/dev/null && continue
   url=$(jq -r '[.[] | select(.url | test("^https?://")) | .url][0]' <<<"$tr_json"); hote=${url#*://}; hote=${hote%%/*}
   [[ -n "${vu[$hote]:-}" ]] && continue; vu[$hote]=1
   dern=$(awk -F'\t' -v h="$hote" '$1==h{print $2}' "$REFUS"); [[ -n "$dern" ]] && (( $(date +%s) - dern < 21600 )) && continue
@@ -313,6 +315,12 @@ while IFS= read -r h; do
   grep -v "^${hote}	" "$REFUS" > "${REFUS}.tmp"
   if [[ "$rep" == *"failure reason"* ]]; then
     r=${rep#*failure reason}; n=${r%%:*}; r=${r#*:}; [[ "$n" =~ ^[0-9]+$ ]] && r=${r:0:n}
+    # Motif propre à ce torrent (retiré du site, inconnu) : ce n'est pas un refus, un autre torrent sera interrogé
+    if grep -qiE 'torrent (has been |was |is )?(removed|deleted|not found|not registered|unregistered)|(dead|unregistered|unknown|nuked|trumped) torrent|^unregistered' <<<"$r"; then
+      echo "$h" >> "$RETIRES"; unset 'vu[$hote]'; rm -f "${REFUS}.tmp"
+      log "${hote} : un torrent retiré du site (« ${r} »), les autres ne sont pas concernés."
+      continue
+    fi
     printf '%s\t%s\t%s\n' "$hote" "$(date +%s)" "$r" >> "${REFUS}.tmp"
     log "${hote} refuse le téléchargement : « ${r} » (le partage continue ; voir le site du tracker)."
   else

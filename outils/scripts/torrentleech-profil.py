@@ -89,7 +89,11 @@ def octets(t):
 
 def nombre(motif, t):
     m = re.search(motif, t, re.S)
-    try: return float(m[1].replace(",", "")) if m else None
+    if not m: return None
+    # « 2,149.75 » comme « 2.149,75 » : le dernier signe n'est décimal que s'il précède un ou deux chiffres
+    entier, sep, fin = m[1].rpartition(max(".,", key=m[1].rfind))
+    if not sep or len(fin) > 2: entier, fin = m[1], ""
+    try: return float(entier.replace(",", "").replace(".", "") + "." + fin)
     except ValueError: return None
 
 def profil(t):
