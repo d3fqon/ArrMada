@@ -30,7 +30,7 @@ shopt -s nullglob
 demandes=("$DIR"/demandes/*.json)
 (( ${#demandes[@]} )) || exit 0
 res=$(POLITIQUE="$DIR/politique.json" python3 -I - "$SCHEMA" "$CONF" "${demandes[@]}" <<'PY'
-import json, os, re, sys
+import json, os, re, sys, time
 schema, conf, demandes = sys.argv[1], sys.argv[2], sys.argv[3:]
 opts = {o["cle"]: o for g in json.load(open(schema, encoding="utf-8")) for o in g["options"]}
 cur = {}
@@ -51,6 +51,10 @@ def ok(o, v):
     if t == "plage":
         m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", v)
         return m is not None and int(m[1]) <= 24 and int(m[2]) <= 24 and m[1] != m[2]
+    if t == "dateheure":   # vide = aucune ; sinon une date à venir
+        if v == "": return True
+        try: return time.mktime(time.strptime(v, "%Y-%m-%dT%H:%M")) > time.time()
+        except (ValueError, OverflowError): return False
     if t in ("texte", "secret"): return re.fullmatch(o.get("motif", r"[^\n\r]{0,200}"), v) is not None
     return False
 

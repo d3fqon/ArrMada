@@ -1156,6 +1156,11 @@ turbo_echeance() {   # $1 = durée en heures (ou non), $2 = fichier d'état → 
   fi
   if (( f > $(date +%s) )); then echo "$f"; else echo 0; fi
 }
+turbo_fin() {   # $1 = date de fin « AAAA-MM-JJTHH:MM » (ou vide), $2 = durée, $3 = état → échéance (0 = aucun)
+  local f
+  [[ -n "$1" ]] && f=$(date -d "${1/T/ }" +%s 2>/dev/null) && (( f > $(date +%s) )) && { rm -f "$3"; echo "$f"; return 0; }
+  turbo_echeance "$2" "$3"   # pas de date, ou date passée : la durée
+}
 qbit_palier() {
   case "$1" in
     mini)     echo "2 4 10 150 40 15 4" ;;
@@ -1217,7 +1222,9 @@ TURBO_GRATUITS=false; [[ "$FREELEECH_PALIER" == turbo ]] && TURBO_GRATUITS=true
 # autres trackers privés mis de côté si le Turbo est actif ; prioritaire ; exclusif = tous les autres mis de côté ; false.
 FREELEECH_PRIORITE="${FREELEECH_PRIORITE:-auto}"; [[ "$FREELEECH_PRIORITE" =~ ^(auto|prioritaire|exclusif|false)$ ]] || FREELEECH_PRIORITE=auto
 TURBO_DUREE="${TURBO_DUREE:-non}"; [[ "$TURBO_DUREE" =~ ^(non|3|12|24|48|72|168)$ ]] || TURBO_DUREE=non
-TURBO_FIN=$(turbo_echeance "$TURBO_DUREE" /var/lib/arrmada/turbo-temporaire)
+# TURBO_JUSQUA : la même chose jusqu'à une date et une heure (celle du navire), prioritaire sur la durée
+TURBO_JUSQUA="${TURBO_JUSQUA-}"; [[ "$TURBO_JUSQUA" =~ ^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]$ ]] || TURBO_JUSQUA=""
+TURBO_FIN=$(turbo_fin "$TURBO_JUSQUA" "$TURBO_DUREE" /var/lib/arrmada/turbo-temporaire)
 if (( TURBO_FIN > 0 )); then
   read -r FREELEECH_GO FREELEECH_PAR_JOUR FREELEECH_TAILLE_MAX <<<"$(freeleech_palier turbo)"
   TURBO_ACTIF=true TURBO_GRATUITS=true

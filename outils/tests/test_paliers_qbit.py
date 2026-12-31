@@ -41,15 +41,17 @@ turbo_de_nuit || file_attente
 
 ECHEANCE = r'''
 set -euo pipefail
-eval "$(sed -n '/^turbo_echeance()/,/^}/p' "$1/etapes/01-config.sh"; sed -n '/^turbo_echu()/,/^}/p' "$1/outils/scripts/debit-auto.sh")"
+eval "$(sed -n '/^turbo_echeance()/,/^}/p; /^turbo_fin()/,/^}/p' "$1/etapes/01-config.sh"; sed -n '/^turbo_echu()/,/^}/p' "$1/outils/scripts/debit-auto.sh")"
 e=$2/etat now=$(date +%s)
 a=$(turbo_echeance 48 "$e"); (( a >= now + 48 * 3600 )) && echo 48h
 sleep 1; [[ $(turbo_echeance 48 "$e") == "$a" ]] && echo gardée
 (( $(turbo_echeance 3 "$e") < a )) && echo nouvelle
 echo "3 $(( now - 5 ))" > "$e"; [[ $(turbo_echeance 3 "$e") == 0 ]] && echo échue
 turbo_echeance non "$e"
+d=$(date -d @$(( now + 7200 )) +%Y-%m-%dT%H:%M); f=$(turbo_fin "$d" non "$e"); (( f > now + 7000 && f <= now + 7200 )) && echo date
+[[ $(turbo_fin 2001-01-01T09:00 non "$e") == 0 ]] && echo passée
 DIR=$2 DEMANDES=$2 TURBO_FIN=$(( now - 5 )); log() { :; }
-turbo_echu; [[ $(cat "$2/turbo-fin.json") == '{"retirer":["TURBO_DUREE"]}' ]]; rm "$2/turbo-fin.json"
+turbo_echu; [[ $(cat "$2/turbo-fin.json") == '{"retirer":["TURBO_DUREE","TURBO_JUSQUA"]}' ]]; rm "$2/turbo-fin.json"
 turbo_echu; [[ -e "$2/turbo-fin.json" ]] || echo 1-demande
 '''
 
@@ -137,7 +139,7 @@ class LimitesQbittorrent(unittest.TestCase):
     def test_echeance_et_demande_de_retour(self):
         r = subprocess.run(["bash", "-c", ECHEANCE, "e", RACINE, self.d], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.split(), ["48h", "gardée", "nouvelle", "échue", "0", "1-demande"])
+        self.assertEqual(r.stdout.split(), ["48h", "gardée", "nouvelle", "échue", "0", "date", "passée", "1-demande"])
 
 
 if __name__ == "__main__": unittest.main()

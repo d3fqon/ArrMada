@@ -69,6 +69,10 @@ def ok(o, v):  # mêmes règles que arrmada-reglages
     if t == "plage":
         m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", v)
         return m is not None and int(m[1]) <= 24 and int(m[2]) <= 24 and m[1] != m[2]
+    if t == "dateheure":
+        if v == "": return True
+        try: return time.mktime(time.strptime(v, "%Y-%m-%dT%H:%M")) > time.time()
+        except (ValueError, OverflowError): return False
     if t in ("texte", "secret"): return re.fullmatch(o.get("motif", r"[^\n\r]{0,200}"), v) is not None
     return False
 

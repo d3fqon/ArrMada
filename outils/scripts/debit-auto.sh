@@ -63,12 +63,12 @@ read -r cap_d cap_u < <(awk '{if ($3 > d) d = $3; if ($4 > u) u = $4} END{printf
 cap_d=${cap_d:-0} cap_u=${cap_u:-0}
 petite=$(awk -v d="$cap_d" -v u="$cap_u" -v sd="$SEUIL_DOWN" -v su="$SEUIL_UP" 'BEGIN{print (d > 0 && (d < sd || u < su)) ? 1 : 0}')
 h=$((10#$(date +%H))); jour=$(date +%u)
-# Turbo temporaire échu : une demande comme celle de la page Réglages retire TURBO_DUREE et relance le script, qui reprend
+# Turbo temporaire échu : une demande comme celle de la page Réglages retire TURBO_DUREE et TURBO_JUSQUA et relance le script, qui reprend
 # les réglages enregistrés (les limites de qBittorrent, elles, sont remises tout de suite ci-dessous)
 turbo_echu() {
   (( ${TURBO_FIN:-0} > 0 && $(date +%s) >= ${TURBO_FIN:-0} )) || return 0
   [[ "$(cat "$DIR/turbo-fin" 2>/dev/null)" == "$TURBO_FIN" ]] && return 0
-  echo '{"retirer":["TURBO_DUREE"]}' > "$DEMANDES/.turbo-fin" && mv -f "$DEMANDES/.turbo-fin" "$DEMANDES/turbo-fin.json" \
+  echo '{"retirer":["TURBO_DUREE","TURBO_JUSQUA"]}' > "$DEMANDES/.turbo-fin" && mv -f "$DEMANDES/.turbo-fin" "$DEMANDES/turbo-fin.json" \
     && echo "$TURBO_FIN" > "$DIR/turbo-fin" && log "Turbo temporaire terminé : retour à vos réglages."
 }
 turbo_echu

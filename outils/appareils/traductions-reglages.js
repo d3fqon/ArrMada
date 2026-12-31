@@ -8,6 +8,7 @@
 const TR = {
 "de": {
 "ui": {
+"Choisir une date et une heure à venir.": "Datum und Uhrzeit in der Zukunft wählen.",
 "🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech bei {0}: Vorrang. Solange zurückgestellt: {1}.",
 "🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech bei {0}: Vorrang.",
 "⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Turbo auf Zeit bis {0}, danach wieder Ihre Einstellungen.",
@@ -1884,7 +1885,7 @@ const TR = {
 "aide": "Hat ein privater Tracker Freeleech, kommt er bei der Suche zuerst; bei mehreren alle. „Zurückgestellt“: keine automatische Suche bei den anderen, manuell geht sie weiter. Nach dem Freeleech ist alles wie vorher."
 },
 "TURBO_DUREE": {
-"label": "Turbo auf Zeit",
+"label": "Turbo für",
 "choix": {
 "non": "Aus",
 "3": "3 Stunden",
@@ -1894,7 +1895,11 @@ const TR = {
 "72": "3 Tage",
 "168": "1 Woche"
 },
-"aide": "Für die gewählte Dauer ist alles entfesselt (kostenlose Torrents, qBittorrent-Grenzen, Stoßzeiten), danach kehrt das Schiff von selbst zu Ihren Einstellungen zurück; diese bleiben unverändert. Eine andere Dauer beginnt ab jetzt neu."
+"aide": "Für die gewählte Dauer ist alles entfesselt (kostenlose Torrents, qBittorrent-Grenzen, Stoßzeiten), danach kehrt das Schiff von selbst zu Ihren Einstellungen zurück; diese bleiben unverändert. Eine andere Dauer beginnt ab jetzt neu. Ohne Wirkung, wenn bei „Turbo bis“ ein Datum gewählt ist."
+},
+"TURBO_JUSQUA": {
+"label": "Turbo bis",
+"aide": "Bis zu diesem Datum und dieser Uhrzeit (Uhr des Schiffs) ist alles entfesselt, danach kehrt das Schiff von selbst zu Ihren Einstellungen zurück. Feld leeren, um abzubrechen."
 },
 "FREELEECH_PALIER": {
 "label": "Menge der kostenlosen Torrents",
@@ -2208,6 +2213,7 @@ const TR = {
 },
 "es": {
 "ui": {
+"Choisir une date et une heure à venir.": "Elige una fecha y hora futuras.",
 "🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech en {0}: prioridad. Apartados mientras dure: {1}.",
 "🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech en {0}: prioridad.",
 "⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Turbo temporal hasta el {0}; después, tus ajustes.",
@@ -4084,7 +4090,7 @@ const TR = {
 "aide": "Cuando un tracker privado está en freeleech, va primero en las búsquedas; si son varios, todos. «Apartados»: sin búsqueda automática en los demás, la manual sigue disponible. Todo vuelve al terminar el freeleech."
 },
 "TURBO_DUREE": {
-"label": "Turbo temporal",
+"label": "Turbo durante",
 "choix": {
 "non": "No",
 "3": "3 horas",
@@ -4094,7 +4100,11 @@ const TR = {
 "72": "3 días",
 "168": "1 semana"
 },
-"aide": "Durante el tiempo elegido todo queda sin límites (torrents gratuitos, límites de qBittorrent, horas punta); después el barco vuelve solo a tus ajustes, que no cambian. Elegir otra duración empieza a contar desde ahora."
+"aide": "Durante el tiempo elegido todo queda sin límites (torrents gratuitos, límites de qBittorrent, horas punta); después el barco vuelve solo a tus ajustes, que no cambian. Elegir otra duración empieza a contar desde ahora. Sin efecto si hay una fecha en «Turbo hasta el»."
+},
+"TURBO_JUSQUA": {
+"label": "Turbo hasta el",
+"aide": "Todo queda sin límites hasta esta fecha y hora (la del barco); después el barco vuelve solo a tus ajustes. Vacía el campo para parar."
 },
 "FREELEECH_PALIER": {
 "label": "Cantidad de torrents gratuitos",
@@ -4408,6 +4418,7 @@ const TR = {
 },
 "it": {
 "ui": {
+"Choisir une date et une heure à venir.": "Scegli una data e un'ora future.",
 "🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech su {0}: priorità. Da parte finché dura: {1}.",
 "🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech su {0}: priorità.",
 "⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Turbo a tempo fino a {0}, poi le tue impostazioni.",
@@ -6284,7 +6295,7 @@ const TR = {
 "aide": "Quando un tracker privato è in freeleech, passa davanti nelle ricerche; se sono diversi, tutti. «Da parte»: niente ricerca automatica sugli altri, quella manuale resta. Tutto torna alla fine del freeleech."
 },
 "TURBO_DUREE": {
-"label": "Turbo a tempo",
+"label": "Turbo per",
 "choix": {
 "non": "No",
 "3": "3 ore",
@@ -6294,7 +6305,11 @@ const TR = {
 "72": "3 giorni",
 "168": "1 settimana"
 },
-"aide": "Per la durata scelta tutto è senza freni (torrent gratuiti, limiti di qBittorrent, ore di punta), poi la nave torna da sola alle tue impostazioni, che non cambiano. Scegliere un'altra durata riparte da adesso."
+"aide": "Per la durata scelta tutto è senza freni (torrent gratuiti, limiti di qBittorrent, ore di punta), poi la nave torna da sola alle tue impostazioni, che non cambiano. Scegliere un'altra durata riparte da adesso. Senza effetto se è scelta una data in «Turbo fino al»."
+},
+"TURBO_JUSQUA": {
+"label": "Turbo fino al",
+"aide": "Tutto è senza freni fino a questa data e ora (quella della nave), poi la nave torna da sola alle tue impostazioni. Svuota il campo per fermare."
 },
 "FREELEECH_PALIER": {
 "label": "Quantità di torrent gratuiti",
@@ -6608,6 +6623,7 @@ const TR = {
 },
 "pt-BR": {
 "ui": {
+"Choisir une date et une heure à venir.": "Escolha uma data e hora futuras.",
 "🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech em {0}: prioridade. De lado enquanto durar: {1}.",
 "🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech em {0}: prioridade.",
 "⏱️ Turbo temporaire jusqu'au {0}, puis retour à vos réglages.": "⏱️ Turbo temporário até {0}, depois voltam os seus ajustes.",
@@ -8484,7 +8500,7 @@ const TR = {
 "aide": "Quando um tracker privado está em freeleech, ele vem primeiro nas buscas; se forem vários, todos. “De lado”: sem busca automática nos outros, a manual continua. Tudo volta ao fim do freeleech."
 },
 "TURBO_DUREE": {
-"label": "Turbo temporário",
+"label": "Turbo durante",
 "choix": {
 "non": "Não",
 "3": "3 horas",
@@ -8494,7 +8510,11 @@ const TR = {
 "72": "3 dias",
 "168": "1 semana"
 },
-"aide": "Durante o tempo escolhido tudo fica liberado (torrents gratuitos, limites do qBittorrent, horários de pico); depois o navio volta sozinho aos seus ajustes, que não mudam. Escolher outra duração recomeça a contar de agora."
+"aide": "Durante o tempo escolhido tudo fica liberado (torrents gratuitos, limites do qBittorrent, horários de pico); depois o navio volta sozinho aos seus ajustes, que não mudam. Escolher outra duração recomeça a contar de agora. Sem efeito se houver uma data em “Turbo até”."
+},
+"TURBO_JUSQUA": {
+"label": "Turbo até",
+"aide": "Tudo fica liberado até esta data e hora (a do navio); depois o navio volta sozinho aos seus ajustes. Esvazie o campo para parar."
 },
 "FREELEECH_PALIER": {
 "label": "Quantidade de torrents gratuitos",
