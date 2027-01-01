@@ -879,7 +879,7 @@ Table: Amount of free torrents, by disk size
 
 **Temporary Turbo** (most useful on holiday or during a planned absence, when the connection is barely used for normal traffic): **Turbo for** (3 hours to 1 week) or **Turbo until** (a date and time, which wins over the duration). Everything is unleashed until then without changing your settings; when it ends, the ship goes back to them by itself. The end date is shown in **Seeding and ratio**. Free torrents grabbed in the meantime then follow the usual keeping rule.
 
-**Demand hunting** (`TURBO_CHASSE_GO`, *Never* by default): during a Turbo, the ship takes small C411 torrents (10 GB at most) that many are waiting for and few are seeding, to upload more and earn Zen. Without freeleech they count as downloaded: a cap of 5 to 50 GB a day, and nothing new once the account ratio falls below 4.
+**Demand hunting** (`CHASSE_DEMANDE_GO`, *Never* by default): the ship takes small C411 torrents (10 GB at most) that many are waiting for and few are seeding, to upload more and earn Zen. Without freeleech they count as downloaded: a cap of 5 to 50 GB a day, and nothing new once the account ratio falls below 4.
 
 **Priority to freeleech trackers**: when a private tracker makes everything free (read through the API for C411; recognised from its latest torrents for the others), it comes first in searches, and if there are several, they all do. Other private trackers move back; under Turbo they are only queried by manual search (*Exclusive* choice: public ones too). Everything is put back when the freeleech ends, and nothing is set aside while the freeleech tracker is blocked or down.
 

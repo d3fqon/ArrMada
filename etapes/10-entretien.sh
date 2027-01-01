@@ -560,7 +560,7 @@ sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__USER__|${TARGET_USER}|g; s|__DL__|${ME
   s|^ARCH_GO=__ARCH__ PRIO=\"__PRIO__\"$|ARCH_GO=${PARTAGE_ARCHIVE_GO} PRIO=\"${PARTAGE_PRIORITAIRES}\"|;
   s|^FL_GARDE=__FLGARDE__|FL_GARDE=${FREELEECH_GARDE}|;
   s|^TURBO=__TURBO__$|TURBO=${TURBO_GRATUITS}|;
-  s|^CHASSE=__CHASSE__$|CHASSE=${TURBO_CHASSE_GO}|; s|__TURBO_ACTIF__|${TURBO_ACTIF}|;
+  s|^CHASSE=__CHASSE__$|CHASSE=${CHASSE_DEMANDE_GO}|;
   s|^VARIE=__VARIE__ FL_JOUR=__FLJOUR__ FL_TAILLE=__FLTAILLE__ ADULTE=__ADULTE__|VARIE=${C411_GRATUITS_VARIES} FL_JOUR=${FREELEECH_PAR_JOUR} FL_TAILLE=${FREELEECH_TAILLE_MAX} ADULTE=$([[ "$CONTENU_ADULTE" == partout ]] && echo false || echo true)|" \
   "${BASE_DIR}/scripts/partage-ratio.sh"
 chmod +x "${BASE_DIR}/scripts/partage-ratio.sh"; chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/partage-ratio.sh"

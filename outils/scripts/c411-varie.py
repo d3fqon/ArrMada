@@ -2,7 +2,7 @@
 # Généré par __SCRIPT__ : torrents gratuits de C411, une catégorie après l'autre (C411_GRATUITS_VARIES), lancé par
 # partage-ratio.sh toutes les 15 min pendant un freeleech de tout le site, dans le réseau des conteneurs.
 #   c411-varie.py ADRESSE_IP classer : pose l'étiquette de famille (« gratuit-jeux »…) des torrents gratuits qui n'en ont pas
-#   c411-varie.py ADRESSE_IP chasse GO_PAR_JOUR ADULTE(true|false) : en Turbo, les petits torrents très demandés et peu
+#   c411-varie.py ADRESSE_IP chasse GO_PAR_JOUR ADULTE(true|false) : les petits torrents très demandés et peu
 #       partagés (catégorie « chasse », gratuits ou non), dans la limite du téléchargement du jour
 #   c411-varie.py ADRESSE_IP PAR_JOUR TAILLE_MAX_GO PLACE_RESTANTE_GO ADULTE(true|false) [essai]
 # Seulement les catégories que la bibliothèque ne prend pas d'elle-même (ni films, ni séries, ni musique, ni livres).

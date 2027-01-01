@@ -318,10 +318,10 @@ fi
 if [[ "$varie" == true ]] && (( go < FL_GO && pct < SEUIL - 5 )); then
   podman unshare --rootless-netns python3 -I "__BASE__/scripts/c411-varie.py" "$ip" "$FL_JOUR" "$FL_TAILLE" "$(( FL_GO - go ))" "$ADULTE" || true
 fi
-# 4 quater. Turbo et chasse à la demande (TURBO_CHASSE_GO par jour, 0 : jamais) : petits torrents C411 très attendus.
+# 4 quater. Chasse à la demande (CHASSE_DEMANDE_GO par jour, 0 : jamais) : petits torrents C411 très attendus.
 #    Ils comptent dans le « reçu » : rien sous un ratio de 4, sans compte lu dans les 2 h ou disque presque plein.
 CHASSE=__CHASSE__
-if [[ "__TURBO_ACTIF__" == true ]] && (( CHASSE > 0 && pct < SEUIL - 5 )) \
+if (( CHASSE > 0 && pct < SEUIL - 5 )) \
    && jq -e '(.maj // 0) > now - 7200 and .dl_permis == true and (.ratio // 0) >= 4' "$PROFIL_C411" >/dev/null 2>&1; then
   podman unshare --rootless-netns python3 -I "__BASE__/scripts/c411-varie.py" "$ip" chasse "$CHASSE" "$ADULTE" || true
 fi

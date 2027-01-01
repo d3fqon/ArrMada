@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chasse à la demande du Turbo : petits torrents très attendus, dans la limite du jour (Prowlarr et qBittorrent simulés)."""
+"""Chasse à la demande : petits torrents très attendus, dans la limite du jour (Prowlarr et qBittorrent simulés)."""
 import io, json, os, sys, tempfile, unittest, urllib.request
 from unittest import mock
 
