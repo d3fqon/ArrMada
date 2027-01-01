@@ -267,6 +267,31 @@ if [[ "$FL" == true ]]; then
     rm -f "$J"
   fi
 fi
+# 4 ter. Freeleech de tout le site terminé : les torrents gratuits de C411 pas finis seraient décomptés, ils sont mis
+#    en pause (étiquette « freeleech-attente ») et repris au freeleech suivant. Une seule fois, à la fin (marque FL_M) :
+#    ensuite, un torrent gratuit à lui seul se télécharge normalement. Compte non lu à l'instant : rien ne bouge.
+FL_M="__BASE__/debit/freeleech-c411.actif"
+fin_freeleech() {
+  local fl h
+  fl=$(jq -r 'if .etat == "ok" then .freeleech else empty end' "$PROFIL_C411" 2>/dev/null) || return 0
+  if [[ "$fl" == true ]]; then
+    : > "$FL_M"
+    h=$(jq -r '[.[] | select(.tags | contains("freeleech-attente")) | .hash] | join("|")' <<<"$list")
+    [[ -n "$h" ]] || return 0
+    qb -o /dev/null --data "hashes=${h}" "${QB}/torrents/start" || qb -o /dev/null --data "hashes=${h}" "${QB}/torrents/resume" || return 0
+    qb -o /dev/null --data "hashes=${h}&tags=freeleech-attente" "${QB}/torrents/removeTags" || true
+    log "Freeleech C411 revenu : torrents en attente repris."
+  elif [[ "$fl" == false && -e "$FL_M" ]]; then
+    h=$(jq -r '[.[] | select(.category == "freeleech" and .progress < 1 and ((.tags | contains("c411-varie")) or ((.tracker // "") | contains("c411"))) and (.state | test("^(stopped|paused)") | not)) | .hash] | join("|")' <<<"$list")
+    if [[ -n "$h" ]]; then
+      qb -o /dev/null --data "hashes=${h}" "${QB}/torrents/stop" || qb -o /dev/null --data "hashes=${h}" "${QB}/torrents/pause" || return 0
+      qb -o /dev/null --data "hashes=${h}&tags=freeleech-attente" "${QB}/torrents/addTags" || true
+      log "Freeleech C411 terminé : torrents gratuits pas finis mis en pause."
+    fi
+    rm -f "$FL_M"
+  fi
+}
+fin_freeleech
 # 4 bis. C411 entièrement gratuit (freeleech de tout le site, lu par l'API) et C411_GRATUITS_VARIES : c411-varie.py prend
 #    les torrents du jour dans les catégories que la bibliothèque ne prend pas, une de chaque ; le flux C411 d'autobrr
 #    (le premier sorti prend la place) est coupé pendant ce temps, puis remis (marque VARIE_M : jamais un flux coupé à la main).
