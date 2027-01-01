@@ -199,7 +199,7 @@ jq -r --arg dl "__DL__" --arg sa "$sa" '.[] | select(.category != "freeleech") |
 # 3. Partage croisé et torrents gratuits : retirés avec leurs fichiers une fois arrêtés (partage fait) ; torrent gratuit
 #    resté incomplet 2 jours (plus personne pour l'envoyer) : retiré aussi.
 vieux=$(( $(date +%s) - 2 * 86400 ))
-h=$(jq -r --argjson v "$vieux" --arg gf "$gf" "[.[] | select((.hash as \$x | \$gf | contains(\"|\" + \$x + \"|\") | not) and (.category == \"cross-seed\" or .category == \"freeleech\") and ((${fini} and .seeding_time >= .mn) or ((.category == \"freeleech\" or .category == \"chasse\") and .progress < 1 and .added_on < $v))) | .hash] | join(\"|\")" <<<"$list")
+h=$(jq -r --argjson v "$vieux" --arg gf "$gf" "[.[] | select((.hash as \$x | \$gf | contains(\"|\" + \$x + \"|\") | not) and (((.category == \"cross-seed\" or .category == \"freeleech\") and ${fini} and .seeding_time >= .mn) or ((.category == \"freeleech\" or .category == \"chasse\") and .progress < 1 and .added_on < \$v))) | .hash] | join(\"|\")" <<<"$list")
 if [[ -n "$h" ]]; then
   jq -r --arg h "|$h|" '.[] | select(.hash as $x | $h | contains("|" + $x + "|")) | "retiré (\(.category)) : \(.name), ratio \(.ratio * 100 | floor / 100)"' <<<"$list" | while IFS= read -r l; do log "$l"; done
   qb -o /dev/null --data "hashes=${h}&deleteFiles=true" "${QB}/torrents/delete" || log "retrait refusé par qBittorrent."
