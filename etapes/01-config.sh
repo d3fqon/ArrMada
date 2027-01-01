@@ -1213,6 +1213,8 @@ QBIT_EFFECTIF=$_qb QBIT_VALEURS="$_qd $_qu $_qa $_qc $_qct $_qs $_qst"
 QBIT_NUIT="${QBIT_NUIT:-auto}"; [[ "$QBIT_NUIT" =~ ^(auto|true|false)$ ]] || QBIT_NUIT=auto
 QBIT_NUIT_EFFECTIF=$QBIT_NUIT
 [[ "$QBIT_NUIT" == auto ]] && { [[ "$QBIT_PALIER" != auto ]] || (( ${_qb_kb:-0} < 7500000 )); } && QBIT_NUIT_EFFECTIF=false
+# TURBO_CHASSE_GO : en Turbo, petits torrents C411 très demandés, ce nombre de Go par jour au plus (0 : jamais).
+TURBO_CHASSE_GO="${TURBO_CHASSE_GO:-0}"; [[ "$TURBO_CHASSE_GO" =~ ^(0|5|10|20|50)$ ]] || TURBO_CHASSE_GO=0
 # Turbo quelque part (torrents gratuits ou qBittorrent) : les avis des accueils en tiennent compte
 TURBO_ACTIF=false; [[ "$FREELEECH_PALIER" == turbo || "$QBIT_EFFECTIF" == turbo ]] && TURBO_ACTIF=true
 TURBO_GRATUITS=false; [[ "$FREELEECH_PALIER" == turbo ]] && TURBO_GRATUITS=true

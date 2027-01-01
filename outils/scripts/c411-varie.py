@@ -2,6 +2,8 @@
 # Généré par __SCRIPT__ : torrents gratuits de C411, une catégorie après l'autre (C411_GRATUITS_VARIES), lancé par
 # partage-ratio.sh toutes les 15 min pendant un freeleech de tout le site, dans le réseau des conteneurs.
 #   c411-varie.py ADRESSE_IP classer : pose l'étiquette de famille (« gratuit-jeux »…) des torrents gratuits qui n'en ont pas
+#   c411-varie.py ADRESSE_IP chasse GO_PAR_JOUR ADULTE(true|false) : en Turbo, les petits torrents très demandés et peu
+#       partagés (catégorie « chasse », gratuits ou non), dans la limite du téléchargement du jour
 #   c411-varie.py ADRESSE_IP PAR_JOUR TAILLE_MAX_GO PLACE_RESTANTE_GO ADULTE(true|false) [essai]
 # Seulement les catégories que la bibliothèque ne prend pas d'elle-même (ni films, ni séries, ni musique, ni livres).
 # Places du jour = PAR_JOUR moins les torrents gratuits déjà ajoutés depuis minuit ; elles vont aux catégories les moins
@@ -25,8 +27,12 @@ FAMILLES = (("adulte", 106000, 107000), ("adulte", 6000, 7000), ("jeux", 101000,
             ("applications", 4000, 5000), ("films", 2000, 3000), ("audio", 3030, 3031), ("musique", 3000, 4000),
             ("sport", 5060, 5061), ("series", 5000, 6000), ("presse", 7010, 7011), ("livres", 7000, 8000))
 
-ip, classer = sys.argv[1], sys.argv[2] == "classer"
-if not classer:
+# Chasse à la demande : au moins tant de personnes qui attendent, au plus tant de sources, fichier petit
+ATTENTE_MIN, SOURCES_MAX, CHASSE_TAILLE_MAX, CHASSE_PASSAGE = 8, 5, 10 * 10**9, 5
+ip, classer, mode_chasse = sys.argv[1], sys.argv[2] == "classer", sys.argv[2] == "chasse"
+if mode_chasse:
+    budget, adulte = int(sys.argv[3]) * 10**9, sys.argv[4] == "true"
+elif not classer:
     par_jour, taille_max, place = int(sys.argv[2]), int(sys.argv[3]) * 10**9, int(sys.argv[4]) * 2**30
     adulte, essai = sys.argv[5] == "true", sys.argv[6:] == ["essai"]
 QB, PROWLARR, NOM = f"http://{ip}:8080/api/v2", f"http://{ip}:9696", "gluetun:9696"   # Prowlarr n'accepte que son nom, pas l'adresse IP
@@ -102,8 +108,8 @@ def interet(attendent, sources, prises):
     return 5 * attendent + min(sources, 200) + 2 * min(prises, 100)
 
 
-def offres(site, cat):
-    """Torrents gratuits de la catégorie : (intérêt, attendent, sources, titre, taille, lien, identifiant), le meilleur d'abord."""
+def annonces(site, cat):
+    """Dernières annonces de la catégorie : (attendent, sources, prises, facteur de décompte, titre, taille, lien, identifiant)."""
     lus = []
     for it in ET.fromstring(prowlarr(f"/{site}/api?t=search&cat={cat}")).iter("item"):
         a = {x.get("name"): x.get("value") for x in it if x.tag.endswith("attr")}
@@ -114,28 +120,88 @@ def offres(site, cat):
     # Prowlarr compte deux fois les sources de C411 dans « peers » (sources + ce que C411 donne, sources comprises) :
     # retirées deux fois, sauf si une ligne montre que ce n'est plus le cas.
     fois = 2 if all(p >= 2 * s for s, p, *_ in lus) else 1
-    res = []
-    for sources, pairs, prises, facteur, titre, taille, lien, ident in lus:
-        attendent = max(pairs - fois * sources, 0)
-        note = interet(attendent, sources, prises)
-        # Liens donnés par Prowlarr (il va chercher le fichier par le VPN) seulement
-        if facteur == 0 and sources and note >= INTERET_MIN and 0 < taille <= taille_max and lien.startswith(f"http://{NOM}/"):
-            res.append((note, attendent, sources, titre, taille, lien, ident or lien))
+    return [(max(pairs - fois * sources, 0), sources, prises, facteur, titre, taille, lien, ident or lien)
+            for sources, pairs, prises, facteur, titre, taille, lien, ident in lus
+            if sources and lien.startswith(f"http://{NOM}/")]   # liens donnés par Prowlarr (il va chercher le fichier par le VPN) seulement
+
+
+def offres(site, cat):
+    """Torrents gratuits de la catégorie : (intérêt, attendent, sources, titre, taille, lien, identifiant), le meilleur d'abord."""
+    res = [(interet(a, s, p), a, s, titre, taille, lien, ident) for a, s, p, facteur, titre, taille, lien, ident in annonces(site, cat)
+           if facteur == 0 and interet(a, s, p) >= INTERET_MIN and 0 < taille <= taille_max]
     return sorted(res, key=lambda r: -r[0])   # à égalité : l'ordre du site
 
 
-def ajouter(lien, cat):
+def ajouter(lien, cat, categorie="freeleech", etiquettes=None):
     torrent = prowlarr(lien.removeprefix(f"http://{NOM}"))
     if not torrent.startswith(b"d"):
         raise ValueError("le site n'a pas donné de fichier torrent")
     b = uuid.uuid4().hex
     corps = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{n}"\r\n\r\n{v}\r\n'.encode() for n, v in (
-        ("category", "freeleech"), ("savepath", "/data/downloads/freeleech"), ("tags", f"c411-varie,{cat},gratuit-{famille([cat])}")))
+        ("category", categorie), ("savepath", f"/data/downloads/{categorie}"), ("tags", etiquettes or f"c411-varie,{cat},gratuit-{famille([cat])}")))
     corps += f'--{b}\r\nContent-Disposition: form-data; name="torrents"; filename="t.torrent"\r\nContent-Type: application/x-bittorrent\r\n\r\n'.encode()
     corps += torrent + f"\r\n--{b}--\r\n".encode()
     rep = lire(QB + "/torrents/add", data=corps, headers={"Content-Type": f"multipart/form-data; boundary={b}"}).decode(errors="replace")
     if rep.startswith("Fails"):
         raise ValueError("refusé par qBittorrent (déjà présent ?)")
+
+
+def indexeur():
+    return next((i for i in json.loads(prowlarr("/api/v1/indexer")) if i.get("enable") and str(i.get("definitionName", "")).lower() == "c411"), None)
+
+
+def chasser():
+    """Petits torrents très attendus et peu partagés : le plus de personnes par source d'abord, le plus petit à égalité."""
+    try:
+        with open(ETAT, encoding="utf-8") as f:
+            etat = json.load(f)
+    except (OSError, ValueError):
+        etat = {}
+    vus = etat.setdefault("vus", [])
+    torrents = json.loads(lire(QB + "/torrents/info"))
+    j = time.localtime()
+    minuit = time.mktime((j.tm_year, j.tm_mon, j.tm_mday, 0, 0, 0, 0, 0, -1))
+    chasse = [t for t in torrents if t["category"] == "chasse"]
+    reste = budget - sum(t["size"] for t in chasse if t["added_on"] >= minuit)
+    site = indexeur() if reste > 0 else None
+    if not site:
+        return
+    noms = {t["name"].lower() for t in torrents}
+    choix, rates = {}, 0
+    for cat in [2000, 5000, 3000, 7000, 4000, 1000] + ([6000] if adulte else []):
+        try:
+            for a, s, _, facteur, titre, taille, lien, ident in annonces(site["id"], cat):
+                if a >= ATTENTE_MIN and s <= SOURCES_MAX and 0 < taille <= CHASSE_TAILLE_MAX and ident not in vus and titre.lower() not in noms:
+                    choix[ident] = (-a / (s + 1), taille, titre, lien, facteur)
+        except (OSError, ET.ParseError, ValueError) as e:
+            log(f"chasse : recherche ratée ({type(e).__name__}).")
+            rates += 1
+            if rates >= 3:
+                break
+        time.sleep(1)
+    pris = 0
+    for ident, (note, taille, titre, lien, facteur) in sorted(choix.items(), key=lambda c: c[1][:2]):
+        if pris >= CHASSE_PASSAGE:
+            break
+        if taille > reste:
+            continue
+        try:
+            ajouter(lien, 0, "chasse", "chasse")
+        except (OSError, ValueError) as e:
+            log(f"chasse : « {titre[:60]} » non ajouté ({type(e).__name__}).")
+            vus.append(ident)
+            continue
+        pris += 1
+        reste -= taille
+        vus.append(ident)
+        log(f"chasse : « {titre[:80]} » ({taille / 1e9:.1f} Go)")
+    if pris:
+        log(f"chasse, bilan : {len(chasse)} torrent(s) déjà en partage, {sum(t['downloaded'] for t in chasse) / 1e9:.1f} Go pris, "
+            f"{sum(t['uploaded'] for t in chasse) / 1e9:.1f} Go envoyés.")
+    etat["vus"] = vus[-5000:]
+    with open(ETAT + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(etat, f)
+    os.replace(ETAT + ".tmp", ETAT)
 
 
 def main():
@@ -201,6 +267,6 @@ def main():
 
 
 try:
-    etiqueter() if classer else main()
+    etiqueter() if classer else chasser() if mode_chasse else main()
 except (OSError, ValueError, KeyError) as e:   # jamais l'adresse (elle porte la clé)
     log(f"passage reporté ({type(e).__name__}).")

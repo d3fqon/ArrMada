@@ -1865,6 +1865,17 @@ const TR = {
 "QBIT_SERVIS": {
 "label": "Gleichzeitig bediente Personen"
 },
+"TURBO_CHASSE_GO": {
+"label": "Turbo: Jagd auf Gefragtes",
+"choix": {
+"0": "Nie",
+"5": "5 GB pro Tag",
+"10": "10 GB pro Tag",
+"20": "20 GB pro Tag",
+"50": "50 GB pro Tag"
+},
+"aide": "Während eines Turbos holt das Schiff auf C411 kleine Torrents, auf die viele warten und die wenige teilen, um mehr hochzuladen und Zen zu verdienen. Ohne Freeleech zählen sie als Download: Tagesgrenze, und nichts unter einer Ratio von 4."
+},
 "QBIT_NUIT": {
 "label": "Turbo bei Nacht",
 "choix": {
@@ -4069,6 +4080,17 @@ const TR = {
 },
 "QBIT_SERVIS": {
 "label": "Personas atendidas a la vez"
+},
+"TURBO_CHASSE_GO": {
+"label": "Turbo: caza de lo más pedido",
+"choix": {
+"0": "Nunca",
+"5": "5 GB al día",
+"10": "10 GB al día",
+"20": "20 GB al día",
+"50": "50 GB al día"
+},
+"aide": "Durante un Turbo, el barco toma en C411 torrents pequeños que muchos esperan y pocos comparten, para subir más y ganar Zen. Sin freeleech cuentan como descarga: límite diario, y nada por debajo de un ratio de 4."
 },
 "QBIT_NUIT": {
 "label": "Turbo por la noche",
@@ -6275,6 +6297,17 @@ const TR = {
 "QBIT_SERVIS": {
 "label": "Persone servite insieme"
 },
+"TURBO_CHASSE_GO": {
+"label": "Turbo: caccia ai più richiesti",
+"choix": {
+"0": "Mai",
+"5": "5 GB al giorno",
+"10": "10 GB al giorno",
+"20": "20 GB al giorno",
+"50": "50 GB al giorno"
+},
+"aide": "Durante un Turbo, la nave prende su C411 piccoli torrent che molti aspettano e pochi condividono, per inviare di più e guadagnare Zen. Senza freeleech contano come scaricati: limite giornaliero, e niente sotto un ratio di 4."
+},
 "QBIT_NUIT": {
 "label": "Turbo di notte",
 "choix": {
@@ -8479,6 +8512,17 @@ const TR = {
 },
 "QBIT_SERVIS": {
 "label": "Pessoas atendidas de uma vez"
+},
+"TURBO_CHASSE_GO": {
+"label": "Turbo: caça aos mais pedidos",
+"choix": {
+"0": "Nunca",
+"5": "5 GB por dia",
+"10": "10 GB por dia",
+"20": "20 GB por dia",
+"50": "50 GB por dia"
+},
+"aide": "Durante um Turbo, o navio pega no C411 torrents pequenos que muitos esperam e poucos compartilham, para enviar mais e ganhar Zen. Sem freeleech contam como download: limite diário, e nada abaixo de um ratio de 4."
 },
 "QBIT_NUIT": {
 "label": "Turbo à noite",

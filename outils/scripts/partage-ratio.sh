@@ -199,7 +199,7 @@ jq -r --arg dl "__DL__" --arg sa "$sa" '.[] | select(.category != "freeleech") |
 # 3. Partage croisé et torrents gratuits : retirés avec leurs fichiers une fois arrêtés (partage fait) ; torrent gratuit
 #    resté incomplet 2 jours (plus personne pour l'envoyer) : retiré aussi.
 vieux=$(( $(date +%s) - 2 * 86400 ))
-h=$(jq -r --argjson v "$vieux" --arg gf "$gf" "[.[] | select((.hash as \$x | \$gf | contains(\"|\" + \$x + \"|\") | not) and (.category == \"cross-seed\" or .category == \"freeleech\") and ((${fini} and .seeding_time >= .mn) or (.category == \"freeleech\" and .progress < 1 and .added_on < \$v))) | .hash] | join(\"|\")" <<<"$list")
+h=$(jq -r --argjson v "$vieux" --arg gf "$gf" "[.[] | select((.hash as \$x | \$gf | contains(\"|\" + \$x + \"|\") | not) and (.category == \"cross-seed\" or .category == \"freeleech\") and ((${fini} and .seeding_time >= .mn) or ((.category == \"freeleech\" or .category == \"chasse\") and .progress < 1 and .added_on < $v))) | .hash] | join(\"|\")" <<<"$list")
 if [[ -n "$h" ]]; then
   jq -r --arg h "|$h|" '.[] | select(.hash as $x | $h | contains("|" + $x + "|")) | "retiré (\(.category)) : \(.name), ratio \(.ratio * 100 | floor / 100)"' <<<"$list" | while IFS= read -r l; do log "$l"; done
   qb -o /dev/null --data "hashes=${h}&deleteFiles=true" "${QB}/torrents/delete" || log "retrait refusé par qBittorrent."
@@ -317,6 +317,13 @@ if [[ "$couper" == true && ! -e "$VARIE_M" ]] || [[ "$couper" == false && -e "$V
 fi
 if [[ "$varie" == true ]] && (( go < FL_GO && pct < SEUIL - 5 )); then
   podman unshare --rootless-netns python3 -I "__BASE__/scripts/c411-varie.py" "$ip" "$FL_JOUR" "$FL_TAILLE" "$(( FL_GO - go ))" "$ADULTE" || true
+fi
+# 4 quater. Turbo et chasse à la demande (TURBO_CHASSE_GO par jour, 0 : jamais) : petits torrents C411 très attendus.
+#    Ils comptent dans le « reçu » : rien sous un ratio de 4, sans compte lu dans les 2 h ou disque presque plein.
+CHASSE=__CHASSE__
+if [[ "__TURBO_ACTIF__" == true ]] && (( CHASSE > 0 && pct < SEUIL - 5 )) \
+   && jq -e '(.maj // 0) > now - 7200 and .dl_permis == true and (.ratio // 0) >= 4' "$PROFIL_C411" >/dev/null 2>&1; then
+  podman unshare --rootless-netns python3 -I "__BASE__/scripts/c411-varie.py" "$ip" chasse "$CHASSE" "$ADULTE" || true
 fi
 # 5. Refus d'un tracker privé : un tracker qui bloque le téléchargement (marge ou ratio épuisé, compte suspendu...)
 #    donne son motif, mais qBittorrent n'affiche que « timed out ». Quand un torrent privé reste sans aucun tracker
