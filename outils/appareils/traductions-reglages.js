@@ -1874,7 +1874,24 @@ const TR = {
 "20": "20 GB pro Tag",
 "50": "50 GB pro Tag"
 },
-"aide": "Das Schiff holt auf C411 kleine Torrents, auf die viele warten und die wenige teilen, um mehr hochzuladen und Zen zu verdienen. Ohne Freeleech zählen sie als Download: Tagesgrenze, und nichts unter einer Ratio von 4."
+"aide": "Das Schiff sucht auf C411 Dateien, auf die viele warten und die kaum jemand anbietet, holt ein paar kleine davon und sendet sie an diese Leute. Wozu: mehr hochladen, Punkte (Zen) sammeln und Erfolgen näher kommen. Der Haken: Heruntergeladenes zählt, daher ein Höchstwert pro Tag, und nichts Neues bei einer Ratio unter 4."
+},
+"CHASSE_DUREE": {
+"label": "Jagen für",
+"choix": {
+"toujours": "Unbegrenzt",
+"3": "3 Stunden",
+"12": "12 Stunden",
+"24": "1 Tag",
+"48": "2 Tage",
+"72": "3 Tage",
+"168": "1 Woche"
+},
+"aide": "Die Jagd bleibt unbegrenzt aktiv oder endet von selbst nach der gewählten Dauer. Ohne Wirkung, wenn unter „Jagen bis“ ein Datum steht."
+},
+"CHASSE_JUSQUA": {
+"label": "Jagen bis",
+"aide": "Die Jagd endet von selbst an diesem Datum um diese Uhrzeit (Uhr des Schiffs). Feld leeren, um zur Dauer zurückzukehren."
 },
 "QBIT_NUIT": {
 "label": "Turbo bei Nacht",
@@ -4090,7 +4107,24 @@ const TR = {
 "20": "20 GB al día",
 "50": "50 GB al día"
 },
-"aide": "El barco toma en C411 torrents pequeños que muchos esperan y pocos comparten, para subir más y ganar Zen. Sin freeleech cuentan como descarga: límite diario, y nada por debajo de un ratio de 4."
+"aide": "El barco busca en C411 archivos que mucha gente espera y casi nadie ofrece, toma unos pocos pequeños y se los envía. Para qué sirve: subir más, ganar puntos (Zen) y acercarse a los logros. A cambio, lo descargado cuenta: por eso hay un máximo diario, y nada nuevo si el ratio baja de 4."
+},
+"CHASSE_DUREE": {
+"label": "Cazar durante",
+"choix": {
+"toujours": "Sin límite",
+"3": "3 horas",
+"12": "12 horas",
+"24": "1 día",
+"48": "2 días",
+"72": "3 días",
+"168": "1 semana"
+},
+"aide": "La caza sigue activa sin límite o se detiene sola tras el tiempo elegido. Sin efecto si hay una fecha en «Cazar hasta»."
+},
+"CHASSE_JUSQUA": {
+"label": "Cazar hasta",
+"aide": "La caza se detiene sola en esa fecha y hora (la del barco). Vacíe el campo para volver a la duración."
 },
 "QBIT_NUIT": {
 "label": "Turbo por la noche",
@@ -6306,7 +6340,24 @@ const TR = {
 "20": "20 GB al giorno",
 "50": "50 GB al giorno"
 },
-"aide": "La nave prende su C411 piccoli torrent che molti aspettano e pochi condividono, per inviare di più e guadagnare Zen. Senza freeleech contano come scaricati: limite giornaliero, e niente sotto un ratio di 4."
+"aide": "La nave cerca su C411 i file che tanti aspettano e che quasi nessuno offre, ne prende alcuni piccoli e li invia a quelle persone. A cosa serve: inviare di più, guadagnare punti (Zen) e avvicinarsi agli obiettivi. In cambio, ciò che si scarica viene contato: per questo c'è un massimo al giorno, e niente di nuovo se il ratio scende sotto 4."
+},
+"CHASSE_DUREE": {
+"label": "Caccia per",
+"choix": {
+"toujours": "Senza limite",
+"3": "3 ore",
+"12": "12 ore",
+"24": "1 giorno",
+"48": "2 giorni",
+"72": "3 giorni",
+"168": "1 settimana"
+},
+"aide": "La caccia resta attiva senza limite o si ferma da sola dopo la durata scelta. Nessun effetto se c'è una data in «Caccia fino al»."
+},
+"CHASSE_JUSQUA": {
+"label": "Caccia fino al",
+"aide": "La caccia si ferma da sola a questa data e ora (quella della nave). Svuotare il campo per tornare alla durata."
 },
 "QBIT_NUIT": {
 "label": "Turbo di notte",
@@ -8522,7 +8573,24 @@ const TR = {
 "20": "20 GB por dia",
 "50": "50 GB por dia"
 },
-"aide": "O navio pega no C411 torrents pequenos que muitos esperam e poucos compartilham, para enviar mais e ganhar Zen. Sem freeleech contam como download: limite diário, e nada abaixo de um ratio de 4."
+"aide": "O navio procura no C411 arquivos que muita gente espera e quase ninguém oferece, pega alguns pequenos e envia a essas pessoas. Para que serve: enviar mais, ganhar pontos (Zen) e avançar nas conquistas. Em troca, o que é baixado conta: por isso há um máximo por dia, e nada novo se o ratio cair abaixo de 4."
+},
+"CHASSE_DUREE": {
+"label": "Caçar por",
+"choix": {
+"toujours": "Sem limite",
+"3": "3 horas",
+"12": "12 horas",
+"24": "1 dia",
+"48": "2 dias",
+"72": "3 dias",
+"168": "1 semana"
+},
+"aide": "A caça fica ativa sem limite ou para sozinha depois do tempo escolhido. Sem efeito se houver uma data em “Caçar até”."
+},
+"CHASSE_JUSQUA": {
+"label": "Caçar até",
+"aide": "A caça para sozinha nesta data e hora (a do navio). Esvazie o campo para voltar à duração."
 },
 "QBIT_NUIT": {
 "label": "Turbo à noite",

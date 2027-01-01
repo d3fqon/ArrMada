@@ -320,7 +320,16 @@ if [[ "$varie" == true ]] && (( go < FL_GO && pct < SEUIL - 5 )); then
 fi
 # 4 quater. Chasse à la demande (CHASSE_DEMANDE_GO par jour, 0 : jamais) : petits torrents C411 très attendus.
 #    Ils comptent dans le « reçu » : rien sous un ratio de 4, sans compte lu dans les 2 h ou disque presque plein.
-CHASSE=__CHASSE__
+CHASSE=__CHASSE__ CHASSE_FIN=__CHASSE_FIN__
+chasse_echue() {   # durée ou date atteinte : plus de chasse, et une demande comme celle de la page Réglages la coupe
+  (( CHASSE_FIN > 0 && $(date +%s) >= CHASSE_FIN )) || return 0
+  CHASSE=0
+  [[ "$(cat "__BASE__/debit/chasse-fin" 2>/dev/null)" == "$CHASSE_FIN" ]] && return 0
+  echo '{"retirer":["CHASSE_DEMANDE_GO","CHASSE_DUREE","CHASSE_JUSQUA"]}' > "__BASE__/reglages/demandes/.chasse-fin" \
+    && mv -f "__BASE__/reglages/demandes/.chasse-fin" "__BASE__/reglages/demandes/chasse-fin.json" \
+    && echo "$CHASSE_FIN" > "__BASE__/debit/chasse-fin" && log "Chasse à la demande terminée."
+}
+chasse_echue
 if (( CHASSE > 0 && pct < SEUIL - 5 )) \
    && jq -e '(.maj // 0) > now - 7200 and .dl_permis == true and (.ratio // 0) >= 4' "$PROFIL_C411" >/dev/null 2>&1; then
   podman unshare --rootless-netns python3 -I "__BASE__/scripts/c411-varie.py" "$ip" chasse "$CHASSE" "$ADULTE" || true

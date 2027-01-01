@@ -1215,6 +1215,20 @@ QBIT_NUIT_EFFECTIF=$QBIT_NUIT
 [[ "$QBIT_NUIT" == auto ]] && { [[ "$QBIT_PALIER" != auto ]] || (( ${_qb_kb:-0} < 7500000 )); } && QBIT_NUIT_EFFECTIF=false
 # CHASSE_DEMANDE_GO : petits torrents C411 très demandés, ce nombre de Go par jour au plus (0 : jamais).
 CHASSE_DEMANDE_GO="${CHASSE_DEMANDE_GO:-0}"; [[ "$CHASSE_DEMANDE_GO" =~ ^(0|5|10|20|50)$ ]] || CHASSE_DEMANDE_GO=0
+# CHASSE_DUREE (heures, ou « toujours ») et CHASSE_JUSQUA (date, prioritaire) : comme le Turbo temporaire. À l'échéance,
+# partage-ratio.sh dépose la demande qui retire les trois réglages : la chasse est coupée.
+CHASSE_DUREE="${CHASSE_DUREE:-toujours}"; [[ "$CHASSE_DUREE" =~ ^(toujours|3|12|24|48|72|168)$ ]] || CHASSE_DUREE=toujours
+CHASSE_JUSQUA="${CHASSE_JUSQUA-}"; [[ "$CHASSE_JUSQUA" =~ ^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]$ ]] || CHASSE_JUSQUA=""
+chasse_fin() {   # $1 = date de fin (ou vide), $2 = durée, $3 = état → échéance, même passée (0 = sans limite)
+  local f d h
+  [[ -n "$1" ]] && f=$(date -d "${1/T/ }" +%s 2>/dev/null) && { rm -f "$3"; echo "$f"; return 0; }
+  [[ "$2" == toujours ]] && { rm -f "$3"; echo 0; return 0; }
+  read -r d h 2>/dev/null < "$3" && [[ "$d" == "$2" && "$h" =~ ^[0-9]+$ ]] && { echo "$h"; return 0; }
+  h=$(( $(date +%s) + $2 * 3600 )); mkdir -p "${3%/*}"; echo "$2 $h" > "$3"; echo "$h"
+}
+CHASSE_FIN=0
+if (( CHASSE_DEMANDE_GO > 0 )); then CHASSE_FIN=$(chasse_fin "$CHASSE_JUSQUA" "$CHASSE_DUREE" /var/lib/arrmada/chasse-temporaire)
+else rm -f /var/lib/arrmada/chasse-temporaire 2>/dev/null || true; fi
 # Turbo quelque part (torrents gratuits ou qBittorrent) : les avis des accueils en tiennent compte
 TURBO_ACTIF=false; [[ "$FREELEECH_PALIER" == turbo || "$QBIT_EFFECTIF" == turbo ]] && TURBO_ACTIF=true
 TURBO_GRATUITS=false; [[ "$FREELEECH_PALIER" == turbo ]] && TURBO_GRATUITS=true

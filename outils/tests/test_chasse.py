@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Chasse à la demande : petits torrents très attendus, dans la limite du jour (Prowlarr et qBittorrent simulés)."""
-import io, json, os, sys, tempfile, unittest, urllib.request
+import io, json, os, subprocess, sys, tempfile, time, unittest, urllib.request
 from unittest import mock
 
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -45,6 +45,28 @@ class Chasse(unittest.TestCase):
 
     def test_budget_du_jour_deja_pris(self):
         self.assertEqual(self.lancer(5, [{"name": "x", "category": "chasse", "size": 5 * 10**9, "added_on": 4e9, "downloaded": 0, "uploaded": 0}]), [])
+
+
+ECHEANCE = r'''
+set -euo pipefail
+eval "$(sed -n '/^chasse_fin()/,/^}/p' "$1/etapes/01-config.sh"; sed -n '/^chasse_echue()/,/^}/p' "$1/outils/scripts/partage-ratio.sh" | sed "s|__BASE__|$2|g")"
+log() { :; }
+mkdir -p "$2/debit" "$2/reglages/demandes"
+a=$(chasse_fin "" 3 "$2/etat"); [[ $(chasse_fin "" 3 "$2/etat") == "$a" ]] && (( a > $3 + 10000 )) && echo duree
+[[ $(chasse_fin "" toujours "$2/etat") == 0 ]] && echo sans-limite
+CHASSE=10 CHASSE_FIN=0; chasse_echue; echo "$CHASSE"
+CHASSE_FIN=$(chasse_fin 2001-01-01T09:00 toujours "$2/etat"); chasse_echue; echo "$CHASSE"
+cat "$2/reglages/demandes/chasse-fin.json"; rm "$2/reglages/demandes/chasse-fin.json"
+chasse_echue; [[ -e "$2/reglages/demandes/chasse-fin.json" ]] || echo une-seule-demande
+'''
+
+
+class Echeance(unittest.TestCase):
+    def test_duree_date_et_arret(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run(["bash", "-c", ECHEANCE, "c", RACINE, d, str(int(time.time()))], capture_output=True, text=True)
+        self.assertEqual(r.stdout.split("\n")[:-1], ["duree", "sans-limite", "10", "0",
+                         '{"retirer":["CHASSE_DEMANDE_GO","CHASSE_DUREE","CHASSE_JUSQUA"]}', "une-seule-demande"], r.stderr)
 
 
 if __name__ == "__main__": unittest.main()
