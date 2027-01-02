@@ -2,7 +2,7 @@
 titre: ArrMada
 sous-titre: Manuel du capitaine
 description: L'installation, les coulisses et l'entretien du navire
-version: 31 décembre 2026 (v1.25.0)
+version: 2 janvier 2027 (v1.25.0)
 contexte: Un PC transformé en media center autonome
 script: Projet_ArrMada_deploy-stack.sh
 systeme: Debian 13, Ubuntu 24.04, Fedora 45, AlmaLinux 10 · Podman rootless
