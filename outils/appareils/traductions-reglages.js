@@ -8,6 +8,7 @@
 const TR = {
 "de": {
 "ui": {
+"📂 Jeux, logiciels et tout ce que la bibliothèque n'affiche pas : dossier réseau « Telechargements » (lecture seule, compte admin).": "📂 Spiele, Programme und alles, was die Mediathek nicht zeigt: Netzwerkordner « Telechargements » (nur lesen, Konto admin).",
 "Choisir une date et une heure à venir.": "Datum und Uhrzeit in der Zukunft wählen.",
 "🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech bei {0}: Vorrang. Solange zurückgestellt: {1}.",
 "🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech bei {0}: Vorrang.",
@@ -2241,6 +2242,7 @@ const TR = {
 },
 "es": {
 "ui": {
+"📂 Jeux, logiciels et tout ce que la bibliothèque n'affiche pas : dossier réseau « Telechargements » (lecture seule, compte admin).": "📂 Juegos, programas y todo lo que la biblioteca no muestra: carpeta de red « Telechargements » (solo lectura, cuenta admin).",
 "Choisir une date et une heure à venir.": "Elige una fecha y hora futuras.",
 "🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech en {0}: prioridad. Apartados mientras dure: {1}.",
 "🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech en {0}: prioridad.",
@@ -4474,6 +4476,7 @@ const TR = {
 },
 "it": {
 "ui": {
+"📂 Jeux, logiciels et tout ce que la bibliothèque n'affiche pas : dossier réseau « Telechargements » (lecture seule, compte admin).": "📂 Giochi, programmi e tutto ciò che la libreria non mostra: cartella di rete « Telechargements » (sola lettura, account admin).",
 "Choisir une date et une heure à venir.": "Scegli una data e un'ora future.",
 "🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech su {0}: priorità. Da parte finché dura: {1}.",
 "🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech su {0}: priorità.",
@@ -6707,6 +6710,7 @@ const TR = {
 },
 "pt-BR": {
 "ui": {
+"📂 Jeux, logiciels et tout ce que la bibliothèque n'affiche pas : dossier réseau « Telechargements » (lecture seule, compte admin).": "📂 Jogos, programas e tudo o que a biblioteca não mostra: pasta de rede « Telechargements » (somente leitura, conta admin).",
 "Choisir une date et une heure à venir.": "Escolha uma data e hora futuras.",
 "🎯 Freeleech sur {0} : prioritaire. Mis de côté le temps du freeleech : {1}.": "🎯 Freeleech em {0}: prioridade. De lado enquanto durar: {1}.",
 "🎯 Freeleech sur {0} : prioritaire.": "🎯 Freeleech em {0}: prioridade.",

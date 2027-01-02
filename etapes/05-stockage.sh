@@ -322,6 +322,13 @@ EOF
 ); fi
   if [[ "$DL" == true ]]; then _smb_neuf+=$'\n'$(cat <<EOF
 
+[Telechargements]
+   comment = Tout ce que le navire a téléchargé, jeux et logiciels compris (lecture seule, compte admin)
+   path = ${MEDIA_ROOT}/downloads
+   valid users = ${_smb_u}
+   read only = yes
+   force user = ${_smb_u}
+
 [Arrivages]
    comment = Films et séries à faire entrer dans la bibliothèque (page Réglages, Films et séries)
    path = ${MEDIA_ROOT}/arrivages
@@ -383,6 +390,7 @@ EOF
 </service-group>
 EOF
   [[ "$PARTAGE_LIVRES" == true ]] && log "Dossiers réseau « Livres » (dépôt) et « Bibliothèque » (lecture seule) : \\\\\\\\${NODE_NAME}.local\\Livres (Windows) ou smb://${NODE_NAME}.local/Livres (Mac, Linux), identifiant admin."
+  [[ "$DL" == true ]] && log "Dossier réseau « Telechargements » (tout le téléchargé, jeux compris, lecture seule) : smb://${NODE_NAME}.local/Telechargements, compte admin."
   [[ "$DL" == true ]] && log "Dossier réseau « Arrivages » (films et séries à faire entrer, page Réglages → Films et séries) : \\\\\\\\${NODE_NAME}.local\\Arrivages ou smb://${NODE_NAME}.local/Arrivages, identifiant admin."
   [[ "$APPAREIL_MUSIQUE" == true ]] && log "Dossier réseau « Musique » (lecture seule) : \\\\\\\\${NODE_NAME}.local\\Musique (Windows) ou smb://${NODE_NAME}.local/Musique, identifiant famille, mot de passe famille."
 elif [[ "$PARTAGE_LIVRES" == true || "$PARTAGE_MUSIQUE" == true ]]; then

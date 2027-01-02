@@ -2519,6 +2519,9 @@ function rendrePartage() {
   if (sur) kids.push(el("div", {class: "det"}, cote
     ? L(`🎯 Freeleech sur ${sur} : prioritaire. Mis de côté le temps du freeleech : ${cote}.`, `🎯 Freeleech on ${sur}: first in line. Set aside while it lasts: ${cote}.`)
     : L(`🎯 Freeleech sur ${sur} : prioritaire.`, `🎯 Freeleech on ${sur}: first in line.`)));
+  const h = (document.querySelector("a.back") || {}).hostname || "machine.local";
+  kids.push(el("div", {class: "det"}, L("📂 Jeux, logiciels et tout ce que la bibliothèque n'affiche pas : dossier réseau « Telechargements » (lecture seule, compte admin).",
+    "📂 Games, software and everything the library does not show: « Telechargements » network folder (read only, admin account)."), " ", el("a", {href: `smb://${h}/Telechargements`}, `smb://${h}/Telechargements`), ` · Windows : \\\\${h}\\Telechargements`));
   if (val("FREELEECH") !== "false") kids.push(...gratuits(v, val("FREELEECH_GARDE") || "auto"));
   const ecrire = P => {
     const txt = Object.entries(P).filter(([, y]) => y.j || y.r || (y.p && y.p !== "auto")).map(([n, y]) => `${n.replace(/ /g, "_")}=${y.j}/${y.r}/${y.p}`).join(",");

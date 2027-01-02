@@ -753,6 +753,10 @@ Un NAS spacieux, un serveur au petit disque ? Indiquer le dossier d'appoint, pui
 
 **Pas de bêtises dans les cales voisines.** Le dossier d'appoint doit être vide (ou ne contenir que `films`, `series`, `musique`) à sa première utilisation, sinon il est refusé (« ⛔ pas un dossier dédié ») ; les applis ne voient que lui, la collection est montée à part en lecture seule. Le plus sûr : un compte `arrmada` qui écrit **uniquement** dans le dossier d'appoint et lit seulement la collection (Synology : *Panneau de configuration → Utilisateur → Créer*, puis *Autorisations* du dossier ; QNAP : *Utilisateurs → Créer*, puis *Droits sur les dossiers partagés*).
 
+#### Le dossier « Telechargements » : les jeux et le reste
+
+Ce que la bibliothèque n'affiche pas (jeux, logiciels, formations…) se prend dans le dossier réseau **Telechargements** (`\\jollyrogerNN.local\Telechargements` sous Windows, `smb://jollyrogerNN.local/Telechargements` ailleurs), en lecture seule, avec le compte admin. L'adresse est rappelée sur la page Réglages, rubrique du partage. Copiez sans déplacer : les fichiers restent partagés.
+
 #### Le dossier « Arrivages » : une collection entre en trois clics
 
 Des films ou des séries sur un vieux disque, un ordinateur, une clé ? Avec les téléchargements, le navire ouvre un dossier réseau **Arrivages** (`\\jollyrogerNN.local\Arrivages` sous Windows, `smb://jollyrogerNN.local/Arrivages` sur Mac, compte admin), avec deux sous-dossiers : **Films** et **Series**.
