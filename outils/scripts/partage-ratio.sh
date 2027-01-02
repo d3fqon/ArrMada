@@ -16,6 +16,8 @@ ip=$(podman inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}
 QB="http://${ip}:8080/api/v2"
 qb() { podman unshare --rootless-netns curl -sf -m 30 "$@"; }
 list=$(qb "${QB}/torrents/info") || { log "qBittorrent injoignable : passage reporté."; exit 0; }
+# « _Rangé » dans les téléchargements : raccourcis par catégorie, pour retrouver un jeu ou un logiciel
+printf '%s' "$list" | podman unshare python3 -I "__BASE__/scripts/telechargements-rangement.py" || true
 min=$(( MIN_J * 86400 )) maxm=$(( MAX_J * 1440 ))
 # 0. Compte C411 lu par son API (GET /api/user/profile ; clé avec le droit « Profil (lecture) », écrite par le script dans
 #    CLE_C411 en 600) : vrai ratio (crédit compris), Zen, téléchargement permis ou bloqué -> PROFIL_C411 pour la page

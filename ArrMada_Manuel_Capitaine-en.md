@@ -759,7 +759,7 @@ A roomy NAS, a server with a small disk? Give the overflow folder, then tick **E
 
 #### The « Telechargements » folder: games and the rest
 
-What the library does not show (games, software, courses…) is in the **Telechargements** network folder (`\\jollyrogerNN.local\Telechargements` on Windows, `smb://jollyrogerNN.local/Telechargements` elsewhere), read only, with the admin account. The address is shown on the Settings page, in the sharing section. Copy, do not move: the files stay seeded.
+What the library does not show (games, software, courses…) is in the **Telechargements** network folder (`\\jollyrogerNN.local\Telechargements` on Windows, `smb://jollyrogerNN.local/Telechargements` elsewhere), read only, with the admin account. The address is shown on the Settings page, in the sharing section. Copy, do not move: the files stay seeded. To find your way, open **_Rangé** (**_Sorted** outside French): the same files by category (Movies, Shows, Music, Books, Games, Software…), as shortcuts that take no space, refreshed every 15 minutes.
 
 #### The « Arrivages » folder: a collection comes aboard in three clicks
 

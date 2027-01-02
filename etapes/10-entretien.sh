@@ -515,6 +515,9 @@ cat "${SCRIPT_DIR}/outils/scripts/partage-ratio.sh" > "${BASE_DIR}/scripts/parta
 cat "${SCRIPT_DIR}/outils/scripts/c411-varie.py" > "${BASE_DIR}/scripts/c411-varie.py"   # lancé par partage-ratio (point 4 bis)
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|__BASE__|${BASE_DIR}|g" "${BASE_DIR}/scripts/c411-varie.py"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/c411-varie.py"
+cat "${SCRIPT_DIR}/outils/scripts/telechargements-rangement.py" > "${BASE_DIR}/scripts/telechargements-rangement.py"   # lancé par partage-ratio
+sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|\"__DL__\"|\"${MEDIA_ROOT}/downloads\"|; s|\"__L__\" == |\"${LANGUE}\" == |" "${BASE_DIR}/scripts/telechargements-rangement.py"
+chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/telechargements-rangement.py"
 cat "${SCRIPT_DIR}/outils/scripts/freeleech-priorite.py" > "${BASE_DIR}/scripts/freeleech-priorite.py"   # lancé par partage-ratio (point 9)
 sed -i "s|__SCRIPT__|${SCRIPT_NAME}|; s|__ENV__|${ENV_FILE}|; s|\"__BASE__\"|\"${BASE_DIR}\"|; s|__MODE__|${FREELEECH_PRIORITE}|; s|__TURBO__|${TURBO_ACTIF}|" "${BASE_DIR}/scripts/freeleech-priorite.py"
 chown "${TARGET_USER}:${TARGET_USER}" "${BASE_DIR}/scripts/freeleech-priorite.py"

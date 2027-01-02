@@ -755,7 +755,7 @@ Un NAS spacieux, un serveur au petit disque ? Indiquer le dossier d'appoint, pui
 
 #### Le dossier « Telechargements » : les jeux et le reste
 
-Ce que la bibliothèque n'affiche pas (jeux, logiciels, formations…) se prend dans le dossier réseau **Telechargements** (`\\jollyrogerNN.local\Telechargements` sous Windows, `smb://jollyrogerNN.local/Telechargements` ailleurs), en lecture seule, avec le compte admin. L'adresse est rappelée sur la page Réglages, rubrique du partage. Copiez sans déplacer : les fichiers restent partagés.
+Ce que la bibliothèque n'affiche pas (jeux, logiciels, formations…) se prend dans le dossier réseau **Telechargements** (`\\jollyrogerNN.local\Telechargements` sous Windows, `smb://jollyrogerNN.local/Telechargements` ailleurs), en lecture seule, avec le compte admin. L'adresse est rappelée sur la page Réglages, rubrique du partage. Copiez sans déplacer : les fichiers restent partagés. Pour vous y retrouver, ouvrez **_Rangé** : les mêmes fichiers classés par catégorie (Films, Séries, Musique, Livres, Jeux, Logiciels…), en raccourcis qui ne prennent pas de place, mis à jour toutes les 15 minutes.
 
 #### Le dossier « Arrivages » : une collection entre en trois clics
 

@@ -193,7 +193,7 @@ def copies(e, bilan):
         entrees = []
     for n in entrees:
         p = os.path.join(DL, n)
-        if n in vus or n.startswith(".") or os.path.islink(p) or recent(p, DELAI_LIBRE) or lie(p): continue
+        if n in vus or n in ("_Rangé", "_Sorted") or n.startswith(".") or os.path.islink(p) or recent(p, DELAI_LIBRE) or lie(p): continue
         if not any(os.path.splitext(f)[1].lower() in EXT_V | EXT_A for f in fichiers(p)) and taille(p) < 50e6: continue
         applis = [a for a in nature(p) if installee(a)]
         if not all(ok[a] for a in applis): continue   # appli attendue mais injoignable : elle le reprendra peut-être
