@@ -48,12 +48,25 @@ done < <(jq -r --argjson r "$REGLES" --rawfile e "$ETAT" '
 # 2. livres-par-genre/<Genre>/<Auteur>/<Titre>.<format> : liens physiques ; repli : copie, si les deux dossiers sont
 #    sur des disques différents (disques d'appoint réunis) — un lien symbolique serait invisible dans le dossier réseau.
 #    Titre (100 caractères) et auteur (80) raccourcis : un nom de plus de 255 octets ne peut pas exister sur le disque.
+#    Un seul dossier par auteur, quelle que soit l écriture du fichier : « Nom, Prénom » remis à l endroit (l ordre déjà
+#    connu ailleurs l emporte), un nom de famille seul rejoint l unique auteur qui le porte, le premier des coauteurs.
 mkdir -p "$RANGES"
 voulus=$(jq -r --argjson r "$REGLES" '
   ([$r[][0]] + ["Divers"]) as $genres
-  | def propre: gsub(" *: +"; " - ") | gsub("[/\\\\?*\"<>|:\t\n]"; "") | gsub("  +"; " ") | sub("^[. ]+"; "") | sub("[. ]+$"; "");
+  | def brut: (.authors // "Inconnu") | split(" & ")[0] | gsub("  +"; " ") | sub("^ "; "") | sub(" $"; "");
+  ([.[] | brut | select(contains(",") | not) | select(contains(" "))] | unique) as $connus
+  | def auteur:
+      brut as $a | ($a | split(",") | map(sub("^ +"; "") | sub(" +$"; "")) | map(select(. != ""))) as $p
+      | if ($p | length) == 2 and any($p[]; contains(" ") | not)
+        then "\($p[1]) \($p[0])" as $inv | "\($p[0]) \($p[1])" as $dir
+          | if any($connus[]; . == $inv) then $inv elif any($connus[]; . == $dir) then $dir else $inv end
+        elif ($p | length) > 1 then $p[0]
+        elif ($a | contains(" ")) then $a
+        else [$connus[] | select(endswith(" " + $a))] as $c | if ($c | length) == 1 then $c[0] else $a end
+        end;
+  def propre: gsub(" *: +"; " - ") | gsub("[/\\\\?*\"<>|:\t\n]"; "") | gsub("  +"; " ") | sub("^[. ]+"; "") | sub("[. ]+$"; "");
   [ .[] | ([(.tags // [])[] | select(. as $x | $genres | index($x))][0] // "Divers") as $g
-        | ((.authors // "Inconnu") | split(" & ")[0] | propre | .[0:80] | sub("[. ]+$"; "")) as $a
+        | (auteur | propre | .[0:80] | sub("[. ]+$"; "")) as $a
         | (.title // "Sans titre" | propre | .[0:100] | sub("[. ]+$"; "")) as $ti
         | .id as $id | (.formats // [])[] | {id: $id, src: ., d: "\($g)/\(if $a == "" then "Inconnu" else $a end)/\($ti)", ext: (split(".") | last)} ]
   | group_by(.d + "." + .ext)
