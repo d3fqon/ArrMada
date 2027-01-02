@@ -84,11 +84,11 @@ def page(chemin, c, etat):
 
 U = {"": 1, "K": 1e3, "M": 1e6, "G": 1e9, "T": 1e12, "P": 1e15}
 def octets(t):
-    m = re.fullmatch(r"([\d,]+(?:\.\d+)?)\s*([KMGTP]?)i?B", t.strip(), re.I)
+    m = re.fullmatch(r"([\d,]+(?:\.\d+)?)\s*([KMGTP]?)i?B", re.sub(r"(?<=\d)['’\u00a0\u202f ](?=\d{3})", "", t.strip()), re.I)
     return round(float(m[1].replace(",", "")) * U[m[2].upper()]) if m else None
 
 def nombre(motif, t):
-    m = re.search(motif, t, re.S)
+    m = re.search(motif, re.sub(r"(?<=\d)(?:['’\u00a0\u202f ]|&#0?39;)(?=\d{3})", "", t), re.S)
     if not m: return None
     # « 2,149.75 » comme « 2.149,75 » : le dernier signe n'est décimal que s'il précède un ou deux chiffres
     entier, sep, fin = m[1].rpartition(max(".,", key=m[1].rfind))
