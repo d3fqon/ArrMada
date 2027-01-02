@@ -409,6 +409,12 @@ header{padding-bottom:10px;border-bottom:3px solid hsl(var(--vh) 75% 55% / .35)}
 .vues a[data-v=reglages]{--th:220}.vues a[data-v=sante]{--th:150}.vues a[data-v=disques]{--th:192}.vues a[data-v=ratio]{--th:25}
 .vues a:not(.on){border-color:hsl(var(--th) 60% 80%)}
 .vues a.on{background:linear-gradient(135deg,hsl(var(--th) 75% 50%),hsl(calc(var(--th) - 12) 75% 42%));border-color:transparent;box-shadow:0 2px 8px hsl(var(--th) 70% 45% / .35)}
+.vues-mini{position:fixed;top:0;left:0;right:0;z-index:45;display:none;justify-content:center;gap:6px;padding:7px 8px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.vues-mini.visible{display:flex}
+.vues-mini a{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;max-width:200px;min-height:40px;padding:4px 6px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:14px;font-weight:600;text-align:center;line-height:1.1}
+.vues-mini a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.vues-mini .v-ico{font-size:17px}
+@media (max-width:520px){.vues-mini{gap:4px;padding:6px 4px}.vues-mini a{flex-direction:column;gap:1px;font-size:11.5px;border-radius:12px}}
 /* Les quatre vues : grands boutons sur toute la largeur (4 colonnes, 2 × 2 au téléphone), grande icône au-dessus du texte, fond teinté */
 .vues{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 20px}
 .vues a{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:8px;min-height:128px;padding:16px 10px;font-size:20px;font-weight:700;line-height:1.2;border-width:2px;border-radius:18px}
@@ -589,6 +595,16 @@ function vue() {
     const a = document.createElement("a"); a.href = k === "reglages" ? "#reglages" : "#" + k; a.dataset.v = k;
     const [ico, ...nom] = T[k].split(" "), i = document.createElement("span"); i.className = "v-ico"; i.setAttribute("aria-hidden", "true"); i.textContent = ico; a.append(i, nom.join(" "));
     if (k === v) a.className = "on"; return a; }));
+  menuReduit().replaceChildren(...[...$("#vues").children].map(a => a.cloneNode(true)));
+}
+// Une fois les grands boutons sortis de l'écran : les mêmes, en petit, collés en haut (barre à part, la page ne saute pas)
+function menuReduit() {
+  let m = $("#vues-mini");
+  if (!m) {
+    m = document.createElement("nav"); m.id = "vues-mini"; m.className = "vues-mini"; document.body.append(m);
+    addEventListener("scroll", () => m.classList.toggle("visible", $("#vues").getBoundingClientRect().bottom < 0), {passive: true});
+  }
+  return m;
 }
 // Teinte de chaque rubrique (pastille de l'icône, liseré, en-tête ouvert) : une couleur par famille de réglages
 const TEINTE = {"Modes": 220, "Famille": 28, "Films et séries": 352, "Musique": 318, "Livres": 38, "Sous-titres": 190, "Alertes": 46, "Entretien": 165,
